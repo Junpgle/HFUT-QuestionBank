@@ -27,3 +27,7 @@
 ## 安全与限制
 
 预览禁用新 Service Worker 注册，不请求生产 API（正常应用代码）；不同预览 origin 与主站浏览器存储分离。发布任务不执行 PR 提供的脚本，只上传静态文件，并拒绝 Workers / Functions 文件。Cloudflare Token 只出现在可信发布任务。预览可能保留旧版本，关闭 PR 不自动删除 Cloudflare 历史部署；可在 Pages 控制台删除。不能将预览视为对恶意代码的绝对隔离。上线前检查 CI、实际 Pages 地址、缓存和前后端兼容性，必要时使用 Cloudflare Pages 回滚功能。
+
+## 发布工作流维护与补发
+
+Release Please 调用可复用部署工作流时显式传递两个 Cloudflare Secrets，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。

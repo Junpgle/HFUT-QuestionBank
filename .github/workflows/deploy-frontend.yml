@@ -1,7 +1,16 @@
 name: Deploy frontend release
 on:
   workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-frontend.yml'
 permissions:
   contents: read
 concurrency:
@@ -57,7 +66,10 @@ jobs:
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing Cloudflare Pages credentials. Check repository secrets and reusable workflow secret mapping."
+            exit 1
+          fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
           npx --yes wrangler@4.59.2 pages deploy hfut-quiz_cf/dist --project-name=question-bank --branch=main --commit-hash="$RELEASE_SHA"
       - name: Production smoke check

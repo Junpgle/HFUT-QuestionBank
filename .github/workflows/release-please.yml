@@ -29,3 +29,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/deploy-frontend.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

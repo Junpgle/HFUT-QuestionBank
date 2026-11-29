@@ -1,0 +1,31 @@
+name: Frontend Release Please
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: qbank-release-please
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.releases_created }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+  deploy:
+    if: needs.release.outputs.released == 'true'
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-frontend.yml

@@ -2,7 +2,7 @@
 
 面向合肥工业大学课程的在线刷题与智能记忆学习工具，也支持自行导入题库。电脑和手机浏览器均可使用，无需安装客户端。
 
-**[在线使用](https://qbank.junpgle.me/) · [完整使用指南](docs/usage.md) · [更新日志（v5.5.0）](docs/changelog.md)**
+**[在线使用](https://qbank.junpgle.me/) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
 
 ## 核心功能
 

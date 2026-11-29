@@ -1,0 +1,64 @@
+name: Deploy frontend release
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qbank-frontend-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank' && github.ref == 'refs/heads/main' && vars.QBANK_FRONTEND_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: frontend-production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve latest published release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(git rev-parse --verify "$tag^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main
+          git checkout --detach "$sha"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hfut-quiz_cf/package-lock.json
+      - name: Validate version and build released frontend
+        working-directory: hfut-quiz_cf
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          VITE_QBANK_PREVIEW: 'false'
+        run: |
+          node -e 'if ("v" + require("./package.json").version !== process.env.RELEASE_TAG) process.exit(1)'
+          npm ci --no-audit --no-fund
+          node --test src/learning/*.test.js src/utils/*.test.js
+          npm run build
+          test -f dist/index.html
+      - name: Deploy only the released frontend to production Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
+          npx --yes wrangler@4.59.2 pages deploy hfut-quiz_cf/dist --project-name=question-bank --branch=main --commit-hash="$RELEASE_SHA"
+      - name: Production smoke check
+        run: curl --fail --silent --show-error --retry 4 --retry-delay 5 https://qbank.junpgle.me/ -o /dev/null

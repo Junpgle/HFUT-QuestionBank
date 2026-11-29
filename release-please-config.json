@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "8961f86c3f75e88d9c04956e9d1e042b387a4714",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "packages": {
+    "hfut-quiz_cf": {
+      "release-type": "node",
+      "package-name": "hfut-quiz",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}

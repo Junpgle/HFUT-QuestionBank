@@ -3,6 +3,7 @@ import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
+import { isPreview } from './config/apiEnvironment.js';
 import './index.css';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
@@ -14,7 +15,8 @@ try {
   if('caches' in window)caches.delete('api-cache').catch(()=>{});
 } catch {}
 
-registerSW({
+const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
+if (!preview) registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
@@ -52,6 +54,7 @@ const router = createHashRouter([
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
+    {preview && <div role="status" style={{position:'relative',zIndex:10000,textAlign:'center',background:'#fef3c7',color:'#78350f',padding:'6px',fontSize:'13px'}}>PR 测试预览 · 请勿使用正式账号或个人资料</div>}
     <RouterProvider router={router} />
     <FullscreenButton fallback />
   </React.StrictMode>

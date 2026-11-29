@@ -8,7 +8,7 @@
 
 | 科目 | 题量 / 章节 | 数据文件 |
 | --- | --- | --- |
-| 创新创业 | 第一讲至第七讲 + 经典旧题库 | `创新创业基础第一至七讲习题.xlsx、questions_old.xls` |
+| 创新创业 | 1568 题 · 第一讲至第七讲 + 经典旧题库 | [innovation.json](../hfut-quiz_cf/public/innovation.json) |
 | 毛泽东思想和中国特色社会主义理论体系概论 | 1084 题 · 导论及第一至八章 | [maogai_full.json](../hfut-quiz_cf/public/maogai_full.json) |
 | 合工大智慧马院-毛概 | 581 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
 | 合工大智慧马院-思想道德与法治 | 630 题 · 按章节 | [hgdmy-sizheng.json](../hfut-quiz_cf/public/hgdmy-sizheng.json) |
@@ -31,3 +31,5 @@
 - 主要开发者：[Junpgle](https://github.com/Junpgle)
 - 本项目仅供学习交流使用，请勿用于商业用途。
 - 六门新增智慧马院题库整理来源：[SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测；相关内容按 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md) 使用，详见[来源声明](../hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。该许可仅覆盖上游有权授权的内容。
+
+创新创业题库已迁移至 JSON：保留原始 ID、题型、题干、选项及答案，补充原空白解析，并保留原始工作簿作为校验依据。新增解析依据原题与标准答案编写，未逐题对照课件；存在疑问的答案标为待复核，不擅自变更。

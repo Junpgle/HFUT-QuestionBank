@@ -5,7 +5,7 @@ export const CURRENT_APP_VERSION = '5.5.0';
 export const LEADERBOARD_LIMIT = 50;
 export const GITHUB_BASE = 'https://raw.githubusercontent.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank/refs/heads/main/questions/';
 export const REPORT_URL = '/#/report';
-export const BANK_CACHE_VERSION = 7;
+export const BANK_CACHE_VERSION = 8;
 
 export const LECTURES = [
   { id: 1, name: '第一讲：创新创业概述', file: '创新创业基础第一讲习题.xlsx' },
@@ -43,6 +43,7 @@ export const SUBJECTS = [
     category: '公共课程',
     icon: '🚀',
     description: '7个章节 + 经典旧题库，涵盖创新创业基础全部内容',
+    file: 'innovation.json',
     lectures: LECTURES,
     getChapters: (bank) => LECTURES.filter((l) => bank[l.id]?.length),
     getChapterName: (id) => LECTURES.find((l) => l.id === id)?.name || `章节${id}`,

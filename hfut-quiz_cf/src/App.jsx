@@ -41,6 +41,7 @@ import SmartLearning from './components/SmartLearning';
 import {recordPractice} from './learning/store';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
+import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {AutoMasterNoticeToast} from './components/AutoMasterNoticeToast';
 import {
     BANK_CACHE_VERSION,
@@ -986,7 +987,7 @@ function App() {
                             const existing = await safeGet(newKey);
                             if (!existing) {
                                 await safeSet(newKey, Object.fromEntries(Object.entries(val).map(([id,items])=>[id,Array.isArray(items)?items.map(withInnovationReview):items])));
-                                await safeSet(getBankCacheVersionKey('innovation'), BANK_CACHE_VERSION);
+                                await safeSet(getBankCacheVersionKey('innovation'), 0);
                             }
                         }
                         await localforage.removeItem(k).catch(() => {});
@@ -1071,12 +1072,19 @@ function App() {
                     throw new Error("自定义题库本地缓存为空或已损坏，请重新上传。");
                 }
                 
-                if (subject.id === 'innovation' && cachedBank && isValidBank(cachedBank) && Number(cachedVer) !== BANK_CACHE_VERSION) {
-                    const upgraded=Object.fromEntries(Object.entries(cachedBank).map(([id,items])=>[id,items.map(withInnovationReview)]));
-                    setAllQuestionBank(upgraded);
-                    await safeSet(cacheKey,upgraded);
-                    await safeSet(cacheVerKey,BANK_CACHE_VERSION);
-                    setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);return;
+                if (subject.id === 'innovation') {
+                    setBankProgress('正在加载创新创业题库...');
+                    try {
+                        const parsed = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cachedBank)
+                            ? cachedBank : await loadInnovationBank();
+                        setAllQuestionBank(parsed);
+                        await safeSet(cacheKey, parsed);
+                        await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);
+                    } catch (error) {
+                        setBankStatus('error');setErrorMsg('创新创业题库加载失败: '+error.message);setBankPercent(0);
+                    }
+                    return;
                 }
                 if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(cachedBank[1]) && cachedBank[1].length===254 && cachedBank[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
@@ -1285,6 +1293,18 @@ function App() {
         setBankStatus('loading');
         setBankProgress('正在强制更新题库... (0%)');
         setBankPercent(0);
+        if (subject.id === 'innovation') {
+            try {
+                const parsed = await loadInnovationBank({cache:'reload'});
+                setAllQuestionBank(parsed);
+                await safeSet(cacheKey,parsed);
+                await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                setBankStatus('ready');setBankProgress('题库已更新');setBankPercent(100);
+            } catch(error) {
+                setBankStatus('error');setErrorMsg('创新创业题库更新失败: '+error.message);setBankPercent(0);
+            }
+            return;
+        }
         if (subject.smartAcademySlug) {
             try {
                 const res=await fetch('/'+subject.file+'?revision=cs-online-1',{cache:'reload'});

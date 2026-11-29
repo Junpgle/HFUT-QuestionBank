@@ -44,3 +44,25 @@ test('historical explanation notes match the actual workbook question identities
  console.log('Historical notes requiring reconciliation:',issues);
  assert.deepEqual(issues,[],'Historical answer/stem discrepancies: review before closing public contribution channels');
 });
+
+
+test('innovation JSON preserves the original workbook question identities and answers', async () => {
+ const {parseInnovationJson}=await import('./innovationBank.js');
+ const bank=parseInnovationJson(JSON.parse(readFileSync(new URL('../../public/innovation.json',import.meta.url),'utf8')));
+ const fields=['id','type','question','options','rawAnswer','category','lectureId'];
+ const identity=q=>Object.fromEntries(fields.map(field=>[field,q[field]]));
+ let total=0;
+ for(const lecture of LECTURES){
+  const workbook=XLSX.read(readFileSync(new URL('../../public/'+lecture.file,import.meta.url)),{type:'buffer'});
+  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
+  const original=(lecture.id===99?parseOldFormatData:parseExcelData)(rows,lecture.id,lecture.name);
+  const migrated=bank[lecture.id];
+  assert.deepEqual(migrated.map(identity),original.map(identity),lecture.name);
+  for(const q of migrated){
+   assert.ok(q.explanation.trim() && q.explanation!=='暂无解析',q.id);
+   assert.ok(q.memoryKeywords?.length,q.id);
+  }
+  total+=migrated.length;
+ }
+ assert.equal(total,1568);
+});

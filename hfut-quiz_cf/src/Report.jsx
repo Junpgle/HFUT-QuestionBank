@@ -1,8 +1,7 @@
-import {withInnovationReview} from './utils/innovationReview.js';
+import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {FullscreenButton} from './components/FullscreenButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
-import * as XLSX from 'xlsx';
 import {
   ChevronLeft, Calendar, CheckCircle, XCircle, Clock, ArrowRight, BookOpen,
   Zap, Eye, X, MessageCircle, RefreshCw, Sun, Moon, Monitor
@@ -11,9 +10,7 @@ import './index.css';
 import {
   parseEnglishCultureJson,
   parseMaogaiJson,
-  parseHgdmyMaogaiJson,
-  parseExcelData,
-  parseOldFormatData
+  parseHgdmyMaogaiJson
 } from './maogaiParser';
 import {
   LECTURES,
@@ -47,13 +44,6 @@ import {
 const REPORT_BUNDLE_TTL_MS = 3 * 60 * 1000;
 
 const safeText = (v) => (typeof v === 'string' ? v : (v ? String(v) : ''));
-
-const fetchLectureArrayBuffer = async (lecture) => {
-  const url = `/${encodeURIComponent(lecture.file)}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer());
-};
 
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
@@ -185,30 +175,11 @@ function Report() {
           const cacheKey = getBankCacheKey('innovation');
           const verKey = getBankCacheVersionKey('innovation');
           const [cached, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cached && Object.keys(cached).length > 0) {
-            const upgraded=Object.fromEntries(Object.entries(cached).map(([id,items])=>[id,Array.isArray(items)?items.map(withInnovationReview):items]));
-            setInnovationBank(upgraded);
-            if(Number(cachedVer)!==BANK_CACHE_VERSION){await safeSet(cacheKey,upgraded);await safeSet(verKey,BANK_CACHE_VERSION);}
-          } else {
-            const newBank = {};
-            await Promise.all(LECTURES.map(async (lecture) => {
-              try {
-                const buf = await fetchLectureArrayBuffer(lecture);
-                const wb = XLSX.read(buf, { type: 'array' });
-                const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-                newBank[lecture.id] = lecture.id === 99
-                  ? parseOldFormatData(raw, lecture.id, lecture.name)
-                  : parseExcelData(raw, lecture.id, lecture.name);
-              } catch (e) {
-                console.warn('Innovation bank load error', lecture.file, e);
-              }
-            }));
-            setInnovationBank(newBank);
-            if (Object.keys(newBank).length > 0) {
-              await safeSet(cacheKey, newBank);
-              await safeSet(verKey, BANK_CACHE_VERSION);
-            }
-          }
+          const bank = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cached)
+            ? cached : await loadInnovationBank();
+          setInnovationBank(bank);
+          await safeSet(cacheKey, bank);
+          await safeSet(verKey, BANK_CACHE_VERSION);
         } catch (e) {
           console.warn('Innovation bank load error', e);
         }

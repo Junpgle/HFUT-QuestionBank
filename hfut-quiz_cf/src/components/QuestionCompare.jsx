@@ -7,7 +7,7 @@ import {getQuestionTypeLabel} from '../utils/questionType';
 import {parseFillAnswer} from '../utils/fillAnswer';
 import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
 
-const buttonClass='inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-blue-400';
+const buttonClass='shrink-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition-all bg-slate-50 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-blue-300 dark:hover:border-blue-800/60';
 const empty=new Set();
 function Preview({question,label}){
   const answers=answerTexts(question);
@@ -55,8 +55,8 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClo
 
 export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty}){
   const [open,setOpen]=useState(false);
-  return <div className="flex justify-start">
-    <button type="button" data-question-compare className={buttonClass} onClick={()=>setOpen(true)}><Search size={16} aria-hidden="true"/> 题库搜索 / 易混题</button>
+  return <>
+    <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title="题库搜索 / 易混题" className={buttonClass} onClick={()=>setOpen(true)}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
     {open&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} onClose={()=>setOpen(false)}/>}
-  </div>;
+  </>;
 }

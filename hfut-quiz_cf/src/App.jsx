@@ -3472,6 +3472,7 @@ function App() {
                                         return n;
                                     })}
                                     onFillSubmit={submitFillAnswer}
+                                    headerAction={(!isQuiz || isAnswered) && <QuestionCompare key={currentQ.id} current={currentQ} bank={allQuestionBank} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} />}
                                 />
                                 <QuizNavControls
                                     currentIndex={currentIndex}
@@ -3484,7 +3485,6 @@ function App() {
                                     isAnswered={isAnswered}
                                 />
                             </div>
-                            {isQuiz && isAnswered && <QuestionCompare key={currentQ.id} current={currentQ} bank={allQuestionBank} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} />}
                             {showContent && (
                                 <QuizDiscussionPanel
                                     currentQ={currentQ}

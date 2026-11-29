@@ -902,6 +902,8 @@ function SmartLearningQuestion({
   const shuffledQ=useMemo(()=>['single','multiple'].includes(q.type)?{...q,options:order.map(i=>q.options[i]),rawAnswer:order.flatMap((i,k)=>correctIndices(q).includes(i)?[k]:[])}:q,[q,order]);
   const relearning=!isHistory&&(task.kind==='relearn'||(!intro&&answer.relearning===true));
   const show=isHistory||intro||relearning||result!==null;
+  // Comparison is safe whenever the answer is already revealed, including study-only stages.
+  const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions}/>;
   const big=q.type==='big';
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
   const chooseRating=rating=>{
@@ -1068,11 +1070,12 @@ function SmartLearningQuestion({
       <div className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
           <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-            <div className="flex items-center gap-3 mb-4 md:mb-6">
+            <div data-testid="question-card-toolbar" className="flex items-center gap-3 mb-4 md:mb-6">
               <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
                 简答题
               </span>
               {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
+              {compareAction&&<div className="ml-auto shrink-0">{compareAction}</div>}
             </div>
             <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
             {!show&&(
@@ -1090,6 +1093,7 @@ function SmartLearningQuestion({
             currentQ={shuffledQ}
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
             isAnswered={show}
+            headerAction={compareAction}
             selectedIndices={['single','multiple'].includes(q.type)?order.flatMap((i,k)=>selected.includes(i)?[k]:[]):selected}
             fillInputs={inputs}
             onOptionClick={shownIndex=>{if(show||busy||isHistory)return;const i=order[shownIndex];if(i===undefined)return;if(q.type==='multiple')patch({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]});else submit([i]);}}
@@ -1142,7 +1146,6 @@ function SmartLearningQuestion({
         </div>
       </div>
 
-      {!intro&&(result!==null||isHistory&&historyRating!=null)&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions}/>}
       {show&&(
         <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter space-y-4 dark:bg-slate-900 dark:border-slate-800">
           {!intro&&!relearning&&result!==null&&result!=='self'&&(

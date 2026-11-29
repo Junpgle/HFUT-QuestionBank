@@ -343,11 +343,18 @@ test('translation preference is only effective for the English question bank',as
 test('comparison is gated until recall is answered and search does not advance learning',async({page})=>{
  await open(page);await plan(page);await button(page,'开始今日学习').click();
  const compare=button(page,'题库搜索 / 易混题');
- await expect(compare).toHaveCount(0);
+ // Intro already displays its answer; independent recall must still gate comparison.
+ await expect(compare).toBeVisible();
+ await expect(page.getByTestId('question-card-toolbar').getByRole('button',{name:'题库搜索 / 易混题'})).toBeVisible();
  for(let i=0;i<3;i++)await button(page,'已记忆，继续').click();
  await expect(compare).toHaveCount(0);
  await page.getByRole('button',{name:/正确选项甲/}).click();
- await expect(compare).toBeVisible();await compare.click();
+ await expect(compare).toBeVisible();
+ await expect(page.getByTestId('question-card-toolbar').getByRole('button',{name:'题库搜索 / 易混题'})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(compare).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await compare.click();
  const dialog=page.getByRole('dialog',{name:'题库搜索与易混题对比'});
  await expect(dialog).toBeVisible();await dialog.getByRole('textbox',{name:'搜索关键词'}).fill('第二题');
  await dialog.getByRole('button',{name:'搜索',exact:true}).click();

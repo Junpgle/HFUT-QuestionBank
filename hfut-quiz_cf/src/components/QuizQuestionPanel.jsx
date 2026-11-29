@@ -29,6 +29,7 @@ export function QuizQuestionPanel({
   onSubmit,
   onFillInputChange,
   onFillSubmit,
+  headerAction,
 }) {
   const inputRefs = useRef([]);
   const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
@@ -92,14 +93,15 @@ export function QuizQuestionPanel({
 
   return (
     <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-      <div className="flex items-center justify-between gap-3 mb-4 md:mb-6">
+      <div data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
         <div className="flex items-center gap-3 min-w-0">
           <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
             {`${getQuestionTypeLabel(currentQ.type)}题`}
           </span>
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
+          {headerAction}
           {supportsTranslation && (
             <button
               type="button"

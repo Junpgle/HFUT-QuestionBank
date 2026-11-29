@@ -1,5 +1,5 @@
 import { MAOGAO_CHAPTERS, ENGLISH_CULTURE_CHAPTERS, LECTURES } from './config/quizConfig.js';
-import {withMemoryKeywords} from './deriveMemoryKeywords.js';
+import {withMemoryKeywords} from './utils/deriveMemoryKeywords.js';
 
 export const parseEnglishCultureJson = (data) => {
   const questions = data?.questions || data || [];

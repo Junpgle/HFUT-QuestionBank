@@ -1,4 +1,34 @@
-export const POLICY_VERSION='2026-11-29';
+export const POLICY_VERSION='2026-11-29-v2';
+const rightsPaths=new Set(['/api/account/privacy','/api/account/privacy/withdraw','/api/account/export','/api/account/delete']);
+export const isAccountRightsPath=path=>rightsPaths.has(path);
+export function privacyStatus(row){
+ const withdrawn=!!row?.withdrawn_at&&!row?.resumed_at;
+ const accepted=!withdrawn&&row?.policy_version===POLICY_VERSION&&!!row?.terms_accepted_at&&!!row?.transfer_accepted_at;
+ return {version:POLICY_VERSION,accepted,state:withdrawn?'withdrawn':accepted?'accepted':row?.policy_version?'outdated':'pending',consent:row?.policy_version?{policy_version:row.policy_version,terms_accepted_at:row.terms_accepted_at,transfer_accepted_at:row.transfer_accepted_at}:null,withdrawal:row?.withdrawn_at?{scope:row.scope,withdrawn_at:row.withdrawn_at,resumed_at:row.resumed_at||null}:null};
+}
+export async function readPrivacyStatus(db,uid){
+ const row=await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at
+ FROM Users u LEFT JOIN AccountConsents a ON a.user_id=u.id
+ LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id WHERE u.id=?`).bind(uid).first();
+ return privacyStatus(row);
+}
+// Fixed sections and columns: never export hashes, login tokens, verification codes or other accounts.
+const exportSections={
+ profile:['Users','id,username,email,email_verified,created_at','id'],
+ consent:['AccountConsents','policy_version,terms_accepted_at,transfer_accepted_at','user_id'],
+ withdrawal:['AccountPrivacyWithdrawals','scope,withdrawn_at,resumed_at','user_id'],
+ progress:['UserProgress','brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history,updated_at','user_id'],
+ learning:['LearningEvents','subject,event_id,payload','user_id'],
+ siteSync:['SiteSyncState','payload,version,updated_at','user_id'],
+ attempts:['QuestionAttemptReceipts','attempt_id,question_id,question_title,category,is_correct,answer_key','user_id'],
+ comments:['Comments','id,question_id,content,created_at','user_id'],
+ explanations:['Explanations','id,question_id,content,created_at','user_id'],
+ commentLikes:['CommentLikes','comment_id,created_at','user_id'],
+ explanationLikes:['ExplanationLikes','explanation_id,created_at','user_id'],
+ presence:['UserPresence','last_seen','user_id']
+};
+export const accountExportSections=Object.keys(exportSections);
+
 export const validConsent=b=>b?.policyVersion===POLICY_VERSION&&b.consent===true&&b.transferConsent===true;
 export function consentStatement(db,username,email,code){
   return db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
@@ -14,8 +44,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
   app.get('/api/account/privacy',async c=>{
     if(!validId(id(c)))return send(c,{error:'请先登录'},401);
     try{
-      const row=await c.env.DB.prepare('SELECT policy_version,terms_accepted_at,transfer_accepted_at FROM AccountConsents WHERE user_id=?').bind(id(c)).first();
-      return send(c,{version:POLICY_VERSION,accepted:row?.policy_version===POLICY_VERSION,consent:row||null});
+      return send(c,await readPrivacyStatus(c.env.DB,id(c)));
     }catch{return send(c,{error:'暂时无法读取协议状态'},503);}
   });
   app.post('/api/account/privacy',async c=>{
@@ -23,13 +52,48 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
     let body;try{body=await c.req.json();}catch{return send(c,{error:'无效请求'},400);}
     if(!validConsent(body))return send(c,{error:'请同意当前协议及单独的境外处理说明'},400);
     try{
-      const result=await c.env.DB.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+      const db=c.env.DB;
+      const [result]=await db.batch([db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
         SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1
         ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
-        terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION,uid).run();
+        terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION,uid),
+        db.prepare('UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL').bind(uid)
+      ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
-      return send(c,{success:true,version:POLICY_VERSION});
+      return send(c,{success:true,...await readPrivacyStatus(db,uid)});
     }catch{return send(c,{error:'保存协议状态失败'},503);}
+  });
+  app.post('/api/account/privacy/withdraw',async c=>{
+    const uid=id(c);if(!validId(uid))return send(c,{error:'请先登录'},401);
+    let body;try{body=await c.req.json();}catch{return send(c,{error:'无效请求'},400);}
+    if(body?.confirm!==true||!['all','transfer'].includes(body.scope))return send(c,{error:'请确认撤回范围'},400);
+    try{
+      const db=c.env.DB;
+      const [result]=await db.batch([
+        db.prepare(`INSERT INTO AccountPrivacyWithdrawals(user_id,scope,withdrawn_at,resumed_at)
+          SELECT id,?,CURRENT_TIMESTAMP,NULL FROM Users WHERE id=? AND email_verified=1
+          ON CONFLICT(user_id) DO UPDATE SET
+            scope=CASE WHEN resumed_at IS NULL AND scope='all' THEN 'all' ELSE excluded.scope END,
+            withdrawn_at=CASE WHEN resumed_at IS NULL THEN withdrawn_at ELSE excluded.withdrawn_at END,resumed_at=NULL`).bind(body.scope,uid),
+        db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid)
+      ]);
+      if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
+      return send(c,{success:true,...await readPrivacyStatus(db,uid)});
+    }catch{return send(c,{error:'撤回未确认成功，请重试'},503);}
+  });
+  app.get('/api/account/export',async c=>{
+    const uid=id(c);if(!validId(uid))return send(c,{error:'请先登录'},401);
+    const section=c.req.query('section');
+    if(!section)return send(c,{sections:accountExportSections});
+    if(!Object.hasOwn(exportSections,section))return send(c,{error:'无效导出类别'},400);
+    const cursor=Number(c.req.query('cursor')||0);
+    if(!Number.isSafeInteger(cursor)||cursor<0)return send(c,{error:'无效游标'},400);
+    const [table,cols,owner]=exportSections[section];
+    try{
+      const result=await c.env.DB.prepare('SELECT rowid AS export_cursor,'+cols+' FROM '+table+' WHERE '+owner+'=? AND rowid>? ORDER BY rowid LIMIT 25').bind(uid,cursor).all();
+      const rows=result.results||[];
+      return send(c,{section,items:rows.map(({export_cursor,...row})=>row),nextCursor:rows.length===25?rows.at(-1).export_cursor:null});
+    }catch{return send(c,{error:'数据导出失败，请重试'},503);}
   });
   app.post('/api/account/delete',async c=>{
     const uid=id(c);if(!validId(uid))return send(c,{error:'请重新登录'},401);

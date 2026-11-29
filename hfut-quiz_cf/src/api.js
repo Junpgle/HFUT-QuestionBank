@@ -65,6 +65,7 @@ export const api = {
       }
 
       if (!res.ok) {
+        if(res.status===403&&data?.code==='PRIVACY_CONSENT_REQUIRED'&&getToken()===requestToken&&window.location.hash!=='#/account')window.location.hash='/account';
         const err = new Error(data.error || `请求失败 (状态码: ${res.status})`);
         err.status = res.status;
         throw err;
@@ -117,11 +118,18 @@ export const api = {
 
   // 3. 注册 (对应后端 /api/register)
   async register(username, password, email, consent, transferConsent) {
-    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29' }, { skipAuth: true });
+    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29-v2' }, { skipAuth: true });
   },
 
   async readPrivacyConsent(){return this.request('/account/privacy');},
-  async acceptPrivacyConsent(consent,transferConsent){return this.request('/account/privacy','POST',{consent,transferConsent,policyVersion:'2026-11-29'});},
+  async acceptPrivacyConsent(consent,transferConsent){return this.request('/account/privacy','POST',{consent,transferConsent,policyVersion:'2026-11-29-v2'});},
+  async withdrawPrivacyConsent(scope){return this.request('/account/privacy/withdraw','POST',{scope,confirm:true});},
+  async exportAccountData(){
+    const start=await this.request('/account/export');if(!Array.isArray(start?.sections))throw Error('无法读取数据导出目录');
+    const data={exportedAt:new Date().toISOString(),sections:{}};
+    for(const section of start.sections){let cursor=0;const items=[];while(cursor!==null){const page=await this.request('/account/export?section='+encodeURIComponent(section)+'&cursor='+cursor);if(!Array.isArray(page?.items)||!(page.nextCursor===null||Number.isSafeInteger(page.nextCursor)&&page.nextCursor>cursor))throw Error('导出数据不完整，请重试');items.push(...page.items);cursor=page.nextCursor;}data.sections[section]=items;}
+    return data;
+  },
   async deleteAccount(password){return this.request('/account/delete','POST',{password,confirm:true});},
 
   // 💡 验证邮箱 (对应后端 /api/verify-email)

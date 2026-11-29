@@ -5,6 +5,7 @@ import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
+import {ConsentGate} from './components/ConsentGate.jsx';
 
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {
@@ -38,8 +39,8 @@ const withSuspense = (element) => (
 );
 
 const router = createHashRouter([
-  { path: '/', element: withSuspense(<App />), errorElement: <RouteError /> },
-  { path: '/report', element: withSuspense(<Report />), errorElement: <RouteError /> },
+  { path: '/', element: withSuspense(<ConsentGate><App /></ConsentGate>), errorElement: <RouteError /> },
+  { path: '/report', element: withSuspense(<ConsentGate><Report /></ConsentGate>), errorElement: <RouteError /> },
   { path: '/introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
   { path: '/register', element: withSuspense(<Register />), errorElement: <RouteError /> },
   { path: '/reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },

@@ -3483,6 +3483,7 @@ function App() {
                 setAuthError(null);
                 try {
                     const res = await api.loginWithProgress(username, password);
+                    if(res.privacy&&!res.privacy.accepted){window.location.hash='/account';setAuthLoading(false);return;}
                     lastHeartbeatAtRef.current = Date.now();
                     loginProgressRef.current={uid:res.user.id,progress:res.initialProgress||{}};
                     setCurrentUser(res.user);

@@ -13,7 +13,7 @@ import { registerPasswordResetRoutes } from './password-reset.js'
 
 import { publicInteractionRetired } from './public-interaction.js'
 
-import { registerAccountPrivacyRoutes, POLICY_VERSION, validConsent, consentStatement } from './account-privacy.js';
+import { registerAccountPrivacyRoutes, POLICY_VERSION, validConsent, consentStatement, readPrivacyStatus, isAccountRightsPath } from './account-privacy.js';
 
 const app = new Hono()
 
@@ -114,6 +114,10 @@ app.use('/api/*', async (c, next) => {
       return c.json({error:'登录状态已失效，请重新登录'},401);
     }
     c.set('user', payload);
+    if(!isAccountRightsPath(path)) {
+      const privacy=await readPrivacyStatus(c.env.DB,payload.id);
+      if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请在账号与数据页面确认协议后使用云服务',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
+    }
     await next();
   } catch (e) {
     console.error(`[Auth Error] ${path}: ${e.message}`);
@@ -478,6 +482,11 @@ app.post('/api/login', async (c) => {
       exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30
     }, getJwtSecret(c.env), 'HS256');
 
+    const privacy=await readPrivacyStatus(c.env.DB,user.id);
+    if(!privacy.accepted){
+      c.header('Cache-Control','no-store');
+      return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null});
+    }
     // 优化 3: 登录时捎带进度数据 + 首次心跳 + 在线人数 + 版本信息
     const now = new Date().toISOString();
     const threshold = new Date(Date.now() - 180 * 1000).toISOString();
@@ -496,6 +505,7 @@ app.post('/api/login', async (c) => {
       success: true,
       token,
       user: { id: user.id, username: user.username, email: user.email },
+      privacy,
       initialProgress: formatProgressRow(progress),
       onlineCount: onlineRow?.count || 0,
       appVersion: versionRow ? { success: true, ...versionRow } : null

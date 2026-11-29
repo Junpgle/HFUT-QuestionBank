@@ -4,13 +4,14 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {Hono} from 'hono';
 import bcrypt from 'bcryptjs';
-import {registerAccountPrivacyRoutes,validConsent,POLICY_VERSION} from './account-privacy.js';
+import {registerAccountPrivacyRoutes,validConsent,POLICY_VERSION,readPrivacyStatus,isAccountRightsPath} from './account-privacy.js';
 
 function setup(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
  db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0002_question_attempt_receipts.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0004_account_privacy.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0005_privacy_lifecycle.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
@@ -25,7 +26,7 @@ function setup(){
   db.prepare('INSERT INTO QuestionAttemptReceipts(user_id,attempt_id,question_id,is_correct) VALUES(?,?,?,1)').run(i,'a'+i,'L1-1');
   db.prepare('INSERT INTO PasswordResetRequests(user_id,code_hash,expires_at,last_sent_at,window_start) VALUES(?,?,?,?,?)').run(i,'hash',100,1,1);
  }
- const adapter={prepare(sql){return {bind(...args){return {async first(){return db.prepare(sql).get(...args)||null;},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};}};
+ const adapter={prepare(sql){return {bind(...args){return {async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};},async batch(stmts){db.exec('BEGIN');try{const out=[];for(const s of stmts)out.push(await s.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}};
  const app=new Hono();
  app.use('*',async(c,next)=>{const uid=Number(c.req.header('X-Test-User'));if(uid)c.set('user',{id:uid,token_version:0});await next();});
  registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword:()=>false});
@@ -58,3 +59,30 @@ test('account deletion requires authentication, explicit confirmation and passwo
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,401);
 });
 test('password attempts are rate-limited',async()=>{const {call}=setup();for(let i=0;i<5;i++)assert.equal((await call('delete',{confirm:true,password:'wrong'})).status,403);assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,429);});
+
+test('old accounts, withdrawal and re-consent are enforced; rights remain accessible',async()=>{
+ const {db,call}=setup();
+ assert.equal((await readPrivacyStatus({prepare:sql=>({bind:(...args)=>({first:async()=>db.prepare(sql).get(...args)})})},1)).state,'pending');
+ assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true})).data.accepted,true);
+ assert.equal((await call('privacy/withdraw',{scope:'transfer',confirm:true})).data.state,'withdrawn');
+ assert.equal((await call('privacy')).data.withdrawal.scope,'transfer');
+ assert.equal(db.prepare('SELECT count(*) n FROM UserPresence WHERE user_id=1').get().n,0);
+ assert.throws(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
+ assert.throws(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
+ assert.throws(()=>db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'innovation','blocked','{}'));
+ assert.equal(db.prepare('SELECT count(*) n FROM UserProgress WHERE user_id=1').get().n,1);
+ assert.equal((await call('export?section=profile')).data.items[0].username,'u1');
+ assert.equal(Object.hasOwn((await call('export?section=profile')).data.items[0],'password_hash'),false);
+ assert.equal((await call('export?section=learning')).data.items.length,1);
+ assert.equal((await call('export?section=profile',undefined,0)).status,401);
+ assert.equal((await call('export?section=Users')).status,400);
+ assert.equal((await call('privacy',{policyVersion:'old',consent:true,transferConsent:true})).status,400);
+ assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true})).data.accepted,true);
+ assert.ok((await call('privacy')).data.withdrawal.resumed_at);
+ assert.doesNotThrow(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
+ assert.equal((await call('privacy/withdraw',{scope:'all',confirm:true})).data.state,'withdrawn');
+ assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
+ assert.equal(db.prepare('SELECT count(*) n FROM AccountPrivacyWithdrawals WHERE user_id=1').get().n,0);
+ for(const p of ['/api/account/privacy','/api/account/privacy/withdraw','/api/account/export','/api/account/delete'])assert.equal(isAccountRightsPath(p),true);
+ for(const p of ['/api/sync-all','/api/learning/events','/api/site-sync/exchange','/api/heartbeat','/api/userProgress'])assert.equal(isAccountRightsPath(p),false);
+});

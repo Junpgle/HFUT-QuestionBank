@@ -66,6 +66,7 @@ import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
 import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
+import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import {
     getCachedThread,
     setCachedThread,
@@ -141,7 +142,7 @@ function App() {
             let totalCount = 0;
             if (s.id === 'innovation') totalCount = 1575;
             else if (s.id === 'maogai') totalCount = 1084;
-            else if (s.id === 'hgdmy-maogai') totalCount = 583;
+            else if (s.id === 'hgdmy-maogai') totalCount = 581;
             else if (s.id === 'english-culture') totalCount = 169;
             else if (s.id === RELICS_SUBJECT_ID) totalCount = 254;
             else {
@@ -1167,6 +1168,22 @@ function App() {
                         }
                     }
                 }
+                if (subject.smartAcademySlug) {
+                    setBankProgress('正在加载智慧马院题库...');
+                    try {
+                        const res=await fetch('/'+subject.file+'?revision=cs-online-1');
+                        if(!res.ok)throw new Error(`HTTP ${res.status}`);
+                        const parsed=parseSmartAcademyBank(await res.json(),subject);
+                        if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
+                        setAllQuestionBank(parsed);
+                        await safeSet(cacheKey,parsed);
+                        await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);
+                    } catch(error) {
+                        setBankStatus('error');setErrorMsg('智慧马院题库加载失败: '+error.message);setBankPercent(0);
+                    }
+                    return;
+                }
                 if (subject.id === 'maogai') {
                     setBankProgress('正在加载毛概题库...');
                     try {
@@ -1338,6 +1355,21 @@ function App() {
         setBankStatus('loading');
         setBankProgress('正在强制更新题库... (0%)');
         setBankPercent(0);
+        if (subject.smartAcademySlug) {
+            try {
+                const res=await fetch('/'+subject.file+'?revision=cs-online-1',{cache:'reload'});
+                if(!res.ok)throw new Error(`HTTP ${res.status}`);
+                const parsed=parseSmartAcademyBank(await res.json(),subject);
+                if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
+                setAllQuestionBank(parsed);
+                await safeSet(cacheKey,parsed);
+                await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                setBankStatus('ready');setBankProgress('题库已更新');setBankPercent(100);
+            } catch(error) {
+                setBankStatus('error');setErrorMsg('智慧马院题库更新失败: '+error.message);setBankPercent(0);
+            }
+            return;
+        }
         if (subject.id === 'maogai') {
             try {
                 const url = '/maogai_full.json?revision=keywords-1';

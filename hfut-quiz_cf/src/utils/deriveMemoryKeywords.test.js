@@ -80,3 +80,28 @@ test('existing custom bank receives metadata only and repeated migration is idem
  const {memoryKeywords,...rest}=updated[1][0];assert.deepEqual(rest,raw[1][0]);assert.ok(memoryKeywords.includes('三次握手'));
  assert.equal(enrichCustomBank(updated),updated);
 });
+
+
+test('Smart Academy banks preserve source IDs, chapters, question types and answers',async()=>{
+ const {SMART_ACADEMY_BANKS,parseSmartAcademyBank}=await import('./smartAcademyBanks.js');
+ const {getQuestionSubjectId}=await import('./questionId.js');
+ const {parseFillAnswer}=await import('./fillAnswer.js');
+ const ids=new Set();let count=0;
+ for(const course of SMART_ACADEMY_BANKS){
+   const raw=read(course.id+'.json');
+   const bank=parseSmartAcademyBank(raw,{...course,smartAcademySlug:course.slug});
+   const qs=Object.values(bank).flat();
+   assert.equal(qs.length,course.questionCount);count+=qs.length;
+   for(const q of qs){
+     assert.equal(getQuestionSubjectId(q.id),course.id);assert.ok(!ids.has(q.id));ids.add(q.id);
+     const source=raw.find(r=>r.id===q.sourceId);assert.ok(source&&!source.badAnswer);
+     assert.equal(q.question,source.question);assert.equal(q.category,source.chapter);assert.equal(q.source,'智慧马院');
+     assert.ok(q.rawAnswer.every(i=>i>=0&&i<q.options.length));
+     if(q.type==='fill'){assert.deepEqual(q.rawAnswer,[0]);assert.ok(parseFillAnswer(q.options[0],q.question).length);}
+     else if(q.type==='judgment')assert.deepEqual(q.rawAnswer,[source.answer]);
+     else {assert.deepEqual(q.rawAnswer,source.answer);assert.deepEqual(q.options,source.options);}
+     assert.ok(Array.isArray(q.memoryKeywords));
+   }
+ }
+ assert.equal(count,2931);
+});

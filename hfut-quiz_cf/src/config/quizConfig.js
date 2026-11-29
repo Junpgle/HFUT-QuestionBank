@@ -1,4 +1,5 @@
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
+import { SMART_ACADEMY_BANKS } from '../utils/smartAcademyBanks.js';
 
 export const CURRENT_APP_VERSION = '5.5.0';
 export const LEADERBOARD_LIMIT = 50;
@@ -70,6 +71,16 @@ export const SUBJECTS = [
     getChapters: (bank) => [{ id: 1, name: '全部题目' }].filter((ch) => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
   },
+  ...SMART_ACADEMY_BANKS.map(course => ({
+    ...course,
+    smartAcademySlug: course.slug,
+    category: '思想政治',
+    icon: '🏛️',
+    description: '智慧马院 · 学习通学生自测 · '+course.questionCount+' 道题，按原章节整理',
+    file: course.id+'.json',
+    getChapters: bank => course.lectures.filter(ch => bank[ch.id]?.length),
+    getChapterName: id => course.lectures.find(ch => ch.id===id)?.name || '章节'+id,
+  })),
   {
     id: RELICS_SUBJECT_ID,
     name: '文物精品与中华文明',

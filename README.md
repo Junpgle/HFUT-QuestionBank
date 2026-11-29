@@ -85,8 +85,16 @@ Question-Bank 账号同时用于本题库和 [HFUT-CS-Online 全站学习同步�
 | 创新创业 | 第一讲 ~ 第七讲 + 经典旧题库 | `questions/创新创业基础第一~七讲习题.xlsx`、`questions_old.xls` |
 | 毛泽东思想和中国特色社会主义理论体系概论 | 导论 + 第一章 ~ 第八章 | `questions/maogai_full.json` |
 | 合工大智慧马院-毛概 | 综合题库 | `hgdmy-maogai.json` |
+| 合工大智慧马院-思想道德与法治 | 630 题，按章节 | `hgdmy-sizheng.json` |
+| 合工大智慧马院-马克思主义基本原理 | 621 题，按章节 | `hgdmy-mayuan.json` |
+| 合工大智慧马院-中国近现代史纲要 | 527 题，按章节 | `hgdmy-jingang.json` |
+| 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 450 题，按章节 | `hgdmy-xigai.json` |
+| 合工大智慧马院-形势与政策 | 450 题，按章节 | `hgdmy-xingce.json` |
+| 合工大智慧马院-中华民族共同体概论 | 253 题，按章节 | `hgdmy-gongtongti.json` |
 | 英语国家社会与文化 | 作业一 ~ 作业三（含多空填空题） | `questions/english-culture.json` |
 | 文物精品与中华文明 | 254 道题（单选、多选、判断、填空、简答），全部附解析 | `hfut-quiz_cf/public/cultural-relics.json` |
+
+新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，原始题目整理者为该项目及其贡献者，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目保持「暂无解析」，不虚构答案依据。形势与政策题库为来源项目所整理的 2026 秋季内容。
 
 文物精品与中华文明为内置题库，题目 ID 使用 `RELICS-` 前缀，参与常规云同步和学习报告。题干、选项、课程标准答案与原始导出一致；补充解析中的课程口径和争议说明保留。当前来源为一份综合自测卷，统一归为「全部题目」，不虚构章节。为保持历史学习记录，未来新增题目请追加，不要重排现有题目。
 

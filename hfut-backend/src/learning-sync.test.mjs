@@ -77,3 +77,16 @@ test('combined pagination never skips remote rows when uploads are interleaved',
   assert.equal(new Set([...first.body.events,...second.body.events].map(e=>e.id)).size,251);
   f.sqlite.close();
 });
+
+
+test('six new Smart Academy subjects accept isolated learning events',async()=>{
+ const f=fixture();
+ for(const [i,slug] of ['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].entries()){
+   const id='HGD-'+slug.toUpperCase()+'-Q1';
+   const e=event(900+i,{questionId:id});
+   assert.equal((await f.post(1,'hgdmy-'+slug,[e])).status,200);
+   assert.equal((await f.get(1,'hgdmy-'+slug)).body.events[0].questionId,id);
+   assert.equal((await f.post(1,'hgdmy-maogai',[e])).status,400);
+ }
+ f.sqlite.close();
+});

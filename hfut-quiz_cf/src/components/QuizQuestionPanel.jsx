@@ -100,6 +100,7 @@ export function QuizQuestionPanel({
             {`${getQuestionTypeLabel(currentQ.type)}题`}
           </span>
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
+          {currentQ.source==='智慧马院'&&<span title="题源：学习通·学生自测，HFUT-CS-Online 整理" className="text-xs text-slate-500 dark:text-slate-400 shrink-0">智慧马院</span>}
         </div>
         <div className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
           {headerAction}

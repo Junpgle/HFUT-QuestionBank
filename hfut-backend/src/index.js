@@ -794,8 +794,11 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
       querySql += " AND question_id LIKE 'ENG-CUL-%'";
     } else if (subject === 'cultural-relics') {
       querySql += " AND question_id LIKE 'RELICS-%'";
+    } else if (['hgdmy-sizheng','hgdmy-mayuan','hgdmy-jingang','hgdmy-xigai','hgdmy-xingce','hgdmy-gongtongti'].includes(subject)) {
+      querySql += ' AND question_id LIKE ?';
+      params.push('HGD-'+subject.slice(6).toUpperCase()+'-%');
     } else if (subject === 'innovation') {
-      querySql += " AND question_id NOT LIKE 'MG-%' AND question_id NOT LIKE 'HGD-MG-%' AND question_id NOT LIKE 'ENG-CUL-%' AND question_id NOT LIKE 'RELICS-%'";
+      querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
     }
 
     querySql += ' ORDER BY error_count DESC LIMIT ?';

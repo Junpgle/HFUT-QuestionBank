@@ -1,5 +1,5 @@
-const validSubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics'].includes(s);
-const prefixes={innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/};
+const validSubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti"].includes(s);
+const prefixes={innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/,'hgdmy-sizheng':/^HGD-SIZHENG-Q\d+$/,'hgdmy-mayuan':/^HGD-MAYUAN-Q\d+$/,'hgdmy-jingang':/^HGD-JINGANG-Q\d+$/,'hgdmy-xigai':/^HGD-XIGAI-Q\d+$/,'hgdmy-xingce':/^HGD-XINGCE-Q\d+$/,'hgdmy-gongtongti':/^HGD-GONGTONGTI-Q\d+$/};
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 function clean(e,subject){
   if(!e||typeof e.id!=='string'||!/^[a-f0-9-]{36}$/i.test(e.id)||!Number.isSafeInteger(e.at)||e.at<1577836800000||e.at>Date.now()+86400000||!day(e.day))throw Error('无效学习事件');

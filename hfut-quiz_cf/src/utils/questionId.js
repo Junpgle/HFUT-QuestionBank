@@ -8,6 +8,8 @@ export const getQuestionSubjectId = (questionId) => {
   if (qid.startsWith('RELICS-')) return 'cultural-relics';
   if (qid.startsWith('ENG-CUL-')) return 'english-culture';
   if (qid.startsWith('HGD-MG-')) return 'hgdmy-maogai';
+  const academy=qid.match(/^HGD-(SIZHENG|MAYUAN|JINGANG|XIGAI|XINGCE|GONGTONGTI)-Q\d+$/);
+  if(academy)return 'hgdmy-'+academy[1].toLowerCase();
   if (qid.startsWith('MG-')) return 'maogai';
   if (/^(OLD-|L\d+-)/.test(qid)) return 'innovation';
   return 'innovation';

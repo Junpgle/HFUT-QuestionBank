@@ -39,6 +39,7 @@ import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {recordPractice} from './learning/store';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
+import {withInnovationReview} from './utils/innovationReview.js';
 import {AutoMasterNoticeToast} from './components/AutoMasterNoticeToast';
 import {
     BANK_CACHE_VERSION,
@@ -1142,7 +1143,7 @@ function App() {
                 }
                 
                 if (subject.id === 'innovation' && cachedBank && isValidBank(cachedBank) && Number(cachedVer) !== BANK_CACHE_VERSION) {
-                    const upgraded=Object.fromEntries(Object.entries(cachedBank).map(([id,items])=>[id,items.map(q=>withMemoryKeywords(q,'innovation',q.memoryKeywords))]));
+                    const upgraded=Object.fromEntries(Object.entries(cachedBank).map(([id,items])=>[id,items.map(withInnovationReview)]));
                     setAllQuestionBank(upgraded);
                     await safeSet(cacheKey,upgraded);
                     await safeSet(cacheVerKey,BANK_CACHE_VERSION);

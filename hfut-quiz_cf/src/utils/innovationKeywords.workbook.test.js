@@ -1,3 +1,5 @@
+import {innovationReviewNotes} from '../data/innovationReviewNotes.js';
+import {innovationReviewStatus,withInnovationReview} from './innovationReview.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,4 +23,24 @@ test('all eight actual innovation workbooks load with keyword coverage',()=>{
   console.log(lecture.name+': '+qs.length+' questions with keywords');
  }
  console.log('Innovation total: '+total);
+});
+
+test('historical explanation notes match the actual workbook question identities',()=>{
+ const questions=new Map();
+ for(const lecture of LECTURES.filter(l=>l.id!==99)){
+  const workbook=XLSX.read(readFileSync(new URL('../../public/'+lecture.file,import.meta.url)),{type:'buffer'});
+  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
+  for(const q of parseExcelData(rows,lecture.id,lecture.name))questions.set(q.id,q);
+ }
+ const issues=[];
+ for(const [id,entry] of Object.entries(innovationReviewNotes)){
+  const q=questions.get(id);assert.ok(q,'unknown question ID '+id);
+  const status=innovationReviewStatus(q);
+  if(status==='review'){console.log('Manual review:',id);continue;}
+  if(status!=='matched'){issues.push(id+': '+status);continue;}
+  assert.ok(q.explanation.includes(entry.note),id);
+  assert.equal(withInnovationReview(q).explanation,q.explanation,'idempotent '+id);
+ }
+ console.log('Historical notes requiring reconciliation:',issues);
+ assert.deepEqual(issues,[],'Historical answer/stem discrepancies: review before closing public contribution channels');
 });

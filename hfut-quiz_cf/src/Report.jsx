@@ -1,3 +1,4 @@
+import {withInnovationReview} from './utils/innovationReview.js';
 import {FullscreenButton} from './components/FullscreenButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
@@ -184,8 +185,10 @@ function Report() {
           const cacheKey = getBankCacheKey('innovation');
           const verKey = getBankCacheVersionKey('innovation');
           const [cached, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cached && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cached).length > 0) {
-            setInnovationBank(cached);
+          if (cached && Object.keys(cached).length > 0) {
+            const upgraded=Object.fromEntries(Object.entries(cached).map(([id,items])=>[id,Array.isArray(items)?items.map(withInnovationReview):items]));
+            setInnovationBank(upgraded);
+            if(Number(cachedVer)!==BANK_CACHE_VERSION){await safeSet(cacheKey,upgraded);await safeSet(verKey,BANK_CACHE_VERSION);}
           } else {
             const newBank = {};
             await Promise.all(LECTURES.map(async (lecture) => {

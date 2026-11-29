@@ -1,5 +1,6 @@
 import { MAOGAO_CHAPTERS, ENGLISH_CULTURE_CHAPTERS, LECTURES } from './config/quizConfig.js';
 import {withMemoryKeywords} from './utils/deriveMemoryKeywords.js';
+import {withInnovationReview} from './utils/innovationReview.js';
 
 export const parseEnglishCultureJson = (data) => {
   const questions = data?.questions || data || [];
@@ -302,7 +303,7 @@ export const parseOldFormatData = (rows, lectureId, lectureName) => {
       explanation: exp || '暂无解析',
       category: displayCat,
       lectureId,
-    },'innovation'));
+    }));
   }
   return questions;
 };
@@ -350,7 +351,7 @@ export const parseExcelData = (rows, lectureId, lectureName) => {
     }
 
     if (options.length === 0) continue;
-    questions.push(withMemoryKeywords({
+    questions.push(withInnovationReview({
       id: `L${lectureId}-${i}`,
       type,
       question: content,

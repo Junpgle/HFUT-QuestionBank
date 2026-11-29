@@ -16,6 +16,16 @@ if(new URLSearchParams(location.search).has('keywords')){
   bank[1][0].memoryKeywords=['首题','正确选项甲','测试解析甲'];
   bank[1][3].memoryKeywords=['第四题','参考要点辛','测试解析辛'];
 }
+const translationMode=new URLSearchParams(location.search).get('translation');
+const subject=translationMode==='english'?'english-culture':'maogai';
+if(translationMode==='english'){
+  bank[1].forEach((q,i)=>{q.id='ENG-CUL-'+(i+1);});
+  bank[1][0].question='Scotland was unified with England.';
+  bank[1][0].memoryKeywords=['Scotland','England'];
+}else if(translationMode==='chinese'){
+  bank[1][0].question='测试单选：SWOT 分析';
+  bank[1][0].memoryKeywords=['SWOT'];
+}
 const empty=new Set();
 window.__learningAttempts=[];
-createRoot(document.getElementById('root')).render(<React.StrictMode><SmartLearning subject="maogai" subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/></React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode><SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/></React.StrictMode>);

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { MemoryKeywordText, memoryKeywordClass } from './MemoryKeywordText';
 import { splitMemoryKeywords } from '../utils/memoryKeywords.js';
+import { getQuestionSubjectId } from '../utils/questionId.js';
 import { BookOpen, CheckCircle, CheckSquare, Download, Lightbulb, Loader2, Star, X, XCircle } from 'lucide-react';
 import { getQuestionTypeBadgeClass, getQuestionTypeLabel } from '../utils/questionType';
 import { getFillHint, gradeFill, parseFillAnswer } from '../utils/fillAnswer';
@@ -34,11 +35,13 @@ export function QuizQuestionPanel({
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
-  const [translateEnabled, setTranslateEnabledState] = useState(() => getTranslateEnabled());
+  // Translation is a bank capability, not a detection of isolated Latin letters.
+  const supportsTranslation = getQuestionSubjectId(currentQ?.id) === 'english-culture';
+  const [translatePreference, setTranslateEnabledState] = useState(() => getTranslateEnabled());
+  const translateEnabled = supportsTranslation && translatePreference;
   const [dictDownloadState, setDictDownloadState] = useState('idle'); // 'idle' | 'downloading' | 'ready' | 'fallback'
   const hintCount = hintState.key === questionKey ? hintState.count : 0;
   const activeLookup = lookupState.key === questionKey ? lookupState : { key: questionKey, tokenIndex: null, result: null };
-  const hasEnglishStem = /[A-Za-z]{2,}/.test(String(currentQ?.question || ''));
   const isFillQuiz = isQuiz && currentQ.type === 'fill';
   const blanks = isFillQuiz ? parseFillAnswer(currentQ.options?.[0], currentQ.question) : [];
   const hintInfo = isFillQuiz ? getFillHint(blanks, hintCount) : { hints: [], revealedCount: 0, totalChars: 0, hasMore: false };
@@ -48,6 +51,7 @@ export function QuizQuestionPanel({
   const hasAnyFillInput = isFillQuiz && blanks.some((_, i) => String(fillInputs[i] || '').trim().length > 0);
 
   const handleToggleTranslate = async () => {
+    if (!supportsTranslation) return;
     if (translateEnabled) {
       setTranslateEnabledState(false);
       setTranslateEnabled(false);
@@ -96,7 +100,7 @@ export function QuizQuestionPanel({
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {(hasEnglishStem || translateEnabled) && (
+          {supportsTranslation && (
             <button
               type="button"
               onClick={handleToggleTranslate}
@@ -169,7 +173,7 @@ export function QuizQuestionPanel({
         </div>
       </div>
       <h2
-        onMouseUp={handleQuestionMouseUp}
+        onMouseUp={translateEnabled ? handleQuestionMouseUp : undefined}
         className="text-lg md:text-2xl font-bold text-slate-900 leading-relaxed mb-4 dark:text-slate-100"
       >
         {translateEnabled ? (

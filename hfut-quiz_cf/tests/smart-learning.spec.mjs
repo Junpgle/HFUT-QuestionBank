@@ -317,3 +317,24 @@ test('fullscreen controls stay visible on learning plan and both session layouts
   await page.setViewportSize({width:390,height:844});
   await expect(button(page,'全屏')).toBeVisible();
 });
+
+test('translation preference is only effective for the English question bank',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.addInitScript(()=>localStorage.setItem('hf_offline_translate_enabled','true'));
+ await page.clock.install({time:t});
+ const downloads=[];page.on('request',r=>{if(r.url().includes('/dict/'))downloads.push(r.url());});
+ await page.goto(url+'?translation=chinese');await plan(page);await button(page,'开始今日学习').click();
+ await expect(page.getByRole('heading',{name:'测试单选：SWOT 分析'})).toBeVisible();
+ await expect(page.getByRole('button',{name:/划词翻译/})).toHaveCount(0);
+ await expect(page.locator('[title="点击查看离线翻译"]')).toHaveCount(0);
+ await expect(page.locator('h2 mark[data-memory-keyword]')).toHaveText('SWOT');
+ expect(downloads).toEqual([]);
+ expect(await page.evaluate(()=>localStorage.getItem('hf_offline_translate_enabled'))).toBe('true');
+ await page.goto(url+'?translation=english');await plan(page);await button(page,'开始今日学习').click();
+ await expect(page.getByRole('button',{name:/划词翻译/})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('h2 [title="点击查看离线翻译"]').filter({hasText:'Scotland'})).toBeVisible();
+ await page.getByRole('button',{name:/划词翻译/}).click();
+ await expect(page.getByRole('button',{name:/划词翻译/})).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('h2 [title="点击查看离线翻译"]')).toHaveCount(0);
+ await expect(page.locator('h2 mark[data-memory-keyword]').filter({hasText:'Scotland'})).toBeVisible();
+});

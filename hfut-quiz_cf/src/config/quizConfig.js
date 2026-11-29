@@ -4,7 +4,7 @@ export const CURRENT_APP_VERSION = '5.4.1';
 export const LEADERBOARD_LIMIT = 50;
 export const GITHUB_BASE = 'https://raw.githubusercontent.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank/refs/heads/main/questions/';
 export const REPORT_URL = '/#/report';
-export const BANK_CACHE_VERSION = 5;
+export const BANK_CACHE_VERSION = 6;
 
 export const LECTURES = [
   { id: 1, name: '第一讲：创新创业概述', file: '创新创业基础第一讲习题.xlsx' },

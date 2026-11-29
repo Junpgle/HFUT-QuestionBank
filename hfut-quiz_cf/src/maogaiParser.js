@@ -1,4 +1,5 @@
-import { MAOGAO_CHAPTERS, ENGLISH_CULTURE_CHAPTERS, LECTURES } from './config/quizConfig';
+import { MAOGAO_CHAPTERS, ENGLISH_CULTURE_CHAPTERS, LECTURES } from './config/quizConfig.js';
+import {withMemoryKeywords} from './deriveMemoryKeywords.js';
 
 export const parseEnglishCultureJson = (data) => {
   const questions = data?.questions || data || [];
@@ -48,7 +49,7 @@ export const parseEnglishCultureJson = (data) => {
     }
 
     const qIdNum = q.source_problem_id || (i + 1);
-    chapters[chKey].push({
+    chapters[chKey].push(withMemoryKeywords({
       id: `ENG-CUL-${qIdNum}`,
       type,
       question: q.question || '',
@@ -57,7 +58,7 @@ export const parseEnglishCultureJson = (data) => {
       explanation: q.explanation || '暂无解析',
       category: categoryName,
       lectureId: chId,
-    });
+    },'english-culture',q.memoryKeywords));
   }
 
   return chapters;
@@ -93,7 +94,7 @@ export const parseHgdmyMaogaiJson = (data) => {
       }
     }
 
-    list.push({
+    list.push(withMemoryKeywords({
       id: `HGD-MG-${i + 1}`,
       type,
       question: q.stem || '',
@@ -102,7 +103,7 @@ export const parseHgdmyMaogaiJson = (data) => {
       explanation: q.analysis || '暂无解析',
       category: '全部题目',
       lectureId: 1,
-    });
+    },'hgdmy-maogai',q.memoryKeywords));
   }
 
   return { '1': list };
@@ -197,7 +198,7 @@ export const parseMaogaiJson = (data) => {
       }
     }
 
-    chapters[chKey].push({
+    chapters[chKey].push(withMemoryKeywords({
       id: finalId,
       type,
       question: q['题干'] || '',
@@ -206,7 +207,7 @@ export const parseMaogaiJson = (data) => {
       explanation: q['解析'] || '暂无解析',
       category: chapterMap[chKey] || `第${chKey}章`,
       lectureId: chId,
-    });
+    },'maogai',q.memoryKeywords));
   }
 
   return chapters;
@@ -292,7 +293,7 @@ export const parseOldFormatData = (rows, lectureId, lectureName) => {
     }
     if (!displayCat) displayCat = fallbackName;
 
-    questions.push({
+    questions.push(withMemoryKeywords({
       id: `OLD-${lectureId}-${i}`,
       type,
       question: qText,
@@ -301,7 +302,7 @@ export const parseOldFormatData = (rows, lectureId, lectureName) => {
       explanation: exp || '暂无解析',
       category: displayCat,
       lectureId,
-    });
+    },'innovation'));
   }
   return questions;
 };
@@ -349,7 +350,7 @@ export const parseExcelData = (rows, lectureId, lectureName) => {
     }
 
     if (options.length === 0) continue;
-    questions.push({
+    questions.push(withMemoryKeywords({
       id: `L${lectureId}-${i}`,
       type,
       question: content,
@@ -358,7 +359,7 @@ export const parseExcelData = (rows, lectureId, lectureName) => {
       explanation: explanation || '暂无解析',
       category: resolvedName,
       lectureId,
-    });
+    },'innovation'));
   }
   return questions;
 };

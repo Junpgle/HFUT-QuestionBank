@@ -8,7 +8,7 @@ export function splitMemoryKeywords(value,keywords){
   let at=0;
   while(at<text.length){
     let index=-1,term='';
-    for(const k of terms){const i=text.indexOf(k,at);if(i>=0&&(index<0||i<index)){index=i;term=k;}}
+    for(const k of terms){let i=text.indexOf(k,at);while(i>=0&&((/^[A-Za-z0-9]/.test(k)&&/[A-Za-z0-9]/.test(text[i-1]||''))||(/[A-Za-z0-9]$/.test(k)&&/[A-Za-z0-9]/.test(text[i+k.length]||''))))i=text.indexOf(k,i+1);if(i>=0&&(index<0||i<index)){index=i;term=k;}}
     if(index<0){parts.push({text:text.slice(at),highlight:false});break;}
     if(index>at)parts.push({text:text.slice(at,index),highlight:false});
     parts.push({text:term,highlight:true});

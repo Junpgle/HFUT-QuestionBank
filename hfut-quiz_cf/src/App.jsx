@@ -62,6 +62,7 @@ import {
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
+import {withMemoryKeywords} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
 import {
     getCachedThread,
@@ -1097,6 +1098,7 @@ function App() {
                         options: Array.isArray(x.options) ? x.options : (Array.isArray(x.opts) ? x.opts : []),
                         rawAnswer: Array.isArray(x.rawAnswer) ? x.rawAnswer : (Array.isArray(x.answer) ? x.answer : []),
                         explanation: x.explanation || x.exp || '',
+                        ...(Array.isArray(x.memoryKeywords)?{memoryKeywords:x.memoryKeywords}:{}),
                         category: x.category || '',
                         lectureId: Number(k)
                     })).filter(q => q.question && q.options && q.options.length > 0);
@@ -1134,6 +1136,13 @@ function App() {
                     throw new Error("自定义题库本地缓存为空或已损坏，请重新上传。");
                 }
                 
+                if (subject.id === 'innovation' && cachedBank && isValidBank(cachedBank) && Number(cachedVer) !== BANK_CACHE_VERSION) {
+                    const upgraded=Object.fromEntries(Object.entries(cachedBank).map(([id,items])=>[id,items.map(q=>withMemoryKeywords(q,'innovation',q.memoryKeywords))]));
+                    setAllQuestionBank(upgraded);
+                    await safeSet(cacheKey,upgraded);
+                    await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                    setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);return;
+                }
                 if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(cachedBank[1]) && cachedBank[1].length===254 && cachedBank[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
                         setAllQuestionBank(cachedBank);
@@ -1157,7 +1166,7 @@ function App() {
                 if (subject.id === 'maogai') {
                     setBankProgress('正在加载毛概题库...');
                     try {
-                        const url = '/maogai_full.json';
+                        const url = '/maogai_full.json?revision=keywords-1';
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1183,7 +1192,7 @@ function App() {
                 if (subject.id === 'hgdmy-maogai') {
                     setBankProgress('正在加载马院毛概题库...');
                     try {
-                        const url = '/hgdmy-maogai.json';
+                        const url = '/hgdmy-maogai.json?revision=keywords-1';
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1209,7 +1218,7 @@ function App() {
                 if (subject.id === 'english-culture') {
                     setBankProgress('正在加载英语国家社会与文化题库...');
                     try {
-                        const url = '/english-culture.json';
+                        const url = '/english-culture.json?revision=keywords-1';
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1327,7 +1336,7 @@ function App() {
         setBankPercent(0);
         if (subject.id === 'maogai') {
             try {
-                const url = '/maogai_full.json';
+                const url = '/maogai_full.json?revision=keywords-1';
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
@@ -1351,7 +1360,7 @@ function App() {
         }
         if (subject.id === 'hgdmy-maogai') {
             try {
-                const url = '/hgdmy-maogai.json';
+                const url = '/hgdmy-maogai.json?revision=keywords-1';
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
@@ -1375,7 +1384,7 @@ function App() {
         }
         if (subject.id === 'english-culture') {
             try {
-                const url = '/english-culture.json';
+                const url = '/english-culture.json?revision=keywords-1';
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();

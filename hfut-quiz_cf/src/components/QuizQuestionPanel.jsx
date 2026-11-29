@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { MemoryKeywordText } from './MemoryKeywordText';
+import { MemoryKeywordText, memoryKeywordClass } from './MemoryKeywordText';
+import { splitMemoryKeywords } from '../utils/memoryKeywords.js';
 import { BookOpen, CheckCircle, CheckSquare, Download, Lightbulb, Loader2, Star, X, XCircle } from 'lucide-react';
 import { getQuestionTypeBadgeClass, getQuestionTypeLabel } from '../utils/questionType';
 import { getFillHint, gradeFill, parseFillAnswer } from '../utils/fillAnswer';
@@ -82,7 +83,7 @@ export function QuizQuestionPanel({
   };
 
   const questionSegments = translateEnabled
-    ? String(currentQ?.question || '').split(/([A-Za-z]+(?:'[A-Za-z]+)?)/g)
+    ? splitMemoryKeywords(currentQ?.question || '',memoryKeywords).flatMap(part=>part.text.split(/([A-Za-z]+(?:'[A-Za-z]+)?)/g).filter(Boolean).map(seg=>({seg,highlight:part.highlight})))
     : [];
 
   return (
@@ -171,8 +172,8 @@ export function QuizQuestionPanel({
         onMouseUp={handleQuestionMouseUp}
         className="text-lg md:text-2xl font-bold text-slate-900 leading-relaxed mb-4 dark:text-slate-100"
       >
-        {memoryKeywords?.length ? <MemoryKeywordText text={currentQ.question} keywords={memoryKeywords}/> : translateEnabled ? (
-          questionSegments.map((seg, idx) => {
+        {translateEnabled ? (
+          questionSegments.map(({seg,highlight}, idx) => {
             if (!seg) return null;
             if (/^[A-Za-z]+(?:'[A-Za-z]+)?$/.test(seg)) {
               const isSelectedWord = activeLookup.tokenIndex === idx;
@@ -188,8 +189,9 @@ export function QuizQuestionPanel({
                       handleTranslateText(seg, idx);
                     }
                   }}
+                  data-memory-keyword={highlight?true:undefined}
                   title="点击查看离线翻译"
-                  className={`cursor-pointer rounded px-0.5 transition-colors ${
+                  className={`cursor-pointer rounded px-0.5 transition-colors ${highlight?memoryKeywordClass:''} ${
                     isSelectedWord
                       ? 'bg-blue-100 text-blue-700 underline decoration-blue-400 decoration-dotted underline-offset-4 dark:bg-blue-900/60 dark:text-blue-200'
                       : 'hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/40 dark:hover:text-blue-300'
@@ -199,10 +201,10 @@ export function QuizQuestionPanel({
                 </span>
               );
             }
-            return <span key={idx}>{seg}</span>;
+            return highlight?<mark key={idx} data-memory-keyword className={memoryKeywordClass}>{seg}</mark>:<span key={idx}>{seg}</span>;
           })
         ) : (
-          currentQ.question
+          <MemoryKeywordText text={currentQ.question} keywords={memoryKeywords}/>
         )}
       </h2>
       {translateEnabled && activeLookup.result && (

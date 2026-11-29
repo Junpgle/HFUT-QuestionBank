@@ -27,6 +27,8 @@ test('automatic redirect explains why; consent controls share one dialog on mobi
  await page.getByRole('button',{name:'查看并管理授权'}).click();
  const d=page.getByRole('dialog');await expect(d).toBeVisible();
  await expect(d.getByRole('button',{name:'保存授权设置'})).toBeDisabled();
+ await expect(d.getByRole('radio')).toHaveCount(2);
+ await d.getByRole('radio',{name:/同意，启用云服务/}).check();
  await d.getByRole('checkbox').nth(0).check();await d.getByRole('checkbox').nth(1).check();
  await d.getByRole('button',{name:'保存授权设置'}).click();
  await expect(page.getByRole('heading',{name:'隐私授权已完成'})).toBeVisible();
@@ -38,7 +40,7 @@ test('manual account visit on desktop has no redirect notice, withdrawal and del
  await expect(page.getByText('已授权',{exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
  await page.getByRole('button',{name:'管理授权',exact:true}).click();
- const d=page.getByRole('dialog');await d.getByRole('radio',{name:/不授权云服务/}).check();await d.getByRole('checkbox').check();await d.getByRole('button',{name:'保存授权设置'}).click();
+ const d=page.getByRole('dialog');await d.getByRole('radio',{name:/不同意，仅本地学习/}).check();await d.getByRole('checkbox').check();await d.getByRole('button',{name:'保存授权设置'}).click();
  await expect(page.getByText('已暂停',{exact:true}).first()).toBeVisible();
  await page.getByRole('button',{name:'注销账号',exact:true}).click();
  await expect(d.getByRole('button',{name:'永久注销账号'})).toBeDisabled();

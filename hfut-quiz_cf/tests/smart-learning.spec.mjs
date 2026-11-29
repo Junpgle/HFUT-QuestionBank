@@ -386,3 +386,23 @@ test('favorite can be toggled during learning and recall without advancing the q
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
 });
+
+
+test('skipping types and individual questions changes the plan without recording an attempt',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await open(page);
+ await page.getByLabel('跳过填空题').check();await page.getByLabel('跳过简答题').check();
+ await plan(page);
+ await expect(page.getByText('已排除 2 题')).toBeVisible();
+ await button(page,'开始今日学习').click();
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ page.once('dialog',d=>d.accept());await button(page,'跳过此题').click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+ await returnPlan(page);await expect(page.getByText('已排除 3 题')).toBeVisible();
+ await page.reload();await expect(page.getByText('已排除 3 题')).toBeVisible();
+ await button(page,'手动跳过的题目（1）').click();await button(page,'恢复').click();
+ await expect(page.getByText('已排除 2 题')).toBeVisible();
+ await page.getByLabel('跳过填空题').uncheck();await page.getByLabel('跳过简答题').uncheck();
+ await expect(page.getByText('已排除 0 题')).toBeVisible();
+});

@@ -308,3 +308,13 @@ test('bridge practice never overrides daily deferral or creates unnecessary revi
  assert.equal(chooseNext({ids:['a','b'],state,now:t+190000}),null);
  assert.equal(chooseNext({ids:['b'],state,now:t+190000}),null);
 });
+
+
+test('learning exclusions filter scope, question types and explicit IDs without changing the bank',async()=>{
+ const {eligibleLearningQuestions,normalizeExclusions}=await import('./session.js');
+ const bank=[{id:'a',type:'single',category:'one'},{id:'b',type:'fill',category:'one'},{id:'c',type:'big',category:'two'},{id:'d',type:'multiple',category:'one'}];
+ const exclusions=normalizeExclusions({types:['fill','big','invalid','fill'],ids:['d','d']});
+ assert.deepEqual(eligibleLearningQuestions(bank,'all',exclusions).map(q=>q.id),['a']);
+ assert.deepEqual(eligibleLearningQuestions(bank,'one',{types:['fill'],ids:[]}).map(q=>q.id),['a','d']);
+ assert.equal(bank.length,4);
+});

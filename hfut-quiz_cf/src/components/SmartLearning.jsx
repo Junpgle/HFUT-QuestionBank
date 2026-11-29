@@ -25,7 +25,7 @@ import {QuizQuestionPanel} from './QuizQuestionPanel';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {QuestionCompare} from './QuestionCompare';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
-import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions} from '../learning/session';
+import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
 import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
@@ -43,6 +43,8 @@ const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeo
 export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
+  const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
+  const [showExcluded,setShowExcluded]=useState(false);
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
   const [active,setActive]=useState(false),[extra,setExtra]=useState(false),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
   const [history,setHistory]=useState([]),[historyIndex,setHistoryIndex]=useState(null);
@@ -55,7 +57,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const all=useMemo(()=>Object.values(bank).flat().filter(q=>q?.id),[bank]);
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
-  const ids=useMemo(()=>[...new Set(all.filter(q=>!state.plan||state.plan.scope==='all'||q.category===state.plan.scope).map(q=>q.id))],[all,state.plan]);
+  const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
   const plan=state.plan?dailyPlan(ids,state.cards,state.plan,now):null;
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
   const todayIds=useMemo(()=>todayQuestionIds({ids,state,now,priorityIds:priority}),[ids,state,now,priority]);
@@ -122,7 +124,19 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const completedReviews=ids.filter(id=>state.todayCounts[localDay(now)]?.has(id)).length;
   const activity=useMemo(()=>scopedActivity(ids,state.byQuestion),[ids,state.byQuestion]);
   const waitUntil=nextShortTime(ids,state,now);
-  const previewIds=all.filter(q=>scope==='all'||q.category===scope).map(q=>q.id);
+  const previewIds=eligibleLearningQuestions(all,scope,exclusions).map(q=>q.id);
+  const excludedQuestions=all.filter(q=>exclusions.ids.includes(q.id));
+  const excludedCount=all.length-eligibleLearningQuestions(all,'all',exclusions).length;
+  function updateExclusions(next){
+    setExclusions(next);
+    if(!writeExclusions(user,subject,next))setError('无法保存跳过设置，本次学习仍会应用。');
+  }
+  function skipCurrent(){
+    if(locked||!task||!q)return;
+    updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,q.id])]});
+    draftRef.current=null;setDraft(null);writeDraft(user,subject,null);
+    setHistoryIndex(null);setInspectId(null);setTask(null);setNow(Date.now());
+  }
   const preview=exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:Math.max(0,Number(reserve)||0)},now):null;
   const probabilities=ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
@@ -134,7 +148,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   useEffect(()=>{if(task)scrollRef.current?.scrollTo({top:0});},[task]);
 
   function saveAnswer(answer){const d={...(draftRef.current||draft),answer};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));}
-  function start(extraMode=false,id=null){if(id&&state.cards[id]&&!canRetryToday(state.cards[id],now)){setError('此题今天连续回忆未成功，已安排次日继续巩固。');return;}setInspectId(null);setShowLearnedGrid(false);setSessionQuestionIds([...new Set([...todayIds,...(id?[id]:canResume?[draft.task.id]:[])])]);setExtra(extraMode);setActive(true);setHistory([]);setHistoryIndex(null);if(id){const t={id,kind:state.cards[id]?.pendingRelearn?'relearn':state.cards[id]?'recall':'intro'};const d={task:t,version:cardVersion(state.cards[id]),exam:state.plan.exam,scope:state.plan.scope,answer:{}};draftRef.current=d;setDraft(d);writeDraft(user,subject,d);setTask(t);}else {draftRef.current=canResume?draft:null;if(!canResume){setDraft(null);writeDraft(user,subject,null);}setTask(null);}}
+  function start(extraMode=false,id=null){if(!ids.length||(id&&!ids.includes(id))){setError('当前学习范围没有可学习的题目，请调整跳过设置。');return;}if(id&&state.cards[id]&&!canRetryToday(state.cards[id],now)){setError('此题今天连续回忆未成功，已安排次日继续巩固。');return;}setInspectId(null);setShowLearnedGrid(false);setSessionQuestionIds([...new Set([...todayIds,...(id?[id]:canResume?[draft.task.id]:[])])]);setExtra(extraMode);setActive(true);setHistory([]);setHistoryIndex(null);if(id){const t={id,kind:state.cards[id]?.pendingRelearn?'relearn':state.cards[id]?'recall':'intro'};const d={task:t,version:cardVersion(state.cards[id]),exam:state.plan.exam,scope:state.plan.scope,answer:{}};draftRef.current=d;setDraft(d);writeDraft(user,subject,d);setTask(t);}else {draftRef.current=canResume?draft:null;if(!canResume){setDraft(null);writeDraft(user,subject,null);}setTask(null);}}
   async function download(){try{const current=await loadLearning(user,subject);const url=URL.createObjectURL(new Blob([JSON.stringify(makeBackup(subject,current.events),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Qbank-智能学习-'+subject+'-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError('备份导出失败');}}
   async function readBackup(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>LIMIT)throw Error('备份文件超过 20 MB 上限');setBackupPreview(parseBackup(await file.text(),subject,all.map(q=>q.id)));setError('');}catch(err){setBackupPreview(null);setError(err.message||'备份格式错误');}}
   async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
@@ -226,6 +240,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         onCurrent={returnCurrent}
         onAnswer={saveAnswer}
         onExit={leave}
+        onSkip={!isHistory&&task?skipCurrent:undefined}
         onDone={async rating=>{
           const snapAnswer={...(draftRef.current||draft)?.answer};
           const snap={task,q,answer:snapAnswer,rating};
@@ -320,6 +335,23 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         </div>
         <input id="learning-shuffle-options" type="checkbox" role="switch" checked={shuffleOptions} disabled={locked} onChange={e=>{const enabled=e.target.checked;setShuffleOptions(enabled);if(!writeShuffleOptions(user,enabled))setError('无法保存选项顺序设置，本次学习仍会使用当前设置。');}} className="sr-only peer"/>
         <label htmlFor="learning-shuffle-options" aria-hidden="true" className="relative shrink-0 cursor-pointer w-11 h-6 rounded-full bg-slate-300 dark:bg-slate-600 peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-disabled:opacity-50 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"/>
+      </div>
+      <div className="mb-4 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div><h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">跳过学习</h3><p className="text-xs text-slate-500 dark:text-slate-400 mt-1">勾选不考的题型，或在学习时跳过单题。不会记为答错或已掌握。</p></div>
+          <span className="shrink-0 text-xs text-slate-500 tabular-nums">已排除 {excludedCount} 题</span>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          {LEARNING_TYPES.filter(type=>all.some(q=>q.type===type)).map(type=><label key={type} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <input type="checkbox" checked={exclusions.types.includes(type)} disabled={locked} onChange={e=>updateExclusions({...exclusions,types:e.target.checked?[...exclusions.types,type]:exclusions.types.filter(t=>t!==type)})} className="rounded border-slate-300 text-blue-600"/>
+            跳过{({single:'单选题',multiple:'多选题',judgment:'判断题',fill:'填空题',big:'简答题'})[type]}
+          </label>)}
+        </div>
+        {excludedQuestions.length>0&&<div className="space-y-2">
+          <div className="flex items-center justify-between gap-2"><button type="button" aria-expanded={showExcluded} onClick={()=>setShowExcluded(v=>!v)} className="text-xs font-semibold text-blue-600 dark:text-blue-400">手动跳过的题目（{excludedQuestions.length}）</button><button type="button" disabled={locked} onClick={()=>updateExclusions({...exclusions,ids:[]})} className="text-xs text-slate-500 hover:text-blue-600">恢复全部单题</button></div>
+          {showExcluded&&<div className="max-h-56 overflow-y-auto space-y-2">{excludedQuestions.map(item=><div key={item.id} className="flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800"><span className="flex-1 text-xs leading-relaxed break-words">{item.question}</span><button type="button" disabled={locked} onClick={()=>updateExclusions({...exclusions,ids:exclusions.ids.filter(id=>id!==item.id)})} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">恢复</button></div>)}</div>}
+        </div>}
+        {!previewIds.length&&<p className="text-xs text-amber-600 dark:text-amber-400">当前范围没有可学习的题目，请取消部分排除设置。</p>}
       </div>
       <div className="flex flex-col gap-2.5 pt-3.5 border-t border-slate-100 dark:border-slate-800">
         {!plan&&(
@@ -490,7 +522,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                     <button
                       type="button"
                       className={btnPrimary+' py-4 text-base'}
-                      disabled={locked}
+                      disabled={locked||!ids.length}
                       onClick={()=>start(false)}
                     >
                       <Play size={18} aria-hidden="true"/>
@@ -566,7 +598,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                     <button
                       type="button"
                       className={btnPrimary+' w-full py-3.5 text-base'}
-                      disabled={locked}
+                      disabled={locked||!ids.length}
                       onClick={()=>start(false)}
                     >
                       <Play size={18} aria-hidden="true"/>
@@ -656,7 +688,7 @@ function SmartLearningSession({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onExit,onDone,
+  onAnswer,onExit,onDone,onSkip,
 }){
   useEffect(()=>{
     const onKey=e=>{
@@ -779,6 +811,7 @@ function SmartLearningSession({
                 onCurrent={onCurrent}
                 onAnswer={onAnswer}
                 onDone={onDone}
+                onSkip={onSkip}
               />
             ):(
               <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 shadow-sm border border-slate-200 text-center dark:bg-slate-900 dark:border-slate-800">
@@ -890,7 +923,7 @@ function SmartLearningQuestion({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onDone,
+  onAnswer,onDone,onSkip,
 }){
   const intro=task.kind==='intro';
   const selected=answer.selected||[],inputs=answer.inputs||[],result=answer.result||null;
@@ -906,6 +939,7 @@ function SmartLearningQuestion({
   const relearning=!isHistory&&(task.kind==='relearn'||(!intro&&answer.relearning===true));
   const show=isHistory||intro||relearning||result!==null;
   // Comparison is safe whenever the answer is already revealed, including study-only stages.
+  const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
   const isFavorited=!!favoriteIds?.has(q.id);
   const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions}/>;
@@ -943,7 +977,7 @@ function SmartLearningQuestion({
     const onKey=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
       const focused=e.target?.closest?.('button');
-      if(focused?.closest('[data-question-compare],[data-question-favorite]')&&(e.key==='Enter'||e.key===' '))return;
+      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip]')&&(e.key==='Enter'||e.key===' '))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
@@ -1081,6 +1115,7 @@ function SmartLearningQuestion({
               </span>
               {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
+                {skipAction}
                 {compareAction}
                 {favoriteAction&&<QuestionFavoriteButton isFavorited={isFavorited} onToggleFavorite={favoriteAction}/>}
               </div>
@@ -1101,7 +1136,7 @@ function SmartLearningQuestion({
             currentQ={shuffledQ}
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
             isAnswered={show}
-            headerAction={compareAction}
+            headerAction={<>{skipAction}{compareAction}</>}
             isFavorited={isFavorited}
             onToggleFavorite={favoriteAction}
             selectedIndices={['single','multiple'].includes(q.type)?order.flatMap((i,k)=>selected.includes(i)?[k]:[]):selected}

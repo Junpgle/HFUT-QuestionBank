@@ -21,3 +21,20 @@ export function readShuffleOptions(user){
 export function writeShuffleOptions(user,enabled){
   try{localStorage.setItem(shuffleKey(user),enabled?'on':'off');return true;}catch{return false;}
 }
+
+// Per-account, per-subject exclusions affect scheduling only, never memory events.
+export const LEARNING_TYPES=['single','multiple','judgment','fill','big'];
+const exclusionKey=(user,subject)=>'qbank:learning-exclusions:v1:'+String(user?.id??'guest')+':'+subject;
+export function normalizeExclusions(value){
+  return {types:[...new Set(Array.isArray(value?.types)?value.types.filter(t=>LEARNING_TYPES.includes(t)):[])],ids:[...new Set(Array.isArray(value?.ids)?value.ids.filter(id=>typeof id==='string'&&id.length>0):[])]};
+}
+export function readExclusions(user,subject){
+  try{return normalizeExclusions(JSON.parse(localStorage.getItem(exclusionKey(user,subject))||'null'));}catch{return normalizeExclusions(null);}
+}
+export function writeExclusions(user,subject,value){
+  try{localStorage.setItem(exclusionKey(user,subject),JSON.stringify(normalizeExclusions(value)));return true;}catch{return false;}
+}
+export function eligibleLearningQuestions(questions,scope,exclusions){
+  const {types,ids}=normalizeExclusions(exclusions),blockedTypes=new Set(types),blockedIds=new Set(ids);
+  return questions.filter(q=>q?.id&&(!scope||scope==='all'||q.category===scope)&&!blockedTypes.has(q.type)&&!blockedIds.has(q.id));
+}

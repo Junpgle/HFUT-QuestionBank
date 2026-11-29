@@ -66,6 +66,7 @@ npm run dev
 | [开发与部署](docs/development.md) | 项目结构、构建、数据库迁移 |
 | [同步与后端机制](docs/architecture.md) | 智能学习调度、云同步、统计及扩展 API |
 | [更新日志](docs/changelog.md) | 版本历史 |
+| [贡献指南](CONTRIBUTING.md) | 投稿题库、题目勘误、功能开发 |
 
 ## 致谢与声明
 
@@ -73,4 +74,4 @@ npm run dev
 
 新增六门智慧马院题库整理自 [SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测，相关内容遵循 [CC BY-NC-SA 4.0](hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，详见[来源声明](hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。
 
-如果 Qbank 对你的复习有帮助，欢迎 Star，也欢迎通过 Issues 提出勘误和功能建议。
+如果 Qbank 对你的复习有帮助，欢迎 Star！也欢迎[贡献新题库、补充解析或纠正题目](CONTRIBUTING.md)，让更多同学受益。

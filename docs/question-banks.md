@@ -1,6 +1,6 @@
 # 内置题库与来源
 
-[返回项目首页](../README.md) · [文档目录](README.md)
+[返回项目首页](../README.md) · [文档目录](README.md) · [贡献新题库](../CONTRIBUTING.md)
 
 ## 内置题库
 

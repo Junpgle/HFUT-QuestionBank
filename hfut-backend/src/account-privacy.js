@@ -6,10 +6,10 @@ export function privacyStatus(row){
  const accountAccepted=!withdrawn&&row?.policy_version===POLICY_VERSION&&!!row?.terms_accepted_at&&!!row?.transfer_accepted_at;
  const mode=accountAccepted&&['local','cloud'].includes(row?.mode)?row.mode:null;
  const accepted=!!mode;
- return {version:POLICY_VERSION,accountAccepted,accepted,mode,cloudSync:mode==='cloud',shareStats:accepted&&Number(row?.share_stats)===1,state:withdrawn?'withdrawn':accepted?'accepted':accountAccepted?'pending':row?.policy_version?'outdated':'pending',consent:row?.policy_version?{policy_version:row.policy_version,terms_accepted_at:row.terms_accepted_at,transfer_accepted_at:row.transfer_accepted_at}:null,withdrawal:row?.withdrawn_at?{scope:row.scope,withdrawn_at:row.withdrawn_at,resumed_at:row.resumed_at||null}:null};
+ return {version:POLICY_VERSION,accountAccepted,accepted,mode,cloudSync:mode==='cloud',shareStats:accepted&&Number(row?.share_stats)===1,statsEpoch:accepted&&Number(row?.share_stats)===1?row.stats_epoch:null,state:withdrawn?'withdrawn':accepted?'accepted':accountAccepted?'pending':row?.policy_version?'outdated':'pending',consent:row?.policy_version?{policy_version:row.policy_version,terms_accepted_at:row.terms_accepted_at,transfer_accepted_at:row.transfer_accepted_at}:null,withdrawal:row?.withdrawn_at?{scope:row.scope,withdrawn_at:row.withdrawn_at,resumed_at:row.resumed_at||null}:null};
 }
 export async function readPrivacyStatus(db,uid){
- const row=await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at,p.mode,p.share_stats
+ const row=await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at,p.mode,p.share_stats,p.stats_epoch
  FROM Users u LEFT JOIN AccountConsents a ON a.user_id=u.id
  LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id LEFT JOIN AccountLearningPreferences p ON p.user_id=u.id WHERE u.id=?`).bind(uid).first();
  return privacyStatus(row);
@@ -64,7 +64,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
         ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
         terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION,uid),
         db.prepare('UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL').bind(uid));
-      statements.push(db.prepare(`INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,updated_at) SELECT id,?,?,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1 ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,share_stats=excluded.share_stats,updated_at=excluded.updated_at`).bind(body.mode,body.shareStats?1:0,uid));
+      statements.push(db.prepare(`INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,stats_epoch,updated_at) SELECT id,?,?,?,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1 ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,share_stats=excluded.share_stats,stats_epoch=CASE WHEN AccountLearningPreferences.share_stats=1 AND excluded.share_stats=1 THEN AccountLearningPreferences.stats_epoch ELSE excluded.stats_epoch END,updated_at=excluded.updated_at`).bind(body.mode,body.shareStats?1:0,body.shareStats?crypto.randomUUID():null,uid));
       const index=statements.length-1;
       if(body.mode==='local')statements.push(db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid));
       const results=await db.batch(statements);

@@ -255,7 +255,7 @@ app.post('/api/sync-all', async (c) => {
       mergedProgress=await mergeUserProgress(c.env.DB,user.id,{legacy:progress});
     }
 
-    const attemptStats=prepareAnonymousStats(c.env.DB,stats,privacy.shareStats);
+    const attemptStats=prepareAnonymousStats(c.env.DB,stats,privacy.shareStats,privacy.statsEpoch);
     const statsStatements = attemptStats.statements;
     if (statsStatements.length > 0) {
       writeTasks.push(...statsStatements);
@@ -319,7 +319,7 @@ app.get('/api/SystemConfig', async (c) => {
 app.post('/api/batchRecord', async (c) => {
   try {
     const { results } = await c.req.json();
-    const attemptStats=prepareAnonymousStats(c.env.DB,results,c.get('privacy').shareStats);
+    const attemptStats=prepareAnonymousStats(c.env.DB,results,c.get('privacy').shareStats,c.get('privacy').statsEpoch);
     const batch=attemptStats.statements;
     if(batch.length)await c.env.DB.batch(batch);
     return c.json({success:true,statsAck:attemptStats.ack});

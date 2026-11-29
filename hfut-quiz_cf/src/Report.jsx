@@ -84,7 +84,7 @@ function Report() {
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
   const [customSubjects, setCustomSubjects] = useState([]);
-  const allSubjects = useMemo(() => [...SUBJECTS, ...customSubjects], [customSubjects]);
+  const allSubjects = useMemo(() => [...(currentUser?SUBJECTS:[]), ...customSubjects], [currentUser,customSubjects]);
   const [customBanks, setCustomBanks] = useState({});
 
   const [selectedSubject, setSelectedSubject] = useState(() => {
@@ -93,10 +93,11 @@ function Report() {
     if (queryIndex !== -1) {
       const searchParams = new URLSearchParams(hash.substring(queryIndex));
       const sub = searchParams.get('subject');
-      if (sub) return sub;
+      if (sub&&(currentUser||sub.startsWith('custom_'))) return sub;
     }
-    return 'innovation';
+    return currentUser?'innovation':'';
   });
+  useEffect(()=>{if(!currentUser&&!selectedSubject&&customSubjects.length)setSelectedSubject(customSubjects[0].id);},[currentUser,selectedSubject,customSubjects]);
   const [data, setData] = useState(null);
 
   const [innovationBank, setInnovationBank] = useState({});
@@ -320,11 +321,7 @@ function Report() {
 
       await Promise.all([
         cloudPromise,
-        loadInnovation(),
-        loadMaogai(),
-        loadHgdmy(),
-        loadEnglishCulture(),
-        loadCulturalRelics(),
+        ...(currentUser?[loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics()]:[]),
         loadCustom(),
         loadLocalProgress()
       ]);
@@ -368,6 +365,7 @@ function Report() {
     const isEnglishCulture = qid.startsWith('ENG-CUL-');
     const isCulturalRelics = qid.startsWith('RELICS-');
     const isCustom = qid.startsWith('custom_');
+    if (!currentUser&&(!selectedSubject||!selectedSubject.startsWith('custom_')))return false;
     if (selectedSubject && selectedSubject.startsWith('custom_')) {
       return qid.startsWith(selectedSubject);
     }

@@ -90,10 +90,10 @@ test('old accounts, withdrawal and re-consent are enforced; rights remain access
 
 test('local mode preserves account access and rejects cloud writes; stats preference is independent',async()=>{
  const {db,call}=setup();
- const s=await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'local',shareStats:true});assert.equal(s.status,200);assert.equal(s.data.accepted,true);assert.equal(s.data.cloudSync,false);assert.equal(s.data.shareStats,true);
+ const s=await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'local',shareStats:true});assert.equal(s.status,200);assert.equal(s.data.accepted,true);assert.equal(s.data.cloudSync,false);assert.equal(s.data.shareStats,true);assert.ok(s.data.statsEpoch);
  assert.throws(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  assert.throws(()=>db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'innovation','blocked-local','{}'));
- const off=await call('privacy',{policyVersion:POLICY_VERSION,mode:'local',shareStats:false});assert.equal(off.data.shareStats,false);assert.equal(off.data.accepted,true);
+ const off=await call('privacy',{policyVersion:POLICY_VERSION,mode:'local',shareStats:false});assert.equal(off.data.shareStats,false);assert.equal(off.data.accepted,true);assert.equal(off.data.statsEpoch,null);
  const cloud=await call('privacy',{policyVersion:POLICY_VERSION,mode:'cloud',shareStats:false});assert.equal(cloud.data.cloudSync,true);assert.doesNotThrow(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  const id='00000000-0000-4000-8000-000000000123';const stmt=db.prepare('INSERT OR IGNORE INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES(?,?,?,?,?,?)');stmt.run(id,'L1-1','题','第一讲',0,'A');stmt.run(id,'L1-1','题','第一讲',0,'A');const receipt=db.prepare('SELECT * FROM AnonymousAttemptReceipts WHERE attempt_id=?').get(id);assert.equal(receipt.question_id,null);assert.equal(receipt.is_correct,null);assert.equal(db.prepare('SELECT total_attempts FROM QuestionStats WHERE question_id=?').get('L1-1').total_attempts,3);
 });

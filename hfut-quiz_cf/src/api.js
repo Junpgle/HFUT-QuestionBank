@@ -123,8 +123,8 @@ export const api = {
   },
 
   rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));}return status;},
-  async readPrivacyConsent(){return this.rememberPrivacy(await this.request('/account/privacy'));},
-  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){return this.rememberPrivacy(await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'}));},
+  async readPrivacyConsent(){const token=getToken();const status=await this.request('/account/privacy');return token===getToken()?this.rememberPrivacy(status):null;},
+  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'});return token===getToken()?this.rememberPrivacy(status):null;},
   async withdrawPrivacyConsent(scope){return this.rememberPrivacy(await this.request('/account/privacy/withdraw','POST',{scope,confirm:true}));},
   async exportAccountData(){
     const start=await this.request('/account/export');if(!Array.isArray(start?.sections))throw Error('无法读取数据导出目录');

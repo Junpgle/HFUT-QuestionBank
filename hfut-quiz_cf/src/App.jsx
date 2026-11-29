@@ -2005,7 +2005,7 @@ function App() {
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
         if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
         if(statsBuffer.current.some(s=>s.attemptId===attemptId))return;
-        const attempt={attemptId,questionId,isCorrect:!!isCorrect,questionTitle,category,userAnswer};
+        const attempt={attemptId,questionId,isCorrect:!!isCorrect,questionTitle,category,userAnswer:userAnswer==='忘记了'||/^[A-Z]{1,26}$/.test(userAnswer)?userAnswer:'Unknown',statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
         statsBuffer.current.push(attempt);
         try{await writeStats(uid,[attempt]);}catch(err){console.error('答题统计本地保存失败',err);setSyncMsg('答题统计待保存');}
         scheduleProgressSync();
@@ -2019,7 +2019,7 @@ function App() {
             action:'answer',source:'smart-learning',isCorrect:attempt.personalCorrect,
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp
         },...prev]);
-        if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.userAnswer,attempt.attemptId);
+        if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
     };
     const getQuestionDetails = (questionId) => {
         for (const lectureId in allQuestionBank) {
@@ -2749,7 +2749,7 @@ function App() {
         setSelectedByQuestion(prev => ({...prev, [currentQ.id]: []}));
         setShowExplanation(true);
         applyResultStats(currentQ.id, isCorrect, {countMastered: !usedHint});
-        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, answerText.slice(0, 60));
+        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, 'Unknown');
         setHistory(prev => [{
             id: crypto.randomUUID(),
             questionId: currentQ.id,

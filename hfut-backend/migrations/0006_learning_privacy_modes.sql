@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS AccountLearningPreferences (
  user_id INTEGER PRIMARY KEY REFERENCES Users(id) ON DELETE CASCADE,
  mode TEXT NOT NULL CHECK(mode IN ('local','cloud')),
  share_stats INTEGER NOT NULL CHECK(share_stats IN (0,1)),
+ stats_epoch TEXT,
  updated_at TEXT NOT NULL
 );
 -- A receipt is only a random per-attempt deduplication ID after transaction commit.

@@ -8,7 +8,7 @@ export function learningAttempt(q,task,answer,rating,event){
   const personalCorrect=subjective?rating>=3:isCorrect&&rating>=2;
   const userAnswer=q.type==='fill'?(answer.inputs||[]).map(x=>String(x??'')).join('；'):
     subjective?String(answer.text||''):(answer.selected||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<26).sort((a,b)=>a-b).map(x=>String.fromCharCode(65+x)).join('');
-  return {attemptId:event.id,questionId:q.id,questionTitle:q.question||'',category:q.category||'',
+  return {attemptId:event.id,questionId:q.id,questionType:q.type,questionTitle:q.question||'',category:q.category||'',
     isCorrect,personalCorrect,objective,countMastered:personalCorrect&&rating>=3,
     userAnswer:(answer.result==='forgot'?'忘记了':userAnswer).slice(0,200),timestamp:new Date(event.at).toISOString()};
 }

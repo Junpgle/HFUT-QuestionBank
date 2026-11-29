@@ -23,7 +23,7 @@ test('automatic redirect explains why; consent controls share one dialog on mobi
  await page.goto(base+'/#/report');
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
  await expect(page).toHaveURL(/reason=privacy/);
- await expect(page.getByText('隐私授权',{exact:true})).toBeVisible();
+ await expect(page.getByText('学习数据保存方式',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'查看并管理授权'}).click();
  const d=page.getByRole('dialog');await expect(d).toBeVisible();
  await expect(d.getByRole('button',{name:'保存授权设置'})).toBeDisabled();

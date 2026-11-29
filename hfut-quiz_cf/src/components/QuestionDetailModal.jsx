@@ -1,5 +1,6 @@
 import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
+import { MemoryKeywordText } from './MemoryKeywordText';
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserExplanations, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   if (!viewingRankQuestion) return null;
@@ -62,7 +63,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserEx
           </div>
         </div>
         <div className="p-6">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 leading-relaxed">{question}</h3>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 leading-relaxed"><MemoryKeywordText text={question} keywords={viewingRankQuestion.memoryKeywords}/></h3>
           <div className="space-y-3 mb-6">
             {options.map((opt, i) => {
               const isCorrect = rawAnswer.includes(i);
@@ -76,7 +77,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserEx
               return (
                 <div key={i} className={`p-4 rounded-xl border-2 text-sm flex gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/20 border-green-300 dark:border-green-800/60 text-green-900 dark:text-green-200 shadow-sm' : isFrequentlyWrong ? 'bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/60 text-red-900 dark:text-red-200 shadow-sm' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
                   <span className={`font-bold shrink-0 ${isCorrect ? 'text-green-700 dark:text-green-400' : isFrequentlyWrong ? 'text-red-700 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
-                  <span className="flex-1">{opt}</span>
+                  <span className="flex-1"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
                   {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-600 dark:text-green-400" /><span className="text-xs font-bold text-green-700 dark:text-green-400">正确答案</span></div>}
                   {isFrequentlyWrong && <div className="flex items-center gap-1 shrink-0"><XCircle size={18} className="text-red-600 dark:text-red-400" /><span className="text-xs font-bold text-red-700 dark:text-red-400">易错项 {selectionRate}%</span></div>}
                 </div>
@@ -87,7 +88,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserEx
             <div className="flex items-center gap-2 mb-3 text-indigo-900 dark:text-indigo-300 font-bold text-sm">
               <Zap size={18} className="text-indigo-600 dark:text-indigo-400" /> <span>答案解析</span>
             </div>
-            <Markdown content={explanation} size="sm" className="text-indigo-800 dark:text-indigo-200 text-sm leading-relaxed" />
+            <Markdown content={explanation} memoryKeywords={viewingRankQuestion.memoryKeywords} size="sm" className="text-indigo-800 dark:text-indigo-200 text-sm leading-relaxed" />
             {renderUserExplanations(id)}
           </div>
         </div>

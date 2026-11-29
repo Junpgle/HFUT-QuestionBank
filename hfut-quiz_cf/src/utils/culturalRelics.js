@@ -26,10 +26,12 @@ export function parseCulturalRelicsJson(data) {
       options = [...q.options];
       rawAnswer = [...q.answer];
     }
+    const fields=[q.question,q.explanation,...rawAnswer.map(i=>options[i])];
+    const memoryKeywords=Array.isArray(q.memoryKeywords)?[...new Set(q.memoryKeywords.filter(k=>typeof k==='string'&&k.trim()&&fields.some(f=>f.includes(k))))]:[];
     return {
       id: 'RELICS-' + (i + 1),
       type: q.type, question: q.question, options, rawAnswer,
-      explanation: q.explanation, category: RELICS_CHAPTERS[0].name, lectureId: 1,
+      explanation: q.explanation, memoryKeywords, category: RELICS_CHAPTERS[0].name, lectureId: 1,
     };
   }) };
 }

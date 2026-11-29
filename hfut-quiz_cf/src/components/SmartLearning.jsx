@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import MemoryReport from './MemoryReport';
 import {Markdown} from './Markdown';
+import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions} from '../learning/session';
@@ -1066,7 +1067,7 @@ function SmartLearningQuestion({
               </span>
               {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
             </div>
-            <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]">{q.question}</h2>
+            <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
             {!show&&(
               <textarea
                 value={answer.text||''}
@@ -1153,12 +1154,12 @@ function SmartLearningQuestion({
             <h3 className="text-xs font-bold uppercase tracking-wider text-green-600 dark:text-green-400">参考答案</h3>
             {relearning&&<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">重新记忆正确答案与解析，确认后再安排独立回忆。</p>}
             <div className="mt-1.5 whitespace-pre-wrap text-sm sm:text-base font-medium leading-relaxed text-slate-800 dark:text-slate-100 break-words">
-              {solution}
+              <MemoryKeywordText text={solution} keywords={q.memoryKeywords}/>
             </div>
           </div>
           {q.explanation&&(
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
-              <Markdown content={q.explanation}/>
+              <Markdown content={q.explanation} memoryKeywords={q.memoryKeywords}/>
             </div>
           )}
         </div>

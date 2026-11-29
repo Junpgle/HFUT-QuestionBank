@@ -283,3 +283,24 @@ test('one pending card can be recalled immediately while the suggested interval 
  await expect(page.getByLabel('短时强化 1/3')).toBeVisible();
  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
 });
+
+test('memory keywords appear only after revealing answers, including reference explanations',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.clock.install({time:t});await page.goto(url+'?keywords=1');
+ await expect(page.getByRole('heading',{name:'考试计划'})).toBeVisible();await plan(page);
+ await button(page,'开始今日学习').click();
+ await expect(page.locator('h2 mark[data-memory-keyword]')).toHaveText('首题');
+ await expect(page.locator('mark[data-memory-keyword]').filter({hasText:'测试解析甲'})).toBeVisible();
+ await button(page,'已记忆，继续').click();
+ await returnPlan(page);await selectCard(page,1);
+ await expect(page.locator('mark[data-memory-keyword]')).toHaveCount(0);
+ await page.getByRole('button',{name:/正确选项甲/}).click();
+ await expect(page.locator('h2 mark[data-memory-keyword]')).toHaveText('首题');
+ await expect(page.locator('button mark[data-memory-keyword]')).toHaveText('正确选项甲');
+ await expect(page.locator('mark[data-memory-keyword]').filter({hasText:'测试解析甲'})).toBeVisible();
+ await button(page,'记得').click();await returnPlan(page);
+ await openReport(page);await page.getByRole('button',{name:/^第4题 /}).click();
+ await button(page,'学习此题').click();
+ await expect(page.locator('h2 mark[data-memory-keyword]')).toHaveText('第四题');
+ await expect(page.locator('mark[data-memory-keyword]').filter({hasText:'参考要点辛'})).toBeVisible();
+});

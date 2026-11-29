@@ -1,8 +1,11 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { remarkMemoryKeywords } from '../utils/memoryKeywords.js';
+import { memoryKeywordClass } from './MemoryKeywordText';
 
-export function Markdown({ content, size = 'sm', className = '' }) {
+export function Markdown({ content, size = 'sm', className = '', memoryKeywords }) {
   const components = {
+    mark: ({node,...props}) => <mark data-memory-keyword className={memoryKeywordClass} {...props}/>,
     h1: ({ ...props }) => <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-6 mb-4 border-b border-slate-100 dark:border-slate-800 pb-2" {...props} />,
     h2: ({ ...props }) => <h2 className="text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-5 mb-3" {...props} />,
     h3: ({ ...props }) => <h3 className="text-lg md:text-xl font-bold text-slate-800 dark:text-slate-200 mt-4 mb-2" {...props} />,
@@ -68,7 +71,7 @@ export function Markdown({ content, size = 'sm', className = '' }) {
 
   return (
     <div className={`prose prose-${size} max-w-none text-slate-800 dark:text-slate-200 ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={memoryKeywords?.length?[remarkGfm,[remarkMemoryKeywords,{keywords:memoryKeywords}]]:[remarkGfm]} components={components}>
         {content}
       </ReactMarkdown>
     </div>

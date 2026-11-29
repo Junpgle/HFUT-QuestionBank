@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCulturalRelicsJson, RELICS_SUBJECT_ID } from './culturalRelics.js';
 import { getQuestionSubjectId, normalizeQuestionId } from './questionId.js';
+import { splitMemoryKeywords, remarkMemoryKeywords } from './memoryKeywords.js';
 import { SUBJECTS } from '../config/quizConfig.js';
 
 const source = JSON.parse(readFileSync(new URL('../../public/cultural-relics.json', import.meta.url), 'utf8'));
@@ -22,6 +23,11 @@ test('built-in relics bank retains all 254 source questions and answers', () => 
     assert.equal(q.question,src.question);
     assert.equal(q.explanation,src.explanation);
     assert.ok(q.explanation.trim());
+    assert.deepEqual(q.memoryKeywords,src.memoryKeywords);
+    assert.ok(q.memoryKeywords.length>=2,`missing keywords in ${q.id}`);
+    assert.equal(new Set(q.memoryKeywords).size,q.memoryKeywords.length);
+    for(const k of q.memoryKeywords)assert.ok([q.question,q.explanation,...q.rawAnswer.map(i=>q.options[i])].some(f=>f.includes(k)),`${q.id}: ${k}`);
+    if(q.type==='single'||q.type==='multiple')for(const idx of q.rawAnswer)assert.ok(splitMemoryKeywords(q.options[idx],q.memoryKeywords).some(p=>p.highlight),`${q.id}: answer missing highlight`);
     if (q.type==='judgment') assert.equal(q.rawAnswer[0],src.answer?0:1);
     else if (q.type==='fill'||q.type==='big') assert.deepEqual(q.options,[src.answer]);
     else {
@@ -43,4 +49,23 @@ test('invalid source answers fail instead of guessing',()=>{
   assert.throws(()=>parseCulturalRelicsJson([{...source[0],answer:[99]}]),/答案下标无效/);
   const judge=source.find(q=>q.type==='judgment');
   assert.throws(()=>parseCulturalRelicsJson([{...judge,answer:'错'}]),/布尔值/);
+});
+
+test('keyword matching preserves all text, handles overlaps and literal punctuation',()=>{
+ const text='《诗经·小雅·斯干》与《诗经》、2/3、a+b';
+ const parts=splitMemoryKeywords(text,['诗经','诗经·小雅·斯干','2/3','a+b','']);
+ assert.equal(parts.map(x=>x.text).join(''),text);
+ assert.deepEqual(parts.filter(p=>p.highlight).map(p=>p.text),['诗经·小雅·斯干','诗经','2/3','a+b']);
+ assert.deepEqual(splitMemoryKeywords(text,[]),[{text,highlight:false}]);
+});
+test('markdown highlights text but never touches link targets or code',()=>{
+ const tree={type:'root',children:[{type:'paragraph',children:[{type:'text',value:'正确词组与'},{type:'link',url:'https://example.com/正确词组',children:[{type:'text',value:'正确词组'}]},{type:'inlineCode',value:'正确词组'}]}]};
+ remarkMemoryKeywords({keywords:['正确词组']})(tree);
+ const [mark,tail,link,code]=tree.children[0].children;
+ assert.equal(mark.data.hName,'mark');
+ assert.equal(mark.children[0].value,'正确词组');
+ assert.equal(tail.value,'与');
+ assert.equal(link.children[0].type,'text');
+ assert.equal(link.url,'https://example.com/正确词组');
+ assert.equal(code.value,'正确词组');
 });

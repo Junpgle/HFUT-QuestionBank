@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { MemoryKeywordText } from './MemoryKeywordText';
 import { BookOpen, CheckCircle, CheckSquare, Download, Lightbulb, Loader2, Star, X, XCircle } from 'lucide-react';
 import { getQuestionTypeBadgeClass, getQuestionTypeLabel } from '../utils/questionType';
 import { getFillHint, gradeFill, parseFillAnswer } from '../utils/fillAnswer';
@@ -28,6 +29,7 @@ export function QuizQuestionPanel({
   onFillSubmit,
 }) {
   const inputRefs = useRef([]);
+  const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
@@ -169,7 +171,7 @@ export function QuizQuestionPanel({
         onMouseUp={handleQuestionMouseUp}
         className="text-lg md:text-2xl font-bold text-slate-900 leading-relaxed mb-4 dark:text-slate-100"
       >
-        {translateEnabled ? (
+        {memoryKeywords?.length ? <MemoryKeywordText text={currentQ.question} keywords={memoryKeywords}/> : translateEnabled ? (
           questionSegments.map((seg, idx) => {
             if (!seg) return null;
             if (/^[A-Za-z]+(?:'[A-Za-z]+)?$/.test(seg)) {
@@ -354,7 +356,7 @@ export function QuizQuestionPanel({
                 <div className="font-semibold">正确答案：</div>
                 {blanks.map((accepted, idx) => (
                   <div key={idx}>
-                    {blanks.length === 1 ? accepted.join(' / ') : `填空${idx + 1}：${accepted.join(' / ')}`}
+                    <MemoryKeywordText text={blanks.length === 1 ? accepted.join(' / ') : `填空${idx + 1}：${accepted.join(' / ')}`} keywords={memoryKeywords}/>
                   </div>
                 ))}
               </div>
@@ -401,7 +403,7 @@ export function QuizQuestionPanel({
                   >
                     {String.fromCharCode(65 + idx)}
                   </div>
-                  <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug">{opt}</span>
+                  <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
                   {status === 'correct' && <CheckCircle className="text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400" />}
                   {status === 'wrong' && <XCircle className="text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400" />}
                 </button>

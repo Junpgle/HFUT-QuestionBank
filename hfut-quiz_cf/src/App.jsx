@@ -1134,7 +1134,7 @@ function App() {
                     throw new Error("自定义题库本地缓存为空或已损坏，请重新上传。");
                 }
                 
-                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION) {
+                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(cachedBank[1]) && cachedBank[1].length===254 && cachedBank[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
                         setAllQuestionBank(cachedBank);
                         setBankStatus('ready');
@@ -1235,7 +1235,7 @@ function App() {
                 if (subject.id === RELICS_SUBJECT_ID) {
                     setBankProgress('正在加载文物精品与中华文明题库...');
                     try {
-                        const url = '/cultural-relics.json';
+                        const url = '/cultural-relics.json?revision=keywords-1';
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1399,7 +1399,7 @@ function App() {
         }
         if (subject.id === RELICS_SUBJECT_ID) {
             try {
-                const url = '/cultural-relics.json';
+                const url = '/cultural-relics.json?revision=keywords-1';
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();

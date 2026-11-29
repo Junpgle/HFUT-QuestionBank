@@ -12,6 +12,10 @@ const bank={1:[
 if(new URLSearchParams(location.search).has('large')){
   for(let i=6;i<=100;i++)bank[1].push({id:'MG-'+i,type:'single',question:'测试题 '+i,options:['正确','错误'],rawAnswer:[0],explanation:'测试解析',category:'第二章'});
 }
+if(new URLSearchParams(location.search).has('keywords')){
+  bank[1][0].memoryKeywords=['首题','正确选项甲','测试解析甲'];
+  bank[1][3].memoryKeywords=['第四题','参考要点辛','测试解析辛'];
+}
 const empty=new Set();
 window.__learningAttempts=[];
 createRoot(document.getElementById('root')).render(<React.StrictMode><SmartLearning subject="maogai" subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/></React.StrictMode>);

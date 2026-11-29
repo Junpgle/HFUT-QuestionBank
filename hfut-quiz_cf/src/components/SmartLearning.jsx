@@ -22,6 +22,7 @@ import MemoryReport from './MemoryReport';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
+import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {QuestionCompare} from './QuestionCompare';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions} from '../learning/session';
@@ -39,7 +40,7 @@ const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slat
 const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
 
-export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,chapterOptions,onBack,onAttempt}){
+export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
@@ -188,6 +189,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         compareBank={bank}
         brushedIds={brushedIds}
         favoriteIds={favoriteIds}
+        onToggleFavorite={onToggleFavorite}
         chapterOptions={chapterOptions}
         task={displayTask}
         card={displayQ?state.cards[displayQ.id]:null}
@@ -651,7 +653,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 }
 
 function SmartLearningSession({
-  compareBank,brushedIds,favoriteIds,chapterOptions,
+  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,
@@ -758,6 +760,7 @@ function SmartLearningSession({
                 compareBank={compareBank}
                 brushedIds={brushedIds}
                 favoriteIds={favoriteIds}
+                onToggleFavorite={onToggleFavorite}
                 chapterOptions={chapterOptions}
                 task={task}
                 card={card}
@@ -884,7 +887,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 }
 
 function SmartLearningQuestion({
-  compareBank,brushedIds,favoriteIds,chapterOptions,
+  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,
@@ -903,6 +906,8 @@ function SmartLearningQuestion({
   const relearning=!isHistory&&(task.kind==='relearn'||(!intro&&answer.relearning===true));
   const show=isHistory||intro||relearning||result!==null;
   // Comparison is safe whenever the answer is already revealed, including study-only stages.
+  const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
+  const isFavorited=!!favoriteIds?.has(q.id);
   const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions}/>;
   const big=q.type==='big';
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
@@ -938,7 +943,7 @@ function SmartLearningQuestion({
     const onKey=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
       const focused=e.target?.closest?.('button');
-      if(focused?.hasAttribute('data-question-compare')&&(e.key==='Enter'||e.key===' '))return;
+      if(focused?.closest('[data-question-compare],[data-question-favorite]')&&(e.key==='Enter'||e.key===' '))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
@@ -1070,12 +1075,15 @@ function SmartLearningQuestion({
       <div className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
           <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-            <div data-testid="question-card-toolbar" className="flex items-center gap-3 mb-4 md:mb-6">
+            <div data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
               <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
                 简答题
               </span>
               {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
-              {compareAction&&<div className="ml-auto shrink-0">{compareAction}</div>}
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
+                {compareAction}
+                {favoriteAction&&<QuestionFavoriteButton isFavorited={isFavorited} onToggleFavorite={favoriteAction}/>}
+              </div>
             </div>
             <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
             {!show&&(
@@ -1094,6 +1102,8 @@ function SmartLearningQuestion({
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
             isAnswered={show}
             headerAction={compareAction}
+            isFavorited={isFavorited}
+            onToggleFavorite={favoriteAction}
             selectedIndices={['single','multiple'].includes(q.type)?order.flatMap((i,k)=>selected.includes(i)?[k]:[]):selected}
             fillInputs={inputs}
             onOptionClick={shownIndex=>{if(show||busy||isHistory)return;const i=order[shownIndex];if(i===undefined)return;if(q.type==='multiple')patch({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]});else submit([i]);}}

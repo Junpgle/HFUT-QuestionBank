@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import SmartLearning from '../src/components/SmartLearning';
 import '../src/index.css';
@@ -28,4 +28,11 @@ if(translationMode==='english'){
 }
 const empty=new Set();
 window.__learningAttempts=[];
-createRoot(document.getElementById('root')).render(<React.StrictMode><SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/></React.StrictMode>);
+function Fixture(){
+  const [favoriteIds,setFavoriteIds]=useState(new Set());
+  function toggleFavorite(id){
+    setFavoriteIds(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next;});
+  }
+  return <SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/>;
+}
+createRoot(document.getElementById('root')).render(<React.StrictMode><Fixture/></React.StrictMode>);

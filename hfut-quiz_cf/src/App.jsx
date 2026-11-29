@@ -3670,7 +3670,7 @@ function App() {
     return (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} onBack={() => setCurrentMode('dashboard')} />}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

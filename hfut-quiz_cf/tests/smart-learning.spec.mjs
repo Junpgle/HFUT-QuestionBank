@@ -365,3 +365,24 @@ test('comparison is gated until recall is answered and search does not advance l
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect(button(page,'记得')).toBeVisible();
 });
+
+
+test('favorite can be toggled during learning and recall without advancing the question',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await open(page);await plan(page);await button(page,'开始今日学习').click();
+ const toolbar=page.getByTestId('question-card-toolbar');
+ const add=toolbar.getByRole('button',{name:'收藏此题',exact:true});
+ const remove=toolbar.getByRole('button',{name:'取消收藏此题',exact:true});
+ await expect(add).toBeVisible();
+ await add.focus();await page.keyboard.press('Enter');
+ await expect(remove).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ for(let i=0;i<3;i++)await button(page,'已记忆，继续').click();
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await expect(remove).toBeVisible();
+ await expect(button(page,'题库搜索 / 易混题')).toHaveCount(0);
+ await remove.focus();await page.keyboard.press('Space');
+ await expect(add).toHaveAttribute('aria-pressed','false');
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
+});

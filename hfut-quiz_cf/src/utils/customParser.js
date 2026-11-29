@@ -1,3 +1,5 @@
+import {enrichCustomBank} from './deriveMemoryKeywords.js';
+
 const parseOldFormatData = (rows, subjectId) => {
   const cleanRows = rows.filter((r) => r && r.length > 0);
   if (cleanRows.length === 0) return {};
@@ -88,7 +90,7 @@ const parseOldFormatData = (rows, subjectId) => {
       category: displayCat,
     });
   }
-  return parsedBank;
+  return subjectId==='preview'?parsedBank:enrichCustomBank(parsedBank);
 };
 
 export const parseCustomJson = (jsonData, subjectId) => {
@@ -229,6 +231,7 @@ export const parseCustomJson = (jsonData, subjectId) => {
       rawAnswer: Array.from(new Set(rawAnswer)).sort((a, b) => a - b),
       explanation,
       category,
+      ...(Array.isArray(q.memoryKeywords)?{memoryKeywords:q.memoryKeywords}:{}),
     };
   };
 
@@ -251,7 +254,7 @@ export const parseCustomJson = (jsonData, subjectId) => {
         });
       }
     });
-    return parsedBank;
+    return subjectId==='preview'?parsedBank:enrichCustomBank(parsedBank);
   }
 
   questionsList.forEach((q) => {
@@ -263,7 +266,7 @@ export const parseCustomJson = (jsonData, subjectId) => {
     }
   });
 
-  return parsedBank;
+  return subjectId==='preview'?parsedBank:enrichCustomBank(parsedBank);
 };
 
 export const parseCustomExcel = (rawData, subjectId) => {
@@ -468,7 +471,7 @@ export const parseCustomExcel = (rawData, subjectId) => {
     });
   }
 
-  return parsedBank;
+  return subjectId==='preview'?parsedBank:enrichCustomBank(parsedBank);
 };
 
 export const extractDocxRawTextFallback = async (arrayBuffer) => {
@@ -695,7 +698,7 @@ export const parseCustomDocxText = (text, subjectId) => {
     }
   }
 
-  return parsedBank;
+  return subjectId==='preview'?parsedBank:enrichCustomBank(parsedBank);
 };
 
 export const decodeLegacyDocBuffer = (arrayBuffer) => {

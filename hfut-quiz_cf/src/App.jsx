@@ -64,7 +64,7 @@ import {
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
-import {withMemoryKeywords} from './utils/deriveMemoryKeywords.js';
+import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
 import {
     getCachedThread,
@@ -1120,16 +1120,19 @@ function App() {
                 
                 if (subject.isCustom) {
                     if (cachedBank && isValidBank(cachedBank)) {
-                        setAllQuestionBank(cachedBank);
+                        const upgraded=enrichCustomBank(cachedBank);
+                        setAllQuestionBank(upgraded);
+                        if(upgraded!==cachedBank)await safeSet(cacheKey,upgraded);
                         setBankStatus('ready');
                         setBankProgress('题库已就绪');
                         setBankPercent(100);
                         return;
                     }
                     if (subject.questionBank && isValidBank(subject.questionBank)) {
-                        setAllQuestionBank(subject.questionBank);
+                        const upgraded=enrichCustomBank(subject.questionBank);
+                        setAllQuestionBank(upgraded);
                         setBankStatus('ready');
-                        await safeSet(cacheKey, subject.questionBank);
+                        await safeSet(cacheKey, upgraded);
                         setBankProgress('题库已就绪');
                         setBankPercent(100);
                         return;
@@ -1761,9 +1764,10 @@ function App() {
                     }
                     for (const subId of chosenSubjects) {
                         if (data.banks[subId]) {
-                            await safeSet(getBankCacheKey(subId), data.banks[subId]);
+                            const restoredBank=String(subId).startsWith('custom_')?enrichCustomBank(data.banks[subId]):data.banks[subId];
+                            await safeSet(getBankCacheKey(subId), restoredBank);
                             if (subId === selectedSubject) {
-                                setAllQuestionBank(data.banks[subId]);
+                                setAllQuestionBank(restoredBank);
                                 setBankStatus('ready');
                             }
                         }
@@ -1948,7 +1952,7 @@ function App() {
         const answered = currentQid ? Object.prototype.hasOwnProperty.call(restoredAnswers, currentQid) : false;
 
         runTransition(() => {
-            setQuestions(session.questions);
+            setQuestions(String(selectedSubject||session.subjectId||'').startsWith('custom_')?session.questions.map(enrichCustomQuestion):session.questions);
             setCurrentIndex(session.currentIndex);
             if (session.quizConfig) setQuizConfig(session.quizConfig);
             setAnswerResults(restoredAnswers);

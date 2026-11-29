@@ -49,3 +49,34 @@ test('both innovation workbook parsers attach keywords without changing answer o
  const parsed=parseOldFormatData([['目录','题目类型'],legacy],99,'旧题库');
  assert.equal(parsed[0].id,'OLD-99-1');assert.deepEqual(parsed[0].rawAnswer,[0]);assert.ok(parsed[0].memoryKeywords.includes('银行贷款'));verify({99:parsed},1);
 });
+
+
+test('custom JSON imports use generic keywords and preserve curated source-grounded terms',async()=>{
+ const {parseCustomJson}=await import('./customParser.js');
+ const {enrichCustomBank}=await import('./deriveMemoryKeywords.js');
+ const source=[
+ {type:'single',question:'下列关于计算机网络中拥塞控制的说法，错误的是？',options:['慢启动','直接增加缓存'],answer:'A',explanation:'TCP 使用慢启动探测可用带宽。'},
+ {type:'multiple',question:'Which transport protocols are connection oriented?',options:['TCP','SCTP','UDP'],answer:'AB',explanation:'TCP and SCTP are connection oriented.'},
+ {type:'judgment',question:'HTTP 是应用层协议。',answer:true},
+ {type:'fill',question:'网络层常用的路由选择协议是___。',answer:'OSPF',explanation:'开放最短路径优先。'},
+ {type:'big',question:'简述虚拟内存。',answer:'按需分页；地址转换；缺页处理'},
+ {type:'single',question:'Which language uses ownership?',options:['Rust','Python'],answer:'A',memoryKeywords:['ownership','Rust','虚构知识点']}
+ ];
+ const bank=parseCustomJson(source,'custom_demo');
+ verify(bank,source.length);
+ const qs=Object.values(bank).flat();
+ assert.deepEqual(qs[0].rawAnswer,[0]);assert.ok(qs[0].memoryKeywords.includes('慢启动'));assert.ok(qs[0].memoryKeywords.includes('错误的是'));
+ assert.ok(qs[1].memoryKeywords.includes('TCP'));assert.ok(qs[1].memoryKeywords.includes('SCTP'));
+ assert.ok(qs[3].memoryKeywords.includes('OSPF'));assert.ok(qs[4].memoryKeywords.includes('地址转换'));
+ assert.deepEqual(qs[5].memoryKeywords,['ownership','Rust']);
+ assert.equal(enrichCustomBank(bank),bank);
+});
+
+test('existing custom bank receives metadata only and repeated migration is idempotent',async()=>{
+ const {enrichCustomBank}=await import('./deriveMemoryKeywords.js');
+ const raw={1:[{id:'custom_old-Q1',type:'single',question:'TCP 建立连接需要几次握手？',options:['三次握手','两次握手'],rawAnswer:[0],explanation:'三次握手建立连接。',category:'网络',lectureId:1}]};
+ const updated=enrichCustomBank(raw);
+ assert.notEqual(updated,raw);assert.equal(raw[1][0].memoryKeywords,undefined);
+ const {memoryKeywords,...rest}=updated[1][0];assert.deepEqual(rest,raw[1][0]);assert.ok(memoryKeywords.includes('三次握手'));
+ assert.equal(enrichCustomBank(updated),updated);
+});

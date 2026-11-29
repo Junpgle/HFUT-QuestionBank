@@ -877,6 +877,11 @@ const KEYWORD_TERMS={
     "官方语言"
   ]
 };
+let chineseSegmenter;
+function getChineseSegmenter(){
+  if(chineseSegmenter===undefined)chineseSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null;
+  return chineseSegmenter;
+}
 export function deriveMemoryKeywords(q,subject){
   const terms=KEYWORD_TERMS[subject]||[];
   const stem=String(q.question||''),explanation=String(q.explanation||'');
@@ -908,7 +913,7 @@ export function deriveMemoryKeywords(q,subject){
     // Segment Chinese only as a fallback to domain phrases. Avoid generic
     // question boilerplate and avoid highlighting entire long sentences.
     if(/[\u3400-\u9fff]/u.test(s)){
-      const seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null;
+      const seg=getChineseSegmenter();
       for(const run of s.matchAll(/[\u3400-\u9fff]+/gu)){
         const words=seg?[...seg.segment(run[0])].map(x=>x.segment):[run[0].slice(0,Math.min(8,run[0].length))];
         for(let i=0;i<words.length;i++){
@@ -962,4 +967,28 @@ export function withMemoryKeywords(question,subject,stored){
   const fields=[String(question.question||''),String(question.explanation||''),...(question.type==='judgment'?[]:(question.rawAnswer||[]).map(i=>String(question.options?.[i]??'')))];
   const curated=Array.isArray(stored)?[...new Set(stored.filter(k=>typeof k==='string'&&k.trim()&&fields.some(f=>f.includes(k))))]:[];
   return {...question,memoryKeywords:curated.length?curated:deriveMemoryKeywords(question,subject)};
+}
+
+
+// Custom banks use the generic extractor without a built-in subject dictionary.
+// Return the original question/bank if metadata is already up to date, preserving IDs,
+// option order, answers, explanations and the user's progress keyed by ID.
+export function enrichCustomQuestion(question){
+  if(!question||typeof question!=='object')return question;
+  const original=question.memoryKeywords;
+  const normalized={...question,rawAnswer:Array.isArray(question.rawAnswer)?question.rawAnswer:[]};
+  const keywords=withMemoryKeywords(normalized,'custom',original).memoryKeywords;
+  if(Array.isArray(original)&&original.length===keywords.length&&original.every((k,i)=>k===keywords[i]))return question;
+  return {...question,memoryKeywords:keywords};
+}
+export function enrichCustomBank(bank){
+  if(!bank||typeof bank!=='object'||Array.isArray(bank))return bank;
+  let changed=false;
+  const entries=Object.entries(bank).map(([id,items])=>{
+    if(!Array.isArray(items))return [id,items];
+    const next=items.map(enrichCustomQuestion);
+    if(next.some((q,i)=>q!==items[i])){changed=true;return [id,next];}
+    return [id,items];
+  });
+  return changed?Object.fromEntries(entries):bank;
 }

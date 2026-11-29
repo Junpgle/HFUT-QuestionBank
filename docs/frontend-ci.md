@@ -31,3 +31,7 @@
 ## 发布工作流维护与补发
 
 Release Please 调用可复用部署工作流时显式传递两个 Cloudflare Secrets，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。
+
+## 正式站冒烟测试
+
+先通过 Cloudflare Pages API 校验 canonical_deployment 为 production、状态 success、提交 SHA 与正式 Release 一致且绑定 qbank.junpgle.me；再通过部署专属 pages.dev URL 检查 HTML 引用的构建资源。正式自定义域名单独检查：HTTP 200 必须引用相同资源；HTTP 403 记录警告并要求人工浏览器核验（Bot Fight Mode 等可能拦截 CI），不是自定义域名访问成功的证明；其余非 200 状态仍失败。不关闭防护、不对生产后端发起测试请求。

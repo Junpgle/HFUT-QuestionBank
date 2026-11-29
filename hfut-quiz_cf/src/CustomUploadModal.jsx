@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import {
-  UploadCloud, X, FileUp, AlertCircle, Loader2
+  UploadCloud, X, FileUp, AlertCircle, Loader2, ExternalLink, FileJson
 } from 'lucide-react';
 import {
   parseCustomJson,
@@ -259,6 +259,24 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
               </p>
               <p className="text-[11px] text-amber-700 dark:text-amber-500 leading-relaxed">
                 Excel 须含&quot;题型&quot;、&quot;题干&quot;、&quot;答案&quot;等列名。JSON 支持章节键值或平面数组。Word(.docx/.doc) 支持“题干 + A/B/C/D 选项 + 答案行（答案: X）/括号答案”等常见格式。
+              </p>
+              <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/import-schema.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
+                查看完整导入格式与 JSON Schema <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <FileJson size={15} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                  从学习通导入
+                </p>
+                <a href="https://github.com/Junpgle/chaoxing-practice-extension" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                  学习通刷题助手 <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                使用配套浏览器扩展整理学生自测题目，在「管理题库」选择「导出 Qbank JSON」，下载后在上方选择文件即可导入。
               </p>
             </div>
 

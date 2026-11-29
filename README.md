@@ -15,6 +15,8 @@
 
 游客可使用本地学习功能。自定义题库与跳过设置目前仅保存在本机，不参与云同步。
 
+**学习通题库导入：** 配套浏览器扩展 [学习通刷题助手（Study Practice Helper）](https://github.com/Junpgle/chaoxing-practice-extension) 支持整理学习通学生自测题目并直接导出 Qbank JSON，在本站上传自定义题库即可使用。
+
 ## 内置课程
 
 **11 门课程，其中智慧马院 7 门、3512 道可练习题。**

@@ -1,3 +1,4 @@
+import {FullscreenButton} from './components/FullscreenButton';
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
@@ -39,5 +40,6 @@ const router = createHashRouter([
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <RouterProvider router={router} />
+    <FullscreenButton fallback />
   </React.StrictMode>
 );

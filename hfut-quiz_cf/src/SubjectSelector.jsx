@@ -1,6 +1,7 @@
+import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { BookOpen, Brain, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Maximize, Minimize, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X } from 'lucide-react';
+import { BookOpen, Brain, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
@@ -33,8 +34,6 @@ export const SubjectSelector = ({
     onImport,
     syncStatus,
     onRequireLogin,
-    isFullscreen,
-    onToggleFullscreen,
     onlineCount,
     siteMetrics,
     showStarNotice,
@@ -241,9 +240,7 @@ export const SubjectSelector = ({
     return (
         <div className="min-h-screen w-full overflow-x-hidden flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
             {/* 手机端右上角全屏按钮 */}
-            <button onClick={onToggleFullscreen} className="fixed top-3 right-3 z-50 p-2.5 bg-white/80 backdrop-blur text-slate-600 rounded-full shadow-md border border-slate-200 sm:hidden dark:bg-slate-900/80 dark:border-slate-700 dark:text-slate-300">
-                {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-            </button>
+            <FullscreenButton className="fixed top-3 right-3 z-50 p-2.5 bg-white/80 backdrop-blur text-slate-600 rounded-full shadow-md border border-slate-200 sm:hidden dark:bg-slate-900/80 dark:border-slate-700 dark:text-slate-300" size={18} />
             <div className="w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
                 <div className="text-center mb-8 md:mb-14 flex flex-col items-center">
                     {currentUser && (
@@ -316,9 +313,7 @@ export const SubjectSelector = ({
                             {labelMap[themeMode] || '🌗 切换主题'}
                         </button>
                         {/* 全屏 */}
-                        <button onClick={onToggleFullscreen} className="hidden sm:flex px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50">
-                            {isFullscreen ? <Minimize size={14} /> : <Maximize size={14} />} {isFullscreen ? '退出全屏' : '全屏'}
-                        </button>
+                        <FullscreenButton className="hidden sm:flex px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50" size={14} withLabel />
                         {/* 整理与排序 */}
                         <button
                             onClick={() => setIsEditingOrder(!isEditingOrder)}

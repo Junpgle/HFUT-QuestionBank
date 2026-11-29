@@ -1,3 +1,4 @@
+import {FullscreenButton} from './FullscreenButton';
 import { AlertCircle, AlertTriangle, ChevronLeft, ChevronRight, Layers, RefreshCw, TrendingUp, Trophy } from 'lucide-react';
 
 export function RankingPage({ wrongQuestionRanking, onBack, onRefresh, onOpenQuestion }) {
@@ -10,9 +11,12 @@ export function RankingPage({ wrongQuestionRanking, onBack, onRefresh, onOpenQue
         <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <TrendingUp className="text-orange-600 dark:text-orange-400" size={24} /> 全站易错榜
         </h1>
+        <div className="flex items-center gap-1 shrink-0">
+        <FullscreenButton className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full transition-all" />
         <button onClick={onRefresh} className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full transition-all" title="刷新榜单">
           <RefreshCw size={20} />
         </button>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-4xl mx-auto space-y-4">

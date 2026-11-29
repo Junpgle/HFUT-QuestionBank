@@ -1,3 +1,4 @@
+import {FullscreenButton} from './components/FullscreenButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import * as XLSX from 'xlsx';
@@ -873,6 +874,7 @@ function Report() {
         <h1 className="font-bold text-slate-800 dark:text-slate-100">学习数据报表</h1>
 
         <div className="flex items-center gap-1">
+          <FullscreenButton className="p-2 text-slate-600 hover:bg-slate-50 rounded-full dark:text-slate-300 dark:hover:bg-slate-800" />
           {currentUser && (
             <button
               onClick={async () => {

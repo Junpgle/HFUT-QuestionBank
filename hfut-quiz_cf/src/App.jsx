@@ -100,7 +100,6 @@ function App() {
     const [password, setPassword] = useState('');
     const [authLoading, setAuthLoading] = useState(false);
     const [authError, setAuthError] = useState(null);
-    const [isFullscreen, setIsFullscreen] = useState(false);
 
     // 🌗 全局日夜模式偏好状态
     const [themeMode, setThemeModeState] = useState(getThemeMode());
@@ -1473,15 +1472,6 @@ function App() {
     };
     const forceUpdateBank = async () => {
         await refreshBankFromServer();
-    };
-    const toggleFullscreen = () => {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(e => console.log(e));
-            setIsFullscreen(true);
-        } else {
-            if (document.exitFullscreen) document.exitFullscreen();
-            setIsFullscreen(false);
-        }
     };
     // ✅ 改动：手动同步 (适配 Cloudflare 后端 secureSync)
     const handleManualSync=async(silent=false)=>{
@@ -3005,8 +2995,6 @@ function App() {
                     setCurrentUser(null);
                     setShowLoginScreen(false);
                 }}
-                isFullscreen={isFullscreen}
-                onToggleFullscreen={toggleFullscreen}
                 onlineCount={onlineCount}
                 siteMetrics={siteMetrics}
                 showStarNotice={starNotice.show}
@@ -3475,18 +3463,14 @@ function App() {
                     answerResults={answerResults}
                     currentMode={currentMode}
                     isQuiz={isQuiz}
-                    isFullscreen={isFullscreen}
                     onExit={exitToDashboard}
-                    onToggleFullscreen={toggleFullscreen}
                     onChangeQuestion={changeQuestion}
                 />
                 <div className="flex-1 flex flex-col h-screen relative">
                     <QuizMobileTopBar
                         currentIndex={currentIndex}
                         total={questions.length}
-                        isFullscreen={isFullscreen}
                         onExit={exitToDashboard}
-                        onToggleFullscreen={toggleFullscreen}
                     />
                     <div
                         className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-20 mobile-safe-bottom">

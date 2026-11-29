@@ -143,3 +143,8 @@ html { overscroll-behavior-x: none; }
     /* 打开时：遮罩随弹窗展开同步淡入（与 modal group 420ms 对齐） */
     animation: 420ms ease both fade-in !important;
 }
+
+/* A single global fallback for routes without a dedicated fullscreen control. */
+#root:has([data-fullscreen-control="inline"]) [data-fullscreen-control="fallback"] {
+    display: none;
+}

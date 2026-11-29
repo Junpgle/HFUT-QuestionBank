@@ -1,3 +1,4 @@
+import {FullscreenButton} from './FullscreenButton';
 import { useState } from 'react';
 import {
   AlertCircle,
@@ -67,7 +68,7 @@ export function DashboardHeader(props) {
   const displayName = currentUser?.username || '游客';
 
   return (
-    <header className="flex justify-between items-center mb-6 md:mb-8 shrink-0">
+    <header className="flex flex-wrap gap-2 justify-between items-center mb-6 md:mb-8 shrink-0">
       <div>
         <h1 className="text-xl md:text-2xl font-bold text-slate-900 flex items-center gap-2 md:gap-3 dark:text-slate-100">
           <GraduationCap className="text-blue-600 w-6 h-6 md:w-8 md:h-8 dark:text-blue-400" />
@@ -97,6 +98,7 @@ export function DashboardHeader(props) {
             <RefreshCw size={18} className={`md:w-5 md:h-5 ${refreshing ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`} />
           </button>
         )}
+        <FullscreenButton className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" />
         {/* 🌗 日夜模式切换按钮 */}
         <button onClick={() => setThemeMode(nextModeMap[themeMode])} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title={getThemeTitle()}>
           {getThemeIcon()}

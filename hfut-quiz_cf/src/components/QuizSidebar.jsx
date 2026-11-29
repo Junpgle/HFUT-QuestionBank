@@ -1,4 +1,5 @@
-import { Maximize, Minimize, RotateCcw } from 'lucide-react';
+import {FullscreenButton} from './FullscreenButton';
+import { RotateCcw } from 'lucide-react';
 
 export function QuizSidebar({
   questions,
@@ -6,9 +7,7 @@ export function QuizSidebar({
   answerResults,
   currentMode,
   isQuiz,
-  isFullscreen,
   onExit,
-  onToggleFullscreen,
   onChangeQuestion,
 }) {
   return (
@@ -17,9 +16,7 @@ export function QuizSidebar({
         <button onClick={onExit} className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-medium dark:text-slate-400 dark:hover:text-slate-200">
           <RotateCcw size={18} /> 退出练习
         </button>
-        <button onClick={onToggleFullscreen} className="p-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300">
-          {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-        </button>
+        <FullscreenButton className="p-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300" size={18} />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">

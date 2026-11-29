@@ -304,3 +304,16 @@ test('memory keywords appear only after revealing answers, including reference e
  await expect(page.locator('h2 mark[data-memory-keyword]')).toHaveText('第四题');
  await expect(page.locator('mark[data-memory-keyword]').filter({hasText:'参考要点辛'})).toBeVisible();
 });
+
+
+test('fullscreen controls stay visible on learning plan and both session layouts without the legend',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await open(page);await plan(page);
+  await expect(button(page,'全屏')).toBeVisible();
+  await button(page,'开始今日学习').click();
+  await expect(button(page,'全屏')).toBeVisible();
+  await expect(page.getByLabel('题目状态图例')).toHaveCount(0);
+  await expect(page.getByTestId('learning-strength-fill').first()).toBeAttached();
+  await page.setViewportSize({width:390,height:844});
+  await expect(button(page,'全屏')).toBeVisible();
+});

@@ -1,3 +1,4 @@
+import {FullscreenButton} from './FullscreenButton';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {
   AlertCircle,
@@ -381,6 +382,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
             </div>
           </div>
           <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            <FullscreenButton />
             {(syncMessage||(syncLine&&!data?.syncError))&&!error&&(
               <span role="status" className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                 <CheckCircle2 size={14} className="text-emerald-500 shrink-0" aria-hidden="true"/>
@@ -676,9 +678,7 @@ function SmartLearningSession({
           >
             <RotateCcw size={18} aria-hidden="true"/> 返回计划
           </button>
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-            <Brain size={16} aria-hidden="true"/>
-          </span>
+          <FullscreenButton className="p-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300" />
         </div>
 
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden p-4 gap-4">
@@ -723,9 +723,10 @@ function SmartLearningSession({
           <span className="font-bold text-sm text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
             智能学习
           </span>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-            待学 {due+shortToday}
-          </span>
+          <div className="flex items-center gap-1">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">待学 {due+shortToday}</span>
+            <FullscreenButton className="p-2 -mr-2 text-slate-600 dark:text-slate-300" size={20} />
+          </div>
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
@@ -809,12 +810,12 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
   // State tints follow the existing Qbank palette. Reinforcement is a separate
   // bottom-up liquid level; the selection ring never obscures it.
   const styles={
-    new:{label:'未学习',tone:'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:border-slate-700',fill:'bg-slate-200 dark:bg-slate-700',swatch:'bg-slate-50 border-slate-200 dark:bg-slate-900 dark:border-slate-700'},
-    pending:{label:'待巩固',tone:'bg-blue-50/40 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-200 dark:border-blue-800',fill:'bg-blue-200 dark:bg-blue-800/80',swatch:'bg-blue-200 border-blue-200 dark:bg-blue-800 dark:border-blue-800'},
-    relearn:{label:'待重新学习',tone:'bg-rose-50/60 text-rose-700 border-rose-300 dark:bg-rose-950/25 dark:text-rose-300 dark:border-rose-800',fill:'bg-rose-200 dark:bg-rose-900',swatch:'bg-rose-50 border-rose-300 dark:bg-rose-950/30 dark:border-rose-800'},
-    due:{label:'待复习',tone:'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',fill:'bg-indigo-100 dark:bg-indigo-900/60',swatch:'bg-indigo-100 border-indigo-200 dark:bg-indigo-900/60 dark:border-indigo-800'},
-    complete:{label:'已完成',tone:'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800',fill:'bg-emerald-100 dark:bg-emerald-900/60',swatch:'bg-emerald-100 border-emerald-200 dark:bg-emerald-900/60 dark:border-emerald-800'},
-    deferred:{label:'次日继续',tone:'bg-slate-50 text-slate-600 border-slate-400 border-dashed dark:bg-slate-900 dark:text-slate-300 dark:border-slate-500',fill:'bg-slate-200 dark:bg-slate-700',swatch:'bg-slate-50 border-slate-400 border-dashed dark:bg-slate-900 dark:border-slate-500'}
+    new:{label:'未学习',tone:'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:border-slate-700',fill:'bg-slate-200 dark:bg-slate-700'},
+    pending:{label:'待巩固',tone:'bg-blue-50/40 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-200 dark:border-blue-800',fill:'bg-blue-200 dark:bg-blue-800/80'},
+    relearn:{label:'待重新学习',tone:'bg-rose-50/60 text-rose-700 border-rose-300 dark:bg-rose-950/25 dark:text-rose-300 dark:border-rose-800',fill:'bg-rose-200 dark:bg-rose-900'},
+    due:{label:'待复习',tone:'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',fill:'bg-indigo-100 dark:bg-indigo-900/60'},
+    complete:{label:'已完成',tone:'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800',fill:'bg-emerald-100 dark:bg-emerald-900/60'},
+    deferred:{label:'次日继续',tone:'bg-slate-50 text-slate-600 border-slate-400 border-dashed dark:bg-slate-900 dark:text-slate-300 dark:border-slate-500',fill:'bg-slate-200 dark:bg-slate-700'}
   };
   return (
     <section aria-label="今日学习题号" className="flex flex-col flex-1 min-h-0 gap-2.5 overflow-hidden">
@@ -843,13 +844,6 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
           );
         })}
       </div>
-      </div>
-      <div aria-label="题目状态图例" className="shrink-0 grid grid-cols-2 gap-x-2 gap-y-1 px-1 text-[11px] text-slate-600 dark:text-slate-300">
-        {['new','pending','relearn','due','complete','deferred'].map(status=>(
-          <span key={status} className="inline-flex items-center gap-1.5"><span className={'w-2.5 h-2.5 shrink-0 rounded-sm border '+styles[status].swatch} aria-hidden="true"/>{styles[status].label}</span>
-        ))}
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 shrink-0 rounded-sm ring-1 ring-blue-600 dark:ring-blue-400" aria-hidden="true"/>当前查看</span>
-        <span className="inline-flex items-center gap-1.5"><span className="relative w-2.5 h-2.5 shrink-0 overflow-hidden rounded-sm border border-blue-200 dark:border-blue-800" aria-hidden="true"><span className="absolute inset-x-0 bottom-0 h-2/3 bg-blue-200 dark:bg-blue-800"/></span>液位 · 强化进度</span>
       </div>
       {olderCount>0&&<button type="button" onClick={onToggleLearned} aria-expanded={showLearned} className="shrink-0 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-800">{showLearned?'仅显示今日题目':'查看此前已学题目（'+olderCount+'）'}</button>}
       <p className="shrink-0 px-1 text-[10px] text-slate-400 dark:text-slate-500">已学题可点击查看，未学题由智能学习安排。</p>

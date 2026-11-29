@@ -303,7 +303,7 @@ export const parseOldFormatData = (rows, lectureId, lectureName) => {
       explanation: exp || '暂无解析',
       category: displayCat,
       lectureId,
-    }));
+    },'innovation'));
   }
   return questions;
 };
@@ -360,7 +360,7 @@ export const parseExcelData = (rows, lectureId, lectureName) => {
       explanation: explanation || '暂无解析',
       category: resolvedName,
       lectureId,
-    },'innovation'));
+    }));
   }
   return questions;
 };

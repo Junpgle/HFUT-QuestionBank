@@ -610,7 +610,7 @@ function Report() {
       rawAnswer: Array.isArray(q.rawAnswer) ? q.rawAnswer : [],
     };
     setViewingQuestion(formatted);
-    loadQuestionExplanations(formatted.id);
+
   };
 
   const renderUserExps = (questionId) => {
@@ -947,11 +947,14 @@ function Report() {
           </div>
         </div>
 
-        {/* 个人评论与解析入口 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {renderMyCommentsSection()}
-          {renderMyExplanationsSection()}
-        </div>
+        {/* 公开互动已停止；仅可下载自己的历史贡献，不公开显示。 */}
+        {currentUser && (userComments.length>0 || userExplList.length>0) && (
+          <button type="button" className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300" onClick={()=>{
+            const data={comments:userComments,explanations:userExplList};
+            const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+            const a=document.createElement('a');a.href=url;a.download='qbank-my-historical-contributions.json';a.click();URL.revokeObjectURL(url);
+          }}>下载我的历史贡献（仅本人）</button>
+        )}
 
         {/* 核心统计卡片 */}
         <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-[2rem] p-6 text-white shadow-lg">
@@ -1054,15 +1057,14 @@ function Report() {
                   <div className="flex items-center gap-2 mb-2 text-indigo-900 font-bold text-sm dark:text-indigo-300"><Zap size={16} /> 解析</div>
                   <Markdown content={safeText(viewingQuestion.explanation)} />
                 </div>
-                {renderUserExps(viewingQuestion.id)}
+
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {showModal === 'comments' && renderCommentsModal()}
-      {showModal === 'explanations' && renderExplanationsModal()}
+
     </div>
   );
 }

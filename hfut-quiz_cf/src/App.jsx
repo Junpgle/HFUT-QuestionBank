@@ -716,80 +716,8 @@ function App() {
     // 🚀 优化逻辑 3: 互动内容批量滑窗加载 + 2小时持久化缓存
     // ==========================================
     const isCustomQuestionId = (questionId) => String(questionId || '').startsWith('custom_');
-    const loadQuestionThreadsBatch = async (questionIds) => {
-        if (!currentUser || apiLimitReached) return;
-        const candidates = Array.from(
-            new Set((Array.isArray(questionIds) ? questionIds : []).filter((id) => id && !isCustomQuestionId(id)))
-        );
-        if (candidates.length === 0) return;
-
-        const cacheHits = {};
-        const missingIds = [];
-        for (const qid of candidates) {
-            if (questionThread[qid]) continue;
-            const cached = getCachedThread(qid);
-            if (cached) {
-                cacheHits[qid] = cached;
-            } else if (!inflightThreadIdsRef.current.has(qid)) {
-                missingIds.push(qid);
-            }
-        }
-
-        if (Object.keys(cacheHits).length > 0) {
-            setQuestionThread((prev) => ({ ...prev, ...cacheHits }));
-        }
-
-        if (missingIds.length === 0) return;
-
-        const batch = missingIds.slice(0, 30);
-        batch.forEach((id) => inflightThreadIdsRef.current.add(id));
-        try {
-            const res = await api.batchGetThreads(batch);
-            const serverThreads = (res && typeof res.threads === 'object' && res.threads) ? res.threads : {};
-            const normalizedThreads = {};
-            for (const qid of batch) {
-                const entry = serverThreads[qid];
-                normalizedThreads[qid] = {
-                    comments: Array.isArray(entry?.comments) ? entry.comments : [],
-                    explanations: Array.isArray(entry?.explanations) ? entry.explanations : []
-                };
-            }
-            setCachedThreadsBatch(normalizedThreads);
-            setQuestionThread((prev) => ({ ...prev, ...normalizedThreads }));
-        } catch (e) {
-            checkApiLimitError(e);
-            console.error("批量加载互动内容失败", e);
-            const fallbackThreads = {};
-            for (const qid of batch) {
-                fallbackThreads[qid] = { comments: [], explanations: [] };
-            }
-            setQuestionThread((prev) => ({ ...prev, ...fallbackThreads }));
-        } finally {
-            batch.forEach((id) => inflightThreadIdsRef.current.delete(id));
-        }
-    };
-    const loadQuestionThread = async (questionId, force = false) => {
-        if (!questionId || !currentUser || isCustomQuestionId(questionId)) return;
-        if (!force) {
-            await loadQuestionThreadsBatch([questionId]);
-            return;
-        }
-        try {
-            const res = await api.request(`/thread/${questionId}`);
-            const safeRes = (res && typeof res === 'object') ? res : {};
-            const threadData = {
-                comments: Array.isArray(safeRes.comments) ? safeRes.comments : [],
-                explanations: Array.isArray(safeRes.explanations) ? safeRes.explanations : []
-            };
-            setCachedThread(questionId, threadData);
-            setQuestionThread(prev => ({
-                ...prev,
-                [questionId]: threadData
-            }));
-        } catch (e) {
-            console.error("加载互动内容失败", e);
-        }
-    };
+    // Public discussions are retired; question details now use only bank explanations.
+    const loadQuestionThread = async () => {};
     // 搜索功能状态
     const [searchKeyword, setSearchKeyword] = useState('');
     const [searchResults, setSearchResults] = useState([]);
@@ -1056,7 +984,7 @@ function App() {
                             const newKey = getBankCacheKey('innovation');
                             const existing = await safeGet(newKey);
                             if (!existing) {
-                                await safeSet(newKey, val);
+                                await safeSet(newKey, Object.fromEntries(Object.entries(val).map(([id,items])=>[id,Array.isArray(items)?items.map(withInnovationReview):items])));
                                 await safeSet(getBankCacheVersionKey('innovation'), BANK_CACHE_VERSION);
                             }
                         }
@@ -3525,29 +3453,11 @@ function App() {
                             {showContent && (
                                 <QuizDiscussionPanel
                                     currentQ={currentQ}
-                                    isCustomSubject={String(currentQ?.id || '').startsWith('custom_')}
-                                    questionThread={questionThread}
                                     customNotes={customNotes}
-                                    renderUserExplanations={renderUserExplanations}
-                                    showExplanationForm={showExplanationForm}
-                                    setShowExplanationForm={setShowExplanationForm}
-                                    newExplanation={newExplanation}
-                                    setNewExplanation={setNewExplanation}
-                                    submitUserExplanation={submitUserExplanation}
                                     commentSectionRef={commentSectionRef}
                                     newComment={newComment}
                                     setNewComment={setNewComment}
-                                    submitComment={submitComment}
                                     submitLocalNote={submitLocalNote}
-                                    currentUser={currentUser}
-                                    editingCommentId={editingCommentId}
-                                    editingCommentContent={editingCommentContent}
-                                    setEditingCommentId={setEditingCommentId}
-                                    setEditingCommentContent={setEditingCommentContent}
-                                    handleUpdateComment={handleUpdateComment}
-                                    handleStartEditComment={handleStartEditComment}
-                                    handleDeleteComment={handleDeleteComment}
-                                    handleLikeComment={handleLikeComment}
                                     formatDate={formatDate}
                                 />
                             )}
@@ -3591,40 +3501,11 @@ function App() {
             }}
         />
     );
-// ✅ 优化版：自动加载互动数据 (优先读 2 小时本地持久化缓存，未命中时防抖并以滑窗 30 题批量预取)
-    useEffect(() => {
-        if (!questions.length || !currentUser) return;
-        const q = questions[currentIndex];
-        if (!q || !q.id || isCustomQuestionId(q.id)) return;
-        const isMemorizeMode = currentMode === 'memorize';
-        const shouldShowContent = isMemorizeMode || showExplanation;
-        if (!shouldShowContent) return;
-
-        if (!questionThread[q.id]) {
-            const cached = getCachedThread(q.id);
-            if (cached) {
-                setQuestionThread((prev) => ({ ...prev, [q.id]: cached }));
-                return;
-            }
-        }
-
-        const windowIds = questions
-            .slice(currentIndex, currentIndex + 30)
-            .map((item) => item?.id)
-            .filter((id) => id && !isCustomQuestionId(id) && !questionThread[id] && !getCachedThread(id));
-
-        if (windowIds.length === 0) return;
-
-        const timer = setTimeout(() => {
-            loadQuestionThreadsBatch(windowIds);
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [currentIndex, showExplanation, currentMode, questions.length, currentUser]);
+    // No public interaction prefetch after retirement.
     const renderQuestionDetailModal = () => (
         <QuestionDetailModal
             viewingRankQuestion={viewingRankQuestion}
             onClose={() => setViewingRankQuestion(null)}
-            renderUserExplanations={renderUserExplanations}
             isFavorited={viewingRankQuestion ? favoriteIds.has(viewingRankQuestion.id) : false}
             onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
             isMastered={viewingRankQuestion ? masteredIds.has(viewingRankQuestion.id) : false}

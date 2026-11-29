@@ -242,7 +242,7 @@ export const innovationReviewNotes = {
   },
   "L4-21": {
     "stem": "探究聚焦能力在创新活动中主要体现为什么？",
-    "answer": "BC",
+    "review": true,
     "note": "聚焦能力表现为聚合思维与不断筛选、集中精力处理关键问题的能力；发散侧重扩大可能性，简单模仿并不等于聚焦。"
   },
   "L4-22": {

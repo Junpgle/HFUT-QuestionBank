@@ -30,7 +30,7 @@ jobs:
           node --check src/index.js
           node --check src/site-sync.js
           node --check src/password-reset.js
-          node --test src/site-sync.test.mjs src/password-reset.test.mjs
+          node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs
       - name: Install Question-Bank frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci --no-audit --no-fund

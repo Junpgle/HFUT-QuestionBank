@@ -6,6 +6,13 @@ import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 
+// Discard interaction caches left by older versions; never delete personal study progress.
+try {
+  localStorage.removeItem('app_thread_cache_v1');
+  sessionStorage.removeItem('app_report_bundle_cache_v1');
+  if('caches' in window)caches.delete('api-cache').catch(()=>{});
+} catch {}
+
 registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {

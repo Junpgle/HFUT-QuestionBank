@@ -68,25 +68,10 @@ export default defineConfig({
               },
             },
           },
-          // Private learning events must never enter a shared service-worker cache.
-          {
-            urlPattern: /\/api\/(?:learning\/|userProgress(?:\?|$)|user\/report-bundle(?:\?|$))/i,
-            handler: 'NetworkOnly',
-          },
+          // Do not persist API responses in the service worker (including retired UGC and private archives).
           {
             urlPattern: /\/api\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              networkTimeoutSeconds: 10,
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 24 * 60 * 60, // 1 day
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
+            handler: 'NetworkOnly',
           },
           {
             urlPattern: /^https:\/\/integrate\.api\.nvidia\.com\/.*/i,

@@ -11,6 +11,8 @@ import { registerLearningRoutes } from './learning-sync.js'
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
 
+import { publicInteractionRetired } from './public-interaction.js'
+
 const app = new Hono()
 
 // 🔐 统一获取 JWT 密钥
@@ -65,6 +67,10 @@ app.use('/api/*', async (c, next) => {
   const method = c.req.method;
 
   if (method === 'OPTIONS') return c.text('', 204);
+  if (publicInteractionRetired(path)) {
+    c.header('Cache-Control','no-store');
+    return c.json({error:'公开评论和用户贡献解析已停止'},410);
+  }
 
   // 免登录白名单
   const publicPaths = [
@@ -81,16 +87,7 @@ app.use('/api/*', async (c, next) => {
     '/api/SystemConfig'
   ];
 
-  // 评论、解析与题目互动聚合的 GET 请求允许游客访问
-  const isPublicGet = method === 'GET' && (
-      path === '/api/comments' ||
-      path === '/api/explanations' ||
-      path.startsWith('/api/comments/') ||
-      path.startsWith('/api/explanations/') ||
-      path.startsWith('/api/thread/')
-  );
-
-  if (publicPaths.includes(path) || isPublicGet) {
+  if (publicPaths.includes(path)) {
     return await next();
   }
 
@@ -301,40 +298,6 @@ app.post('/api/sync-all', async (c) => {
   }
 });
 
-// 优化 2: 题目互动聚合 (一次性获取评论和解析)
-app.get('/api/thread/:questionId', async (c) => {
-  const questionId = c.req.param('questionId');
-  const currentUserId = await getOptionalUserId(c);
-
-  try {
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '用户' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-      `).bind(currentUserId, questionId),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '用户' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id = ? ORDER BY e.votes DESC
-      `).bind(currentUserId, questionId)
-    ]);
-
-    return c.json({
-      comments: commentsRes.results.map(r => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })),
-      explanations: explanationsRes.results.map(r => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id }))
-    });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-
 app.get('/api/SystemConfig', async (c) => {
   const key = c.req.query('key');
   const data = await c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = ?").bind(key).first();
@@ -526,191 +489,14 @@ app.post('/api/login', async (c) => {
 });
 
 // ==========================================
-// 💬 评论系统 (Comments)
-// ==========================================
-
-app.get('/api/comments', async (c) => {
-  const questionId = c.req.query('questionId');
-  const currentUserId = await getOptionalUserId(c);
-
-  const { results } = await c.env.DB.prepare(`
-    SELECT c.*, COALESCE(u.username, '用户' || c.user_id) as author,
-           (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Comments c
-           LEFT JOIN Users u ON c.user_id = u.id
-           LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-    WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-  `).bind(currentUserId, questionId).all();
-
-  return c.json(results.map(r => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-
-app.post('/api/comments', async (c) => {
-  const user = c.get('user');
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: '缺少题目 ID' }, 400);
-  if (!content?.trim()) return c.json({ error: '内容不能为空' }, 400);
-  const inserted = await c.env.DB.prepare(
-    'INSERT INTO Comments (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, likes, created_at'
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    comment: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-
-// 更新评论
-app.put('/api/comments/:id', async (c) => {
-  const user = c.get('user');
-  const id = c.req.param('id');
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: '内容不能为空' }, 400);
-  const res = await c.env.DB.prepare('UPDATE Comments SET content = ? WHERE id = ? AND user_id = ?').bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: '更新失败，无权操作或评论不存在' }, 403);
-});
-
-app.post('/api/comments/:id/like', async (c) => {
-  try {
-    const user = c.get('user');
-    const commentId = c.req.param('id');
-    const liked = await c.env.DB.prepare('SELECT 1 FROM CommentLikes WHERE user_id = ? AND comment_id = ?').bind(user.id, commentId).first();
-
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare('DELETE FROM CommentLikes WHERE user_id = ? AND comment_id = ?').bind(user.id, commentId),
-        c.env.DB.prepare('UPDATE Comments SET likes = MAX(0, likes - 1) WHERE id = ?').bind(commentId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare('INSERT INTO CommentLikes (user_id, comment_id) VALUES (?, ?)').bind(user.id, commentId),
-        c.env.DB.prepare('UPDATE Comments SET likes = likes + 1 WHERE id = ?').bind(commentId)
-      ]);
-    }
-
-    const updated = await c.env.DB.prepare('SELECT likes FROM Comments WHERE id = ?').bind(commentId).first();
-    return c.json({ liked: !liked, likes: updated?.likes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-
-app.delete('/api/comments/:id', async (c) => {
-  const user = c.get('user');
-  const id = c.req.param('id');
-  const res = await c.env.DB.prepare('DELETE FROM Comments WHERE id = ? AND user_id = ?').bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: '删除失败，无权操作或评论不存在' }, 403);
-});
-
-// ==========================================
-// 💡 解析系统 (Explanations)
-// ==========================================
-
-app.get('/api/explanations', async (c) => {
-  const questionId = c.req.query('questionId');
-  const currentUserId = await getOptionalUserId(c);
-
-  const { results } = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '用户' || e.user_id) as author,
-           (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-           LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-    WHERE e.question_id = ? ORDER BY e.votes DESC
-  `).bind(currentUserId, questionId).all();
-
-  return c.json(results.map(r => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-
-app.get('/api/explanations/:id', async (c) => {
-  const id = c.req.param('id');
-  const res = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '匿名用户') as author
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-    WHERE e.id = ?
-  `).bind(id).first();
-  if (!res) return c.json({ error: '解析不存在' }, 404);
-  return c.json({ ...res, authorId: res.user_id });
-});
-
-app.post('/api/explanations', async (c) => {
-  const user = c.get('user');
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: '缺少题目 ID' }, 400);
-  if (!content?.trim()) return c.json({ error: '内容不能为空' }, 400);
-  const inserted = await c.env.DB.prepare(
-    'INSERT INTO Explanations (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, votes, created_at'
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    explanation: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-
-// 更新解析
-app.put('/api/explanations/:id', async (c) => {
-  const user = c.get('user');
-  const id = c.req.param('id');
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: '内容不能为空' }, 400);
-  const res = await c.env.DB.prepare('UPDATE Explanations SET content = ? WHERE id = ? AND user_id = ?').bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: '更新失败，无权操作或解析不存在' }, 403);
-});
-
-app.post('/api/explanations/:id/vote', async (c) => {
-  try {
-    const user = c.get('user');
-    const expId = c.req.param('id');
-    const liked = await c.env.DB.prepare('SELECT 1 FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?').bind(user.id, expId).first();
-
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare('DELETE FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?').bind(user.id, expId),
-        c.env.DB.prepare('UPDATE Explanations SET votes = MAX(0, votes - 1) WHERE id = ?').bind(expId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare('INSERT INTO ExplanationLikes (user_id, explanation_id) VALUES (?, ?)').bind(user.id, expId),
-        c.env.DB.prepare('UPDATE Explanations SET votes = votes + 1 WHERE id = ?').bind(expId)
-      ]);
-    }
-
-    const updated = await c.env.DB.prepare('SELECT votes FROM Explanations WHERE id = ?').bind(expId).first();
-    return c.json({ liked: !liked, votes: updated?.votes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-
-app.delete('/api/explanations/:id', async (c) => {
-  const user = c.get('user');
-  const id = c.req.param('id');
-  const res = await c.env.DB.prepare('DELETE FROM Explanations WHERE id = ? AND user_id = ?').bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: '删除失败，无权操作或解析不存在' }, 403);
-});
-
+// 公开互动读写接口已退役。历史数据仍可通过本人认证后的只读接口获取。
 // ==========================================
 // 👤 个人中心路由 (新增，修复 404 问题)
 // ==========================================
 
 // 获取我的评论列表
 app.get('/api/user/comments', async (c) => {
+  c.header('Cache-Control','no-store');
   const user = c.get('user');
   const { results } = await c.env.DB.prepare(`
     SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
@@ -727,6 +513,7 @@ app.get('/api/user/comments', async (c) => {
 
 // 获取我的解析列表
 app.get('/api/user/explanations', async (c) => {
+  c.header('Cache-Control','no-store');
   const user = c.get('user');
   const { results } = await c.env.DB.prepare(`
     SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
@@ -743,6 +530,7 @@ app.get('/api/user/explanations', async (c) => {
 
 // 报表页 3 合 1 聚合接口 (进度 + 我的评论 + 我的解析)
 app.get('/api/user/report-bundle', async (c) => {
+  c.header('Cache-Control','no-store');
   try {
     const user = c.get('user');
     const [progressRes, commentsRes, explanationsRes] = await c.env.DB.batch([
@@ -827,60 +615,6 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     });
   } catch (e) {
     return c.json({ success: false, error: e.message }, 500);
-  }
-});
-
-// 批量获取互动数据（替代每题单独调 /thread/:id，上限 50 题以适配 D1 100 参数限制）
-app.post('/api/batch-threads', async (c) => {
-  try {
-    const { questionIds } = await c.req.json();
-    const uniqueIds = Array.from(
-      new Set((Array.isArray(questionIds) ? questionIds : []).map((id) => String(id || '').trim()).filter(Boolean))
-    ).slice(0, 50);
-    if (uniqueIds.length === 0) return c.json({ threads: {} });
-
-    const currentUserId = await getOptionalUserId(c);
-
-    const placeholders = uniqueIds.map(() => '?').join(',');
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '用户' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id IN (${placeholders}) ORDER BY c.created_at DESC
-      `).bind(currentUserId, ...uniqueIds),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '用户' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id IN (${placeholders}) ORDER BY e.votes DESC
-      `).bind(currentUserId, ...uniqueIds)
-    ]);
-
-    const threads = {};
-    for (const qid of uniqueIds) {
-      threads[qid] = { comments: [], explanations: [] };
-    }
-    for (const r of commentsRes.results) {
-      const t = threads[r.question_id];
-      if (t && t.comments.length < 50) {
-        t.comments.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-    for (const r of explanationsRes.results) {
-      const t = threads[r.question_id];
-      if (t) {
-        t.explanations.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-
-    return c.json({ threads });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
   }
 });
 

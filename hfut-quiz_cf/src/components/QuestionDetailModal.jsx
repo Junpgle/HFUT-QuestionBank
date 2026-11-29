@@ -2,7 +2,7 @@ import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
 
-export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserExplanations, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
+export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, id, rankInfo } = viewingRankQuestion;
   const typeBadgeClass =
@@ -89,7 +89,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, renderUserEx
               <Zap size={18} className="text-indigo-600 dark:text-indigo-400" /> <span>答案解析</span>
             </div>
             <Markdown content={explanation} memoryKeywords={viewingRankQuestion.memoryKeywords} size="sm" className="text-indigo-800 dark:text-indigo-200 text-sm leading-relaxed" />
-            {renderUserExplanations(id)}
+
           </div>
         </div>
       </div>

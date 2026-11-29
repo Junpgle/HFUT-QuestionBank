@@ -46,3 +46,10 @@ test('manual account visit on desktop has no redirect notice, withdrawal and del
  await expect(d).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
+ await page.setViewportSize({width:320,height:720});await setup(page);await page.goto(base+'/#/account');
+ await expect(page.getByRole('heading',{name:'隐私协议需要确认'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

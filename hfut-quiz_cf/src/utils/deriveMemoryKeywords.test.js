@@ -46,6 +46,6 @@ test('both innovation workbook parsers attach keywords without changing answer o
  const modern=parseExcelData([['题型','题干'],row],1,'第一讲');
  assert.equal(modern[0].id,'L1-1');assert.deepEqual(modern[0].rawAnswer,[0]);assert.ok(modern[0].memoryKeywords.includes('股权融资'));verify({1:modern},1);
  const legacy=['目录/创业融资','单选','','','下列属于债权融资的是（）。','A','解析','','','','','银行贷款','股权融资'];
- const parsed=parseOldFormatData([legacy],99,'旧题库');
- assert.equal(parsed[0].id,'OLD-99-0');assert.deepEqual(parsed[0].rawAnswer,[0]);assert.ok(parsed[0].memoryKeywords.includes('银行贷款'));verify({99:parsed},1);
+ const parsed=parseOldFormatData([['目录','题目类型'],legacy],99,'旧题库');
+ assert.equal(parsed[0].id,'OLD-99-1');assert.deepEqual(parsed[0].rawAnswer,[0]);assert.ok(parsed[0].memoryKeywords.includes('银行贷款'));verify({99:parsed},1);
 });

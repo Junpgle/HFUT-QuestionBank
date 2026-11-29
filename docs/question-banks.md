@@ -1,0 +1,33 @@
+# 内置题库与来源
+
+[返回项目首页](../README.md) · [文档目录](README.md)
+
+## 内置题库
+
+当前主前端题库文件位于 [`hfut-quiz_cf/public/`](../hfut-quiz_cf/public/)，新增科目按源题库现有章节整理，不补造缺失章节。
+
+| 科目 | 题量 / 章节 | 数据文件 |
+| --- | --- | --- |
+| 创新创业 | 第一讲至第七讲 + 经典旧题库 | `创新创业基础第一至七讲习题.xlsx、questions_old.xls` |
+| 毛泽东思想和中国特色社会主义理论体系概论 | 1084 题 · 导论及第一至八章 | [maogai_full.json](../hfut-quiz_cf/public/maogai_full.json) |
+| 合工大智慧马院-毛概 | 581 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
+| 合工大智慧马院-思想道德与法治 | 630 题 · 按章节 | [hgdmy-sizheng.json](../hfut-quiz_cf/public/hgdmy-sizheng.json) |
+| 合工大智慧马院-马克思主义基本原理 | 621 题 · 按章节 | [hgdmy-mayuan.json](../hfut-quiz_cf/public/hgdmy-mayuan.json) |
+| 合工大智慧马院-中国近现代史纲要 | 527 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
+| 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 450 题 · 按现有章节 | [hgdmy-xigai.json](../hfut-quiz_cf/public/hgdmy-xigai.json) |
+| 合工大智慧马院-形势与政策 | 450 题 · 2026 秋季专题 | [hgdmy-xingce.json](../hfut-quiz_cf/public/hgdmy-xingce.json) |
+| 合工大智慧马院-中华民族共同体概论 | 253 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
+| 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
+| 文物精品与中华文明 | 254 题 · 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
+
+### 智慧马院题库来源与内容许可
+
+新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，原始题目整理者为该项目及其贡献者，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目保持「暂无解析」，不虚构答案依据。形势与政策题库为来源项目所整理的 2026 秋季内容。
+
+文物精品与中华文明为内置题库，题目 ID 使用 `RELICS-` 前缀，参与常规云同步和学习报告。题干、选项、课程标准答案与原始导出一致；补充解析中的课程口径和争议说明保留。当前来源为一份综合自测卷，统一归为「全部题目」，不虚构章节。为保持历史学习记录，未来新增题目请追加，不要重排现有题目。
+
+## 开发者与声明
+
+- 主要开发者：[Junpgle](https://github.com/Junpgle)
+- 本项目仅供学习交流使用，请勿用于商业用途。
+- 六门新增智慧马院题库整理来源：[SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测；相关内容按 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md) 使用，详见[来源声明](../hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。该许可仅覆盖上游有权授权的内容。

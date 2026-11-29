@@ -1,0 +1,46 @@
+# 同步与后端机制
+
+[返回项目首页](../README.md) · [文档目录](README.md)
+
+## HFUT-CS-Online 扩展账号云同步
+
+本项目的 Cloudflare Worker 后端也为独立项目 [HFUT-CS-Online-Sync-Extension](https://github.com/Junpgle/HFUT-CS-Online-Sync-Extension) 提供**可选的账号同步服务**。
+
+- 复用 Question-Bank 原有的用户名、bcrypt 密码验证、邮件激活和 30 天 JWT，无需注册第二套账号；浏览器扩展需单独登录一次。
+- `https://worker.junpgle.me/api/site-sync/exchange`：受现有 JWT 中间件保护，双向合并题目状态、阅读位置和课程同步控制。对同一用户使用乐观并发版本检查，防止不同设备覆盖更新。
+- `POST /api/site-sync/course`：禁用或恢复指定课程同步；`DELETE /api/site-sync`：删除当前登录用户的全部独立云学习记录。
+- 数据独立保存在 D1 的 `SiteSyncState` 表，不修改已有的 `UserProgress`、`Users` 等题库业务表。
+- 扩展独立云同步默认关闭，只有用户主动登录后才上传学习记录；JWT 留在扩展本地存储，明文密码不持久保存。
+- 服务每个账号的学习快照上限约 190 KB，支持登录后手动同步，前端正常使用浏览器存储且服务器故障时不丢失已有本地记录。
+- 仅允许指定浏览器扩展来源与题库现有前端域名；所有读写仍必须验证 JWT，CORS 不是身份认证替代品。
+
+数据库迁移语句已附于 `hfut-backend/schema.sql`，线上 D1 `hfut-db` 已新增该表。扩展的 Microsoft Edge 商店正式包需由扩展项目另行提交更新和审核，详情见扩展的 [隐私政策](https://github.com/Junpgle/HFUT-CS-Online-Sync-Extension/blob/main/PRIVACY.md)。
+
+## 账号安全与密码重置
+
+相关 API：`POST /api/password-reset/request`（提交邮箱获取验证码，统一响应不透露账号是否存在）和 `POST /api/password-reset/confirm`（提交邮箱、验证码及新密码）。数据库中的 `PasswordResetRequests` 独立保存验证码的 HMAC 摘要、有效期及错误次数；`PasswordResetIpRate` 使用带密钥摘要限制异常请求，不存储明文来源 IP。密码仍按 bcrypt 保存；重置流程不会读取或删除题库成绩及 HFUT-CS-Online 学习记录。
+
+线上 D1 `hfut-db` 已增加上述两张表及 `Users.token_version` 列，原有账号无需重新注册。
+
+## 智能学习同步
+
+同步接口禁止 PWA 缓存，返回用户 ID 用于客户端校验；升级时应先部署兼容的 Worker。
+
+部署前先应用 D1 迁移 `hfut-backend/migrations/0001_smart_learning.sql`（先备份数据库），再部署 Worker 和前端。算法测试：`cd hfut-quiz_cf && node --test src/learning/scheduler.test.js`。本地记录不应因同步失败而删除。
+
+
+### 智能学习低频同步
+本地即时保存；30 秒无新增、首条未同步事件满 5 分钟、累计 50 条、退出/页面隐藏且有待同步记录时触发。进入页面拉取冷却 5 分钟，无变化不轮询；失败退避 30 秒起、最长 30 分钟。`POST /api/learning/exchange` 一次上传最多 50 条并增量拉取最多 200 条，旧 GET/POST 接口保留，404/405 时暂时兼容回退。关闭页面的 keepalive 上传为尽力而为，本地事件仅在确认后标记已同步。新接口无需新增 D1 迁移，需先部署 Worker。
+
+### 普通题库进度同步协议 v2
+普通题库使用 `/api/sync-all` 的 `progressOps` 增量字段，客户端持久化按账号的待确认变更，服务器 CAS 合并 `UserProgress`，上传同时拉取，恢复/备份均为双向同步。旧客户端快照仅做非破坏性并集，无法表达删除；应更新前后端。新版后端无需额外 D1 表迁移。原已被覆盖的历史记录不会凭空恢复，请保留其他设备和备份。云端历史仍保留最近500条，自定义题库仅本地。
+
+### 智能学习共享答题统计
+智能学习完成客观作答后写入普通刷题状态及历史，并复用 `/api/sync-all` 批量统计；即时和跨天复习均计数，不按日期或题目去重。首次看答案不计，主观自评及提示辅助仅更新个人记录；实际答对但自评蒙对按客观正确统计、个人记忆按自评处理。每次作答 UUID 由 D1 唯一键和触发器去重，重复请求不会重复计数。部署新版前执行 `npx wrangler d1 execute hfut-db --remote --file=./migrations/0002_question_attempt_receipts.sql`。排行榜人数仅从新版统计开始，旧版计数保留。
+
+### 首页站点统计
+首页展示在线人数、累计浏览量和累计注册人数。每次打开或刷新正式站点计一次浏览量，包含游客；同一页面的网络重试通过独立访问 ID 去重，内部切换与答题不计入浏览量。每日汇总仍保留，方便后续分析。注册人数只统计已完成邮箱验证的账号。
+
+正式站点加载时以一次公开 POST 请求返回三项统计，不定时轮询；本地开发环境使用只读 GET，不计入正式浏览量。在线人数显示下限为 1；累计浏览量和注册人数使用最近一次成功获取的缓存，首次未取得数据时显示「获取中」。公开访问统计不作为精确的独立访客或防机器人流量分析。
+
+新部署需先应用 `hfut-backend/migrations/0003_site_metrics.sql`，然后部署 Worker。

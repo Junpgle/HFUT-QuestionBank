@@ -81,13 +81,13 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   async function commit(e,attempt=null){
     if(lock.current||!data)return false;
     lock.current=true;setBusy(true);setError('');
-    try{const next=await appendLearning(user,subject,e,e.kind==='plan'?null:draftRef.current||draft);if(attempt&&onAttempt){try{await onAttempt(attempt);}catch(err){console.error('共享答题统计保存失败',err);if(alive.current)setError('记忆记录已保存，但共享答题统计保存失败，请检查本地存储。');}}if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));setNow(Date.now());setTask(null);}if(user&&!subject.startsWith('custom_'))scheduleLearningSync(user,subject).catch(()=>{});if(e.kind==='plan')formDirty.current=false;else {draftRef.current=null;setDraft(null);writeDraft(user,subject,null);}return true;}
+    try{const next=await appendLearning(user,subject,e,e.kind==='plan'?null:draftRef.current||draft);if(attempt&&onAttempt){try{await onAttempt(attempt);}catch(err){console.error('共享答题统计保存失败',err);if(alive.current)setError('记忆记录已保存，但共享答题统计保存失败，请检查本地存储。');}}if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));setNow(Date.now());setTask(null);}if(user?.privacy?.cloudSync&&!subject.startsWith('custom_'))scheduleLearningSync(user,subject).catch(()=>{});if(e.kind==='plan')formDirty.current=false;else {draftRef.current=null;setDraft(null);writeDraft(user,subject,null);}return true;}
     catch(err){if(alive.current){if(err.code==='STALE_CARD'){setData(await loadLearning(user,subject));draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);setError(err.message);}else setError('本地保存失败，学习进度未提交，请重试。');}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
 
   async function sync(reason='manual'){
-    if(syncLock.current||!data||!user)return;
+    if(syncLock.current||!data||!user?.privacy?.cloudSync)return;
     syncLock.current=true;setSyncing(true);setSyncMessage('');
     try{const next=await exchangeLearning(user,subject,reason);if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p&&!formDirty.current){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}if(reason==='manual')setSyncMessage(next.syncError||(!next.lastSyncAt?'暂未完成云同步，请稍后重试':'云端学习记录已合并'));}}
     catch{if(alive.current)setSyncMessage(navigator.onLine===false?'当前网络离线，本地记录仍保留。':'云同步暂不可用，本地记录仍保留。');}
@@ -98,10 +98,10 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 
   // Entry refresh is throttled across reloads by the persisted successful sync time.
   const pulled=useRef(false);
-  useEffect(()=>{if(data&&user&&!subject.startsWith('custom_')&&!pulled.current){pulled.current=true;sync('enter');}},[data,user,subject]);
+  useEffect(()=>{if(data&&user?.privacy?.cloudSync&&!subject.startsWith('custom_')&&!pulled.current){pulled.current=true;sync('enter');}},[data,user,subject]);
 
   function leave(){
-    if(user&&!subject.startsWith('custom_'))exchangeLearning(user,subject,'exit').catch(()=>{});
+    if(user?.privacy?.cloudSync&&!subject.startsWith('custom_'))exchangeLearning(user,subject,'exit').catch(()=>{});
     if(active){setActive(false);setTask(null);setHistory([]);setHistoryIndex(null);setInspectId(null);}else onBack();
   }
 
@@ -394,7 +394,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
     </section>
   );
 
-  const syncLine=user&&!subject.startsWith('custom_')&&data?(
+  const syncLine=user?.privacy?.cloudSync&&!subject.startsWith('custom_')&&data?(
     `${data.events.filter(e=>!e.synced).length} 条待同步 · ${data.lastSyncAt?'上次同步 '+new Date(data.lastSyncAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'尚未完成云同步'}${data.syncError?(data.events.some(e=>!e.synced)||data.hasMore?' · 自动退避重试':' · 拉取失败，可手动重试'):''}`
   ):'';
 
@@ -428,7 +428,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                 <span>{syncMessage||syncLine}</span>
               </span>
             )}
-            {user&&!subject.startsWith('custom_')&&(
+            {user?.privacy?.cloudSync&&!subject.startsWith('custom_')&&(
               <button
                 type="button"
                 disabled={locked||syncing||!data}

@@ -128,7 +128,7 @@ function Report() {
   const ITEMS_PER_PAGE = 10;
 
   const loadReportBundle = useCallback(async (force = false) => {
-    if (!currentUser) return;
+    if (!currentUser?.privacy?.cloudSync) return;
     const cacheKey = getReportBundleCacheKey();
     if (!force) {
       try {
@@ -849,7 +849,7 @@ function Report() {
 
         <div className="flex items-center gap-1">
           <FullscreenButton className="p-2 text-slate-600 hover:bg-slate-50 rounded-full dark:text-slate-300 dark:hover:bg-slate-800" />
-          {currentUser && (
+          {currentUser?.privacy?.cloudSync && (
             <button
               onClick={async () => {
                 if (refreshingCloud) return;

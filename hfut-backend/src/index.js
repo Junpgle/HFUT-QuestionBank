@@ -1,5 +1,5 @@
 import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
-import {prepareAttemptStats} from './attempt-stats.js';
+import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -116,7 +116,9 @@ app.use('/api/*', async (c, next) => {
     c.set('user', payload);
     if(!isAccountRightsPath(path)) {
       const privacy=await readPrivacyStatus(c.env.DB,payload.id);
-      if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请在账号与数据页面确认协议后使用云服务',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
+      if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
+      c.set('privacy',privacy);
+      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
     }
     await next();
   } catch (e) {
@@ -239,6 +241,8 @@ app.post('/api/sync-all', async (c) => {
       pullProgress = false,
       checkVersion = false
     } = await c.req.json();
+    const privacy=c.get('privacy');
+    if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress||heartbeat!==false))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
     const now = new Date().toISOString();
     const writeTasks = [];
 
@@ -251,8 +255,8 @@ app.post('/api/sync-all', async (c) => {
       mergedProgress=await mergeUserProgress(c.env.DB,user.id,{legacy:progress});
     }
 
-    const attemptStats=prepareAttemptStats(c.env.DB,user.id,stats);
-    const statsStatements = [...attemptStats.statements,...buildStatsStatements(c.env.DB,attemptStats.legacy)];
+    const attemptStats=prepareAnonymousStats(c.env.DB,stats,privacy.shareStats);
+    const statsStatements = attemptStats.statements;
     if (statsStatements.length > 0) {
       writeTasks.push(...statsStatements);
     }
@@ -315,8 +319,8 @@ app.get('/api/SystemConfig', async (c) => {
 app.post('/api/batchRecord', async (c) => {
   try {
     const { results } = await c.req.json();
-    const attemptStats=prepareAttemptStats(c.env.DB,c.get('user').id,results);
-    const batch=[...attemptStats.statements,...buildStatsStatements(c.env.DB,attemptStats.legacy)];
+    const attemptStats=prepareAnonymousStats(c.env.DB,results,c.get('privacy').shareStats);
+    const batch=attemptStats.statements;
     if(batch.length)await c.env.DB.batch(batch);
     return c.json({success:true,statsAck:attemptStats.ack});
   } catch (e) {
@@ -483,7 +487,7 @@ app.post('/api/login', async (c) => {
     }, getJwtSecret(c.env), 'HS256');
 
     const privacy=await readPrivacyStatus(c.env.DB,user.id);
-    if(!privacy.accepted){
+    if(!privacy.accepted||!privacy.cloudSync){
       c.header('Cache-Control','no-store');
       return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null});
     }
@@ -620,11 +624,6 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     params.push(limit);
 
     const { results } = await c.env.DB.prepare(querySql).bind(...params).all();
-    const counts=new Map();let countsAvailable=true;
-    if(results.length){
-      const ids=results.map(x=>x.question_id);
-      try{for(let i=0;i<ids.length;i+=90){const chunk=ids.slice(i,i+90);const res=await c.env.DB.prepare('SELECT question_id,COUNT(DISTINCT user_id) AS wrong_users FROM QuestionAttemptReceipts WHERE is_correct=0 AND question_id IN ('+chunk.map(()=>'?').join(',')+') GROUP BY question_id').bind(...chunk).all();for(const row of res.results||[])counts.set(row.question_id,row.wrong_users);}}catch(e){countsAvailable=false;console.warn('新版出错人数尚不可用',e);}
-    }
     c.header('Cache-Control', 'public, max-age=300');
     return c.json({
       success: true,
@@ -634,7 +633,6 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
         questionTitle: item.question_title,
         category: item.category,
         errorCount: item.error_count,
-        ...(countsAvailable?{trackedWrongUsers:counts.get(item.question_id)??0}:{}),
         totalAttempts: item.total_attempts,
         errorRate: item.total_attempts > 0 ? Math.round((item.error_count / item.total_attempts) * 100) : 0,
         optionStats: item.option_stats ? JSON.parse(item.option_stats) : {}

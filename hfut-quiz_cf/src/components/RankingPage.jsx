@@ -40,7 +40,6 @@ export function RankingPage({ wrongQuestionRanking, onBack, onRefresh, onOpenQue
                     <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1"><Layers size={14} /> {item.category}</span>
                       <span className="flex items-center gap-1"><AlertTriangle size={14} /> 错误率 {item.errorRate}%</span>
-                      {item.trackedWrongUsers!==undefined&&<span title="仅统计新版答题事件的去重人数，旧版历史无法回溯">新版出错 {item.trackedWrongUsers} 人</span>}
                     </div>
                   </div>
                   <div className="shrink-0 flex items-center">

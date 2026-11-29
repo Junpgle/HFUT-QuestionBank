@@ -1,15 +1,17 @@
-export const POLICY_VERSION='2026-11-29-v2';
+export const POLICY_VERSION='2026-11-29-v3';
 const rightsPaths=new Set(['/api/account/privacy','/api/account/privacy/withdraw','/api/account/export','/api/account/delete']);
 export const isAccountRightsPath=path=>rightsPaths.has(path);
 export function privacyStatus(row){
  const withdrawn=!!row?.withdrawn_at&&!row?.resumed_at;
- const accepted=!withdrawn&&row?.policy_version===POLICY_VERSION&&!!row?.terms_accepted_at&&!!row?.transfer_accepted_at;
- return {version:POLICY_VERSION,accepted,state:withdrawn?'withdrawn':accepted?'accepted':row?.policy_version?'outdated':'pending',consent:row?.policy_version?{policy_version:row.policy_version,terms_accepted_at:row.terms_accepted_at,transfer_accepted_at:row.transfer_accepted_at}:null,withdrawal:row?.withdrawn_at?{scope:row.scope,withdrawn_at:row.withdrawn_at,resumed_at:row.resumed_at||null}:null};
+ const accountAccepted=!withdrawn&&row?.policy_version===POLICY_VERSION&&!!row?.terms_accepted_at&&!!row?.transfer_accepted_at;
+ const mode=accountAccepted&&['local','cloud'].includes(row?.mode)?row.mode:null;
+ const accepted=!!mode;
+ return {version:POLICY_VERSION,accountAccepted,accepted,mode,cloudSync:mode==='cloud',shareStats:accepted&&Number(row?.share_stats)===1,state:withdrawn?'withdrawn':accepted?'accepted':accountAccepted?'pending':row?.policy_version?'outdated':'pending',consent:row?.policy_version?{policy_version:row.policy_version,terms_accepted_at:row.terms_accepted_at,transfer_accepted_at:row.transfer_accepted_at}:null,withdrawal:row?.withdrawn_at?{scope:row.scope,withdrawn_at:row.withdrawn_at,resumed_at:row.resumed_at||null}:null};
 }
 export async function readPrivacyStatus(db,uid){
- const row=await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at
+ const row=await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at,p.mode,p.share_stats
  FROM Users u LEFT JOIN AccountConsents a ON a.user_id=u.id
- LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id WHERE u.id=?`).bind(uid).first();
+ LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id LEFT JOIN AccountLearningPreferences p ON p.user_id=u.id WHERE u.id=?`).bind(uid).first();
  return privacyStatus(row);
 }
 // Fixed sections and columns: never export hashes, login tokens, verification codes or other accounts.
@@ -25,6 +27,7 @@ const exportSections={
  explanations:['Explanations','id,question_id,content,created_at','user_id'],
  commentLikes:['CommentLikes','comment_id,created_at','user_id'],
  explanationLikes:['ExplanationLikes','explanation_id,created_at','user_id'],
+ preferences:['AccountLearningPreferences','mode,share_stats,updated_at','user_id'],
  presence:['UserPresence','last_seen','user_id']
 };
 export const accountExportSections=Object.keys(exportSections);
@@ -50,16 +53,22 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
   app.post('/api/account/privacy',async c=>{
     const uid=id(c);if(!validId(uid))return send(c,{error:'请先登录'},401);
     let body;try{body=await c.req.json();}catch{return send(c,{error:'无效请求'},400);}
-    if(!validConsent(body))return send(c,{error:'请同意当前协议及单独的境外处理说明'},400);
+    if(body?.policyVersion!==POLICY_VERSION||!['local','cloud'].includes(body.mode)||typeof body.shareStats!=='boolean')return send(c,{error:'请选择学习数据保存方式及统计贡献设置'},400);
     try{
       const db=c.env.DB;
-      const [result]=await db.batch([db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+      const previous=await readPrivacyStatus(db,uid);
+      if(!previous.accountAccepted&&!validConsent(body))return send(c,{error:'请先确认账号必要处理及单独的境外处理说明'},400);
+      const statements=[];
+      if(!previous.accountAccepted)statements.push(db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
         SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1
         ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
         terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION,uid),
-        db.prepare('UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL').bind(uid)
-      ]);
-      if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
+        db.prepare('UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL').bind(uid));
+      statements.push(db.prepare(`INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,updated_at) SELECT id,?,?,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1 ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,share_stats=excluded.share_stats,updated_at=excluded.updated_at`).bind(body.mode,body.shareStats?1:0,uid));
+      const index=statements.length-1;
+      if(body.mode==='local')statements.push(db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid));
+      const results=await db.batch(statements);
+      if(results[index].meta.changes!==1)return send(c,{error:'账号不存在'},401);
       return send(c,{success:true,...await readPrivacyStatus(db,uid)});
     }catch{return send(c,{error:'保存协议状态失败'},503);}
   });
@@ -75,7 +84,8 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
           ON CONFLICT(user_id) DO UPDATE SET
             scope=CASE WHEN resumed_at IS NULL AND scope='all' THEN 'all' ELSE excluded.scope END,
             withdrawn_at=CASE WHEN resumed_at IS NULL THEN withdrawn_at ELSE excluded.withdrawn_at END,resumed_at=NULL`).bind(body.scope,uid),
-        db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid)
+        db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid),
+        db.prepare('DELETE FROM AccountLearningPreferences WHERE user_id=?').bind(uid)
       ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
       return send(c,{success:true,...await readPrivacyStatus(db,uid)});

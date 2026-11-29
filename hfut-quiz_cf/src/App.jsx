@@ -513,7 +513,7 @@ function App() {
         const j=journalRef.current;
         const snap=latestSyncDataRef.current;
         if(!snap?.currentUser||!snap.hydrated||snap.apiLimitReached||navigator.onLine===false||String(j?.userId)!==String(snap.currentUser.id))return;
-        if(!j?.pending.length&&!statsBuffer.current.length)return;
+        if(!(snap.currentUser.privacy?.cloudSync&&j?.pending.length)&&!(snap.currentUser.privacy?.shareStats&&statsBuffer.current.length))return;
         const now=Date.now();
         const due=Math.max(syncRetryRef.current,Math.min((j?.dirtySince||now)+300000,(j?.lastChange||now)+30000));
         syncTimerRef.current=setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),Math.max(0,due-now));
@@ -563,6 +563,10 @@ function App() {
         if(!snapshot?.currentUser||!snapshot.hydrated||snapshot.apiLimitReached||!j||navigator.onLine===false)return null;
         if(!manual&&Date.now()<syncRetryRef.current)return null;
         const uid=snapshot.currentUser.id;
+        const privacy=api.getCurrentUser()?.privacy;
+        if(!privacy?.accepted)return null;
+        if(!privacy.cloudSync){includeProgress=false;pullProgress=false;heartbeat=false;}
+        if(!privacy.shareStats){includeStats=false;statsBuffer.current=[];}
         if(String(j.userId)!==String(uid))return null;
         const durable=await journalWriteRef.current;
         const disk=durable===null?null:await localforage.getItem(journalKey(uid)).catch(()=>null);
@@ -656,7 +660,7 @@ function App() {
         let cancelled=false;
         setJournalReady(false);
         if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
-        writeStats(uid).then(saved=>{if(!cancelled&&statsOwnerRef.current===String(uid)){statsBuffer.current=[...new Map([...saved,...statsBuffer.current].map(x=>[x.attemptId,x])).values()];scheduleProgressSync();}}).catch(err=>console.warn('答题统计恢复失败',err));
+        if(currentUser.privacy?.shareStats)writeStats(uid).then(saved=>{if(!cancelled&&statsOwnerRef.current===String(uid)){statsBuffer.current=[...new Map([...saved,...statsBuffer.current].map(x=>[x.attemptId,x])).values()];scheduleProgressSync();}}).catch(err=>console.warn('答题统计恢复失败',err));
         const initialLocal=currentView();
         (async()=>{
             let saved=await localforage.getItem(journalKey(uid));
@@ -687,7 +691,7 @@ function App() {
         if(!currentUser||!hydrated||!journalReady||String(journalRef.current?.userId)!==String(currentUser.id))return;
         const refresh=()=>{
             if(document.hidden||navigator.onLine===false)return;
-            const dirty=progressDirtyRef.current||statsBuffer.current.length>0;
+            const dirty=(currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length>0);
             const due=Date.now()-lastPullRef.current>=INITIAL_SYNC_COOLDOWN;
             if(dirty||due)performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true,checkVersion:needsVersionCheck()});
         };
@@ -695,10 +699,10 @@ function App() {
         const markActive=()=>{lastActiveAtRef.current=Date.now();};
         const timer=setInterval(()=>{
             if(document.hidden)return;
-            if(progressDirtyRef.current||statsBuffer.current.length){performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true});return;}
+            if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length)){performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true});return;}
             if(Date.now()-lastActiveAtRef.current<HEARTBEAT_IDLE_LIMIT&&Date.now()-lastHeartbeatAtRef.current>=HEARTBEAT_IDLE_LIMIT)performGlobalSync({pullProgress:true,heartbeat:true});
         },5*60*1000);
-        const flushOnLeave=()=>{if(progressDirtyRef.current||statsBuffer.current.length)performGlobalSync({includeProgress:true,includeStats:true,heartbeat:false,keepalive:true});};
+        const flushOnLeave=()=>{if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length))performGlobalSync({includeProgress:true,includeStats:true,heartbeat:false,keepalive:true});};
         const visibility=()=>{if(document.hidden)flushOnLeave();else refresh();};
         window.addEventListener('pointerdown',markActive,{passive:true});
         window.addEventListener('keydown',markActive,{passive:true});
@@ -1462,7 +1466,7 @@ function App() {
     };
     // ✅ 改动：手动同步 (适配 Cloudflare 后端 secureSync)
     const handleManualSync=async(silent=false)=>{
-        if(!currentUser||!journalReady)return;
+        if(!currentUser?.privacy?.cloudSync||!journalReady)return;
         if(!silent&&!window.confirm('双向同步全部内置题库的答题状态及最近500条历史记录。自定义题库仍仅保留本地。是否继续？'))return;
         const res=await performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:false,manual:true});
         if(!silent)alert(res?.success?'同步完成：本地与云端已合并；剩余待上传记录将继续同步。':'同步失败，本地记录仍保留。请确认后端已更新并重试。');
@@ -1996,7 +2000,7 @@ function App() {
     };
     // ✅ 提交问题结果 (推入缓冲池，攒够 40 题随 sync-all 合并上报)
     const submitQuestionResult = async (questionId,isCorrect,questionTitle,category,userAnswer='',attemptId=crypto.randomUUID())=>{
-        if(!questionId||questionId.startsWith('custom_')||!currentUser)return;
+        if(!questionId||questionId.startsWith('custom_')||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
         const uid=currentUser.id;
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
         if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
@@ -3506,7 +3510,7 @@ function App() {
                     const res = await api.loginWithProgress(username, password);
                     if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
                     lastHeartbeatAtRef.current = Date.now();
-                    loginProgressRef.current={uid:res.user.id,progress:res.initialProgress||{}};
+                    loginProgressRef.current=res.privacy?.cloudSync?{uid:res.user.id,progress:res.initialProgress||{}}:null;
                     setCurrentUser(res.user);
                     if (res.onlineCount !== undefined) {
                         setOnlineCount(res.onlineCount);

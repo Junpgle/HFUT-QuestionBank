@@ -66,7 +66,7 @@ export const api = {
       }
 
       if (!res.ok) {
-        if(res.status===403&&data?.code==='PRIVACY_CONSENT_REQUIRED'&&getToken()===requestToken)privacyRedirect();
+        if(res.status===403&&data?.privacy&&getToken()===requestToken){this.rememberPrivacy(data.privacy);if(data.code==='PRIVACY_CONSENT_REQUIRED'||data.code==='CLOUD_SYNC_DISABLED')privacyRedirect();}
         const err = new Error(data.error || `请求失败 (状态码: ${res.status})`);
         err.status = res.status;
         throw err;
@@ -88,7 +88,7 @@ export const api = {
     if (data.token) {
       clearAllInteractionCaches();
       localStorage.setItem('auth_token', data.token);
-      localStorage.setItem('user_info', JSON.stringify(data.user));
+      localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
     }
     return data.user;
   },
@@ -98,9 +98,9 @@ export const api = {
     if (data.token) {
       clearAllInteractionCaches();
       localStorage.setItem('auth_token', data.token);
-      localStorage.setItem('user_info', JSON.stringify(data.user));
+      localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
     }
-    return data;
+    return {...data,user:{...data.user,privacy:data.privacy}};
   },
 
   // A simple public POST avoids CORS preflight and does not send account tokens.
@@ -119,12 +119,13 @@ export const api = {
 
   // 3. 注册 (对应后端 /api/register)
   async register(username, password, email, consent, transferConsent) {
-    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29-v2' }, { skipAuth: true });
+    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29-v3' }, { skipAuth: true });
   },
 
-  async readPrivacyConsent(){return this.request('/account/privacy');},
-  async acceptPrivacyConsent(consent,transferConsent){return this.request('/account/privacy','POST',{consent,transferConsent,policyVersion:'2026-11-29-v2'});},
-  async withdrawPrivacyConsent(scope){return this.request('/account/privacy/withdraw','POST',{scope,confirm:true});},
+  rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));}return status;},
+  async readPrivacyConsent(){return this.rememberPrivacy(await this.request('/account/privacy'));},
+  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){return this.rememberPrivacy(await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'}));},
+  async withdrawPrivacyConsent(scope){return this.rememberPrivacy(await this.request('/account/privacy/withdraw','POST',{scope,confirm:true}));},
   async exportAccountData(){
     const start=await this.request('/account/export');if(!Array.isArray(start?.sections))throw Error('无法读取数据导出目录');
     const data={exportedAt:new Date().toISOString(),sections:{}};

@@ -51,7 +51,7 @@ export function appendLearning(user,subject,e,expected=null){
   });
 }
 function checkAccount(user){
-  if(String(api.getCurrentUser()?.id)!==String(user.id))throw Error('账号已切换，请重新同步');
+  if(String(api.getCurrentUser()?.id)!==String(user.id)||!api.getCurrentUser()?.privacy?.cloudSync)throw Error('账号已切换或云同步已关闭');
 }
 const timers=new Map(),known=new Map();
 let legacyUntil=0;
@@ -59,7 +59,7 @@ function remember(user,subject){if(user&&!subject.startsWith('custom_'))known.se
 function clearTimer(k){if(timers.has(k)){clearTimeout(timers.get(k));timers.delete(k);}}
 function online(){return globalThis.navigator?.onLine!==false;}
 export function exchangeLearning(user,subject,reason='manual'){
-  if(!user||subject.startsWith('custom_'))return loadLearning(user,subject);
+  if(!user||!api.getCurrentUser()?.privacy?.cloudSync||subject.startsWith('custom_'))return loadLearning(user,subject);
   remember(user,subject);
   const k=key(user,subject);
   if(exchanges.has(k))return exchanges.get(k);
@@ -102,7 +102,7 @@ async function performExchange(user,subject,reason){
 }
 // No network polling: only pending events arm a one-shot timer.
 export async function scheduleLearningSync(user,subject){
-  if(!user||subject.startsWith('custom_'))return;
+  if(!user||!api.getCurrentUser()?.privacy?.cloudSync||subject.startsWith('custom_'))return;
   remember(user,subject);
   const k=key(user,subject);
   const data=await loadLearning(user,subject);

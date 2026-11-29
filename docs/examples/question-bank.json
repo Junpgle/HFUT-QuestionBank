@@ -1,0 +1,54 @@
+{
+  "$schema": "../schemas/question-bank.schema.json",
+  "questions": [
+    {
+      "type": "single",
+      "question": "TCP 建立连接需要经过几次握手？",
+      "options": [
+        "两次握手",
+        "三次握手",
+        "四次握手",
+        "一次握手"
+      ],
+      "answer": "B",
+      "explanation": "TCP 通过三次握手建立连接。",
+      "category": "传输层",
+      "memoryKeywords": [
+        "TCP",
+        "三次握手"
+      ]
+    },
+    {
+      "type": "multiple",
+      "question": "下列哪些协议属于运输层协议？",
+      "options": [
+        "TCP",
+        "IP",
+        "UDP",
+        "ARP"
+      ],
+      "answer": "AC",
+      "explanation": "TCP 和 UDP 属于运输层。",
+      "category": "传输层"
+    },
+    {
+      "type": "judgment",
+      "question": "UDP 是面向连接的运输层协议。",
+      "answer": false,
+      "explanation": "UDP 是无连接的。",
+      "category": "传输层"
+    },
+    {
+      "type": "fill",
+      "question": "[填空1] 是传输控制协议，[填空2] 是用户数据报协议。",
+      "answer": "填空1：TCP / Transmission Control Protocol；填空2：UDP / User Datagram Protocol",
+      "category": "传输层"
+    },
+    {
+      "type": "big",
+      "question": "简述 TCP 和 UDP 的主要区别。",
+      "answer": "TCP 面向连接并提供可靠传输；UDP 无连接，不保证可靠交付。",
+      "category": "传输层"
+    }
+  ]
+}

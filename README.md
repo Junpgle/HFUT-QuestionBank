@@ -59,6 +59,7 @@ npm run dev
 | 文档 | 内容 |
 | --- | --- |
 | [使用指南](docs/usage.md) | 学习模式、导入题库、快捷键及账号操作 |
+| [题库导入格式与 Schema](docs/import-schema.md) | JSON Schema、五种题型示例、Excel / Word 格式 |
 | [题库与来源](docs/question-banks.md) | 课程、题量、数据与许可 |
 | [开发与部署](docs/development.md) | 项目结构、构建、数据库迁移 |
 | [同步与后端机制](docs/architecture.md) | 智能学习调度、云同步、统计及扩展 API |

@@ -30,6 +30,8 @@ const Report = lazy(() => import('./Report.jsx'));
 const Introduce = lazy(() => import('./Introduce.jsx'));
 const Register = lazy(() => import('./Register.jsx'));
 const PasswordReset = lazy(() => import('./PasswordReset.jsx'));
+const PrivacyPage = lazy(() => import('./PrivacyPage.jsx'));
+const AccountPrivacy = lazy(() => import('./AccountPrivacy.jsx'));
 
 const withSuspense = (element) => (
   <Suspense fallback={<RouteLoading />}>{element}</Suspense>
@@ -41,6 +43,9 @@ const router = createHashRouter([
   { path: '/introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
   { path: '/register', element: withSuspense(<Register />), errorElement: <RouteError /> },
   { path: '/reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
+  { path: '/privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },
+  { path: '/terms', element: withSuspense(<PrivacyPage terms />), errorElement: <RouteError /> },
+  { path: '/account', element: withSuspense(<AccountPrivacy />), errorElement: <RouteError /> },
   { path: '*', element: <RouteError /> },
 ]);
 

@@ -1,3 +1,4 @@
+import {PrivacyLinks} from './PrivacyLinks.jsx';
 import { Brain, AlertCircle, ChevronRight } from 'lucide-react';
 
 export function LoginScreen({ brushedCount, username, password, authLoading, authError, onUsernameChange, onPasswordChange, onSubmit }) {
@@ -25,6 +26,7 @@ export function LoginScreen({ brushedCount, username, password, authLoading, aut
         </form>
 
         <div className="mt-6 text-center space-y-3">
+          <PrivacyLinks account={false}/>
           <a href="/#/register" className="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors flex items-center justify-center gap-1">
             没有账号？<span className="underline decoration-blue-300 decoration-2 underline-offset-2">去注册新账号</span>
             <ChevronRight size={14} />

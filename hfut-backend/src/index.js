@@ -13,6 +13,8 @@ import { registerPasswordResetRoutes } from './password-reset.js'
 
 import { publicInteractionRetired } from './public-interaction.js'
 
+import { registerAccountPrivacyRoutes, POLICY_VERSION, validConsent, consentStatement } from './account-privacy.js';
+
 const app = new Hono()
 
 // 🔐 统一获取 JWT 密钥
@@ -326,7 +328,8 @@ app.post('/api/batchRecord', async (c) => {
 // 1. 注册接口
 app.post('/api/register', async (c) => {
   try {
-    const { username, password, email } = await c.req.json();
+    const { username, password, email, policyVersion, consent, transferConsent } = await c.req.json();
+    if (!validConsent({policyVersion,consent,transferConsent})) return c.json({error:'请阅读并同意当前隐私政策、服务条款及单独的境外处理说明'},400);
     const cleanUsername = String(username || '').trim();
     const cleanEmail = String(email || '').trim();
     const rawPassword = String(password || '');
@@ -342,19 +345,28 @@ app.post('/api/register', async (c) => {
     }
 
     // 1. 数据库逻辑
-    const exist = await c.env.DB.prepare('SELECT id, email_verified, code_expires_at FROM Users WHERE username = ? OR email = ?').bind(cleanUsername, cleanEmail).first();
+    const matches = await c.env.DB.prepare('SELECT id, username, email, email_verified, code_expires_at FROM Users WHERE username = ? OR lower(email) = lower(?)').bind(cleanUsername, cleanEmail).all();
+    if(matches.results.length>1)return c.json({error:'用户名或邮箱已被使用'},400);
+    const exist=matches.results[0];
     const code = generateCode();
     const expiresAt = Date.now() + 15 * 60 * 1000;
     const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     if (exist) {
-      if (exist.email_verified === 1) return c.json({ error: '该用户已激活' }, 400);
+      if (exist.email_verified === 1 || exist.username !== cleanUsername || String(exist.email).toLowerCase() !== cleanEmail.toLowerCase()) return c.json({ error: '用户名或邮箱已被使用' }, 400);
       if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1000) {
         return c.json({ error: '验证码发送过于频繁，请 1 分钟后再试' }, 429);
       }
-      await c.env.DB.prepare('UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ?').bind(passwordHash, code, expiresAt, exist.id).run();
+      const saved=await c.env.DB.batch([
+        c.env.DB.prepare('UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0').bind(passwordHash, code, expiresAt, exist.id),
+        consentStatement(c.env.DB,cleanUsername,cleanEmail,code)
+      ]);
+      if(saved[0]?.meta?.changes!==1)return c.json({error:'账号状态已变化，请重新登录'},409);
     } else {
-      await c.env.DB.prepare('INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)').bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt).run();
+      await c.env.DB.batch([
+        c.env.DB.prepare('INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)').bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt),
+        consentStatement(c.env.DB,cleanUsername,cleanEmail,code)
+      ]);
     }
 
     // 2. Resend 配置与增强调试
@@ -375,7 +387,7 @@ app.post('/api/register', async (c) => {
     const resend = new Resend(apiKey);
     const fromEmail = c.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
 
-    console.log(`[Email Debug] 尝试发送验证码至: ${cleanEmail} (使用 Key: ${apiKey.substring(0, 7)}***)`);
+    console.log('[Email] Registration verification requested');
 
     try {
       // 在开发阶段继续使用 await 以便捕获具体错误
@@ -393,14 +405,14 @@ app.post('/api/register', async (c) => {
       });
 
       if (result.error) {
-        console.error("[Resend API Error]", result.error);
-        return c.json({ error: `邮件服务返回错误: ${result.error.message}` }, 500);
+        console.error('[Resend] Registration delivery failed');
+        return c.json({ error: '邮件服务暂不可用，请稍后重试' }, 500);
       }
 
       console.log("[Resend Success] 邮件已入队:", result.data.id);
     } catch (mailErr) {
-      console.error("[Resend Runtime Exception]", mailErr.message);
-      return c.json({ error: '无法连接邮件服务: ' + mailErr.message }, 500);
+      console.error('[Resend] Registration delivery exception');
+      return c.json({ error: '无法连接邮件服务，请稍后重试' }, 500);
     }
 
     return c.json({ success: true, message: '验证码已发送' });
@@ -414,15 +426,20 @@ app.post('/api/register', async (c) => {
 app.post('/api/verify-email', async (c) => {
   try {
     const { email, code } = await c.req.json();
-    const user = await c.env.DB.prepare('SELECT * FROM Users WHERE email = ?').bind(email).first();
+    if(typeof email!=='string'||typeof code!=='string'||!/^\d{6}$/.test(code))return c.json({error:'请输入有效邮箱和六位验证码'},400);
+    const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2').bind(email.trim()).all();
+    const user=users.results.length===1?users.results[0]:null;
 
     if (!user) return c.json({ error: '用户不存在' }, 404);
     if (user.verification_code !== code) return c.json({ error: '验证码错误' }, 400);
     if (Date.now() > user.code_expires_at) return c.json({ error: '验证码已过期' }, 400);
 
-    await c.env.DB.prepare(
-        'UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ?'
-    ).bind(user.id).run();
+    const agreed=await c.env.DB.prepare('SELECT policy_version FROM AccountConsents WHERE user_id=?').bind(user.id).first();
+    if(agreed?.policy_version!==POLICY_VERSION)return c.json({error:'请返回注册页同意最新协议并重新发送验证码'},400);
+    const verified=await c.env.DB.prepare(
+        'UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ? AND email_verified=0 AND verification_code=? AND code_expires_at>?'
+    ).bind(user.id,code,Date.now()).run();
+    if(verified.meta.changes!==1)return c.json({error:'验证码已失效，请重新申请'},400);
       invalidateRegisteredCount(c.env.DB);
 
     return c.json({ success: true, message: '账号已激活' });
@@ -660,5 +677,6 @@ registerSiteSyncRoutes(app)
 registerLearningRoutes(app);
 registerSiteMetricsRoutes(app);
 registerPasswordResetRoutes(app);
+registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
 
 export default app

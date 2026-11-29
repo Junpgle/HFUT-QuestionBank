@@ -116,9 +116,13 @@ export const api = {
   },
 
   // 3. 注册 (对应后端 /api/register)
-  async register(username, password, email) {
-    return await this.request('/register', 'POST', { username, password, email }, { skipAuth: true });
+  async register(username, password, email, consent, transferConsent) {
+    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29' }, { skipAuth: true });
   },
+
+  async readPrivacyConsent(){return this.request('/account/privacy');},
+  async acceptPrivacyConsent(consent,transferConsent){return this.request('/account/privacy','POST',{consent,transferConsent,policyVersion:'2026-11-29'});},
+  async deleteAccount(password){return this.request('/account/delete','POST',{password,confirm:true});},
 
   // 💡 验证邮箱 (对应后端 /api/verify-email)
   async verifyEmail(email, code) {

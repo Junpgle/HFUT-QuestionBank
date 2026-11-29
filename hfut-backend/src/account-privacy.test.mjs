@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {Hono} from 'hono';
+import bcrypt from 'bcryptjs';
+import {registerAccountPrivacyRoutes,validConsent,POLICY_VERSION} from './account-privacy.js';
+
+function setup(){
+ const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
+ db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0002_question_attempt_receipts.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0004_account_privacy.sql',import.meta.url),'utf8'));
+ const hash=bcrypt.hashSync('my-test-password',4);
+ for(const i of [1,2]){
+  db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
+  db.prepare('INSERT INTO UserPresence(user_id) VALUES(?)').run(i);
+  db.prepare('INSERT INTO UserProgress(user_id) VALUES(?)').run(i);
+  db.prepare('INSERT INTO Comments(id,question_id,user_id,content) VALUES(?,?,?,?)').run(i,'L1-1',i,'note');
+  db.prepare('INSERT INTO Explanations(id,question_id,user_id,content) VALUES(?,?,?,?)').run(i,'L1-1',i,'note');
+  db.prepare('INSERT INTO CommentLikes(user_id,comment_id) VALUES(?,?)').run(i,3-i);
+  db.prepare('INSERT INTO ExplanationLikes(user_id,explanation_id) VALUES(?,?)').run(i,3-i);
+  db.prepare('INSERT INTO SiteSyncState(user_id,payload) VALUES(?,?)').run(i,'{}');
+  db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(i,'innovation','e'+i,'{}');
+  db.prepare('INSERT INTO QuestionAttemptReceipts(user_id,attempt_id,question_id,is_correct) VALUES(?,?,?,1)').run(i,'a'+i,'L1-1');
+  db.prepare('INSERT INTO PasswordResetRequests(user_id,code_hash,expires_at,last_sent_at,window_start) VALUES(?,?,?,?,?)').run(i,'hash',100,1,1);
+ }
+ const adapter={prepare(sql){return {bind(...args){return {async first(){return db.prepare(sql).get(...args)||null;},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};}};
+ const app=new Hono();
+ app.use('*',async(c,next)=>{const uid=Number(c.req.header('X-Test-User'));if(uid)c.set('user',{id:uid,token_version:0});await next();});
+ registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword:()=>false});
+ async function call(path,body,uid=1){
+  const res=await app.request('http://test/api/account/'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Test-User':String(uid)},...(body===undefined?{}:{body:JSON.stringify(body)})},{DB:adapter});
+  return {status:res.status,data:await res.json()};
+ }
+ return {db,call};
+}
+test('consent requires explicit separate consent and exact version',()=>{assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true,transferConsent:true}),true);assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true}),false);assert.equal(validConsent({policyVersion:'old',consent:true,transferConsent:true}),false);});
+test('account deletion requires authentication, explicit confirmation and password; cleans only target account',async()=>{
+ const {db,call}=setup();
+ assert.equal((await call('delete',{confirm:true,password:'my-test-password'},0)).status,401);
+ assert.equal((await call('delete',{password:'my-test-password'})).status,400);
+ assert.equal((await call('delete',{confirm:true,password:'wrong'})).status,403);
+ assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true})).status,200);
+ assert.equal((await call('privacy')).data.accepted,true);
+ assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
+ assert.equal(db.prepare('SELECT count(*) n FROM Users').get().n,1);
+ assert.equal(db.prepare('SELECT id FROM Users').get().id,2);
+ for(const table of ['UserProgress','UserPresence','Comments','Explanations','CommentLikes','ExplanationLikes','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests','AccountConsents','AccountDeleteRate']){
+  assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=1').get().n,0,table);
+ }
+ for(const table of ['UserProgress','UserPresence','Comments','Explanations','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests'])assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=2').get().n,1,table);
+ assert.equal(db.prepare('SELECT count(*) n FROM CommentLikes WHERE comment_id=1').get().n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM ExplanationLikes WHERE explanation_id=1').get().n,0);
+ assert.equal(db.prepare('SELECT total_attempts FROM QuestionStats WHERE question_id=?').get('L1-1').total_attempts,2);
+ assert.throws(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
+ assert.throws(()=>db.prepare('INSERT INTO UserProgress(user_id) VALUES(1)').run());
+ assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,401);
+});
+test('password attempts are rate-limited',async()=>{const {call}=setup();for(let i=0;i<5;i++)assert.equal((await call('delete',{confirm:true,password:'wrong'})).status,403);assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,429);});

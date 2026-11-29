@@ -1,3 +1,4 @@
+import {PrivacyLinks} from './components/PrivacyLinks.jsx';
 import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -277,6 +278,8 @@ export const SubjectSelector = ({
                     </div>
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">HFUT 刷题系统</h1>
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm md:text-base dark:text-slate-400">{motto}</p>
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
+                    <div className="mt-3"><PrivacyLinks /></div>
                     
                     {showStarNotice && (
                         <div role="status" className="mt-4 w-full max-w-xl flex items-center gap-2.5 text-left rounded-xl border border-blue-100 bg-blue-50/80 px-3.5 py-2.5 text-sm text-slate-700 animate-fade-in dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-slate-200">

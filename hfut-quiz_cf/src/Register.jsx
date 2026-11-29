@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, Mail, Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { api } from './api';
+import {ConsentFields} from './components/PrivacyLinks.jsx';
 
 const Register = () => {
     const [step, setStep] = useState(1);
+    const [consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false);
     const [formData, setFormData] = useState({ username: '', email: '', password: '', code: '' });
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState({ text: '', isError: false });
@@ -28,11 +30,12 @@ const Register = () => {
     // 1. 提交注册 (同时也用于重发)
     const handleRegister = async (e, isResend = false) => {
         if (e) e.preventDefault();
+        if(!consent||!transferConsent)return showMsg('请阅读并勾选两项协议确认');
         setLoading(true);
         setMessage({ text: '', isError: false });
 
         try {
-            await api.register(formData.username, formData.password, formData.email);
+            await api.register(formData.username, formData.password, formData.email, consent, transferConsent);
             if (!isResend) setStep(2);
             setCountdown(60); // 开启 60 秒重发倒计时
             showMsg(isResend ? "验证码已重新发送" : "验证码已发送至您的邮箱", false);
@@ -100,7 +103,8 @@ const Register = () => {
                             <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">密码 *</label>
                             <input type="password" placeholder="至少6位密码" required className="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
                         </div>
-                        <button disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-4 rounded-xl font-bold flex justify-center shadow-lg shadow-blue-600/20 transition-all disabled:opacity-70">
+                        <ConsentFields consent={consent} setConsent={setConsent} transferConsent={transferConsent} setTransferConsent={setTransferConsent}/>
+                        <button disabled={loading||!consent||!transferConsent} className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-4 rounded-xl font-bold flex justify-center shadow-lg shadow-blue-600/20 transition-all disabled:opacity-70">
                             {loading ? <Loader2 className="animate-spin" size={20} /> : '注册并发送验证码'}
                         </button>
                         <a href="/#/" className="block text-center text-sm text-slate-400 hover:text-white mt-4 transition-colors">

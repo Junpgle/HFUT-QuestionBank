@@ -75,3 +75,5 @@ npm run dev
 新增六门智慧马院题库整理自 [SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测，相关内容遵循 [CC BY-NC-SA 4.0](hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，详见[来源声明](hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。
 
 如果 Qbank 对你的复习有帮助，欢迎 Star！也欢迎[贡献新题库、补充解析或纠正题目](CONTRIBUTING.md)，让更多同学受益。
+
+隐私与账号：[隐私政策](https://qbank.junpgle.me/#/privacy) · [服务条款](https://qbank.junpgle.me/#/terms) · [账号与数据](https://qbank.junpgle.me/#/account)。

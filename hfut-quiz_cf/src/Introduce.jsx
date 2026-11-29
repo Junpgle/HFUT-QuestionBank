@@ -453,10 +453,10 @@ const LandingPage = () => {
                         </div>
                     </div>
                     <div className="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
-                        <p>© 2026 HFUT Innovation & Entrepreneurship Pro. All rights reserved.</p>
+                        <p>Qbank · 个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
                         <div className="flex gap-6">
-                            <a href="#" className="hover:text-slate-600">隐私政策</a>
-                            <a href="#" className="hover:text-slate-600">服务条款</a>
+                            <a href="#/privacy" className="hover:text-slate-600">隐私政策</a>
+                            <a href="#/terms" className="hover:text-slate-600">服务条款</a>
                         </div>
                     </div>
                 </div>

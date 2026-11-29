@@ -45,7 +45,7 @@ jobs:
         run: |
           node -e 'if ("v" + require("./package.json").version !== process.env.RELEASE_TAG) process.exit(1)'
           npm ci --no-audit --no-fund
-          node --test src/learning/*.test.js src/utils/*.test.js
+          node --test src/learning/*.test.js src/utils/*.test.js src/config/*.test.js
           npm run build
           test -f dist/index.html
       - name: Deploy only the released frontend to production Pages

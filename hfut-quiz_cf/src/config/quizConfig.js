@@ -1,7 +1,7 @@
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
 import { SMART_ACADEMY_BANKS } from '../utils/smartAcademyBanks.js';
 
-import packageInfo from '../../package.json';
+import packageInfo from '../../package.json' with { type: 'json' };
 export const CURRENT_APP_VERSION = packageInfo.version;
 export const LEADERBOARD_LIMIT = 50;
 export const GITHUB_BASE = 'https://raw.githubusercontent.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank/refs/heads/main/questions/';

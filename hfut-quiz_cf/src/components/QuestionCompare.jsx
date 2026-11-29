@@ -1,0 +1,62 @@
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {ArrowLeft,Search,X} from 'lucide-react';
+import {DashboardSearchPanel} from './DashboardSearchPanel';
+import {MemoryKeywordText} from './MemoryKeywordText';
+import {Markdown} from './Markdown';
+import {getQuestionTypeLabel} from '../utils/questionType';
+import {parseFillAnswer} from '../utils/fillAnswer';
+import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
+
+const buttonClass='inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-blue-400';
+const empty=new Set();
+function Preview({question,label}){
+  const answers=answerTexts(question);
+  const fill=question.type==='fill';
+  const big=question.type==='big';
+  return <article className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+    <p className="text-xs font-bold text-blue-600 dark:text-blue-400">{label} · {getQuestionTypeLabel(question.type)} · {question.category}</p>
+    <h3 className="font-bold leading-relaxed break-words"><MemoryKeywordText text={question.question} keywords={question.memoryKeywords}/></h3>
+    {!fill&&!big&&<div className="space-y-2">{(question.options||[]).map((option,i)=>{
+      const correct=Array.isArray(question.rawAnswer)?question.rawAnswer.map(Number).includes(i):answers.includes(String(option));
+      return <div key={i} className={'rounded-lg border p-2.5 text-sm flex gap-2 '+(correct?'border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/30 dark:text-green-300':'border-slate-100 dark:border-slate-800')}>
+        <span className="shrink-0">{String.fromCharCode(65+i)}.</span><span className="min-w-0 flex-1 break-words"><MemoryKeywordText text={option} keywords={correct?question.memoryKeywords:undefined}/></span>{correct&&<span className="shrink-0 text-xs font-semibold">正确</span>}
+      </div>;
+    })}</div>}
+    {(fill||big)&&<div className="rounded-lg bg-green-50 dark:bg-green-950/30 p-3 text-sm text-green-800 dark:text-green-300 whitespace-pre-wrap break-words"><strong>参考答案</strong><div className="mt-1"><MemoryKeywordText text={fill?parseFillAnswer(question.options?.[0],question.question).map(a=>a.join(' / ')).join('；'):answers.join('\n')} keywords={question.memoryKeywords}/></div></div>}
+    {question.explanation&&<div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-sm leading-relaxed"><div className="mb-1 text-xs font-bold text-slate-500">解析</div><Markdown content={question.explanation} memoryKeywords={question.memoryKeywords}/></div>}
+  </article>;
+}
+function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClose}){
+  const ref=useRef(null);
+  const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
+  const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
+  const suggestions=useMemo(()=>recommendRelatedQuestions(current,candidates),[current,candidates]);
+  const chapters=chapterOptions?.length?chapterOptions:[...new Map(all.filter(q=>q.lectureId!=null).map(q=>[q.lectureId,{id:q.lectureId,name:q.category||String(q.lectureId)}])).values()];
+  const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState(defaultSearchFilters),[results,setResults]=useState([]),[searched,setSearched]=useState(false),[detail,setDetail]=useState(null);
+  useEffect(()=>{const d=ref.current;if(!d.open)d.showModal();return()=>{if(d.open)d.close();};},[]);
+  function search(){setResults(searchQuestionBank(candidates,keyword,filters,brushedIds,favoriteIds));setSearched(true);}
+  return <dialog ref={ref} aria-label="题库搜索与易混题对比" className="m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();onClose();}}>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?'题目对比':'题库搜索与易混题'}</span></div>
+      <button type="button" aria-label="关闭题库搜索" onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+    </div>
+    <div className="p-4 md:p-6">
+      {detail?<div className="grid md:grid-cols-2 gap-4"><Preview question={current} label="当前题目"/><Preview question={detail} label="对比题目"/></div>:<>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
+        <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
+          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">本地相似度推荐</span></div>
+          {suggestions.length?suggestions.map(({question:q,reason})=><button key={q.id} type="button" onClick={()=>setDetail(q)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"><div className="text-sm font-semibold line-clamp-2">{q.question}</div><div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{reason} · {q.category}</div></button>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
+        </section>
+        <DashboardSearchPanel embedded open searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={chapters} performSearch={search} searchResults={results} showSearchResults={searched} setSearchResults={setResults} setShowSearchResults={setSearched} openSearchQuestion={i=>setDetail(results[i])} favoriteIds={favoriteIds}/>
+      </>}
+    </div>
+  </dialog>;
+}
+
+export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty}){
+  const [open,setOpen]=useState(false);
+  return <div className="flex justify-start">
+    <button type="button" data-question-compare className={buttonClass} onClick={()=>setOpen(true)}><Search size={16} aria-hidden="true"/> 题库搜索 / 易混题</button>
+    {open&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} onClose={()=>setOpen(false)}/>}
+  </div>;
+}

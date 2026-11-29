@@ -22,6 +22,7 @@ import MemoryReport from './MemoryReport';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
+import {QuestionCompare} from './QuestionCompare';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
@@ -38,7 +39,7 @@ const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slat
 const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
 
-export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,onBack,onAttempt}){
+export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,chapterOptions,onBack,onAttempt}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
@@ -184,6 +185,10 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
     return (
       <SmartLearningSession
         q={displayQ}
+        compareBank={bank}
+        brushedIds={brushedIds}
+        favoriteIds={favoriteIds}
+        chapterOptions={chapterOptions}
         task={displayTask}
         card={displayQ?state.cards[displayQ.id]:null}
         questionGrid={questionGrid}
@@ -646,13 +651,14 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 }
 
 function SmartLearningSession({
+  compareBank,brushedIds,favoriteIds,chapterOptions,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,
 }){
   useEffect(()=>{
     const onKey=e=>{
-      if(busy||ignoreQuizShortcut(e))return;
+      if(busy||ignoreQuizShortcut(e)||document.querySelector('dialog[open]'))return;
       if(e.key==='Escape'){e.preventDefault();onExit();return;}
       if(e.key==='ArrowLeft'&&canPrev){e.preventDefault();onPrev?.();return;}
       if(e.key==='ArrowRight'&&canNext){e.preventDefault();onNext?.();}
@@ -749,6 +755,10 @@ function SmartLearningSession({
               <SmartLearningQuestion
                 key={(isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id}
                 q={q}
+                compareBank={compareBank}
+                brushedIds={brushedIds}
+                favoriteIds={favoriteIds}
+                chapterOptions={chapterOptions}
                 task={task}
                 card={card}
                 shuffleOptions={shuffleOptions}
@@ -874,6 +884,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 }
 
 function SmartLearningQuestion({
+  compareBank,brushedIds,favoriteIds,chapterOptions,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,
@@ -923,7 +934,9 @@ function SmartLearningQuestion({
 
   useEffect(()=>{
     const onKey=e=>{
-      if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat)return;
+      if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
+      const focused=e.target?.closest?.('button');
+      if(focused?.hasAttribute('data-question-compare')&&(e.key==='Enter'||e.key===' '))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
@@ -1129,6 +1142,7 @@ function SmartLearningQuestion({
         </div>
       </div>
 
+      {!intro&&(result!==null||isHistory&&historyRating!=null)&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions}/>}
       {show&&(
         <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter space-y-4 dark:bg-slate-900 dark:border-slate-800">
           {!intro&&!relearning&&result!==null&&result!=='self'&&(

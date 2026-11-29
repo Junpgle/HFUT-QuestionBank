@@ -27,6 +27,8 @@ import {ResetConfirmModal} from './components/ResetConfirmModal';
 import {UpdateNoticeModal} from './components/UpdateNoticeModal';
 import {DashboardHeader} from './components/DashboardHeader';
 import {DashboardSearchPanel} from './components/DashboardSearchPanel';
+import {QuestionCompare} from './components/QuestionCompare';
+import {searchQuestionBank} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
 import {QuizSidebar} from './components/QuizSidebar';
@@ -2002,33 +2004,7 @@ function App() {
             setShowSearchResults(false);
             return;
         }
-        const allQs = Object.values(allQuestionBank).flat();
-        const lowerKeyword = keyword.toLowerCase().trim();
-        let results = lowerKeyword
-            ? allQs.filter(q => {
-                const questionMatch = q.question?.toLowerCase().includes(lowerKeyword) || false;
-                const optionsMatch = q.options?.some(opt => opt && opt.toLowerCase().includes(lowerKeyword)) || false;
-                const explanationMatch = q.explanation?.toLowerCase().includes(lowerKeyword) || false;
-                return questionMatch || optionsMatch || explanationMatch;
-            })
-            : [...allQs];
-        if (searchFilters.lectureId !== 0) {
-            results = results.filter(q => q.lectureId === searchFilters.lectureId);
-        }
-        if (searchFilters.type !== 'all') {
-            results = results.filter(q => q.type === searchFilters.type);
-        }
-        if (searchFilters.onlyFavorites) {
-            results = results.filter(q => favoriteIds.has(q.id));
-        }
-        if (searchFilters.includeAnswered || searchFilters.includeUnanswered) {
-            if (!searchFilters.includeAnswered) {
-                results = results.filter(q => !brushedIds.has(q.id));
-            }
-            if (!searchFilters.includeUnanswered) {
-                results = results.filter(q => brushedIds.has(q.id));
-            }
-        }
+        const results = searchQuestionBank(Object.values(allQuestionBank).flat(), keyword, searchFilters, brushedIds, favoriteIds);
         setSearchResults(results);
         setShowSearchResults(true);
     };
@@ -3508,6 +3484,7 @@ function App() {
                                     isAnswered={isAnswered}
                                 />
                             </div>
+                            {isQuiz && isAnswered && <QuestionCompare key={currentQ.id} current={currentQ} bank={allQuestionBank} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} />}
                             {showContent && (
                                 <QuizDiscussionPanel
                                     currentQ={currentQ}
@@ -3693,7 +3670,7 @@ function App() {
     return (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} onAttempt={handleLearningAttempt} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} onBack={() => setCurrentMode('dashboard')} />}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

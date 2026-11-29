@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.6.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.5.1...v5.6.0) (2026-11-29)
+
+
+### Features
+
+* **preview:** connect trusted PR previews to production API ([b988593](https://github.com/Junpgle/HFUT-QuestionBank/commit/b9885934459d0dd8cc9ad2c5b759be248e9d3529))
+
 ## [5.5.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.5.0...v5.5.1) (2026-11-29)
 
 

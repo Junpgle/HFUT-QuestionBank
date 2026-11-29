@@ -3,7 +3,7 @@ import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
-import { isPreview } from './config/apiEnvironment.js';
+import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
@@ -54,7 +54,7 @@ const router = createHashRouter([
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {preview && <div role="status" style={{position:'relative',zIndex:10000,textAlign:'center',background:'#fef3c7',color:'#78350f',padding:'6px',fontSize:'13px'}}>PR 测试预览 · 请勿使用正式账号或个人资料</div>}
+    {preview && <div role="status" style={{position:'relative',zIndex:10000,textAlign:'center',background:'#fef3c7',color:'#78350f',padding:'6px',fontSize:'13px'}}>PR 测试预览 · {resolveApiBase(true, import.meta.env.VITE_QBANK_PREVIEW_API_BASE) === 'https://worker.junpgle.me/api' ? '连接正式后端，操作可能实际写入云端；建议使用测试账号' : '独立测试 API 或配置无效'}</div>}
     <RouterProvider router={router} />
     <FullscreenButton fallback />
   </React.StrictMode>

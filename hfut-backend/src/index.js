@@ -3,6 +3,7 @@ import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { isQbankPrPreviewOrigin } from './preview-origin.js'
 import { sign, verify } from 'hono/jwt'
 import bcrypt from 'bcryptjs'
 import { createHash } from 'node:crypto'
@@ -49,7 +50,7 @@ app.use('*', cors({
       return origin
     }
 
-    if (isLocalOrigin(origin)) {
+    if (isLocalOrigin(origin) || isQbankPrPreviewOrigin(origin)) {
       return origin
     }
 

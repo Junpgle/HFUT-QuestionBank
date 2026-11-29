@@ -24,11 +24,11 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefOid,headRefName --jq ".[] | select(.headRefOid == \"$HEAD_SHA\" and (.headRefName | startswith(\"release-please--\") | not)) | .number")
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefOid,headRefName,isCrossRepository --jq ".[] | select(.headRefOid == \"$HEAD_SHA\" and (.isCrossRepository | not) and (.headRefName | startswith(\"release-please--\") | not)) | .number")
           if [[ "$pr" =~ ^[0-9]+$ ]]; then
             echo "number=$pr" >> "$GITHUB_OUTPUT"
           else
-            echo "No unique open PR for this commit; skip stale build."
+            echo "No unique open same-repository PR for this commit; skip stale or external build."
           fi
       - uses: actions/download-artifact@v4
         if: steps.pr.outputs.number != ''
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
-          if [ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid --jq 'select(.state=="OPEN") | .headRefOid')" != "$HEAD_SHA" ]; then exit 0; fi
+          if [ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid,isCrossRepository --jq 'select(.state=="OPEN" and (.isCrossRepository | not)) | .headRefOid')" != "$HEAD_SHA" ]; then exit 0; fi
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           cd "$RUNNER_TEMP"
           npx --yes wrangler@4.59.2 pages deploy qbank-preview --project-name=question-bank --branch="pr-$PR_NUMBER" --commit-hash="$HEAD_SHA"
@@ -76,7 +76,7 @@ jobs:
             const {owner,repo}=context.repo;
             const issue_number=Number(process.env.PR_NUMBER);
             const marker='<!-- qbank-preview -->';
-            const body=marker+'\n前端预览：https://pr-'+issue_number+'.question-bank-456.pages.dev/\n\n测试环境，请勿输入正式账号或个人数据；未配置独立测试后端时仅支持本地功能。';
+            const body=marker+'\n前端预览：https://pr-'+issue_number+'.question-bank-456.pages.dev/\n\n预览默认连接正式后端，登录、同步及统计操作可能实际写入；建议使用测试账号。外部 Fork PR 仅构建，不自动发布。';
             const comments=await github.paginate(github.rest.issues.listComments,{owner,repo,issue_number});
             const previous=comments.find(c=>c.user?.login==='github-actions[bot]' && c.body?.startsWith(marker));
             if(previous) await github.rest.issues.updateComment({owner,repo,comment_id:previous.id,body});

@@ -7,10 +7,10 @@ export function isPreview(flag, hostname = '') {
 
 export function resolveApiBase(preview, configured = '') {
   if (!preview) return PRODUCTION_API;
-  if (!configured) return null;
+  if (!configured) return PRODUCTION_API;
   try {
     const url = new URL(configured);
-    if (url.protocol !== 'https:' || url.hostname === 'worker.junpgle.me' || url.username || url.password || url.search || url.hash) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
     return url.href.replace(/\/+$/, '');
   } catch { return null; }
 }

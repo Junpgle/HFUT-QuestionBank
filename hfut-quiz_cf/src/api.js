@@ -6,7 +6,7 @@ import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE);
 function requireApiBase() {
-  if (!API_BASE) throw new Error('预览环境未配置独立测试后端，仅支持本地功能');
+  if (!API_BASE) throw new Error('预览环境 API 地址配置无效');
   return API_BASE;
 }
 

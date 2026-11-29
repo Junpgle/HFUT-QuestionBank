@@ -62,3 +62,7 @@ npm run deploy   # 部署至 Cloudflare Workers
 部署前先应用 D1 迁移 `hfut-backend/migrations/0001_smart_learning.sql`（先备份数据库），再部署 Worker 和前端。算法测试：`cd hfut-quiz_cf && node --test src/learning/scheduler.test.js`。本地记录不应因同步失败而删除。
 
 详细的数据库迁移、API 和部署兼容性要求见[同步与后端机制](architecture.md)。
+
+## 前端自动发布
+
+见 [前端 CI、PR 预览与正式发布](frontend-ci.md)。Worker 与 D1 仍由维护者手动部署。

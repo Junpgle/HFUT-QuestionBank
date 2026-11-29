@@ -1,8 +1,14 @@
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import { clearAllInteractionCaches } from './utils/threadCache';
 
-// 🔧 如果在本地调试，用 localhost；上线后改成您的 Workers 域名
-const API_BASE = 'https://worker.junpgle.me/api';
+import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
+
+const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
+const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE);
+function requireApiBase() {
+  if (!API_BASE) throw new Error('预览环境未配置独立测试后端，仅支持本地功能');
+  return API_BASE;
+}
 
 const getToken = () => localStorage.getItem('auth_token');
 
@@ -26,7 +32,7 @@ export const api = {
     }
 
     const safeEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-    const url = `${API_BASE}${safeEndpoint}`;
+    const url = `${requireApiBase()}${safeEndpoint}`;
 
     // GET 请求去重
     const key = getRequestKey(safeEndpoint, method, body, skipAuth, requestToken);
@@ -108,7 +114,7 @@ export const api = {
     return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'no-store'});
   },
   async recordSiteVisit(visitId) {
-    const response=await fetch(API_BASE+'/site-metrics/visit',{
+    const response=await fetch(requireApiBase()+'/site-metrics/visit',{
       method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId,cache:'no-store',credentials:'omit'
     });
     if(!response.ok)throw new Error('站点统计暂不可用');

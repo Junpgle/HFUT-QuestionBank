@@ -1,0 +1,38 @@
+name: Frontend PR preview build
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: qbank-preview-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank' && !startsWith(github.event.pull_request.head.ref, 'release-please--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: hfut-quiz_cf/package-lock.json
+      - name: Build isolated frontend preview
+        working-directory: hfut-quiz_cf
+        env:
+          VITE_QBANK_PREVIEW: 'true'
+          VITE_QBANK_PREVIEW_API_BASE: ${{ vars.QBANK_PREVIEW_API_BASE }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qbank-frontend-preview
+          path: hfut-quiz_cf/dist/
+          if-no-files-found: error
+          retention-days: 3

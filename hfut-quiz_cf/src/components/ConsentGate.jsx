@@ -1,10 +1,11 @@
+import {privacyRedirect} from '../utils/privacyNavigation.js';
 import {useEffect,useState} from 'react';
 import {api} from '../api';
 export function ConsentGate({children}){
  const [ready,setReady]=useState(()=>!api.getCurrentUser()),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;if(!api.getCurrentUser()){setReady(true);return;}
   setReady(false);setError(false);
-  api.readPrivacyConsent().then(s=>{if(!live)return;if(s?.accepted)setReady(true);else if(s)window.location.hash='/account';else setError(true);}).catch(()=>{if(live)setError(true);});
+  api.readPrivacyConsent().then(s=>{if(!live)return;if(s?.accepted)setReady(true);else if(s)privacyRedirect();else setError(true);}).catch(()=>{if(live)setError(true);});
   return()=>{live=false;};
  },[retry]);
  if(ready)return children;

@@ -1,3 +1,4 @@
+import {privacyRedirect} from './utils/privacyNavigation.js';
 import { clearAllInteractionCaches } from './utils/threadCache';
 
 // 🔧 如果在本地调试，用 localhost；上线后改成您的 Workers 域名
@@ -65,7 +66,7 @@ export const api = {
       }
 
       if (!res.ok) {
-        if(res.status===403&&data?.code==='PRIVACY_CONSENT_REQUIRED'&&getToken()===requestToken&&window.location.hash!=='#/account')window.location.hash='/account';
+        if(res.status===403&&data?.code==='PRIVACY_CONSENT_REQUIRED'&&getToken()===requestToken)privacyRedirect();
         const err = new Error(data.error || `请求失败 (状态码: ${res.status})`);
         err.status = res.status;
         throw err;

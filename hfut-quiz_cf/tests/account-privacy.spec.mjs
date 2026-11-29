@@ -1,0 +1,48 @@
+import {test,expect} from '@playwright/test';
+const base='http://127.0.0.1:4175';
+async function setup(page,accepted=false){
+ const calls=[];
+ let status={version:'2026-11-29-v2',accepted,state:accepted?'accepted':'outdated',consent:{policy_version:'2026-11-29',terms_accepted_at:'2026-11-29 01:00:00'}};
+ await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  calls.push({path,method:req.method()});
+  if(path==='/api/account/privacy'&&req.method()==='POST'){
+   const b=req.postDataJSON();expect(b.consent).toBe(true);expect(b.transferConsent).toBe(true);status={...status,accepted:true,state:'accepted'};
+  }
+  if(path==='/api/account/privacy/withdraw'){const b=req.postDataJSON();expect(b.confirm).toBe(true);expect(b.scope).toBe('all');status={...status,accepted:false,state:'withdrawn'};}
+  await route.fulfill({json:{success:true,...status},headers});
+ });
+ return calls;
+}
+test('automatic redirect explains why; consent controls share one dialog on mobile',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await setup(page);
+ await page.goto(base+'/#/report');
+ await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
+ await expect(page).toHaveURL(/reason=privacy/);
+ await expect(page.getByText('隐私授权',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'查看并管理授权'}).click();
+ const d=page.getByRole('dialog');await expect(d).toBeVisible();
+ await expect(d.getByRole('button',{name:'保存授权设置'})).toBeDisabled();
+ await d.getByRole('checkbox').nth(0).check();await d.getByRole('checkbox').nth(1).check();
+ await d.getByRole('button',{name:'保存授权设置'}).click();
+ await expect(page.getByRole('heading',{name:'隐私授权已完成'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'继续学习'})).toHaveAttribute('href','#/report');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+test('manual account visit on desktop has no redirect notice, withdrawal and deletion dialogs',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await setup(page,true);await page.goto(base+'/#/account');
+ await expect(page.getByText('已授权',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
+ await page.getByRole('button',{name:'管理授权',exact:true}).click();
+ const d=page.getByRole('dialog');await d.getByRole('radio',{name:/不授权云服务/}).check();await d.getByRole('checkbox').check();await d.getByRole('button',{name:'保存授权设置'}).click();
+ await expect(page.getByText('已暂停',{exact:true}).first()).toBeVisible();
+ await page.getByRole('button',{name:'注销账号',exact:true}).click();
+ await expect(d.getByRole('button',{name:'永久注销账号'})).toBeDisabled();
+ await d.getByRole('button',{name:'取消'}).click();
+ await expect(d).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

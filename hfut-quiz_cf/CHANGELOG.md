@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.9.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.0...v5.9.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** 修复更新提示弹窗滚动及宽屏适配 ([aa14799](https://github.com/Junpgle/HFUT-QuestionBank/commit/aa14799e7095bec9e5bec88d8bf0c14be29f34a0))
+
 ## [5.9.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.8.0...v5.9.0) (2026-11-30)
 
 

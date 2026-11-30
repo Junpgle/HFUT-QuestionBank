@@ -388,6 +388,9 @@ function App() {
     };
     // 版本状态
     const [showUpdateModal, setShowUpdateModal] = useState(false);
+    const dismissedUpdateVersionRef = useRef('');
+    const versionRequestRef = useRef(false);
+    const lastVersionAttemptRef = useRef(0);
     const [remoteVersionInfo, setRemoteVersionInfo] = useState({version: '', log: ''});
     // API 额度受限状态
     const [apiLimitReached, setApiLimitReached] = useState(false);
@@ -418,7 +421,7 @@ function App() {
         return p;
     };
     const BATCH_THRESHOLD = 40;
-    const VERSION_CHECK_INTERVAL = 12 * 60 * 60 * 1000;
+    const VERSION_CHECK_INTERVAL = 15 * 60 * 1000;
     const INITIAL_SYNC_COOLDOWN = 2 * 60 * 1000;
     const HEARTBEAT_IDLE_LIMIT = 15 * 60 * 1000;
     const lastActiveAtRef = useRef(Date.now());
@@ -524,6 +527,7 @@ function App() {
     }
 
     const applyRemoteVersion = (versionRes) => {
+        if (!versionRes?.success) return;
         try {
             localStorage.setItem('app_version_checked_at', String(Date.now()));
         } catch {
@@ -532,7 +536,7 @@ function App() {
         if (versionRes && versionRes.success) {
             const latestVersion = String(versionRes.value || versionRes.version || versionRes.data?.value || '').trim();
             const changelog = versionRes.changelog || versionRes.data?.changelog || '修复了一些已知问题并提升了稳定性。';
-            if (isNewerVersion(latestVersion, CURRENT_APP_VERSION)) {
+            if (isNewerVersion(latestVersion, CURRENT_APP_VERSION) && latestVersion !== dismissedUpdateVersionRef.current) {
                 setRemoteVersionInfo({
                     version: latestVersion,
                     log: changelog
@@ -547,7 +551,7 @@ function App() {
             const lastChecked = Number(localStorage.getItem('app_version_checked_at') || 0);
             return Date.now() - lastChecked >= VERSION_CHECK_INTERVAL;
         } catch {
-            return false;
+            return true;
         }
     };
 
@@ -785,20 +789,35 @@ function App() {
         return Promise.reject(new Error(`所有本地题库源均不可用: ${errors.join(' | ')}`));
     };
     useEffect(() => {
-        // 已登录用户的版本检查已合并进 login 与首次 sync-all，此处仅负责游客端兜底检查
-        if (currentUser || apiLimitReached) return;
+        // 版本检测独立于课程页面与登录状态，登录及同步返回的版本仍可复用。
+        if (apiLimitReached) return;
         const checkVersion = async () => {
-            if (apiLimitReached || !needsVersionCheck()) return;
+            if (document.hidden || navigator.onLine === false || versionRequestRef.current || !needsVersionCheck()) return;
+            if (Date.now() - lastVersionAttemptRef.current < 60 * 1000) return;
+            lastVersionAttemptRef.current = Date.now();
+            versionRequestRef.current = true;
             try {
                 const res = await api.getSystemConfig('app_version');
                 applyRemoteVersion(res);
             } catch (e) {
                 console.warn('[Version Check] 检查更新跳过:', e.message);
+            } finally {
+                versionRequestRef.current = false;
             }
         };
         const timer = setTimeout(checkVersion, 3000);
-        return () => clearTimeout(timer);
-    }, [currentUser, apiLimitReached]);
+        const interval = setInterval(checkVersion, 5 * 60 * 1000);
+        window.addEventListener('focus', checkVersion);
+        window.addEventListener('online', checkVersion);
+        document.addEventListener('visibilitychange', checkVersion);
+        return () => {
+            clearTimeout(timer);
+            clearInterval(interval);
+            window.removeEventListener('focus', checkVersion);
+            window.removeEventListener('online', checkVersion);
+            document.removeEventListener('visibilitychange', checkVersion);
+        };
+    }, [apiLimitReached]);
     // --- Hooks (本地数据加载) ---
     useEffect(() => {
         const loadLocal = async () => {
@@ -3024,15 +3043,6 @@ function App() {
                     onConfirm={performReset}
                 />
             }
-            updateModal={
-                <UpdateNoticeModal
-                    open={showUpdateModal}
-                    currentVersion={CURRENT_APP_VERSION}
-                    remoteVersionInfo={remoteVersionInfo}
-                    onReload={handleAppRefresh}
-                    onClose={() => setShowUpdateModal(false)}
-                />
-            }
         >
             <DashboardMainContentShell>
                     {/* 左侧主内容 */}
@@ -3616,10 +3626,10 @@ function App() {
             </div>
         );
     };
-    if (!currentUser && showLoginScreen) return renderLoginScreen();
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
-    if (!selectedSubject && !hasActiveQuizSession) return renderSubjectSelector();
     return (
+        <>
+        {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
@@ -3652,6 +3662,18 @@ function App() {
                 </div>
             )}
         </div>
+        )}
+        <UpdateNoticeModal
+            open={showUpdateModal}
+            currentVersion={CURRENT_APP_VERSION}
+            remoteVersionInfo={remoteVersionInfo}
+            onReload={handleAppRefresh}
+            onClose={() => {
+                dismissedUpdateVersionRef.current = remoteVersionInfo.version;
+                setShowUpdateModal(false);
+            }}
+        />
+        </>
     );
 }
 export default App;

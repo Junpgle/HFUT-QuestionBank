@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.12.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.11.0...v5.12.0) (2026-11-30)
+
+
+### Features
+
+* **import:** 支持采集扩展直接导入自定义题库 ([ffd055d](https://github.com/Junpgle/HFUT-QuestionBank/commit/ffd055d6e995bc62b3311b62fcf5aaa39fe9824c))
+
+
+### Bug Fixes
+
+* **import:** 避免扩展导入完成后重复关闭弹窗 ([b0ba57a](https://github.com/Junpgle/HFUT-QuestionBank/commit/b0ba57acd8557752df1efd7b299dd6b3cf9106f4))
+
 ## [5.11.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.10.0...v5.11.0) (2026-11-30)
 
 

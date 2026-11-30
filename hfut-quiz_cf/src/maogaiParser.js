@@ -79,6 +79,7 @@ export const parseHgdmyMaogaiJson = (data) => {
     let type = 'single';
     if (q.type === 'multiple') type = 'multiple';
     else if (q.type === 'judge') type = 'judgment';
+    else if (q.type === 'fill') type = 'fill';
 
     let options = [];
     let rawAnswer = [];
@@ -86,6 +87,9 @@ export const parseHgdmyMaogaiJson = (data) => {
     if (type === 'judgment') {
       options = ['正确', '错误'];
       rawAnswer = q.answer === true ? [0] : [1];
+    } else if (type === 'fill') {
+      options = [String(q.answer ?? '').trim()];
+      rawAnswer = [0];
     } else {
       options = Array.isArray(q.options) ? q.options : [];
       const ans = q.answer;

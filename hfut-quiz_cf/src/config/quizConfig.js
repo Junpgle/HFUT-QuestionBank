@@ -41,7 +41,7 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 ];
 
 export const SUBJECTS = [
-  ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站'] })),
+  ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站', ...(course.id === 'cql-hanzi' ? ['慕课'] : [])] })),
   {
     id: MICROFILM_SUBJECT_ID,
     name: '宋崇导演教你拍摄微电影',
@@ -52,7 +52,7 @@ export const SUBJECTS = [
     questionCount: 364,
     file: 'microfilm.json',
     microfilmBank: true,
-    tags: ['学习通自测'],
+    tags: ['学习通自测', '慕课'],
     lectures: MICROFILM_CHAPTERS,
     getChapters: bank => MICROFILM_CHAPTERS.filter(ch => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -113,7 +113,7 @@ export const SUBJECTS = [
     icon: '🏺',
     description: '254 道题，涵盖考古遗址、青铜器、玉器、古代音乐与天文历法，附完整解析',
     file: 'cultural-relics.json',
-    tags: ['综合自测'],
+    tags: ['综合自测', '慕课'],
     lectures: RELICS_CHAPTERS,
     getChapters: (bank) => RELICS_CHAPTERS.filter(ch => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -126,7 +126,7 @@ export const SUBJECTS = [
     icon: '🌍',
     description: '3个作业章节，涵盖英语国家社会与文化全部内容',
     file: 'english-culture.json',
-    tags: ['课程作业'],
+    tags: ['课程作业', '跨选'],
     chapters: ENGLISH_CULTURE_CHAPTERS,
     getChapters: (bank) => ENGLISH_CULTURE_CHAPTERS.filter((ch) => bank[ch.id]?.length),
     getChapterName: (id) => ENGLISH_CULTURE_CHAPTERS.find((ch) => ch.id === id)?.name || `章节${id}`,

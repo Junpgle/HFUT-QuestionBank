@@ -40,7 +40,7 @@ jobs:
         run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs
       - name: Verify community bank contract and registry
         run: |
-          node --test scripts/community-bank.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
+          node --test scripts/bank-supplements.test.mjs scripts/community-bank.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
           node --check scripts/process-bank-contributions.mjs
           node --check hfut-backend/src/bank-contributions.js
       - name: Verify correction queue and all source mappings

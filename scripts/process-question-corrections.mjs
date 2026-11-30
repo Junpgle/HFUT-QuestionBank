@@ -34,7 +34,7 @@ function publicSection(r,old){
 async function reconcile(rows,pr){
  if(pr.state==='MERGED'){
   git(['fetch','origin','main']);
-  const data=JSON.parse(git(['show','origin/main:'+bankPath(rows[0].subject)]));
+  const data=JSON.parse(git(['show','origin/main:'+bankPath(rows[0].subject,rows[0].question_id)]));
   for(const r of rows){
    let adopted=false;try{const {q}=locate(data,r.subject,r.question_id);adopted=q.explanationCorrection?.id===r.id;}catch{}
    await mark([r],adopted?'merged':'closed',pr.number);
@@ -46,7 +46,7 @@ async function processBatch(rows){
  const existing=readPR(branch);
  if(existing){await reconcile(rows,existing);return;}
  git(['fetch','origin','main']);git(['switch','--detach','origin/main']);
- const path=bankPath(subject),before=readFileSync(path,'utf8'),data=JSON.parse(before),valid=[],sections=[];
+ const path=bankPath(subject,rows[0].question_id),before=readFileSync(path,'utf8'),data=JSON.parse(before),valid=[],sections=[];
  for(const r of rows){
   try{const old=applyCorrection(data,r);valid.push(r);sections.push(publicSection(r,old));}
   catch{await mark([r],'conflict');}
@@ -95,10 +95,12 @@ for(const rows of Object.values(by(items.filter(r=>r.status==='review'),'pr_numb
 for(const rows of Object.values(by(items.filter(r=>r.status==='processing'),'batch_key'))){
  busy.add(rows[0].subject);await processBatch(rows);
 }
-for(const [subject,rows] of Object.entries(by(items.filter(r=>r.status==='pending'),'subject'))){
+const pendingGroups=Object.groupBy(items.filter(r=>r.status==='pending'),r=>r.subject+'|'+(r.question_id.startsWith('SUP-')?'supplement':'base'));
+for(const rows of Object.values(pendingGroups)){
+ const subject=rows[0].subject;
  if(busy.has(subject))continue;
  const seen=new Set(),selected=rows.filter(r=>{if(seen.has(r.question_id))return false;seen.add(r.question_id);return true;}).slice(0,10);
  if(!selected.length)continue;
  const batch=selected[0].id,claimed=await api({action:'claim',ids:ids(selected),batch});
- if(claimed.items.length)await processBatch(claimed.items);
+ if(claimed.items.length){busy.add(subject);await processBatch(claimed.items);}
 }

@@ -1,3 +1,10 @@
+import {planSupplement} from './bank-supplements.mjs';
+import {parseInnovationJson} from '../hfut-quiz_cf/src/utils/innovationBank.js';
+import {parseMaogaiJson,parseHgdmyMaogaiJson,parseEnglishCultureJson} from '../hfut-quiz_cf/src/maogaiParser.js';
+import {parseCulturalRelicsJson} from '../hfut-quiz_cf/src/utils/culturalRelics.js';
+import {parseMicrofilmBank} from '../hfut-quiz_cf/src/utils/microfilmBank.js';
+import {parseCourseQuizBank} from '../hfut-quiz_cf/src/utils/courseQuizBanks.js';
+import {parseSmartAcademyBank} from '../hfut-quiz_cf/src/utils/smartAcademyBanks.js';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {prepareCommunityBank} from '../hfut-quiz_cf/src/utils/communityBankContract.js';
@@ -7,6 +14,7 @@ const secret=process.env.QBANK_CORRECTION_SECRET;
 if(!secret||!process.env.GH_TOKEN)throw Error('Missing job credentials');
 const endpoint='https://hfut-backend.a674155783.workers.dev/api/bank-contribution-jobs';
 const registryPath='hfut-quiz_cf/src/config/community-banks.json';
+const supplementsPath='hfut-quiz_cf/src/config/bank-supplements.json';
 const command=(cmd,args)=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024}).trim();
 const git=(...args)=>command('git',args);
 const gh=(...args)=>command('gh',args);
@@ -34,6 +42,7 @@ async function reconcile(job,pr){
   const meta=registry.find(x=>x.id===id&&x.file===id+'.json');
   let valid=false;
   if(meta){try{parseCommunityBank(JSON.parse(git('show','origin/main:hfut-quiz_cf/public/'+meta.file)),meta);valid=true;}catch{}}
+  if(!valid){try{const entries=JSON.parse(git('show','origin/main:'+supplementsPath));const entry=entries.find(x=>x.contributions?.some(c=>c.id===job.id&&c.count>0));if(entry){const data=JSON.parse(git('show','origin/main:hfut-quiz_cf/public/'+entry.file));valid=data.some(q=>q.contribution?.id===job.id);}}catch{}}
   if(!valid)action='closed';
  }
  await request({id:job.id,action,pr:pr.number});
@@ -54,12 +63,58 @@ function overlap(rows,name){
  }
  return matches.sort((a,b)=>b.count-a.count).slice(0,8);
 }
+function parseExisting(subject){
+ const raw=JSON.parse(readFileSync('hfut-quiz_cf/public/'+subject.file,'utf8'));
+ if(subject.communityBank)return parseCommunityBank(raw,subject);
+ if(subject.microfilmBank)return parseMicrofilmBank(raw,subject);
+ if(subject.courseQuizBank)return parseCourseQuizBank(raw,subject);
+ if(subject.smartAcademySlug)return parseSmartAcademyBank(raw,subject);
+ if(subject.id==='innovation')return parseInnovationJson(raw);
+ if(subject.id==='maogai')return parseMaogaiJson(raw);
+ if(subject.id==='hgdmy-maogai')return parseHgdmyMaogaiJson(raw);
+ if(subject.id==='english-culture')return parseEnglishCultureJson(raw);
+ if(subject.id==='cultural-relics')return parseCulturalRelicsJson(raw);
+ throw Error('Unsupported target');
+}
+async function processSupplement(job,submission,branch){
+ git('fetch','origin','main');git('switch','--detach','origin/main');
+ const subject=SUBJECTS.find(x=>x.id===submission.targetSubject);
+ if(!subject){await request({id:job.id,action:'reject',note:'目标题库已下架或不存在，请重新选择。'});return false;}
+ const registry=JSON.parse(readFileSync(supplementsPath,'utf8'));
+ const old=registry.find(x=>x.subject===subject.id);
+ const previous=old?JSON.parse(readFileSync('hfut-quiz_cf/public/'+old.file,'utf8')):[];
+ const plan=planSupplement(job.id,submission,subject,parseExisting(subject),previous,old);
+ const note='新增 '+plan.added+' 题；跳过重复 '+plan.duplicates.length+' 题；同题选项或答案冲突 '+plan.conflicts.length+' 题。';
+ if(!plan.added){await request({id:job.id,action:'reject',note});return false;}
+ const dataPath='hfut-quiz_cf/public/'+plan.metadata.file;
+ const next=registry.filter(x=>x.subject!==subject.id);next.push(plan.metadata);
+ const check=()=>request({id:job.id,action:'check'});
+ const remote=git('ls-remote','--heads','origin','refs/heads/'+branch);
+ if(remote){
+  git('fetch','origin','refs/heads/'+branch);
+  const data=JSON.parse(git('show','FETCH_HEAD:'+dataPath)),saved=JSON.parse(git('show','FETCH_HEAD:'+supplementsPath));
+  const changed=git('diff','--name-only','origin/main...FETCH_HEAD').split('\n').sort();
+  if(JSON.stringify(data)!==JSON.stringify(plan.rows)||JSON.stringify(saved.find(x=>x.subject===subject.id))!==JSON.stringify(plan.metadata)||JSON.stringify(changed)!==JSON.stringify([dataPath,supplementsPath].sort()))throw Error('Existing supplement branch differs; inspect manually');
+ }else{
+  git('switch','-c',branch);
+  writeFileSync(supplementsPath,JSON.stringify(next,null,2)+'\n');
+  writeFileSync(dataPath,JSON.stringify(plan.rows,null,2)+'\n');
+  git('add','--',supplementsPath,dataPath);git('commit','-m','feat(banks): 增量补充现有题库');
+  await check();git('push','origin','HEAD:refs/heads/'+branch);
+ }
+ const details=[note,'重复题原投稿序号：'+(plan.duplicates.join('、')||'无'),'冲突题原投稿序号：'+(plan.conflicts.join('、')||'无')].join('\n\n');
+ await check();
+ gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title','feat(banks): 审核已有题库增量投稿','--body','目标：'+subject.id+'\n\n'+details+'\n\n仅追加独立增量数据，不覆盖旧题目、答案及 ID。请人工核对来源授权、答案和新增章节。');
+ const created=findPR(branch);if(!created)throw Error('PR creation not confirmed');
+ return reconcile(job,created);
+}
 async function processJob(job){
  const branch=branchFor(job.id);
  const existing=findPR(branch);
  if(existing)return reconcile(job,existing);
  if(job.status==='review')throw Error('Review PR not found');
  const {submission}=await request({id:job.id,action:'claim'});
+ if(submission.targetSubject)return processSupplement(job,submission,branch);
  const {metadata,rows,report}=prepareCommunityBank(job.id,submission);
  const dataPath='hfut-quiz_cf/public/'+metadata.file;
  git('fetch','origin','main');

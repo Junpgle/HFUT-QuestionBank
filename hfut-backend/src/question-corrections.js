@@ -1,3 +1,4 @@
+import {supplementBelongs} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
 // Corrections are private until an explicitly authorized public PR is opened.
 export const correctionIds={
@@ -14,7 +15,7 @@ const clean=(value,max)=>typeof value==='string'&&value.length<=max?value.trim()
 const publicText=s=>!/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&!/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s);
 export function validateCorrection(b,communityRegistered=false){
  if(!b||typeof b.questionId!=='string'||b.publishConsent!==true)return null;
- if(!(Object.hasOwn(correctionIds,b.subject)&&correctionIds[b.subject].test(b.questionId))&&!(communityRegistered&&communityQuestionBelongs(b.subject,b.questionId)))return null;
+ if(!(Object.hasOwn(correctionIds,b.subject)&&(correctionIds[b.subject].test(b.questionId)||supplementBelongs(b.subject,b.questionId)))&&!(communityRegistered&&(communityQuestionBelongs(b.subject,b.questionId)||supplementBelongs(b.subject,b.questionId))))return null;
  const stem=clean(b.stem,8000),original=clean(b.original,20000),proposed=clean(b.proposed,5000),reason=clean(b.reason,1000),alias=clean(b.contributor,24);
  if(!stem||original===null||!proposed||!reason||alias===null||proposed===original||!publicText(proposed)||!publicText(reason))return null;
  if(alias&&(!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias)||/\d{8,}/.test(alias)))return null;

@@ -1,3 +1,5 @@
+import {registeredCommunitySubject} from './community-registry.js';
+import {LEGACY_TARGETS} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {MAX_BANK_BYTES,validateSubmission} from '../../hfut-quiz_cf/src/utils/communityBankContract.js';
 const idPattern=/^[a-f0-9]{32}$/;
 const send=(c,data,status=200)=>{c.header('Cache-Control','no-store');return c.json(data,status);};
@@ -15,12 +17,12 @@ async function authorized(c){
  const [a,b]=await Promise.all([digest(secret),digest(header.slice(7))]);let diff=0;
  for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
-const ownerFields='id,name,contributor,question_count,status,pr_number,created_at';
+const ownerFields="id,name,contributor,question_count,status,pr_number,created_at,json_extract(payload,'$.targetSubject') AS target_subject,json_extract(payload,'$.reviewNote') AS review_note";
 export function registerBankContributionRoutes(app){
  app.post('/api/bank-contributions',async c=>{
   const uid=c.get('user')?.id;if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请登录'},401);
   let s;
-  try{s=validateSubmission(await body(c)).submission;}catch(e){return send(c,{error:e.message||'题库格式不合法'},400);}
+  try{s=validateSubmission(await body(c)).submission;if(s.targetSubject&&!LEGACY_TARGETS.includes(s.targetSubject)&&!await registeredCommunitySubject(s.targetSubject))throw Error('目标题库不存在或暂不可用');}catch(e){return send(c,{error:e.message||'题库格式不合法'},400);}
   try{
    const id=crypto.randomUUID().replaceAll('-','');
    const result=await c.env.DB.prepare("INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM BankContributions WHERE user_id=? AND created_at>datetime('now','-1 day'))<3 AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE user_id=? AND name=? AND status IN ('pending','processing','review'))")
@@ -62,6 +64,11 @@ export function registerBankContributionRoutes(app){
     await db.prepare("UPDATE BankContributions SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE status IN ('processing','review'))").bind(b.id).run();
     const row=await db.prepare("SELECT payload FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
     return row?send(c,{success:true,submission:JSON.parse(row.payload)}):send(c,{error:'Not claimable'},409);
+   }
+   if(b.action==='reject'){
+    if(typeof b.note!=='string'||b.note.length>300)return send(c,{error:'Invalid review note'},400);
+    const r=await db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind(b.note,b.id).run();
+    return r.meta.changes===1?send(c,{success:true}):send(c,{error:'No active contribution'},409);
    }
    if(!['review','merged','closed'].includes(b.action)||!Number.isSafeInteger(b.pr)||b.pr<=0)return send(c,{error:'Invalid transition'},400);
    const r=await db.prepare("UPDATE BankContributions SET status=?,pr_number=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review') AND (pr_number IS NULL OR pr_number=?)").bind(b.action,b.pr,b.id,b.pr).run();

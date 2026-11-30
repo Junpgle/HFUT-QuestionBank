@@ -1,3 +1,5 @@
+import supplements from '../hfut-quiz_cf/src/config/bank-supplements.json' with {type:'json'};
+import {supplementBelongs,supplementFilename} from '../hfut-quiz_cf/src/utils/supplementIds.js';
 import communityRegistry from '../hfut-quiz_cf/src/config/community-banks.json' with {type:'json'};
 import {COMMUNITY_SUBJECT,communityQuestionBelongs} from '../hfut-quiz_cf/src/utils/communityBankContract.js';
 // Pure allowlisted source mapping. Never accept a filename or code from a submission.
@@ -8,10 +10,11 @@ export const files=Object.freeze({
  'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',microfilm:'microfilm.json',
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,'hgdmy-'+s+'.json']))
 });
-export const bankPath=s=>{if(!Object.hasOwn(files,s))throw Error('unknown subject');return 'hfut-quiz_cf/public/'+files[s];};
+export const bankPath=(s,id)=>{if(supplementBelongs(s,id)){const meta=supplements.find(m=>m.subject===s&&m.file===supplementFilename(s));if(!meta)throw Error('unknown supplement');return 'hfut-quiz_cf/public/'+meta.file;}if(!Object.hasOwn(files,s))throw Error('unknown subject');return 'hfut-quiz_cf/public/'+files[s];};
 export function locate(data,subject,id){
  let rows,field='explanation',stem='question',getId;
- if(subject==='innovation'){rows=Object.values(data).flat();getId=q=>q.id;}
+ if(supplementBelongs(subject,id)){rows=data;getId=q=>q.id;}
+ else if(subject==='innovation'){rows=Object.values(data).flat();getId=q=>q.id;}
  else if(subject==='maogai'){rows=data;field='解析';stem='题干';getId=q=>{const x=String(q['题目ID']||'');return x.startsWith('MG-')?x:x.startsWith('MG')?'MG-'+x.slice(2):'MG-'+x;};}
  else if(subject==='hgdmy-maogai'){rows=data.questions||data;field='analysis';stem='stem';getId=(q,i)=>'HGD-MG-'+(i+1);}
  else if(subject==='english-culture'){rows=data.questions||data;getId=(q,i)=>'ENG-CUL-'+(q.source_problem_id||(i+1));}

@@ -1,3 +1,4 @@
+import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
@@ -617,6 +618,11 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
       querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
     }
 
+    if(isContributionTarget(subject)){
+      const base="SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
+      const filter=querySql.slice(base.length).replace(/^ AND /,'');
+      if(filter){querySql=base+' AND (('+filter+') OR question_id GLOB ?)';params.push('SUP-'+subject+'-*-Q[0-9]*');}
+    }
     querySql += ' ORDER BY error_count DESC LIMIT ?';
     params.push(limit);
 

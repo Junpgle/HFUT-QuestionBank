@@ -1,3 +1,4 @@
+import {supplementBelongs} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
 const courseQuizSubjects=["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"];
 const legacySubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics','microfilm',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti",...courseQuizSubjects].includes(s);
@@ -13,7 +14,7 @@ function clean(e,subject){
     if(p.target!==undefined&&![.85,.9,.95].includes(p.target))throw Error('无效目标记忆率');
     return {...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9}};
   }
-  if(typeof e.questionId!=='string'||e.questionId.length>100||!(prefixes[subject]?.test(e.questionId)||communityQuestionBelongs(subject,e.questionId)))throw Error('无效题目 ID');
+  if(typeof e.questionId!=='string'||e.questionId.length>100||!(prefixes[subject]?.test(e.questionId)||communityQuestionBelongs(subject,e.questionId)||supplementBelongs(subject,e.questionId)))throw Error('无效题目 ID');
   if(e.kind==='intro')return {...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(typeof e.relearnOf==='string'&&/^[a-f0-9-]{36}$/i.test(e.relearnOf)?{relearnOf:e.relearnOf}:{})};
   if(e.kind==='rate'&&[1,2,3,4].includes(e.rating))return {...base,questionId:e.questionId,rating:e.rating,...(e.source==='practice'?{source:'practice'}:{}),...(e.rating===1&&e.relearned===true?{relearned:true}:{})};
   throw Error('无效事件类型');

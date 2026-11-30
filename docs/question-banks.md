@@ -22,7 +22,7 @@
 
 ### 智慧马院题库来源与内容许可
 
-新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，原始题目整理者为该项目及其贡献者，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目保持「暂无解析」，不虚构答案依据。形势与政策题库为来源项目所整理的 2026 秋季内容。
+新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，原始题目整理者为该项目及其贡献者，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目分批补充 AI 辅助解析，统一标注「【解析由AI生成】」；未补全的仍显示「暂无解析」。保留题源及标准答案，补充解析未逐题核对课程原文。详见 [AI 解析补全进度](ai-explanation-progress.md)。形势与政策题库为来源项目所整理的 2026 秋季内容。
 
 文物精品与中华文明为内置题库，题目 ID 使用 `RELICS-` 前缀，参与常规云同步和学习报告。题干、选项、课程标准答案与原始导出一致；补充解析中的课程口径和争议说明保留。当前来源为一份综合自测卷，统一归为「全部题目」，不虚构章节。为保持历史学习记录，未来新增题目请追加，不要重排现有题目。
 

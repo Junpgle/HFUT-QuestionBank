@@ -1,5 +1,23 @@
 # Changelog
 
+## [5.15.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.14.0...v5.15.0) (2026-11-30)
+
+
+### Features
+
+* **ui:** 完善搜索重排、学习结算与手势动效 ([2e544a9](https://github.com/Junpgle/HFUT-QuestionBank/commit/2e544a9b8c3e20d5e6857fbf74e24d95ba1fe772))
+* **ui:** 完善解析收展和弹窗退出动效 ([eb49ecd](https://github.com/Junpgle/HFUT-QuestionBank/commit/eb49ecd6b3aeebca78d8eba1f025a0e6db1d82cc))
+* **ui:** 统一学习页面动效与交互反馈 ([9ccfdaf](https://github.com/Junpgle/HFUT-QuestionBank/commit/9ccfdaf91a4e3c8559a77ed6cfca97a6a22e64c3))
+
+
+### Bug Fixes
+
+* **ui:** 修复切题滚动位置与重复结算风险 ([7d65fb5](https://github.com/Junpgle/HFUT-QuestionBank/commit/7d65fb50652406d72908acd9f86e5d14bb15809d))
+* **ui:** 修复历史答题反馈与动效回归断言 ([9209547](https://github.com/Junpgle/HFUT-QuestionBank/commit/9209547172345aca7cf2410b6cae5b65288f2c46))
+* **ui:** 修复连续操作与视口变化中的动效冲突 ([05f63b5](https://github.com/Junpgle/HFUT-QuestionBank/commit/05f63b5aba4b8fc562551532e1894c800bdf52ea))
+* **ui:** 完善动效中断与键盘交互边界 ([bc57ae7](https://github.com/Junpgle/HFUT-QuestionBank/commit/bc57ae7c62d903a9fe914334ffe2007f9a15229e))
+* **ui:** 防止残留手势与弹窗取消导致交互异常 ([0d7a37e](https://github.com/Junpgle/HFUT-QuestionBank/commit/0d7a37ee608c879999ebcd9af9a5a045c1db9375))
+
 ## [5.14.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.13.1...v5.14.0) (2026-11-30)
 
 

@@ -1,8 +1,10 @@
+import {useModalExit} from '../utils/studyMotion';
 import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
+  const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, id, rankInfo } = viewingRankQuestion;
   const typeBadgeClass =
@@ -17,8 +19,8 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
             : 'bg-blue-100 text-blue-700';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-enter">
-      <div style={{ viewTransitionName: 'modal' }} className="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div ref={backdropRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm qbank-modal-backdrop">
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label="错题详情" style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 p-6 flex justify-between items-start z-10">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -57,7 +59,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
                 <Star size={20} aria-hidden="true" className={isFavorited ? 'fill-amber-400 text-amber-500 dark:fill-amber-400 dark:text-amber-400' : ''} />
               </button>
             )}
-            <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+            <button onClick={()=>close(onClose)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
               <X size={20} className="text-slate-400" />
             </button>
           </div>

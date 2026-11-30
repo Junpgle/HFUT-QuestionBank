@@ -115,12 +115,12 @@ export const SubjectSelector = ({
     const openSquare = () => {setInitialContribution('');navigateSquare(true);};
     const closeSquare = () => navigateSquare(false);
     const runLocalTransition = (callback) => {
-        if (document.startViewTransition) {
+        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('local-transition');
             const transition = document.startViewTransition(() => {
                 flushSync(callback);
             });
-            transition.finished.finally(() => {
+            transition.finished.catch(()=>{}).finally(() => {
                 document.documentElement.classList.remove('local-transition');
             });
         } else {
@@ -131,7 +131,7 @@ export const SubjectSelector = ({
     const modalTriggerRef = useRef(null);
     // 从指定按钮位置展开弹窗（共享元素 Morph：按钮 → 弹窗）
     const openModalFrom = (buttonEl, setter) => {
-        if (!document.startViewTransition) {
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setter(true);
             return;
         }
@@ -144,14 +144,14 @@ export const SubjectSelector = ({
                 setter(true);
             });
         });
-        t.finished.finally(() => {
+        t.finished.catch(()=>{}).finally(() => {
             buttonEl.style.viewTransitionName = '';
             document.documentElement.classList.remove('local-transition');
         });
     };
     // 关闭弹窗，反向 Morph 缩回原触发按钮位置
     const closeModalTo = (callback) => {
-        if (!document.startViewTransition) {
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             callback();
             return;
         }
@@ -170,7 +170,7 @@ export const SubjectSelector = ({
                 }
             });
         });
-        t.finished.finally(() => {
+        t.finished.catch(()=>{}).finally(() => {
             if (buttonEl) buttonEl.style.viewTransitionName = '';
             document.documentElement.classList.remove('local-transition');
             modalTriggerRef.current = null;

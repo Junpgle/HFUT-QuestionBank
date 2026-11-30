@@ -1,6 +1,6 @@
-import {useEffect,useRef} from 'react';
+import {useEffect} from 'react';
 import {Check} from 'lucide-react';
-import {useAnimatedNumber} from '../utils/studyMotion';
+import {useAnimatedNumber,useModalExit} from '../utils/studyMotion';
 
 export function CompletionRing(){
   return <div className="qbank-completion-ring relative mx-auto mb-4 flex h-16 w-16 items-center justify-center text-emerald-600 dark:text-emerald-400" aria-hidden="true">
@@ -23,14 +23,14 @@ export function AnimatedMetric({label,value,suffix=''}){
 }
 
 export function StudyCompletion({summary,onClose}){
-  const ref=useRef(null);
+  const {panelRef:ref,close}=useModalExit();
   useEffect(()=>{
     const dialog=ref.current;
     if(!dialog.open)dialog.showModal();
     return ()=>{if(dialog.open)dialog.close();};
   },[]);
   const answered=summary.correct+summary.wrong;
-  return <dialog ref={ref} aria-labelledby="study-completion-title" onCancel={e=>{e.preventDefault();onClose();}} className="qbank-completion-dialog qbank-modal-panel m-auto w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
+  return <dialog ref={ref} aria-labelledby="study-completion-title" onCancel={e=>{e.preventDefault();close(onClose);}} className="qbank-completion-dialog qbank-modal-panel m-auto w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
     <CompletionRing/>
     <h2 id="study-completion-title" className="text-xl font-bold text-slate-900 dark:text-slate-100">本组练习完成！</h2>
     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">本组共 {summary.total} 题，继续保持学习节奏。</p>
@@ -39,6 +39,6 @@ export function StudyCompletion({summary,onClose}){
       <AnimatedMetric label="答对" value={summary.correct}/>
       <AnimatedMetric label="正确率" value={answered?Math.round(summary.correct/answered*100):0} suffix="%"/>
     </div>}
-    <button type="button" autoFocus onClick={onClose} className="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700">返回课程主页</button>
+    <button type="button" autoFocus onClick={()=>close(onClose)} className="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700">返回课程主页</button>
   </dialog>;
 }

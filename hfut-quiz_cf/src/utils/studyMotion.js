@@ -8,7 +8,7 @@ export function useQuestionMotion(key,index){
   useLayoutEffect(()=>{
     const old=previous.current;
     previous.current={key,index};
-    if(key==null||!old||old.key===key||!motionAllowed())return;
+    if(key==null||!old||old.key==null||old.key===key||!motionAllowed())return;
     const target=ref.current?.querySelector('[data-qbank-question-content]')||ref.current;
     if(!target?.animate)return;
     const backwards=Number.isFinite(index)&&Number.isFinite(old.index)&&index<old.index;
@@ -130,4 +130,27 @@ export function useAnimatedNumber(value){
     return ()=>cancelAnimationFrame(frame);
   },[value]);
   return display;
+}
+
+export function useModalExit(open=true){
+  const panelRef=useRef(null),backdropRef=useRef(null),running=useRef(null);
+  useEffect(()=>()=>{
+    for(const animation of running.current||[])animation.cancel();
+    running.current=null;
+  },[open]);
+  function close(callback,{shared=false}={}){
+    if(running.current)return;
+    const panel=panelRef.current,backdrop=backdropRef.current;
+    if(!panel?.animate||!motionAllowed()||(shared&&document.startViewTransition)){callback?.();return;}
+    const mobile=window.matchMedia('(max-width: 639px)').matches;
+    const animations=[panel.animate([{opacity:1},{opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'})];
+    if(backdrop?.animate&&backdrop!==panel)animations.push(backdrop.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}));
+    running.current=animations;
+    panel.dataset.qbankClosing='true';
+    Promise.all(animations.map(a=>a.finished)).then(()=>callback?.()).catch(()=>{}).finally(()=>{
+      delete panel.dataset.qbankClosing;
+      if(running.current===animations)running.current=null;
+    });
+  }
+  return {panelRef,backdropRef,close};
 }

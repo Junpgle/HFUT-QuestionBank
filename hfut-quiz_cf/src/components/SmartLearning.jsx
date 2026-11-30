@@ -25,6 +25,7 @@ import MemoryReport from './MemoryReport';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
+import {CollapsibleExplanation} from './CollapsibleExplanation';
 import {QuestionCorrection} from './QuestionCorrection.jsx';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
@@ -708,7 +709,7 @@ function SmartLearningSession({
   },[busy,onExit,canPrev,canNext,onPrev,onNext]);
 
   const waitingToday=waitUntil!=null&&localDay(waitUntil)===localDay(now)&&waitUntil>now;
-  const questionMotionRef=useQuestionMotion(q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):null,isHistory?historyPos:undefined);
+  const questionMotionRef=useQuestionMotion(q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
   const roundComplete=!canEarlyRecall&&!waitingToday&&!shortToday;
@@ -993,7 +994,7 @@ function SmartLearningQuestion({
     const onKey=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
       const focused=e.target?.closest?.('button');
-      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip],[data-wide-hand]')&&(e.key==='Enter'||e.key===' '))return;
+      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip],[data-wide-hand],[data-question-collapse]')&&(e.key==='Enter'||e.key===' '))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
@@ -1235,12 +1236,12 @@ function SmartLearningQuestion({
               <MemoryKeywordText text={solution} keywords={q.memoryKeywords}/>
             </div>
           </div>
-          {q.explanation&&(
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
-              <Markdown content={q.explanation} memoryKeywords={q.memoryKeywords}/>
-            </div>
-          )}
-          <QuestionCorrection question={q}/>
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
+            <CollapsibleExplanation key={q.id}>
+              {q.explanation&&<Markdown content={q.explanation} memoryKeywords={q.memoryKeywords}/>}
+              <QuestionCorrection question={q}/>
+            </CollapsibleExplanation>
+          </div>
         </div>
         </div></div>
       )}

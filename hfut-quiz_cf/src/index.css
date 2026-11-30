@@ -446,3 +446,13 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 }
 
 .qbank-completion-dialog:modal { width: min(24rem, calc(100% - 1.5rem)); max-width: 24rem; }
+
+/* 展开/收起共享布局过渡；不改变解析可用性或学习逻辑。 */
+[data-qbank-collapse] { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--qbank-motion-expand) var(--qbank-motion-ease), opacity var(--qbank-motion-feedback) ease; }
+[data-qbank-collapse="closed"] { grid-template-rows: 0fr; opacity: 0; }
+.qbank-collapse-inner { min-height: 0; overflow: hidden; }
+[data-qbank-collapse="closed"] { visibility: hidden; transition: grid-template-rows var(--qbank-motion-expand) var(--qbank-motion-ease), opacity var(--qbank-motion-feedback) ease, visibility 0s var(--qbank-motion-expand); }
+.qbank-collapse-chevron { transition: transform var(--qbank-motion-expand) var(--qbank-motion-ease); }
+.qbank-native-dialog::backdrop { animation: modal-backdrop-enter var(--qbank-motion-expand) ease; }
+[data-qbank-closing="true"] { pointer-events: none; }
+html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-panel { animation: none; }

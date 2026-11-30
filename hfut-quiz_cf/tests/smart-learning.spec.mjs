@@ -695,3 +695,25 @@ test('search results retain their DOM identity and completion shows actual stati
  await button(page,'返回课程主页').click();
  await expect(dialog).toHaveCount(0);
 });
+
+test('explanation collapses and expands without changing the current learning question',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await open(page);await plan(page);await button(page,'开始今日学习').click();
+ const question=page.getByRole('heading',{name:'测试单选：首题'});
+ await expect(question).toBeVisible();
+ const collapse=button(page,'收起解析'),expand=button(page,'展开解析');
+ const content=page.locator('[data-qbank-collapse]');
+ await expect(collapse).toHaveAttribute('aria-expanded','true');
+ await collapse.focus();await page.keyboard.press('Enter');
+ await expect(expand).toHaveAttribute('aria-expanded','false');
+ await expect(content).toHaveAttribute('inert','');
+ await expect.poll(()=>content.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThan(1);
+ await expect(question).toBeVisible();
+ expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expand.click();
+ await expect(collapse).toHaveAttribute('aria-expanded','true');
+ await expect(content).not.toHaveAttribute('inert','');
+ await expect(content.getByText('测试解析甲')).toBeVisible();
+ await expect(question).toBeVisible();
+});

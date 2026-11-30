@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.16.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.15.0...v5.16.0) (2026-11-30)
+
+
+### Features
+
+* **learning:** 统计每日有效学习时长并支持跨设备去重同步 ([3f87720](https://github.com/Junpgle/HFUT-QuestionBank/commit/3f877203eaac928d4428b01787d77d87ddd97a2e))
+* **ui:** 首页展示当前应用版本号 ([3758760](https://github.com/Junpgle/HFUT-QuestionBank/commit/3758760fda6586a17842c3fd65de14db466362c2))
+
+
+### Bug Fixes
+
+* **ui:** 更新首页学习寄语，减少生硬鸡汤文案 ([494c2f5](https://github.com/Junpgle/HFUT-QuestionBank/commit/494c2f502f2227191e8c180ea990ae3833262ebf))
+
 ## [5.15.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.14.0...v5.15.0) (2026-11-30)
 
 

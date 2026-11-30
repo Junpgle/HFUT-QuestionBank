@@ -10,6 +10,7 @@ import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, Do
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
+import {CURRENT_APP_VERSION} from './config/quizConfig';
 
 const CustomUploadModal = lazy(() => import('./CustomUploadModal.jsx'));
 const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
@@ -351,7 +352,12 @@ export const SubjectSelector = ({
                     <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-3 md:mb-6 shadow-lg shadow-blue-500/30 text-white transform rotate-3 hover:rotate-12 transition-transform duration-300 dark:shadow-indigo-900/20">
                         <BookOpen size={24} className="sm:w-8 sm:h-8 md:w-10 md:h-10"/>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">HFUT 刷题系统</h1>
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">HFUT 刷题系统</h1>
+                        <span className="px-1.5 py-0.5 text-[11px] font-mono font-medium rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 shrink-0" title={`当前版本 v${CURRENT_APP_VERSION}`}>
+                            v{CURRENT_APP_VERSION}
+                        </span>
+                    </div>
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm md:text-base dark:text-slate-400">{motto}</p>
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
                     <div className="mt-3"><PrivacyLinks /></div>

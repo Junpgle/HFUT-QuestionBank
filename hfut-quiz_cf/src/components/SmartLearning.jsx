@@ -696,7 +696,7 @@ function SmartLearningSession({
 }){
   useEffect(()=>{
     const onKey=e=>{
-      if(busy||ignoreQuizShortcut(e)||document.querySelector('dialog[open]'))return;
+      if(busy||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
       if(e.key==='Escape'){e.preventDefault();onExit();return;}
       if(e.key==='ArrowLeft'&&canPrev){e.preventDefault();onPrev?.();return;}
       if(e.key==='ArrowRight'&&canNext){e.preventDefault();onNext?.();}

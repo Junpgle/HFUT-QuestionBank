@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.11.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.10.0...v5.11.0) (2026-11-30)
+
+
+### Features
+
+* **banks:** 审核社区题库投稿 ([a07c88e](https://github.com/Junpgle/HFUT-QuestionBank/commit/a07c88efebf73db41ed3e19ccb45d1e04f196fa1))
+* **banks:** 支持已有题库增量投稿 ([c385715](https://github.com/Junpgle/HFUT-QuestionBank/commit/c38571507422b7adbffdacc19cc1973062f38e05))
+* **banks:** 收录社区贡献题库 ([7380f70](https://github.com/Junpgle/HFUT-QuestionBank/commit/7380f70c1cd85df63339df98a3d8c159c7d21849))
+* **contributions:** 改为投稿事件触发审核工作流 ([3d3eab7](https://github.com/Junpgle/HFUT-QuestionBank/commit/3d3eab7750a15a80044b920608985eb39e644fbe))
+* **ui:** 重构贡献题库为自适应两步投稿弹窗 ([c9b04cb](https://github.com/Junpgle/HFUT-QuestionBank/commit/c9b04cb564854123e84bd7e509889fcfe35b8780))
+
+
+### Bug Fixes
+
+* **ui:** 统一全站移动端安全区与滚动视口 ([144cf45](https://github.com/Junpgle/HFUT-QuestionBank/commit/144cf4582e777513684365dc5097bf27b0a3108b))
+
 ## [5.10.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0) (2026-11-30)
 
 

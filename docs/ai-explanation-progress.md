@@ -27,8 +27,8 @@
 | 社会学与中国社会 | 223 | 0 | 223 | 0 | 14 |
 | 走进汉字文化 | 250 | 0 | 250 | 0 | 20 |
 | 就业指导 | 824 | 0 | 824 | 0 | 44 |
-| 形势与政策（2026 春） | 1651 | 42 | 160 | 1449 | 21 |
-| 合计 | 2948 | 42 | 1457 | 1449 | 99 |
+| 形势与政策（2026 春） | 1651 | 42 | 248 | 1361 | 31 |
+| 合计 | 2948 | 42 | 1545 | 1361 | 109 |
 
 新增解析统一标注【解析由AI生成】；保留原题及标准答案。疑似错答、残缺题面和课程特定口径在解析中注明，尚未逐题对照原课件复核。
 
@@ -39,3 +39,5 @@
 就业指导第601—824题完成，824题全部有 AI 解析。劳动争议处理、试用期、报到证及档案转递参考[劳动争议调解仲裁法](https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356212.shtml)、[劳动合同法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_0abfdd261c03417b949df19d869add8d.html)、[教育部毕业去向登记通知](https://www.moe.gov.cn/srcsite/A15/s3265/202306/t20230621_1065229.html)和[档案转递通知](https://chinajob.mohrss.gov.cn/c/2023-06-19/380486.shtml)。旧版校园流程、具体优惠及课程原文仍需复核。
 
 形势与政策（2026春）第1—160题参考[十五五规划建议](https://www.nppa.gov.cn/xxfb/tt/202510/t20251029_936986.html)、[六个坚持解读](https://www.ndrc.gov.cn/xwdt/ztzl/NEW_srxxgcjjpjjsx/yjcg/zw/202512/t20251202_1402134.html)、[WIPO 2025全球创新指数](https://www.wipo.int/pressroom/en/articles/2025/article_0009.html)、[数字中国建设整体布局规划](https://www.miit.gov.cn/xwdt/szyw/art/2023/art_9f1f9340a9dc4b0c9123541be9f7b951.html)、[2025年8月国新办发布会](https://www.digitalchina.gov.cn/2025/xwzx/qwfb/202508/t20250815_5062117.htm)、[数字中国发展报告（2025年）](https://www.digitalchina.gov.cn/2026/xwzx/szkx/202606/t20260609_5331926.htm)及[2025年12月数字中国报道](https://www.cac.gov.cn/2025-12/17/c_1767700566045456.htm)。原始填空误转判断题、残缺选项、统计口径冲突均在相关解析注明，未改原题或原答案；未能逐项确认所有课程案例数字。
+
+形势与政策（2026春）第161—248题补全，参考[国家统计局2025年统计公报](https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html)、[国家医保局2025年统计公报](https://www.nhsa.gov.cn/art/2026/7/16/art_7_21451.html)、[文物保护法](https://zwgk.mct.gov.cn/zfxxgkml/zcfg/fl/202503/t20250311_958788.html)、[海南封关政策](https://app.www.gov.cn/govdata/gov/202511/19/540241/article.html)、[跨境服务贸易负面清单](https://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2024/art_a70c31f84c384b658252604e96563e8c.html)、[2025年服务贸易数据](https://www.mofcom.gov.cn/syxwfb/art/2026/art_7d8d9f93478046b59c08b1639900849d.html)及[中欧人文交流倡议](https://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/moe_1485/202406/t20240622_1137179.html)。保留源答案，具体课程案例、统计口径仍有待核对。

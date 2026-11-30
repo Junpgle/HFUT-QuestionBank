@@ -1,3 +1,4 @@
+import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
@@ -161,7 +162,7 @@ function App() {
                 hasLearningRecord: Boolean(lastBrushed || brushedCount || masteredCount || [...memorizedIds, ...favoriteIds, ...wrongIds].some(id => getQuestionSubjectId(id) === s.id)),
                 brushedCount,
                 masteredCount,
-                totalCount
+                totalCount:totalCount+(s.supplementCount||0)
             };
         });
     }, [customSubjects, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds, customSubjectCounts]);
@@ -1102,8 +1103,8 @@ function App() {
                 if (subject.id === 'innovation') {
                     setBankProgress('正在加载创新创业题库...');
                     try {
-                        const parsed = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cachedBank)
-                            ? cachedBank : await loadInnovationBank({cache:'no-cache'});
+                        const parsed = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(stripSupplementRows(cachedBank)) && completeSupplements(cachedBank,subject)
+                            ? cachedBank : await loadBankSupplements(await loadInnovationBank({cache:'no-cache'}),subject,BANK_CACHE_VERSION);
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey, parsed);
                         await safeSet(cacheVerKey, BANK_CACHE_VERSION);
@@ -1113,7 +1114,7 @@ function App() {
                     }
                     return;
                 }
-                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(cachedBank[1]) && cachedBank[1].length===254 && cachedBank[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
+                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && completeSupplements(cachedBank,subject) && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(stripSupplementRows(cachedBank)[1]) && stripSupplementRows(cachedBank)[1].length===254 && stripSupplementRows(cachedBank)[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
                         setAllQuestionBank(cachedBank);
                         setBankStatus('ready');
@@ -1138,7 +1139,7 @@ function App() {
                     try {
                         const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'no-cache'});
                         if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                        const parsed=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+                        const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject),subject,BANK_CACHE_VERSION);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
@@ -1156,7 +1157,7 @@ function App() {
                         const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
-                        const parsed = parseMaogaiJson(rawJson);
+                        const parsed = await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
                             setAllQuestionBank(parsed);
                             setBankStatus('ready');
@@ -1182,7 +1183,7 @@ function App() {
                         const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
-                        const parsed = parseHgdmyMaogaiJson(rawJson);
+                        const parsed = await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
                             setAllQuestionBank(parsed);
                             setBankStatus('ready');
@@ -1208,7 +1209,7 @@ function App() {
                         const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
-                        const parsed = parseEnglishCultureJson(rawJson);
+                        const parsed = await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
                             setAllQuestionBank(parsed);
                             setBankStatus('ready');
@@ -1234,7 +1235,7 @@ function App() {
                         const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
-                        const parsed = parseCulturalRelicsJson(rawJson);
+                        const parsed = await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
                             setAllQuestionBank(parsed);
                             setBankStatus('ready');
@@ -1253,7 +1254,7 @@ function App() {
                     }
                     return;
                 }
-                const lectures = subject.lectures || LECTURES;
+                const lectures = (subject.lectures || LECTURES).filter(l=>l.file);
                 const total = lectures.length;
                 const newBank = {};
                 let loaded = 0;
@@ -1281,9 +1282,10 @@ function App() {
                 setBankProgress(`正在加载题库 (0/${total})...`);
                 await Promise.all(loadPromises);
                 if (Object.keys(newBank).length > 0) {
-                    setAllQuestionBank(newBank);
+                    const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
+                    setAllQuestionBank(combined);
                     setBankStatus('ready');
-                    await safeSet(cacheKey, newBank);
+                    await safeSet(cacheKey, combined);
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
                     setBankProgress('题库已更新');
                     setBankPercent(100);
@@ -1322,7 +1324,7 @@ function App() {
         setBankPercent(0);
         if (subject.id === 'innovation') {
             try {
-                const parsed = await loadInnovationBank({cache:'reload'});
+                const parsed = await loadBankSupplements(await loadInnovationBank({cache:'reload'}),subject,BANK_CACHE_VERSION,'reload');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
                 await safeSet(cacheVerKey,BANK_CACHE_VERSION);
@@ -1336,7 +1338,7 @@ function App() {
             try {
                 const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'reload'});
                 if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                const parsed=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+                const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject),subject,BANK_CACHE_VERSION);
                 if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
@@ -1353,7 +1355,7 @@ function App() {
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
-                const parsed = parseMaogaiJson(rawJson);
+                const parsed = await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
@@ -1377,7 +1379,7 @@ function App() {
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
-                const parsed = parseHgdmyMaogaiJson(rawJson);
+                const parsed = await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
@@ -1401,7 +1403,7 @@ function App() {
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
-                const parsed = parseEnglishCultureJson(rawJson);
+                const parsed = await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
@@ -1425,7 +1427,7 @@ function App() {
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
-                const parsed = parseCulturalRelicsJson(rawJson);
+                const parsed = await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
@@ -1444,7 +1446,7 @@ function App() {
                 return;
             }
         }
-        const lectures = subject.lectures || LECTURES;
+        const lectures = (subject.lectures || LECTURES).filter(l=>l.file);
         const total = lectures.length;
         const newBank = {};
         let loaded = 0;
@@ -1472,9 +1474,10 @@ function App() {
         setBankProgress(`正在更新题库 (0/${total})...`);
         await Promise.all(loadPromises);
         if (Object.keys(newBank).length > 0) {
-            setAllQuestionBank(newBank);
+            const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
+                    setAllQuestionBank(combined);
             setBankStatus('ready');
-            await safeSet(cacheKey, newBank);
+            await safeSet(cacheKey, combined);
             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
             setBankProgress('题库已更新');
             setBankPercent(100);

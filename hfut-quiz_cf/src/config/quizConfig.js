@@ -1,3 +1,4 @@
+import {withBankSupplements} from '../utils/bankSupplements.js';
 import { COMMUNITY_BANKS } from '../utils/communityBanks.js';
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
 import { MICROFILM_SUBJECT_ID, MICROFILM_CHAPTERS } from '../utils/microfilmBank.js';
@@ -135,7 +136,7 @@ export const SUBJECTS = [
     getChapters: (bank) => ENGLISH_CULTURE_CHAPTERS.filter((ch) => bank[ch.id]?.length),
     getChapterName: (id) => ENGLISH_CULTURE_CHAPTERS.find((ch) => ch.id === id)?.name || `章节${id}`,
   },
-];
+].map(subject=>withBankSupplements(subject));
 
 export const getBankCacheKey = (subjectId) => `hf_question_bank_${subjectId}`;
 export const getBankCacheVersionKey = (subjectId) => `hf_bank_version_${subjectId}`;

@@ -1,5 +1,35 @@
 # Changelog
 
+## [5.9.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.8.0...v5.9.0) (2026-11-30)
+
+
+### Features
+
+* **banks:** 新增题库广场与个人题库管理 ([cf884d7](https://github.com/Junpgle/HFUT-QuestionBank/commit/cf884d714838c1f7093730ab4b589bfb66b14eca))
+* **ui:** 为题库广场添加双向共享元素转场动画 ([6ff84cd](https://github.com/Junpgle/HFUT-QuestionBank/commit/6ff84cd921b7f31635879393e31e7219a85e6fed))
+* **ui:** 收藏与掌握按钮按可用宽度自动折叠并短暂展开反馈 ([c140357](https://github.com/Junpgle/HFUT-QuestionBank/commit/c140357ceed2a5ba180c98e645e506f543942c93))
+
+
+### Bug Fixes
+
+* **auth:** 支持未认证账号安全找回并完善邮件发送重试 ([503fc03](https://github.com/Junpgle/HFUT-QuestionBank/commit/503fc0394afd08168d1183d6d7a53aa680083416))
+* **auth:** 注册及密码修改统一二次确认与隐藏输入 ([4b6da4c](https://github.com/Junpgle/HFUT-QuestionBank/commit/4b6da4c3ea0d48fb41fb5ed25368f0ae6f5dfe8f))
+* **banks:** 下架存在质量问题的2026春形势与政策题库 ([4a9b7e4](https://github.com/Junpgle/HFUT-QuestionBank/commit/4a9b7e42ad4007f00e4689aca92e7e195c5a558d))
+* **banks:** 补充2026春形势与政策第1034至1119题解析并标注答案疑点 ([a8b1bec](https://github.com/Junpgle/HFUT-QuestionBank/commit/a8b1bec5955f41499937afe283d4289e50d223d1))
+* **banks:** 补充2026春形势与政策第851至935题解析 ([f60a3eb](https://github.com/Junpgle/HFUT-QuestionBank/commit/f60a3eb62a009ed4adca82fb700f449d2feb1dae))
+* **banks:** 补充2026春形势与政策第936至999题解析 ([66583dd](https://github.com/Junpgle/HFUT-QuestionBank/commit/66583dda036ce113163a9600431db5c6134d53f8))
+* **banks:** 补充跨选及慕课题库标签 ([dfd83d0](https://github.com/Junpgle/HFUT-QuestionBank/commit/dfd83d050edac2ea5137b2e8596fefb6350f9ad6))
+* **banks:** 补齐早期题库的AI解析标签 ([7b6bc64](https://github.com/Junpgle/HFUT-QuestionBank/commit/7b6bc640a9e1dce7cd6282d1e585273c52e39f0a))
+* **pwa:** 解除桌面应用竖屏锁定以支持横竖屏切换 ([e3c73ce](https://github.com/Junpgle/HFUT-QuestionBank/commit/e3c73ce795ef1b299cc9dc99d7107105e651503e))
+* **ui:** 修复苹果手机刷题页面刘海遮挡顶部按钮 ([c3d00e3](https://github.com/Junpgle/HFUT-QuestionBank/commit/c3d00e31fc7863aa0a7722dd52fef07b5e080d20))
+* **ui:** 区分收藏与掌握按钮的切题动画状态 ([69be1ca](https://github.com/Junpgle/HFUT-QuestionBank/commit/69be1ca51a85411a79b0fa9d6a227e601b79567b))
+* **ui:** 将刷题与背题的左右手切换融入翻题胶囊操作栏 ([29549a7](https://github.com/Junpgle/HFUT-QuestionBank/commit/29549a7ee6f93597396bf75856afb2c67c665bff))
+* **ui:** 将题库广场融入首页课程卡片网格 ([d846050](https://github.com/Junpgle/HFUT-QuestionBank/commit/d8460502ff0fae7dbd921cc8cc91c6f62a85144a))
+* **ui:** 统一宽屏刷题背题与智能学习的左右手切换样式 ([559a76e](https://github.com/Junpgle/HFUT-QuestionBank/commit/559a76e978d0a6af9af095b08bfbadad85515e91))
+* **ui:** 统一题库广场标签筛选样式 ([f7c12f1](https://github.com/Junpgle/HFUT-QuestionBank/commit/f7c12f17731498297e3cab5468b2611be6625078))
+* **ui:** 进入题库广场时重置滚动位置 ([3dd3efe](https://github.com/Junpgle/HFUT-QuestionBank/commit/3dd3efed5c12c7eeb77d86a1694267681905be73))
+* **update:** 首页集中强制刷新并修复缓存清理竞态 ([6d560de](https://github.com/Junpgle/HFUT-QuestionBank/commit/6d560de3f87c619b74d25fdf68bcb0a2c7e1ba19))
+
 ## [5.8.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.7.0...v5.8.0) (2026-11-30)
 
 

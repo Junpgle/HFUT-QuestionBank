@@ -1,4 +1,4 @@
-import {readExtensionDraft,clearExtensionDraft} from '../utils/extensionContribution.js';
+import {readExtensionDraft,clearExtensionDraft,inferExtensionSourceType} from '../utils/extensionContribution.js';
 import {useState,useEffect,useLayoutEffect,useRef,useId} from 'react';
 import {UploadCloud,ChevronDown,ChevronRight,ChevronLeft,Check,CheckCircle2,FileJson,BookOpen,LibraryBig,Plus,ShieldCheck,X,RefreshCw,ExternalLink,AlertCircle} from 'lucide-react';
 import {api} from '../api';
@@ -27,7 +27,7 @@ export function BankContributionHistory(){
 export function BankContribution({customSubjects=[],initialSubject='',fromExtension=false,officialSubjects=[],user,onRequireLogin}){
  const [extension]=useState(()=>fromExtension?readExtensionDraft():null);
  const [hasExtension,setHasExtension]=useState(!!extension?.report);
- const [open,setOpen]=useState(!!initialSubject||fromExtension),[local,setLocal]=useState(initialSubject),[file,setFile]=useState(null),[name,setName]=useState(()=>extension?.draft?.name||customSubjects.find(s=>s.id===initialSubject)?.name||''),[category,setCategory]=useState('公共课程'),[sourceType,setSourceType]=useState(fromExtension?'学习通自测':'个人整理'),[source,setSource]=useState(extension?.draft?.source||''),[license,setLicense]=useState(''),[alias,setAlias]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[rights,setRights]=useState(false),[consent,setConsent]=useState(false),[report,setReport]=useState(extension?.report||null),[busy,setBusy]=useState(false),[message,setMessage]=useState(extension?.error||''),[sent,setSent]=useState(false);
+ const [open,setOpen]=useState(!!initialSubject||fromExtension),[local,setLocal]=useState(initialSubject),[file,setFile]=useState(null),[name,setName]=useState(()=>extension?.draft?.name||customSubjects.find(s=>s.id===initialSubject)?.name||''),[category,setCategory]=useState('公共课程'),[sourceType,setSourceType]=useState(fromExtension?inferExtensionSourceType(extension?.draft?.source):'个人整理'),[source,setSource]=useState(extension?.draft?.source||''),[license,setLicense]=useState(''),[alias,setAlias]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[rights,setRights]=useState(false),[consent,setConsent]=useState(false),[report,setReport]=useState(extension?.report||null),[busy,setBusy]=useState(false),[message,setMessage]=useState(extension?.error||''),[sent,setSent]=useState(false);
  const [targetSubject,setTargetSubject]=useState(''),[mode,setMode]=useState('new'),[step,setStep]=useState(1),[expanded,setExpanded]=useState(false);
  const dialog=useRef(null),scrollBody=useRef(null),titleId=useId(),closeButton=useRef(null);
  useLayoutEffect(()=>{if(!open)return;const el=dialog.current;if(!el)return;el.showModal();return()=>{if(el.open)el.close();};},[open]);

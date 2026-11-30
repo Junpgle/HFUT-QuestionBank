@@ -4,7 +4,7 @@ export const MAX_BANK_BYTES=750000, MAX_BANK_QUESTIONS=1500;
 export const COMMUNITY_SUBJECT=/^community-[a-f0-9]{32}$/;
 export const COMMUNITY_QUESTION=/^COMM-([a-f0-9]{32})-Q([1-9]\d*)$/;
 export const CATEGORIES=['专业课程','公共课程','思想政治','其他'];
-export const SOURCES=['学习通自测','课程习题','慕课','个人整理','其他'];
+export const SOURCES=['学习通自测','雨课堂自测','课程习题','慕课','个人整理','其他'];
 export const TYPES=['single','multiple','judgment','fill','big'];
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const plain=(x,max,required=true)=>{

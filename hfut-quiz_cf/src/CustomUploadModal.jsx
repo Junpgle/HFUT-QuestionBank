@@ -287,14 +287,14 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   <FileJson size={15} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                  从学习通导入
+                  从学习平台导入
                 </p>
                 <a href="https://github.com/Junpgle/Qbank-Collector" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">
                   Qbank Collector <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </div>
               <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                使用 Qbank Collector 整理个人自测题目后，点击「导入自定义题库」，即可自动打开本页并载入预览，无需下载文件。也可手动导出 Qbank JSON 后选择文件。
+                Qbank Collector 支持学习通和雨课堂。完成个人自测后提取并核对题目，点击「导入自定义题库」即可自动载入本页预览，无需下载文件；也可手动导出 Qbank JSON。
               </p>
             </div>
 

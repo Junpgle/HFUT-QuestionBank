@@ -15,7 +15,7 @@
 
 游客可使用本地学习功能。自定义题库与跳过设置目前仅保存在本机，不参与云同步。
 
-**学习通题库导入：** 配套浏览器扩展 [学习通刷题助手（Study Practice Helper）](https://github.com/Junpgle/chaoxing-practice-extension) 支持整理学习通学生自测题目、导出 Qbank JSON，或点击「贡献至 Qbank」直接在题库广场载入临时投稿草稿；仍需登录、核对并主动提交审核。
+**学习平台题库导入：** 配套浏览器扩展 [Qbank Collector 题库采集助手](https://github.com/Junpgle/Qbank-Collector) 支持学习通和雨课堂已完成的个人自测结果回顾页。检查题量、题目与答案后，可直接导入个人自定义题库，无需下载 JSON；也可生成公开投稿草稿，仍需登录、确认分享授权、核对并主动提交审核。
 
 ## 内置课程
 

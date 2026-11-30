@@ -1,6 +1,14 @@
 import {MAX_BANK_BYTES,inspectQuestions} from './communityBankContract.js';
 export const DRAFT_KEY='qbank_extension_contribution_v1';
 export const DRAFT_ROUTE='/?view=bank-square&contribute=extension';
+
+export function inferExtensionSourceType(source=''){
+ const value=String(source||'');
+ const chaoxing=value.includes('学习通'),rain=value.includes('雨课堂');
+ if(rain&&!chaoxing)return '雨课堂自测';
+ if(chaoxing&&!rain)return '学习通自测';
+ return '其他';
+}
 export function readExtensionDraft(storage=globalThis.sessionStorage,now=Date.now()){
  try{
   const raw=storage?.getItem(DRAFT_KEY);

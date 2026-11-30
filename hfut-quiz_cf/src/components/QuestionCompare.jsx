@@ -26,11 +26,11 @@ function Preview({question,label}){
     {question.explanation&&<div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-sm leading-relaxed"><div className="mb-1 text-xs font-bold text-slate-500">解析</div><Markdown content={question.explanation} memoryKeywords={question.memoryKeywords}/></div>}
   </article>;
 }
-function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClose}){
+function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,selectedIndices,onClose}){
   const ref=useRef(null);
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
-  const suggestions=useMemo(()=>recommendRelatedQuestions(current,candidates),[current,candidates]);
+  const suggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds}),[current,candidates,selectedIndices,brushedIds]);
   const chapters=chapterOptions?.length?chapterOptions:[...new Map(all.filter(q=>q.lectureId!=null).map(q=>[q.lectureId,{id:q.lectureId,name:q.category||String(q.lectureId)}])).values()];
   const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState(defaultSearchFilters),[results,setResults]=useState([]),[searched,setSearched]=useState(false),[detail,setDetail]=useState(null);
   useEffect(()=>{const d=ref.current;if(!d.open)d.showModal();return()=>{if(d.open)d.close();};},[]);
@@ -44,8 +44,8 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClo
       {detail?<div className={detail.id===current.id?'grid gap-4':'grid md:grid-cols-2 gap-4'}><Preview question={current} label="当前题目"/>{detail.id!==current.id&&<Preview question={detail} label="对比题目"/>}</div>:<>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
         <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
-          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">本地相似度推荐</span></div>
-          {suggestions.length?suggestions.map(({question:q,reason})=><button key={q.id} type="button" onClick={()=>setDetail(q)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"><div className="text-sm font-semibold line-clamp-2">{q.question}</div><div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{reason} · {q.category}</div></button>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
+          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">{suggestions.some(x=>x.matched)?'优先匹配本次错选':'本地相似度推荐'}</span></div>
+          {suggestions.length?suggestions.map(({question:q,reason,matched})=><button key={q.id} type="button" onClick={()=>setDetail(q)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"><div className="text-sm font-semibold line-clamp-2">{q.question}</div><div className={'mt-1 text-xs '+(matched?'font-semibold text-amber-700 dark:text-amber-400':'text-slate-500 dark:text-slate-400')}>{reason} · {q.category}</div></button>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
         </section>
         <DashboardSearchPanel embedded open searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={chapters} performSearch={search} searchResults={results} showSearchResults={searched} setSearchResults={setResults} setShowSearchResults={setSearched} openSearchQuestion={i=>setDetail(results[i])} favoriteIds={favoriteIds}/>
       </>}
@@ -53,10 +53,10 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClo
   </dialog>;
 }
 
-export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty}){
+export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[]}){
   const [open,setOpen]=useState(false);
   return <>
     <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title="题库搜索 / 易混题" className={buttonClass} onClick={()=>setOpen(true)}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
-    {open&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} onClose={()=>setOpen(false)}/>}
+    {open&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} onClose={()=>setOpen(false)}/>}
   </>;
 }

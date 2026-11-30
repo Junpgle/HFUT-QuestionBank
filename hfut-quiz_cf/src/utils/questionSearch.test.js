@@ -24,3 +24,26 @@ test('recommendations exclude current and unrelated questions, identify distract
  assert.ok(related.some(x=>x.question.id==='3'&&x.reason.includes('干扰项')));
  assert.ok(related.every(x=>!['1','4'].includes(x.question.id)));
 });
+
+test('actual wrong selection outranks other distractors, including two-character names',()=>{
+ const current={id:'a',question:'谁发现山东黑陶文化？',options:['吴金鼎','李济','安德森'],rawAnswer:[0],type:'single'};
+ const other={id:'b',question:'山东黑陶文化相关研究人物是谁？',options:['安德森','吴金鼎'],rawAnswer:[0],type:'single'};
+ const match={id:'c',question:'某考古工作主持人是谁？',options:['梁思永','李济'],rawAnswer:[1],type:'single'};
+ const unstudied={...match,id:'d',question:'另一道示例题'};
+ const onlyDistractor={id:'e',question:'某研究者是谁？',options:['李济','其他人物'],rawAnswer:[1],type:'single'};
+ const pool=[current,other,match,unstudied,onlyDistractor];
+ const ranked=recommendRelatedQuestions(current,pool,1,{selectedIndices:[1],brushedIds:new Set(['c'])});
+ assert.equal(ranked[0].question.id,'c');
+ assert.equal(ranked[0].matched,true);
+ assert.ok(ranked[0].reason.includes('李济'));
+ assert.ok(recommendRelatedQuestions(current,pool).some(x=>x.question.id==='c'));
+ assert.ok(recommendRelatedQuestions(match,pool).some(x=>x.question.id==='a'));
+ assert.ok(recommendRelatedQuestions(current,pool,5,{selectedIndices:[0]}).every(x=>!x.matched));
+ assert.ok(recommendRelatedQuestions(current,pool,5,{selectedIndices:[1]}).filter(x=>x.matched).every(x=>['c','d'].includes(x.question.id)));
+});
+test('multiple-choice only matches incorrectly selected options, not correct choices',()=>{
+ const q={id:'m',question:'例题',options:['吴金鼎','李济','梁思永'],rawAnswer:[0,2],type:'multiple'};
+ const p=['吴金鼎','李济','梁思永'].map((name,i)=>({id:'n'+i,question:'人物示例'+i,options:[name,'其他'],rawAnswer:[0],type:'single'}));
+ const ranked=recommendRelatedQuestions(q,p,5,{selectedIndices:[0,1]});
+ assert.deepEqual(ranked.filter(x=>x.matched).map(x=>x.question.id),['n1']);
+});

@@ -2,20 +2,22 @@ import {useEffect,useState} from 'react';
 import {Flag,CheckCircle2} from 'lucide-react';
 import {api} from '../api';
 import {getQuestionSubjectId} from '../utils/questionId.js';
+import {defaultCorrectionName,correctionAttribution} from '../utils/correctionAttribution.js';
 const supported=/^(?:L[1-7]-\d+|OLD-99-\d+|MG-\d+|HGD-MG-\d+|ENG-CUL-\d+|RELICS-\d+|HGD-(?:SIZHENG|MAYUAN|JINGANG|XIGAI|XINGCE|GONGTONGTI)-Q\d+)$/;
 const field='w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100';
 const action='text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 underline underline-offset-4';
 export function QuestionCorrection({question}){
- return supported.test(question?.id||'')?<CorrectionForm key={question.id} question={question}/>:null;
-}
-function CorrectionForm({question}){
- const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(''),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
  const user=api.getCurrentUser();
+ return supported.test(question?.id||'')?<CorrectionForm key={JSON.stringify([question.id,user?.id,user?.username])} question={question} user={user}/>:null;
+}
+function CorrectionForm({question,user}){
+ const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
+ const attribution=correctionAttribution(name,anonymous);
  const submit=async e=>{
-  e.preventDefault();if(busy||!consent||!user)return;
+  e.preventDefault();if(busy||!consent||!user||attribution.error)return;
   setBusy(true);setMessage('');
   try{
-   const result=await api.request('/question-corrections','POST',{subject:getQuestionSubjectId(question.id),questionId:question.id,stem:question.question,original:question.explanation||'暂无解析',proposed:proposed.trim(),reason:reason.trim(),contributor:name.trim(),publishConsent:consent});
+   const result=await api.request('/question-corrections','POST',{subject:getQuestionSubjectId(question.id),questionId:question.id,stem:question.question,original:question.explanation||'暂无解析',proposed:proposed.trim(),reason:reason.trim(),contributor:attribution.contributor,publishConsent:consent});
    if(!result?.success)throw Error('未确认提交成功，请重试');
    setOpen(false);setSent(true);setMessage('已提交，等待维护者审核 PR。');
   }catch(e){setMessage(e.message||'提交失败，请重试');}finally{setBusy(false);}
@@ -29,10 +31,14 @@ function CorrectionForm({question}){
     <p className="font-semibold text-sm">提交解析勘误</p>
     <label className="block space-y-1"><span>建议的完整解析</span><textarea className={field} rows={5} required maxLength={5000} value={proposed} onChange={e=>setProposed(e.target.value)} placeholder="请填写可直接替换原解析的内容"/></label>
     <label className="block space-y-1"><span>勘误理由与依据（如教材、课件页码）</span><textarea className={field} rows={3} required maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="说明原解析哪里不准确，以及参考依据"/></label>
-    <label className="block space-y-1"><span>公开署名（选填）</span><input className={field} maxLength={24} value={name} onChange={e=>setName(e.target.value)} placeholder="自选昵称，留空则匿名"/></label>
-    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">审核通过前不会修改正式题库。建议、理由和署名会自动提交到公开的 GitHub PR，审核通过后署名会显示在解析旁。请勿填写真实姓名、邮箱、学号、电话、他人信息、链接或无权公开的资料。公开记录可能被第三方复制，无法保证彻底删除。</p>
-    <label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/>我单独同意将本次勘误内容及自选署名提交给 GitHub 并公开展示（可能在境外处理）。</label>
-    <button disabled={busy||!consent||!proposed.trim()||!reason.trim()} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
+    <div className="space-y-2">
+     <label className="block space-y-1"><span>公开署名</span><input className={field+' disabled:opacity-50 disabled:cursor-not-allowed'} maxLength={24} value={name} disabled={anonymous||busy} required={!anonymous} onChange={e=>{setName(e.target.value);setConsent(false);}} placeholder="默认使用注册昵称，可自行修改" aria-invalid={!anonymous&&!!attribution.error} aria-describedby="correction-attribution-help"/></label>
+     <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={anonymous} disabled={busy} onChange={e=>{setAnonymous(e.target.checked);setConsent(false);}} className="accent-blue-600"/>匿名提交</label>
+     <p id="correction-attribution-help" className={attribution.error?'text-red-600 dark:text-red-400':'text-slate-500 dark:text-slate-400'}>{anonymous?'本次将以「匿名用户」提交，不公开注册昵称或自选署名。':attribution.error||'默认使用注册昵称，可修改；署名将显示在公开 PR 及审核通过后的解析中。'}</p>
+    </div>
+    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">审核通过前不会修改正式题库。建议、理由和所选署名方式会自动提交到公开的 GitHub PR，审核通过后会在解析旁显示贡献者。请勿填写真实姓名、邮箱、学号、电话、他人信息、链接或无权公开的资料。公开记录可能被第三方复制，无法保证彻底删除。</p>
+    <label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/>{anonymous?'我单独同意将本次勘误内容以匿名方式提交给 GitHub 并公开展示（可能在境外处理）。':'我单独同意将本次勘误内容及当前署名提交给 GitHub 并公开展示（可能在境外处理）。'}</label>
+    <button disabled={busy||!consent||!proposed.trim()||!reason.trim()||!!attribution.error} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
   </form>)}
   {message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
  </div>;

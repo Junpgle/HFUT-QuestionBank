@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "community-255440ba8b6249f6b30c9bd1c885b5bc",
+    "name": "思想道德与法治",
+    "shortName": "思想道德与法治",
+    "category": "思想政治",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 988 道题",
+    "file": "community-255440ba8b6249f6b30c9bd1c885b5bc.json",
+    "questionCount": 988,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "Junpgle",
+    "source": "学习通题库 · 思想道德与法治 2024自测",
+    "license": "同意",
+    "schemaVersion": 1
+  }
+]

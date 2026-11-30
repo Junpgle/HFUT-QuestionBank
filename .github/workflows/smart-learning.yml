@@ -69,7 +69,7 @@ jobs:
         run: npm ci
       - name: Verify account recovery and privacy
         working-directory: hfut-backend
-        run: node --test src/password-reset.test.mjs src/account-privacy.test.mjs
+        run: node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci

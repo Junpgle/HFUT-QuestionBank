@@ -16,6 +16,7 @@ import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
+import { authenticateLoginIdentifier } from './login-identifier.js'
 
 import { publicInteractionRetired } from './public-interaction.js'
 
@@ -452,25 +453,23 @@ app.post('/api/verify-email', async (c) => {
 // 登录
 app.post('/api/login', async (c) => {
   try {
+    // 保留 username 请求字段，兼容现有网页和扩展客户端。
     const { username, password } = await c.req.json();
-    const user = await c.env.DB.prepare('SELECT * FROM Users WHERE username = ?').bind(username).first();
-    if (!user) return c.json({ error: '用户不存在' }, 401);
+    const isLegacy = user => user.is_legacy == 1 || (user.salt && user.salt.length > 5);
+    const user = await authenticateLoginIdentifier(c.env.DB, username, password, async (candidate, secret) => {
+      const hash = candidate.password_hash || candidate.password;
+      if (!hash) return false;
+      return isLegacy(candidate)
+        ? verifyLegacyPassword(secret, candidate.salt, hash)
+        : bcrypt.compare(secret, hash);
+    });
 
-    const dbPassword = user.password_hash || user.password;
-    let isValid = false;
-
-    if (user.is_legacy == 1 || (user.salt && user.salt.length > 5)) {
-      isValid = verifyLegacyPassword(password, user.salt, dbPassword);
-      if (isValid) {
-        const newHash = await bcrypt.hash(password, 10);
-        await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?').bind(newHash, user.id).run();
-      }
-    } else {
-      isValid = await bcrypt.compare(password, dbPassword);
-    }
-
-    if (!isValid) return c.json({ error: '密码错误' }, 401);
+    if (!user) return c.json({ error: '用户名、邮箱或密码错误' }, 401);
     if (user.email_verified === 0) return c.json({ error: '请先完成邮箱验证', needVerify: true }, 403);
+    if (isLegacy(user)) {
+      const newHash = await bcrypt.hash(password, 10);
+      await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?').bind(newHash, user.id).run();
+    }
 
     const token = await sign({
       id: user.id,

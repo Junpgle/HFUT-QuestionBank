@@ -101,7 +101,7 @@ export default function PasswordReset() {
           </form>
         )}
         {step===3&&<p className="text-center text-sm text-slate-300 mb-5">
-          新密码已生效，邮箱已完成验证。请在 Question-Bank 网页和已启用独立云同步的扩展中重新登录；如尚未完成隐私授权，请按登录后的提示确认。
+          新密码已生效，邮箱已完成验证。您可以使用用户名或绑定邮箱及新密码重新登录 Question-Bank 网页；已启用独立云同步的扩展也需要重新登录。如尚未完成隐私授权，请按登录后的提示确认。
         </p>}
         <a href="/#/" className="flex items-center justify-center gap-2 text-sm text-blue-300 hover:text-blue-200 mt-7">
           <ArrowLeft size={17}/> 返回 Question-Bank 登录页

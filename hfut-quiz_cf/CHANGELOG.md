@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.14.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.13.1...v5.14.0) (2026-11-30)
+
+
+### Features
+
+* **auth:** 支持用户名和邮箱登录 ([caf432b](https://github.com/Junpgle/HFUT-QuestionBank/commit/caf432b864a4b0fe1e692dd46bb33613057b2c0f))
+* **ui:** 为左右手布局切换添加平滑位移动画 ([bade146](https://github.com/Junpgle/HFUT-QuestionBank/commit/bade146478a86ef49c2ba1a7db4d9eb7cc66948e))
+
 ## [5.13.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.13.0...v5.13.1) (2026-11-30)
 
 

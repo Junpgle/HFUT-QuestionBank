@@ -1,0 +1,65 @@
+import {useMemo, useState} from 'react';
+import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
+import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
+
+const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin}) {
+    const [category,setCategory] = useState('全部');
+    const [tag,setTag] = useState('全部');
+    const [query,setQuery] = useState('');
+    const categories = useMemo(() => ['全部', ...new Set(subjects.map(s => s.category || '其他'))], [subjects]);
+    const tags = useMemo(() => ['全部', ...new Set(subjects.flatMap(s => getBankTags(s, aiFiles)))], [subjects]);
+    const results = filterBanks(subjects, {category, tag, query}, aiFiles);
+    const addedCount = isGuest ? 0 : subjects.filter(s => isMyBank(s,choices)).length;
+    return (
+        <main className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
+            <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
+                <button type="button" onClick={onBack} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-sm font-bold shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
+                    <ChevronLeft size={18}/> 返回首页
+                </button>
+                <header className="text-center flex flex-col items-center mb-8 mt-3">
+                    <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/30 text-white rotate-3 dark:shadow-indigo-900/20"><LibraryBig className="w-7 h-7 md:w-10 md:h-10"/></div>
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">题库广场</h1>
+                    <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到我的题库</p>
+                    {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
+                </header>
+                <div className="mb-6 space-y-3">
+                    <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+                        <Search size={18} className="text-slate-400 shrink-0"/>
+                        <input aria-label="搜索题库" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索题库名称、分类或标签" className="w-full min-w-0 bg-transparent outline-none text-sm text-slate-800 dark:text-slate-100"/>
+                    </div>
+                    <div aria-label="课程分类" className="flex gap-1.5 overflow-x-auto max-w-full no-scrollbar p-1.5 bg-white/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800 rounded-2xl shadow-sm">
+                        {categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)} className={'shrink-0 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all '+(category===c?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>{c}</button>)}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <label htmlFor="bank-square-tag" className="text-xs font-bold text-slate-500 dark:text-slate-400">标签</label>
+                        <select id="bank-square-tag" value={tag} onChange={e=>setTag(e.target.value)} className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200">{tags.map(t=><option key={t}>{t}</option>)}</select>
+                        <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">共 {results.length} 个 · 已添加 {addedCount} 个</span>
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                    {results.map(subject=>{
+                        const added=!isGuest && isMyBank(subject,choices);
+                        const Icon=subject.id==='innovation'?Brain:BookOpen;
+                        return <article key={subject.id} className="group relative overflow-hidden flex flex-col bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-sm border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl transition-all dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:shadow-none">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 blur-2xl dark:bg-blue-950/20 pointer-events-none"/>
+                            <div className="relative flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center bg-indigo-100 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"><Icon size={22}/></div>
+                                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">{subject.totalCount>0?subject.totalCount+' 题':subject.category}</span>
+                            </div>
+                            <h2 className="relative text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-slate-100">{subject.name}</h2>
+                            <p className="relative mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>
+                            <div className="relative flex flex-wrap gap-1.5 mt-3 mb-5">
+                                {getBankTags(subject,aiFiles).map(t=><span key={t} className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
+                            </div>
+                            <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出我的题库：':'添加到我的题库：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
+                                {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到我的题库'}
+                            </button>
+                        </article>;
+                    })}
+                </div>
+                {!results.length && <div className="text-center py-14 text-sm text-slate-500 dark:text-slate-400">没有符合条件的题库</div>}
+            </div>
+        </main>
+    );
+}

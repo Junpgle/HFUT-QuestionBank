@@ -41,7 +41,7 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 ];
 
 export const SUBJECTS = [
-  ...COURSE_QUIZ_BANKS,
+  ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站'] })),
   {
     id: MICROFILM_SUBJECT_ID,
     name: '宋崇导演教你拍摄微电影',
@@ -52,6 +52,7 @@ export const SUBJECTS = [
     questionCount: 364,
     file: 'microfilm.json',
     microfilmBank: true,
+    tags: ['学习通自测'],
     lectures: MICROFILM_CHAPTERS,
     getChapters: bank => MICROFILM_CHAPTERS.filter(ch => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -63,6 +64,7 @@ export const SUBJECTS = [
     icon: '🚀',
     description: '7个章节 + 经典旧题库，涵盖创新创业基础全部内容',
     file: 'innovation.json',
+    tags: ['课程习题'],
     lectures: LECTURES,
     getChapters: (bank) => LECTURES.filter((l) => bank[l.id]?.length),
     getChapterName: (id) => LECTURES.find((l) => l.id === id)?.name || `章节${id}`,
@@ -87,6 +89,7 @@ export const SUBJECTS = [
     icon: '🏛️',
     description: '综合题库，涵盖合工大智慧马院毛概（学习通）全部题目',
     file: 'hgdmy-maogai.json',
+    tags: ['智慧马院'],
     lectures: [{ id: 1, name: '全部题目' }],
     getChapters: (bank) => [{ id: 1, name: '全部题目' }].filter((ch) => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -94,6 +97,7 @@ export const SUBJECTS = [
   ...SMART_ACADEMY_BANKS.map(course => ({
     ...course,
     smartAcademySlug: course.slug,
+    tags: ['智慧马院', '学习通自测'],
     category: '思想政治',
     icon: '🏛️',
     description: '智慧马院 · 学习通学生自测 · '+course.questionCount+' 道题，按原章节整理',
@@ -109,6 +113,7 @@ export const SUBJECTS = [
     icon: '🏺',
     description: '254 道题，涵盖考古遗址、青铜器、玉器、古代音乐与天文历法，附完整解析',
     file: 'cultural-relics.json',
+    tags: ['综合自测'],
     lectures: RELICS_CHAPTERS,
     getChapters: (bank) => RELICS_CHAPTERS.filter(ch => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -121,6 +126,7 @@ export const SUBJECTS = [
     icon: '🌍',
     description: '3个作业章节，涵盖英语国家社会与文化全部内容',
     file: 'english-culture.json',
+    tags: ['课程作业'],
     chapters: ENGLISH_CULTURE_CHAPTERS,
     getChapters: (bank) => ENGLISH_CULTURE_CHAPTERS.filter((ch) => bank[ch.id]?.length),
     getChapterName: (id) => ENGLISH_CULTURE_CHAPTERS.find((ch) => ch.id === id)?.name || `章节${id}`,

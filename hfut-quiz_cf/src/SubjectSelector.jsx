@@ -2,7 +2,10 @@ import {PrivacyLinks} from './components/PrivacyLinks.jsx';
 import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { BookOpen, Brain, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { BankSquare } from './components/BankSquare.jsx';
+import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
+import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
@@ -41,6 +44,17 @@ export const SubjectSelector = ({
     onDismissStarNotice,
 }) => {
     const isGuest = !currentUser;
+    const [params, setParams] = useSearchParams();
+    const inSquare = params.get('view') === 'bank-square';
+    const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
+    const changeBank = (id, added) => {
+        if (isGuest) { onRequireLogin(); return; }
+        const next = writeBankChoice(bankChoices, id, added);
+        try { localStorage.setItem('hf_my_banks_v1:' + currentUser.id, JSON.stringify(next)); } catch (err) { console.warn('题库列表保存失败', err); }
+        setBankChoices(next);
+    };
+    const openSquare = () => setParams({view: 'bank-square'});
+    const closeSquare = () => setParams({}, {replace: true});
     const runLocalTransition = (callback) => {
         if (document.startViewTransition) {
             document.documentElement.classList.add('local-transition');
@@ -125,7 +139,7 @@ export const SubjectSelector = ({
 
     // 1. 合并自定义属性覆盖，并依据 sortOrder 进行用户排序，计算出定制后的科目列表
     const customizedSubjects = useMemo(() => {
-        let list = allSubjects.map(s => {
+        let list = allSubjects.filter(s => s.isCustom || (!isGuest && isMyBank(s, bankChoices))).map(s => {
             const override = overrides[s.id] || {};
             return {
                 ...s,
@@ -158,7 +172,7 @@ export const SubjectSelector = ({
             });
         }
         return list;
-    }, [allSubjects, overrides, sortOrder]);
+    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest]);
 
     // 2. 前移或后移题库排序 (与相邻节点位置对换)
     const handleMoveSubject = (id, direction) => {
@@ -237,6 +251,8 @@ export const SubjectSelector = ({
         'dark': '🌙 护眼夜间',
         'auto': '⏰ 自动切换'
     };
+
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} />;
 
     return (
         <div className="min-h-screen w-full overflow-x-hidden flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
@@ -354,11 +370,20 @@ export const SubjectSelector = ({
                     </div>
                 </div>
 
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-slate-100">我的题库</h2>
+                    <button type="button" onClick={openSquare} className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-600 border border-blue-100 hover:border-blue-300 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all dark:bg-slate-900 dark:border-blue-900/50 dark:text-blue-400 dark:hover:bg-blue-950/40">
+                        <LibraryBig size={16} /> 题库广场 <ChevronRight size={14} />
+                    </button>
+                </div>
+                {!isGuest && !customizedSubjects.some(s => !s.isCustom) && (
+                    <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">还没有添加内置题库，前往题库广场选择需要学习的课程。</p>
+                )}
                 {/* 🏷️ 首页题库分类页签导航栏 (高颜值微交互) */}
                 <div className="flex justify-center items-center mb-8 md:mb-10 animate-fade-in relative z-20">
                     <div className="inline-flex p-1.5 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/80 rounded-2xl shadow-sm max-w-full overflow-x-auto no-scrollbar gap-1 sm:gap-2">
                         {categories.map(cat => {
-                            const isActive = activeCategory === cat;
+                            const isActive = (categories.includes(activeCategory) ? activeCategory : '全部') === cat;
                             // 智能匹配美观的 Emoji 图标
                             let icon = '🌟';
                             if (cat === '公共课程') icon = '🚀';
@@ -404,7 +429,7 @@ export const SubjectSelector = ({
                                     setSelectedSubject(subject.id);
                                 }}
                                 onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
+                                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                                         e.preventDefault();
                                         if (disabledForGuest) {
                                             alert("未登录状态仅支持自定义本地题库。请先登录后使用在线题库。");
@@ -419,6 +444,13 @@ export const SubjectSelector = ({
                                         : 'hover:shadow-xl border-slate-100 hover:border-blue-200 hover:-translate-y-1 dark:hover:border-blue-900/60 dark:hover:shadow-blue-900/5'
                                 }`}
                             >
+                                {!isCustom && !isEditingOrder && (
+                                    <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }}
+                                        className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1.5 sm:p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors z-20 dark:hover:bg-red-950/30"
+                                        title="移出我的题库（保留学习记录）" aria-label={'移出我的题库：' + subject.name}>
+                                        <MinusCircle size={16} />
+                                    </button>
+                                )}
                                 {isCustom && (
                                     <button
                                         onClick={(e) => handleDeleteCustomSubject(e, subject.id)}
@@ -522,7 +554,7 @@ export const SubjectSelector = ({
                     })}
                     
                     {/* 只有在“全部”或者“自建题库”分类下，才显示自定义本地上传及 AI 出题卡片，防止官方课程栏被无关卡片打乱 */}
-                    {(activeCategory === '全部' || activeCategory === '自建题库') && (
+                    {(!categories.includes(activeCategory) || activeCategory === '全部' || activeCategory === '自建题库') && (
                         <>
                             <button
                                 onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal)}

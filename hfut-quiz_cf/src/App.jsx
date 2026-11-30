@@ -157,12 +157,13 @@ function App() {
             return {
                 ...s,
                 lastBrushedTime: lastBrushed,
+                hasLearningRecord: Boolean(lastBrushed || brushedCount || masteredCount || [...memorizedIds, ...favoriteIds, ...wrongIds].some(id => getQuestionSubjectId(id) === s.id)),
                 brushedCount,
                 masteredCount,
                 totalCount
             };
         });
-    }, [customSubjects, history, brushedIds, masteredIds, customSubjectCounts]);
+    }, [customSubjects, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds, customSubjectCounts]);
     const [showUploadModal, setShowUploadModal] = useState(false);
     const [showAiModal, setShowAiModal] = useState(false);
     const [showApiSettingsModal, setShowApiSettingsModal] = useState(false);
@@ -2932,6 +2933,7 @@ function App() {
     const renderSubjectSelector = () => (
         <>
             <SubjectSelector
+                key={String(currentUser?.id ?? 'guest')}
                 allSubjects={allSubjects}
                 showUploadModal={showUploadModal}
                 setShowUploadModal={setShowUploadModal}

@@ -272,3 +272,6 @@ html { overscroll-behavior-x: none; }
 @media (prefers-reduced-motion: reduce) {
   .question-status-label { transition: none; }
 }
+
+/* 密码设置与确认框不展示浏览器内置明文切换按钮（支持该伪元素的浏览器）。 */
+.qbank-password-hidden::-ms-reveal { display: none; }

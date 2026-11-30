@@ -6,7 +6,7 @@ import {ConsentFields} from './components/PrivacyLinks.jsx';
 const Register = () => {
     const [step, setStep] = useState(1);
     const [consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false);
-    const [formData, setFormData] = useState({ username: '', email: '', password: '', code: '' });
+    const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '', code: '' });
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState({ text: '', isError: false });
 
@@ -30,6 +30,9 @@ const Register = () => {
     // 1. 提交注册 (同时也用于重发)
     const handleRegister = async (e, isResend = false) => {
         if (e) e.preventDefault();
+        if (loading) return;
+        if (formData.password.length < 6) return showMsg('密码长度至少为 6 位');
+        if (formData.password !== formData.confirmPassword) return showMsg('两次输入的密码不一致，请重新确认');
         if(!consent||!transferConsent)return showMsg('请阅读并勾选两项协议确认');
         setLoading(true);
         setMessage({ text: '', isError: false });
@@ -100,11 +103,16 @@ const Register = () => {
                             <input type="email" placeholder="接收激活邮件" required className="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                         </div>
                         <div className="space-y-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">密码 *</label>
-                            <input type="password" placeholder="至少6位密码" required className="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
+                            <label htmlFor="register-password" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">密码 *</label>
+                            <input id="register-password" type="password" autoComplete="new-password" minLength={6} placeholder="至少6位密码" required className="qbank-password-hidden w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor="register-confirm-password" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">确认密码 *</label>
+                            <input id="register-confirm-password" type="password" autoComplete="new-password" minLength={6} placeholder="再次输入密码" required aria-invalid={!!formData.confirmPassword&&formData.password!==formData.confirmPassword} aria-describedby={formData.confirmPassword&&formData.password!==formData.confirmPassword?'register-password-mismatch':undefined} className="qbank-password-hidden w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all" value={formData.confirmPassword} onChange={e => setFormData({...formData, confirmPassword: e.target.value})} />
+                            {formData.confirmPassword&&formData.password!==formData.confirmPassword&&<p id="register-password-mismatch" role="status" className="text-xs text-red-400 ml-1">两次输入的密码不一致</p>}
                         </div>
                         <ConsentFields consent={consent} setConsent={setConsent} transferConsent={transferConsent} setTransferConsent={setTransferConsent}/>
-                        <button disabled={loading||!consent||!transferConsent} className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-4 rounded-xl font-bold flex justify-center shadow-lg shadow-blue-600/20 transition-all disabled:opacity-70">
+                        <button disabled={loading||!consent||!transferConsent||!formData.confirmPassword||formData.password!==formData.confirmPassword} className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] py-4 rounded-xl font-bold flex justify-center shadow-lg shadow-blue-600/20 transition-all disabled:opacity-70">
                             {loading ? <Loader2 className="animate-spin" size={20} /> : '注册并发送验证码'}
                         </button>
                         <a href="/#/" className="block text-center text-sm text-slate-400 hover:text-white mt-4 transition-colors">

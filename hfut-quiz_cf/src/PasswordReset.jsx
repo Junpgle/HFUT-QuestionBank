@@ -83,11 +83,13 @@ export default function PasswordReset() {
               placeholder="6 位验证码" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/>
             <label htmlFor="reset-password" className="block text-sm font-semibold">新密码</label>
             <input id="reset-password" type="password" autoComplete="new-password" minLength={8} maxLength={128}
-              required className={input} placeholder="8–128 位" value={password} onChange={e=>setPassword(e.target.value)}/>
+              required className={input+' qbank-password-hidden'} placeholder="8–128 位" value={password} onChange={e=>setPassword(e.target.value)}/>
             <label htmlFor="reset-confirm" className="block text-sm font-semibold">确认新密码</label>
-            <input id="reset-confirm" type="password" autoComplete="new-password" required className={input}
+            <input id="reset-confirm" type="password" autoComplete="new-password" minLength={8} maxLength={128} required className={input+' qbank-password-hidden'}
+              aria-invalid={!!confirm&&password!==confirm} aria-describedby={confirm&&password!==confirm?'reset-password-mismatch':undefined}
               placeholder="再次输入新密码" value={confirm} onChange={e=>setConfirm(e.target.value)}/>
-            <button disabled={waiting} className={button}>
+            {confirm&&password!==confirm&&<p id="reset-password-mismatch" role="status" className="text-xs text-red-400">两次输入的密码不一致</p>}
+            <button disabled={waiting||!confirm||password!==confirm} className={button}>
               {waiting?<Loader2 className="animate-spin" size={21}/>:<><CheckCircle2 size={18} className="mr-2"/>验证并修改密码</>}
             </button>
             <button type="button" disabled={waiting||seconds>0} onClick={sendCode}
@@ -95,7 +97,7 @@ export default function PasswordReset() {
               {seconds>0?`${seconds} 秒后可重新发送`:'没有收到邮件？重新发送验证码'}
             </button>
             <button type="button" className="block mx-auto text-sm text-slate-400 hover:text-white"
-              onClick={()=>{setStep(1);setMessage('');setError('');}}>修改邮箱地址</button>
+              onClick={()=>{setStep(1);setCode('');setPassword('');setConfirm('');setMessage('');setError('');}}>修改邮箱地址</button>
           </form>
         )}
         {step===3&&<p className="text-center text-sm text-slate-300 mb-5">

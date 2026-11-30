@@ -4,11 +4,13 @@
 
 [在线使用](https://qbank.junpgle.me/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
 
-## 快速投稿（推荐）
+## 快速投稿（网站或 GitHub）
+
+**GitHub 用户：** 打开 [Issue 模板选择页](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose)，选择「贡献新题库」或「补充已有题库」，上传 Qbank JSON 或仅含一份 JSON 的 ZIP，填写来源及授权。机器人自动校验、生成新题库或社区题库增量的审核 PR；旧内置题库仍须人工合并。无需 Fork 或编程。Issue、附件及用户名公开，题库内匿名不隐藏 GitHub 身份。
 
 登录网站，打开题库广场 → 贡献题库，填写课程名称、来源与分享授权，选择已导入的自定义题库或上传 Qbank JSON，检查预览后提交。Excel / Word 可先导入本地再一键贡献。也可在首页自定义题库卡片点击上传图标直接进入投稿。可选择匿名署名，在账号与数据查看进度、撤回待处理投稿；无需 GitHub 账号或编程。维护者审核机器人 PR 后才发布。
 
-新社区题库使用共享注册表和通用加载器，旧题库保持原 ID。维护说明见 [社区题库投稿](docs/bank-contributions.md)。以下 GitHub Issue / PR 方式仍可作为备用，带图或超大题库请联系维护者。
+新社区题库使用共享注册表和通用加载器，旧题库保持原 ID。维护说明见 [社区题库投稿](docs/bank-contributions.md)。也可通过 GitHub Issue / PR 投稿，带图或超大题库请联系维护者。
 
 ## 1. 选择贡献方式
 
@@ -70,7 +72,7 @@
 
 先在 [Qbank](https://qbank.junpgle.me/) 首页进入「上传自定义题库」，选中文件并点击「预览解析」，核对题量、章节、题型、答案。预览只显示前十题，建议本地导入后额外抽查其他章节和题型。
 
-通过 [新建 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) 投稿。可复制下面的模板，附上有权公开分享的文件或下载链接（不支持直接上传 JSON 时可压缩为 ZIP）。如果材料不能公开，请不要附在公开 Issue 中。
+通过 [新建 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose) 选择专用表单投稿。自动处理仅接受公开 GitHub JSON / 单 JSON ZIP 附件；下面的完整模板也可用于需人工处理的特殊材料。如果材料不能公开，请不要附在公开 Issue 中。
 
 ```markdown
 标题：[题库投稿] 课程名称

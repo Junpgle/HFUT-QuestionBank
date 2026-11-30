@@ -17,6 +17,14 @@
 
 当前自动流程支持新社区题库和现有题库增量投稿，不自动生成解析，也不自动重写既有题库。用户可通过账号与数据查看状态，待处理时撤回；已进入处理需要联系维护者。后端与前端启用顺序必须为 D1 迁移、Worker、前端、工作流变量。
 
+## GitHub Issue 快速投稿
+
+在 [Issue 模板选择页](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose) 选择「贡献新题库」或「补充已有题库」，填写课程、来源和分享授权，直接上传 Qbank JSON（或仅包含一个 JSON 的 ZIP）。题量、重复和答案检查由机器人完成。公开 Issue 的用户名、附件与讨论均公开；题库内匿名只影响题库署名，不能匿名发布 Issue。
+
+工作流 `Issue bank contribution PRs` 在创建或编辑投稿 Issue 时运行，复用 `QBANK_CORRECTION_GITHUB_TOKEN` 的 Contents/Pull requests 读写权限，使用工作流自身的 issues:write 权限回复 Issue，无需增加 PAT 的 Issue 权限或重新部署 Worker。设置 `QBANK_ISSUE_CONTRIBUTIONS_ENABLED=false` 可关闭渠道。仅下载 GitHub 公开附件，限制下载及解压大小，不执行用户内容。每人最多一份待审 PR，全站最多五份 Issue 投稿 PR；并发审核可能发生注册表冲突，须人工解决，不自动合并。若附件或格式有误，可编辑原 Issue 重新触发；已有 PR 不会自动覆盖。
+
+新题库使用由仓库名及 Issue 编号派生的稳定 ID。网页和 Issue 增量投稿共用独立增量注册表及去重机制，支持全部在架科目，保留历史 ID、章节及逐次来源与授权。ZIP 不落盘解压；Excel/Word 先在网站导入并导出 JSON。公开附件无法访问、图片题或超大题库联系维护者。合并后沿用现有发版流程；PR 通过 Closes 关联 Issue。
+
 ## 增量投稿
 
-投稿方式可选择补充任意在架内置或社区题库。原始题库文件不改动，新增题通过 `bank-supplements.json` 注册和 `public/supplement-<科目>.json` 加载；稳定 ID 为 `SUP-<科目>-<投稿编号>-Q<原投稿序号>`。同题干同答案（含选项重排）自动跳过，同题干但选项或答案不一致的题目也跳过且提示审核，不覆盖原答案。新增题沿用匹配章节或追加新章节，支持原学习记录、云同步、错题榜及勘误。没有新增题时关闭投稿并显示原因，不创建空 PR。此功能沿用 0008 队列的 JSON payload，无新增数据库迁移，但需要重新部署 Worker，旧 Worker 不支持增量字段。为避免误当新题库，增量投稿使用独立 `/api/bank-contributions/append` 接口；旧后端会拒绝该请求。
+选择补充任意在架内置或社区题库。原始题库文件不改动，新增题通过 `bank-supplements.json` 注册和 `public/supplement-<科目>.json` 加载；稳定 ID 为 `SUP-<科目>-<投稿编号>-Q<原投稿序号>`。同题干同答案（含选项重排）自动跳过，同题干但选项或答案不一致的题目也跳过且提示审核，不覆盖原答案。新增题沿用匹配章节或追加新章节，接入学习记录、云同步、错题榜及勘误。没有新增题时关闭网页投稿并显示原因，Issue 则回复检查结果，不创建空 PR。沿用 0008 队列 JSON payload，无新增数据库迁移，但需要重新部署 Worker；增量使用独立 `/api/bank-contributions/append` 接口，旧后端会拒绝，避免误当新题库。

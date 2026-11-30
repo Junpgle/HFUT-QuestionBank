@@ -87,7 +87,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
             withdrawn_at=CASE WHEN resumed_at IS NULL THEN withdrawn_at ELSE excluded.withdrawn_at END,resumed_at=NULL`).bind(body.scope,uid),
         db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid),
         db.prepare('DELETE FROM AccountLearningPreferences WHERE user_id=?').bind(uid),
-        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='pending'").bind(uid)
+        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
       ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
       return send(c,{success:true,...await readPrivacyStatus(db,uid)});

@@ -1,9 +1,19 @@
 import { defineConfig } from 'vite'
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync} from 'node:fs';
+// A data fingerprint also invalidates updated PR previews before package version changes.
+const hash=createHash('sha256');
+for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics)\.json$/.test(f)).sort()){
+  hash.update(file).update(readFileSync(new URL('./public/'+file,import.meta.url)));
+}
+hash.update(readFileSync(new URL('./package.json',import.meta.url)));
+const bankCacheVersion=Number.parseInt(hash.digest('hex').slice(0,12),16);
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  define:{__QBANK_BANK_CACHE_VERSION__:JSON.stringify(bankCacheVersion)},
   plugins: [
     react(),
     VitePWA({

@@ -40,14 +40,14 @@ function CorrectionForm({question}){
 const statuses={pending:'待处理',processing:'正在生成 PR',review:'待人工审核',merged:'已采纳（随正式版本发布）',closed:'PR 已关闭',conflict:'题库已更新或无法匹配，需重新核对',cancelled:'已撤回'};
 export function CorrectionHistory(){
  const [items,setItems]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const load=async()=>{setBusy(true);setError('');try{const r=await api.request('/question-corrections');setItems(r.items||[]);}catch(e){setError(e.message);}finally{setBusy(false);}};
+ const load=async()=>{setBusy(true);setError('');try{const r=await api.request('/question-corrections');if(!r||!Array.isArray(r.items))throw Error('无法读取勘误记录');setItems(r.items);}catch(e){setError(e.message);}finally{setBusy(false);}};
  useEffect(()=>{load();},[]);
  return <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
   <div className="flex justify-between gap-3 items-center"><h2 className="font-semibold text-sm">我的勘误</h2><button className={action} disabled={busy} onClick={load}>刷新</button></div>
   {error&&<p role="alert" className="text-xs text-red-600">{error}</p>}
   {items===null&&!error?<p className="text-xs text-slate-500">加载中…</p>:items?.length===0?<p className="text-xs text-slate-500">暂无勘误</p>:items?.map(r=><div key={r.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1">
    <p className="text-sm line-clamp-2">{r.stem}</p><p className="text-xs text-slate-500">{r.question_id} · {statuses[r.status]||r.status} · {r.contributor}</p>
-   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{try{await api.request('/question-corrections/cancel','POST',{id:r.id});await load();}catch(e){setError(e.message);}}}>撤回</button>}</div>
+   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{try{const result=await api.request('/question-corrections/cancel','POST',{id:r.id});if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);}}}>撤回</button>}</div>
   </div>)}
  </section>;
 }

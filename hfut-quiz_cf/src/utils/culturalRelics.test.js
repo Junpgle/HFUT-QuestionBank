@@ -23,8 +23,9 @@ test('built-in relics bank retains all 254 source questions and answers', () => 
     assert.equal(q.question,src.question);
     assert.equal(q.explanation,src.explanation);
     assert.ok(q.explanation.trim());
-    assert.deepEqual(q.memoryKeywords,src.memoryKeywords);
-    assert.ok(q.memoryKeywords.length>=2,`missing keywords in ${q.id}`);
+    if(!src.explanationCorrection)assert.deepEqual(q.memoryKeywords,src.memoryKeywords);
+    else assert.equal(q.explanationCorrection.contributor,src.explanationCorrection.contributor);
+    assert.ok(q.memoryKeywords.length>=(src.explanationCorrection?1:2),`missing keywords in ${q.id}`);
     assert.equal(new Set(q.memoryKeywords).size,q.memoryKeywords.length);
     for(const k of q.memoryKeywords)assert.ok([q.question,q.explanation,...q.rawAnswer.map(i=>q.options[i])].some(f=>f.includes(k)),`${q.id}: ${k}`);
     if(q.type==='single'||q.type==='multiple')for(const idx of q.rawAnswer)assert.ok(splitMemoryKeywords(q.options[idx],q.memoryKeywords).some(p=>p.highlight),`${q.id}: answer missing highlight`);

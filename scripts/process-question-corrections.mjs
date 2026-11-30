@@ -14,15 +14,16 @@ async function api(body){
 const run=(cmd,args)=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024}).trim();
 const gh=args=>run('gh',args);
 const git=args=>run('git',args);
-const fields='number,state,mergedAt,headRefName,url';
+const fields='number,state,mergedAt,headRefName,isCrossRepository,baseRefName,url';
 const ids=rows=>rows.map(r=>r.id);
 const mark=(rows,status,pr)=>api({action:'status',ids:ids(rows),status,pr});
 const by=(rows,key)=>Object.groupBy(rows,r=>r[key]);
 const branchFor=(subject,batch)=>'qbank-corrections/'+subject+'-'+batch;
 function readPR(branch){
  const list=JSON.parse(gh(['pr','list','--head',branch,'--base','main','--state','all','--limit','10','--json',fields]));
- if(list.length>1)throw Error('ambiguous correction branch');
- return list[0];
+ const local=list.filter(p=>!p.isCrossRepository&&p.baseRefName==='main'&&p.headRefName===branch);
+ if(local.length>1)throw Error('ambiguous correction branch');
+ return local[0];
 }
 function publicSection(r,old){
  // Indent all user text to render it as plain code rather than executable links or mentions.
@@ -50,13 +51,15 @@ async function processBatch(rows){
   catch{await mark([r],'conflict');}
  }
  if(!valid.length)return;
+ const check=async()=>{const result=await api({action:'check',ids:ids(valid),batch});const active=new Set(result.active||[]);if(valid.some(r=>!active.has(r.id)))throw Error('Correction withdrawn; do not publish this batch');};
+ await check();
  // Avoid overwriting an already published branch on a retry. The existing branch
  // must contain exactly the expected change; otherwise stop for manual inspection.
  const remote=git(['ls-remote','--heads','origin','refs/heads/'+branch]);
  if(remote){
   git(['fetch','origin','refs/heads/'+branch]);
   const saved=JSON.parse(git(['show','FETCH_HEAD:'+path]));
-  for(const r of valid){const {q,field}=locate(saved,subject,r.question_id);if(q.explanationCorrection?.id!==r.id||q[field]!==r.proposed)throw Error('Existing correction branch differs');}
+  if(JSON.stringify(saved)!==JSON.stringify(data))throw Error('Existing correction branch differs; inspect before publication');
   const changed=git(['diff','--name-only','origin/main...FETCH_HEAD']).split('\n');
   if(changed.length!==1||changed[0]!==path)throw Error('Unexpected branch changes');
  }else{
@@ -64,12 +67,14 @@ async function processBatch(rows){
   writeFileSync(path,serializeBank(data,before));
   git(['add','--',path]);
   git(['commit','-m','fix(banks): review '+subject+' explanation corrections']);
+  await check();
   git(['push','origin','HEAD:refs/heads/'+branch]);
  }
  const dir=mkdtempSync(join(tmpdir(),'qbank-corrections-'));
  try{
   const body=join(dir,'body.md');
   writeFileSync(body,'## 用户勘误（待人工审核）\n\n本 PR 由工作流生成，未自动核实知识正确性。仅修改解析与公开署名，不修改答案、题干、ID 或其他文件。请核对教材及依据，必要时编辑或关闭 PR；不要自动合并。\n\n'+sections.join('\n'));
+  await check();
   gh(['pr','create','--base','main','--head',branch,'--title','fix(banks): '+subject+' 解析勘误（'+valid.length+'题）','--body-file',body]);
   const pr=readPR(branch);if(!pr)throw Error('PR not found after creation');
   await reconcile(valid,pr);
@@ -79,6 +84,7 @@ const {items}=await api();
 const busy=new Set();
 for(const rows of Object.values(by(items.filter(r=>r.status==='review'),'pr_number'))){
  const pr=JSON.parse(gh(['pr','view',String(rows[0].pr_number),'--json',fields]));
+ if(pr.isCrossRepository||pr.baseRefName!=='main'||pr.headRefName!==branchFor(rows[0].subject,rows[0].batch_key))throw Error('Unexpected correction PR');
  await reconcile(rows,pr);if(pr.state==='OPEN')busy.add(rows[0].subject);
 }
 for(const rows of Object.values(by(items.filter(r=>r.status==='processing'),'batch_key'))){

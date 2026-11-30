@@ -1,3 +1,4 @@
+import {deriveMemoryKeywords} from './deriveMemoryKeywords.js';
 // Stable IDs use source order: append new questions rather than reordering existing rows.
 export const RELICS_SUBJECT_ID = 'cultural-relics';
 export const RELICS_CHAPTERS = [{ id: 1, name: '全部题目' }];
@@ -28,10 +29,12 @@ export function parseCulturalRelicsJson(data) {
     }
     const fields=[q.question,q.explanation,...rawAnswer.map(i=>options[i])];
     const memoryKeywords=Array.isArray(q.memoryKeywords)?[...new Set(q.memoryKeywords.filter(k=>typeof k==='string'&&k.trim()&&fields.some(f=>f.includes(k))))]:[];
-    return {
+    const parsed = {
       id: 'RELICS-' + (i + 1),
       type: q.type, question: q.question, options, rawAnswer,
       explanation: q.explanation, explanationCorrection: q.explanationCorrection, memoryKeywords, category: RELICS_CHAPTERS[0].name, lectureId: 1,
     };
+    if(q.explanationCorrection)parsed.memoryKeywords=deriveMemoryKeywords(parsed,RELICS_SUBJECT_ID);
+    return parsed;
   }) };
 }

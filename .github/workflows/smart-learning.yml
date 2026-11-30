@@ -6,12 +6,16 @@ on:
       - 'questions/**'
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
+      - 'scripts/*correction*.mjs'
+      - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
   pull_request:
     paths:
       - 'questions/**'
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
+      - 'scripts/*correction*.mjs'
+      - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
   workflow_dispatch:
 concurrency:
@@ -34,6 +38,11 @@ jobs:
         run: node --test src/learning/scheduler.test.js src/learning/backup.test.js src/learning/sync.test.js src/learning/attempt.test.js src/utils/progressSync.test.js src/utils/quizShortcuts.test.js src/utils/siteMetrics.test.js src/utils/starNotice.test.js src/utils/culturalRelics.test.js src/utils/deriveMemoryKeywords.test.js src/utils/questionSearch.test.js src/config/apiEnvironment.test.js
       - name: Verify learning database migration and sync
         run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs
+      - name: Verify correction queue and all source mappings
+        run: |
+          node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs
+          node --check scripts/process-question-corrections.mjs
+          node --check hfut-backend/src/question-corrections.js
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci

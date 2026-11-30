@@ -9,9 +9,9 @@ const uuid=/^[a-f0-9-]{36}$/;
 const send=(c,data,status=200)=>{c.header('Cache-Control','no-store');return c.json(data,status);};
 const clean=(value,max)=>typeof value==='string'&&value.length<=max?value.trim():null;
 // Basic screening only; submitter must also verify that the public text contains no personal data.
-const publicText=s=>!/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&!/(https?:\/\/|www\.|!\[|\]\(|\b1[3-9]\d{9}\b)/i.test(s);
+const publicText=s=>!/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&!/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s);
 export function validateCorrection(b){
- if(!b||!Object.hasOwn(correctionIds,b.subject)||!correctionIds[b.subject].test(b.questionId)||b.publishConsent!==true)return null;
+ if(!b||!Object.hasOwn(correctionIds,b.subject)||typeof b.questionId!=='string'||!correctionIds[b.subject].test(b.questionId)||b.publishConsent!==true)return null;
  const stem=clean(b.stem,8000),original=clean(b.original,20000),proposed=clean(b.proposed,5000),reason=clean(b.reason,1000),alias=clean(b.contributor,24);
  if(!stem||original===null||!proposed||!reason||alias===null||proposed===original||!publicText(proposed)||!publicText(reason))return null;
  if(alias&&(!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias)||/\d{8,}/.test(alias)))return null;
@@ -22,7 +22,7 @@ async function readBody(c){
 }
 async function isJob(c){
  const secret=c.env.QBANK_CORRECTION_SECRET,provided=c.req.header('Authorization')||'';
- if(typeof secret!=='string'||secret.length<32||!provided.startsWith('Bearer '))return false;
+ if(typeof secret!=='string'||secret.length<32||!provided.startsWith('Bearer ')||provided.length>4096)return false;
  const digest=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)));
  const [a,b]=await Promise.all([digest(secret),digest(provided.slice(7))]);let diff=0;
  for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
@@ -67,9 +67,13 @@ export function registerCorrectionRoutes(app){
    if(!Array.isArray(ids)||!ids.length||ids.length>20||ids.some(id=>!uuid.test(id)))return send(c,{error:'Invalid IDs'},400);
    const db=c.env.DB;
    if(b.action==='claim'&&uuid.test(b.batch)){
-    await db.batch(ids.map(id=>db.prepare("UPDATE QuestionCorrections SET status='processing',batch_key=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'").bind(b.batch,id)));
+    await db.batch(ids.map(id=>db.prepare("UPDATE QuestionCorrections SET status='processing',batch_key=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch,id)));
     const r=await db.prepare("SELECT "+fields+" FROM QuestionCorrections WHERE batch_key=? AND status='processing' ORDER BY created_at").bind(b.batch).all();
     return send(c,{items:r.results||[]});
+   }
+   if(b.action==='check'&&uuid.test(b.batch)){
+    const r=await db.prepare("SELECT id FROM QuestionCorrections WHERE batch_key=? AND status='processing' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch).all();
+    return send(c,{active:(r.results||[]).map(x=>x.id)});
    }
    if(b.action==='status'&&['review','merged','closed','conflict'].includes(b.status)&&(b.status==='conflict'||Number.isSafeInteger(b.pr)&&b.pr>0)){
     await db.batch(ids.map(id=>db.prepare("UPDATE QuestionCorrections SET status=?,pr_number=COALESCE(?,pr_number),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review')").bind(b.status,b.pr||null,id)));

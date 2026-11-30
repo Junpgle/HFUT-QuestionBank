@@ -22,7 +22,9 @@ export function planSupplement(jobId,submission,subject,baseBank,oldRows=[],oldM
  for(const [i,q] of s.questions.entries()){
   const old=byStem.get(stemKey(q))||[],sig=signature(q);
   if(old.length){
-   if(old.every(x=>x.answer&&x.options===sig.options&&x.answer===sig.answer))duplicates.push(i+1);
+   // 同题干可能对应多套合法选项；仅比较相同选项组的答案，避免完全相同题被其他变体误判。
+   const sameOptions=old.filter(x=>x.options===sig.options);
+   if(sameOptions.length&&sameOptions.every(x=>x.answer&&x.answer===sig.answer))duplicates.push(i+1);
    else conflicts.push(i+1);
    continue;
   }

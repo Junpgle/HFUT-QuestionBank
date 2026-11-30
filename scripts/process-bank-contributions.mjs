@@ -71,7 +71,7 @@ async function processSupplement(job,submission,branch){
  const plan=planSupplement(job.id,submission,subject,parseExisting(subject),previous,old);
  const title=plan.added?bankContributionTitle(subject.name,plan.added,true):null;
  const note='新增 '+plan.added+' 题；跳过重复 '+plan.duplicates.length+' 题；同题选项或答案冲突 '+plan.conflicts.length+' 题。';
- if(!plan.added){await request({id:job.id,action:'reject',note});return false;}
+ if(!plan.added){const detail=plan.conflicts.length?'冲突原投稿序号：'+plan.conflicts.slice(0,30).join('、')+(plan.conflicts.length>30?' 等':'')+'。':'所有题目已存在，无需重复投稿。';await request({id:job.id,action:'reject',note:(note+detail).slice(0,300)});return false;}
  const dataPath='hfut-quiz_cf/public/'+plan.metadata.file;
  const next=registry.filter(x=>x.subject!==subject.id);next.push(plan.metadata);
  const check=()=>request({id:job.id,action:'check'});

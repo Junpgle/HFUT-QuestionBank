@@ -46,7 +46,7 @@ async function main(){
    const existing=meta?JSON.parse(readFileSync('hfut-quiz_cf/public/'+meta.file,'utf8')):[];
    const base=parseExisting(target);
    const plan=planSupplement(issueBankId(number),{...form,name:target.name,category:target.category,targetSubject:target.id,questions},target,base,existing,meta);
-   if(!plan.added){comment('未发现可追加题目：重复 '+plan.duplicates.length+' 题，冲突 '+plan.conflicts.length+' 题。请核对后编辑原 Issue。');return;}
+   if(!plan.added){const conflict=plan.conflicts.length?'\n\n冲突原投稿序号（从 1 开始）：'+plan.conflicts.slice(0,50).join('、')+(plan.conflicts.length>50?' 等':'')+'。同题干选项或答案不一致，请核对后编辑原 Issue。':'\n\n所有题目已存在，无需重复投稿。';comment('未发现可追加题目：重复 '+plan.duplicates.length+' 题，冲突 '+plan.conflicts.length+' 题。'+conflict);return;}
    dataPath='hfut-quiz_cf/public/'+plan.metadata.file;
    registry=registry.filter(x=>x.subject!==target.id);registry.push(plan.metadata);
    mergeSupplementRows(base,plan.rows,withBankSupplements(target,registry));

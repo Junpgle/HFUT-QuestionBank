@@ -61,3 +61,25 @@ test('逐个在架题库用真实数据验证增量规划与合并',()=>{
   assert.ok(completeSupplements(merged,withBankSupplements(subject,[plan.metadata])),subject.id);
  }
 });
+
+test('同题干不同选项的已有变体不干扰精确判重；真实答案冲突仍拦截',()=>{
+ const variant={...old,id:'L1-2',options:['丙','丁'],rawAnswer:[1]};
+ const bank={1:[old,variant]};
+ const questions=[{...q,question:'旧题',options:['乙','甲'],answer:'B'},{...q,question:'旧题',options:['丁','丙'],answer:'A'},{...q,question:'旧题',options:['甲','乙'],answer:'B'},{...q,question:'旧题',options:['戊','己'],answer:'A'}];
+ // 同选项组的不同答案不能同时出现在一个投稿内。
+ const plan=planSupplement(id,{...form,questions:[questions[0],questions[1],questions[3]]},subject,bank);
+ assert.deepEqual(plan.duplicates,[1,2]);assert.deepEqual(plan.conflicts,[3]);assert.equal(plan.added,0);
+ assert.deepEqual(planSupplement(id,{...form,questions:[questions[2]]},subject,bank).conflicts,[1]);
+ const ambiguous={1:[old,{...old,id:'L1-3',rawAnswer:[1]},variant]};
+ assert.deepEqual(planSupplement(id,{...form,questions:[questions[0]]},subject,ambiguous).conflicts,[1]);
+});
+test('思想道德与法治 988 题原样重投，全部判为重复而非冲突',()=>{
+ const id='community-255440ba8b6249f6b30c9bd1c885b5bc';
+ const target=SUBJECTS.find(s=>s.id===id);
+ // 允许课程未来下架或扩充，不固定总数；在架时覆盖真实的同题干变体。
+ if(!target)return;
+ const rows=JSON.parse(readFileSync(new URL('../hfut-quiz_cf/public/'+target.file,import.meta.url),'utf8'));
+ const bank=parseCommunityBank(rows,target);
+ const plan=planSupplement('d'.repeat(32),{...form,targetSubject:id,questions:rows},target,bank);
+ assert.equal(plan.added,0);assert.equal(plan.duplicates.length,rows.length);assert.deepEqual(plan.conflicts,[]);
+});

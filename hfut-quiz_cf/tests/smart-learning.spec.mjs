@@ -515,3 +515,38 @@ test('desktop mouse layout hides the hand switch even when a left preference exi
  await expect(button(page,'切换为右手布局')).toBeHidden();
  expect((await page.locator('[data-wide-study-actions]').boundingBox()).x).toBeGreaterThan((await page.locator('[data-wide-study-grid] > :first-child').boundingBox()).x);
 });
+
+
+test('status actions adapt to actual toolbar width and briefly reveal feedback after toggling',async({page})=>{
+ await page.setViewportSize({width:1100,height:800});
+ await page.goto(url+'?toolbar=1');
+ const toolbar=page.getByTestId('question-card-toolbar');
+ const favorite=toolbar.locator('[data-question-favorite]');
+ const mastery=toolbar.getByRole('button',{name:'标记为已掌握'});
+ const labelWidth=locator=>locator.locator('.question-status-label').evaluate(el=>el.getBoundingClientRect().width);
+ await expect(toolbar).toHaveAttribute('data-question-toolbar-compact','false');
+ await expect.poll(()=>labelWidth(favorite)).toBeGreaterThan(0);
+ await page.setViewportSize({width:390,height:844});
+ await expect(toolbar).toHaveAttribute('data-question-toolbar-compact','true');
+ await expect.poll(()=>labelWidth(favorite)).toBe(0);
+ await expect.poll(()=>labelWidth(mastery)).toBe(0);
+ await favorite.click();
+ await expect(favorite).toHaveAttribute('aria-pressed','true');
+ await expect(favorite).toHaveAttribute('data-status-expanded','true');
+ await expect(favorite.locator('.question-status-label')).toHaveText('已收藏');
+ await expect.poll(()=>labelWidth(favorite)).toBeGreaterThan(0);
+ await expect(favorite).toHaveAttribute('data-status-expanded','false');
+ await expect.poll(()=>labelWidth(favorite)).toBe(0);
+ await mastery.click();
+ const mastered=toolbar.getByRole('button',{name:'取消标记已掌握'});
+ await expect(mastered).toHaveAttribute('aria-pressed','true');
+ await expect(mastered.locator('.question-status-label')).toHaveText('已掌握');
+ await expect.poll(()=>labelWidth(mastered)).toBeGreaterThan(0);
+ await expect(mastered).toHaveAttribute('data-status-expanded','false');
+ await expect.poll(()=>labelWidth(mastered)).toBe(0);
+ await expect(favorite).toHaveAttribute('aria-pressed','true');
+ await page.setViewportSize({width:1100,height:800});
+ await expect(toolbar).toHaveAttribute('data-question-toolbar-compact','false');
+ await expect.poll(()=>labelWidth(favorite)).toBeGreaterThan(0);
+ await expect.poll(()=>labelWidth(mastered)).toBeGreaterThan(0);
+});

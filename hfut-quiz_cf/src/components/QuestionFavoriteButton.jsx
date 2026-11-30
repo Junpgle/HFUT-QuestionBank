@@ -1,9 +1,10 @@
 import {Star} from 'lucide-react';
+import {QuestionStatusButton} from './QuestionStatusButton';
 
 export function QuestionFavoriteButton({isFavorited,onToggleFavorite}){
   return (
-    <button
-      type="button"
+    <QuestionStatusButton
+      label={isFavorited ? '已收藏' : '收藏'}
       data-question-favorite
       onClick={onToggleFavorite}
       aria-pressed={!!isFavorited}
@@ -14,7 +15,6 @@ export function QuestionFavoriteButton({isFavorited,onToggleFavorite}){
           : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-200 hover:bg-amber-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-amber-300 dark:hover:border-amber-800/60'}`}
     >
       <Star size={15} aria-hidden="true" className={isFavorited ? 'fill-amber-400 text-amber-500 dark:fill-amber-400 dark:text-amber-400' : ''} />
-      <span>{isFavorited ? '已收藏' : '收藏'}</span>
-    </button>
+    </QuestionStatusButton>
   );
 }

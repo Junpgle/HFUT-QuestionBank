@@ -25,6 +25,7 @@ import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
 import {QuestionCorrection} from './QuestionCorrection.jsx';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
+import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
 import {QuestionCompare} from './QuestionCompare';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
@@ -948,6 +949,7 @@ function SmartLearningQuestion({
   const isFavorited=!!favoriteIds?.has(q.id);
   const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
+  const toolbarRef=useQuestionToolbarDensity(big);
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
   const chooseRating=rating=>{
     if(busy||isHistory)return;
@@ -1113,12 +1115,12 @@ function SmartLearningQuestion({
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
           <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-            <div data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
+            <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
               <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
                 简答题
               </span>
               {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
-              <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
+              <div data-question-toolbar-actions className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
                 {skipAction}
                 {compareAction}
                 {favoriteAction&&<QuestionFavoriteButton isFavorited={isFavorited} onToggleFavorite={favoriteAction}/>}

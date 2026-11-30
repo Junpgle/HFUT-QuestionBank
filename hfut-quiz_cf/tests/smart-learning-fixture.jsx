@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import SmartLearning from '../src/components/SmartLearning';
 import {QuizSidebar} from '../src/components/QuizSidebar';
 import {QuizNavControls} from '../src/components/QuizNavControls';
+import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
 import '../src/index.css';
 import {installPointerGuard} from '../src/utils/pointerGuard.js';
 installPointerGuard();
@@ -53,4 +54,15 @@ function WideQuizFixture(){
     </div>
   </div>;
 }
-createRoot(document.getElementById('root')).render(<React.StrictMode>{new URLSearchParams(location.search).has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);
+function ToolbarFixture(){
+  const [favorite,setFavorite]=useState(false),[mastered,setMastered]=useState(false);
+  const currentQ={...bank[1][0],category:'第一章 基础知识综合训练'};
+  return <div className="mx-auto w-full max-w-[800px] p-2">
+    <QuizQuestionPanel currentQ={currentQ} isQuiz={false} isAnswered selectedIndices={[]}
+      isFavorited={favorite} onToggleFavorite={()=>setFavorite(v=>!v)}
+      isMastered={mastered} onToggleMastered={()=>setMastered(v=>!v)} correctStreak={1} masterThreshold={3}
+      headerAction={<button type="button" className="shrink-0 rounded-xl border px-3 py-1.5 text-xs">题库搜索</button>}/>
+  </div>;
+}
+const params=new URLSearchParams(location.search);
+createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);

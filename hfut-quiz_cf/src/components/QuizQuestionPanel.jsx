@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
+import { QuestionStatusButton } from './QuestionStatusButton';
+import { useQuestionToolbarDensity } from '../utils/useQuestionToolbarDensity';
 import { MemoryKeywordText, memoryKeywordClass } from './MemoryKeywordText';
 import { splitMemoryKeywords } from '../utils/memoryKeywords.js';
 import { getQuestionSubjectId } from '../utils/questionId.js';
@@ -33,6 +35,7 @@ export function QuizQuestionPanel({
   headerAction,
 }) {
   const inputRefs = useRef([]);
+  const toolbarRef = useQuestionToolbarDensity();
   const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
@@ -94,7 +97,7 @@ export function QuizQuestionPanel({
 
   return (
     <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-      <div data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
+      <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
         <div className="flex items-center gap-3 min-w-0">
           <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
             {`${getQuestionTypeLabel(currentQ.type)}题`}
@@ -102,7 +105,7 @@ export function QuizQuestionPanel({
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
           {currentQ.source==='智慧马院'&&<span title="题源：学习通·学生自测，HFUT-CS-Online 整理" className="text-xs text-slate-500 dark:text-slate-400 shrink-0">智慧马院</span>}
         </div>
-        <div className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
+        <div data-question-toolbar-actions className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
           {headerAction}
           {supportsTranslation && (
             <button
@@ -132,8 +135,13 @@ export function QuizQuestionPanel({
             </button>
           )}
           {onToggleMastered && (
-            <button
-              type="button"
+            <QuestionStatusButton
+              key={questionKey}
+              label={isMastered
+                ? '已掌握'
+                : correctStreak > 0 && masterThreshold > 1
+                  ? `标记掌握 (${correctStreak}/${masterThreshold})`
+                  : '标记掌握'}
               onClick={onToggleMastered}
               aria-pressed={!!isMastered}
               aria-label={isMastered ? '取消标记已掌握' : '标记为已掌握'}
@@ -150,16 +158,9 @@ export function QuizQuestionPanel({
                   : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-green-600 hover:border-green-200 hover:bg-green-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-green-300 dark:hover:border-green-800/60'}`}
             >
               <CheckCircle size={15} aria-hidden="true" className={isMastered ? 'text-green-600 dark:text-green-400' : ''} />
-              <span>
-                {isMastered
-                  ? '已掌握'
-                  : correctStreak > 0 && masterThreshold > 1
-                    ? `标记掌握 (${correctStreak}/${masterThreshold})`
-                    : '标记掌握'}
-              </span>
-            </button>
+            </QuestionStatusButton>
           )}
-          {onToggleFavorite && <QuestionFavoriteButton isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
+          {onToggleFavorite && <QuestionFavoriteButton key={questionKey} isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
         </div>
       </div>
       <h2

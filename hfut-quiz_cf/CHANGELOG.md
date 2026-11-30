@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.10.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0) (2026-11-30)
+
+
+### Features
+
+* **banks:** 接收学习通扩展临时投稿草稿 ([14c5dc8](https://github.com/Junpgle/HFUT-QuestionBank/commit/14c5dc8d36bd96f54deb1bed90f3c1c8d384d932))
+* **banks:** 简化社区题库投稿与自动注册审核 ([0b3bbc6](https://github.com/Junpgle/HFUT-QuestionBank/commit/0b3bbc652a5abfd24f3acc18fac270c79bbc38b0))
+
+
+### Bug Fixes
+
+* **learning:** 更新弹窗打开时暂停智能学习快捷键 ([b00ef10](https://github.com/Junpgle/HFUT-QuestionBank/commit/b00ef104a28596257335766d63a7636a59e97d22))
+* **ui:** 修复安卓系统导航栏主题色与课程主页安全区 ([928984e](https://github.com/Junpgle/HFUT-QuestionBank/commit/928984e865b3246c254ca44ccae7942326217f9c))
+* **ui:** 提升全局更新弹窗层级并隔离转场名称 ([9ec0af9](https://github.com/Junpgle/HFUT-QuestionBank/commit/9ec0af9136abc8e3638ee68e91a81ac0ed97b152))
+* **update:** 全局显示更新提示并定期检测版本 ([da106d0](https://github.com/Junpgle/HFUT-QuestionBank/commit/da106d08398720ebe582a6a61b90c6f1261c1687))
+* **update:** 将版本检测间隔调整为六小时 ([10053e1](https://github.com/Junpgle/HFUT-QuestionBank/commit/10053e1116ed6ac8deddf9149938672d9e8e4146))
+
 ## [5.9.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.0...v5.9.1) (2026-11-30)
 
 

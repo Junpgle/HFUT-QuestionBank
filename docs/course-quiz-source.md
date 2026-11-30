@@ -1,0 +1,12 @@
+# 刷题小站题库迁移来源
+
+上游题库仓库均声明 CC0-1.0；许可仅覆盖上游有权授权的内容。原始数据来自学习通自测或 Excel 导入，非学校官方认可题库。原始题目答案未经逐题核验，保留源答案，勘误可按现有流程提交。
+
+| Qbank 科目 | 上游仓库 | 文件 | 原始 blob SHA | 整理者/题源 |
+| --- | --- | --- | --- | --- |
+| cql-xingce-2026-spring | banks-hfut | src/hgdmyxs/xsyzc2026.json | d6bf72140df37d6ea901e0154605406307dbf181 | 学习通 |
+| cql-hanzi | banks-hfut | src/走进汉字文化.json | 6f7ce3815a7dc014b082cf077e4159f62c85acd2 | gforoosge / 学习通自测 |
+| cql-career | banks-universe | src/就业指导题库.json | 270575c951a969c5d2ab9f5100c45c2559673c23 | Excel 导入 / 就业指导题库.xls |
+| cql-sociology | banks-universe | src/社会学与中国社会.json | fa6a29dac5556786dd0ae76e951b7b8fd36a01db | gforoosge / 学习通自测 |
+
+上游仓库：[banks-hfut](https://github.com/course-quiz-lab/banks-hfut)、[banks-universe](https://github.com/course-quiz-lab/banks-universe)。迁移保留原始顺序和题目编号，判断题布尔答案转换为正确/错误下标；未提供章节的题库统一为全部题目。保留 42 条上游解析，不用答案复述冒充解析。其余 2906 条待补全。

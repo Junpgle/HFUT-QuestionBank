@@ -69,6 +69,7 @@ import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
 import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
+import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import {
     getCachedThread,
@@ -1110,19 +1111,19 @@ function App() {
                         }
                     }
                 }
-                if (subject.smartAcademySlug) {
-                    setBankProgress('正在加载智慧马院题库...');
+                if (subject.smartAcademySlug || subject.courseQuizBank) {
+                    setBankProgress('正在加载题库...');
                     try {
                         const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
                         if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                        const parsed=parseSmartAcademyBank(await res.json(),subject);
+                        const parsed=(subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
                         await safeSet(cacheVerKey,BANK_CACHE_VERSION);
                         setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);
                     } catch(error) {
-                        setBankStatus('error');setErrorMsg('智慧马院题库加载失败: '+error.message);setBankPercent(0);
+                        setBankStatus('error');setErrorMsg('题库加载失败: '+error.message);setBankPercent(0);
                     }
                     return;
                 }
@@ -1309,18 +1310,18 @@ function App() {
             }
             return;
         }
-        if (subject.smartAcademySlug) {
+        if (subject.smartAcademySlug || subject.courseQuizBank) {
             try {
                 const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'reload'});
                 if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                const parsed=parseSmartAcademyBank(await res.json(),subject);
+                const parsed=(subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
                 if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
                 await safeSet(cacheVerKey,BANK_CACHE_VERSION);
                 setBankStatus('ready');setBankProgress('题库已更新');setBankPercent(100);
             } catch(error) {
-                setBankStatus('error');setErrorMsg('智慧马院题库更新失败: '+error.message);setBankPercent(0);
+                setBankStatus('error');setErrorMsg('题库更新失败: '+error.message);setBankPercent(0);
             }
             return;
         }

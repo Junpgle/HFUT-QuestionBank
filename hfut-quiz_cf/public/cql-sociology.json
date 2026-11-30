@@ -1,0 +1,4099 @@
+[
+  {
+    "id": "CQL-SOCIOLOGY-1",
+    "type": "single",
+    "question": "关于西方社会结构,费孝通认为( )。",
+    "options": [
+      "西方社会属于差序格局",
+      "同一团体中有组别或等级的分别时,是团体活动过程中形成的",
+      "团体里的人是一伙,对于团体的关系是相同的",
+      "团体是不存在界限的"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 1,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-2",
+    "type": "single",
+    "question": "关于和谐社会,正确的理解不包括( )。",
+    "options": [
+      "和谐社会是和而不同的",
+      "和谐社会是没有矛盾的",
+      "和谐社会要以人为本",
+      "和谐社会需正义公平"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 2,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-3",
+    "type": "single",
+    "question": "2002年中国社会科学院发布的《当代中国社会阶层研究报告》认为中国的( )是仅次于农业劳动者阶层的第二大阶层。",
+    "options": [
+      "商业服务业员工阶层",
+      "产业工人阶层",
+      "农业劳动者阶层",
+      "办事人员阶层"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 3,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-4",
+    "type": "single",
+    "question": "极权主义统治在意识形态上非常突出的体现是（ ）。",
+    "options": [
+      "起源于西方社会",
+      "极权主义的宣传",
+      "控制经济、军事等方方面面",
+      "社会秩序由权力达成"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 4,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-5",
+    "type": "single",
+    "question": "阶层理论来源于( )的理论。",
+    "options": [
+      "奥古斯特·孔德",
+      "托马斯·霍布斯",
+      "埃米尔·涂尔干",
+      "马克斯·韦伯"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 5,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-6",
+    "type": "single",
+    "question": "文化多元主义的表现不包括以下哪一项( )。",
+    "options": [
+      "文化多元主义的理论挑战了美国强势群体的威严",
+      "文化多元就是将不同的文化形态融汇为一种文化",
+      "人们有着不同生活与思考方式的同一社会中的互动、交流与包容。",
+      "多样化的人群在自由的社会中共存"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 6,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-7",
+    "type": "single",
+    "question": "下列哪一项不属于社会流动的功能?",
+    "options": [
+      "调整社会各阶层之间的关系",
+      "促进社会分层体系的量变",
+      "形成开放的社会结构",
+      "促进社会分层体系的质变"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 7,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-8",
+    "type": "single",
+    "question": "关于初级群体与次级群体,下列说法正确的是( )。",
+    "options": [
+      "初级群体的成员之间互动更少",
+      "次级群体的成员之间不需要享有共同的认同",
+      "夫妻属于初级群体",
+      "同一辆公交车上的乘客属于次级群体"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 8,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-9",
+    "type": "single",
+    "question": "关于再社会化的说法不正确的是( )。",
+    "options": [
+      "再社会化与继续社会化的根本差异在于社会新的要求与初级社会化的内容是否存在根本矛盾。",
+      "总体性机构经常承担再社会化的责任",
+      "少管所不属于再社会化场所",
+      "通常会对再社会化对象进行剥夺自我。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 9,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-10",
+    "type": "single",
+    "question": "中国农业的起源可以追溯到( )。",
+    "options": [
+      "4000年前",
+      "6000年前",
+      "8000年前",
+      "10000年前"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 10,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-11",
+    "type": "single",
+    "question": "( )是法国著名的哲学家社会学和实证主义的创始人,开创了社会学这一学科,他被称为“社会学之父”,他创立的实证主义学说是西方哲学有近代转入现代的重要标志之一。",
+    "options": [
+      "涂尔干",
+      "奥古斯特·孔德",
+      "马克思·韦伯",
+      "卡尔·马克思"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 11,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-12",
+    "type": "single",
+    "question": "泰坦尼克号不同群体中,幸存率最高的是( )。",
+    "options": [
+      "头等舱",
+      "二等舱",
+      "三等舱",
+      "船员"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 12,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-13",
+    "type": "single",
+    "question": "根据中国社科院发布的《社会蓝皮书》,中国的群体性事件发生数量的趋势是( )。",
+    "options": [
+      "不断减少",
+      "不断增加",
+      "总量少而变化幅度小",
+      "总量大而变化幅度小"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 13,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-14",
+    "type": "single",
+    "question": "马克斯·韦伯认为,社会组织是近现代社会才出现的,其重要影响因素是( )。",
+    "options": [
+      "科技和工厂",
+      "科技和商会",
+      "军队和工厂",
+      "军队和商会"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 14,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-15",
+    "type": "single",
+    "question": "( )认为理解社会学范式需要把握人们不同行动的动机,把握人们赋予不同行动的意义。",
+    "options": [
+      "孔德",
+      "马克思",
+      "涂尔干",
+      "韦伯"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 15,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-16",
+    "type": "single",
+    "question": "城市数量增长与规模扩大的两个影响因素是( )。",
+    "options": [
+      "人口和全球化",
+      "人口和工业化",
+      "市场和全球化",
+      "市场和工业化"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 16,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-17",
+    "type": "single",
+    "question": "与农村社区相比,都市生活的特点不包括( )。",
+    "options": [
+      "生活更加丰富和复杂",
+      "陌生人的社会,事本主义",
+      "文化更为异质化",
+      "个人主义、个体自主性更弱"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 17,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-18",
+    "type": "single",
+    "question": "在市场经济为主导的现代社会中,利益分化是( )。",
+    "options": [
+      "不会出现的现象",
+      "不应该出现的现象",
+      "普遍出现的现象",
+      "较少出现的现象"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 18,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-19",
+    "type": "single",
+    "question": "狩猎采集文化的基本生态不包括( )。",
+    "options": [
+      "使用极其有限的技术和工具去利用地方环境",
+      "物质享受有限,过着相当“容易”的生活",
+      "劳力投资的效益很低,但融合于自然",
+      "在资源的使用上,分享是重要的主题"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 19,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-20",
+    "type": "single",
+    "question": "胡安·林茨认为威权政体是一种( )的政治多元主义。",
+    "options": [
+      "无限的、无责任的",
+      "无限的、有责任的",
+      "有限的、无责任的",
+      "有限的、有责任的"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 20,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-21",
+    "type": "single",
+    "question": "米尔格兰姆在( )开始的“小世界实验”启发他提出了六度分割理论。",
+    "options": [
+      "1961年",
+      "1964年",
+      "1967年",
+      "1970年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 21,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-22",
+    "type": "single",
+    "question": "现代化趋同的假设不承认( )。",
+    "options": [
+      "现代化是一个朝着欧美型的社会、经济和政治系统演变的过程",
+      "有些社会的现代化并未成功",
+      "向着现代迈进的国家的情况是非常相似的",
+      "现代化不成功只是暂时的现象"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 22,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-23",
+    "type": "single",
+    "question": "( )强调将国家,政府与政治领袖都置于法律的规范之下,没有任何人或机构可以凌驾法律。",
+    "options": [
+      "法理",
+      "法礼",
+      "法治",
+      "法制"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 23,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-24",
+    "type": "single",
+    "question": "社会学导入中国的标志性事件是严复译介了以下哪本书( )。",
+    "options": [
+      "《群学肄言》",
+      "《社会学导论》",
+      "《共同体与社会》",
+      "《社会学研究》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 24,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-25",
+    "type": "single",
+    "question": "( )借自于地质学名词,指地质构造的不同层面,指的是社会结构中人们的不同位置等级。",
+    "options": [
+      "社会结构",
+      "社会群体",
+      "社会现象",
+      "社会分层"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 25,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-26",
+    "type": "single",
+    "question": "马克思认为资本主义的基本矛盾是什么?",
+    "options": [
+      "无产阶级与无产阶级之间的冲突与斗争",
+      "资产阶级与资产阶级之间的冲突与斗争",
+      "中产阶级与资产阶级之间的冲突与斗争",
+      "无产阶级与资产阶级的冲突与斗争"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 26,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-27",
+    "type": "single",
+    "question": "中国社会阶层在( )开始出现定型化的趋势。",
+    "options": [
+      "80年代初期",
+      "80年代末期",
+      "90年代中后期",
+      "21世纪初期"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 27,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-28",
+    "type": "single",
+    "question": "阿玛蒂亚·森认为,公正最终是与( )相关。",
+    "options": [
+      "文化的长期影响",
+      "经济的平稳发展",
+      "周遭的制度",
+      "人们的生活方式"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 28,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-29",
+    "type": "single",
+    "question": "( )认为资产阶级的灭亡和无产阶级的胜利是同样不可避免的。",
+    "options": [
+      "孔德",
+      "马克思",
+      "涂尔干",
+      "韦伯"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 29,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-30",
+    "type": "single",
+    "question": "下列哪一项不属于90年代中后期逐步形成的定型化趋势?",
+    "options": [
+      "阶层之间的边界开始形成",
+      "阶层内部的认同开始形成",
+      "阶层之间的流动增多",
+      "阶层之间的流动减少"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 30,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-31",
+    "type": "single",
+    "question": "卡尔·弗里德里克和布热津斯基提出的集权社会的标识不包括( )。",
+    "options": [
+      "一个由独裁者个人领导的政党",
+      "一种直接的中央计划经济体制",
+      "一种影响遍及四方的恐怖体制",
+      "杜绝任何思想体系对个人生活的渗透"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 31,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-32",
+    "type": "single",
+    "question": "下列哪一项不属于定性研究的特点?",
+    "options": [
+      "对动态过程的动态研究",
+      "使用归纳法",
+      "对意义的描述性理解",
+      "注重研究者与被研究者之间的关系"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 32,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-33",
+    "type": "single",
+    "question": "( )是指从特定假设出发将社会现象数量化,计算出相关变量之间的关系,由此得出“科学的”“客观的”研究结果。",
+    "options": [
+      "假设研究",
+      "定性研究",
+      "定量研究",
+      "分类研究"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 33,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-34",
+    "type": "single",
+    "question": "关于社会群体,下列说法错误的是( )。",
+    "options": [
+      "需要两个或两个以上的个体",
+      "需要个体间偶尔的社会互动或存在社会关系",
+      "是个体进行共同活动的集合体",
+      "即各自扮演社会群体的人在一起形成有规律的互动"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 34,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-35",
+    "type": "single",
+    "question": "现代化是社会变迁的一种特殊形式,以下说法错误的是( )",
+    "options": [
+      "现代化是涉及到社会生活方方面面的、内容广泛的社会变迁",
+      "现代化是一个全球性的社会变迁过程",
+      "现代化必然促进全球化的发展,加强各国的贸易合作",
+      "现代化是一场异常迅速的社会变迁过程,不是线性地增长,而是呈指数的增长"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 35,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-36",
+    "type": "single",
+    "question": "社会流动的功能不包括( )。",
+    "options": [
+      "调整社会各阶层之间的关系,有助于社会整合",
+      "促进社会分层体系的量变,形成合理的社会结构",
+      "形成开放的社会结构,建立社会成员之间的阶级关系",
+      "激励社会成员积极向上,使整个社会保持活力和创新精神。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 36,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-37",
+    "type": "single",
+    "question": "在找工作过程中,( )可以起到提供信息的作用。",
+    "options": [
+      "强关系",
+      "弱关系",
+      "正式关系",
+      "非正式关系"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 37,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-38",
+    "type": "single",
+    "question": "关于道德理念和经验主义理念,下列说法正确的是( )。",
+    "options": [
+      "经验主义理念以古代和现代思想为基础",
+      "经验主义理念系统地阐明了政府运行的理论基础",
+      "道德理念以出现在社会中通常被认为是民主的一系列事实为根据",
+      "道德理念阐明作为民主社会运作所必需的条件"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 38,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-39",
+    "type": "single",
+    "question": "马克斯·韦伯认为,现代国家是在一个特定的疆域范围内垄断了( )的合法使用权的人类共同体。",
+    "options": [
+      "法律",
+      "文化",
+      "暴力",
+      "权力"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 39,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-40",
+    "type": "single",
+    "question": "下列观点是卡西尔提出的是( )。",
+    "options": [
+      "我们应当把人定义为符号的动物来取代将人定义为理性的动物。",
+      "人应被定义为“社会动物”,社会性是人的本质属性。",
+      "人是一个对理性问题能给予理性回答的存在物。",
+      "人是“有责任的”存在物,是一种道德主体。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 40,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-41",
+    "type": "single",
+    "question": "关于社会,下列说法错误的是( )。",
+    "options": [
+      "主要表现形式为城市社会",
+      "是工业资本主义的产物",
+      "人际关系建立在理性意志之上",
+      "是一个同质性强且具有强烈认同感的共同体"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 41,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-42",
+    "type": "single",
+    "question": "“杀马特”群体属于( )。",
+    "options": [
+      "主流文化",
+      "反文化",
+      "没文化",
+      "亚文化"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 42,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-43",
+    "type": "single",
+    "question": "中国农村的主要问题不包括( )。",
+    "options": [
+      "政治层面的农村治理体制与治理结构的问题",
+      "经济层面的农村发展问题,包括贫困问题的解决",
+      "制度层面的以农民为本位的问题",
+      "社会层面的人口与劳动问题"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 43,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-44",
+    "type": "single",
+    "question": "美国的社会结构中,最庞大的是( )。",
+    "options": [
+      "上级阶层",
+      "中间阶层",
+      "下级阶层",
+      "中上阶层"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 44,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-45",
+    "type": "single",
+    "question": "全球化变化过程不包括( )。",
+    "options": [
+      "依赖到相互依赖",
+      "垄断市场到全球市场",
+      "文化整合到文化霸权",
+      "单极到多极"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 45,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-46",
+    "type": "single",
+    "question": "社会结构的分析视角上看,( )。",
+    "options": [
+      "不同的社会位置或阶层会导致不同获得资源的机会",
+      "不同的社会位置或阶层会导致相同获得资源的机会",
+      "不同的社会位置或阶层不一定会导致不同获得资源的机会",
+      "不同的社会位置或阶层不一定会会导致相同获得资源的机会"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 46,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-47",
+    "type": "single",
+    "question": "清华大学社会学系社会发展研究课题组发布的《以利益表达制度化实现社会的长治久安》认为,解决不稳定问题的治本之道还是要靠( )。",
+    "options": [
+      "政府",
+      "社会",
+      "法治",
+      "群众"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 47,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-48",
+    "type": "single",
+    "question": "稳定规模的中间层的作用不包括( )。",
+    "options": [
+      "内需的主要提供者",
+      "主流文化的承担者",
+      "生产的主要提供者",
+      "政治的稳定器"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 48,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-49",
+    "type": "single",
+    "question": "一般来说,公司内部的个体之间的一定具有的关系是( )。",
+    "options": [
+      "强关系",
+      "弱关系",
+      "正式关系",
+      "非正式关系"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 49,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-50",
+    "type": "single",
+    "question": "下列哪一位人物不属于古典社会学理论的奠基人?",
+    "options": [
+      "马克思",
+      "韦伯",
+      "恩格斯",
+      "涂尔干"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 50,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-51",
+    "type": "single",
+    "question": "下列哪一项不属于文化人类学的研究领域( )。",
+    "options": [
+      "亲属制度",
+      "人类的体质演化",
+      "宗教与仪式",
+      "政治权力关系"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 51,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-52",
+    "type": "single",
+    "question": "关于集体行为和社会运动的异同,下列说法错误的是( )。",
+    "options": [
+      "集体行为强调有许多个体参加",
+      "社会运动强调高度组织化",
+      "集体行为具有很小的自发性",
+      "社会运动寻求或反对某些特定社会变迁"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 52,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-53",
+    "type": "single",
+    "question": "关于社会组织,下列说法有误的是( )。",
+    "options": [
+      "社会组织需要有某种特定目标",
+      "社会组织有明确的组织安排",
+      "社会组织催生了社会分工",
+      "社会组织具有一定的独立性"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 53,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-54",
+    "type": "single",
+    "question": "泰坦尼克号上,二等舱乘客的幸存率是三等舱乘客的( )。",
+    "options": [
+      "0.5倍",
+      "0.8倍",
+      "1.4倍",
+      "1.7倍"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 54,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-55",
+    "type": "single",
+    "question": "下面有关定量研究的描述不正确的一项是( )。",
+    "options": [
+      "定量研究是从特定假设出发,将社会现象数量化的一种研究方法。",
+      "冰淇凌销量增加导致游泳溺水量增加是一组虚假相关。",
+      "大数据的数据收集是问卷调查的一种形式",
+      "自变量是影响其他变量变化的变量。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 55,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-56",
+    "type": "single",
+    "question": "原子化的含义包含两个方面,即( )。",
+    "options": [
+      "个人间社会联系的薄弱以及在追逐自己的利益时是以个人而不是以群体的形式行动的",
+      "个人间社会联系的增强以及在追逐自己的利益时是以个人而不是以群体的形式行动的",
+      "个人间社会联系的薄弱以及在追逐自己的利益时是以群体而不是以个人的形式行动的",
+      "个人间社会联系的增强以及在追逐自己的利益时是以群体而不是以个人的形式行动的"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 56,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-57",
+    "type": "single",
+    "question": "以下属于英克尔斯现代化发展指标的一项是( )",
+    "options": [
+      "社会形态",
+      "城市人口占总人口的比重",
+      "政体类型",
+      "人口死亡率"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 57,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-58",
+    "type": "single",
+    "question": "中国信访制度存在的困境是( )。",
+    "options": [
+      "与信访有关的职能机构设立不明确",
+      "各级信访接待机构受理事件的标准较为严苛",
+      "国家级的信访接待单位没有可以代替地方司法部门的人力和职权",
+      "信访渠道单一限制了信访质量"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 58,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-59",
+    "type": "single",
+    "question": "孙立平提出的鉴别好的市场经济与坏的市场经济的标准不包括( )。",
+    "options": [
+      "市场经济的体制是否相对完善",
+      "法治是否基本健全",
+      "市场经济条件下的利益均衡机制是否建立",
+      "市场经济投入与产出比的评价机制是否建立"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 59,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-60",
+    "type": "single",
+    "question": "不属于定性研究方法的主要特点的是( )。",
+    "options": [
+      "注重社会现象的整体性和相关性。",
+      "对动态过程的动态性研究。",
+      "获得广而浅的认识。",
+      "注重研究者与被研究者之间的关系。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 60,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-61",
+    "type": "single",
+    "question": "依附理论的核心内容是探讨( )。",
+    "options": [
+      "有些国家为什么没有实现现代化",
+      "如何使所有国家实现现代化",
+      "为什么所有的国家都可以实现现代化",
+      "是否所有的国家都需要现代化"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 61,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-62",
+    "type": "single",
+    "question": "哈贝马斯提出了一下哪一理论?( )",
+    "options": [
+      "场域",
+      "细化权力分析",
+      "风险社会",
+      "公共空间"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 62,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-63",
+    "type": "single",
+    "question": "以下说法不正确的是( )。",
+    "options": [
+      "社会科学的研究对象是有思想、会选择、能行动的主体,因此社会学的研究对象比自然科学的研究对象更不易研究。",
+      "社会学的想象力这一概念是法国哲学家、社会学家奥古斯特·孔德在1838年10月出版的《实证哲学教程》第 4卷中正式提出的。",
+      "社会科学并不拥有像自然科学那样一般的、有力的理论。",
+      "社会学是累积的,通常透过不断检证、否证既有的理论与经验,在此基础上修正、说明并改善原有的社会学的知识。"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 63,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-64",
+    "type": "single",
+    "question": "( )是指社会阶层结构中极富极贫的很少,中间阶层却相当庞大。",
+    "options": [
+      "橄榄型社会",
+      "金字塔型社会",
+      "倒丁型社会",
+      "三角形社会"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 64,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-65",
+    "type": "single",
+    "question": "托马斯·霍布斯认为( )的战争就是无政府状态。",
+    "options": [
+      "一个群体反对另一个群体",
+      "下层社会反对上层社会",
+      "多数人反对少数人",
+      "所有人反对所有人"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 65,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-66",
+    "type": "single",
+    "question": "社会角色是社会界定的,对占据特定社会地位的个人的( )。",
+    "options": [
+      "行为解读",
+      "行为总结",
+      "行为期待",
+      "行为评价"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 66,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-67",
+    "type": "single",
+    "question": "亚里士多德认为人的本质属性是什么?",
+    "options": [
+      "社会性",
+      "经济性",
+      "理性",
+      "感性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 67,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-68",
+    "type": "single",
+    "question": "温家宝前总理在( )全国人大会议上正式提出,“我们所做的一切都是要让人民生活得更加幸福、更有尊严,让社会更加公正、更加和谐”。",
+    "options": [
+      "2007年",
+      "2008年",
+      "2009年",
+      "2010年"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 68,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-69",
+    "type": "single",
+    "question": "从西方农业转型过程来看,农业规模经营的基本前提是( )。",
+    "options": [
+      "农业技术的跨越式进步",
+      "农业劳动人口的转移",
+      "农业方面投资的迅速增加",
+      "农村基础设施建设的迅速展开"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 69,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-70",
+    "type": "single",
+    "question": "我们关注研究方法的原因不包括下列那一项?( )",
+    "options": [
+      "方法论的自觉",
+      "研究方法不仅仅是具体的方法、经验和技术问题,同时更是理论问题",
+      "研究方法是获得认知的主要手段",
+      "​布迪厄所提倡的反思社会学"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 70,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-71",
+    "type": "single",
+    "question": "中国的粮食商品量长期稳定在总量的( )。",
+    "options": [
+      "60%-65%",
+      "50%-55%",
+      "40%-45%",
+      "30%-35%"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 71,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-72",
+    "type": "single",
+    "question": "关于先赋角色和自致角色,下列说法错误的是( )。",
+    "options": [
+      "先赋角色是基于生物因素的社会角色",
+      "基于个人努力所获得的是自致角色",
+      "种族属于先赋角色",
+      "日常生活中首先被人注意到的是自致角色"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 72,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-73",
+    "type": "single",
+    "question": "根据马克斯·韦伯的观点,十六十七世纪的东方没有能够发展资本主义的原因是( )。",
+    "options": [
+      "东方没有资本主义发展的物质前提",
+      "东方发生了理性化的过程",
+      "东方没有产生资本主义精神",
+      "东方的制度改革过慢"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 73,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-74",
+    "type": "single",
+    "question": "社会网络分析方法是基于( )开展的。",
+    "options": [
+      "强关系",
+      "弱关系",
+      "正式关系",
+      "非正式关系"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 74,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-75",
+    "type": "single",
+    "question": "经验主义理念把注意力聚焦在( )上。",
+    "options": [
+      "公民的个人地位",
+      "公民的自治权利",
+      "使统治者得以上台执政的公开竞争",
+      "社会内部完善的法律体系"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 75,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-76",
+    "type": "single",
+    "question": "胡适在1941年指出的极权主义本质具有的二十个特征不包括( )。",
+    "options": [
+      "毁灭书籍,曲解历史及科学上的真理",
+      "随意发动工人的罢工和抗议",
+      "准备永久的战争,把人民军事化",
+      "不择手段地鼓励人口增加"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 76,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-77",
+    "type": "single",
+    "question": "社会学的三位奠基人不包括( )。",
+    "options": [
+      "布迪厄",
+      "涂尔干",
+      "马克思",
+      "马克思·韦伯"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 77,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-78",
+    "type": "single",
+    "question": "韦伯认为传统社会与现代社会的一个最主要的区分是什么?",
+    "options": [
+      "生产力水平的高低",
+      "理性化程度的高低",
+      "文化水平的高低",
+      "信息化程度的高低"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 78,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-79",
+    "type": "single",
+    "question": "社会组织的基本特征不包括( )。",
+    "options": [
+      "社会组织的形成和发展有着明确的目标",
+      "组织成员之间是一种普遍性的关系,表现为契约性关系",
+      "组织具有人格化特征,有着共同的行为规范和明确的规章制度",
+      "组织具有复杂的结构"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 79,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-80",
+    "type": "single",
+    "question": "关于威权政体,下列说法错误的是( )。",
+    "options": [
+      "领导人以一种近乎独裁的方式进行统治",
+      "领导人致力于促进他们国家的经济发展",
+      "领导人作为名副其实的独裁者来运作权力",
+      "领导人一般很难获得民众的拥戴"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 80,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-81",
+    "type": "single",
+    "question": "我国大陆城镇人口在( )年末才首次超过农村。",
+    "options": [
+      "2009年",
+      "2010年",
+      "2011年",
+      "2012年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 81,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-82",
+    "type": "single",
+    "question": "造成城乡差别的三类因素不包括( )。",
+    "options": [
+      "制度障碍",
+      "产业差别",
+      "人力资本差别",
+      "文化建构差别"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 82,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-83",
+    "type": "single",
+    "question": "清华大学的社会学系是在哪一年重建的?",
+    "options": [
+      "2001",
+      "1979",
+      "1978",
+      "2000"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 83,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-84",
+    "type": "single",
+    "question": "以下哪一项不属于社会化过程( )。",
+    "options": [
+      "在小学阶段学习基本的算术",
+      "毕业时向前辈学习职场穿着",
+      "做白内障手术后重新恢复了视力",
+      "在部队里每周都要进行政治思想教育"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 84,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-85",
+    "type": "single",
+    "question": "关于社会学对中国独特的社会运动的研究,下列说法有误的是( )。",
+    "options": [
+      "研究关注行动者本身",
+      "研究关注抗争的结果",
+      "研究注重行动相对于结构的优先性",
+      "方法上更接近于实践社会学的研究取向"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 85,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-86",
+    "type": "single",
+    "question": "斯梅尔塞的价值累加理论认为六个特定条件在特定情况下结合起来或相互作用时才能导致集体行为的产生,这六个特定条件不包括( )。",
+    "options": [
+      "结构型诱因",
+      "概化信息的产生",
+      "诱导性事件的出现",
+      "社会控制能力的上升"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 86,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-87",
+    "type": "single",
+    "question": "影响社会地位的流动是( )。",
+    "options": [
+      "垂直流动",
+      "水平流动",
+      "代际流动",
+      "扁平化流动"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 87,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-88",
+    "type": "single",
+    "question": "人只有以社会生活为中介,才能认识和发现自己,因而( )是社会学中心,人类群体是社会学的首要主题。",
+    "options": [
+      "物质",
+      "精神",
+      "关系",
+      "组织"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 88,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-89",
+    "type": "single",
+    "question": "中国新生代农民工具有的社会群体特征不包括( )。",
+    "options": [
+      "有将近一半人接受过中高等教育",
+      "更为彻底地接受了都市生活方式",
+      "社会关系逐渐由同学同事网络转向亲属老乡网络",
+      "自身的发展定位主要放置在城市"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 89,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-90",
+    "type": "single",
+    "question": "当西方大多数社会运动被体制化以后,对西方社会的影响不包括( )。",
+    "options": [
+      "西方社会的社会运动总量大大地加",
+      "运动对社会的破坏力变得越来越大",
+      "对政体的冲击力越来越弱",
+      "发生大规模骚乱的可能性大大降低了"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 90,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-91",
+    "type": "single",
+    "question": "以下哪一条不属于冲突论的观点( )。",
+    "options": [
+      "马克思是冲突论的代表人物。",
+      "马克思认为无产阶级与资产阶级之间的冲突和斗争就是资本主义的基本矛盾。",
+      "冲突论强调社会群体间的对抗和冲突。",
+      "社会冲突论视角已经过时,不再能解释当前社会现象。"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 91,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-92",
+    "type": "single",
+    "question": "中国传统社会的结构性特点不包括( )。",
+    "options": [
+      "强调先赋性身份地位,传统社会很少流动",
+      "长老统治",
+      "道德与行为规范是特殊主义伦理",
+      "依礼法、依传统而行事,重诉讼的社会"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 92,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-93",
+    "type": "single",
+    "question": "托克维尔在《论美国的民主》中提出,社会情况民主的国家需要用( )自由去防止政党专制或大人物专权。",
+    "options": [
+      "言论",
+      "出版",
+      "结社",
+      "游行"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 93,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-94",
+    "type": "single",
+    "question": "《赛德克巴莱》中的赛德克族妇女的自杀行为属于自杀论中的哪一种自杀类型( )。",
+    "options": [
+      "利己型自杀",
+      "利他型自杀",
+      "失范型自杀",
+      "宿命性自杀"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 94,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-95",
+    "type": "single",
+    "question": "实质民主指的是( )。",
+    "options": [
+      "民主的道德理念",
+      "民主的经验主义理念",
+      "民主的法律制度理念",
+      "民主的理论层面理念"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 95,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-96",
+    "type": "single",
+    "question": "根据中国社科院发布的《社会蓝皮书》,引发中国群体性事件比例最大的原因是( )。",
+    "options": [
+      "经济纠纷",
+      "劳动争议",
+      "环境污染",
+      "征地拆迁"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 96,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-97",
+    "type": "single",
+    "question": "中华人民共和国建立初期的再分配体制的特点不包括( )。",
+    "options": [
+      "身份制度规定了人们的社会阶层位置",
+      "政治身份起决定作用",
+      "分层结构相对封闭",
+      "普通社会大众差异化"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 97,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-98",
+    "type": "single",
+    "question": "传播学家麦克卢汉在( )提出“地球村”概念。",
+    "options": [
+      "1945年",
+      "1950年",
+      "1955年",
+      "1960年"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 98,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-99",
+    "type": "single",
+    "question": "根据涂尔干的理论,以下说法不正确的是( )。",
+    "options": [
+      "男性比女性更容易自杀,城市人口比农村人口更容易自杀,富人比穷人更容易自杀。",
+      "自杀有利己型自杀、利他型自杀和宿命型自杀3种类型 。",
+      "涂尔干发现人的自杀跟人在社会中的整合状况有关",
+      "涂尔干的《自杀论》发现了一个人类自杀的普遍规律。"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 99,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-100",
+    "type": "multiple",
+    "question": "社会化的主要机构有哪些?( )",
+    "options": [
+      "家庭",
+      "学校",
+      "同辈群体",
+      "大众媒体"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 100,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-101",
+    "type": "multiple",
+    "question": "下列选项中属于文化的基本特性的有( )。",
+    "options": [
+      "文化是整合的",
+      "文化是习得的",
+      "文化是个体意义上的",
+      "文化是建立在象征符合基础上的"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 101,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-102",
+    "type": "multiple",
+    "question": "社会学是一门从社会结构的视角出发,来研究( )的学科。",
+    "options": [
+      "社会行动",
+      "社会生活",
+      "社会行为",
+      "社会变化"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 102,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-103",
+    "type": "multiple",
+    "question": "定量研究的主要方法包括( )。",
+    "options": [
+      "问卷调查",
+      "焦点团体法",
+      "非介入性方法",
+      "扩展个案法"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 103,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-104",
+    "type": "multiple",
+    "question": "再分配体制下的分层结构特点,即身份制度规定了人们的社会阶层位置,如( )",
+    "options": [
+      "城乡区隔的户籍制度",
+      "单位(人民公社)制度",
+      "干部/工人区分的档案制度",
+      "干部级别制度"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 104,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-105",
+    "type": "multiple",
+    "question": "以下属于引起社会变迁的主要原因的有( )",
+    "options": [
+      "物质环境",
+      "人口",
+      "社会运动",
+      "经济发展"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 105,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-106",
+    "type": "multiple",
+    "question": "社会关系是社会互动中带有( )的形式。",
+    "options": [
+      "普遍性",
+      "特殊性",
+      "固定化",
+      "随机化"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 106,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-107",
+    "type": "multiple",
+    "question": "社会学的想象力适合用来解释以下哪些情形( )。",
+    "options": [
+      "小华与父母很疏远,因为他们外出打工,很少见面。",
+      "丽丽与同学闹矛盾了,现在心情不好不想吃饭。",
+      "来自农村的小刚发现大学同学绝大部分是独生子女,来自农村的他觉得很不可思议。",
+      "因为打工子弟学校被拆,乐乐必须离开北京回老家上学,她很不愿意。"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 107,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-108",
+    "type": "multiple",
+    "question": "社会组织通常按照其功能和目标进行分类,可以分为( )。",
+    "options": [
+      "文化组织",
+      "经济组织",
+      "政治组织",
+      "社会组织"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 108,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-109",
+    "type": "multiple",
+    "question": "富士康的工作状况包括?( )",
+    "options": [
+      "劳资关系紧张",
+      "社会关系缺失",
+      "生活意义缺失",
+      "工作繁忙充实"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 109,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-110",
+    "type": "multiple",
+    "question": "人格包含以下哪些特征?( )",
+    "options": [
+      "情感",
+      "认知",
+      "能力",
+      "行为"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 110,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-111",
+    "type": "multiple",
+    "question": "社会群体是指一群有着特定社会关系的人通过持续的社会互动而形成的集合体,这个集合体能够满足群体成员的( )。",
+    "options": [
+      "政治性需求",
+      "经济性需求",
+      "工具性需求",
+      "情感性需要"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 111,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-112",
+    "type": "multiple",
+    "question": "政治思想家总结的驯服国家的必要事物是( )。",
+    "options": [
+      "明确的社会阶层体系",
+      "清晰的规则的建立",
+      "能够使权力在许多力量群体中广泛分布的结构",
+      "合理的利益分配机制"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 112,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-113",
+    "type": "multiple",
+    "question": "农业文明带来的变化有( )。",
+    "options": [
+      "新技术特别是灌溉技术的发展",
+      "阶级分化和中央集权政治权威的出现",
+      "人口增加并聚集成较大的社区",
+      "作为仪式与象征的宗教体系的消亡"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 113,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-114",
+    "type": "multiple",
+    "question": "变量简单的来说就是会变化的量,就是我们关注的某些社会现象,需要用一些数值来表示,变量可以分为以下几种类型?( )",
+    "options": [
+      "定类变量",
+      "定序变量",
+      "定比变量",
+      "定距变量"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 114,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-115",
+    "type": "multiple",
+    "question": "科学具备的两项基本要素是( )。",
+    "options": [
+      "解释必须采用理论形式",
+      "理论的行程需要经验的积累",
+      "客观性与抽象概念的结合",
+      "理论必须是系统研究验证的对象"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 115,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-116",
+    "type": "multiple",
+    "question": "社会阶层固化的表现有( )。",
+    "options": [
+      "阶层内部的认同开始形成",
+      "贫富意识包括“仇富心理”的出现",
+      "经商的门槛越来越低",
+      "社会排斥以及阶层再生产机制的形成"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 116,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-117",
+    "type": "multiple",
+    "question": "定性研究的主要方法包括( )。",
+    "options": [
+      "口述史方法",
+      "焦点团体法",
+      "扩展个案法",
+      "扎根理论"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 117,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-118",
+    "type": "multiple",
+    "question": "曾经在清华社会学系任教的社会学家有( )。",
+    "options": [
+      "费孝通",
+      "潘光旦",
+      "陈达",
+      "陶孟和"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 118,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-119",
+    "type": "multiple",
+    "question": "定量研究与定性研究的不同主要表现在( )。",
+    "options": [
+      "定性研究与定量研究的理论基础不同。",
+      "研究者与被研究者关系不同。",
+      "研究方法不同。",
+      "研究目的不同。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 119,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-120",
+    "type": "multiple",
+    "question": "涂尔干的主要著作包括哪些?( )",
+    "options": [
+      "社会劳动分工",
+      "社会学方法的规则",
+      "自杀论",
+      "宗教生活的初级形式"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 120,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-121",
+    "type": "multiple",
+    "question": "与居住有关的中国都市运动的主要类型包括( )。",
+    "options": [
+      "失地农民的抗议运动",
+      "拆迁过程中市民的抗议运动",
+      "城市社区中的业主维权运动",
+      "土地所有权纠纷的抗议运动"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 121,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-122",
+    "type": "multiple",
+    "question": "关于社会学理论,以下说法正确的是( )。",
+    "options": [
+      "理论限定了社会学家解释社会与社会行为的方式。",
+      "社会学是一门发展完善的学科,但这并不意味着它用统一的方式看待世界。",
+      "一些人希望这门学科越具科学性越好,另一些人则喜欢人文取向。",
+      "而进入后工业、后现代社会的社会学更是呈现为无主流、多元化、融合性和反思性的特点。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 122,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-123",
+    "type": "multiple",
+    "question": "好的社会学理论应该具有以下哪些特点?( )",
+    "options": [
+      "可以解释令人困惑的现象。",
+      "它是反直觉的,提出了摆脱常识推断的解释。",
+      "可以启发更多的研究。",
+      "必须是一套完整的理论体系。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 123,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-124",
+    "type": "multiple",
+    "question": "身份阶层是指由具有相同的职业或专业地位的人组成,是按照( )进行区分的,多元划分标准。",
+    "options": [
+      "经济标准(财富)",
+      "政治标准(权力)",
+      "社会标准(声望)",
+      "出生地域"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 124,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-125",
+    "type": "multiple",
+    "question": "以下关于社会学的说法正确是( )。",
+    "options": [
+      "社会学中并不存在一种单一的、占统治地位的理论观点。",
+      "社会学不研究经济问题。",
+      "学习社会学理论可以帮助我们理解社会生活中的现象。",
+      "社会学是一门科学,因此只要掌握好社会学的研究方法就行了。"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 125,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-126",
+    "type": "multiple",
+    "question": "以下有关中国社会学的历史不正确的是( )。",
+    "options": [
+      "教会学校对中国设立社会学系贡献巨大。",
+      "费孝通写《社会学系怎样改造》一文,提议将社会学系的任务明确定位为培养“政府及其他有关部门所需干部“。",
+      "1952年6月院系调整后仅存的两个社会学系是北大社会学系和清华社会学系。",
+      "潘光旦、陈达、吴泽霖等曾在清华大学社会学系任教"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 126,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-127",
+    "type": "judgment",
+    "question": "相较于西方社会,中国传统社会更加强调集体主义、特殊主义、礼治与系统信任。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 127,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-128",
+    "type": "judgment",
+    "question": "中国的制度背景下,社会运动的参与人员一般都不是谋求对体制的反叛和对抗,而是因基层官员对体制的破坏而来寻求高层的保护,因而上访者所使用的理由和话语恰恰是维护体制的话语即官方主流话语。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 128,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-129",
+    "type": "judgment",
+    "question": "农民工生产体制中拆分型劳动力再生产制度强调实质上农民工的赡养父母、养育子女等安排交由他们所在乡村地区的老家去完成,而教育、医疗、住宅等则是由城镇和工厂负担。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 129,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-130",
+    "type": "judgment",
+    "question": "点头之交属于一种弱关系。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 130,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-131",
+    "type": "judgment",
+    "question": "2004年中共十六届四中全会首次提出“社会建设”概念,强调要“加强社会建设和管理,推进社会管理体制创新”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 131,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-132",
+    "type": "judgment",
+    "question": "城市化应该是以人为本的城市化和以人的交往、交换即商业活动为基本形式的城市化,如果背离这两个方面,就无法达成真正的城市化。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 132,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-133",
+    "type": "judgment",
+    "question": "自新政以来的美国农民形成了人口规模小、组织水平高、政治能量大的利益集团。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 133,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-134",
+    "type": "judgment",
+    "question": "在研究中,我们关注两类变量,一类变量叫做自变量,也就是被影响的变量,一类变量叫做因变量,也就是影响别的变量的变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 134,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-135",
+    "type": "judgment",
+    "question": "公民正当的利益诉求与表达不应视为不稳定因素。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 135,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-136",
+    "type": "judgment",
+    "question": "托克维尔认为社会植根于一种具体的和特有的文化之中，是由大量的结社和组织所支撑的。（ ）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 136,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-137",
+    "type": "judgment",
+    "question": "自杀论奠定了社会学定量研究的基础。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 137,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-138",
+    "type": "judgment",
+    "question": "涂尔干认为社会科学无不涉及启蒙与蒙昧之间的斗争。将社会科学想象成一种公共智识的工具,举凡重大问题的一切真实解答都必须仰赖人类觉醒的层次。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 138,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-139",
+    "type": "judgment",
+    "question": "托克维尔认为,身份越是平等,个人的力量就越强。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 139,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-140",
+    "type": "judgment",
+    "question": "实证主义认为,现实事物是不以人们的意志为转移的,是客观存在的,不受主观价值因素的影响。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 140,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-141",
+    "type": "judgment",
+    "question": "中国传统社会的一个基本特点就是过量的人口集中居住在较为广阔的宜耕地区,造成了人多地少的状态。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 141,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-142",
+    "type": "judgment",
+    "question": "2013年初国家统计局公布的2010年的基尼系数为0.48,即将超过警戒线。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 142,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-143",
+    "type": "judgment",
+    "question": "赵鼎新认为,影响和决定社会运动之产生和发展的宏观因素包括变迁、结构、话语等三个。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 143,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-144",
+    "type": "judgment",
+    "question": "社会学是经验性的,以客观的观察与逻辑的推论为方法的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 144,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-145",
+    "type": "judgment",
+    "question": "涂尔干在《自杀论》中批判了以个体心理学解释自杀现象的传统理论,建立了用社会事实的因果关系分析自杀的理论。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 145,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-146",
+    "type": "judgment",
+    "question": "威权政体基本上不具备民主国家之要素,也不具备极权主义国家之要素。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 146,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-147",
+    "type": "judgment",
+    "question": "人类学的主要研究对象是初民社会,那些比较原初的原始的这样的一些群体或者说族群。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 147,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-148",
+    "type": "judgment",
+    "question": "定性研究与定量研究应该是一种相辅相成的关系,没有优劣之分。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 148,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-149",
+    "type": "judgment",
+    "question": "社会学的想象力是在具体情境中的个人烦恼与社会结构中的公共议题之间建立联系的能力。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 149,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-150",
+    "type": "judgment",
+    "question": "威权政体既是一种中间形态的政体,也是一种过渡形态的政体。但是从长远来看,这种政体是相当稳固的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 150,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-151",
+    "type": "judgment",
+    "question": "布迪厄提倡反思社会学,是指利用社会学研究方法对社会问题进行深入的反思。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 151,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-152",
+    "type": "judgment",
+    "question": "阿伦特赞美雅典城邦,认为其特殊意义在于,“由于雅典人在一起行动和说话,雅典成为一个人民的组织。”",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 152,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-153",
+    "type": "judgment",
+    "question": "人类群体是社会学的首要研究主题。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 153,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-154",
+    "type": "judgment",
+    "question": "在中国的制度环境中,农民从来不是职业或劳动分工意义上的类别,而是社会身份和地位等级上的类别。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 154,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-155",
+    "type": "judgment",
+    "question": "社会运动也需要懂法,坚持守法精神。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 155,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-156",
+    "type": "judgment",
+    "question": "定性研究注重从研究者本人内在的观点去了解世界的普遍规律。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 156,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-157",
+    "type": "judgment",
+    "question": "如果没有一种方式强迫个人分担他们应有的贡献,就不会有公共物品存在。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 157,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-158",
+    "type": "judgment",
+    "question": "社会学的出现应对了现代社会产生的一系列前所未有的问题。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 158,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-159",
+    "type": "judgment",
+    "question": "欧洲的新社会运动论融汇了欧洲19世纪以来的涂尔干、马克思和韦伯三大社会学传统,不仅强调社会运动组织的重要性,而且强调话语、心态和个体意识的重要性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 159,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-160",
+    "type": "judgment",
+    "question": "现代民主政体是建立在信奉每个公民的平等、广泛的公共自由以及公民参与政治活动之基础上的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 160,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-161",
+    "type": "judgment",
+    "question": "担心社会不稳定,成为现代中国一种集体无意识的忧患情结。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 161,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-162",
+    "type": "judgment",
+    "question": "汉娜.阿伦特认为,极权主义的本质乃是抹平人间世界的所有界线,以及把人之多元性压缩成单调如一的集体同一性。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 162,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-163",
+    "type": "judgment",
+    "question": "在一定程度上，性别角色的差异不仅仅是一种生物角色的差异，也存在着社会角色的差异。（ ）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 163,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-164",
+    "type": "judgment",
+    "question": "民族志方法中有两种具体的研究方法,分别是参与观察与深入访谈。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 164,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-165",
+    "type": "judgment",
+    "question": "“文明冲突论”的提出者是哈佛大学政治学教授塞缪尔·亨廷顿。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 165,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-166",
+    "type": "judgment",
+    "question": "社会学是以人类群体和公共生活为研究对象的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 166,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-167",
+    "type": "judgment",
+    "question": "构成强势群体的有三个基本组成部分,即经济精英、政治精英和知识精英。其中知识精英起到一个主导的作用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 167,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-168",
+    "type": "judgment",
+    "question": "通过定量研究可以对研究对象获得广泛的认知,并能把握一定特征,深入理解。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 168,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-169",
+    "type": "judgment",
+    "question": "社会网络分析有助于了解一个组织或群体内部真正的运作模式。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 169,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-170",
+    "type": "judgment",
+    "question": "全球化与本土化应理解为一个过程的两个面向。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 170,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-171",
+    "type": "judgment",
+    "question": "定量研究对于研究对象的认知往往“广而深”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 171,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-172",
+    "type": "judgment",
+    "question": "一般认为强势群体包括三个基本组成部分,即经济精英、政治精英和知识精英。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 172,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-173",
+    "type": "judgment",
+    "question": "米尔格兰姆的进行的多次“小世界实验”中,每次都至少有过半的信件传递到了目标人物手中。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 173,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-174",
+    "type": "judgment",
+    "question": "涂尔干在深入研究之后得出,一个人或一个群体的自杀可以反映出这个人或群体关系纽带的强弱,关系纽带越强,家庭规模越大,生活方式越传统,越不容易自杀。这种自杀被称为“利己性自杀\"。关系纽带不足会导致人的生活出现问题。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 174,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-175",
+    "type": "judgment",
+    "question": "公地悲剧说明,许多对于人类社会而言至关重要的事情与对于个人而言至关重要的事情是相互一致的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 175,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-176",
+    "type": "judgment",
+    "question": "一般认为,极权主义社会中,基本上不存在闲暇时间,需要不断参与各种国家指定的集体活动。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 176,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-177",
+    "type": "judgment",
+    "question": "既得利益者可能会通过一定的制度安排阻碍公平竞争,阻滞正常流动,会形成社会壁垒。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 177,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-178",
+    "type": "judgment",
+    "question": "社会群体最重要的功能是让个体彼此合作。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 178,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-179",
+    "type": "judgment",
+    "question": "“物以类聚,人以群分”,所以社会学最早在中国被翻译为“群学”。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 179,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-180",
+    "type": "judgment",
+    "question": "《社会学的想象力》就是让我们通过结构的视角来进行社会学的分析。（ ）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 180,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-181",
+    "type": "judgment",
+    "question": "初级群体的职能是单一化的,而社会组织的职能是综合性的,需要兼顾各方面需求。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 181,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-182",
+    "type": "judgment",
+    "question": "改革开放之后，我国的文化教育事业开始逐步恢复整顿。（ ）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 182,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-183",
+    "type": "judgment",
+    "question": "美国社会学家赖特·米尔斯是文化批判主义的主要代表人物之一。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 183,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-184",
+    "type": "judgment",
+    "question": "马克思认为成熟的社会中应该存在两种阶级,资产阶级与无产阶级。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 184,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-185",
+    "type": "judgment",
+    "question": "先赋角色在资源分配中扮演更重要的角色的社会是一个更为开放的社会。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 185,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-186",
+    "type": "judgment",
+    "question": "社会学概念是法国社会学家奥古斯特·孔德在《实证哲学教程》一书中正式提出的。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 186,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-187",
+    "type": "judgment",
+    "question": "社会建设不能走向社会控制的方向。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 187,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-188",
+    "type": "judgment",
+    "question": "“社会趋同论”的主要根据是认为资本和全球化在社会现代化进程中具有决定性的作用。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 188,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-189",
+    "type": "judgment",
+    "question": "对事物的理解及知识生产是研究主体与研究对象(另一主体)互动过程的产物。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 189,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-190",
+    "type": "judgment",
+    "question": "中国传统社会中,家是事业组织,社会是以父子为基础的纵向主轴而非如西方的夫妻横向主轴。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 190,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-191",
+    "type": "judgment",
+    "question": "按照帕森斯的理论,与传统社会相比,现代社会更凸显特殊性。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 191,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-192",
+    "type": "judgment",
+    "question": "泰坦尼克号上船舱的分级和仓位的分布导致了不同层级的乘客有着截然不同的幸存率。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 192,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-193",
+    "type": "judgment",
+    "question": "社会角色可分为先赋角色和自致角色,通过个人努力而获得的社会身份属于后者。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 193,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-194",
+    "type": "judgment",
+    "question": "产食经济的产生带来技术、社会组织、生活方式和象征体系等多方面的新发展。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 194,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-195",
+    "type": "judgment",
+    "question": "具有社会学想象力的人能够看清广阔的历史舞台,发现现代社会的构架。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 195,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-196",
+    "type": "judgment",
+    "question": "涂尔干认为现代社会出现的核心机制就是理性化。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 196,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-197",
+    "type": "judgment",
+    "question": "无论是官二代、富二代,还是贫二代、农民工二代,这些现象同样都突出地显示了社会流动与社会结构定型化的问题。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 197,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-198",
+    "type": "judgment",
+    "question": "理性的、自信的、不卑不亢的公民形象才能更好地维护自身的权利。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 198,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-199",
+    "type": "judgment",
+    "question": "戈夫曼提出“拟剧论”,即强调在社会互动中,人们需要按照一定的行为规范来行动。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 199,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-200",
+    "type": "judgment",
+    "question": "社会结构会对个人行为与个人生活产生巨大的影响。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 200,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-201",
+    "type": "judgment",
+    "question": "教育资源配置不平等会造成教育机会的不平等。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 201,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-202",
+    "type": "judgment",
+    "question": "广义的全球化不仅仅指经济上的相互依赖,而是意味着在整个世界范围内文化关系的强化。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 202,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-203",
+    "type": "judgment",
+    "question": "社会学基本的研究方法包括定量研究和定性研究。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 203,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-204",
+    "type": "judgment",
+    "question": "清华大学社会学系于2000年重建,距被取缔的1952年相隔已48年。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 204,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-205",
+    "type": "judgment",
+    "question": "社会恐惧症会对社会主体性产生怀疑、排斥和否定,会把主体性社会视为一种具有破坏性的威胁力量。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 205,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-206",
+    "type": "judgment",
+    "question": "涂尔干认为我们在研究社会的时候必须要了解社会的不同部分的功能。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 206,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-207",
+    "type": "judgment",
+    "question": "组织内个体的关系是一种情感化的业缘关系。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 207,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-208",
+    "type": "judgment",
+    "question": "费孝通认为，民主国家的政党不是限制人民政治意识和政治行动的机构。（ ）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 208,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-209",
+    "type": "judgment",
+    "question": "社会学的研究方法有两个大类,分别是定性研究和定量研究。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 209,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-210",
+    "type": "judgment",
+    "question": "中国传统社会中,因为在熟悉的环境与不流动的社区里生活,人们产生了一种不善于适应而且想回避新事物的性格,比如安土重迁,不愿冒险,一神崇拜等。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 210,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-211",
+    "type": "judgment",
+    "question": "与心理学相比,社会学更侧重于研究人与人交往过程中的心理变化问题。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 211,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-212",
+    "type": "judgment",
+    "question": "六度分割理论认为最多通过五个人,包括你在内的六个人就可以联系成一个整体。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 212,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-213",
+    "type": "judgment",
+    "question": "马克思认为阶级划分的依据是人们拥有财富和财产的多少,社会生产方式创造出社会群体或阶层,称为阶级。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 213,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-214",
+    "type": "judgment",
+    "question": "时至今日,吃什么、怎么吃的问题仍然是阶级分化和社会分层的重要标志。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 214,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-215",
+    "type": "judgment",
+    "question": "中国社会也正在经历从传统走向现代的过程,正在现代化的进程中。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 215,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-216",
+    "type": "judgment",
+    "question": "职业的相对社会声望非常不稳定。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 216,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-217",
+    "type": "judgment",
+    "question": "世界体系论与依附理论都强调整体性分析,正是发达国家的发达导致了不发达国家的不发达,造成了发展中国家对发达国家的单向依附。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 217,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-218",
+    "type": "judgment",
+    "question": "冲突论认为无产阶级与资产阶级之间的冲突和合作就是资本主义的基本矛盾。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 218,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-219",
+    "type": "judgment",
+    "question": "克利福德.格尔茨认为人类学对文化的分析不是一种探索规律的实验科学,而是一种探索意义的阐释性科学。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 219,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-220",
+    "type": "judgment",
+    "question": "克恩豪塞、弗里德里希等人认为原子化社会中人的联系是通过与一个共同的权威的联系才得以建立。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 220,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-221",
+    "type": "judgment",
+    "question": "科学研究是指以有系统的实证性研究方法所获得的有组织的知识,且知识是静止的、完备的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 221,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-222",
+    "type": "judgment",
+    "question": "对社会来说,合理的流动渠道、标准和办法应该是决策人的主观设计,社会自然发展只能固化阶级。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 222,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-SOCIOLOGY-223",
+    "type": "judgment",
+    "question": "自闭症患者通常也是抑郁症患者。( )",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 223,
+    "lectureId": 1,
+    "category": "全部题目"
+  }
+]

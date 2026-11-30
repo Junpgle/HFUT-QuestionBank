@@ -1,0 +1,4783 @@
+[
+  {
+    "id": "CQL-HANZI-1",
+    "type": "single",
+    "question": "《左传·庄公十年》:“牺牲玉帛，弗敢加也。”其中“帛”的意思是",
+    "options": [
+      "丝织品的总名",
+      "丝绸",
+      "纺织品的总名",
+      "白色的布匹"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 1,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-2",
+    "type": "single",
+    "question": "人类历史上的四大文明古国都有着自己独创的文字：印度河流域的古代印度发明了",
+    "options": [
+      "甲骨文",
+      "梵文",
+      "象形文字",
+      "楔形文字"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 2,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-3",
+    "type": "single",
+    "question": "古今文字的分水岭，汉字形体演变史上的一个重要转折点或里程碑是",
+    "options": [
+      "书同文",
+      "隶变",
+      "小篆",
+      "汉字简化"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 3,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-4",
+    "type": "single",
+    "question": "汉字形体（字的形体，简称字体）的演变，大致可分为三个阶段：第一阶段是由商代的甲骨文、周代的金文和籀文发展为秦代的小篆；第二阶段是由秦代的（ ）发展为汉代的隶书；第三阶段是由隶书发展为魏晋以后的草书、楷书和行书。",
+    "options": [
+      "小篆",
+      "大篆",
+      "石鼓文",
+      "图画文字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 4,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-5",
+    "type": "single",
+    "question": "我国古代第一部字典《说文解字》的作者是",
+    "options": [
+      "贾逵",
+      "郑玄",
+      "许慎",
+      "班固"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 5,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-6",
+    "type": "single",
+    "question": "“纨绔子弟”多指游手好闲的富家子弟，其中的“纨”为白细的绢绸，“绔”即",
+    "options": [
+      "裤子",
+      "胯下",
+      "夸奖",
+      "裙子"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 6,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-7",
+    "type": "single",
+    "question": "第一个系统地阐述汉字修辞理论的是",
+    "options": [
+      "陈望道",
+      "曹石珠",
+      "谭永祥",
+      "黎运汉"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 7,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-8",
+    "type": "single",
+    "question": "“皮”字金文字形上面是个口，表示兽的头；一竖表示身体；右边半圆表示已被揭起的皮；右下角的符号表示手。“皮”是汉字部首之一。最初义：用手剥兽皮。由此可见，“皮”字是",
+    "options": [
+      "象形字",
+      "指事字",
+      "会意字",
+      "形声字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 8,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-9",
+    "type": "single",
+    "question": "“说文四大家”是桂馥、王筠、朱骏声和",
+    "options": [
+      "段玉裁",
+      "郑玄",
+      "徐锴",
+      "许慎"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 9,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-10",
+    "type": "single",
+    "question": "“千里草, 何青青!十日卜,不得生!”(范晔《后汉书.五行志》)请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "倒字",
+      "变形",
+      "并字",
+      "拆字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 10,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-11",
+    "type": "single",
+    "question": "可以作为古文字的终点，和今文字开端（秦隶是古文字和今文字之间的一种过渡形式）的标志的两种字体分别是",
+    "options": [
+      "大篆、隶书",
+      "小篆、隶书",
+      "金文、楷书",
+      "甲骨文、隶书"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 11,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-12",
+    "type": "single",
+    "question": "在世界许多民族中都有圣人造字的传说。希伯莱人（古犹太人）奉为字母创造人是",
+    "options": [
+      "Cadmus（卡德摩斯）",
+      "Odin（欧丁神）",
+      "亚当（人类始祖）",
+      "仓颉（字圣）"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 12,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-13",
+    "type": "single",
+    "question": "中国古代著名的哲学家、政治家、军事家，又被誉为“圣人之师”、“华夏文明的保护者”、“华夏第一相”以及“春秋第一相”的法家代表人物是",
+    "options": [
+      "荀子",
+      "韩非子",
+      "管仲",
+      "鲍叔牙"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 13,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-14",
+    "type": "single",
+    "question": "“又一日，塞北送酥一盒至。操自写“一合酥”三字于盒上，置之案头。修入见之，竟取匙与众分食讫。操问其故，修答曰：“盒上明书一人一口酥，岂敢违丞相之命乎？”操虽喜笑，而心恶之。”该句中所用的最典型的一种汉字形貌修辞方法是",
+    "options": [
+      "增笔",
+      "合形",
+      "并字",
+      "拆字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 14,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-15",
+    "type": "single",
+    "question": "《说文解字》：“衣：象形。”甲骨文字形，上面象领口，两旁象袖筒，底下象两襟左右相覆，为上衣形。这个字的本义是",
+    "options": [
+      "上衣",
+      "裙子",
+      "衣服",
+      "体衣"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 15,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-16",
+    "type": "single",
+    "question": "“反训”，是指一个字具有相反相对的两个义项。《书·泰誓》：“予有乱臣十人。”该句中的“乱”的意思是",
+    "options": [
+      "动乱",
+      "暴乱",
+      "混乱",
+      "治理"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 16,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-17",
+    "type": "single",
+    "question": "王力先生认为：“取娶本一字，后人特为取妇一义造‘娶’字，并改读为去声。”所以，“娶”的本义应该是",
+    "options": [
+      "娶亲",
+      "抢夺",
+      "捕取",
+      "夺取女人为妻"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 17,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-18",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“本无其字，依声托事”，指的是以下哪一种造字方法",
+    "options": [
+      "转注",
+      "指事",
+      "假借",
+      "会意"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 18,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-19",
+    "type": "single",
+    "question": "借形的目的在于突出所描写事物的外在轮廓,达到语言表达经济减省,修辞效果简约逼真的目的,因此所借字形与所摹绘的对象外在轮廓之间必须具有",
+    "options": [
+      "相似性",
+      "形象性",
+      "生动性",
+      "逻辑性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 19,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-20",
+    "type": "single",
+    "question": "“浩海汪洋波涛涌,溪河注满; 雷霆霹雳雩罢雾,霖雨雾霏。”这幅对联所用到的汉字形貌修辞方法是",
+    "options": [
+      "增笔",
+      "联边",
+      "减笔",
+      "合形"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 20,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-21",
+    "type": "single",
+    "question": "春秋战国时期，第一部供儿童识字用的字书是",
+    "options": [
+      "《说文解字》",
+      "《仓颉篇》",
+      "《急就篇》",
+      "《史籀篇》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 21,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-22",
+    "type": "single",
+    "question": "人类历史上的四大文明古国都有着自己独创的文字：底格里斯河和幼发拉底河两河流域的古代巴比伦发明了",
+    "options": [
+      "甲骨文",
+      "梵文",
+      "象形文字",
+      "楔形文字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 22,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-23",
+    "type": "single",
+    "question": "古者“黄帝垂衣裳而天下治”中的“裳”指的是",
+    "options": [
+      "棉袄",
+      "衬衫",
+      "裙子",
+      "裤子"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 23,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-24",
+    "type": "single",
+    "question": "鲁迅先生在《汉文学史纲要》中,对汉字形体能引起的美学效果做过评述:“其在文章,则写山曰峻峭嵯峨。状水同汪洋澎湃;蔽芾葱笼,恍逢多木,鳟鲂鳗鲤,如见多鱼。”这段文字所用的最典型的一种形貌修辞方法是",
+    "options": [
+      "合形",
+      "借形",
+      "变形",
+      "联边"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 24,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-25",
+    "type": "single",
+    "question": "主张“文字者，经艺之本，王政之始，前人所以垂后，后人所以识古。” 充分肯定文字的重要作用的人是：",
+    "options": [
+      "司马迁",
+      "班固",
+      "曹丕",
+      "许慎"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 25,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-26",
+    "type": "single",
+    "question": "唐以前是旅游用的鞋，在宋代以后基本上是专门的雨鞋。这种鞋子是",
+    "options": [
+      "履",
+      "屦",
+      "屣",
+      "屐"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 26,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-27",
+    "type": "single",
+    "question": "“殷人的‘且’字形祖先牌位，在墨西哥的印第安人中也曾盛行。”（房仲甫《扬帆美洲三千年——殷人跨越太平洋初探》）这段文字所用的修辞方法主要是",
+    "options": [
+      "拆字",
+      "借形",
+      "联边",
+      "引用"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 27,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-28",
+    "type": "single",
+    "question": "我国古代第一部字典是",
+    "options": [
+      "《说文解字》",
+      "《仓颉篇》",
+      "《急就篇》",
+      "《史籀篇》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 28,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-29",
+    "type": "single",
+    "question": "传说苏小妹与其哥哥苏轼的朋友佛印开玩笑：“人曾是僧，人弗能成佛。”佛印回敬说：“女卑为婢，女又可成奴。”（王玉鼎《汉字文化学》）该段文字所用的最典型的一种形貌修辞方法是",
+    "options": [
+      "合形",
+      "减笔",
+      "并字",
+      "增笔"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 29,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-30",
+    "type": "single",
+    "question": "在我国被尊为“书圣”的是晋代著名书法家",
+    "options": [
+      "王徽之",
+      "王羲之",
+      "陶渊明",
+      "王阳明"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 30,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-31",
+    "type": "single",
+    "question": "“田”在甲骨文中就有“狩猎”和“田地”二义，这一定程度上可以说明殷商时期，中国就已经进入了",
+    "options": [
+      "农业文明",
+      "信息文明",
+      "现代文明",
+      "工业文明"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 31,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-32",
+    "type": "single",
+    "question": "“年”字的的最初义是",
+    "options": [
+      "年份",
+      "时间",
+      "年岁",
+      "收成"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 32,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-33",
+    "type": "single",
+    "question": "首次系统地阐述汉字的造字规律，并给“六书”分别下定义的是中",
+    "options": [
+      "《史籀篇》",
+      "《急就篇》",
+      "《仓颉篇》",
+      "《说文解字》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 33,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-34",
+    "type": "single",
+    "question": "“裈[kun]”，相当于现在的内穿裤衩或外穿的短裤，一般穿短上衣时穿；另一种则相当于今天的长裤，其特点是都出现了裆。有一个成语“虱处裈中”，喻指是：",
+    "options": [
+      "生活优裕",
+      "见识短浅",
+      "没有忧患意识",
+      "不识时务"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 34,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-35",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“视而可识，察而见意”，指的是以下哪一种造字方法",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "形声"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 35,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-36",
+    "type": "single",
+    "question": "《汉语修辞美学》一书为汉字形貌修辞提供了比较丰富的新鲜的用例及其具体分析,该著作的作者是",
+    "options": [
+      "陈望道",
+      "曹石珠",
+      "谭永祥",
+      "黎运汉"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 36,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-37",
+    "type": "single",
+    "question": "《上<说文解字>表》的作者是",
+    "options": [
+      "许冲",
+      "郑玄",
+      "许慎",
+      "班固"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 37,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-38",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“比类合谊，以见指撝”，指的是以下哪一种造字方法",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "形声"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 38,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-39",
+    "type": "single",
+    "question": "据现有的资料考查，早在《周礼·保氏》中就有这样的记载：“六书：象形、会意、转注、处事、假借、谐声也。”由此可以推断关于汉字造字原则的“六书”，早在（ ）就已经出现。",
+    "options": [
+      "夏商时期",
+      "周代",
+      "秦代",
+      "汉代"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 39,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-40",
+    "type": "single",
+    "question": "对我国古代士以上阶层的男子来说，行冠礼是他们人生中的头一件大事。行冠礼的年龄一般是",
+    "options": [
+      "15岁",
+      "16岁",
+      "18岁",
+      "20岁"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 40,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-41",
+    "type": "single",
+    "question": "中国历史上一些表现人类劣性品质的汉字用“女”字作偏旁，均含有对女性的鄙视。这些足以证明的一个观点是",
+    "options": [
+      "男尊女卑思想观念在汉字造字中早有反映",
+      "古代社会男女之间存在不平等",
+      "封建社会女性没有地位",
+      "就思想品质而言女性比男性存有更多劣根性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 41,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-42",
+    "type": "single",
+    "question": "两汉经学对中华学术的影响至为深广，即以两汉的文字学而言，也是随着经学的发展逐渐建立起来的。今文经学派和古文经学派的创始人分别是",
+    "options": [
+      "许慎、董仲舒",
+      "董仲舒、李斯",
+      "仓颉、刘歆",
+      "董仲舒、刘歆"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 42,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-43",
+    "type": "single",
+    "question": "字形倒置,视觉效果明显,具有这种特征的修辞方法是",
+    "options": [
+      "倒字",
+      "合形",
+      "借形",
+      "反字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 43,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-44",
+    "type": "single",
+    "question": "《诗经·豳风·七月》：“无衣无褐，何以卒岁。”句中的“褐”指的是",
+    "options": [
+      "兽毛或粗麻制成的短衣",
+      "白细高档绢绸裤子",
+      "夹层絮棉制成的短衣",
+      "乱麻作填充物的御寒短装"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 44,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-45",
+    "type": "single",
+    "question": "《墨子·兼爱下》有这么一段话：“书于竹帛，镂于金石，琢于盤盂，传遗后世子孙。”这句话可以用做证明下列哪种观点是正确的论据",
+    "options": [
+      "汉字记录语言，使我们的语言具有了超越时空的作用",
+      "汉字使汉语言更加完善",
+      "汉字为我国科学文化的建立和发展准备了必要条件",
+      "有利于维护我们国家的统一"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 45,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-46",
+    "type": "single",
+    "question": "古代文献的记载和商代甲骨文的字形反映出的事实表明，早在（ ）我们的先民已拥有了初步的文字体系。",
+    "options": [
+      "夏代初年",
+      "商代初年",
+      "周代",
+      "秦代"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 46,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-47",
+    "type": "single",
+    "question": "“凡鸟偏从末世来,都知爱慕此生财。一从二令三人木,哭向金陵事更哀。” 请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "倒字",
+      "拆字",
+      "借形",
+      "反字"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 47,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-48",
+    "type": "single",
+    "question": "中国古代贵族男子所戴的普通帽子是",
+    "options": [
+      "冕",
+      "冠",
+      "弁",
+      "胄"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 48,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-49",
+    "type": "single",
+    "question": "以下哪种方法其实是文字的一种早期的表音方法，是文字发展过程中的一个重大的进展",
+    "options": [
+      "假借",
+      "指事",
+      "转注",
+      "形声"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 49,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-50",
+    "type": "single",
+    "question": "认为语言是各民族看待世界的方式，最早提出了“每种语言都包含着一种独特的世界观”的命题的是德国哲学语言学家",
+    "options": [
+      "洪堡特",
+      "萨丕尔",
+      "李·沃夫",
+      "列维·布留尔"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 50,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-51",
+    "type": "single",
+    "question": "虽历经变化，但是依然给我们保存了大量的历史文化信息，且堪称“活化石”的是：",
+    "options": [
+      "活字印刷",
+      "火药",
+      "指南针",
+      "汉字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 51,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-52",
+    "type": "single",
+    "question": "最早从汉字角度研究修辞的修辞学家是",
+    "options": [
+      "陈望道",
+      "曹石珠",
+      "谭永祥",
+      "黎运汉"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 52,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-53",
+    "type": "single",
+    "question": "“作者离,读者合。”该句是汉字形貌修辞哪种方法最典型的特征",
+    "options": [
+      "并字",
+      "拆字",
+      "合形",
+      "减笔"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 53,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-54",
+    "type": "single",
+    "question": "“绝”字的最初义是",
+    "options": [
+      "断绝",
+      "绝望",
+      "把丝剪断",
+      "把布剪断"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 54,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-55",
+    "type": "single",
+    "question": "先秦时，足衣泛指鞋袜。自汉代始，足衣又有内外之分。足之内衣为袜，足之外衣指鞋。古代鞋子的总称是",
+    "options": [
+      "履",
+      "屦",
+      "屣",
+      "屐"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 55,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-56",
+    "type": "single",
+    "question": "中国第一部研究字义词义的训诂学专著是",
+    "options": [
+      "《说文解字》",
+      "《史籀篇》",
+      "《尔雅》",
+      "《周礼》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 56,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-57",
+    "type": "single",
+    "question": "字义是原义否定义的汉字形貌修辞方法是",
+    "options": [
+      "倒字",
+      "拆字",
+      "并字",
+      "反字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 57,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-58",
+    "type": "single",
+    "question": "为了达到某种修辞目的,有意识地直接或间接增加一些汉字的笔画,以构成新的表意符号来传情达意,这种修辞方法叫做",
+    "options": [
+      "合形",
+      "减笔",
+      "并字",
+      "增笔"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 58,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-59",
+    "type": "single",
+    "question": "以下哪种方法是最能产的造字方法，所造出来的字占汉字百分之八十以上",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "形声"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 59,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-60",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“建类一首，同意相受”，指的是以下哪一种造字方法",
+    "options": [
+      "转注",
+      "指事",
+      "会意",
+      "假借"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 60,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-61",
+    "type": "single",
+    "question": "世称“草圣”，其草书与李白的诗歌、裴旻的剑舞并称“三绝”的是唐代著名书法家",
+    "options": [
+      "张若虚",
+      "张九龄",
+      "张旭",
+      "白居易"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 61,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-62",
+    "type": "single",
+    "question": "“有马能行千里,有水能养鱼虾,有人不是你我,有土能种庄稼。”(字谜,打一汉字)请问在该段文字中,所运用的最典型的一种形貌修辞方法是 这段文字所用的修辞方法主要是",
+    "options": [
+      "合形",
+      "增笔",
+      "排比",
+      "减笔"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 62,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-63",
+    "type": "single",
+    "question": "林纾《畏庐琐记》中记载: 清朝咸丰年间，福建总督王懿德、巡抚吕荃孙贪赃枉法，鱼肉百姓，民愤很大。福建百姓撰联讥讽：“总督王懿德，名藏二心，一心害民，一心误国； 巡抚吕荃孙，姓有双口，上口食银，下口食烟。”请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "并字",
+      "拆字",
+      "减笔",
+      "对偶"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 63,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-64",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“画成其物，随体诘诎”，指的是以下哪一种造字方法",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "形声"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 64,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-65",
+    "type": "single",
+    "question": "“关于我国经济和楼市的调整轨迹,去年下半年之后出现了几种观点:‘v形’、‘u形’、‘l形’等等,其中以‘u形’最为主流。笔者认为,目前出现‘w形’的可能性正在增大。”这段文字所用的修辞方法主要是",
+    "options": [
+      "比喻",
+      "夸张",
+      "描写",
+      "借形"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 65,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-66",
+    "type": "single",
+    "question": "许慎《说文解字》中所谓的“以事为名，取譬相成”，指的是以下哪一种造字方法",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "形声"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 66,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-67",
+    "type": "single",
+    "question": "在下列修辞手法中，通过变化汉字的结构来达到修辞目的汉字形貌修辞手法是",
+    "options": [
+      "倒字",
+      "反字",
+      "变形",
+      "并字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 67,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-68",
+    "type": "single",
+    "question": "被誉为“天下第一行书”的是",
+    "options": [
+      "王羲之《兰亭序》",
+      "欧阳询《九成宫醴泉铭》",
+      "王徽之《兰亭序》",
+      "欧阳修《九成宫醴泉铭》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 68,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-69",
+    "type": "single",
+    "question": "“但是没有客人;只有小栓坐在里排桌前吃饭,大粒的汗,从额上滚下;夹袄也贴住了背心,两块肩胛骨高高凸起,印成一个阳文的‘八’字。”(鲁迅《药》)这段文字所用的修辞方法主要是",
+    "options": [
+      "反字",
+      "联边",
+      "借形",
+      "引用"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 69,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-70",
+    "type": "single",
+    "question": "在下列修辞方法中，以汉字结构形体为修辞材料的是",
+    "options": [
+      "倒字",
+      "反字",
+      "借形",
+      "拆字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 70,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-71",
+    "type": "single",
+    "question": "“我送来一包毒药,夫人可叫心腹丫头给十八子送茶时下在壶里,岂不结果了么?”(姚雪垠《李自成》)请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "拆字",
+      "并字",
+      "减笔",
+      "增笔"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 71,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-72",
+    "type": "single",
+    "question": "“衰[shuāi]”原本是蓑[suō]的本字。本义：蓑衣。《说文解字》：“衰，艹（草）雨衣。”从衣，从冄（rǎn），“冄”象草毛茸茸的样子。故“衰”是一个",
+    "options": [
+      "会意字",
+      "象形字",
+      "指事字",
+      "形声字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 72,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-73",
+    "type": "single",
+    "question": "为了达到一定的修辞目的,直接或间接地有意减少一些汉字的笔画,以构成新的表意符号来表情达意,这种修辞方法就是",
+    "options": [
+      "拆字",
+      "并字",
+      "减笔",
+      "增笔"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 73,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-74",
+    "type": "single",
+    "question": "仓颉造字，“天雨粟，鬼夜哭”(《淮南子本经训》)，这一传说生动地说明了",
+    "options": [
+      "文字产生的神奇效果",
+      "汉字是仓颉创造的",
+      "仓颉是造字之神",
+      "仓颉造字与众不同"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 74,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-75",
+    "type": "single",
+    "question": "“昨天编完了去年的文字,取发表于日报的短论以外者,谓之《且介亭杂文》……”(鲁迅《且介杂文二集·序言》)这段文字所用的修辞方法主要是",
+    "options": [
+      "比喻",
+      "夸张",
+      "重叠",
+      "减笔"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 75,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-76",
+    "type": "single",
+    "question": "冠岁一般指",
+    "options": [
+      "男子30岁",
+      "女子30岁",
+      "男子20岁",
+      "女子20岁"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 76,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-77",
+    "type": "single",
+    "question": "在下列修辞手法中，通过变化汉字的结构形体来修辞来达到修辞目的汉字形貌修辞手法是",
+    "options": [
+      "借形",
+      "反字",
+      "拆字",
+      "倒字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 77,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-78",
+    "type": "single",
+    "question": "古代华夏民族将服装大致分为三类：头衣、足衣和",
+    "options": [
+      "体衣",
+      "深衣",
+      "内衣",
+      "外衣"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 78,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-79",
+    "type": "single",
+    "question": "贾谊曾说：“吾闻古之圣人，不居朝庭，必在卜医之中。”这句话可以作为证明以下观点的论据",
+    "options": [
+      "仓颉是黄帝的史官",
+      "“字圣”仓颉来自民间",
+      "汉字是神创造的",
+      "汉字是圣人创造的"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 79,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-80",
+    "type": "single",
+    "question": "“继，续也。”“继”字的最初义是",
+    "options": [
+      "继续",
+      "连续",
+      "把纺织品连接起来",
+      "把“丝”连接起来"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 80,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-81",
+    "type": "single",
+    "question": "文字是由某个人创造的说法很多，其他民族的文字也有各自传说中的创始人。其中创作埃及圣书字传的是（ ）",
+    "options": [
+      "那勃",
+      "托特",
+      "梵摩",
+      "仓颉"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 81,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-82",
+    "type": "single",
+    "question": "我国第一部按部首编排的字典是",
+    "options": [
+      "《说文解字》",
+      "《史籀篇》",
+      "《尔雅》",
+      "《说文解字注》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 82,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-83",
+    "type": "single",
+    "question": "“嵇康与吕安善，每一相思，千里命驾。安后来，值康不在。喜出户延之，不入，题门上作“鳯”字而去。喜不觉，犹以为忻。 ”（（世说新语·简傲））请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "减笔",
+      "增笔",
+      "拆字",
+      "并字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 83,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-84",
+    "type": "single",
+    "question": "人类历史上的四大文明古国都有着自己独创的文字：尼罗河流域的古代埃及人发明了",
+    "options": [
+      "甲骨文",
+      "梵文",
+      "象形文字",
+      "楔形文字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 84,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-85",
+    "type": "single",
+    "question": "“婚”从女，从昏，昏亦声。可见“婚”是",
+    "options": [
+      "形声字",
+      "转注字",
+      "会意字",
+      "假借字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 85,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-86",
+    "type": "single",
+    "question": "人类历史上的四大文明古国都有着自己独创的文字：黄河、长江流域的古代中国发明了",
+    "options": [
+      "甲骨文",
+      "梵文",
+      "象形文字",
+      "楔形文字"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 86,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-87",
+    "type": "single",
+    "question": "“社”、“稷”二字的最初义是",
+    "options": [
+      "社会、后稷",
+      "土神、谷神",
+      "土神、国家",
+      "国家、社会"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 87,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-88",
+    "type": "single",
+    "question": "我国在原始社会末期就已经出现了原始的文字，在我国古文献中，文字被称为“书”、“书契”，文字被正式命名为“汉字”是在",
+    "options": [
+      "秦代",
+      "汉代",
+      "唐代",
+      "宋代"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 88,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-89",
+    "type": "single",
+    "question": "为了增强文字的表意功能，提高表达效果，有意识地将两个及以上文字的完整或部分字形重合、共用，这种修辞方法就是",
+    "options": [
+      "增笔",
+      "合形",
+      "并字",
+      "联边"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 89,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-90",
+    "type": "single",
+    "question": "古代汉字的声调有四声，分别为平声、上声、去声、入声，其中，在现代用普通话注音的汉字中已经消失的是",
+    "options": [
+      "平声",
+      "上声",
+      "去声",
+      "入声"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 90,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-91",
+    "type": "single",
+    "question": "“联边者，半字同文者也。”在《文心雕龙·练字》中给联边下定义，并主张“省联边”的是",
+    "options": [
+      "丕",
+      "勰",
+      "慎",
+      "陆机"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 91,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-92",
+    "type": "single",
+    "question": "“涓涓溪流汇江海，丝丝细纱织绫绸。”这副对联所用的最典型的一种形貌修辞方法是",
+    "options": [
+      "合形",
+      "借形",
+      "联边",
+      "并字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 92,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-93",
+    "type": "single",
+    "question": "在下列修辞手法中，通过变化汉字外观形体来达到修辞目的汉字形貌修辞手法是",
+    "options": [
+      "增笔",
+      "减笔",
+      "拆字",
+      "倒字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 93,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-94",
+    "type": "single",
+    "question": "“作者合,读者离。”该句是汉字形貌修辞哪种方法最典型的特征",
+    "options": [
+      "并字",
+      "拆字",
+      "合形",
+      "减笔"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 94,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-95",
+    "type": "single",
+    "question": "“原始民族的语言永远是精确地按照事物和行为呈现在眼睛里和耳朵里的那种形式来表现关于它们的观念。” 提出这种观点的是法国的社会学家，哲学家，人类学家",
+    "options": [
+      "洪堡特",
+      "萨丕尔",
+      "李·沃夫",
+      "列维·布留尔"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 95,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-96",
+    "type": "single",
+    "question": "为了增强语言文字的表意功能和视觉效果,有意识地将3个及其以上相同偏旁或部首的文字连用的一种修辞方法是",
+    "options": [
+      "联边",
+      "合形",
+      "增笔",
+      "借形"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 96,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-97",
+    "type": "single",
+    "question": "“联边者,半字同文者也。”在《文心雕龙·练字》中给联边下定义,并主张“省联边”的是",
+    "options": [
+      "曹丕",
+      "刘勰",
+      "许慎",
+      "陆机"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 97,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-98",
+    "type": "single",
+    "question": "《说文解字》：“取，捕取也，从又耳。”可见，“取”是一个",
+    "options": [
+      "形声字",
+      "象形字",
+      "假借字",
+      "会意字"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 98,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-99",
+    "type": "single",
+    "question": "“有马能行千里，有水能养鱼虾，有人不是你我，有土能种庄稼。”(字谜，打一汉字)请问在该段文字中，所运用的最典型的一种形貌修辞方法是",
+    "options": [
+      "文字所用的修辞方法主要是",
+      "合形",
+      "增笔",
+      "排比",
+      "减笔"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 99,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-100",
+    "type": "single",
+    "question": "首先开创了部首检字先河的是",
+    "options": [
+      "《说文解字》",
+      "《仓颉篇》",
+      "《急就篇》",
+      "《史籀篇》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 100,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-101",
+    "type": "single",
+    "question": "下列人物中，被称为“字圣”的是（ ）",
+    "options": [
+      "孔子",
+      "伏羲",
+      "黄帝",
+      "仓颉"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 101,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-102",
+    "type": "single",
+    "question": "“嫁给潘家郎,有田有水有米;娶来何氏女,添人添口添丁。”请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "反字",
+      "倒字",
+      "拆字",
+      "借形"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 102,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-103",
+    "type": "single",
+    "question": ",对这个表意符号的描述正确的一项是",
+    "options": [
+      "运用了汉字形貌修辞方法:合形",
+      "运用了汉字形貌修辞方法:合文",
+      "运用的是一种合形会意的造字方法:合形",
+      "运用的是一种合形会意的造字方法:合文"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 103,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-104",
+    "type": "single",
+    "question": "文字是由某个人创造的说法很多，其他民族的文字也有各自传说中的创始人。其中创作埃及圣书字的是知识之神",
+    "options": [
+      "那勃",
+      "托特",
+      "梵摩",
+      "仓颉"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 104,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-105",
+    "type": "single",
+    "question": "被誉为“天下第一楷书”的是",
+    "options": [
+      "王羲之《兰亭序》",
+      "欧阳询《九成宫醴泉铭》",
+      "王徽之《九成宫醴泉铭》",
+      "欧阳修《兰亭序》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 105,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-106",
+    "type": "single",
+    "question": "“妻”，会意字。甲骨文字形左部分象妇女长发，右部分象手，合起来就象用手按住女子。从这个字的最初义可以看出",
+    "options": [
+      "婚姻习俗早就存在",
+      "古代婚姻关系中男女不平等",
+      "上古有掳掠妇女以为配偶之俗",
+      "上古先民已经知道同姓不婚"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 106,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-107",
+    "type": "single",
+    "question": "“原始文字”指的是",
+    "options": [
+      "图画文字",
+      "图画",
+      "文字图画",
+      "结绳、契刻之类的符号"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 107,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-108",
+    "type": "single",
+    "question": "，对这个字的描述正确的一项是",
+    "options": [
+      "运用了汉字形貌修辞方法：合形",
+      "运用了汉字形貌修辞方法：合文",
+      "运用的是一种合形会意的造字方法：合形",
+      "运用的是一种合形会意的造字方法：合文"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 108,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-109",
+    "type": "single",
+    "question": "2009年，与中国书法等项目一同入选联合国教科文组织《人类非物质文化遗产代表作名录》的是",
+    "options": [
+      "中国二十四节气",
+      "中国活字印刷术",
+      "中国篆刻",
+      "中国绘画"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 109,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-110",
+    "type": "single",
+    "question": "古人常以脱屣、弃屣比喻事情之容易或对人事看得很轻。这里的“屣”指的是",
+    "options": [
+      "木底有齿的鞋",
+      "复底鞋",
+      "草编的鞋",
+      "麻、葛等制成的单底鞋"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 110,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-111",
+    "type": "single",
+    "question": "“冻雨洒窗,东二点,西三点;切瓜分客,横七刀,竖八刀。”请问该段文字中所用的一种汉字形貌修辞方法是",
+    "options": [
+      "拆字",
+      "并字",
+      "减笔",
+      "增笔"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 111,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-112",
+    "type": "multiple",
+    "question": "中国汉字的古代声调与现在声调有所不同。古代汉字声调的四声，分别为",
+    "options": [
+      "平声",
+      "阴平",
+      "上声",
+      "去声",
+      "入声"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 112,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-113",
+    "type": "multiple",
+    "question": "汉字的形体，简称字体，根据字体来分类，下列属于今文字的有",
+    "options": [
+      "甲骨文",
+      "金文",
+      "草书",
+      "楷书",
+      "行书"
+    ],
+    "rawAnswer": [
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 113,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-114",
+    "type": "multiple",
+    "question": "反字的特征主要有",
+    "options": [
+      "字形反置",
+      "字义是原义的颠倒义",
+      "字形倒置",
+      "字义是原义的否定义",
+      "文字前后颠倒，字义没有变化"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 114,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-115",
+    "type": "multiple",
+    "question": "按照增加的方式,我们可以将增笔划分为",
+    "options": [
+      "增加笔画",
+      "增加偏旁部首",
+      "增加构字部件",
+      "直接增笔",
+      "间接增笔"
+    ],
+    "rawAnswer": [
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 115,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-116",
+    "type": "multiple",
+    "question": "篆刻的呼应，即使章法上的两个相同部位彼此遥相呼应，一般有",
+    "options": [
+      "对角呼应",
+      "并头呼应",
+      "首尾呼应",
+      "盘曲呼应",
+      "留红呼应"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 116,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-117",
+    "type": "multiple",
+    "question": "许慎是我国汉代著名的",
+    "options": [
+      "经学家",
+      "文字学家",
+      "语言学家",
+      "文学家",
+      "中国文字学的开拓者"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 117,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-118",
+    "type": "multiple",
+    "question": "增笔与并字的区别主要有",
+    "options": [
+      "增笔的组合部件则有主次之分",
+      "并字的组合部件无主次之分",
+      "增笔前后汉字数量不会发生变化",
+      "并字后汉字数量会有减少",
+      "增笔后汉字的数量会有增加"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 118,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-119",
+    "type": "multiple",
+    "question": "我国古代士以上阶层的男子行冠礼是他们人生中的头一件大事。许多与“冠”有关的词，在男子的一生中占有十分重要的位置。以下表述不正确的有",
+    "options": [
+      "冠者：指成年人。",
+      "冠士：指已行过冠礼的成年之士。",
+      "冠子：指即将行冠礼的男子。",
+      "冠岁：指男子十八岁。",
+      "弱冠：指刚成年。"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 119,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-120",
+    "type": "multiple",
+    "question": "“小妹窗前捉半風，阿兄门前邀双月。”这这两句话中所用的修辞方法主要是",
+    "options": [
+      "对偶",
+      "夸张",
+      "并字",
+      "减笔",
+      "拆字"
+    ],
+    "rawAnswer": [
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 120,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-121",
+    "type": "multiple",
+    "question": "下列作品中,属于曹石珠先生著作的有",
+    "options": [
+      "《形貌修辞学》",
+      "《修辞学发凡》",
+      "《形貌修辞研究》",
+      "《汉字修辞学》",
+      "《汉语修辞美学》"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 121,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-122",
+    "type": "multiple",
+    "question": "拆字的作用",
+    "options": [
+      "直观明了",
+      "幽默诙谐",
+      "委婉含蓄",
+      "曲折隐晦",
+      "有利于培养创新思维能力"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 122,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-123",
+    "type": "multiple",
+    "question": "“姓”的主要作用是",
+    "options": [
+      "明世系",
+      "证血统",
+      "别婚姻",
+      "辨贵贱",
+      "区分等级"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 123,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-124",
+    "type": "multiple",
+    "question": "增笔的作用主要有",
+    "options": [
+      "可以表示繁丰的意义",
+      "具有描绘和情感抒发的功能",
+      "使原本没有关联的事物具有关联性",
+      "可以增加作品的文化内涵",
+      "密切事物之间的联系"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 124,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-125",
+    "type": "multiple",
+    "question": "关于汉字的产生，有许多神话传说，下列神话传说与汉字的起源或产生相关",
+    "options": [
+      "河图洛书",
+      "仓颉作书",
+      "女娲补天",
+      "大禹治水",
+      "后稷作稼"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 125,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-126",
+    "type": "multiple",
+    "question": "根据重合、共用成分的不同，我们可以将汉字合形划分为",
+    "options": [
+      "笔画合形",
+      "偏旁部首合形",
+      "综合合形",
+      "不成字合形",
+      "成字合形"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 126,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-127",
+    "type": "multiple",
+    "question": "汉字崇拜的现象主要包括",
+    "options": [
+      "字圣崇拜",
+      "敬惜字纸",
+      "张贴符箓",
+      "避讳",
+      "测字"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 127,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-128",
+    "type": "multiple",
+    "question": "文字崇拜产生的主要原因有",
+    "options": [
+      "巫术活动对人心理的影响",
+      "对图腾崇拜的继承",
+      "文字是神或圣人创造的",
+      "对汉字造字原则的的敬畏",
+      "文字中隐含着神灵的意旨"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 128,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-129",
+    "type": "multiple",
+    "question": "人们一般认为，汉字起源经历了一个漫长的过程，这个过程大致可以分为三个阶段，这三个阶段分别是",
+    "options": [
+      "结绳",
+      "书契",
+      "图画",
+      "模仿",
+      "创新"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 129,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-130",
+    "type": "multiple",
+    "question": "增笔的特征主要有",
+    "options": [
+      "形式简约,表意繁丰",
+      "从增笔的构成条件看,有原字与将要增加的成分的区别",
+      "有较大的灵活性",
+      "蕴含的具体语义不会随着字形的增加而发生很大的变化",
+      "蕴含的具体语义会随着字形的增加而发生很大的变化"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 130,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-131",
+    "type": "multiple",
+    "question": "汉字“六书”是汉字造字的系统理论和方法，其中比较公认的造字方法有",
+    "options": [
+      "象形",
+      "指事",
+      "会意",
+      "转注",
+      "假借"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 131,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-132",
+    "type": "multiple",
+    "question": "利用汉字的外观形体来修辞的方法主要有",
+    "options": [
+      "借形",
+      "倒字",
+      "合形",
+      "反字",
+      "变形"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 132,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-133",
+    "type": "multiple",
+    "question": "书法技艺的三要素是",
+    "options": [
+      "章法布局",
+      "横排竖排",
+      "点画用笔",
+      "结体取势",
+      "字体变化"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 133,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-134",
+    "type": "multiple",
+    "question": "下列各组文字中，造字方法与“木”相同的有",
+    "options": [
+      "日、月、水、火",
+      "口、目、上、下",
+      "鱼、鹿、象、马",
+      "刀、刃、本、末",
+      "休、看、玉、糸"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 134,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-135",
+    "type": "multiple",
+    "question": "倒字的特征主要有",
+    "options": [
+      "字义是原义的否定义",
+      "以形示意,直观明了",
+      "字形倒置,视觉效果明显",
+      "不利用字义只利用字形",
+      "字形反置,视觉效果明显"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 135,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-136",
+    "type": "multiple",
+    "question": "“介”有“大”、“小”二义；“落”有“终”、“始”二义，“受”兼“施”、“受”二义，等等。这一类“反训”字，是中华民族智慧的显现，反映了",
+    "options": [
+      "中华民族的哲学思辩性",
+      "中国社会制度的变迁",
+      "中国传统的认知方式",
+      "西方社会的认知方式",
+      "中华民族传统的道德观"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 136,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-137",
+    "type": "multiple",
+    "question": "下列属于古文经学家的有",
+    "options": [
+      "董仲舒",
+      "班固",
+      "贾逵",
+      "许慎",
+      "郑玄"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 137,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-138",
+    "type": "multiple",
+    "question": "联边的特征主要有",
+    "options": [
+      "一般是3个或3个以上偏旁相同的汉字的连用",
+      "偏旁连用是作者为了达到一定的修辞目的有意而为",
+      "亦图亦文,图文互动",
+      "以视觉传播见长,同时适宜听觉传播",
+      "具有独特的汉民族文化的特征"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 138,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-139",
+    "type": "multiple",
+    "question": "借形的作用主要有",
+    "options": [
+      "字形倒置,视觉效果明显",
+      "直观形象,传播效果好",
+      "经济简省,化繁为简",
+      "能准确揭示事物典型特征",
+      "字义是原义的否定义"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 139,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-140",
+    "type": "multiple",
+    "question": "下列各项对应正确的有",
+    "options": [
+      "日、月、水、火 象形",
+      "上、下、鱼、马 指事",
+      "武、信、从、林 会意",
+      "江、河、固、阀 形声",
+      "北、令、考、老 假借"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 140,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-141",
+    "type": "multiple",
+    "question": "与头衣有关的汉字，主要有冠、冕、弁、胄、帽、巾、帻。其中平民老百姓的头衣主要有",
+    "options": [
+      "冠",
+      "弁",
+      "帽",
+      "巾",
+      "帻"
+    ],
+    "rawAnswer": [
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 141,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-142",
+    "type": "multiple",
+    "question": "汉字的作用主要有",
+    "options": [
+      "记录语言，使我们的语言具有了超越时空的作用",
+      "使我们思维更加发达，变得更加聪明",
+      "使我们能够从容地审视和整理语言的规则，使汉语言更加完善",
+      "为我国科学文化的建立和发展准备了必要条件",
+      "利于维护我们国家的统一"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 142,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-143",
+    "type": "multiple",
+    "question": "简述减笔的特点",
+    "options": [
+      "减笔多用表示“减损”意义的汉字来表示",
+      "减笔=被减损的汉字+表示减损意义的汉字+将要减损的部件",
+      "减笔在减损笔画时有较大的灵活性",
+      "减笔的本质,是从一个固定的汉字中减去一些笔画",
+      "减笔后汉字数量会发生变化"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 143,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-144",
+    "type": "multiple",
+    "question": "联边的作用主要有",
+    "options": [
+      "联边具有以形示意的作用",
+      "联边具有情景再现的功能",
+      "联边能激发人们的联想,",
+      "有利于营造氛围",
+      "有利于强化诉求"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 144,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-145",
+    "type": "multiple",
+    "question": "中国的篆刻艺术之所以丰富多彩，一个重要的因素就是印文的形体美，主要表现在以下两方面",
+    "options": [
+      "线条",
+      "色彩",
+      "明暗",
+      "章法",
+      "聚散"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 145,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-146",
+    "type": "multiple",
+    "question": "《说文解字》的价值和贡献主要有",
+    "options": [
+      "并发展了先秦以来关于汉字构造的“六书”理论",
+      "第一次全面而系统地研究了汉字的形音义",
+      "首创了符合汉字特点的部首编纂法",
+      "保存了大量小篆及其以前的古文字资料",
+      "创造了结合字义和字音分析汉字字形的科学方法"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 146,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-147",
+    "type": "multiple",
+    "question": "世界上最古老的四大自源文字分别是",
+    "options": [
+      "两河流域的楔形文字",
+      "中国商朝甲骨文",
+      "中国纳西族的东巴文",
+      "古埃及的圣书字",
+      "玛雅文字"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 147,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-148",
+    "type": "multiple",
+    "question": "历代对于《说文解字》都有许多学者进行研究，清朝时研究最为兴盛。通常所谓的“说文四大家”是",
+    "options": [
+      "段玉裁",
+      "郑玄",
+      "桂馥",
+      "王筠",
+      "朱骏声"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 148,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-149",
+    "type": "multiple",
+    "question": "汉字形貌修辞和字体设计的相同点主要有",
+    "options": [
+      "都有相同的功能",
+      "都以汉字形貌作为创作的元素",
+      "都追求“以形示意”的视觉效果。",
+      "都有相同的技巧和方法。",
+      "都追求装饰性"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 149,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-150",
+    "type": "multiple",
+    "question": "汉字的文化学意义主要体现在以下方面",
+    "options": [
+      "汉字是语音文字不是语素文字",
+      "汉字是中国社会变迁和文明过渡的真实记录",
+      "汉字真实地展现了中华民族传统的道德观念",
+      "汉字呈现了中国传统的认知方式、文化心理等内隐文化结构",
+      "汉字呈现了中国传统的文化心理"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 150,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-151",
+    "type": "multiple",
+    "question": "利用汉字的结构形体来修辞的方法主要有",
+    "options": [
+      "拆字",
+      "并字",
+      "增笔",
+      "减笔",
+      "合形"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 151,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-152",
+    "type": "multiple",
+    "question": "公元前中国开始向外输出蚕丝和丝织品，“丝绸之路”因此得名。中国丝绸种类多，绣工巧，织造技术高超，图案花纹精美，在世界上一直享有盛誉。所以， 有“丝国”之称。称中国为“丝国”的是",
+    "options": [
+      "古希腊人",
+      "古埃及人",
+      "印度人",
+      "古罗马人",
+      "特洛伊人"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 152,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-153",
+    "type": "multiple",
+    "question": "并字的特征主要有",
+    "options": [
+      "几个汉字临时组合成新的表意单位",
+      "字义是原义的颠倒义",
+      "带有很大的灵活性和随机性",
+      "运用并字后,文字的数量一般会有减少",
+      "运用并字后,文字的数量一般会有增加"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 153,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-154",
+    "type": "multiple",
+    "question": "篆刻的章法布局需遵循一定的基本原则，主要包括",
+    "options": [
+      "平稳匀称",
+      "挪让呼应",
+      "留红空白",
+      "盘曲变化",
+      "疏密统一"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 154,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-155",
+    "type": "multiple",
+    "question": "汉字“整（合）体思维”的主要特征是",
+    "options": [
+      "由繁入简",
+      "举一反三",
+      "触类旁通",
+      "由感性到理性",
+      "由内而外"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 155,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-156",
+    "type": "multiple",
+    "question": "许慎编纂《说文解字》的目的是",
+    "options": [
+      "提高古文经学的地位",
+      "标新立异，以示与众不同",
+      "填补历史空白",
+      "提高小篆的地位",
+      "从根本上纠正任意说解文字的混乱现象"
+    ],
+    "rawAnswer": [
+      0,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 156,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-157",
+    "type": "multiple",
+    "question": "下列文字中，哪些可以算作“原始文字”",
+    "options": [
+      "图画文字",
+      "甲骨文",
+      "文字图画",
+      "东巴文",
+      "玛雅文字"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 157,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-158",
+    "type": "multiple",
+    "question": "借形的特征主要有",
+    "options": [
+      "所借字形与所描写对象之间存在形似关系",
+      "同一个汉字的形貌可以用来描写不同的事物",
+      "字形倒置，视觉效果明显",
+      "所借用汉字多是常用字",
+      "不利用字义只利用字形"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 158,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-159",
+    "type": "multiple",
+    "question": "合形的特征主要有",
+    "options": [
+      "多用变通的方式，创新性强",
+      "采用笔画、偏旁部首（部件）或者成字重合、共用的方法",
+      "亦图亦文，图文互动",
+      "以视觉传播见长，不适宜听觉传播",
+      "多存现于频繁出现的词语中间，以正面诉求为主"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 159,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-160",
+    "type": "multiple",
+    "question": "并字的作用主要有",
+    "options": [
+      "风趣幽默",
+      "解颐益智",
+      "直观明了",
+      "新颖独特",
+      "有利于加深读者的印象"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 160,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-161",
+    "type": "multiple",
+    "question": "下列各选项中，文字形成的方法都相同的有",
+    "options": [
+      "上、下、虎、象",
+      "山、月、鱼、鹿",
+      "武、信、从、林",
+      "江、河、固、阀",
+      "北、令、其、莫"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 161,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-162",
+    "type": "multiple",
+    "question": "汉字“象思维”的主要特征是",
+    "options": [
+      "由繁入简",
+      "由具体到抽象",
+      "由表及里",
+      "由感性到理性",
+      "由内而外"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 162,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-163",
+    "type": "multiple",
+    "question": "减笔的作用主要有",
+    "options": [
+      "形式简约，表意繁丰",
+      "表现形式灵活，有利于推陈出新",
+      "运用减笔后，文字的数量一般会有减少",
+      "蕴含的具体语义不会随着字形的减损而发生很大的变化",
+      "减笔形式与内容是统一的"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 163,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-164",
+    "type": "multiple",
+    "question": "拆字的特征主要有",
+    "options": [
+      "可以不拘“六书”的约束",
+      "拆分后汉字的数量一般会有增加",
+      "仅限于把合体字拆成几个独立的汉字",
+      "拆分后的汉字不一定刚好构成被拆分的汉字",
+      "追求视觉冲击"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 164,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-165",
+    "type": "multiple",
+    "question": "倒字的作用主要有",
+    "options": [
+      "视觉冲击力强",
+      "言简意赅",
+      "易于增强受众的记忆",
+      "能够引起受众丰富的联想",
+      "有利于提升作品的韵味"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 165,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-166",
+    "type": "multiple",
+    "question": "合形的作用主要有",
+    "options": [
+      "视觉冲击力强,传播效果好",
+      "以形示意,直观明了",
+      "图文共建,寓意繁丰",
+      "增加作品的文化内涵",
+      "更准确揭示作品主题"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 166,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-167",
+    "type": "multiple",
+    "question": "我国古代士以上阶层的男子行冠礼是他们人生中的头一件大事。许多与“冠”有关的词，在男子的一生中占有十分重要的位置。以下表述正确的有",
+    "options": [
+      "冠字：古代男子二十岁而冠，并赐以字。",
+      "冠士：指已行过冠礼的成年之士。",
+      "冠子：指即将行冠礼的男子。",
+      "冠岁：指男子二十岁。",
+      "弱冠：指还没有成年。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 167,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-168",
+    "type": "multiple",
+    "question": "汉字思维主要包含",
+    "options": [
+      "逻辑思维",
+      "象思维",
+      "人本思维",
+      "整（合）体思维",
+      "哲理思维"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 168,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-169",
+    "type": "multiple",
+    "question": "汉字的形体，简称字体，根据字体来分类，下列属于古文字的有",
+    "options": [
+      "甲骨文",
+      "金文",
+      "大篆",
+      "隶书",
+      "楷书"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 169,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-170",
+    "type": "judgment",
+    "question": "在运用和理解减笔时，必须遵守汉字的原有结构和造字方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 170,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-171",
+    "type": "judgment",
+    "question": "许慎创造了先秦以来关于汉字构造的“六书”理论，为中国文字学的创建和发展奠定了坚实的基础。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 171,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-172",
+    "type": "judgment",
+    "question": "读者在接受并字修辞方法时,必须把作者已经拆分的汉字合并起来。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 172,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-173",
+    "type": "judgment",
+    "question": "汉字发展成为较为完整的记录语言的符号体系，约在周代。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 173,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-174",
+    "type": "judgment",
+    "question": "结绳是人类用以记事的一种普遍方法，是文字产生的标志。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 174,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-175",
+    "type": "judgment",
+    "question": "合形也要变化汉字的形体,合形的结果是形成新的汉字,产生新的读音。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 175,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-176",
+    "type": "judgment",
+    "question": "上古时代等级分明，衣帽穿戴成了地位的标志。古代贵族男子的“头衣”一般有冕、冠、弁、巾、帻等。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 176,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-177",
+    "type": "judgment",
+    "question": "汉代主要的冠有：冕冠、通天冠、长冠、进贤冠、武冠等等。不同身份、不同场合所戴冠帽有严格规定，进贤冠是专门为武职人员所佩戴。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 177,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-178",
+    "type": "judgment",
+    "question": "书法，是中国特有的一种传统艺术，被誉为“无言的诗、无行的舞、无图的画、无声的乐”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 178,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-179",
+    "type": "judgment",
+    "question": "汉代著名书法家张旭，世称“草圣”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 179,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-180",
+    "type": "judgment",
+    "question": "“仓颉造字说”在战国时即已流行。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 180,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-181",
+    "type": "judgment",
+    "question": "运用拆字修辞方法后，汉字的数量一般会有减少。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 181,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-182",
+    "type": "judgment",
+    "question": "借形仅仅借用字形,“以字形示意,不涉及字义”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 182,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-183",
+    "type": "judgment",
+    "question": "“六书”的这个名词始见于《周礼·地官·保氏》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 183,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-184",
+    "type": "judgment",
+    "question": "最初，“文”与“字”是有差别的，“文”相当于今天的合体字，“字”相当于独体字。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 184,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-185",
+    "type": "judgment",
+    "question": "唐代欧阳询的《九成宫醴泉铭》被后世誉为“天下第一楷书”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 185,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-186",
+    "type": "judgment",
+    "question": "古代诗歌中经常使用音韵手段来增强作品的感染力，提高其艺术美感",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 186,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-187",
+    "type": "judgment",
+    "question": "借形修辞就具有很大的灵活性和创新性,同一个汉字的形貌可以用来描写不同的事物。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 187,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-188",
+    "type": "judgment",
+    "question": "在运用和理解增笔时,必须遵守汉字的原有结构和造字方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 188,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-189",
+    "type": "judgment",
+    "question": "从部首排列来看，《说文解字》是按照形体相似或者意义相近的原则来排列的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 189,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-190",
+    "type": "judgment",
+    "question": "汉字中的象思维是指汉字创造和运用过程中，沿用象形文字系统所呈现出的思维方式和规律。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 190,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-191",
+    "type": "judgment",
+    "question": "姓产生后，世代相传，一般不会更改，而氏则随着封邑、官职的改变而改变。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 191,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-192",
+    "type": "judgment",
+    "question": "为了增强文字的表意功能,提高表达效果,有意识地将两个及以上文字的完整或部分字形重合、共用,这种修辞方法就叫做合形。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 192,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-193",
+    "type": "judgment",
+    "question": "《说文解字》中说：“姓，人所生也。古之神圣人，母感天而生子，故称天子。这说明在古人的观念里，孩子的血统以父亲为主，一般都随父姓。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 193,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-194",
+    "type": "judgment",
+    "question": "《说文解字》：后，继君体也。像人之形。施令以告四方……发号者，君后也。凡后之属皆从后。可见，“后”有君主之意，是父系氏族社会的写照。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 194,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-195",
+    "type": "judgment",
+    "question": "合形来源于民间吉利语合文。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 195,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-196",
+    "type": "judgment",
+    "question": "在秦朝及以后的汉代，人们才开始对古文字进行研究。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 196,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-197",
+    "type": "judgment",
+    "question": "所谓“人本思维”即由认识自身开始，再推己及人，再由人推及宇宙万物。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 197,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-198",
+    "type": "judgment",
+    "question": "倒字只利用字形,不利用字义,却使倒排的汉字增加了语言信息。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 198,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-199",
+    "type": "judgment",
+    "question": "借形不是汉字所特有,在语言表达中,既可以借用汉字形体,也可以借用外文字母形体,都能取得很好的修辞效果。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 199,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-200",
+    "type": "judgment",
+    "question": "汉字造字的历史凭借仓颉造字的神话得以流传，仓颉造字的传说，丰富了我们民族的文化宝库。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 200,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-201",
+    "type": "judgment",
+    "question": "履是古代鞋子的总称。隋唐以前一般不称“鞋”而称为“履”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 201,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-202",
+    "type": "judgment",
+    "question": "“古文经”则是汉代时发现的秦以前用古文字书写的经书。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 202,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-203",
+    "type": "judgment",
+    "question": "姓氏的产生，标志着从群婚制到以血缘关系的婚姻制的转变，这是人类文明进步的一个重要里程碑。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 203,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-204",
+    "type": "judgment",
+    "question": "拆字是利用汉字的结构形体作为修辞材料的一种汉字修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 204,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-205",
+    "type": "judgment",
+    "question": "使用并字修辞方法后汉字的数量会有增加,拆字后汉字数量会有减少。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 205,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-206",
+    "type": "judgment",
+    "question": "“缯”与“帛”都是古代丝织品之总称。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 206,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-207",
+    "type": "judgment",
+    "question": "拆字前后汉字数量会发生变化,一般来说文字数量会有增加,减笔也是如此,减笔后汉字数量会有减少。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 207,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-208",
+    "type": "judgment",
+    "question": "汉字从甲骨文到小篆，可称为古文字，从隶书到草书、楷书、行书可称为今文字。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 208,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-209",
+    "type": "judgment",
+    "question": "字圣崇拜、谶语等等，都是封建迷信的东西，应该彻底剔除。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 209,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-210",
+    "type": "judgment",
+    "question": "拆字一个很重要的特征是“作者合，读者离”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 210,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-211",
+    "type": "judgment",
+    "question": "可能是在汉朝，我国最早的衣裳制度的基本形式上衣下裳制已经形成。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 211,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-212",
+    "type": "judgment",
+    "question": "汉字中的象思维就是形象思维。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 212,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-213",
+    "type": "judgment",
+    "question": "既然是一种典型的修辞方法,形成不规范字或表意符号也就是情理之中的事,所以,运用增笔没有必要对不规范的文字做补充说明。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 213,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-214",
+    "type": "judgment",
+    "question": "修辞学是提高语言表达技巧的一门学问。汉字不过是记录汉语的书写符号系统，所以汉字不可以修辞。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 214,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-215",
+    "type": "judgment",
+    "question": "在近体诗中，汉字的韵律美可以通过平仄与押韵得到充分体现。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 215,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-216",
+    "type": "judgment",
+    "question": "并字是利用汉字的外观形体作为修辞材料的一种汉字修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 216,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-217",
+    "type": "judgment",
+    "question": "中国篆刻是以篆书为主的书法与镌刻相结合来制作印章的艺术。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 217,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-218",
+    "type": "judgment",
+    "question": "“六书”不是许慎首创，早在《周礼·保氏》中就有这样的记载：“六书：象形、会意、转注、处事、假借、谐声也。”因此，早在周代“六书”理论已经成熟。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 218,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-219",
+    "type": "judgment",
+    "question": "联边不适宜听觉传播，仅适宜视觉传播。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 219,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-220",
+    "type": "judgment",
+    "question": "倒字是利用汉字的外观形体作为修辞材料的一种汉字修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 220,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-221",
+    "type": "judgment",
+    "question": "并字前后汉字数量不会发生变化，增笔后汉字数量会有减少。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 221,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-222",
+    "type": "judgment",
+    "question": "篆刻艺术，就是按照已经写好的书法或画好的图像，在金属、竹木、玉、石等印材上进行镌刻的艺术，只具有审美价值而不具有实用价值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 222,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-223",
+    "type": "judgment",
+    "question": "在字义取舍方面,汉字形貌修辞一般“仗义借形”,而汉字字体设计往往“舍义借形”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 223,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-224",
+    "type": "judgment",
+    "question": "“敬惜字纸”这种理念和做法的存在，直接反映出人们对文字的尊崇和膜拜的文化心理。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 224,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-225",
+    "type": "judgment",
+    "question": "“糸”[mì]字是个象形字。甲骨文字形，一端象丝束的绪，一端象丝束的头，中间是丝绞。本义:细丝。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 225,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-226",
+    "type": "judgment",
+    "question": "“今文经”是指汉代用当时通行的小篆书写的经书。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 226,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-227",
+    "type": "judgment",
+    "question": "减笔仅包括笔画的减少,不包括偏旁部首(或者构字部件)的减少。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 227,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-228",
+    "type": "judgment",
+    "question": "姓所以别贵贱，贵者有姓氏，贱者有名无姓。氏无所谓贵贱。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 228,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-229",
+    "type": "judgment",
+    "question": "读者在接受拆字修辞方法时，必须把作者已经组合起来的汉字拆分开来。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 229,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-230",
+    "type": "judgment",
+    "question": "反字是利用汉字的结构形体作为修辞材料的一种汉字修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 230,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-231",
+    "type": "judgment",
+    "question": "在古代，我国服饰与政治、道德紧密相联，在形制、色泽、质料及图案上有着严格的区分。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 231,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-232",
+    "type": "judgment",
+    "question": "形貌修辞中的借形即借用形状来描摹事物，以达到理想表达效果的修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 232,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-233",
+    "type": "judgment",
+    "question": "“纺，网丝也。”即“纺”的最初义是“纺织”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 233,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-234",
+    "type": "judgment",
+    "question": "借形修辞仅仅利用笔画较少的汉字来描写事物。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 234,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-235",
+    "type": "judgment",
+    "question": "讯木，就是在木棍上刻上各种符号，以此来讯问木头，获得所传递信息，或作为使者身份的证明。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 235,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-236",
+    "type": "judgment",
+    "question": "契刻符号只是一种记事的符号，不是文字。这些符号应是原始文字的一个源头。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 236,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-237",
+    "type": "judgment",
+    "question": "运用减笔时，表示减省意义的汉字必须出现。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 237,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-238",
+    "type": "judgment",
+    "question": "合形大多不依赖字义,不需要通过字义增加作品的文化内涵或主题的明确性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 238,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-239",
+    "type": "judgment",
+    "question": "结珠，将有大有小，并有各种颜色的贝壳串联在一起，用以记载历史或部落间的约定。这种方法印第安人也用过。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 239,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-240",
+    "type": "judgment",
+    "question": "甲骨文“女”字像两臂背缚跪倒之形。由此可见，封建社会及以前，妇女在家庭中地位很低。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 240,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-241",
+    "type": "judgment",
+    "question": "联边是为了增强语言文字的表意功能和视觉效果,有意识地将3个及其以上相同偏旁或部首的文字连用的一种修辞方法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 241,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-242",
+    "type": "judgment",
+    "question": "拆字必须要遵循汉字构字的理据,遵守汉字造字“六书”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 242,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-243",
+    "type": "judgment",
+    "question": "在中华民族的文明史上，制衣材料大致经历了以下的发展过程：以草叶、兽皮为衣到以纺织品为衣。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 243,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-244",
+    "type": "judgment",
+    "question": "首次全面而系统地研究了汉字的字形、字音和字义的文字学著作是《说文解字》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 244,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-245",
+    "type": "judgment",
+    "question": "篆刻与书法密切相关，因印面文字以篆书为主，故称“篆刻”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 245,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-246",
+    "type": "judgment",
+    "question": "中国书法艺术是以形写神的艺术，神形统一是书法的最高境界。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 246,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-247",
+    "type": "judgment",
+    "question": "冠士是指带帽子的男士。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 247,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-248",
+    "type": "judgment",
+    "question": "汉字是黄帝的史官仓颉创造的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 248,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-249",
+    "type": "judgment",
+    "question": "结绳即在绳子上打结，其意图是用来计数或者记录事件发生地点，通过所结绳数来提醒记忆。所结之绳就是最早的文字。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 249,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-250",
+    "type": "judgment",
+    "question": "相字、谣谶等类似这种认为文字有某种神秘力量能预测未来，决定人生命运的观念，从深层次来讲，是文字崇拜泛化的表现之一。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "暂无解析",
+    "source": "刷题小站 · 学习通自测",
+    "sourceId": 250,
+    "lectureId": 1,
+    "category": "全部题目"
+  }
+]

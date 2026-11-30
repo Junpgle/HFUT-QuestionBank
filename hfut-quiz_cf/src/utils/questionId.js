@@ -5,6 +5,8 @@ export const getQuestionSubjectId = (questionId) => {
     const idx = qid.lastIndexOf('-Q');
     return idx > 0 ? qid.slice(0, idx) : null;
   }
+  const courseQuiz=qid.match(/^CQL-(XINGCE-2026-SPRING|HANZI|CAREER|SOCIOLOGY)-\d+$/);
+  if(courseQuiz)return 'cql-'+courseQuiz[1].toLowerCase();
   if (qid.startsWith('RELICS-')) return 'cultural-relics';
   if (qid.startsWith('ENG-CUL-')) return 'english-culture';
   if (qid.startsWith('HGD-MG-')) return 'hgdmy-maogai';

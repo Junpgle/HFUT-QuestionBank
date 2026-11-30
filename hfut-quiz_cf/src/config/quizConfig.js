@@ -1,4 +1,5 @@
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
+import { COURSE_QUIZ_BANKS } from '../utils/courseQuizBanks.js';
 import { SMART_ACADEMY_BANKS } from '../utils/smartAcademyBanks.js';
 
 import packageInfo from '../../package.json' with { type: 'json' };
@@ -39,6 +40,7 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 ];
 
 export const SUBJECTS = [
+  ...COURSE_QUIZ_BANKS,
   {
     id: 'innovation',
     name: '创新创业',

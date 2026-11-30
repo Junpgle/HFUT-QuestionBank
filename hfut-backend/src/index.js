@@ -619,6 +619,9 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     } else if (['hgdmy-sizheng','hgdmy-mayuan','hgdmy-jingang','hgdmy-xigai','hgdmy-xingce','hgdmy-gongtongti'].includes(subject)) {
       querySql += ' AND question_id LIKE ?';
       params.push('HGD-'+subject.slice(6).toUpperCase()+'-%');
+    } else if (["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].includes(subject)) {
+      querySql += ' AND question_id LIKE ?';
+      params.push('CQL-'+subject.slice(4).toUpperCase()+'-%');
     } else if (subject === 'innovation') {
       querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
     }

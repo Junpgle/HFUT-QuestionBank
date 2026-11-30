@@ -23,7 +23,9 @@ import {
 } from './config/quizConfig';
 import { Markdown } from './components/Markdown';
 import { formatDate } from './utils/date';
-import { normalizeQuestionId } from './utils/questionId';
+import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
+import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
+import { normalizeQuestionId, getQuestionSubjectId } from './utils/questionId';
 import { parseCulturalRelicsJson, RELICS_SUBJECT_ID, RELICS_CHAPTERS } from './utils/culturalRelics.js';
 import { safeGet, safeSet } from './utils/storage';
 import {
@@ -47,6 +49,8 @@ const safeText = (v) => (typeof v === 'string' ? v : (v ? String(v) : ''));
 
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
+  const subject=SUBJECTS.find(s=>s.id===getQuestionSubjectId(normId));
+  if(subject?.courseQuizBank||subject?.smartAcademySlug)return {label:subject.shortName||subject.name,cls:'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'};
   if (normId.startsWith('RELICS-')) {
     return { label: '文物精品', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300' };
   }
@@ -86,6 +90,7 @@ function Report() {
   const [customSubjects, setCustomSubjects] = useState([]);
   const allSubjects = useMemo(() => [...(currentUser?SUBJECTS:[]), ...customSubjects], [currentUser,customSubjects]);
   const [customBanks, setCustomBanks] = useState({});
+  const [extraBanks,setExtraBanks]=useState({});
 
   const [selectedSubject, setSelectedSubject] = useState(() => {
     const hash = window.location.hash;
@@ -278,6 +283,22 @@ function Report() {
         }
       };
 
+      const loadExtraBanks=async()=>{
+        const banks={};
+        await Promise.all(SUBJECTS.filter(s=>s.courseQuizBank||s.smartAcademySlug).map(async subject=>{
+          try{
+            const cacheKey=getBankCacheKey(subject.id),verKey=getBankCacheVersionKey(subject.id);
+            const [cached,version]=await Promise.all([safeGet(cacheKey),safeGet(verKey)]);
+            if(Number(version)===BANK_CACHE_VERSION&&cached&&Object.values(cached).flat().length){banks[subject.id]=cached;return;}
+            const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
+            if(!res.ok)throw Error('HTTP '+res.status);
+            const bank=(subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+            banks[subject.id]=bank;
+            await safeSet(cacheKey,bank);await safeSet(verKey,BANK_CACHE_VERSION);
+          }catch(e){console.warn('题库加载失败',subject.id,e);}
+        }));
+        setExtraBanks(banks);
+      };
       // 6. 加载自定义学科列表与本地自定义题库
       const loadCustom = async () => {
         try {
@@ -321,7 +342,7 @@ function Report() {
 
       await Promise.all([
         cloudPromise,
-        ...(currentUser?[loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics()]:[]),
+        ...(currentUser?[loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics(),loadExtraBanks()]:[]),
         loadCustom(),
         loadLocalProgress()
       ]);
@@ -360,20 +381,8 @@ function Report() {
 
   const matchesSubject = (questionId) => {
     const qid = String(questionId || '');
-    const isMaogai = qid.startsWith('MG-');
-    const isHgdmy = qid.startsWith('HGD-MG-') || qid.startsWith('HGD-MG');
-    const isEnglishCulture = qid.startsWith('ENG-CUL-');
-    const isCulturalRelics = qid.startsWith('RELICS-');
-    const isCustom = qid.startsWith('custom_');
     if (!currentUser&&(!selectedSubject||!selectedSubject.startsWith('custom_')))return false;
-    if (selectedSubject && selectedSubject.startsWith('custom_')) {
-      return qid.startsWith(selectedSubject);
-    }
-    if (selectedSubject === 'maogai') return isMaogai && !isHgdmy;
-    if (selectedSubject === 'hgdmy-maogai') return isHgdmy;
-    if (selectedSubject === 'english-culture') return isEnglishCulture;
-    if (selectedSubject === RELICS_SUBJECT_ID) return isCulturalRelics;
-    return !isMaogai && !isHgdmy && !isEnglishCulture && !isCustom && !isCulturalRelics;
+    return getQuestionSubjectId(normalizeQuestionId(qid))===selectedSubject;
   };
 
   const activeHistory = useMemo(
@@ -439,6 +448,9 @@ function Report() {
           }
         }
       }
+    } else if (normalizedQid.startsWith('CQL-')||SUBJECTS.some(s=>s.smartAcademySlug&&s.id===getQuestionSubjectId(normalizedQid))) {
+      const bank=extraBanks[getQuestionSubjectId(normalizedQid)]||{};
+      for(const rows of Object.values(bank)){const q=rows.find(i=>i.id===normalizedQid);if(q)return q;}
     } else if (normalizedQid.startsWith('RELICS-')) {
       for (const chId in culturalRelicsBank) {
         const q = culturalRelicsBank[chId]?.find((i) => i.id === normalizedQid);
@@ -804,11 +816,11 @@ function Report() {
 
   const currentSubjectObj = allSubjects.find((sub) => sub.id === selectedSubject);
 
-  const activeBank = selectedSubject && selectedSubject.startsWith('custom_')
+  const activeBank = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (customBanks[selectedSubject] || {})
     : (selectedSubject === 'maogai' ? maogaiBank : selectedSubject === 'hgdmy-maogai' ? hgdmyMaogaiBank : selectedSubject === 'english-culture' ? englishCultureBank : selectedSubject === RELICS_SUBJECT_ID ? culturalRelicsBank : innovationBank);
 
-  const activeChapters = selectedSubject && selectedSubject.startsWith('custom_')
+  const activeChapters = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (currentSubjectObj?.lectures || [])
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
@@ -944,7 +956,7 @@ function Report() {
             {activeChapters.map((l) => {
               const total = activeBank[l.id]?.length || 0;
               const done = [...activeBrushed].filter((id) => {
-                if (selectedSubject && selectedSubject.startsWith('custom_')) {
+                if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||selectedSubject?.startsWith('custom_')) {
                   const qDetails = getQuestionDetails(id);
                   return qDetails && qDetails.category === l.name;
                 }

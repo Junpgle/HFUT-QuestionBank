@@ -1,5 +1,6 @@
 // Pure allowlisted source mapping. Never accept a filename or code from a submission.
 export const files=Object.freeze({
+ ...Object.fromEntries(["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].map(id=>[id,id+'.json'])),
  innovation:'innovation.json', maogai:'maogai_full.json', 'hgdmy-maogai':'hgdmy-maogai.json',
  'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,'hgdmy-'+s+'.json']))
@@ -11,6 +12,7 @@ export function locate(data,subject,id){
  else if(subject==='maogai'){rows=data;field='解析';stem='题干';getId=q=>{const x=String(q['题目ID']||'');return x.startsWith('MG-')?x:x.startsWith('MG')?'MG-'+x.slice(2):'MG-'+x;};}
  else if(subject==='hgdmy-maogai'){rows=data.questions||data;field='analysis';stem='stem';getId=(q,i)=>'HGD-MG-'+(i+1);}
  else if(subject==='english-culture'){rows=data.questions||data;getId=(q,i)=>'ENG-CUL-'+(q.source_problem_id||(i+1));}
+ else if(Object.hasOwn(files,subject)&&subject.startsWith('cql-')){rows=data;getId=q=>q.id;}
  else if(subject==='cultural-relics'){rows=data;getId=(q,i)=>'RELICS-'+(i+1);}
  else if(Object.hasOwn(files,subject)&&subject.startsWith('hgdmy-')){rows=data;getId=q=>'HGD-'+subject.slice(6).toUpperCase()+'-'+q.id;}
  else throw Error('unknown subject');

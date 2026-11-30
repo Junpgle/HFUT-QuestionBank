@@ -421,7 +421,7 @@ function App() {
         return p;
     };
     const BATCH_THRESHOLD = 40;
-    const VERSION_CHECK_INTERVAL = 15 * 60 * 1000;
+    const VERSION_CHECK_INTERVAL = 6 * 60 * 60 * 1000;
     const INITIAL_SYNC_COOLDOWN = 2 * 60 * 1000;
     const HEARTBEAT_IDLE_LIMIT = 15 * 60 * 1000;
     const lastActiveAtRef = useRef(Date.now());

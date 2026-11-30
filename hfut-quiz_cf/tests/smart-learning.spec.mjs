@@ -485,16 +485,28 @@ test.describe('wide touch hand layouts',()=>{
   const actions=page.locator('[data-wide-study-actions]'),question=page.locator('[data-wide-study-grid] > :first-child');
   await expect(left).toBeVisible();
   await expect(page.locator('[data-quiz-nav-pill]').getByRole('button',{name:'切换为左手布局'})).toBeVisible();
-  await expect(left).toHaveText('');
+  await expect(left).toHaveText('左手');
+  await expect(page.locator('.wide-quiz-hand-header')).toContainText('答题操作');
   await left.click();await expect(right).toBeVisible();
   expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
   await page.getByRole('button',{name:'下一题',exact:true}).click();
   await expect(page.getByRole('heading',{name:'测试第2题'})).toBeVisible();
   await expect(right).toBeVisible();
   await page.reload();await expect(right).toBeVisible();
+  await expect(right).toHaveText('右手');
   await page.setViewportSize({width:390,height:844});
   await expect(right).toBeHidden();
  });
+ test('memorize mode uses the same labeled hand switch as learning',async({page})=>{
+ await page.goto(url+'?wide-quiz=memorize');
+ const left=button(page,'切换为左手布局'),right=button(page,'切换为右手布局');
+ await expect(page.locator('.wide-quiz-hand-header')).toContainText('背题操作');
+ await expect(left).toHaveText('左手');
+ await left.click();await expect(right).toHaveText('右手');
+ await page.getByRole('button',{name:'记住了，下一题',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'测试第2题'})).toBeVisible();
+ await expect(right).toBeVisible();
+});
 });
 test('desktop mouse layout hides the hand switch even when a left preference exists',async({page})=>{
  await page.setViewportSize({width:1280,height:800});

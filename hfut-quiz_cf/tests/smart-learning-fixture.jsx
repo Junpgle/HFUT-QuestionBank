@@ -41,12 +41,14 @@ function Fixture(){
 }
 function WideQuizFixture(){
   const [index,setIndex]=useState(0);
+  const isQuiz=new URLSearchParams(location.search).get('wide-quiz')!=='memorize';
+  const next=()=>setIndex(i=>Math.min(bank[1].length-1,i+1));
   return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">
-    <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode="quiz" isQuiz onExit={()=>{}} onChangeQuestion={setIndex}/>
+    <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode={isQuiz?"quiz":"memorize"} isQuiz={isQuiz} onExit={()=>{}} onChangeQuestion={setIndex}/>
     <div className="flex-1 p-4">
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
         <div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>
-        <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz onPrev={()=>setIndex(i=>Math.max(0,i-1))} onNext={()=>setIndex(i=>Math.min(bank[1].length-1,i+1))}/>
+        <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>setIndex(i=>Math.max(0,i-1))} onNext={next} onMemorizeNext={next}/>
       </div>
     </div>
   </div>;

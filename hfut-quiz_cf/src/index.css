@@ -202,3 +202,32 @@ html { overscroll-behavior-x: none; }
   [data-wide-study="learning"] [data-wide-study-actions] kbd { display: none; }
   [data-wide-study="learning"] [data-wide-study-actions] > :first-child { flex-wrap: wrap; }
 }
+
+
+/* Match the smart-learning action card only in the touch-wide quiz layout. */
+.wide-quiz-hand-header { display: none; }
+@media (min-width: 768px) and (any-pointer: coarse) {
+  [data-wide-study="quiz"] [data-quiz-nav-pill] {
+    width: 100%;
+    border-radius: 1.5rem;
+    padding: 0.75rem;
+  }
+  [data-wide-study="quiz"] .wide-quiz-hand-header {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  [data-wide-study="quiz"] .wide-quiz-hand-header > .wide-hand-toggle {
+    margin-left: auto;
+  }
+  [data-wide-study="quiz"] [data-quiz-nav-pill] > button[data-quiz-action] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.75rem 0.5rem;
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    gap: 0.25rem;
+    border-radius: 0.75rem;
+  }
+}

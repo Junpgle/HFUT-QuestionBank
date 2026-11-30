@@ -11,7 +11,7 @@ function fixture(){
  const sqlite=new DatabaseSync(':memory:');
  sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE Users(id INTEGER PRIMARY KEY,email_verified INTEGER); INSERT INTO Users VALUES(1,1),(2,1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER,resumed_at TEXT);');
  sqlite.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
- const db={prepare(sql){return {bind(...args){return {run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),first:async()=>sqlite.prepare(sql).get(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})};}};}};
+ const db={prepare(sql){const bound=(...args)=>({run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),first:async()=>sqlite.prepare(sql).get(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})});return {...bound(),bind:bound};}};
  const routes=new Map();
  registerBankContributionRoutes({get:(p,h)=>routes.set('GET '+p,h),post:(p,h)=>routes.set('POST '+p,h)});
  const call=(method,path,data,uid=1,token='')=>routes.get(method+' '+path)({env:{DB:db,QBANK_CORRECTION_SECRET:secret},get:()=>({id:uid}),req:{text:async()=>JSON.stringify(data),header:k=>k==='Authorization'?token:undefined},header:()=>{},json:(data,status=200)=>({status,data})});

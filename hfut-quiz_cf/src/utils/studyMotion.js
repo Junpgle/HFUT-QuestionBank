@@ -114,12 +114,15 @@ export function swipeDirection(dx,dy){
 // 只允许从题干开始；按钮、翻译词、输入框及文本选择都不参与手势。
 export function useQuestionSwipe(onNavigate,questionKey){
   const start=useRef(null),surface=useRef(null);
+  const enabled=Boolean(onNavigate);
   useLayoutEffect(()=>{
+    if(!enabled)return;
     const reset=()=>{start.current=null;surface.current?.style.removeProperty('--qbank-swipe-x');surface.current=null;};
     const events=[[window,'blur'],[window,'pagehide'],[window,'pageshow'],[window,'resize'],[document,'visibilitychange'],[document,'fullscreenchange'],[document,'webkitfullscreenchange']];
     for(const [target,name] of events)target.addEventListener(name,reset);
     return ()=>{reset();for(const [target,name] of events)target.removeEventListener(name,reset);};
-  },[questionKey,Boolean(onNavigate)]);
+  },[questionKey,enabled]);
+  if(!enabled)return {};
   return {
     onTouchStart:e=>{
       start.current=null;
@@ -150,18 +153,22 @@ export function useQuestionSwipe(onNavigate,questionKey){
 
 export function useAnimatedNumber(value){
   const [display,setDisplay]=useState(()=>motionAllowed()?0:value);
+  const last=useRef(display);
   useEffect(()=>{
-    if(!motionAllowed()){const frame=requestAnimationFrame(()=>setDisplay(value));return ()=>cancelAnimationFrame(frame);}
+    const update=next=>{last.current=next;setDisplay(prev=>prev===next?prev:next);};
+    if(!motionAllowed()){const frame=requestAnimationFrame(()=>update(value));return ()=>cancelAnimationFrame(frame);}
+    const from=last.current;
+    if(from===value)return;
     let frame,start;
     const tick=now=>{
       start??=now;
       const p=Math.min(1,(now-start)/420);
-      const next=Math.round(value*(1-(1-p)**3));
-      setDisplay(prev=>prev===next?prev:next);
+      const next=Math.round(from+(value-from)*(1-(1-p)**3));
+      update(next);
       if(p<1)frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
-    const stop=watchMotionEnvironment(()=>{cancelAnimationFrame(frame);setDisplay(value);});
+    const stop=watchMotionEnvironment(()=>{cancelAnimationFrame(frame);update(value);});
     return ()=>{stop();cancelAnimationFrame(frame);};
   },[value]);
   return display;

@@ -141,7 +141,13 @@ test('desktop daily question grid highlights current question and revisits histo
  await expect(inspected).toHaveAttribute('data-learning-status','pending');
  await expect(inspected).toHaveAttribute('data-strength','0');
  await expect(inspected.getByTestId('learning-strength-fill')).toHaveCSS('height','0px');
- await expect(inspected).toHaveClass(/ring-blue-600/);
+ const indicator=grid.locator('[data-qbank-question-indicator]');
+ await expect(indicator).toBeVisible();
+ await expect.poll(()=>inspected.evaluate(el=>{
+   const frame=el.parentElement.querySelector('[data-qbank-question-indicator]');
+   const a=el.getBoundingClientRect(),b=frame.getBoundingClientRect();
+   return Math.max(Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height));
+ })).toBeLessThan(1);
  await expect(inspected).toHaveClass(/border-blue-200/);
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await grid.getByRole('button',{name:/第 2 题 · 未学习/}).click();
@@ -804,4 +810,19 @@ test('moving to another question resets its scroll position but answering does n
  await button(page,'上一题').filter({visible:true}).click();
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBe(0);
+});
+
+test('revisiting a previously answered question keeps its result without replaying the wrong-answer shake',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto(url+'?wide-quiz=1&motion-demo=1&preserve-answers=1');
+ await page.getByRole('button',{name:/错误选项乙/}).click();
+ const wrong=page.locator('[data-qbank-option-result="wrong"]');
+ await expect(wrong).toHaveAttribute('data-qbank-live-feedback','true');
+ await button(page,'下一题').filter({visible:true}).click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ await button(page,'上一题').filter({visible:true}).click();
+ await expect(wrong).toHaveCount(1);
+ await expect(wrong).not.toHaveAttribute('data-qbank-live-feedback','true');
+ expect(await wrong.evaluate(el=>el.getAnimations().some(a=>a.animationName==='qbank-wrong'))).toBe(false);
 });

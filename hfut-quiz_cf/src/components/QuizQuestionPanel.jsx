@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
 import { QuestionStatusButton } from './QuestionStatusButton';
@@ -44,6 +44,14 @@ export function QuizQuestionPanel({
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const motionRef=useQuestionMotion(motionManaged?null:questionKey,motionIndex);
   const swipe=useQuestionSwipe(onSwipeQuestion,questionKey);
+  const answerFeedbackRef=useRef({key:questionKey,answered:isAnswered});
+  const [feedbackKey,setFeedbackKey]=useState(null);
+  useLayoutEffect(()=>{
+    const previous=answerFeedbackRef.current;
+    answerFeedbackRef.current={key:questionKey,answered:isAnswered};
+    if(previous.key===questionKey&&!previous.answered&&isAnswered&&isQuiz)setFeedbackKey(questionKey);
+    else if(previous.key!==questionKey||!isAnswered||!isQuiz)setFeedbackKey(null);
+  },[questionKey,isAnswered,isQuiz]);
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
   // Translation is a bank capability, not a detection of isolated Latin letters.
@@ -391,7 +399,7 @@ export function QuizQuestionPanel({
                   key={idx}
                   data-quiz-option
                   data-qbank-option-result={status}
-                  data-qbank-live-feedback={isQuiz&&isAnswered?true:undefined}
+                  data-qbank-live-feedback={feedbackKey===questionKey&&isQuiz&&isAnswered?true:undefined}
                   aria-keyshortcuts={isQuiz&&!isAnswered&&idx<8?`${idx+1} ${String.fromCharCode(65+idx)}`:undefined}
                   aria-pressed={isQuiz&&!isAnswered?selectedIndices.includes(idx):undefined}
                   onClick={() => onOptionClick(idx)}
@@ -412,8 +420,8 @@ export function QuizQuestionPanel({
                     {String.fromCharCode(65 + idx)}
                   </div>
                   <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
-                  {status === 'correct' && <CheckCircle className="qbank-result-icon text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400" />}
-                  {status === 'wrong' && <XCircle className="qbank-result-icon text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400" />}
+                  {status === 'correct' && <CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400'} />}
+                  {status === 'wrong' && <XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400'} />}
                 </button>
               );
             })}

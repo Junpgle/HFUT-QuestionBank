@@ -54,7 +54,7 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
       if(mounted.current){setPending(false);setActive(activeFullscreen());}
       if(mounted.current&&before&&panel?.isConnected&&activeFullscreen()!==wasActive&&motionAllowed())frameRef.current=requestAnimationFrame(()=>{
         if(!panel.isConnected||!panel.animate||!motionAllowed())return;
-        if(panel.getAnimations().some(a=>a.id==='qbank-wide-hand-swap'))return;
+        if(panel.getAnimations?.().some(a=>a.id==='qbank-wide-hand-swap'))return;
         const after=panel.getBoundingClientRect();
         if(!after.width||!after.height)return;
         const dx=Math.max(-48,Math.min(48,before.left-after.left));

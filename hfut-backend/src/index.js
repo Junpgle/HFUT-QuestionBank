@@ -1,3 +1,4 @@
+import {contributionRateScope,checkContributionIp,checkContributionUser} from './contribution-rate-limit.js';
 import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registeredCommunitySubject} from './community-registry.js';
@@ -62,7 +63,7 @@ app.use('*', cors({
   },
   allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  exposeHeaders: ['Content-Length'],
+  exposeHeaders: ['Content-Length', 'Retry-After'],
   maxAge: 86400,
   credentials: true,
 }))
@@ -74,6 +75,8 @@ app.use('/api/*', async (c, next) => {
   const method = c.req.method;
 
   if (method === 'OPTIONS') return c.text('', 204);
+  const rateScope=contributionRateScope(path,method);
+  if(rateScope){const limited=await checkContributionIp(c,rateScope);if(limited)return limited;}
   if (publicInteractionRetired(path)) {
     c.header('Cache-Control','no-store');
     return c.json({error:'公开评论和用户贡献解析已停止'},410);
@@ -116,6 +119,7 @@ app.use('/api/*', async (c, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const payload = await verify(token, jwtSecret, 'HS256');
+    if(rateScope){const limited=await checkContributionUser(c,rateScope,payload.id);if(limited)return limited;}
     const account=await c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(payload.id).first();
     if(!account||Number(account.token_version||0)!==Number(payload.token_version||0)) {
       return c.json({error:'登录状态已失效，请重新登录'},401);

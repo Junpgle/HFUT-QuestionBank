@@ -13,3 +13,19 @@ routes = [
 binding = "DB"
 database_name = "hfut-db"
 database_id = "1a3bdaf3-9c4f-425b-86fc-bd1f16ac49a5"
+
+# 原生限流绑定：命名空间在本 Cloudflare 账号内独立，不需要创建 D1/KV 计数表。
+[[ratelimits]]
+name = "QBANK_CONTRIBUTION_IP_LIMIT"
+namespace_id = "2026113001"
+[ratelimits.simple]
+limit = 20
+period = 60
+
+[[ratelimits]]
+name = "QBANK_CONTRIBUTION_USER_LIMIT"
+namespace_id = "2026113002"
+[ratelimits.simple]
+limit = 5
+period = 60
+

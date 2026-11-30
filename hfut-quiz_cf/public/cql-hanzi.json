@@ -4779,5 +4779,97 @@
     "sourceId": 250,
     "lectureId": 1,
     "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-251",
+    "type": "single",
+    "question": "![题目配图](https://p.ananas.chaoxing.com/star3/origin/abab6190bfa357e2513cfa9ee8f6bd49.jpg)，对这个字的描述正确的一项是",
+    "options": [
+      "运用了汉字形貌修辞方法：合形",
+      "运用了汉字形貌修辞方法：合文",
+      "运用的是一种合形会意的造字方法：合形",
+      "运用的是一种合形会意的造字方法：合文"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "【解析由AI生成】本题区分汉字形貌修辞方法与合形会意造字方法。合文是将两个或多个文字合写成一个字形或表意符号。按原卷标准答案，图示属于合形会意造字方法中的合文，故选D。\n待复核：原卷中同图重复记录的答案均为D；图片链接需在实际题目页确认可正常加载。",
+    "source": "超星学习通课程自测（用户提供）",
+    "sourceUrl": "",
+    "sourceAuthor": "用户提供的超星学习通练习页",
+    "sourceLicense": "未声明开放许可",
+    "sourceId": 251,
+    "sourceNumber": 17,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-252",
+    "type": "single",
+    "question": "世界上最古老的四大自源文字中，唯一沿用至今的文字是",
+    "options": [
+      "楔形文字",
+      "埃及文字",
+      "汉字",
+      "玛雅文字"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "explanation": "【解析由AI生成】四大自源文字通常包括两河流域楔形文字、古埃及文字、中国汉字和玛雅文字。汉字在历史演变中延续至今，仍是现代社会广泛使用的文字系统，因此选C。原始页面该题有一条记录未显示答案，但同卷另外两条重复记录均给出C，已据此交叉核对。",
+    "source": "超星学习通课程自测（用户提供）",
+    "sourceUrl": "",
+    "sourceAuthor": "用户提供的超星学习通练习页",
+    "sourceLicense": "未声明开放许可",
+    "sourceId": 252,
+    "sourceNumber": 113,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-253",
+    "type": "single",
+    "question": "![题目配图](https://p.ananas.chaoxing.com/star3/origin/b41e9cd86a37e064b9187704f04b68fe.jpg)，对这个字的描述正确的一项是",
+    "options": [
+      "运用了汉字形貌修辞方法：合形",
+      "运用了汉字形貌修辞方法：合文",
+      "运用的是一种合形会意的造字方法：合形",
+      "运用的是一种合形会意的造字方法：合文"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "explanation": "【解析由AI生成】本题区分汉字形貌修辞方法与合形会意造字方法。合文是将两个或多个文字合写成一个字形或表意符号。按原卷标准答案，图示属于合形会意造字方法中的合文，故选D。\n待复核：原卷标准答案为D；图片链接需在实际题目页确认可正常加载。",
+    "source": "超星学习通课程自测（用户提供）",
+    "sourceUrl": "",
+    "sourceAuthor": "用户提供的超星学习通练习页",
+    "sourceLicense": "未声明开放许可",
+    "sourceId": 253,
+    "sourceNumber": 126,
+    "lectureId": 1,
+    "category": "全部题目"
+  },
+  {
+    "id": "CQL-HANZI-254",
+    "type": "single",
+    "question": "![题目配图](https://p.ananas.chaoxing.com/star3/origin/f07817daf10127fa51e4fd710785d881.png)，对这个表意符号的描述正确的一项是",
+    "options": [
+      "运用了汉字形貌修辞方法：合形",
+      "运用了汉字形貌修辞方法：合文",
+      "运用的是一种合形会意的造字方法：合形",
+      "运用的是一种合形会意的造字方法：合文"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "explanation": "【解析由AI生成】合形是汉字形貌修辞方法之一，指有意识地将两个及以上文字的全部或部分字形重合、共用，以增强视觉效果和表意功能。按原卷答案，该图示属于形貌修辞中的合形，故选A。\n待复核：原卷中同图重复记录的答案均为A；图片链接需在实际题目页确认可正常加载。",
+    "source": "超星学习通课程自测（用户提供）",
+    "sourceUrl": "",
+    "sourceAuthor": "用户提供的超星学习通练习页",
+    "sourceLicense": "未声明开放许可",
+    "sourceId": 254,
+    "sourceNumber": 274,
+    "lectureId": 1,
+    "category": "全部题目"
   }
 ]

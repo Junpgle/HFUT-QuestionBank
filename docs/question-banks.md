@@ -24,7 +24,7 @@
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 254 题 · 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
 
-| 走进汉字文化 | 250 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
+| 走进汉字文化 | 254 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
 
@@ -36,7 +36,7 @@
 
 ### 刷题小站题库来源
 
-当前三份在架题库共 1297 题，来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化 250 题补充 AI 解析（其中 34 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-原序号`，不得重排。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
+当前三份在架题库共 1301 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化另增 4 题，来自用户提供的超星学习通练习页，未声明开放许可，不继承上游 CC0-1.0。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化 254 题补充 AI 解析（其中 37 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
 
 ### 已下架题库
 

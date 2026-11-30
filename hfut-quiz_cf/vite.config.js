@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
 // A data fingerprint also invalidates updated PR previews before package version changes.
 const hash=createHash('sha256');
-for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics)\.json$/.test(f)).sort()){
+for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics|microfilm|cql-[a-z0-9-]+)\.json$/.test(f)).sort()){
   hash.update(file).update(readFileSync(new URL('./public/'+file,import.meta.url)));
 }
 hash.update(readFileSync(new URL('./package.json',import.meta.url)));

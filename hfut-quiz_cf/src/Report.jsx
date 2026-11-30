@@ -23,6 +23,7 @@ import {
 } from './config/quizConfig';
 import { Markdown } from './components/Markdown';
 import { formatDate } from './utils/date';
+import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import { normalizeQuestionId, getQuestionSubjectId } from './utils/questionId';
@@ -50,7 +51,7 @@ const safeText = (v) => (typeof v === 'string' ? v : (v ? String(v) : ''));
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
   const subject=SUBJECTS.find(s=>s.id===getQuestionSubjectId(normId));
-  if(subject?.courseQuizBank||subject?.smartAcademySlug)return {label:subject.shortName||subject.name,cls:'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'};
+  if(subject?.courseQuizBank||subject?.smartAcademySlug||subject?.microfilmBank)return {label:subject.shortName||subject.name,cls:'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'};
   if (normId.startsWith('RELICS-')) {
     return { label: '文物精品', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300' };
   }
@@ -285,14 +286,14 @@ function Report() {
 
       const loadExtraBanks=async()=>{
         const banks={};
-        await Promise.all(SUBJECTS.filter(s=>s.courseQuizBank||s.smartAcademySlug).map(async subject=>{
+        await Promise.all(SUBJECTS.filter(s=>s.courseQuizBank||s.smartAcademySlug||s.microfilmBank).map(async subject=>{
           try{
             const cacheKey=getBankCacheKey(subject.id),verKey=getBankCacheVersionKey(subject.id);
             const [cached,version]=await Promise.all([safeGet(cacheKey),safeGet(verKey)]);
             if(Number(version)===BANK_CACHE_VERSION&&cached&&Object.values(cached).flat().length){banks[subject.id]=cached;return;}
             const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
             if(!res.ok)throw Error('HTTP '+res.status);
-            const bank=(subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+            const bank=(subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
             banks[subject.id]=bank;
             await safeSet(cacheKey,bank);await safeSet(verKey,BANK_CACHE_VERSION);
           }catch(e){console.warn('题库加载失败',subject.id,e);}
@@ -448,7 +449,7 @@ function Report() {
           }
         }
       }
-    } else if (normalizedQid.startsWith('CQL-')||SUBJECTS.some(s=>s.smartAcademySlug&&s.id===getQuestionSubjectId(normalizedQid))) {
+    } else if (normalizedQid.startsWith('CQL-')||normalizedQid.startsWith('MICROFILM-')||SUBJECTS.some(s=>s.smartAcademySlug&&s.id===getQuestionSubjectId(normalizedQid))) {
       const bank=extraBanks[getQuestionSubjectId(normalizedQid)]||{};
       for(const rows of Object.values(bank)){const q=rows.find(i=>i.id===normalizedQid);if(q)return q;}
     } else if (normalizedQid.startsWith('RELICS-')) {
@@ -816,11 +817,11 @@ function Report() {
 
   const currentSubjectObj = allSubjects.find((sub) => sub.id === selectedSubject);
 
-  const activeBank = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeBank = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (customBanks[selectedSubject] || {})
     : (selectedSubject === 'maogai' ? maogaiBank : selectedSubject === 'hgdmy-maogai' ? hgdmyMaogaiBank : selectedSubject === 'english-culture' ? englishCultureBank : selectedSubject === RELICS_SUBJECT_ID ? culturalRelicsBank : innovationBank);
 
-  const activeChapters = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeChapters = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (currentSubjectObj?.lectures || [])
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
@@ -956,7 +957,7 @@ function Report() {
             {activeChapters.map((l) => {
               const total = activeBank[l.id]?.length || 0;
               const done = [...activeBrushed].filter((id) => {
-                if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||selectedSubject?.startsWith('custom_')) {
+                if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank||selectedSubject?.startsWith('custom_')) {
                   const qDetails = getQuestionDetails(id);
                   return qDetails && qDetails.category === l.name;
                 }

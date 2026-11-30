@@ -3,7 +3,7 @@ export const correctionIds={
  ...Object.fromEntries(["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),
  innovation:/^(L[1-7]-\d+|OLD-99-\d+)$/, maogai:/^MG-\d+$/,
  'hgdmy-maogai':/^HGD-MG-\d+$/, 'english-culture':/^ENG-CUL-\d+$/,
- 'cultural-relics':/^RELICS-\d+$/,
+ 'cultural-relics':/^RELICS-\d+$/, microfilm:/^MICROFILM-[1-9]\d*$/,
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,new RegExp('^HGD-'+s.toUpperCase()+'-Q\\d+$')]))
 };
 const uuid=/^[a-f0-9-]{36}$/;

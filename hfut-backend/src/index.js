@@ -614,6 +614,8 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
       querySql += " AND question_id LIKE 'HGD-MG-%'";
     } else if (subject === 'english-culture') {
       querySql += " AND question_id LIKE 'ENG-CUL-%'";
+    } else if (subject === 'microfilm') {
+      querySql += " AND question_id LIKE 'MICROFILM-%'";
     } else if (subject === 'cultural-relics') {
       querySql += " AND question_id LIKE 'RELICS-%'";
     } else if (['hgdmy-sizheng','hgdmy-mayuan','hgdmy-jingang','hgdmy-xigai','hgdmy-xingce','hgdmy-gongtongti'].includes(subject)) {

@@ -1,0 +1,4917 @@
+[
+  {
+    "type": "single",
+    "question": "可以通过()来平衡不对称构图的画面。",
+    "options": [
+      "背景",
+      "光线",
+      "构图比例",
+      "人物视线"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-1"
+  },
+  {
+    "type": "single",
+    "question": "《辛德勒的名单》主要采用的剪辑手法是()。",
+    "options": [
+      "平行蒙太奇",
+      "倒叙蒙太奇",
+      "复合蒙太奇",
+      "线性蒙太奇"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-2"
+  },
+  {
+    "type": "single",
+    "question": "实际剪辑时,若想使剪辑点连接准确,可以通过()。",
+    "options": [
+      "多机拍摄",
+      "参照物",
+      "反复观看",
+      "单机拍摄"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-3"
+  },
+  {
+    "type": "single",
+    "question": "我们一般使用()来反应人物情绪和内心活动。",
+    "options": [
+      "远景和特写",
+      "近景和特写",
+      "近景和中景",
+      "全景和远景"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-4"
+  },
+  {
+    "type": "single",
+    "question": "话剧《雷雨》的作者是()。",
+    "options": [
+      "老舍",
+      "曹禺",
+      "钱钟书",
+      "巴金"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-5"
+  },
+  {
+    "type": "single",
+    "question": "()表达台词的实质。",
+    "options": [
+      "语言逻辑重音",
+      "语言动作",
+      "剧本文学性",
+      "演员"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-6"
+  },
+  {
+    "type": "single",
+    "question": "摄像机的视角为()度。",
+    "options": [
+      "30—50",
+      "40—60",
+      "50—80",
+      "100—120"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-7"
+  },
+  {
+    "type": "single",
+    "question": "()属于表意蒙太奇的手法。",
+    "options": [
+      "联想",
+      "象征",
+      "对比",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-8"
+  },
+  {
+    "type": "single",
+    "question": "下列正确描述微电影创作的是()。",
+    "options": [
+      "情节要多做渲染和铺垫",
+      "细节要有感染力",
+      "微电影不需要使用蒙太奇手法",
+      "故事发展要详尽,逐渐进入高潮"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-9"
+  },
+  {
+    "type": "single",
+    "question": "培养人物关系和情感可以通过()。",
+    "options": [
+      "体验各个人物的生活",
+      "各个角色的扮演者在一起生活",
+      "多排演",
+      "多做案头工作,分析人物关系"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-10"
+  },
+  {
+    "type": "single",
+    "question": "一般情况下,长镜头是连续拍摄一个镜头超过()分钟以上的镜头。",
+    "options": [
+      "三",
+      "五",
+      "十",
+      "一"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-11"
+  },
+  {
+    "type": "single",
+    "question": "眼神光属于以下哪种光?()",
+    "options": [
+      "轮廓光",
+      "主光",
+      "副光",
+      "修饰光"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-12"
+  },
+  {
+    "type": "single",
+    "question": "分镜头剧本有什么作用?()",
+    "options": [
+      "用于导演指导摄影人员安放机位的图纸。",
+      "用于记录每个场景演员的具体表演内容。",
+      "对服装和道具组在每个场景的具体要求记录。",
+      "导演对每场戏,每个部门提出的具体要求。"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-13"
+  },
+  {
+    "type": "single",
+    "question": "演员创作角色的第一个阶段是()。",
+    "options": [
+      "体验时期",
+      "认识时期",
+      "体现时期"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-14"
+  },
+  {
+    "type": "single",
+    "question": "场面调度中,生活的任务与戏剧任务之间的关系是()。",
+    "options": [
+      "戏剧的任务包装生活的任务",
+      "生活的任务包装戏剧的任务",
+      "二者相互排斥",
+      "二者是一样的"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-15"
+  },
+  {
+    "type": "single",
+    "question": "晴天,日出日落时,日光的色温约为()。",
+    "options": [
+      "4000左右",
+      "3000左右",
+      "2000左右",
+      "4500K左右"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-16"
+  },
+  {
+    "type": "single",
+    "question": "关于患癌学生黄咏华这一纪录片,其缺点是()。",
+    "options": [
+      "结尾处理得不好",
+      "故事叙述不流畅",
+      "主题不够深刻",
+      "情感表达不到位"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-17"
+  },
+  {
+    "type": "single",
+    "question": "电影拍摄中,地域方向指的是()。",
+    "options": [
+      "在不同地方的演员之间的方向",
+      "摄影机和演员之间的位置方向",
+      "演员从一个地点运动到另一地点的方向",
+      "拍摄地点的位置方向"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-18"
+  },
+  {
+    "type": "single",
+    "question": "LED的色温一般在()。",
+    "options": [
+      "3200K",
+      "3200—5000K",
+      "2400K—2800K",
+      "5600K"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-19"
+  },
+  {
+    "type": "single",
+    "question": "关于剧本中的人物性格描写,下列说法错误的是()。",
+    "options": [
+      "对人物性格进行简单化处理",
+      "一定要性格化",
+      "一定要走向极端",
+      "要描写出人的复杂性"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-20"
+  },
+  {
+    "type": "single",
+    "question": "我们一般使用()来交代情节,讲述故事。",
+    "options": [
+      "全景",
+      "近景",
+      "中景",
+      "特写"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-21"
+  },
+  {
+    "type": "single",
+    "question": "以下正确描述情节的是()。",
+    "options": [
+      "一个情节里可以没有故事",
+      "情节是严密的因果关系的链条",
+      "传统电影不讲究情节",
+      "现代电影讲究情节的戏剧性"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-22"
+  },
+  {
+    "type": "single",
+    "question": "如何避免镜头起点落幅不完整,结构接不起来的情况?()",
+    "options": [
+      "镜头的起点与落点做到动静一致",
+      "多使用静止镜头",
+      "运动镜头与静止镜头交替使用",
+      "减少运动镜头的使用"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-23"
+  },
+  {
+    "type": "single",
+    "question": "()提出了长镜头理论。",
+    "options": [
+      "普多夫金",
+      "巴赞",
+      "爱森斯坦",
+      "希区柯克"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-24"
+  },
+  {
+    "type": "single",
+    "question": "记录片最根本的是()。",
+    "options": [
+      "故事性",
+      "真实性",
+      "娱乐性",
+      "生动性"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-25"
+  },
+  {
+    "type": "single",
+    "question": "历史上第一个使用人物大特写镜头的导演是()。",
+    "options": [
+      "爱迪生",
+      "格里菲斯",
+      "梅里埃兄弟",
+      "卡梅隆"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-26"
+  },
+  {
+    "type": "single",
+    "question": "在拍摄时,主光的角度是()。",
+    "options": [
+      "20—30度",
+      "30—45度",
+      "35—55度",
+      "60—80度"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-27"
+  },
+  {
+    "type": "single",
+    "question": "在“微电影”中,下列哪种占比最大?()",
+    "options": [
+      "纯艺术表达",
+      "广告",
+      "城市宣传片",
+      "恶搞"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-28"
+  },
+  {
+    "type": "single",
+    "question": "()镜头代表了万能的上帝。",
+    "options": [
+      "主观",
+      "半客观",
+      "半主观",
+      "客观"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-29"
+  },
+  {
+    "type": "single",
+    "question": "场面调度起到()的作用。",
+    "options": [
+      "避免场面混乱",
+      "渲染气氛,更生动的讲述故事",
+      "合理安排拍摄进度",
+      "表明各个演员之间的位置关系"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-30"
+  },
+  {
+    "type": "single",
+    "question": "半主观镜头指的是()。",
+    "options": [
+      "反映电影角色的主观视点",
+      "旁听者的镜头",
+      "通过主角视角展示客观场景",
+      "从任意位置客观的展示一个对话或场景"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-31"
+  },
+  {
+    "type": "single",
+    "question": "剧本要求符合导演创作风格的原因是()。",
+    "options": [
+      "节约拍摄时间。",
+      "减少拍摄成本。",
+      "尊重导演的艺术追求。",
+      "导演由于个人生活积累的原因,不是所有题材的电影都能拍。"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-32"
+  },
+  {
+    "type": "single",
+    "question": "对于宣传而言,()是核心。",
+    "options": [
+      "画面结构",
+      "拍摄手法",
+      "故事",
+      "创作人"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-33"
+  },
+  {
+    "type": "single",
+    "question": "以下正确描述纪录片的是哪一项?()",
+    "options": [
+      "纪录片制作要有国际视野",
+      "纪录片的表达可借鉴使用国外的方式",
+      "纪录片的拍摄要立足于本国观众的角度",
+      "纪录片的内容要高于百姓生活"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-34"
+  },
+  {
+    "type": "single",
+    "question": "电影《大红灯笼高高挂》主要采用的是哪种构图?()",
+    "options": [
+      "不对称构图",
+      "对称构图",
+      "现代构图",
+      "古代构图"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-35"
+  },
+  {
+    "type": "single",
+    "question": "下列场景中,不适合用远景和全景拍摄的是()。",
+    "options": [
+      "大兵团作战",
+      "人物对话",
+      "地震",
+      "日出"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-36"
+  },
+  {
+    "type": "single",
+    "question": "什么样的题材是具有国际意义的纪录片选题?()",
+    "options": [
+      "关注弱势群体的生存状态,体现人道主义精神的题材",
+      "关注历史变革,社会文化变迁的题材",
+      "关注科学技术发展的题材",
+      "关注人类生存发展,具有宏大意义的题材"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-37"
+  },
+  {
+    "type": "single",
+    "question": "“纪录片是导演接水,能接到多少水”,这句话说明了()。",
+    "options": [
+      "纪录片的质量由内容本身决定",
+      "纪录片不可以有后期制作",
+      "纪录片的题材需要导演来发掘",
+      "纪录片是靠导演来控制质量"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-38"
+  },
+  {
+    "type": "single",
+    "question": "技术掌握一般是由()做的排演。",
+    "options": [
+      "美术",
+      "灯光",
+      "摄影",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-39"
+  },
+  {
+    "type": "single",
+    "question": "关于纪录片拍摄应注意的问题,下列说法错误的是()。",
+    "options": [
+      "在拍摄前要仔细采访、体验、现场查看",
+      "文案设计要具体",
+      "主题要突出",
+      "可以完全用空镜头与建筑,没必要拍摄其中生活的人"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-40"
+  },
+  {
+    "type": "single",
+    "question": "微电影不能有仪式表达,原因是()。",
+    "options": [
+      "微电影的主题没有那么宏大",
+      "微电影多为小制作",
+      "仪式表达成本高",
+      "微电影篇幅太短"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-41"
+  },
+  {
+    "type": "single",
+    "question": "摄像机的运动“摇”是为了()。",
+    "options": [
+      "强调局部",
+      "交代局部与整体的关系",
+      "拓展视角",
+      "展现人物关系"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-42"
+  },
+  {
+    "type": "single",
+    "question": "场面调度是依据()。",
+    "options": [
+      "现场布景",
+      "演员位置",
+      "摄影机位置",
+      "情节和人物"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-43"
+  },
+  {
+    "type": "single",
+    "question": "法国莱昂·摩西纳克认为,最后确定影片本身的特殊价值的还是()。",
+    "options": [
+      "时间",
+      "演员",
+      "节奏",
+      "道具"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-44"
+  },
+  {
+    "type": "single",
+    "question": "()不适合用大平光拍摄。",
+    "options": [
+      "建筑",
+      "男子汉",
+      "服饰",
+      "儿童"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-45"
+  },
+  {
+    "type": "single",
+    "question": "电影剪辑可以采用的方式不包括()。",
+    "options": [
+      "动作接动作",
+      "特写开始,全景结束",
+      "动作接特写",
+      "从全景开始,特写结束"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-46"
+  },
+  {
+    "type": "single",
+    "question": "国家严格规定了,片头长度不能超过()。",
+    "options": [
+      "30秒",
+      "1分30秒",
+      "2分",
+      "2分30秒"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-47"
+  },
+  {
+    "type": "single",
+    "question": "()是中国独有的片种。",
+    "options": [
+      "记录片",
+      "专题片",
+      "故事片",
+      "剧情片"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-48"
+  },
+  {
+    "type": "single",
+    "question": "电影中,悬念的作用是()。",
+    "options": [
+      "增加戏剧性",
+      "使情节更曲折",
+      "加强影片气氛",
+      "吸引观众继续观看影片"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-49"
+  },
+  {
+    "type": "single",
+    "question": "以产品为主,强制灌输的广告不再被采用,是因为()。",
+    "options": [
+      "不够独特,广告被淹没",
+      "观众产生视觉疲劳",
+      "内容同质化",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-50"
+  },
+  {
+    "type": "single",
+    "question": "“毫无疑问,节奏是影片最基本的特征,同时也是微妙很少被研究过的特征”出自于()。",
+    "options": [
+      "摩西纳克",
+      "巴赞",
+      "马尔丹",
+      "库布里克"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-51"
+  },
+  {
+    "type": "single",
+    "question": "第一次将特写运用于艺术的作品是()。",
+    "options": [
+      "鲍特",
+      "普多夫金",
+      "格里菲斯",
+      "梅里爱兄弟"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-52"
+  },
+  {
+    "type": "single",
+    "question": "白炽灯的色温一般在()。",
+    "options": [
+      "3200K",
+      "3200—5000K",
+      "2400K—2800K",
+      "5600K"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-53"
+  },
+  {
+    "type": "single",
+    "question": "电影拍摄中,地域方向是指()。",
+    "options": [
+      "摄影机和演员之间的位置方向",
+      "演员从一个地点运动到另外一个地点的方向",
+      "在不同地方的演员之间的方向",
+      "拍摄地点的位置方向"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-54"
+  },
+  {
+    "type": "single",
+    "question": "以下正确描述关于在运动镜头中演员表演时的方向性的是()。",
+    "options": [
+      "运动的速度不必一致",
+      "人物在画面的位置可以不同",
+      "画面中人物运动的方向要一致",
+      "人物运动方向是右进左出"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-55"
+  },
+  {
+    "type": "single",
+    "question": "拍彩色片的时候最好是在什么天气拍?()",
+    "options": [
+      "晴天",
+      "雨天",
+      "阴天",
+      "雾天"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-56"
+  },
+  {
+    "type": "single",
+    "question": "场面调度的依据是()。",
+    "options": [
+      "剧本",
+      "演员",
+      "生活",
+      "导演"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-57"
+  },
+  {
+    "type": "single",
+    "question": "关于《贫民窟的百万富翁》的剪辑,下列说法正确的是()。",
+    "options": [
+      "按照故事情节剪辑",
+      "按照人物命运剪辑",
+      "非线性剪辑",
+      "按照倒叙进行剪辑"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-58"
+  },
+  {
+    "type": "single",
+    "question": "()被称为体验时期。",
+    "options": [
+      "体验所扮演角色的生活和情感",
+      "体验剧本故事所讲的环境",
+      "体验不同角色的生活和情感",
+      "体验电影拍摄的场景"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-59"
+  },
+  {
+    "type": "single",
+    "question": "微电影目前的时长为()。",
+    "options": [
+      "30秒至300秒",
+      "3至4分钟",
+      "8至15分钟",
+      "30秒至9分钟"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-60"
+  },
+  {
+    "type": "single",
+    "question": "我们一般使用()来表现环境、渲染气氛。",
+    "options": [
+      "远景和特写",
+      "近景和特写",
+      "近景和中景",
+      "全景和远景"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-61"
+  },
+  {
+    "type": "single",
+    "question": "下列选项中错误描述微电影广告与广告微电影的是()。",
+    "options": [
+      "凯迪拉克《一触即发》是微电影广告",
+      "微电影广告以电影故事为主,含蓄表达广告信息",
+      "冰糖雪梨短片以微电影为主,含蓄渗透着广告信息",
+      "广告微电影以广告为主线创作故事"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-62"
+  },
+  {
+    "type": "single",
+    "question": "纪录片拍摄大纲主要针对的是()。",
+    "options": [
+      "具体镜头",
+      "影片画面质感",
+      "被采访者的故事内容",
+      "后期剪辑的便利性"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-63"
+  },
+  {
+    "type": "single",
+    "question": "在艺术表达这一类”微电影“中,哪种类型占比最大?()",
+    "options": [
+      "爱情",
+      "剧情",
+      "亲情",
+      "动画"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-64"
+  },
+  {
+    "type": "single",
+    "question": "关于顾长卫导演作品《龙头》,下列说法错误的是()。",
+    "options": [
+      "是一部作家电影",
+      "表达了对生命的赞美",
+      "表达了人在生活的重压下挣扎",
+      "使用了大量的象征和对比手法"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-65"
+  },
+  {
+    "type": "single",
+    "question": "若想要获得()的心理效果,可用俯视的角度拍摄。",
+    "options": [
+      "宏伟",
+      "藐视",
+      "憎恨",
+      "热爱"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-66"
+  },
+  {
+    "type": "single",
+    "question": "下列哪部短片的主题是对艾滋病儿童的关注?()",
+    "options": [
+      "《矿工的宿命》",
+      "《龙头》",
+      "《颍州的孩子》",
+      "《红气球》"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-67"
+  },
+  {
+    "type": "single",
+    "question": "()是场面调度。",
+    "options": [
+      "道具安排",
+      "工作人员安排",
+      "场景更换",
+      "演员走位"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-68"
+  },
+  {
+    "type": "single",
+    "question": "以下符合《中国梦365个故事》系列纪录片的评价的是()。",
+    "options": [
+      "人物特点明显",
+      "以一个个人物故事勾勒出中国人民奋斗不息的形象",
+      "内容极具故事性",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-69"
+  },
+  {
+    "type": "single",
+    "question": "“从任意位置客观便利展示一个对话或者场景”的镜头被称为()。",
+    "options": [
+      "客观镜头",
+      "主观镜头",
+      "半主观镜头",
+      "先验镜头"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-70"
+  },
+  {
+    "type": "single",
+    "question": "以下哪一项错误阐述了《龙头》。()",
+    "options": [
+      "《龙头》是一部作家电影",
+      "该片表达了对生命的赞美",
+      "本片表达了人在生活的重压下挣扎",
+      "使用了大量象征和对比的手法"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-71"
+  },
+  {
+    "type": "single",
+    "question": "“主光:副光”的光比是()。",
+    "options": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-72"
+  },
+  {
+    "type": "single",
+    "question": "晴天时,日出后、日落前,日光色温在()左右。",
+    "options": [
+      "3500K",
+      "2000K",
+      "4500K",
+      "7500K"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-73"
+  },
+  {
+    "type": "single",
+    "question": "镜头运动的“支点”指的是()。",
+    "options": [
+      "摄影机的位置",
+      "摄影机和演员的配合",
+      "演员的位置",
+      "场景的位置"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-74"
+  },
+  {
+    "type": "single",
+    "question": "镜头运动需具有()。",
+    "options": [
+      "统一性",
+      "目的性",
+      "随意性",
+      "发散性"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-75"
+  },
+  {
+    "type": "single",
+    "question": "以下哪项不属于纪录片的选题标准?()",
+    "options": [
+      "内容可用画面来展示",
+      "有故事性",
+      "故事中的人物足够多",
+      "题材个性化"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-76"
+  },
+  {
+    "type": "single",
+    "question": "电影的基本细胞是()。",
+    "options": [
+      "情节",
+      "三镜头法则",
+      "环境",
+      "音乐"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-77"
+  },
+  {
+    "type": "single",
+    "question": "按照我国的规定,电影片头长度不得超过()。",
+    "options": [
+      "1分钟",
+      "1分30秒",
+      "2分钟",
+      "30秒"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-78"
+  },
+  {
+    "type": "single",
+    "question": "以下正确描述现代剪辑的是()。",
+    "options": [
+      "现代剪辑是板块式的",
+      "现代剪辑有故事没有情节",
+      "现代剪辑是碎片式的",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-79"
+  },
+  {
+    "type": "single",
+    "question": "在纪录片拍摄中,拍摄者与被拍摄者的关系是()。",
+    "options": [
+      "竞争关系",
+      "上下级关系",
+      "合作关系",
+      "对立关系"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-80"
+  },
+  {
+    "type": "single",
+    "question": "下列说法错误的是()。",
+    "options": [
+      "纪录片的重要性在于真实",
+      "纪录片选题要首选有故事的人",
+      "纪录片拍摄前需准备拍摄大纲",
+      "纪录片是指导别人如何拍"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-81"
+  },
+  {
+    "type": "single",
+    "question": "轮廓光的高度为()。",
+    "options": [
+      "25-35度",
+      "35-45度",
+      "45-55度",
+      "15-25度"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-82"
+  },
+  {
+    "type": "single",
+    "question": "与镜头的组接,产生新的内涵、新的空间、新的节奏、新的情绪,这种蒙太奇被称为()。",
+    "options": [
+      "碎片蒙太奇",
+      "表意蒙太奇",
+      "表象蒙太奇",
+      "符合蒙太奇"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-83"
+  },
+  {
+    "type": "single",
+    "question": "什么样的题材才是永恒的、具有国际意义的?()",
+    "options": [
+      "歌功颂德的",
+      "对一个弱势群体或一个民族生存状态的人文关怀,从中体现人道的精神",
+      "经济题材,体现社会的经济进步",
+      "政治题材,展现全球政治格局的变迁"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-84"
+  },
+  {
+    "type": "single",
+    "question": "电影中的艺术细节起到了()的作用。",
+    "options": [
+      "表现人物命运变化和成长",
+      "推动剧情发展",
+      "刻画人物性格",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-85"
+  },
+  {
+    "type": "single",
+    "question": "纪录片可选的题材包括()。",
+    "options": [
+      "事件",
+      "故事",
+      "人物",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-86"
+  },
+  {
+    "type": "single",
+    "question": "在拍摄阶段的节奏变化中,摄影机节奏的变化必须在()度以上。",
+    "options": [
+      "15",
+      "20",
+      "45",
+      "50"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-87"
+  },
+  {
+    "type": "single",
+    "question": "()是纪录片的根本。",
+    "options": [
+      "故事",
+      "人物",
+      "记录",
+      "真实"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-88"
+  },
+  {
+    "type": "single",
+    "question": "电影界的黄金时间是一天中的()。",
+    "options": [
+      "早上8点半-11点半",
+      "下午2点半-4点半",
+      "下午3点半-5点半",
+      "早上6点半-8点半"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-89"
+  },
+  {
+    "type": "single",
+    "question": "下列错误描述传统剪辑的是()。",
+    "options": [
+      "传统剪辑制作时间长,花费高。",
+      "传统剪辑不会使用任何技巧。",
+      "传统剪辑中的淡入淡出手法源于戏剧舞台大幕的拉开和关闭。",
+      "传统剪辑也叫光学剪辑。"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-90"
+  },
+  {
+    "type": "single",
+    "question": "主光的角度为()。",
+    "options": [
+      "35度",
+      "30-45度",
+      "45度",
+      "20-35度"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-91"
+  },
+  {
+    "type": "single",
+    "question": "()产生了电影节奏的外部形式。",
+    "options": [
+      "演员",
+      "环境",
+      "导演",
+      "蒙太奇"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-92"
+  },
+  {
+    "type": "single",
+    "question": "下列说法错误的是()。",
+    "options": [
+      "运动镜头中演员的运动速度要一致",
+      "运动镜头中演员处在画面的位置要一致",
+      "画面中人物的运动方向要一致",
+      "运动镜头中人物运动一般是右进左出"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-93"
+  },
+  {
+    "type": "single",
+    "question": "下列错误描述微电影剧作的是()。",
+    "options": [
+      "情节前的序幕要短",
+      "可以不考虑细节",
+      "人物在三个左右",
+      "微电影一般只能有一个情节"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-94"
+  },
+  {
+    "type": "single",
+    "question": "镝灯的色温一般在()。",
+    "options": [
+      "3200K",
+      "3200—5000K",
+      "2400K—2800K",
+      "5600K"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-95"
+  },
+  {
+    "type": "single",
+    "question": "电影拍摄中,哪一个环节是最慢的?()",
+    "options": [
+      "实景拍摄",
+      "化妆",
+      "布光",
+      "导演讲戏"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-96"
+  },
+  {
+    "type": "single",
+    "question": "以下正确描述平行蒙太奇的是()。",
+    "options": [
+      "平行蒙太奇叙事节奏慢",
+      "平行蒙太奇效果不如线性叙事效果好",
+      "平行蒙太奇是一种结构剧情的方法",
+      "平行蒙太奇的两条故事线最后一定要有交叉点"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-97"
+  },
+  {
+    "type": "single",
+    "question": "()来产生电影的外部节奏。",
+    "options": [
+      "演员",
+      "剧情",
+      "环境",
+      "镜头"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-98"
+  },
+  {
+    "type": "single",
+    "question": "各微电影类型中,()类占的比例最高。",
+    "options": [
+      "纯艺术表达",
+      "吐槽恶搞",
+      "城市宣传片",
+      "广告"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-99"
+  },
+  {
+    "type": "single",
+    "question": "拍摄建筑物上雕花、石刻、针织衣物的花样时,一般用的是()。",
+    "options": [
+      "侧光",
+      "逆光",
+      "哈弗光",
+      "大平光"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-100"
+  },
+  {
+    "type": "single",
+    "question": "()被叫做镜头运动的支点。",
+    "options": [
+      "镜头在一个固定的地方移动",
+      "摄影机移动的参照物",
+      "摄影机移动的杠杆支点",
+      "镜头运动要有根据"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-101"
+  },
+  {
+    "type": "single",
+    "question": "关于长镜头,下列说法错误的是()。",
+    "options": [
+      "更容易收音",
+      "摄影机有复杂的运动调度",
+      "灯光用的更多",
+      "对演员的表演要求更高"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-102"
+  },
+  {
+    "type": "single",
+    "question": "()是剧本获奖的重要因素。",
+    "options": [
+      "包装",
+      "制作",
+      "演员",
+      "选题"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-103"
+  },
+  {
+    "type": "single",
+    "question": "影片中的黑猫象征着()。",
+    "options": [
+      "恐惧和不安",
+      "新生",
+      "好运",
+      "邪恶"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-104"
+  },
+  {
+    "type": "single",
+    "question": "拍摄者与被拍摄者应是什么关系?()",
+    "options": [
+      "同事关系",
+      "上下级关系",
+      "朋友关系",
+      "合作关系"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-105"
+  },
+  {
+    "type": "single",
+    "question": "以下错误描述分析角色的是()。",
+    "options": [
+      "分析角色需要体验角色的生活",
+      "分析角色是为了全面理解角色,贴近角色",
+      "要把握角色的时代特征和历史环境",
+      "需要分析角色的在剧中的地位和作用"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-106"
+  },
+  {
+    "type": "single",
+    "question": "如果面对害怕镜头的被拍摄者,该怎么办?()",
+    "options": [
+      "更换拍摄对象",
+      "隐藏摄影机拍摄",
+      "事先准备台词",
+      "照常拍摄"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-107"
+  },
+  {
+    "type": "single",
+    "question": "关于纪录片收音,下列说法正确的是()。",
+    "options": [
+      "不能使用吊杆话筒",
+      "收音要注意空间感",
+      "不能使用录音笔",
+      "不能使用无线话筒"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-108"
+  },
+  {
+    "type": "single",
+    "question": "文案设计不具体、不细致就忙于拍摄会引起()。",
+    "options": [
+      "拍了很多素材,但可用的很少",
+      "拍摄时间延长,后期制作时间紧张",
+      "故事不深刻,影响影片效果",
+      "拍摄现场混乱、无序"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-109"
+  },
+  {
+    "type": "single",
+    "question": "景别中“中景”指的是拍到成年演员()以上的画面。",
+    "options": [
+      "胸部",
+      "腰部",
+      "膝盖",
+      "颈部"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-110"
+  },
+  {
+    "type": "single",
+    "question": "电影分镜头剧本上,场景旁标注的“夏、日、内、阴”中的“阴”代表()。",
+    "options": [
+      "天气",
+      "气氛",
+      "大气",
+      "气场"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-111"
+  },
+  {
+    "type": "single",
+    "question": "在拍摄电影时,上一镜头与下一镜头之间要有()度角度变化。",
+    "options": [
+      "30",
+      "15",
+      "20",
+      "35"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-112"
+  },
+  {
+    "type": "single",
+    "question": "交代情节,讲述故事的镜头一般采用的是()。",
+    "options": [
+      "远景",
+      "全景",
+      "近景",
+      "中景"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-113"
+  },
+  {
+    "type": "single",
+    "question": "从大远景一下跳到(),这是两极镜头组接方法。",
+    "options": [
+      "远景",
+      "中景",
+      "近景",
+      "大特写"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-114"
+  },
+  {
+    "type": "single",
+    "question": "()是电影排演的第一个阶段。",
+    "options": [
+      "现场排演",
+      "室外排演",
+      "全体排演",
+      "排练厅的排演"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-115"
+  },
+  {
+    "type": "single",
+    "question": "摄像机所有的运动都应该是有目的的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-116"
+  },
+  {
+    "type": "single",
+    "question": "晴天时,日出与日落时分,日光色温在()左右。",
+    "options": [
+      "3500K",
+      "2000K",
+      "4500K",
+      "7500K"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-117"
+  },
+  {
+    "type": "single",
+    "question": "下列哪种景别指的是拍摄成年演员的全身像?()",
+    "options": [
+      "特写",
+      "近景",
+      "中景",
+      "全景"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-118"
+  },
+  {
+    "type": "single",
+    "question": "关于蒙太奇,下列说法正确的是()。",
+    "options": [
+      "所有蒙太奇的手法都会放慢叙事节奏",
+      "平行蒙太奇是一种结构剧情的方法",
+      "平行蒙太奇的效果要优于复合蒙太奇",
+      "平行蒙太奇的两条故事线最后一定要有交叉点"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-119"
+  },
+  {
+    "type": "single",
+    "question": "世界著名电影悬念大师是()。",
+    "options": [
+      "库布里克",
+      "希区柯克",
+      "黑泽明",
+      "伍迪艾伦"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-120"
+  },
+  {
+    "type": "single",
+    "question": "演员创作角色的第二个阶段是()。",
+    "options": [
+      "体验时期",
+      "认识时期",
+      "体现时期"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-121"
+  },
+  {
+    "type": "single",
+    "question": "第一部纪录片《在路上》有什么优点?()",
+    "options": [
+      "影片真实性强",
+      "选题极具个性",
+      "镜头语言丰富",
+      "主题明确,人物故事鲜明"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-122"
+  },
+  {
+    "type": "single",
+    "question": "电影排演中的“排练厅排演”主要是()。",
+    "options": [
+      "练形体",
+      "对台词",
+      "练表情",
+      "熟悉场景"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-123"
+  },
+  {
+    "type": "single",
+    "question": "拍摄肖像时,人物的眼睛的位置应处于()。",
+    "options": [
+      "顶部",
+      "中线上方",
+      "中线下方",
+      "中线"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-124"
+  },
+  {
+    "type": "single",
+    "question": "关于剪辑点,下列说法错误的是()。",
+    "options": [
+      "不同速度的剪辑点会给人造成视觉上的不适感",
+      "两个连接的剪辑点的运动速度要一致",
+      "剪辑片段中,演员的运动方向要一致",
+      "剪辑点只能选取1个"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-125"
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项属于内部节奏()。",
+    "options": [
+      "镜头运动",
+      "演员情绪",
+      "演员运动",
+      "镜头切换"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-126"
+  },
+  {
+    "type": "single",
+    "question": "下列选项中错误描述微电影的是()。",
+    "options": [
+      "制作成本低",
+      "商业需求刺激微电影发展",
+      "微电影制作简单,不需要完整的策划和制作体系",
+      "适合移动状态和短时间休闲状态下观看"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-127"
+  },
+  {
+    "type": "single",
+    "question": "一般来讲,()往往是剪辑点。",
+    "options": [
+      "运动点",
+      "中景点",
+      "静止点",
+      "中近景点"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-128"
+  },
+  {
+    "type": "single",
+    "question": "戏中人物第一次出场,一般采用的是()。",
+    "options": [
+      "远景",
+      "全景",
+      "近景",
+      "中景"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-129"
+  },
+  {
+    "type": "single",
+    "question": "景别有怎样的意义?()",
+    "options": [
+      "景别的变化,产生了蒙太奇手法",
+      "使电影产生了节奏",
+      "改变了观众与银幕中人物的距离",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-130"
+  },
+  {
+    "type": "single",
+    "question": "下列关于纪录片和专题纪录片描述正确的是()。",
+    "options": [
+      "纪录片允许有主持人或扮演",
+      "专题片不可以情景再现",
+      "专题片有创作主动性",
+      "纪录片可以情景再现"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-131"
+  },
+  {
+    "type": "single",
+    "question": "摄像机的运动“推”是为了()。",
+    "options": [
+      "强调局部",
+      "交代局部与整体的关系",
+      "拓展视角",
+      "展现人物关系"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-132"
+  },
+  {
+    "type": "single",
+    "question": "关于专题片,下列说法错误的是()。",
+    "options": [
+      "题材样式多样",
+      "不可以使用主持人",
+      "可以情景再现",
+      "介乎故事片与纪录片之间的片种"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-133"
+  },
+  {
+    "type": "single",
+    "question": "关于台词,以下错误的是()。",
+    "options": [
+      "台词具有地域性",
+      "电影台词要多",
+      "当代台词是生活化的",
+      "台词具有时代感"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-134"
+  },
+  {
+    "type": "single",
+    "question": "镜头运动的目的是()。",
+    "options": [
+      "交代情节",
+      "表现画面关系",
+      "展现更多内容",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-135"
+  },
+  {
+    "type": "single",
+    "question": "关于描述剧本人物,下列错误的是()。",
+    "options": [
+      "人物刻画要走向极端",
+      "人物刻画可以使剧本取胜",
+      "现代剧本人物刻画要简单化",
+      "人物一定要性格化"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-136"
+  },
+  {
+    "type": "single",
+    "question": "以下错误描述潜台词的是()。",
+    "options": [
+      "台词的价值蕴含在潜台词中",
+      "潜台词对演员的要求高",
+      "潜台词是指台词的不同重音和语气",
+      "潜台词是台词的灵魂"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-137"
+  },
+  {
+    "type": "single",
+    "question": "创作的源泉来自于()。",
+    "options": [
+      "艺术",
+      "灵感",
+      "想象",
+      "生活"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-138"
+  },
+  {
+    "type": "single",
+    "question": "关于电影情节,下列选项正确的是()。",
+    "options": [
+      "现代电影讲究情节的戏剧性",
+      "一个情节里可以没有故事",
+      "情节是严密的因果关系的链条",
+      "传统电影不讲究情节"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-139"
+  },
+  {
+    "type": "single",
+    "question": "轴线的解释是()。",
+    "options": [
+      "两个演员之间设置的直线",
+      "演员和摄影机之间无形的直线",
+      "两个演员之间的无形的直线",
+      "演员和摄影之间设置的直线"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-140"
+  },
+  {
+    "type": "single",
+    "question": "“是节奏,不然就是死亡,最后确定影片本身的特殊价值还是节奏。”这句话出自()。",
+    "options": [
+      "查理·卓别林",
+      "安德烈·巴赞",
+      "佩德罗·阿莫多瓦",
+      "莱昂·摩西纳克"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-141"
+  },
+  {
+    "type": "single",
+    "question": "下列哪种说法不属于关于美国电影的奇观?()",
+    "options": [
+      "追逐是商业电影的重要元素",
+      "格斗中,英雄人物一定不能被打",
+      "格斗一定要合法合理",
+      "电影奇观必须遵循追逐和格斗的原则"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-142"
+  },
+  {
+    "type": "single",
+    "question": "下列关于故事中人物的描述,哪一项是错误的?()",
+    "options": [
+      "写人是故事塑造的根本",
+      "观众对故事中的人物要有认同感",
+      "宏大的场面可以替代人物故事的挖掘",
+      "人物的专题片吸引观众的手段之一"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-143"
+  },
+  {
+    "type": "single",
+    "question": "()也可以说是文艺片节奏的延宕性。",
+    "options": [
+      "文艺片节奏拖沓",
+      "文艺片节奏具有延续性",
+      "文艺片节奏丰富",
+      "文艺片节奏缓慢"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-144"
+  },
+  {
+    "type": "single",
+    "question": "对影片来说,()是第一位的。",
+    "options": [
+      "故事",
+      "情节",
+      "演员",
+      "导演"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-145"
+  },
+  {
+    "type": "single",
+    "question": "创作台词时需要注意什么?()",
+    "options": [
+      "不同地域的语言习惯",
+      "职业习惯语言",
+      "语言的时代感",
+      "以上都是"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-146"
+  },
+  {
+    "type": "single",
+    "question": "单机拍摄与多机拍摄相比,它的好处是()。",
+    "options": [
+      "便于后期剪辑",
+      "拍摄角度变化大",
+      "节约人力成本",
+      "避免现场混乱"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-147"
+  },
+  {
+    "type": "single",
+    "question": "排练厅的排演内容包括()。",
+    "options": [
+      "分析角色",
+      "对台词",
+      "梳理人物关系",
+      "揣摩角色"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-148"
+  },
+  {
+    "type": "single",
+    "question": "节奏的设计应在电影制作的()环节进行。",
+    "options": [
+      "表演",
+      "拍摄",
+      "剧本",
+      "剪辑"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-149"
+  },
+  {
+    "type": "single",
+    "question": "摄像机的运动“拉”是为了()。",
+    "options": [
+      "强调局部",
+      "交代局部与整体的关系",
+      "拓展视角",
+      "展现人物关系"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-150"
+  },
+  {
+    "type": "single",
+    "question": "晴天时,中午前后,日光色温在()左右。",
+    "options": [
+      "3500K",
+      "2000K",
+      "5500K",
+      "7500K"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-151"
+  },
+  {
+    "type": "single",
+    "question": "关于患癌学生黄咏华纪录片,该片不足之处在于()。",
+    "options": [
+      "故事叙述不流畅",
+      "结尾冗长",
+      "内容结构不完整",
+      "情感不够深刻"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-152"
+  },
+  {
+    "type": "single",
+    "question": "在远景中,人物的高度占画面高度的比例是()。",
+    "options": [
+      "四分之一以下",
+      "三分之一",
+      "三分之一以下",
+      "四分之一"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-153"
+  },
+  {
+    "type": "single",
+    "question": "一般而言,长镜头指的是连续拍摄一个镜头超过()分钟的镜头。",
+    "options": [
+      "2",
+      "1",
+      "5",
+      "8"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-154"
+  },
+  {
+    "type": "single",
+    "question": "台词的灵魂是()。",
+    "options": [
+      "语言逻辑重音",
+      "语言动作",
+      "剧本文学性",
+      "潜台词"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-155"
+  },
+  {
+    "type": "single",
+    "question": "下列选项中错误描述镜头运用的是()。",
+    "options": [
+      "拍摄角度要丰富",
+      "为了产生影片节奏,可频繁使用特写",
+      "拍摄要有立体感和空间感",
+      "避免在一个角度将镜头变近变远"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-156"
+  },
+  {
+    "type": "single",
+    "question": "“第三者镜头,旁听者的镜头”被称为()。",
+    "options": [
+      "主观镜头",
+      "客观镜头",
+      "半主观镜头",
+      "先验镜头"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-157"
+  },
+  {
+    "type": "single",
+    "question": "表演时,下列哪一项不属于语言的处理要素?()",
+    "options": [
+      "准确发音",
+      "潜台词",
+      "内心独白",
+      "逻辑重音"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-158"
+  },
+  {
+    "type": "single",
+    "question": "关于影片中的情节与故事,下列说法错误的是()。",
+    "options": [
+      "情节与故事是不同的概念",
+      "有情节一定有故事",
+      "有故事一定有情节",
+      "情节内部要具有一定的因果联系"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-159"
+  },
+  {
+    "type": "single",
+    "question": "拍摄大纲指的是()。",
+    "options": [
+      "写的是采访者讲的故事内容,要拍摄的生活和工作场面等",
+      "影片拍摄的计划和流程安排",
+      "制作组团队的人员分工",
+      "针对具体镜头"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-160"
+  },
+  {
+    "type": "single",
+    "question": "宣传产品用微电影的方式有什么优点?()",
+    "options": [
+      "节约成本",
+      "传播面广",
+      "既能宣传产品的功能,也能体现售后服务",
+      "同时满足了观众审美、娱乐和广告信息的需求"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-161"
+  },
+  {
+    "type": "single",
+    "question": "在远景拍摄中,人物的高度占画面高度的()以下。",
+    "options": [
+      "1/2",
+      "1/3",
+      "1/4",
+      "2/5"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-162"
+  },
+  {
+    "type": "single",
+    "question": "影片设置悬念,其原因是()。",
+    "options": [
+      "避免叙事单一,剧情枯燥",
+      "增加看点",
+      "增加影片的张力,吸引观众继续观看",
+      "制造悬疑,增强影片氛围"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-163"
+  },
+  {
+    "type": "single",
+    "question": "以下错误描述演员戏剧和生活任务的是()。",
+    "options": [
+      "生活的任务是指在完成戏剧任务的同时,加入生活的场景,使一场戏变得生活化。",
+      "生活的任务是对戏剧任务的包装。",
+      "生活任务和戏剧任务都是由剧本提供。",
+      "戏剧任务是指演员按照剧本扮演角色。"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-164"
+  },
+  {
+    "type": "single",
+    "question": "若要防止三同镜头,有什么方法?()",
+    "options": [
+      "景别使用全景镜头",
+      "拍摄相同的内容",
+      "前后拍摄角度相差20°以上",
+      "景别使用近景镜头"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-165"
+  },
+  {
+    "type": "single",
+    "question": "通过片段赏析,如何看待《舌尖上的中国》的成功?()",
+    "options": [
+      "通过美食的制作,体现了百姓生活的闲适与安宁",
+      "食物中透露出浓浓的亲情、乡情,引发观众的情感共鸣",
+      "通过食材的种植到制作成食物的过程讲述,表现劳动人民的朴实与辛勤",
+      "拍摄和制作方法精良,让观众能从画面上感受到美食的诱惑"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-166"
+  },
+  {
+    "type": "single",
+    "question": "纪录片拍摄时,收音方面需要注意的是()。",
+    "options": [
+      "不必使用话筒",
+      "外景拍摄时可以收不同的环境同期声",
+      "注意降低噪音",
+      "不能使用录音笔"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-167"
+  },
+  {
+    "type": "multiple",
+    "question": "关于基本拍摄方法,以下描述正确的有()。",
+    "options": [
+      "拍摄方法不仅是机位问题,更是视角的问题。",
+      "若没有主观镜头,观众的认同感会很差。",
+      "拍摄前画好机位图,有助于现场拍摄。",
+      "拍摄时不要交替主观、客观、半主观镜头,否则会使画面凌乱。"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-168"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些情况的拍摄一般使用哈弗光?()",
+    "options": [
+      "拍男子汉形象",
+      "拍摄建筑物上雕花",
+      "拍脸短的人",
+      "拍针织衣物的花样"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-169"
+  },
+  {
+    "type": "multiple",
+    "question": "关于传统剪辑,下列说法正确的是()。",
+    "options": [
+      "传统剪辑也叫光学剪辑",
+      "传统剪辑中的淡出淡入手法源于戏剧舞台大幕的拉开和关闭",
+      "传统剪辑制作时间长,花费高",
+      "传统剪辑不会使用任何技巧"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-170"
+  },
+  {
+    "type": "multiple",
+    "question": "下列关于节奏的描述,正确的有()。",
+    "options": [
+      "节奏即是律动",
+      "节奏一定要保持快速",
+      "节奏就是观众的注意力",
+      "节奏存在于各种事物当中"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-171"
+  },
+  {
+    "type": "multiple",
+    "question": "剪辑方法主要包括()。",
+    "options": [
+      "现代剪辑",
+      "传统剪辑",
+      "无技巧剪辑",
+      "技巧剪辑"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-172"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些属于纪录片选题的标准?()",
+    "options": [
+      "个性化",
+      "可视的,可以用电影的画面来展示,刻画场面、事实和人物",
+      "故事性",
+      "要有独特、生动的人物"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-173"
+  },
+  {
+    "type": "multiple",
+    "question": "画面的构图法主要包括下列哪几种?()",
+    "options": [
+      "不对称构图",
+      "对称构图",
+      "现代构图",
+      "古代构图"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-174"
+  },
+  {
+    "type": "multiple",
+    "question": "电影剪辑可以采用下列哪些方式?()",
+    "options": [
+      "动作接特写",
+      "动作接动作",
+      "特写开始,全景结束",
+      "全景开始,特写结束"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-175"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些选项属于专题片吸引观众的主要手段?()",
+    "options": [
+      "用故事说话",
+      "让人物说话",
+      "用画面说话",
+      "用动作说话"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-176"
+  },
+  {
+    "type": "multiple",
+    "question": "关于纪录片拍摄中的问题,下列选项中正确的有()。",
+    "options": [
+      "拍摄时可以不考虑白平衡和色温的影响",
+      "可使用拉皮尺练习目测焦点距离,继而避免拍摄时焦点不准,图像模糊",
+      "用光时注意避免画面曝光不足和曝光过度",
+      "电影拍摄是团队工作,要事先做好工作分配和安排"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-177"
+  },
+  {
+    "type": "multiple",
+    "question": "美国电影中,以下哪些元素被用来制造强烈的视觉冲击?()",
+    "options": [
+      "布景",
+      "服装",
+      "场面",
+      "灯光"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-178"
+  },
+  {
+    "type": "multiple",
+    "question": "蒙太奇包括以下哪些种类?()",
+    "options": [
+      "表意蒙太奇",
+      "表述蒙太奇",
+      "符合蒙太奇",
+      "表象蒙太奇"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-179"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些属于特写镜头的作用?()",
+    "options": [
+      "透视作用",
+      "吸引作用",
+      "强调作用",
+      "推动作用"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-180"
+  },
+  {
+    "type": "multiple",
+    "question": "蒙太奇的分类包括()。",
+    "options": [
+      "碎片蒙太奇",
+      "表意蒙太奇",
+      "表象蒙太奇",
+      "符合蒙太奇"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-181"
+  },
+  {
+    "type": "multiple",
+    "question": "角色的体现方式包括哪些?()",
+    "options": [
+      "服装设计",
+      "肢体动作",
+      "语气语调",
+      "台词设计"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-182"
+  },
+  {
+    "type": "multiple",
+    "question": "技术掌握包括()。",
+    "options": [
+      "摄影录音",
+      "美术",
+      "灯光",
+      "以上选项均正确"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-183"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些选项是演员创作角色在“认识时期”的认识对象?()",
+    "options": [
+      "挖掘戏的主题思想",
+      "剧本中的中心事件",
+      "人物的最高任务和贯穿动作",
+      "全剧的风格与节奏"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-184"
+  },
+  {
+    "type": "multiple",
+    "question": "语言处理的三要素包括()。",
+    "options": [
+      "文学性",
+      "逻辑重音",
+      "潜台词",
+      "内心独白"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-185"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些动作属于表演中的动作。()",
+    "options": [
+      "舞蹈动作",
+      "心理动作",
+      "形体动作",
+      "语言动作"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-186"
+  },
+  {
+    "type": "multiple",
+    "question": "基本拍摄方法包括下列哪几种?()",
+    "options": [
+      "A",
+      "C",
+      "L",
+      "U"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-187"
+  },
+  {
+    "type": "multiple",
+    "question": "剪辑方法包括()。",
+    "options": [
+      "现代剪辑",
+      "传统剪辑",
+      "电脑剪辑",
+      "无技巧剪辑"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-188"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些是美国商业电影一般具有的特点?()",
+    "options": [
+      "豪华的布景",
+      "新潮的服装",
+      "漂亮而性感的大明星",
+      "惊心动魄的场面"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-189"
+  },
+  {
+    "type": "multiple",
+    "question": "关于纪录片拍摄应注意的问题,下列说法正确的是()。",
+    "options": [
+      "要有故事与人物的命运",
+      "影片内容要有冲突与矛盾",
+      "要注意画面构图",
+      "外景拍摄时不需要收环境声"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-190"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪两个元素是美国商业电影中经常具有的两个元素?()",
+    "options": [
+      "文艺性",
+      "文学性",
+      "追逐",
+      "格斗"
+    ],
+    "answer": [
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-191"
+  },
+  {
+    "type": "multiple",
+    "question": "现代剪辑的特征包括()。",
+    "options": [
+      "按照线性时间剪辑",
+      "碎片式",
+      "板块式",
+      "有故事没情节"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-192"
+  },
+  {
+    "type": "multiple",
+    "question": "现代用光的两种风格是()。",
+    "options": [
+      "森林光效",
+      "自然光效",
+      "戏剧光效",
+      "黑夜光效"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-193"
+  },
+  {
+    "type": "multiple",
+    "question": "以下正确描述剪辑的是()。",
+    "options": [
+      "两个连接的剪辑点的运动速度要一致",
+      "剪辑的片段中,演员的运动方向要一致",
+      "剪辑点只能选取两个",
+      "演员运动方向与摄像机运动方向要一致"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-194"
+  },
+  {
+    "type": "multiple",
+    "question": "纪录片的题材包括()。",
+    "options": [
+      "故事",
+      "人物",
+      "事件",
+      "电影"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-195"
+  },
+  {
+    "type": "multiple",
+    "question": "微电影井喷有哪些原因?()",
+    "options": [
+      "生活节奏快,时间碎片化",
+      "技术发展的支持",
+      "民众观影需求增加",
+      "全民可参与"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-196"
+  },
+  {
+    "type": "multiple",
+    "question": "短片可以分为以下几类?()",
+    "options": [
+      "微短片",
+      "短片",
+      "中短片",
+      "长短片"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-197"
+  },
+  {
+    "type": "multiple",
+    "question": "电影内部需要借助()来表现。",
+    "options": [
+      "表演",
+      "布景",
+      "照明",
+      "舞台"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-198"
+  },
+  {
+    "type": "multiple",
+    "question": "表现人与人、人与物的距离、位置等关系,一般采用()镜头。",
+    "options": [
+      "中景",
+      "全景",
+      "近景",
+      "特写"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-199"
+  },
+  {
+    "type": "multiple",
+    "question": "电影的内部节奏包括()。",
+    "options": [
+      "镜头内部蒙太奇变化",
+      "演员调度与情绪表演的节奏",
+      "影片的时长",
+      "影片的主题"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-200"
+  },
+  {
+    "type": "multiple",
+    "question": "专题片吸引观众的主要手段包括()。",
+    "options": [
+      "用细节说话",
+      "用画面说话",
+      "用真实性说话",
+      "用动作说话"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-201"
+  },
+  {
+    "type": "multiple",
+    "question": "重要对话、人物反应,一般使用()镜头。",
+    "options": [
+      "远景",
+      "全景",
+      "近景",
+      "特写"
+    ],
+    "answer": [
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-202"
+  },
+  {
+    "type": "multiple",
+    "question": "电影节奏具有哪些功能?()",
+    "options": [
+      "引发观众注意力",
+      "影响观众情绪",
+      "决定电影剧本的情节",
+      "帮助观众理解剧情"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-203"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些条件成就了一个好的剧本?()",
+    "options": [
+      "剧本开拓生活的视角有新意",
+      "有一个好的故事",
+      "制造悬念",
+      "有奇观"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-204"
+  },
+  {
+    "type": "multiple",
+    "question": "电影节奏的功能包括()。",
+    "options": [
+      "规定影片主题",
+      "节奏要引发观众的注意力",
+      "节奏要影响观众的情绪",
+      "决定剧本的文学性"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-205"
+  },
+  {
+    "type": "multiple",
+    "question": "关于远景与全景的作用,下列说法正确的是()。",
+    "options": [
+      "表现重要的对话和听者的反应",
+      "主要交代历史背景,渲染气氛",
+      "表现生活场景和环境",
+      "表现演员较多、运动幅度较大的场景"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-206"
+  },
+  {
+    "type": "multiple",
+    "question": "以下正确描述构图的有()。",
+    "options": [
+      "构图要突出画面的主题",
+      "构图要合理安排主题和次要人物及景物的关系",
+      "构图要确保画面的平衡",
+      "在构图中,人物应放在画面的中间"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-207"
+  },
+  {
+    "type": "multiple",
+    "question": "在微电影拍摄时,要防止“三同镜头”,“三同镜头”指的是()。",
+    "options": [
+      "同情绪",
+      "同角度",
+      "同景别大小",
+      "同内容"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-208"
+  },
+  {
+    "type": "multiple",
+    "question": "关于《士兵突击》这部戏,下列说法正确的是()。",
+    "options": [
+      "人物描写很简单",
+      "没有大腕儿",
+      "没有女主角",
+      "没有爱情"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-209"
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些选项有助于拍出好的照片?()",
+    "options": [
+      "一致采用仰视的角度拍摄",
+      "最好的光",
+      "最好的角度",
+      "最生动的表情"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-210"
+  },
+  {
+    "type": "multiple",
+    "question": "关于电影节奏,下列说法正确的是()。",
+    "options": [
+      "节奏是每个镜头的时限同镜头引起并满足注意力的动作的巧合",
+      "节奏要引发观众的注意力",
+      "节奏要影响观众的情绪",
+      "节奏用错了,整个场面的力量可能会因此化为乌有"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-211"
+  },
+  {
+    "type": "multiple",
+    "question": "关于“对台词”的作用,下列说法正确的是()。",
+    "options": [
+      "让演员了解导演的工作方式和创作习惯",
+      "有助于演员明确自己的角色",
+      "有助于演员把握住人物的基调和感情",
+      "有助于对全剧的台词做一个修改和梳理"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-212"
+  },
+  {
+    "type": "multiple",
+    "question": "微电影创作规律遵循下列哪些特点?()",
+    "options": [
+      "必须要有一个好故事,情节处理上包括启、承、转、合",
+      "防止大场面和仪式表达、渲染",
+      "细节要有感染力",
+      "必须使用蒙太奇技巧打破时空,跳跃式叙述,加强表现力与节奏"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-213"
+  },
+  {
+    "type": "multiple",
+    "question": "影片中台词的创作需要突出下列哪些?()",
+    "options": [
+      "语言具有时代感",
+      "不同地域有不同语言和习惯",
+      "不同职业有不同职业习惯语言",
+      "语言的性格化"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-214"
+  },
+  {
+    "type": "multiple",
+    "question": "台词的类型包括()。",
+    "options": [
+      "隐匿性的台词",
+      "暗示性的台词",
+      "讽刺性的台词",
+      "反义性的台词"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-215"
+  },
+  {
+    "type": "multiple",
+    "question": "剪辑的作用包括()。",
+    "options": [
+      "剪辑可以产生节奏",
+      "剪辑可以产生场面",
+      "剪辑可以产生故事",
+      "剪辑可以产生情绪"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-216"
+  },
+  {
+    "type": "multiple",
+    "question": "两极镜头指的是()。",
+    "options": [
+      "近景",
+      "特写",
+      "全景",
+      "中景"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-217"
+  },
+  {
+    "type": "multiple",
+    "question": "下列关于台词的说法,正确的是()。",
+    "options": [
+      "当代台词是生活化的",
+      "台词具有时代感",
+      "台词具有地域性",
+      "电影台词要多"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-218"
+  },
+  {
+    "type": "multiple",
+    "question": "在拍摄阶段,要注意下列哪些节奏变化?()",
+    "options": [
+      "摄影机运动的变化",
+      "景别的变化",
+      "影调变化",
+      "色彩的变化"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-219"
+  },
+  {
+    "type": "fill",
+    "question": "法国()提出了电影本体论。",
+    "options": [],
+    "answer": "巴赞",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-220"
+  },
+  {
+    "type": "fill",
+    "question": "()又被成为骷髅光。",
+    "options": [],
+    "answer": "顶光",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-221"
+  },
+  {
+    "type": "fill",
+    "question": "“典型环境中的典型人物”是()说的。",
+    "options": [],
+    "answer": "恩格斯",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-222"
+  },
+  {
+    "type": "fill",
+    "question": "构图的黄金分割原则,即()原则。",
+    "options": [],
+    "answer": "不对称",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-223"
+  },
+  {
+    "type": "fill",
+    "question": "“毫无疑问,节奏是影片最基本的特征,同时也是微妙很少被研究过的特性”,这句话是()说的。",
+    "options": [],
+    "answer": "马尔丹",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-224"
+  },
+  {
+    "type": "fill",
+    "question": "电影界把一天的时间分为四个时段,其中“上午8:30—11:30、下午1:30—4:30”被称为( )。",
+    "options": [],
+    "answer": "常光时间",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-225"
+  },
+  {
+    "type": "fill",
+    "question": "()是指被拍摄物体占画面中比例的大小。",
+    "options": [],
+    "answer": "景别",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-226"
+  },
+  {
+    "type": "fill",
+    "question": "电影界把一天的时间分为四个时段,其中“上午11:30—下午1:30”被称为( )。",
+    "options": [],
+    "answer": "顶光时间",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-227"
+  },
+  {
+    "type": "fill",
+    "question": "景别是以成年演员的()为标准划定的。",
+    "options": [],
+    "answer": "身高",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-228"
+  },
+  {
+    "type": "fill",
+    "question": "“好莱坞三镜头法则”包括客观镜头、主观镜头、()镜头。",
+    "options": [],
+    "answer": "半主观",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-229"
+  },
+  {
+    "type": "judgment",
+    "question": "中国特有的审美标准之一是对称。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-230"
+  },
+  {
+    "type": "judgment",
+    "question": "当被拍摄者侃侃而谈,夸大事实时,拍摄者应该制止。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-231"
+  },
+  {
+    "type": "judgment",
+    "question": "节奏可以属于影响观众情绪的手段。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-232"
+  },
+  {
+    "type": "judgment",
+    "question": "戏剧光效中,光源的真实性不是必要的。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-233"
+  },
+  {
+    "type": "judgment",
+    "question": "如果语言工作没有潜台词,就是无根之木。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-234"
+  },
+  {
+    "type": "judgment",
+    "question": "让导演和演员相互了解的方式之一是对台词。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-235"
+  },
+  {
+    "type": "judgment",
+    "question": "介于故事片和纪录片中间的片种之一是专题片。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-236"
+  },
+  {
+    "type": "judgment",
+    "question": "专题片需要人物描来支撑。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-237"
+  },
+  {
+    "type": "judgment",
+    "question": "在电影中,细节创造真实。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-238"
+  },
+  {
+    "type": "judgment",
+    "question": "想要人人都很上镜,就要有最好的光,最好的角度和最生动的表情。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-239"
+  },
+  {
+    "type": "judgment",
+    "question": "第三者或旁观者的镜头被称为客观镜头。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-240"
+  },
+  {
+    "type": "judgment",
+    "question": "文艺片的节奏具有延宕性。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-241"
+  },
+  {
+    "type": "judgment",
+    "question": "大平光的优点是能凸显立体感。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-242"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片的选题要既能感动到自己,也要能感动观众。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-243"
+  },
+  {
+    "type": "judgment",
+    "question": "做纪录片、专题片不必一味追求“大”。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-244"
+  },
+  {
+    "type": "judgment",
+    "question": "拍摄过程中,演员只需要完成表演即可,不需要与摄影机的运动方式配合。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-245"
+  },
+  {
+    "type": "judgment",
+    "question": "半主观镜头代表了上帝的视角。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-246"
+  },
+  {
+    "type": "judgment",
+    "question": "长镜头在实际的拍摄过程中不允许中断。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-247"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片拍摄大纲针对的是具体镜头。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-248"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片是记录生活,不是去指导人家如何拍。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-249"
+  },
+  {
+    "type": "judgment",
+    "question": "空镜头的剪辑原则是动接静,静接动。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-250"
+  },
+  {
+    "type": "judgment",
+    "question": "轴线以上被称为内线。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-251"
+  },
+  {
+    "type": "judgment",
+    "question": "文学是人学。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-252"
+  },
+  {
+    "type": "judgment",
+    "question": "电影是使用影像来讲故事的艺术。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-253"
+  },
+  {
+    "type": "judgment",
+    "question": "镝灯的色温为5000K。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-254"
+  },
+  {
+    "type": "judgment",
+    "question": "无论前期拍摄如何,通过后期剪辑都能产生漂亮的节奏。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-255"
+  },
+  {
+    "type": "judgment",
+    "question": "使用蒙太奇手法可以产生不同的故事和哲理。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-256"
+  },
+  {
+    "type": "judgment",
+    "question": "中央电视台制作的大型纪录片构成的国家形象是多维视野的。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-257"
+  },
+  {
+    "type": "judgment",
+    "question": "微电影的人物形象不需要突出。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-258"
+  },
+  {
+    "type": "judgment",
+    "question": "专题片中的人物描写具有支撑作用。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-259"
+  },
+  {
+    "type": "judgment",
+    "question": "节奏可以通过不同拍摄细节组合在一起来产生。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-260"
+  },
+  {
+    "type": "judgment",
+    "question": "长镜头的好处之一是真实。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-261"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片需讲究偷拍的方式。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-262"
+  },
+  {
+    "type": "judgment",
+    "question": "表现重要细节时,多用全景镜头。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-263"
+  },
+  {
+    "type": "judgment",
+    "question": "微电影广告与广告微电影是相同的概念。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-264"
+  },
+  {
+    "type": "judgment",
+    "question": "拍摄电影时,不宜一味的使用特写镜头。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-265"
+  },
+  {
+    "type": "judgment",
+    "question": "悬念必须是观众和剧中人都不知道危险的存在。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-266"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片最忌讳内容重复。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-267"
+  },
+  {
+    "type": "judgment",
+    "question": "从平凡事件中找到不平凡可以作为专题片的选题。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-268"
+  },
+  {
+    "type": "judgment",
+    "question": "在摄像机面前,被拍摄者可能会有意识的美化与包装自己。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-269"
+  },
+  {
+    "type": "judgment",
+    "question": "细节是可以创造真实的。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-270"
+  },
+  {
+    "type": "judgment",
+    "question": "《艺伎回忆录》剪辑方式属于平行蒙太奇。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-271"
+  },
+  {
+    "type": "judgment",
+    "question": "倒叙蒙太奇和回忆蒙太奇是一回事。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-272"
+  },
+  {
+    "type": "judgment",
+    "question": "由于篇幅太小,微电影一般没有仪式表达。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-273"
+  },
+  {
+    "type": "judgment",
+    "question": "电影《疯狂的石头》中的台词体现了地方特色。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-274"
+  },
+  {
+    "type": "judgment",
+    "question": "现代构图都是采用封闭式构图。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-275"
+  },
+  {
+    "type": "judgment",
+    "question": "一般而言,内景一般要准备反光板。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-276"
+  },
+  {
+    "type": "judgment",
+    "question": "电影镜头不需要提前构思,现场随意拍摄,通过后期剪辑即可达到理想效果。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-277"
+  },
+  {
+    "type": "judgment",
+    "question": "专题片是为电视台或者影视公司的某一个主题而使用纪实风格拍出来的影片。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-278"
+  },
+  {
+    "type": "judgment",
+    "question": "节奏就是抓住镜头之间的时间关系。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-279"
+  },
+  {
+    "type": "judgment",
+    "question": "在运动镜头中,敌对双方的运动要统一、一致,否则容易引起错乱。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-280"
+  },
+  {
+    "type": "judgment",
+    "question": "镜头运动是导演的精心设计,要让观众感觉到设计的痕迹。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-281"
+  },
+  {
+    "type": "judgment",
+    "question": "生活是创作的源泉。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-282"
+  },
+  {
+    "type": "judgment",
+    "question": "警匪片中,追捕者或逃跑者自身的运动方向要保持一致,而追捕者和逃跑者的运动方向则不需要一致。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-283"
+  },
+  {
+    "type": "judgment",
+    "question": "长镜头保持了演员表演的连贯性、完整性,更有利于任务的塑造。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-284"
+  },
+  {
+    "type": "judgment",
+    "question": "摄影师的主要任务是用光。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-285"
+  },
+  {
+    "type": "judgment",
+    "question": "与多机拍摄相比,单机拍摄的缺点是拍摄角度变化小。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-286"
+  },
+  {
+    "type": "judgment",
+    "question": "电影内部节奏借助于表演、布景、照明和各种景而表露出来。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-287"
+  },
+  {
+    "type": "judgment",
+    "question": "很多美国电影都是用生命做悬念。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-288"
+  },
+  {
+    "type": "judgment",
+    "question": "场面调度指的是让演员在规定情境中进行有机地生活和行动。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-289"
+  },
+  {
+    "type": "judgment",
+    "question": "选题对于剧本来说很重要。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-290"
+  },
+  {
+    "type": "judgment",
+    "question": "节奏可以通过色彩的变化来产生。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-291"
+  },
+  {
+    "type": "judgment",
+    "question": "贴近生活,并能给人以启迪的才是好的剧本。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-292"
+  },
+  {
+    "type": "judgment",
+    "question": "调度图在导演进行场面调度时有辅助作用。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-293"
+  },
+  {
+    "type": "judgment",
+    "question": "电影调度时要注意演员不要背台。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-294"
+  },
+  {
+    "type": "judgment",
+    "question": "使用长镜头的好处是保持了演员表演的连贯性,避免后期剪辑出现差错。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-295"
+  },
+  {
+    "type": "judgment",
+    "question": "场面调度的目的是吸引观众注意力,更好的渲染戏剧气氛。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-296"
+  },
+  {
+    "type": "judgment",
+    "question": "拍摄时,只能选择在内线或者外线的一方拍摄。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-297"
+  },
+  {
+    "type": "judgment",
+    "question": "一切听从导演的安排,摄影师也是。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-298"
+  },
+  {
+    "type": "judgment",
+    "question": "纵深调度对增加空间立体感没有帮助。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-299"
+  },
+  {
+    "type": "judgment",
+    "question": "由于现代电影技术的发展,可以大量使用电脑技巧进行画面剪辑。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-300"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片拍摄提纲要在拍摄前写好。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-301"
+  },
+  {
+    "type": "judgment",
+    "question": "《中国梦365个故事》系列纪录片以一个个人物故事勾勒出了中国人民奋斗不息的形象。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-302"
+  },
+  {
+    "type": "judgment",
+    "question": "电影分镜头剧本上,“夏、日、内、阴”中的“阴”代表天气,一般标记在场景旁。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-303"
+  },
+  {
+    "type": "judgment",
+    "question": "拍摄前画好机位图,有助于现场拍摄。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-304"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片选材一定要寻找本人与观众共同感动与共同感兴趣的题材。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-305"
+  },
+  {
+    "type": "judgment",
+    "question": "情节是故事必备要素。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-306"
+  },
+  {
+    "type": "judgment",
+    "question": "微电影中的人物数量可多可少,没有要求。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-307"
+  },
+  {
+    "type": "judgment",
+    "question": "在纪录片中,问题是吸引观众看下去的悬念。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-308"
+  },
+  {
+    "type": "judgment",
+    "question": "在摄像机面前,被拍摄者可能会惧怕摄像机,这时拍摄者可采取增加交流、隐藏摄像机等措施。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-309"
+  },
+  {
+    "type": "judgment",
+    "question": "微电影具有成本低:短、小、快的特点。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-310"
+  },
+  {
+    "type": "judgment",
+    "question": "好的纪录片不仅选题要好,故事也要讲得好。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-311"
+  },
+  {
+    "type": "judgment",
+    "question": "文艺片一定要是慢节奏。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-312"
+  },
+  {
+    "type": "judgment",
+    "question": "一般电影的美学特质微电影也具有()。",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-313"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片在拍摄之前一定要有拍摄提纲。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-314"
+  },
+  {
+    "type": "judgment",
+    "question": "电影《英雄》主要采用的是不对称构图原则。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-315"
+  },
+  {
+    "type": "judgment",
+    "question": "大导演一定是获得了较高艺术成就的导演。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-316"
+  },
+  {
+    "type": "judgment",
+    "question": "电影分镜头剧本就是电影拍摄的蓝图。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-317"
+  },
+  {
+    "type": "judgment",
+    "question": "LED灯的紫外线比较重。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-318"
+  },
+  {
+    "type": "judgment",
+    "question": "主观镜头反映的是电影中角色的主观视点。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-319"
+  },
+  {
+    "type": "judgment",
+    "question": "蒙太奇手法产生了景别的变化。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-320"
+  },
+  {
+    "type": "judgment",
+    "question": "顾长卫导演作品《龙头》揭示了中国人对生命的漠视与不尊重这一面。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-321"
+  },
+  {
+    "type": "judgment",
+    "question": "电影节奏在镜头中决定于视觉性主题。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-322"
+  },
+  {
+    "type": "judgment",
+    "question": "感情是创作的源泉,演员对角色的情感体验越具体深入,演出就越生动逼真和深刻。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-323"
+  },
+  {
+    "type": "judgment",
+    "question": "在演员创作角色的“体验时期”,要对角色进行创作、设计并寻找最有表现力的艺术形式加以表现。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-324"
+  },
+  {
+    "type": "judgment",
+    "question": "有一种剪辑方法叫做交叉蒙太奇。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-325"
+  },
+  {
+    "type": "judgment",
+    "question": "顾长卫导演作品《龙头》通过多个角色的故事，表现了生命在现实压力下所呈现的沉重、疲惫与无奈。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-326"
+  },
+  {
+    "type": "judgment",
+    "question": "剧本最大的特征是具有文学性。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-327"
+  },
+  {
+    "type": "judgment",
+    "question": "潜台词也包括讽刺性的台词。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-328"
+  },
+  {
+    "type": "judgment",
+    "question": "全景和特写被称为两级镜头。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-329"
+  },
+  {
+    "type": "judgment",
+    "question": "悬念的存在,必须是观众和剧中人都不知道的危险。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-330"
+  },
+  {
+    "type": "judgment",
+    "question": "专题片的选题不能从平凡的事件中去找。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-331"
+  },
+  {
+    "type": "judgment",
+    "question": "模糊的语言往往能产生丰富的外延。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-332"
+  },
+  {
+    "type": "judgment",
+    "question": "动接静或者静接动是空镜头的剪辑原则。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-333"
+  },
+  {
+    "type": "judgment",
+    "question": "在中国,体制外的制片人被称为独立制片人。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-334"
+  },
+  {
+    "type": "judgment",
+    "question": "线性叙事就是按照时间的顺序、情节的顺序展开的。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-335"
+  },
+  {
+    "type": "judgment",
+    "question": "中国的纪录片拍摄应学习国外纪录片的情感表达方式。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-336"
+  },
+  {
+    "type": "judgment",
+    "question": "声音的有机变化有助于实现影片的节奏变化。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-337"
+  },
+  {
+    "type": "judgment",
+    "question": "所有的宣传(宗教、政治等)都是以讲故事的形式来吸引观众。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-338"
+  },
+  {
+    "type": "judgment",
+    "question": "顾长卫导演作品《龙头》中出现的“举重”场景象征着生活的重压。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-339"
+  },
+  {
+    "type": "judgment",
+    "question": "现代构图追求完美的封闭式构图。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-340"
+  },
+  {
+    "type": "judgment",
+    "question": "影片使用精确的语言只能有简单的内涵,而模糊的语言则拥有丰富的外延。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-341"
+  },
+  {
+    "type": "judgment",
+    "question": "戏剧的矛盾冲突是展现人物性格成长的历史。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-342"
+  },
+  {
+    "type": "judgment",
+    "question": "电影界中,一天时间中的“黄金时段”指的是下午3:30—5:30。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-343"
+  },
+  {
+    "type": "judgment",
+    "question": "倒叙蒙太奇等同于非线性蒙太奇。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-344"
+  },
+  {
+    "type": "judgment",
+    "question": "电影是发展到后来才开始与广告有千丝万缕的关系的。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-345"
+  },
+  {
+    "type": "judgment",
+    "question": "在影片拍摄时,不同的场景要采取不用的景别镜头。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-346"
+  },
+  {
+    "type": "judgment",
+    "question": "文学性是电影剧本的重要元素之一。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-347"
+  },
+  {
+    "type": "judgment",
+    "question": "电影在剪辑时要尽量做加法,内容越多越好。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-348"
+  },
+  {
+    "type": "judgment",
+    "question": "中国电影在以前的时代,电影中的人物不讲个性,只讲共性。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-349"
+  },
+  {
+    "type": "judgment",
+    "question": "对台词有助于导演了解每个演员的创作习惯和潜能。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-350"
+  },
+  {
+    "type": "judgment",
+    "question": "好的纪录片不仅需要选题好,还需要讲好故事。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-351"
+  },
+  {
+    "type": "judgment",
+    "question": "好剧本的语言往往优美、富有个性、生动、幽默,富有哲理等。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-352"
+  },
+  {
+    "type": "judgment",
+    "question": "在实际拍摄中可以不按照剧情的发生顺序。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-353"
+  },
+  {
+    "type": "judgment",
+    "question": "一个导演能拍好所有类型的戏。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-354"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片的内容不能重复。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-355"
+  },
+  {
+    "type": "judgment",
+    "question": "细节是成功的关键,艺术是由细节堆积起来的。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-356"
+  },
+  {
+    "type": "judgment",
+    "question": "文艺片的节奏必须要慢。()",
+    "options": [],
+    "answer": false,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-357"
+  },
+  {
+    "type": "judgment",
+    "question": "纪录片在拍摄前一定要有细致的访问与构思。()",
+    "options": [],
+    "answer": true,
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-358"
+  },
+  {
+    "type": "big",
+    "question": "电影一场戏中必须设计与具备哪些镜头?",
+    "options": [],
+    "answer": "(1)表现环境、渲染气氛的镜头;(2)交代人物的镜头;(3)交代情节,讲述故事的镜头;(4)关系镜头;(5)刻画人物情绪和内心活动的镜头;(6)表现重要细节的镜头;(7)导演特殊处理的镜头。",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-359"
+  },
+  {
+    "type": "big",
+    "question": "请简要概述广告生产的三个阶段。",
+    "options": [],
+    "answer": "(1)1.0:以产品为主,强制灌输;(2)2.0:营销为主,买一送一,售后服务等;(3)3.0:用微电影宣传,作为你的情感和审美,最后提商品,满足了观众审美、娱乐、信息的需求。",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-360"
+  },
+  {
+    "type": "big",
+    "question": "请简要概述艺术细节在电影中的作用。",
+    "options": [],
+    "answer": "(1)细节刻画人物性格。(2)表现人物命运变化和成长。(3)结构剧情,贯穿全局,推动剧情发展。(4)比喻、象征。",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-361"
+  },
+  {
+    "type": "big",
+    "question": "请简要概述广告的主要分成方式。",
+    "options": [],
+    "answer": "(1)广告植入,定制剧,广告商付制作费;(2)是付费点播,前一个月免费看,以后要付费;(3)CPM分成,广告贴片,4次展示进行付费。",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-362"
+  },
+  {
+    "type": "big",
+    "question": "请简要概述微电影的特点。",
+    "options": [],
+    "answer": "1、具有一般电影的美学气质;2、借新媒体兴起之风,从小作坊发展成一股浪潮,快、易、轻;3、入门门槛低,从草根到全民合作,投资小、灵活、便利、回报快,使电影从象牙塔艺术降落到“下里巴人”;4、低成本:短、小、快;5、逐渐走向专业化、艺术化;6、商业利益、企业需求、激励微电影的发展,中小影视公司将微电影作为主要的挣钱手段;7、传播性、多样性、主体全民性、播出的开放性,使微电影具有无穷的生命力",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-363"
+  },
+  {
+    "type": "big",
+    "question": "画面构图有哪些重要原则?",
+    "options": [],
+    "answer": "构图的重要原则:(1)突出画面的主题;(2)合理安排主题和次要人物及景物的关系,使之达到一种平衡和和谐;",
+    "explanation": "",
+    "category": "全部题目",
+    "id": "MICROFILM-364"
+  }
+]

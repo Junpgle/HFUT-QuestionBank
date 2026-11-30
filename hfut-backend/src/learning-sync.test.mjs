@@ -90,3 +90,14 @@ test('six new Smart Academy subjects accept isolated learning events',async()=>{
  }
  f.sqlite.close();
 });
+
+
+test('微电影科目允许独立同步并拒绝其他科目题号',async()=>{
+ const f=fixture();
+ const e=event(1001,{questionId:'MICROFILM-1'});
+ assert.equal((await f.post(1,'microfilm',[e])).status,200);
+ assert.equal((await f.get(1,'microfilm')).body.events[0].questionId,e.questionId);
+ assert.equal((await f.post(1,'maogai',[e])).status,400);
+ assert.equal((await f.post(1,'microfilm',[event(1002)])).status,400);
+ f.sqlite.close();
+});

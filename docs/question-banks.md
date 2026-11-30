@@ -25,6 +25,12 @@
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
 
+| 宋崇导演教你拍摄微电影 | 364 题 · 综合题库 | [microfilm.json](../hfut-quiz_cf/public/microfilm.json) |
+
+### 微电影题库来源
+
+来源：学习通·学生自测，维护者提供的 2026-11-30 导出 JSON。原卷 365 题，其中第 17 与第 84 题题干、选项、答案相同，导出时去重为 364 题（单选 167、多选 52、判断 129、填空 10、简答 6）。保留导出顺序及标准答案，未逐题对照课程课件核验；未提供解析，统一显示「暂无解析」。不虚构章节，统一归为「全部题目」。ID 使用 `MICROFILM-` 加导出序号，不代表原始试卷题号，后续新增应使用未占用 ID。来源内容的公开转载许可未独立核实，不声明第三方授权或学校官方认证。
+
 ### 刷题小站题库来源
 
 四份题库共 2948 题，来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。春季形势与政策保留 42 条上游原始解析；已为社会学与中国社会 223 题、走进汉字文化 250 题补充 AI 解析（其中 34 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核），形势与政策（2026春）已新增578题 AI 解析（73题标记待复核，已处理至第613题），其余 1031 题暂标暂无解析，答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-原序号`，不得重排。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。

@@ -7,6 +7,7 @@ export const getQuestionSubjectId = (questionId) => {
   }
   const courseQuiz=qid.match(/^CQL-(XINGCE-2026-SPRING|HANZI|CAREER|SOCIOLOGY)-\d+$/);
   if(courseQuiz)return 'cql-'+courseQuiz[1].toLowerCase();
+  if (/^MICROFILM-[1-9]\d*$/.test(qid)) return 'microfilm';
   if (qid.startsWith('RELICS-')) return 'cultural-relics';
   if (qid.startsWith('ENG-CUL-')) return 'english-culture';
   if (qid.startsWith('HGD-MG-')) return 'hgdmy-maogai';

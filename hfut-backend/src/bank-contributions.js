@@ -54,6 +54,10 @@ export function registerBankContributionRoutes(app){
   try{
    const b=await body(c,2000);if(!idPattern.test(b?.id||''))return send(c,{error:'Invalid ID'},400);
    const db=c.env.DB;
+   if(b.action==='check'){
+    const row=await db.prepare("SELECT id FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
+    return row?send(c,{success:true}):send(c,{error:'Contribution no longer active'},409);
+   }
    if(b.action==='claim'){
     await db.prepare("UPDATE BankContributions SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE status IN ('processing','review'))").bind(b.id).run();
     const row=await db.prepare("SELECT payload FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();

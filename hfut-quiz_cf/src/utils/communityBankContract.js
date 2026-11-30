@@ -12,7 +12,7 @@ const plain=(x,max,required=true)=>{
  check(!required||s.length>0,'必填内容为空');
  check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s),'文本含控制字符');
  check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b/i.test(s),'疑似包含邮箱或手机号，请移除个人信息');
- check(!/<\/?(?:script|iframe|object|embed|img|svg|style)\b|!\[[^\]]*\]\(|data:image\//i.test(s),'暂不支持图片或嵌入式内容');
+ check(!/<\/?(?:script|iframe|object|embed|img|svg|style)\b|!\[|data:image\//i.test(s),'暂不支持图片或嵌入式内容');
  return s;
 };
 const normalize=s=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
@@ -67,6 +67,7 @@ export function inspectQuestions(rows){
 export function validateSubmission(b){
  check(b&&b.publishConsent===true&&b.hasRights===true,'须确认分享权利及公开投稿同意');
  const name=plain(b.name,100),source=plain(b.source,500),license=plain(b.license,300);
+ check(!/[\r\n\t]/.test(name),'课程名称须为单行文本');
  check(CATEGORIES.includes(b.category)&&SOURCES.includes(b.sourceType),'请选择有效分类和来源');
  const contributor=plain(b.contributor??'',24,false);
  check(!contributor||/^[\p{L}\p{N}_ -]{1,24}$/u.test(contributor)&&!/\d{8,}/.test(contributor),'署名不合法，请修改或匿名投稿');

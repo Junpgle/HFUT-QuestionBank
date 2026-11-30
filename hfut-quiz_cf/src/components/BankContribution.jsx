@@ -71,6 +71,7 @@ export function BankContribution({customSubjects=[],initialSubject='',user,onReq
  <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required className="mt-1"/>我单独同意本次题库、来源、许可及所选署名提交给 GitHub 并公开展示（可能在境外处理）。</label>
  <button type="submit" className={button} disabled={busy||sent||!report||!!report?.conflicts.length||!rights||!consent||!!attribution.error}>{sent?'已提交':busy?'提交中…':'提交审核'}</button>
  {message&&<p role="status" className={'text-xs '+(sent?'text-emerald-600':'text-red-600')}>{message}</p>}
+ {sent&&<button type="button" className="text-sm font-semibold text-blue-600 dark:text-blue-400" onClick={()=>{setLocal('');setFile(null);setName('');setSource('');setLicense('');setRights(false);clear();}}>继续贡献新题库</button>}
  </form>}
  </section>;
 }

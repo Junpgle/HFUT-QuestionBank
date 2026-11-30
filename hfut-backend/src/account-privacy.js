@@ -103,10 +103,11 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
     const cursor=Number(c.req.query('cursor')||0);
     if(!Number.isSafeInteger(cursor)||cursor<0)return send(c,{error:'无效游标'},400);
     const [table,cols,owner]=exportSections[section];
+    const pageSize=section==='bankContributions'?2:25;
     try{
-      const result=await c.env.DB.prepare('SELECT rowid AS export_cursor,'+cols+' FROM '+table+' WHERE '+owner+'=? AND rowid>? ORDER BY rowid LIMIT 25').bind(uid,cursor).all();
+      const result=await c.env.DB.prepare('SELECT rowid AS export_cursor,'+cols+' FROM '+table+' WHERE '+owner+'=? AND rowid>? ORDER BY rowid LIMIT ?').bind(uid,cursor,pageSize).all();
       const rows=result.results||[];
-      return send(c,{section,items:rows.map(({export_cursor,...row})=>row),nextCursor:rows.length===25?rows.at(-1).export_cursor:null});
+      return send(c,{section,items:rows.map(({export_cursor,...row})=>row),nextCursor:rows.length===pageSize?rows.at(-1).export_cursor:null});
     }catch{return send(c,{error:'数据导出失败，请重试'},503);}
   });
   app.post('/api/account/delete',async c=>{

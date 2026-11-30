@@ -5,8 +5,11 @@ import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
+import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
+
+installPointerGuard();
 
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {

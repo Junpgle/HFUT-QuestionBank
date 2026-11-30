@@ -417,3 +417,37 @@ test('skipping types and individual questions changes the plan without recording
  await page.getByLabel('跳过填空题').uncheck();await page.getByLabel('跳过简答题').uncheck();
  await expect(page.getByText('已排除 0 题')).toBeVisible();
 });
+
+
+test.describe('mobile interrupted touch gestures',()=>{
+ test.use({hasTouch:true,viewport:{width:390,height:844}});
+ test('restoring the page or exiting fullscreen cannot activate a stale skip or rating click',async({page})=>{
+  await open(page);await plan(page);await button(page,'开始今日学习').tap();
+  const first=page.getByRole('heading',{name:'测试单选：首题'});
+  await expect(first).toBeVisible();
+  const skip=button(page,'跳过此题'),next=button(page,'已记忆，继续');
+  let dialogs=0;
+  page.on('dialog',async d=>{dialogs++;await d.accept();});
+  const touch={pointerId:17,pointerType:'touch',isPrimary:true,button:0,clientX:30,clientY:40};
+  const stale=async(locator,eventName)=>{
+   await locator.dispatchEvent('pointerdown',touch);
+   await page.evaluate(name=>document.dispatchEvent(new Event(name)),eventName);
+   await locator.dispatchEvent('pointerup',touch);
+   await locator.dispatchEvent('click',{detail:1,bubbles:true,cancelable:true});
+  };
+  await stale(skip,'visibilitychange');
+  await stale(next,'fullscreenchange');
+  await expect(first).toBeVisible();
+  expect(dialogs).toBe(0);
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+  await skip.dispatchEvent('pointerdown',touch);
+  await skip.dispatchEvent('pointercancel',touch);
+  await skip.dispatchEvent('click',{detail:1,bubbles:true,cancelable:true});
+  expect(dialogs).toBe(0);
+  // A deliberate new touch is accepted immediately, including the first tap after restoration.
+  await skip.tap();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+  expect(dialogs).toBe(1);
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+ });
+});

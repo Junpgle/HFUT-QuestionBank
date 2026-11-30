@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 
 export const motionAllowed=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -47,4 +47,87 @@ export function useMovingQuestionIndicator(selectionKey){
     return ()=>observer?.disconnect();
   },[selectionKey]);
   return ref;
+}
+
+// 仅对仍然存在且可见的搜索结果做 FLIP，避免长列表同时播放动画。
+export function useResultReflow(results,visible){
+  const ref=useRef(null),previous=useRef(new Map()),running=useRef(new Map());
+  useLayoutEffect(()=>{
+    const box=ref.current;
+    if(!visible||!box){previous.current.clear();return;}
+    const items=[...box.querySelectorAll('[data-qbank-result-key]')];
+    const old=previous.current;
+    const next=new Map(items.map(el=>[el.dataset.qbankResultKey,el.offsetTop]));
+    const animations=running.current;
+    for(const a of animations.values())a.cancel();
+    animations.clear();
+    previous.current=next;
+    if(!motionAllowed())return;
+    const top=box.scrollTop,bottom=top+box.clientHeight;
+    for(const el of items){
+      const key=el.dataset.qbankResultKey,y=next.get(key),prior=old.get(key);
+      if(y+el.offsetHeight<top||y>bottom)continue;
+      if(prior===undefined){
+        const a=el.animate?.([{opacity:.6,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
+        if(a)animations.set(key,a);
+      }else if(Math.abs(prior-y)>1){
+        const a=el.animate?.([{translate:'0 '+Math.max(-160,Math.min(160,prior-y))+'px'},{translate:'0 0'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'});
+        if(a)animations.set(key,a);
+      }
+    }
+    return ()=>{for(const a of animations.values())a.cancel();animations.clear();};
+  },[results,visible]);
+  return ref;
+}
+
+export function swipeDirection(dx,dy){
+  if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.8)return 0;
+  return dx<0?1:-1;
+}
+
+// 只允许从题干开始；按钮、翻译词、输入框及文本选择都不参与手势。
+export function useQuestionSwipe(onNavigate){
+  const start=useRef(null);
+  return {
+    onTouchStart:e=>{
+      start.current=null;
+      e.currentTarget.style.removeProperty('--qbank-swipe-x');
+      if(!onNavigate||e.touches.length!==1||e.target.closest('button,a,input,textarea,select,[contenteditable],[role="button"],[title="点击查看离线翻译"]'))return;
+      if(window.getSelection()?.toString())return;
+      const t=e.touches[0];
+      start.current={x:t.clientX,y:t.clientY,id:t.identifier,axis:null};
+    },
+    onTouchMove:e=>{
+      const s=start.current;
+      if(!s||e.touches.length!==1){start.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');return;}
+      const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+      if(!s.axis&&Math.max(Math.abs(dx),Math.abs(dy))>12)s.axis=Math.abs(dx)>Math.abs(dy)*1.5?'x':'y';
+      if(s.axis==='x'&&motionAllowed())e.currentTarget.style.setProperty('--qbank-swipe-x',Math.max(-28,Math.min(28,dx*.18))+'px');
+    },
+    onTouchEnd:e=>{
+      const s=start.current,t=e.changedTouches[0];
+      start.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');
+      if(!s||!t||t.identifier!==s.id||s.axis!=='x'||window.getSelection()?.toString())return;
+      const direction=swipeDirection(t.clientX-s.x,t.clientY-s.y);
+      if(direction)onNavigate?.(direction);
+    },
+    onTouchCancel:e=>{start.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');}
+  };
+}
+
+export function useAnimatedNumber(value){
+  const [display,setDisplay]=useState(()=>motionAllowed()?0:value);
+  useEffect(()=>{
+    if(!motionAllowed()){const frame=requestAnimationFrame(()=>setDisplay(value));return ()=>cancelAnimationFrame(frame);}
+    let frame,start;
+    const tick=now=>{
+      start??=now;
+      const p=Math.min(1,(now-start)/420);
+      setDisplay(Math.round(value*(1-(1-p)**3)));
+      if(p<1)frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[value]);
+  return display;
 }

@@ -1,4 +1,5 @@
-import {useMovingQuestionIndicator,useQuestionMotion} from '../utils/studyMotion';
+import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
+import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -710,6 +711,7 @@ function SmartLearningSession({
   const questionMotionRef=useQuestionMotion(q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):null,isHistory?historyPos:undefined);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
+  const roundComplete=!canEarlyRecall&&!waitingToday&&!shortToday;
 
   return (
     <div data-wide-study="learning" className="h-[100dvh] flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
@@ -822,15 +824,17 @@ function SmartLearningSession({
               />
             ):(
               <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 shadow-sm border border-slate-200 text-center dark:bg-slate-900 dark:border-slate-800">
-                <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
-                  {(canEarlyRecall||waitingToday)?<Clock size={28} aria-hidden="true"/>:<CheckCircle2 size={28} aria-hidden="true"/>}
-                </div>
+                {roundComplete?<CompletionRing/>:<div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><Clock size={28} aria-hidden="true"/></div>}
                 <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">
                   {canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 leading-relaxed [text-wrap:pretty]">
                   {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
                 </p>
+                {roundComplete&&<div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
+                  <AnimatedMetric label="今日已巩固新题" value={todayStrengthened}/>
+                  <AnimatedMetric label="今日已复习" value={completedReviews}/>
+                </div>}
                 <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                   {canEarlyRecall&&<button type="button" className={btnPrimary} disabled={busy} onClick={onEarlyRecall}>立即巩固</button>}
                   {canExtraNew&&<button type="button" className={canEarlyRecall?btnSecondary:btnPrimary} disabled={busy} onClick={onExtraNew}>继续学习新题</button>}
@@ -954,6 +958,8 @@ function SmartLearningQuestion({
   const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
   const toolbarRef=useQuestionToolbarDensity(big);
+  const navigateHistory=direction=>{if(busy)return;if(direction<0&&canPrev)onPrev?.();else if(direction>0&&canNext)onNext?.();};
+  const historySwipe=useQuestionSwipe(isHistory?navigateHistory:undefined);
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
   const chooseRating=rating=>{
     if(busy||isHistory)return;
@@ -1131,7 +1137,7 @@ function SmartLearningQuestion({
               </div>
             </div>
             <div data-qbank-question-content>
-            <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
+            <h2 {...historySwipe} data-qbank-swipe={isHistory?true:undefined} className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
             {!show&&(
               <textarea
                 value={answer.text||''}
@@ -1146,6 +1152,7 @@ function SmartLearningQuestion({
         ):(
           <QuizQuestionPanel
             motionManaged
+            onSwipeQuestion={isHistory?navigateHistory:undefined}
             currentQ={shuffledQ}
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
             isAnswered={show}

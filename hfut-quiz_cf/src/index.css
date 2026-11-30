@@ -435,3 +435,14 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   :is([data-quiz-action], [data-question-status], .wide-hand-toggle):active { scale: 1; }
 }
+
+/* 第二阶段：局部手势、完成结算及真实列表重排。 */
+[data-qbank-swipe] { touch-action: pan-y pinch-zoom; translate: var(--qbank-swipe-x, 0px) 0; transition: translate 100ms ease-out; }
+.qbank-completion-stroke { animation: qbank-ring-complete 420ms var(--qbank-motion-ease) both; }
+@keyframes qbank-ring-complete { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.qbank-completion-dialog::backdrop { background: rgb(15 23 42 / .5); animation: modal-backdrop-enter var(--qbank-motion-expand) ease both; }
+@media (prefers-reduced-motion: reduce) {
+  [data-qbank-swipe] { translate: none; }
+}
+
+.qbank-completion-dialog:modal { width: min(24rem, calc(100% - 1.5rem)); max-width: 24rem; }

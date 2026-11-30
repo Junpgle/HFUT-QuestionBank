@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import {useQuestionMotion} from '../utils/studyMotion';
+import {useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
 import { QuestionStatusButton } from './QuestionStatusButton';
 import { useQuestionToolbarDensity } from '../utils/useQuestionToolbarDensity';
@@ -36,12 +36,14 @@ export function QuizQuestionPanel({
   headerAction,
   motionIndex,
   motionManaged=false,
+  onSwipeQuestion,
 }) {
   const inputRefs = useRef([]);
   const toolbarRef = useQuestionToolbarDensity();
   const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const motionRef=useQuestionMotion(motionManaged?null:questionKey,motionIndex);
+  const swipe=useQuestionSwipe(onSwipeQuestion);
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
   // Translation is a bank capability, not a detection of isolated Latin letters.
@@ -169,6 +171,8 @@ export function QuizQuestionPanel({
       </div>
       <div ref={motionRef} data-qbank-question-content>
       <h2
+        {...swipe}
+        data-qbank-swipe={onSwipeQuestion?true:undefined}
         onMouseUp={translateEnabled ? handleQuestionMouseUp : undefined}
         className="text-lg md:text-2xl font-bold text-slate-900 leading-relaxed mb-4 dark:text-slate-100"
       >

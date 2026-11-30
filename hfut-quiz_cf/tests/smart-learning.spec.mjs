@@ -661,3 +661,37 @@ test('question content moves in the navigation direction, indicator follows, and
  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
  expect(await page.evaluate(()=>window.__questionMotion.length)).toBe(count);
 });
+
+test('horizontal swipe on question heading navigates without answering; vertical swipe does not',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(url+'?wide-quiz=1&motion-demo=1');
+ const title=page.locator('[data-qbank-swipe]');
+ const swipe=async(dx,dy)=>title.evaluate((el,{dx,dy})=>{
+  const dispatch=(type,x,y,end=false)=>{
+   const touch=new Touch({identifier:1,target:el,clientX:x,clientY:y});
+   el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:end?[]:[touch],changedTouches:[touch]}));
+  };
+  dispatch('touchstart',180,100);dispatch('touchmove',180+dx,100+dy);dispatch('touchend',180+dx,100+dy,true);
+ },{dx,dy});
+ await swipe(-12,100);
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await swipe(-100,5);
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ await expect(page.locator('[data-qbank-option-result="correct"]')).toHaveCount(0);
+ await swipe(100,5);
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+});
+test('search results retain their DOM identity and completion shows actual statistics',async({page})=>{
+ await page.goto(url+'?motion-fixture=1');
+ const result=page.locator('[data-qbank-result-key="MG-1"]');
+ await result.evaluate(el=>el.dataset.testIdentity='kept');
+ await button(page,'重排结果').click();
+ await expect(result).toHaveAttribute('data-test-identity','kept');
+ await expect(page.locator('[data-qbank-result-key]').first()).toHaveAttribute('data-qbank-result-key','MG-3');
+ await button(page,'打开结算').click();
+ const dialog=page.getByRole('dialog',{name:'本组练习完成！'});
+ await expect(dialog).toBeVisible();
+ await expect(dialog.getByText('75%',{exact:true}).first()).toHaveText('75%');
+ await button(page,'返回课程主页').click();
+ await expect(dialog).toHaveCount(0);
+});

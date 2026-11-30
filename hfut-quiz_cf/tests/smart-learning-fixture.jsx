@@ -7,6 +7,8 @@ import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
 import {DashboardPage} from '../src/components/DashboardPage';
 import {DashboardHeader} from '../src/components/DashboardHeader';
 import {DashboardMainContentShell} from '../src/components/DashboardMainContentShell';
+import {StudyCompletion} from '../src/components/StudyCompletion';
+import {DashboardSearchPanel} from '../src/components/DashboardSearchPanel';
 import {UpdateNoticeModal} from '../src/components/UpdateNoticeModal';
 import '../src/index.css';
 import {installPointerGuard} from '../src/utils/pointerGuard.js';
@@ -55,7 +57,7 @@ function WideQuizFixture(){
     <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode={isQuiz?"quiz":"memorize"} isQuiz={isQuiz} onExit={()=>{}} onChangeQuestion={go}/>
     <div className="flex-1 p-4">
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-        {actualPanel?<QuizQuestionPanel currentQ={bank[1][index]} motionIndex={index} isQuiz={isQuiz} isAnswered={selection.length>0} selectedIndices={selection} onOptionClick={i=>setSelection([i])}/>:<div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>}
+        {actualPanel?<QuizQuestionPanel currentQ={bank[1][index]} motionIndex={index} onSwipeQuestion={d=>{const i=index+d;if(i>=0&&i<bank[1].length)go(i);}} isQuiz={isQuiz} isAnswered={selection.length>0} selectedIndices={selection} onOptionClick={i=>setSelection([i])}/>:<div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>}
         <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next}/>
       </div>
     </div>
@@ -77,5 +79,15 @@ function DashboardFixture(){
     <DashboardMainContentShell><div style={{minHeight:1500}}>课程练习内容</div></DashboardMainContentShell>
   </DashboardPage>;
 }
+function MotionFixture(){
+  const [results,setResults]=useState(bank[1].slice(0,3)),[open,setOpen]=useState(false);
+  const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true});
+  return <div className="p-4">
+    <button onClick={()=>setResults(r=>[...r].reverse())}>重排结果</button>
+    <button onClick={()=>setOpen(true)}>打开结算</button>
+    <DashboardSearchPanel open embedded searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={[]} performSearch={()=>{}} searchResults={results} showSearchResults setSearchResults={setResults} setShowSearchResults={()=>{}} openSearchQuestion={()=>{}} favoriteIds={empty}/>
+    {open&&<StudyCompletion summary={{total:5,correct:3,wrong:1,memorize:false}} onClose={()=>setOpen(false)}/>}
+  </div>;
+}
 const params=new URLSearchParams(location.search);
-createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('motion-fixture')?<MotionFixture/>:params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);

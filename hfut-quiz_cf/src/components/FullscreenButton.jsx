@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {motionAllowed} from '../utils/studyMotion';
 import {Maximize,Minimize} from 'lucide-react';
 
 const activeFullscreen=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement);
@@ -23,6 +24,9 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
     };
   },[]);
   const toggle=async()=>{
+    const wasActive=activeFullscreen();
+    const panel=document.querySelector('[data-wide-study-grid] > :first-child');
+    const before=panel?.getBoundingClientRect();
     try{
       if(activeFullscreen()){
         const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -36,6 +40,15 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
       window.alert('当前浏览器无法切换全屏，请尝试浏览器的全屏功能。');
     }finally{
       setActive(activeFullscreen());
+      if(before&&panel?.isConnected&&activeFullscreen()!==wasActive&&motionAllowed())requestAnimationFrame(()=>{
+        if(!panel.isConnected||!panel.animate)return;
+        const after=panel.getBoundingClientRect();
+        if(!after.width||!after.height)return;
+        const dx=Math.max(-48,Math.min(48,before.left-after.left));
+        const dy=Math.max(-32,Math.min(32,before.top-after.top));
+        const ratio=Math.max(.97,Math.min(1.03,before.width/after.width));
+        panel.animate([{translate:dx+'px '+dy+'px',scale:ratio},{translate:'0px 0px',scale:1}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+      });
     }
   };
   const label=active?'退出全屏':'全屏';
@@ -44,7 +57,7 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
       aria-label={label} aria-pressed={active} title={supported?label:'当前浏览器不支持网页全屏'}
       disabled={!supported&&!active} onClick={toggle}
       className={className+(fallback?' '+fallbackClass:'')+' shrink-0 disabled:opacity-40 disabled:cursor-not-allowed'}>
-      {active?<Minimize size={size} aria-hidden="true"/>:<Maximize size={size} aria-hidden="true"/>}
+      {active?<Minimize size={size} aria-hidden="true" className="qbank-result-icon"/>:<Maximize size={size} aria-hidden="true" className="qbank-result-icon"/>}
       {withLabel&&label}
     </button>
   );

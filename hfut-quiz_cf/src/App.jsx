@@ -26,6 +26,7 @@ import {LoginScreen} from './components/LoginScreen';
 import {QuestionDetailModal} from './components/QuestionDetailModal';
 import {RankingPage} from './components/RankingPage';
 import {SubjectSelector} from './SubjectSelector';
+import {StudyCompletion} from './components/StudyCompletion';
 import {ResetConfirmModal} from './components/ResetConfirmModal';
 import {UpdateNoticeModal} from './components/UpdateNoticeModal';
 import {DashboardHeader} from './components/DashboardHeader';
@@ -338,6 +339,7 @@ function App() {
     const [syncStatus, setSyncStatus] = useState(null);
     const [syncMsg, setSyncMsg] = useState("");
     const [showResetModal, setShowResetModal] = useState(false);
+    const [studyCompletion,setStudyCompletion]=useState(null);
     const [currentMode, setCurrentMode] = useState('dashboard');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showExplanation, setShowExplanation] = useState(false);
@@ -2833,8 +2835,11 @@ function App() {
                 sessionAutoSaveTimerRef.current = null;
             }
             const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
-            alert("本组练习完成！");
+            const results=questions.map(q=>answerResults[q.id]);
+            const correct=results.filter(v=>v==='correct').length;
+            const wrong=results.filter(v=>v==='wrong').length;
             runTransition(() => {
+                setStudyCompletion({total:questions.length,correct,wrong,memorize:currentMode==='memorize'});
                 setSubjectLastSession(targetSubjectId, null);
                 setQuestions([]);
                 setCurrentIndex(0);
@@ -3466,6 +3471,7 @@ function App() {
                                 <QuizQuestionPanel
                                     currentQ={currentQ}
                                     motionIndex={currentIndex}
+                                    onSwipeQuestion={direction=>{const target=currentIndex+direction;if(target>=0&&target<questions.length)changeQuestion(target);}}
                                     isQuiz={isQuiz}
                                     isAnswered={isAnswered}
                                     selectedIndices={selectedIndices}
@@ -3669,6 +3675,7 @@ function App() {
             )}
         </div>
         )}
+        {studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
         <UpdateNoticeModal
             open={showUpdateModal}
             currentVersion={CURRENT_APP_VERSION}

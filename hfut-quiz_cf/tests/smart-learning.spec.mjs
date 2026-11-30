@@ -628,3 +628,36 @@ test('刷题、背题和智能学习的底部操作位于系统手势区上方',
   await next.click();
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
 });
+
+test('question content moves in the navigation direction, indicator follows, and reduced motion is respected',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.addInitScript(()=>{
+  window.__questionMotion=[];
+  const original=Element.prototype.animate;
+  Element.prototype.animate=function(frames,options){
+   if(this.hasAttribute('data-qbank-question-content'))window.__questionMotion.push(frames[0].translate);
+   return original.call(this,frames,options);
+  };
+ });
+ await page.goto(url+'?wide-quiz=1&motion-demo=1');
+ const indicator=page.locator('[data-qbank-question-indicator]');
+ await expect(indicator).toBeVisible();
+ const first=await indicator.evaluate(el=>el.style.transform);
+ await page.getByRole('button',{name:/错误选项乙/}).click();
+ await expect(page.locator('[data-qbank-option-result="wrong"]')).toHaveCount(1);
+ await expect(page.locator('[data-qbank-option-result="correct"]')).toHaveCount(1);
+ await button(page,'下一题').click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.__questionMotion.at(-1))).toBe('12px 0');
+ await expect.poll(()=>indicator.evaluate(el=>el.style.transform)).not.toBe(first);
+ await button(page,'上一题').click();
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.__questionMotion.at(-1))).toBe('-12px 0');
+ await expect.poll(()=>indicator.evaluate(el=>el.style.transform)).toBe(first);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const count=await page.evaluate(()=>window.__questionMotion.length);
+ await button(page,'下一题').click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ expect(await page.evaluate(()=>window.__questionMotion.length)).toBe(count);
+});

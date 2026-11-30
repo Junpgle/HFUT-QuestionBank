@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import {useQuestionMotion} from '../utils/studyMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
 import { QuestionStatusButton } from './QuestionStatusButton';
 import { useQuestionToolbarDensity } from '../utils/useQuestionToolbarDensity';
@@ -33,11 +34,14 @@ export function QuizQuestionPanel({
   onFillInputChange,
   onFillSubmit,
   headerAction,
+  motionIndex,
+  motionManaged=false,
 }) {
   const inputRefs = useRef([]);
   const toolbarRef = useQuestionToolbarDensity();
   const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
+  const motionRef=useQuestionMotion(motionManaged?null:questionKey,motionIndex);
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
   // Translation is a bank capability, not a detection of isolated Latin letters.
@@ -96,7 +100,7 @@ export function QuizQuestionPanel({
     : [];
 
   return (
-    <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
+    <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
       <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
         <div className="flex items-center gap-3 min-w-0">
           <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
@@ -163,6 +167,7 @@ export function QuizQuestionPanel({
           {onToggleFavorite && <QuestionFavoriteButton key={'favorite:'+questionKey} isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
         </div>
       </div>
+      <div ref={motionRef} data-qbank-question-content>
       <h2
         onMouseUp={translateEnabled ? handleQuestionMouseUp : undefined}
         className="text-lg md:text-2xl font-bold text-slate-900 leading-relaxed mb-4 dark:text-slate-100"
@@ -381,6 +386,7 @@ export function QuizQuestionPanel({
                 <button
                   key={idx}
                   data-quiz-option
+                  data-qbank-option-result={status}
                   aria-keyshortcuts={isQuiz&&!isAnswered&&idx<8?`${idx+1} ${String.fromCharCode(65+idx)}`:undefined}
                   aria-pressed={isQuiz&&!isAnswered?selectedIndices.includes(idx):undefined}
                   onClick={() => onOptionClick(idx)}
@@ -401,8 +407,8 @@ export function QuizQuestionPanel({
                     {String.fromCharCode(65 + idx)}
                   </div>
                   <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
-                  {status === 'correct' && <CheckCircle className="text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400" />}
-                  {status === 'wrong' && <XCircle className="text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400" />}
+                  {status === 'correct' && <CheckCircle className="qbank-result-icon text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400" />}
+                  {status === 'wrong' && <XCircle className="qbank-result-icon text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400" />}
                 </button>
               );
             })}
@@ -422,6 +428,7 @@ export function QuizQuestionPanel({
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

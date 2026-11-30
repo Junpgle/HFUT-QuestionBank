@@ -1,3 +1,4 @@
+import {useMovingQuestionIndicator,useQuestionMotion} from '../utils/studyMotion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -706,6 +707,7 @@ function SmartLearningSession({
   },[busy,onExit,canPrev,canNext,onPrev,onNext]);
 
   const waitingToday=waitUntil!=null&&localDay(waitUntil)===localDay(now)&&waitUntil>now;
+  const questionMotionRef=useQuestionMotion(q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):null,isHistory?historyPos:undefined);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
 
@@ -775,7 +777,7 @@ function SmartLearningSession({
 
         {/* Main quiz scroll area matching renderCard */}
         <div className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center">
-          <div className="w-full max-w-5xl space-y-2 md:space-y-3">
+          <div ref={questionMotionRef} className="w-full max-w-5xl space-y-2 md:space-y-3">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
                 <AlertCircle size={15} className="shrink-0" aria-hidden="true"/>
@@ -846,6 +848,7 @@ function SmartLearningSession({
 function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onToggleLearned,olderCount}){
   const scrollRef=useRef(null),currentRef=useRef(null);
   const currentIndex=entries.findIndex(entry=>entry.id===currentId);
+  const gridRef=useMovingQuestionIndicator(currentId+':'+currentIndex+':'+entries.length);
   useEffect(()=>{
     if(currentIndex<0)return;
     const frame=requestAnimationFrame(()=>{
@@ -874,7 +877,8 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
         <span>{showLearned?'今日及已学题目':'今日题目'}</span><span className="tabular-nums">{entries.length} 题</span>
       </div>
       <div ref={scrollRef} data-testid="learning-question-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 -mx-1 [scrollbar-width:thin]">
-      <div className="grid grid-cols-5 gap-2">
+      <div ref={gridRef} className="relative grid grid-cols-5 gap-2 qbank-question-grid">
+        <span hidden aria-hidden="true" data-qbank-question-indicator className="qbank-question-indicator"/>
         {entries.map(({id,status,strength,available},i)=>{
           const current=id===currentId;
           const style=styles[status];
@@ -885,7 +889,7 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
             <button key={id} ref={current?currentRef:null} type="button" aria-label={accessible} aria-current={current?'true':undefined}
               data-learning-status={status} data-strength={count} title={accessible+(available?'（点击查看）':'（由智能学习安排）')}
               disabled={busy||!available} onClick={()=>onSelect(id)}
-              className={'relative overflow-hidden isolate aspect-square min-w-0 rounded-lg border text-sm font-bold flex items-center justify-center leading-none transition-colors disabled:cursor-default '+style.tone+(current?' ring-2 ring-blue-600 ring-offset-1 ring-offset-white dark:ring-blue-400 dark:ring-offset-slate-900 shadow-sm':'')}>
+              className={'relative overflow-hidden isolate aspect-square min-w-0 rounded-lg border text-sm font-bold flex items-center justify-center leading-none transition-colors disabled:cursor-default '+style.tone+(current?' shadow-sm':'')}>
               <span aria-hidden="true" data-testid="learning-strength-fill" className={'pointer-events-none absolute inset-x-0 bottom-0 transition-[height] duration-300 ease-out motion-reduce:transition-none '+style.fill} style={{height:(100*count/REQUIRED_STRENGTHENING)+'%'}}/>
               <span className="relative z-10 tabular-nums">{i+1}</span>
               {status==='complete'&&<CheckCircle2 className="absolute z-10 bottom-0.5 right-0.5" aria-hidden="true" size={10}/>}
@@ -914,7 +918,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
       </span>
       <div role="progressbar" aria-label="本题记忆阶段进度" aria-valuemin={1} aria-valuemax={MEMORY_STAGES.length} aria-valuenow={stage.index+1} aria-valuetext={stage.label} className="grid grid-cols-5 gap-1 w-20 sm:w-28 shrink-0">
         {MEMORY_STAGES.map((label,i)=>(
-          <div key={label} title={label} aria-hidden="true" className={'h-1.5 rounded-full '+(i<=stage.index?tone:'bg-slate-200 dark:bg-slate-700')}/>
+          <div key={label} title={label} aria-hidden="true" className={'h-1.5 rounded-full transition-colors duration-300 '+(i<=stage.index?tone:'bg-slate-200 dark:bg-slate-700')}/>
         ))}
       </div>
       <span className="shrink-0 tabular-nums text-slate-500 dark:text-slate-400">{stage.index+1}/{MEMORY_STAGES.length}</span>
@@ -1114,7 +1118,7 @@ function SmartLearningQuestion({
 
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
-          <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
+          <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
             <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
               <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
                 简答题
@@ -1126,6 +1130,7 @@ function SmartLearningQuestion({
                 {favoriteAction&&<QuestionFavoriteButton isFavorited={isFavorited} onToggleFavorite={favoriteAction}/>}
               </div>
             </div>
+            <div data-qbank-question-content>
             <h2 className="font-bold text-lg md:text-2xl leading-relaxed text-slate-800 dark:text-slate-100 [text-wrap:balance]"><MemoryKeywordText text={q.question} keywords={show?q.memoryKeywords:undefined}/></h2>
             {!show&&(
               <textarea
@@ -1136,9 +1141,11 @@ function SmartLearningQuestion({
                 rows={5}
               />
             )}
+            </div>
           </div>
         ):(
           <QuizQuestionPanel
+            motionManaged
             currentQ={shuffledQ}
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
             isAnswered={show}
@@ -1160,7 +1167,7 @@ function SmartLearningQuestion({
           </div>
         </div>
 
-        <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 animate-enter gap-4">
+        <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 gap-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{isHistory?'历史答题':relearning?'重新记忆':intro?'记忆确认':!show?'独立回忆':'记忆评分'}</span>
             <WideHandToggle />
@@ -1199,7 +1206,8 @@ function SmartLearningQuestion({
       </div>
 
       {show&&(
-        <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter space-y-4 dark:bg-slate-900 dark:border-slate-800">
+        <div className="qbank-reveal"><div className="qbank-reveal-inner">
+        <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
           {!intro&&!relearning&&result!==null&&result!=='self'&&(
             <div
               role="status"
@@ -1227,6 +1235,7 @@ function SmartLearningQuestion({
           )}
           <QuestionCorrection question={q}/>
         </div>
+        </div></div>
       )}
     </>
   );

@@ -8,7 +8,7 @@ export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newC
     return (
       <div className="grid grid-cols-1 gap-4 md:gap-6 items-stretch">
         {(
-          <div className="animate-enter bg-indigo-50 p-5 md:p-6 rounded-[1.5rem] border border-indigo-100 dark:bg-indigo-950/20 dark:border-indigo-900/30">
+          <div className="bg-indigo-50 p-5 md:p-6 rounded-[1.5rem] border border-indigo-100 dark:bg-indigo-950/20 dark:border-indigo-900/30">
             <div className="flex items-center gap-2 mb-3 text-indigo-900 font-bold text-sm dark:text-indigo-300">
               <BookOpen size={18} className="text-indigo-600 dark:text-indigo-400" /> <span>答案解析</span>
             </div>
@@ -16,7 +16,7 @@ export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newC
             <QuestionCorrection question={currentQ}/>
           </div>
         )}
-        <div className="animate-enter bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-200 scroll-mt-24 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800" ref={commentSectionRef}>
+        <div className="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-200 scroll-mt-24 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800" ref={commentSectionRef}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-slate-900 font-bold dark:text-slate-100">
               <MessageSquare size={20} className="text-slate-500 dark:text-slate-400" />

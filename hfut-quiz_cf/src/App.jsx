@@ -379,7 +379,7 @@ function App() {
     const commentSectionRef = useRef(null);
     const searchSectionRef = useRef(null);
     const runTransition = (callback) => {
-        if (document.startViewTransition) {
+        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.startViewTransition(() => {
                 flushSync(callback);
             });
@@ -3465,6 +3465,7 @@ function App() {
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <QuizQuestionPanel
                                     currentQ={currentQ}
+                                    motionIndex={currentIndex}
                                     isQuiz={isQuiz}
                                     isAnswered={isAnswered}
                                     selectedIndices={selectedIndices}
@@ -3497,6 +3498,7 @@ function App() {
                                 />
                             </div>
                             {showContent && (
+                                <div className="qbank-reveal"><div className="qbank-reveal-inner">
                                 <QuizDiscussionPanel
                                     currentQ={currentQ}
                                     customNotes={customNotes}
@@ -3506,6 +3508,7 @@ function App() {
                                     submitLocalNote={submitLocalNote}
                                     formatDate={formatDate}
                                 />
+                                </div></div>
                             )}
                         </div>
                     </div>

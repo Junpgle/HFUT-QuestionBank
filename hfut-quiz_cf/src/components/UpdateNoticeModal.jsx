@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import {motionAllowed} from '../utils/studyMotion';
 import { ChevronDown, RefreshCw } from 'lucide-react';
 
 export function UpdateNoticeModal({ open, ...props }) {
@@ -10,6 +11,19 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
   const [reloading, setReloading] = useState(false);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [closing,setClosing]=useState(false);
+  const backdropRef=useRef(null),panelRef=useRef(null),exitAnimations=useRef([]);
+  useEffect(()=>()=>{for(const animation of exitAnimations.current)animation.cancel();},[]);
+  const handleClose=()=>{
+    if(closing||reloading)return;
+    if(!motionAllowed()||!panelRef.current?.animate||!backdropRef.current?.animate){onClose?.();return;}
+    setClosing(true);
+    const mobile=window.matchMedia('(max-width: 639px)').matches;
+    const panel=panelRef.current.animate([{opacity:1},{opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'});
+    const backdrop=backdropRef.current.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'});
+    exitAnimations.current=[panel,backdrop];
+    backdrop.finished.then(()=>onClose?.()).catch(()=>{});
+  };
   const titleId = useId();
   const logId = useId();
 
@@ -26,15 +40,15 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-enter p-3"
+    <div ref={backdropRef}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm qbank-modal-backdrop p-3"
     >
-      <div
+      <div ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         style={{ viewTransitionName: 'update-notice-modal' }}
-        className="relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
+        className="qbank-modal-panel relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-blue-100 opacity-50 blur-2xl dark:bg-blue-950/30" />
         <header className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-5">
@@ -68,7 +82,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
               aria-label="更新日志"
               tabIndex={0}
               style={{ WebkitOverflowScrolling: 'touch' }}
-              className={`min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 text-sm leading-relaxed text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 dark:text-slate-300 sm:px-4 ${expanded ? '' : 'max-h-36 sm:max-h-48'}`}
+              className={`min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 text-sm leading-relaxed text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 dark:text-slate-300 sm:px-4 ${expanded ? 'max-h-[var(--qbank-safe-height)]' : 'max-h-36 sm:max-h-48'} qbank-log-expand`}
             >
               <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{remoteVersionInfo.log || '暂无更新说明。'}</p>
             </div>
@@ -81,7 +95,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
             <button
               type="button"
               onClick={handleReload}
-              disabled={reloading}
+              disabled={reloading||closing}
               className="flex min-w-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-2 py-3 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 active:scale-95 disabled:opacity-70 dark:shadow-blue-950/40"
             >
               <RefreshCw size={17} className={reloading ? 'shrink-0 animate-spin' : 'shrink-0'} />
@@ -89,7 +103,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={reloading}
               className="rounded-xl px-2 py-3 text-sm font-bold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >

@@ -1,6 +1,6 @@
 # 前端 CI、PR 预览与正式发布
 
-只管理 hfut-quiz_cf 前端。现有 Worker 构建检查及手动 Worker 部署、D1 迁移、SystemConfig 版本通知均保持原样。
+管理 hfut-quiz_cf 前端正式发布及可选的 SystemConfig 版本通知同步。Worker 部署和 D1 迁移仍保持手动操作。
 
 ## 启用前检查
 
@@ -18,7 +18,7 @@
 - PR opened/synchronize/reopened：只读构建独立预览产物；仓库内 PR 成功后 workflow_run 只发布静态文件（外部 Fork PR 仅构建），固定使用 pr-编号 分支，不检出或执行 PR 源码。Cloudflare 为每个分支分配独立预览地址。
 - main push：现有 CI + Release Please。按前端目录的 Conventional Commits 维护版本。自动发版 PR 不生成预览。
 - 合并发版 PR：Release Please 创建 Tag/Release，随后调用生产前端部署。部署时重新查询最新正式 Release，校验 tag 对应提交属于 main、前端 package.json 版本一致，运行测试，发布前再次查询版本。手动补发同样只部署最新正式 Release。
-- Worker 和 D1 不执行自动部署或迁移。前后端有不兼容变更时，先手动部署兼容后端，再批准前端生产环境发布。生产前端部署不自动修改 D1 版本通知。
+- Worker 和 D1 不执行自动部署或迁移。前后端有不兼容变更时，先手动部署兼容后端，再批准前端生产环境发布。启用版本通知同步后，只有正式前端部署验证成功才更新 D1 的 app_version 记录。
 
 ## 版本号
 
@@ -30,8 +30,17 @@
 
 ## 发布工作流维护与补发
 
-Release Please 调用可复用部署工作流时显式传递两个 Cloudflare Secrets，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。
+Release Please 调用可复用部署工作流时显式传递 Pages 凭据及可选的独立 D1 Token，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。
 
 ## 正式站冒烟测试
 
 先通过 Cloudflare Pages API 校验 canonical_deployment 为 production、状态 success、提交 SHA 与正式 Release 一致且绑定 qbank.junpgle.me；再通过部署专属 pages.dev URL 检查 HTML 引用的构建资源。正式自定义域名单独检查：HTTP 200 必须引用相同资源；HTTP 403 记录警告并要求人工浏览器核验（Bot Fight Mode 等可能拦截 CI），不是自定义域名访问成功的证明；其余非 200 状态仍失败。不关闭防护、不对生产后端发起测试请求。
+
+## 自动同步后端版本通知（可选）
+
+1. 在 Cloudflare API Tokens 创建独立的 Account → D1 → Edit（D1 Write）Token，限制为目标账号；不要扩大原 Pages Token 的权限。
+2. 在 GitHub Settings → Secrets and variables → Actions → Secrets 新建 `CLOUDFLARE_D1_API_TOKEN`（也可设在 frontend-production Environment）。复用已有 `CLOUDFLARE_ACCOUNT_ID`。
+3. 在仓库 Variables 设置 `QBANK_VERSION_CONFIG_SYNC_ENABLED=true`，并保持正式前端发布开关已启用。未启用时不写入数据库。
+4. 合并发版 PR 后，正式 Pages 部署及验证成功才执行同步；也可手动运行 Deploy frontend release 补发当前最新正式版本。缺少凭据、日志为空、发现更高版本或 D1 校验失败均报错，不静默成功。
+
+仅操作 hfut-db 的 `SystemConfig` 表中 `key=app_version` 的一行：`value` 为正式 Release tag 去除 v 的版本号，`changelog` 为本次 GitHub Release 正文整理后的纯文本（去除提交链接，保留条目，常见标题中文化，不自动翻译正文），`updated_at` 为数据库实际修改时的 UTC 时间。同版本同日志重复执行不刷新时间。使用参数绑定、写前重新检查最新 Release 和当前 D1 版本、写后回读校验。不会部署 Worker、迁移 D1 或写入其他题库和用户记录。D1 Token 仍拥有目标账号 D1 写权限，务必作为 Secret 保管。公开版本接口可能有 300 秒缓存。

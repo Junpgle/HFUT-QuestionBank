@@ -6,6 +6,8 @@ on:
         required: true
       CLOUDFLARE_ACCOUNT_ID:
         required: true
+      CLOUDFLARE_D1_API_TOKEN:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -132,3 +134,103 @@ jobs:
             '
             echo "Custom domain returned HTTP 200 with the released assets."
           fi
+      - name: Sync production version notice to D1
+        if: vars.QBANK_VERSION_CONFIG_SYNC_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.request
+
+          def version(value):
+              if not isinstance(value, str) or not re.fullmatch(r"v?\d+\.\d+\.\d+", value):
+                  raise RuntimeError("Unexpected version format")
+              return tuple(map(int, value.lstrip("v").split(".")))
+
+          def latest():
+              release = json.loads(subprocess.check_output(
+                  ["gh", "api", "repos/" + os.environ["GITHUB_REPOSITORY"] + "/releases/latest"],
+                  text=True,
+              ))
+              if release.get("draft") or release.get("prerelease") or release.get("tag_name") != os.environ["RELEASE_TAG"]:
+                  raise RuntimeError("Latest release changed; rerun production deployment")
+              return release
+
+          def notice(body):
+              if not isinstance(body, str) or not body.strip():
+                  raise RuntimeError("Published release has no changelog")
+              headings = {"Features": "新增功能", "Bug Fixes": "问题修复",
+                          "Performance Improvements": "性能优化", "BREAKING CHANGES": "重大变更",
+                          "Documentation": "文档更新", "Miscellaneous Chores": "其他改进"}
+              out = []
+              for raw in body.splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("## "):
+                      continue
+                  if line.startswith("### "):
+                      heading = line[4:].strip()
+                      out.extend(["", headings.get(heading, heading)])
+                      continue
+                  line = re.sub(r"\s*\(\[[0-9a-f]{7,40}\]\(https://github\.com/[^)]+/commit/[0-9a-f]+\)\)", "", line)
+                  line = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", line)
+                  line = line.replace("**", "")
+                  if line.startswith(("* ", "- ")):
+                      line = "• " + line[2:]
+                  out.append(line)
+              result = "\n".join(out).strip()
+              if not result:
+                  raise RuntimeError("Formatted changelog is empty")
+              return result
+
+          account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+          token = os.environ.get("CLOUDFLARE_D1_API_TOKEN", "")
+          if not account or not token:
+              raise RuntimeError("Missing dedicated D1 credentials; configure CLOUDFLARE_D1_API_TOKEN")
+          # Production database from hfut-backend/wrangler.toml; never use a preview DB.
+          endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/1a3bdaf3-9c4f-425b-86fc-bd1f16ac49a5/query"
+
+          def query(sql, params):
+              req = urllib.request.Request(endpoint, data=json.dumps({"sql": sql, "params": params}).encode(),
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"}, method="POST")
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  payload = json.load(response)
+              results = payload.get("result")
+              if not payload.get("success") or not isinstance(results, list) or len(results) != 1 or not results[0].get("success"):
+                  raise RuntimeError("D1 query failed")
+              return results[0].get("results", [])
+
+          release = latest()
+          target = release["tag_name"][1:]
+          log = notice(release.get("body"))
+          select = "SELECT value, changelog, updated_at FROM SystemConfig WHERE key = ?"
+          rows = query(select, ["app_version"])
+          old = rows[0] if rows else {}
+          previous = old.get("value") or ""
+          if previous and version(previous) > version(target):
+              raise RuntimeError("Refusing to overwrite a newer D1 version")
+          latest()  # Recheck immediately before the write.
+          query("""
+              INSERT INTO SystemConfig (key, value, changelog, updated_at)
+              VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+              ON CONFLICT(key) DO UPDATE SET value=excluded.value,
+                  changelog=excluded.changelog, updated_at=excluded.updated_at
+              WHERE COALESCE(SystemConfig.value, '') = ?
+                AND (SystemConfig.value IS NOT excluded.value
+                  OR SystemConfig.changelog IS NOT excluded.changelog
+                  OR SystemConfig.updated_at IS NULL)
+          """, ["app_version", target, log, previous])
+          rows = query(select, ["app_version"])
+          if len(rows) != 1 or rows[0].get("value") != target or rows[0].get("changelog") != log or not rows[0].get("updated_at"):
+              raise RuntimeError("D1 read-back verification failed")
+          print(f"Verified SystemConfig.app_version = {target}; updated_at = {rows[0]['updated_at']} (UTC)")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"\n### D1 version notice\nVersion: {target}\n\nUpdated at (UTC): {rows[0]['updated_at']}\n")
+          PY

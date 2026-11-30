@@ -2,6 +2,7 @@
 export function privacyReturnPath(hash){
  const [path,query='']=String(hash||'').replace(/^#/,'').split('?');
  const params=new URLSearchParams(query);
+ if(path==='/'&&params.get('import')==='extension')return '/?import=extension';
  if(path==='/'&&params.get('view')==='bank-square'&&params.get('contribute')==='extension')return '/?view=bank-square&contribute=extension';
  return path==='/report'?'/report':'/';
 }

@@ -17,3 +17,7 @@ test('隐私确认返回仅允许固定投稿路由，拒绝任意跳转',()=>{
  assert.equal(privacyReturnPath('https://example.com'),'/' );
  assert.equal(privacyReturnPath('#/?view=bank-square&contribute=extension&next=https://example.com'),'/?view=bank-square&contribute=extension');
 });
+
+test('自定义题库导入保留隐私确认返回路径',()=>{
+ assert.equal(privacyReturnPath('#/?import=extension&next=https://example.com'),'/?import=extension');
+});

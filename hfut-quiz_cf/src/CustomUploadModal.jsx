@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { readCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import {
   UploadCloud, X, FileUp, AlertCircle, Loader2, ExternalLink, FileJson
 } from 'lucide-react';
@@ -10,15 +11,42 @@ import {
   decodeLegacyDocBuffer,
 } from './utils/customParser';
 
-export default function CustomUploadModal({ show, onClose, onUploadComplete, existingCategories }) {
-  const [subjectName, setSubjectName] = useState('');
+const buildPreview = (parsedBank) => {
+    const all = Object.values(parsedBank).flat();
+    const rows = all.slice(0, 10).map((q) => {
+      let ans = '';
+      if (q.type === 'judgment') ans = q.rawAnswer?.[0] === 0 ? '正确' : '错误';
+      else if (q.type === 'fill' || q.type === 'big') ans = q.options?.[0] || '';
+      else ans = (q.rawAnswer || []).map((i) => String.fromCharCode(65 + i)).join('');
+      return { id: q.id, type: q.type, category: q.category, question: q.question, answer: ans };
+    });
+    return { rows, total: all.length, chapters: Object.keys(parsedBank).length };
+  };
+
+function prepareExtensionImport(fromExtension) {
+  if (!fromExtension) return {draft:null,file:null,preview:null,error:''};
+  const result=readCustomExtensionDraft();
+  if(!result.draft) return {...result,file:null,preview:null};
+  try {
+    const {draft}=result;
+    const parsed=parseCustomJson(draft.questions,'preview');
+    const preview=buildPreview(parsed);
+    if(preview.total!==draft.questions.length) throw Error('题量校验失败，请重新交接或使用 JSON 文件');
+    const file=new File([JSON.stringify(draft.questions)],'Qbank Collector.json',{type:'application/json'});
+    return {...result,file,preview};
+  }catch(e){return {draft:null,file:null,preview:null,error:e.message};}
+}
+
+export default function CustomUploadModal({ show, onClose, onUploadComplete, existingCategories, fromExtension=false }) {
+  const [extension] = useState(() => prepareExtensionImport(fromExtension));
+  const [subjectName, setSubjectName] = useState(extension.draft?.name || '');
   const [shortName, setShortName] = useState('');
   const [category, setCategory] = useState('自建题库');
   const [icon, setIcon] = useState('📚');
-  const [file, setFile] = useState(null);
-  const [previewRows, setPreviewRows] = useState([]);
-  const [previewMeta, setPreviewMeta] = useState(null);
-  const [error, setError] = useState('');
+  const [file, setFile] = useState(extension.file);
+  const [previewRows, setPreviewRows] = useState(extension.preview?.rows || []);
+  const [previewMeta, setPreviewMeta] = useState(extension.preview ? {total:extension.preview.total,chapters:extension.preview.chapters} : null);
+  const [error, setError] = useState(extension.error);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -70,17 +98,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
     throw new Error('不支持的文件格式，请使用 JSON (.json)、Excel (.xlsx / .xls) 或 Word (.docx / .doc) 文件');
   };
 
-  const buildPreview = (parsedBank) => {
-    const all = Object.values(parsedBank).flat();
-    const rows = all.slice(0, 10).map((q) => {
-      let ans = '';
-      if (q.type === 'judgment') ans = q.rawAnswer?.[0] === 0 ? '正确' : '错误';
-      else if (q.type === 'fill' || q.type === 'big') ans = q.options?.[0] || '';
-      else ans = (q.rawAnswer || []).map((i) => String.fromCharCode(65 + i)).join('');
-      return { id: q.id, type: q.type, category: q.category, question: q.question, answer: ans };
-    });
-    return { rows, total: all.length, chapters: Object.keys(parsedBank).length };
-  };
+
 
   const handlePreview = async () => {
     if (!file) { setError('请先选择题库文件'); return; }
@@ -132,7 +150,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
       });
 
       const displayName = subjectName.trim();
-      onUploadComplete({
+      await onUploadComplete({
         id: subjectId,
         name: displayName,
         shortName: shortName.trim() || displayName,
@@ -164,8 +182,8 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
               <UploadCloud size={22} className="sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">上传自定义题库</h2>
-              <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500">纯离线解析，数据安全地保存在本地</p>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">{fromExtension?'从扩展导入自定义题库':'上传自定义题库'}</h2>
+              <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500">{fromExtension?'题目已交接至本页，确认后保存为个人题库，不会公开投稿':'纯离线解析，数据安全地保存在本地'}</p>
             </div>
           </div>
           <button onClick={handleClose} disabled={uploading} className="p-1.5 sm:p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors shrink-0">
@@ -235,7 +253,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
             <div className="space-y-1.5">
               <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">题库文件 *</label>
               <label className={'block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ' + (file ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800/60' : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/50')}>
-                <input ref={fileInputRef} type="file" accept=".json,.xlsx,.xls,.docx,.doc" onChange={(e) => setFile(e.target.files[0])} disabled={uploading} className="hidden" />
+                <input ref={fileInputRef} type="file" accept=".json,.xlsx,.xls,.docx,.doc" onChange={(e) => {setFile(e.target.files[0] || null);setPreviewRows([]);setPreviewMeta(null);setError('');}} disabled={uploading} className="hidden" />
                 {file ? (
                   <div className="space-y-1">
                     <FileUp size={24} className="mx-auto text-blue-500 animate-bounce" />
@@ -271,12 +289,12 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                   <FileJson size={15} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                   从学习通导入
                 </p>
-                <a href="https://github.com/Junpgle/chaoxing-practice-extension" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">
-                  学习通刷题助手 <ExternalLink size={12} aria-hidden="true" />
+                <a href="https://github.com/Junpgle/Qbank-Collector" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                  Qbank Collector <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </div>
               <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                使用配套浏览器扩展整理学生自测题目，在「管理题库」选择「导出 Qbank JSON」，下载后在上方选择文件即可导入。
+                使用 Qbank Collector 整理个人自测题目后，点击「导入自定义题库」，即可自动打开本页并载入预览，无需下载文件。也可手动导出 Qbank JSON 后选择文件。
               </p>
             </div>
 
@@ -307,7 +325,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
               </button>
               <button onClick={handleUpload} disabled={uploading || !file || !subjectName.trim()}
                 className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all text-sm disabled:opacity-50 flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 dark:shadow-blue-900/20">
-                {uploading ? <><Loader2 size={16} className="animate-spin" /> 正在解析...</> : <><UploadCloud size={16} /> 上传并解析</>}
+                {uploading ? <><Loader2 size={16} className="animate-spin" /> 正在解析...</> : <><UploadCloud size={16} /> {fromExtension?'确认导入':'上传并解析'}</>}
               </button>
             </div>
           </div>

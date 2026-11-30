@@ -3,6 +3,7 @@ import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
+import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { BankSquare } from './components/BankSquare.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn } from 'lucide-react';
@@ -59,7 +60,17 @@ export const SubjectSelector = ({
         catch { setRefreshError('缓存更新失败，请检查网络后重试。'); setRefreshing(false); }
     };
     const [params, setParams] = useSearchParams();
-    const inSquare = params.get('view') === 'bank-square';
+    const fromExtensionImport = params.get('import') === 'extension';
+    const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
+    const closeExtensionImport = () => {
+        clearCustomExtensionDraft();
+        setParams(previous => {
+            const next = new URLSearchParams(previous);
+            next.delete('import');
+            return next;
+        }, {replace:true});
+        setShowUploadModal(false);
+    };
     const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
     const changeBank = (id, added) => {
         if (isGuest) { onRequireLogin(); return; }
@@ -654,17 +665,20 @@ export const SubjectSelector = ({
                     </a>
                 </div>
             </div>
-            {showUploadModal && (
+            {(showUploadModal || fromExtensionImport) && (
                 <Suspense fallback={null}>
                     <CustomUploadModal
-                        show={showUploadModal}
+                        key={fromExtensionImport?'extension-custom':'manual-custom'}
+                        show={showUploadModal || fromExtensionImport}
+                        fromExtension={fromExtensionImport}
                         existingCategories={categories}
-                        onClose={() => closeModalTo(() => setShowUploadModal(false))}
-                        onUploadComplete={(newSubject, bankData) => {
+                        onClose={() => fromExtensionImport ? closeExtensionImport() : closeModalTo(() => setShowUploadModal(false))}
+                        onUploadComplete={async (newSubject, bankData) => {
                             const updated = [...customSubjects, newSubject];
+                            await safeSet(getBankCacheKey(newSubject.id), bankData);
+                            await safeSet('custom_subjects_list', updated);
                             setCustomSubjects(updated);
-                            safeSet('custom_subjects_list', updated);
-                            safeSet(getBankCacheKey(newSubject.id), bankData);
+                            if(fromExtensionImport) closeExtensionImport();
                             runLocalTransition(() => {
                                 setShowUploadModal(false);
                                 setSelectedSubject(newSubject.id);

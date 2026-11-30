@@ -37,8 +37,8 @@ export function QuizNavControls({
       </div>
 
       <div data-wide-study-actions className="hidden md:block sticky md:top-24 self-start">
-      <WideHandToggle className="mb-2" />
-      <div className="flex flex-col items-center gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200 dark:border-slate-800 px-3 py-5 w-fit min-w-[64px]">
+      <div data-quiz-nav-pill className="flex flex-col items-center gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200 dark:border-slate-800 px-3 py-5 w-fit min-w-[64px]">
+          <WideHandToggle compact className="-my-2" />
           <button
             onClick={onPrev}
             data-quiz-action

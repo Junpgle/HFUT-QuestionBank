@@ -484,6 +484,8 @@ test.describe('wide touch hand layouts',()=>{
   const left=button(page,'切换为左手布局'),right=button(page,'切换为右手布局');
   const actions=page.locator('[data-wide-study-actions]'),question=page.locator('[data-wide-study-grid] > :first-child');
   await expect(left).toBeVisible();
+  await expect(page.locator('[data-quiz-nav-pill]').getByRole('button',{name:'切换为左手布局'})).toBeVisible();
+  await expect(left).toHaveText('');
   await left.click();await expect(right).toBeVisible();
   expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
   await page.getByRole('button',{name:'下一题',exact:true}).click();

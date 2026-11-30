@@ -43,6 +43,12 @@ jobs:
           node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs
           node --check scripts/process-question-corrections.mjs
           node --check hfut-backend/src/question-corrections.js
+      - name: Install backend dependencies
+        working-directory: hfut-backend
+        run: npm ci
+      - name: Verify account recovery and privacy
+        working-directory: hfut-backend
+        run: node --test src/password-reset.test.mjs src/account-privacy.test.mjs
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci

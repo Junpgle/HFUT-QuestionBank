@@ -25,7 +25,7 @@ export default function PasswordReset() {
     try{
       const result=await api.request('/password-reset/request','POST',
         {email:email.trim()},{skipAuth:true});
-      setMessage(result.message||'如果该邮箱已绑定有效账号，请检查收件箱。');
+      setMessage(result.message||'如果该邮箱已注册，请检查收件箱和垃圾邮件。');
       setStep(2);
       setSeconds(60);
     }catch(err){setError(err.message||'邮件发送失败，请稍后再试');}
@@ -67,7 +67,7 @@ export default function PasswordReset() {
         {message&&<p role="status" className="rounded-xl bg-green-500/10 border border-green-500/20 text-green-200 text-sm p-3 mb-4">{message}</p>}
         {step===1&&(
           <form onSubmit={sendCode} className="space-y-4">
-            <p className="text-sm text-slate-300">请输入注册时已验证的邮箱。我们会发送一次性验证码，确认后即可设置新密码。</p>
+            <p className="text-sm text-slate-300">请输入注册时填写的邮箱。我们会发送一次性验证码，确认后即可设置新密码；尚未激活的账号也可以通过此流程完成邮箱验证。</p>
             <label htmlFor="reset-email" className="block text-sm font-semibold">绑定邮箱</label>
             <input id="reset-email" type="email" autoComplete="email" required maxLength={254}
               value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" className={input}/>
@@ -76,7 +76,7 @@ export default function PasswordReset() {
         )}
         {step===2&&(
           <form onSubmit={reset} className="space-y-4">
-            <p className="text-sm text-slate-300">如该邮箱关联已验证账号，验证码会发送到 <strong className="break-all">{email}</strong>。有效期为 10 分钟，最多可尝试 5 次。</p>
+            <p className="text-sm text-slate-300">如该邮箱关联已注册账号，验证码会发送到 <strong className="break-all">{email}</strong>。有效期为 10 分钟，最多可尝试 5 次。</p>
             <label htmlFor="reset-code" className="block text-sm font-semibold">邮件验证码</label>
             <input id="reset-code" type="text" inputMode="numeric" autoComplete="one-time-code"
               pattern="[0-9]{6}" maxLength={6} required className={input+' text-center tracking-[0.3em]'}
@@ -99,7 +99,7 @@ export default function PasswordReset() {
           </form>
         )}
         {step===3&&<p className="text-center text-sm text-slate-300 mb-5">
-          新密码已生效。旧的登录令牌已失效，请在 Question-Bank 网页和已启用独立云同步的扩展中重新登录。
+          新密码已生效，邮箱已完成验证。请在 Question-Bank 网页和已启用独立云同步的扩展中重新登录；如尚未完成隐私授权，请按登录后的提示确认。
         </p>}
         <a href="/#/" className="flex items-center justify-center gap-2 text-sm text-blue-300 hover:text-blue-200 mt-7">
           <ArrowLeft size={17}/> 返回 Question-Bank 登录页

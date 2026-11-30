@@ -2,9 +2,9 @@
  * No password-reset code is stored in plaintext or returned to the client.
  * Independent of the registration activation code fields in Users. */
 import bcrypt from 'bcryptjs';
-import { Resend } from 'resend';
+import { sendVerificationMail, verificationMailFrom } from './email-service.js';
 
-const GENERIC = '如果邮箱对应已验证的账号，验证码将发送到该邮箱，请注意查收。';
+const GENERIC = '如果邮箱对应已注册的账号，验证码将发送到该邮箱，请注意查收（包括垃圾邮件）。';
 const CODE_LIFE_MS = 10 * 60 * 1000;
 const RESEND_MS = 60 * 1000;
 const WINDOW_MS = 60 * 60 * 1000;
@@ -44,9 +44,9 @@ function resetReplyError(c){
   return noStore(c,{error:'验证码错误、已过期或尝试次数过多，请重新申请'},400);
 }
 
-export function registerPasswordResetRoutes(app,{sendMail}={}){
+export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCount=()=>{}}={}){
   // Request a verification code by bound email. Always respond identically
-  // for unknown/unverified users to avoid account enumeration.
+  // for unknown, ambiguous, pending and verified accounts to avoid enumeration.
   app.post('/api/password-reset/request',async c=>{
     let email;
     try{
@@ -68,49 +68,59 @@ export function registerPasswordResetRoutes(app,{sendMail}={}){
       const rate=await c.env.DB.prepare(
         'SELECT requests FROM PasswordResetIpRate WHERE ip_hash=?'
       ).bind(ipKey).first();
-      if((rate?.requests||0)>MAX_REQUESTS_PER_IP)return generic(c);
+      if((rate?.requests||0)>MAX_REQUESTS_PER_IP){console.info('[Password reset] IP rate limited');return generic(c);}
 
       const users=await c.env.DB.prepare(
-        'SELECT id,email FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2'
+        'SELECT id,email,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2'
       ).bind(email).all();
-      if(users.results.length!==1)return generic(c);
+      if(users.results.length!==1){console.info('[Password reset] No unique account match');return generic(c);}
       const user=users.results[0];
-      const existing=await c.env.DB.prepare(
-        'SELECT last_sent_at,window_start,window_count FROM PasswordResetRequests WHERE user_id=?'
-      ).bind(user.id).first();
-      if(existing && now-existing.last_sent_at<RESEND_MS)return generic(c);
-      const count=existing && existing.window_start===start?existing.window_count:0;
-      if(count>=MAX_EMAILS_PER_USER)return generic(c);
 
       const code=secureCode();
       const codeHash=await hmac(c.env.JWT_SECRET,'password-reset-code:'+user.id+':'+code);
       // Update the code before email delivery so only the newest code works.
-      await c.env.DB.prepare(`
+      const reservation=await c.env.DB.prepare(`
         INSERT INTO PasswordResetRequests
           (user_id,code_hash,expires_at,attempts,last_sent_at,window_start,window_count)
-        VALUES(?,?,?,0,?,?,?)
+        VALUES(?,?,?,0,?,?,1)
         ON CONFLICT(user_id) DO UPDATE SET
           code_hash=excluded.code_hash,expires_at=excluded.expires_at,
           attempts=0,last_sent_at=excluded.last_sent_at,
-          window_start=excluded.window_start,window_count=excluded.window_count
-      `).bind(user.id,codeHash,now+CODE_LIFE_MS,now,start,count+1).run();
-      const from=c.env.RESEND_FROM_EMAIL||'onboarding@resend.dev';
+          window_count=CASE WHEN PasswordResetRequests.window_start=excluded.window_start
+            THEN PasswordResetRequests.window_count+1 ELSE 1 END,
+          window_start=excluded.window_start
+        WHERE PasswordResetRequests.last_sent_at<=?
+          AND (PasswordResetRequests.window_start<excluded.window_start
+            OR (PasswordResetRequests.window_start=excluded.window_start AND PasswordResetRequests.window_count<?))
+      `).bind(user.id,codeHash,now+CODE_LIFE_MS,now,start,now-RESEND_MS,MAX_EMAILS_PER_USER).run();
+      if(reservation.meta.changes!==1){console.info('[Password reset] Account rate limited');return generic(c);}
+      const from=verificationMailFrom(c.env);
       const html='<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;line-height:1.7">'+
         '<h2>Question-Bank 密码重置验证码</h2>'+
-        '<p>您正在为 Question-Bank（J\'s 通行证）账号重置密码，验证码如下：</p>'+
+        '<p>您正在为 Question-Bank（J\'s 通行证）账号找回密码。尚未验证的账号也可使用此验证码完成邮箱验证。验证码如下：</p>'+
         '<p style="font-size:28px;letter-spacing:6px;font-weight:bold">'+code+'</p>'+
         '<p>验证码有效期为 10 分钟，请勿转发。如非本人操作，请忽略此邮件。</p></div>';
-      const result=await (sendMail
-        ?sendMail({from,to:user.email,subject:'【Question-Bank】密码重置验证码',html})
-        :new Resend(c.env.RESEND_API_KEY).emails.send({
-          from,to:user.email,subject:'【Question-Bank】密码重置验证码',html
-        }));
-      if(result?.error) {
-        console.error('[Password reset] Email provider error:',result.error.message);
+      const mail={from,to:user.email,subject:'【Question-Bank】密码重置验证码',html};
+      let accepted=false;
+      try{
+        const result=await (sendMail?sendMail(mail):sendVerificationMail(c.env,mail));
+        accepted=!result?.error&&!!result?.data?.id;
+      }catch{
+        console.error('[Password reset] Email transport exception');
       }
+      if(!accepted){
+        console.error('[Password reset] Email not accepted');
+        // Keep the IP limit, but release this failed reservation only if it is
+        // still the current code. Never undo another concurrent request.
+        await c.env.DB.prepare(`
+          UPDATE PasswordResetRequests SET expires_at=0,last_sent_at=0,
+            window_count=MAX(window_count-1,0)
+          WHERE user_id=? AND code_hash=?
+        `).bind(user.id,codeHash).run();
+      }else console.info('[Password reset] Email accepted');
       return generic(c);
     }catch(err){
-      console.error('[Password reset] Request failed:',err?.message||err);
+      console.error('[Password reset] Request failed');
       return noStore(c,{error:'邮件服务暂不可用，请稍后再试'},503);
     }
   });
@@ -126,7 +136,7 @@ export function registerPasswordResetRoutes(app,{sendMail}={}){
       return noStore(c,{error:'新密码必须为 8 至 128 个字符'},400);
     try{
       const users=await c.env.DB.prepare(
-        'SELECT id FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2'
+        'SELECT id,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2'
       ).bind(email).all();
       if(users.results.length!==1)return resetReplyError(c);
       const id=users.results[0].id,now=Date.now();
@@ -137,31 +147,41 @@ export function registerPasswordResetRoutes(app,{sendMail}={}){
       const expected=await hmac(c.env.JWT_SECRET,'password-reset-code:'+id+':'+code);
       if(!sameHash(row.code_hash,expected)){
         await c.env.DB.prepare(
-          'UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND attempts<?'
-        ).bind(id,MAX_GUESSES).run();
+          'UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND code_hash=? AND attempts<?'
+        ).bind(id,row.code_hash,MAX_GUESSES).run();
         return resetReplyError(c);
       }
 
       const hash=await bcrypt.hash(password,10);
       // D1 batch runs in one transaction; code consumption and password update
       // are atomic. Updating token_version revokes old JWTs on subsequent calls.
+      const confirmedAt=Date.now();
+      const proof=`EXISTS (SELECT 1 FROM PasswordResetRequests
+        WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?)`;
+      // An unverified registration may have been initiated by another person.
+      // Require fresh privacy consent after recovery; never inherit it.
       const result=await c.env.DB.batch([
         c.env.DB.prepare(`
+          DELETE FROM AccountConsents WHERE user_id=?
+          AND EXISTS (SELECT 1 FROM Users WHERE id=? AND lower(email)=lower(?)
+            AND COALESCE(email_verified,0)=0)
+          AND ${proof}
+        `).bind(id,id,email,id,expected,confirmedAt,MAX_GUESSES),
+        c.env.DB.prepare(`
           UPDATE Users SET password_hash=?,salt=NULL,is_legacy=0,
+              email_verified=1,verification_code=NULL,code_expires_at=NULL,
               token_version=COALESCE(token_version,0)+1
-          WHERE id=? AND EXISTS (
-            SELECT 1 FROM PasswordResetRequests
-            WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?
-          )
-        `).bind(hash,id,id,expected,now,MAX_GUESSES),
+          WHERE id=? AND lower(email)=lower(?) AND ${proof}
+        `).bind(hash,id,email,id,expected,confirmedAt,MAX_GUESSES),
         c.env.DB.prepare(
           'DELETE FROM PasswordResetRequests WHERE user_id=? AND code_hash=?'
         ).bind(id,expected)
       ]);
-      if(result[0]?.meta?.changes!==1)return resetReplyError(c);
-      return noStore(c,{success:true,message:'密码已修改成功，请在所有设备重新登录。'});
+      if(result[1]?.meta?.changes!==1)return resetReplyError(c);
+      if(Number(users.results[0].email_verified||0)===0)invalidateRegisteredCount(c.env.DB);
+      return noStore(c,{success:true,message:'邮箱已验证，密码已修改成功，请使用新密码重新登录；如尚未完成隐私授权，请在登录后确认。'});
     }catch(err){
-      console.error('[Password reset] Confirm failed:',err?.message||err);
+      console.error('[Password reset] Confirm failed');
       return noStore(c,{error:'密码重置暂不可用，请稍后重试'},503);
     }
   });

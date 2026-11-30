@@ -8,7 +8,7 @@ import { isQbankPrPreviewOrigin } from './preview-origin.js'
 import { sign, verify } from 'hono/jwt'
 import bcrypt from 'bcryptjs'
 import { createHash } from 'node:crypto'
-import { Resend } from 'resend'
+import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
@@ -380,30 +380,12 @@ app.post('/api/register', async (c) => {
       ]);
     }
 
-    // 2. Resend 配置与增强调试
-    const rawApiKey = c.env.RESEND_API_KEY;
-
-    if (!rawApiKey) {
-      console.error("[Email Error] 缺失 RESEND_API_KEY 环境变量");
-      return c.json({ error: '后端未配置邮件服务密钥' }, 500);
-    }
-
-    // 去除可能存在的空格，并检查基本格式
-    const apiKey = rawApiKey.trim();
-    if (!apiKey.startsWith('re_')) {
-      console.error(`[Email Error] API Key 格式不正确。当前 Key 前缀: ${apiKey.substring(0, 3)}...`);
-      return c.json({ error: '邮件服务配置错误 (Invalid Key Format)' }, 500);
-    }
-
-    const resend = new Resend(apiKey);
-    const fromEmail = c.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
-
+    // 2. 注册和找回密码共用邮件服务配置
     console.log('[Email] Registration verification requested');
 
     try {
       // 在开发阶段继续使用 await 以便捕获具体错误
-      const result = await resend.emails.send({
-        from: fromEmail,
+      const result = await sendVerificationMail(c.env,{
         to: cleanEmail,
         subject: "【J's 通行证】注册验证码",
         html: `
@@ -415,7 +397,7 @@ app.post('/api/register', async (c) => {
         `
       });
 
-      if (result.error) {
+      if (result?.error || !result?.data?.id) {
         console.error('[Resend] Registration delivery failed');
         return c.json({ error: '邮件服务暂不可用，请稍后重试' }, 500);
       }
@@ -692,7 +674,7 @@ app.post('/api/recoverOutageStats', async (c) => c.json({ success: true }));
 registerSiteSyncRoutes(app)
 registerLearningRoutes(app);
 registerSiteMetricsRoutes(app);
-registerPasswordResetRoutes(app);
+registerPasswordResetRoutes(app,{invalidateRegisteredCount});
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
 registerCorrectionRoutes(app);
 

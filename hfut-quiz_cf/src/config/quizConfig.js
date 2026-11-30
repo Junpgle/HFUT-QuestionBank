@@ -1,3 +1,4 @@
+import { COMMUNITY_BANKS } from '../utils/communityBanks.js';
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
 import { MICROFILM_SUBJECT_ID, MICROFILM_CHAPTERS } from '../utils/microfilmBank.js';
 import { COURSE_QUIZ_BANKS } from '../utils/courseQuizBanks.js';
@@ -41,6 +42,7 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 ];
 
 export const SUBJECTS = [
+  ...COMMUNITY_BANKS,
   ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站', ...(course.id === 'cql-hanzi' ? ['慕课'] : [])] })),
   {
     id: MICROFILM_SUBJECT_ID,

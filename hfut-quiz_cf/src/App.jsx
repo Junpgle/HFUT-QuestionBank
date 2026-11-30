@@ -1,3 +1,4 @@
+import {parseCommunityBank} from './utils/communityBanks.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -1113,12 +1114,12 @@ function App() {
                         }
                     }
                 }
-                if (subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
+                if (subject.communityBank || subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
                     setBankProgress('正在加载题库...');
                     try {
                         const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'no-cache'});
                         if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                        const parsed=(subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+                        const parsed=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
@@ -1312,11 +1313,11 @@ function App() {
             }
             return;
         }
-        if (subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
+        if (subject.communityBank || subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
             try {
                 const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'reload'});
                 if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                const parsed=(subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+                const parsed=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
                 if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);

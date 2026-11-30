@@ -1,3 +1,5 @@
+import {registerBankContributionRoutes} from './bank-contributions.js';
+import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
 import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
 import {prepareAnonymousStats} from './anonymous-attempts.js';
@@ -89,7 +91,8 @@ app.use('/api/*', async (c, next) => {
     '/api/getWrongQuestionRanking',
     '/api/recoverOutageStats',
     '/api/SystemConfig',
-    '/api/correction-jobs'
+    '/api/correction-jobs',
+    '/api/bank-contribution-jobs'
   ];
 
   if (publicPaths.includes(path)) {
@@ -121,7 +124,7 @@ app.use('/api/*', async (c, next) => {
       const privacy=await readPrivacyStatus(c.env.DB,payload.id);
       if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
       c.set('privacy',privacy);
-      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
     }
     await next();
   } catch (e) {
@@ -606,6 +609,10 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     } else if (["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].includes(subject)) {
       querySql += ' AND question_id LIKE ?';
       params.push('CQL-'+subject.slice(4).toUpperCase()+'-%');
+    } else if (typeof subject==='string' && subject.startsWith('community-')) {
+      if(!await registeredCommunitySubject(subject))return c.json({success:true,ranking:[]});
+      querySql += ' AND question_id LIKE ?';
+      params.push('COMM-'+subject.slice(10)+'-Q%');
     } else if (subject === 'innovation') {
       querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
     }
@@ -677,5 +684,6 @@ registerSiteMetricsRoutes(app);
 registerPasswordResetRoutes(app,{invalidateRegisteredCount});
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
 registerCorrectionRoutes(app);
+registerBankContributionRoutes(app);
 
 export default app

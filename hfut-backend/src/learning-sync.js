@@ -1,5 +1,7 @@
+import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
 const courseQuizSubjects=["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"];
-const validSubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics','microfilm',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti",...courseQuizSubjects].includes(s);
+const legacySubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics','microfilm',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti",...courseQuizSubjects].includes(s);
+const validSubject=async s=>legacySubject(s)||await registeredCommunitySubject(s);
 const prefixes={...Object.fromEntries(courseQuizSubjects.map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/,microfilm:/^MICROFILM-[1-9]\d*$/,'hgdmy-sizheng':/^HGD-SIZHENG-Q\d+$/,'hgdmy-mayuan':/^HGD-MAYUAN-Q\d+$/,'hgdmy-jingang':/^HGD-JINGANG-Q\d+$/,'hgdmy-xigai':/^HGD-XIGAI-Q\d+$/,'hgdmy-xingce':/^HGD-XINGCE-Q\d+$/,'hgdmy-gongtongti':/^HGD-GONGTONGTI-Q\d+$/};
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 function clean(e,subject){
@@ -11,7 +13,7 @@ function clean(e,subject){
     if(p.target!==undefined&&![.85,.9,.95].includes(p.target))throw Error('无效目标记忆率');
     return {...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9}};
   }
-  if(typeof e.questionId!=='string'||e.questionId.length>100||!prefixes[subject].test(e.questionId))throw Error('无效题目 ID');
+  if(typeof e.questionId!=='string'||e.questionId.length>100||!(prefixes[subject]?.test(e.questionId)||communityQuestionBelongs(subject,e.questionId)))throw Error('无效题目 ID');
   if(e.kind==='intro')return {...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(typeof e.relearnOf==='string'&&/^[a-f0-9-]{36}$/i.test(e.relearnOf)?{relearnOf:e.relearnOf}:{})};
   if(e.kind==='rate'&&[1,2,3,4].includes(e.rating))return {...base,questionId:e.questionId,rating:e.rating,...(e.source==='practice'?{source:'practice'}:{}),...(e.rating===1&&e.relearned===true?{relearned:true}:{})};
   throw Error('无效事件类型');
@@ -36,7 +38,7 @@ export function registerLearningRoutes(app){
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
       const body=JSON.parse(raw);subject=body.subject;after=body.after??0;
-      if(!validSubject(subject)||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
+      if(!await validSubject(subject)||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
       items=body.events.map(e=>clean(e,subject));
     }catch{return c.json({error:'学习事件或游标无效'},400);}
     try{
@@ -52,7 +54,7 @@ export function registerLearningRoutes(app){
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
       const {subject,events}=JSON.parse(raw);
-      if(!validSubject(subject)||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
+      if(!await validSubject(subject)||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
       const items=events.map(e=>clean(e,subject));
       if(items.length)await c.env.DB.batch(insertStatements(c.env.DB,uid,subject,items));
       c.header('Cache-Control','no-store');
@@ -62,7 +64,7 @@ export function registerLearningRoutes(app){
   app.get('/api/learning/events',async c=>{
     const uid=c.get('user')?.id,subject=c.req.query('subject'),after=Number(c.req.query('after')||0);
     if(!Number.isSafeInteger(uid)||uid<=0)return c.json({error:'请重新登录'},401);
-    if(!validSubject(subject)||!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
+    if(!await validSubject(subject)||!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
     try{
       const res=await c.env.DB.prepare('SELECT seq,payload FROM LearningEvents WHERE user_id=? AND subject=? AND seq>? ORDER BY seq LIMIT 201').bind(uid,subject,after).all();
       const rows=res.results||[], page=rows.slice(0,200);

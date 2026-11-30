@@ -13,6 +13,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0004_account_privacy.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0005_privacy_lifecycle.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0006_learning_privacy_modes.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);

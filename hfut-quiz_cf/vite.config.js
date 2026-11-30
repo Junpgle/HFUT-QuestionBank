@@ -4,11 +4,12 @@ import {readFileSync,readdirSync} from 'node:fs';
 // A data fingerprint also invalidates updated PR previews before package version changes.
 const hash=createHash('sha256');
 const aiExplanationFiles=[];
-for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics|microfilm|cql-[a-z0-9-]+)\.json$/.test(f)).sort()){
+for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics|microfilm|cql-[a-z0-9-]+|community-[a-f0-9]{32})\.json$/.test(f)).sort()){
   const data=readFileSync(new URL('./public/'+file,import.meta.url));
   hash.update(file).update(data);
   if(data.toString('utf8').includes('【解析由AI生成】')) aiExplanationFiles.push(file);
 }
+hash.update(readFileSync(new URL('./src/config/community-banks.json',import.meta.url)));
 hash.update(readFileSync(new URL('./package.json',import.meta.url)));
 const bankCacheVersion=Number.parseInt(hash.digest('hex').slice(0,12),16);
 import react from '@vitejs/plugin-react'

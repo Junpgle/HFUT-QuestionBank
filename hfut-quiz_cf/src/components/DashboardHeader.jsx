@@ -62,6 +62,7 @@ export function DashboardHeader(props) {
         </h1>
         <div className="flex items-center gap-2 mt-1 pl-8 md:pl-11">
           <p className="text-slate-500 text-xs md:text-sm font-medium dark:text-slate-400">欢迎, {displayName}</p>
+          {currentSubject?.contributor&&<span className="text-xs text-slate-500 dark:text-slate-400">贡献者：{currentSubject.contributor}</span>}
           {appVersion && (
             <span className="px-1.5 py-0.5 text-[11px] font-mono font-medium rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" title={`当前版本 v${appVersion}`}>
               v{appVersion}

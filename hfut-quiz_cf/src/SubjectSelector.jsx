@@ -63,6 +63,7 @@ export const SubjectSelector = ({
         try { localStorage.setItem('hf_my_banks_v1:' + currentUser.id, JSON.stringify(next)); } catch (err) { console.warn('题库列表保存失败', err); }
         setBankChoices(next);
     };
+    const [initialContribution,setInitialContribution]=useState('');
     const squareCardRef = useRef(null);
     const squareHomeScrollRef = useRef(null);
     const squareTransitionRef = useRef(null);
@@ -96,7 +97,7 @@ export const SubjectSelector = ({
         transition.finished.then(clear, clear);
         transition.ready.catch(() => {});
     };
-    const openSquare = () => navigateSquare(true);
+    const openSquare = () => {setInitialContribution('');navigateSquare(true);};
     const closeSquare = () => navigateSquare(false);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition) {
@@ -295,7 +296,7 @@ export const SubjectSelector = ({
         'auto': '⏰ 自动切换'
     };
 
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} />;
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} />;
 
     return (
         <div className="min-h-screen w-full overflow-x-hidden flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
@@ -489,6 +490,7 @@ export const SubjectSelector = ({
                                         <MinusCircle size={16} />
                                     </button>
                                 )}
+                                {isCustom && currentUser && !isEditingOrder && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);navigateSquare(true);}} className="absolute top-4 right-12 sm:top-6 sm:right-14 p-1.5 sm:p-2 text-slate-400 hover:text-blue-600 rounded-full z-20" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={16}/></button>}
                                 {isCustom && (
                                     <button
                                         onClick={(e) => handleDeleteCustomSubject(e, subject.id)}

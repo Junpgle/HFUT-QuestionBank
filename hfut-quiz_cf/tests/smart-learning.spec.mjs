@@ -356,8 +356,19 @@ test('comparison is gated until recall is answered and search does not advance l
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await compare.click();
  const dialog=page.getByRole('dialog',{name:'题库搜索与易混题对比'});
- await expect(dialog).toBeVisible();await dialog.getByRole('textbox',{name:'搜索关键词'}).fill('第二题');
+ await expect(dialog).toBeVisible();
+ // An option belonging only to the current question must remain searchable.
+ await dialog.getByRole('textbox',{name:'搜索关键词'}).fill('错误选项乙');
  await dialog.getByRole('button',{name:'搜索',exact:true}).click();
+ await expect(dialog.getByText('匹配选项：错误选项乙',{exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:/测试单选：首题/}).last().click();
+ await expect(dialog.getByText('当前题目 · 单选 · 第一章')).toBeVisible();
+ await expect(dialog.getByText(/对比题目 ·/)).toHaveCount(0);
+ await dialog.getByRole('button',{name:'返回搜索结果'}).click();
+ // A distractor in a different question must also match.
+ await dialog.getByRole('textbox',{name:'搜索关键词'}).fill('错误选项戊');
+ await dialog.getByRole('button',{name:'搜索',exact:true}).click();
+ await expect(dialog.getByText('匹配选项：错误选项戊',{exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:/测试多选：第二题/}).last().click();
  await expect(dialog.getByText('当前题目 · 单选 · 第一章')).toBeVisible();
  await expect(dialog.getByText('对比题目 · 多选 · 第一章')).toBeVisible();

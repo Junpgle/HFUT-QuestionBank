@@ -2,6 +2,10 @@
 const norm=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const options=q=>Array.isArray(q.options)?q.options:[];
 const text=q=>[q.question,...options(q),q.explanation].map(norm).join('\n');
+export function matchingOptions(q,keyword){
+  const term=norm(keyword);
+  return term?options(q).filter(option=>norm(option).includes(term)):[];
+}
 export const defaultSearchFilters=()=>({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
 export function searchQuestionBank(questions,keyword,filters=defaultSearchFilters(),brushedIds=new Set(),favoriteIds=new Set()){
   const term=norm(keyword);

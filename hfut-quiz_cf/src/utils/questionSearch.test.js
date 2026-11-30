@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions} from './questionSearch.js';
+import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions,matchingOptions} from './questionSearch.js';
 const bank=[
 {id:'1',question:'商代青铜器四羊方尊属于哪个时代？',options:['商代','周代铜器'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1,memoryKeywords:['四羊方尊','商代']},
 {id:'2',question:'四羊方尊是哪个时期的青铜礼器？',options:['商代','秦代'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1},
@@ -10,6 +10,10 @@ const bank=[
 test('shared search matches all fields and honors filters',()=>{
  const f=defaultSearchFilters();
  assert.deepEqual(searchQuestionBank(bank,'议会监督',f).map(q=>q.id),['4']);
+ assert.deepEqual(searchQuestionBank(bank,'秦代',f).map(q=>q.id),['2']);
+ assert.deepEqual(searchQuestionBank(bank,'外交',f).map(q=>q.id),['4']);
+ assert.deepEqual(matchingOptions(bank[1],'秦代'),['秦代']);
+ assert.deepEqual(matchingOptions(bank[1],'  '),[]);
  assert.deepEqual(searchQuestionBank(bank,'商代',{...f,lectureId:1,includeUnanswered:false},new Set(['2'])).map(q=>q.id),['2']);
  assert.deepEqual(searchQuestionBank(bank,'',{...f,onlyFavorites:true},new Set(),new Set(['3'])).map(q=>q.id),['3']);
  assert.deepEqual(searchQuestionBank(bank,'商代',{...f,includeAnswered:false,includeUnanswered:false}),[]);

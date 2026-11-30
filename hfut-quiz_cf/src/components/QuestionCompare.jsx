@@ -34,14 +34,14 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,onClo
   const chapters=chapterOptions?.length?chapterOptions:[...new Map(all.filter(q=>q.lectureId!=null).map(q=>[q.lectureId,{id:q.lectureId,name:q.category||String(q.lectureId)}])).values()];
   const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState(defaultSearchFilters),[results,setResults]=useState([]),[searched,setSearched]=useState(false),[detail,setDetail]=useState(null);
   useEffect(()=>{const d=ref.current;if(!d.open)d.showModal();return()=>{if(d.open)d.close();};},[]);
-  function search(){setResults(searchQuestionBank(candidates,keyword,filters,brushedIds,favoriteIds));setSearched(true);}
+  function search(){setResults(searchQuestionBank(all,keyword,filters,brushedIds,favoriteIds));setSearched(true);}
   return <dialog ref={ref} aria-label="题库搜索与易混题对比" className="m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();onClose();}}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?'题目对比':'题库搜索与易混题'}</span></div>
+      <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?(detail.id===current.id?'题目详情':'题目对比'):'题库搜索与易混题'}</span></div>
       <button type="button" aria-label="关闭题库搜索" onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
     </div>
     <div className="p-4 md:p-6">
-      {detail?<div className="grid md:grid-cols-2 gap-4"><Preview question={current} label="当前题目"/><Preview question={detail} label="对比题目"/></div>:<>
+      {detail?<div className={detail.id===current.id?'grid gap-4':'grid md:grid-cols-2 gap-4'}><Preview question={current} label="当前题目"/>{detail.id!==current.id&&<Preview question={detail} label="对比题目"/>}</div>:<>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
         <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">本地相似度推荐</span></div>

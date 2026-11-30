@@ -1,3 +1,4 @@
+import {isContributionTarget} from './supplementIds.js';
 // 前端、Worker 和审核脚本共同使用的严格投稿契约；不猜测答案。
 export const MAX_BANK_BYTES=750000, MAX_BANK_QUESTIONS=1500;
 export const COMMUNITY_SUBJECT=/^community-[a-f0-9]{32}$/;
@@ -73,7 +74,9 @@ export function validateSubmission(b){
  check(!contributor||/^[\p{L}\p{N}_ -]{1,24}$/u.test(contributor)&&!/\d{8,}/.test(contributor),'署名不合法，请修改或匿名投稿');
  const report=inspectQuestions(b.questions);
  check(!report.conflicts.length,'存在同题不同答案，请先核对第 '+report.conflicts[0]?.join('、')+' 题');
- const submission={name,category:b.category,sourceType:b.sourceType,source,license,contributor,hasRights:true,publishConsent:true,questions:report.questions};
+ const targetSubject=b.targetSubject??'';
+ check(targetSubject===''||isContributionTarget(targetSubject),'增量投稿目标科目不合法');
+ const submission={name,category:b.category,sourceType:b.sourceType,source,license,contributor,hasRights:true,publishConsent:true,questions:report.questions,...(targetSubject?{targetSubject}:{})};
  check(new TextEncoder().encode(JSON.stringify(submission)).length<=MAX_BANK_BYTES,'题库超过 750 KB，暂请联系维护者');
  return {submission,report};
 }

@@ -1,3 +1,4 @@
+import {supplementSubject} from '../utils/supplementIds.js';
 import {useEffect,useState} from 'react';
 import {Flag,CheckCircle2} from 'lucide-react';
 import {api} from '../api';
@@ -8,7 +9,7 @@ const field='w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-90
 const action='text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 underline underline-offset-4';
 export function QuestionCorrection({question}){
  const user=api.getCurrentUser();
- return supported.test(question?.id||'')?<CorrectionForm key={JSON.stringify([question.id,user?.id,user?.username])} question={question} user={user}/>:null;
+ return (supported.test(question?.id||'')||supplementSubject(question?.id))?<CorrectionForm key={JSON.stringify([question.id,user?.id,user?.username])} question={question} user={user}/>:null;
 }
 function CorrectionForm({question,user}){
  const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
@@ -23,6 +24,7 @@ function CorrectionForm({question,user}){
   }catch(e){setMessage(e.message||'提交失败，请重试');}finally{setBusy(false);}
  };
  return <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700 text-xs space-y-3">
+  {question.contribution?.contributor&&<p className="text-slate-500 dark:text-slate-400">题目贡献者：{question.contribution.contributor}</p>}
   <div className="flex flex-wrap gap-2 items-center justify-between">
    {question.explanationCorrection?.contributor?<span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><CheckCircle2 size={14}/> 感谢 {question.explanationCorrection.contributor} 帮助勘误</span>:<span className="text-slate-500 dark:text-slate-400">解析可能存在错误，仅供参考。</span>}
    <button type="button" className={action+' inline-flex items-center gap-1'} onClick={()=>setOpen(v=>!v)} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>

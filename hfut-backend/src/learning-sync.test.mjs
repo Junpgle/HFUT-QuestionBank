@@ -101,3 +101,12 @@ test('微电影科目允许独立同步并拒绝其他科目题号',async()=>{
  assert.equal((await f.post(1,'microfilm',[event(1002)])).status,400);
  f.sqlite.close();
 });
+
+test('增量题目沿用原科目同步并拒绝跨科目 ID',async()=>{
+ const f=fixture();
+ const e=event(1210,{questionId:'SUP-innovation-'+'a'.repeat(32)+'-Q1'});
+ assert.equal((await f.post(1,'innovation',[e])).status,200);
+ assert.equal((await f.post(1,'maogai',[e])).status,400);
+ assert.equal((await f.get(1,'innovation')).body.events[0].questionId,e.questionId);
+ f.sqlite.close();
+});

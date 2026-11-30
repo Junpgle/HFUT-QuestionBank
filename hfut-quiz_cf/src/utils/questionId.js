@@ -1,6 +1,8 @@
+import {supplementSubject} from './supplementIds.js';
 export const getQuestionSubjectId = (questionId) => {
   const qid = String(questionId || '');
   if (!qid) return null;
+  const supplemental=supplementSubject(qid);if(supplemental)return supplemental;
   const community=qid.match(/^COMM-([a-f0-9]{32})-Q[1-9]\d*$/);
   if(community)return 'community-'+community[1];
   if (qid.startsWith('custom_')) {

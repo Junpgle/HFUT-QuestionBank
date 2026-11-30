@@ -14,7 +14,7 @@ export function isMyBank(subject, choices = {}) {
     return Object.hasOwn(choices, subject.id) ? choices[subject.id] : Boolean(subject.hasLearningRecord || subject.lastBrushedTime || subject.brushedCount || subject.masteredCount);
 }
 export function getBankTags(subject, aiFiles = []) {
-    return [...new Set([...(subject.tags || []), ...(aiFiles.includes(subject.file) ? ['AI 解析'] : [])])];
+    return [...new Set([...(subject.tags || []), ...((aiFiles.includes(subject.file)||aiFiles.includes(subject.supplement?.file)) ? ['AI 解析'] : [])])];
 }
 export function filterBanks(subjects, { category = '全部', tag = '全部', query = '' } = {}, aiFiles = []) {
     const needle = query.trim().toLowerCase();

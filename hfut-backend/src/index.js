@@ -1,3 +1,5 @@
+import {contributionRateScope,checkContributionIp,checkContributionUser} from './contribution-rate-limit.js';
+import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
@@ -61,7 +63,7 @@ app.use('*', cors({
   },
   allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  exposeHeaders: ['Content-Length'],
+  exposeHeaders: ['Content-Length', 'Retry-After'],
   maxAge: 86400,
   credentials: true,
 }))
@@ -73,6 +75,8 @@ app.use('/api/*', async (c, next) => {
   const method = c.req.method;
 
   if (method === 'OPTIONS') return c.text('', 204);
+  const rateScope=contributionRateScope(path,method);
+  if(rateScope){const limited=await checkContributionIp(c,rateScope);if(limited)return limited;}
   if (publicInteractionRetired(path)) {
     c.header('Cache-Control','no-store');
     return c.json({error:'公开评论和用户贡献解析已停止'},410);
@@ -115,6 +119,7 @@ app.use('/api/*', async (c, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const payload = await verify(token, jwtSecret, 'HS256');
+    if(rateScope){const limited=await checkContributionUser(c,rateScope,payload.id);if(limited)return limited;}
     const account=await c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(payload.id).first();
     if(!account||Number(account.token_version||0)!==Number(payload.token_version||0)) {
       return c.json({error:'登录状态已失效，请重新登录'},401);
@@ -124,7 +129,7 @@ app.use('/api/*', async (c, next) => {
       const privacy=await readPrivacyStatus(c.env.DB,payload.id);
       if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
       c.set('privacy',privacy);
-      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
     }
     await next();
   } catch (e) {
@@ -617,6 +622,11 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
       querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
     }
 
+    if(isContributionTarget(subject)){
+      const base="SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
+      const filter=querySql.slice(base.length).replace(/^ AND /,'');
+      if(filter){querySql=base+' AND (('+filter+') OR question_id GLOB ?)';params.push('SUP-'+subject+'-*-Q[0-9]*');}
+    }
     querySql += ' ORDER BY error_count DESC LIMIT ?';
     params.push(limit);
 

@@ -57,3 +57,18 @@ test('机器接口隔离，单个待审 PR，重复领取可恢复，注销与�
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributions WHERE user_id=2').get().n,0);
  f.sqlite.close();
 });
+
+test('增量投稿采用独立接口，目标校验与无新增反馈',async()=>{
+ const f=fixture();
+ const input={...form,name:'创新创业',targetSubject:'innovation'};
+ assert.equal((await f.call('POST',base,input)).status,400);
+ assert.equal((await f.call('POST',base+'/append',form)).status,400);
+ assert.equal((await f.call('POST',base+'/append',{...input,targetSubject:'../../invalid'})).status,400);
+ const r=await f.call('POST',base+'/append',input);assert.equal(r.status,201);assert.equal(r.data.targetSubject,'innovation');
+ const claim=await f.machine('POST',{id:r.data.id,action:'claim'});
+ assert.equal(claim.data.submission.targetSubject,'innovation');
+ assert.equal((await f.machine('POST',{id:r.data.id,action:'reject',note:'没有新增题目'})).status,200);
+ const row=(await f.call('GET',base)).data.items[0];
+ assert.equal(row.target_subject,'innovation');assert.equal(row.status,'closed');assert.equal(row.review_note,'没有新增题目');
+ f.sqlite.close();
+});

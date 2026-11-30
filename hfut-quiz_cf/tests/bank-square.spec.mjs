@@ -14,4 +14,8 @@ test('从首页下方进入广场时从顶部浏览，标签可筛选', async ({
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
     await expect(page.getByRole('article')).toHaveCount(3);
+    await expect(page.locator('main')).toHaveCSS('view-transition-name','card-bank-square');
+    await page.getByRole('button',{name:'返回首页'}).click();
+    await expect(square).toBeInViewport();
+    await expect(square).toHaveCSS('view-transition-name','card-bank-square');
 });

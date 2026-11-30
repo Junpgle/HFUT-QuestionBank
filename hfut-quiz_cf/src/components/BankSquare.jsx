@@ -16,7 +16,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const results = filterBanks(subjects, {category, tag, query}, aiFiles);
     const addedCount = isGuest ? 0 : subjects.filter(s => isMyBank(s,choices)).length;
     return (
-        <main className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
+        <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
                 <button type="button" onClick={onBack} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-sm font-bold shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
                     <ChevronLeft size={18}/> 返回首页

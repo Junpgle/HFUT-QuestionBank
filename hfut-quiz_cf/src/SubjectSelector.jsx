@@ -1,6 +1,6 @@
 import {PrivacyLinks} from './components/PrivacyLinks.jsx';
 import {FullscreenButton} from './components/FullscreenButton';
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { BankSquare } from './components/BankSquare.jsx';
@@ -53,8 +53,41 @@ export const SubjectSelector = ({
         try { localStorage.setItem('hf_my_banks_v1:' + currentUser.id, JSON.stringify(next)); } catch (err) { console.warn('题库列表保存失败', err); }
         setBankChoices(next);
     };
-    const openSquare = () => setParams({view: 'bank-square'});
-    const closeSquare = () => setParams({}, {replace: true});
+    const squareCardRef = useRef(null);
+    const squareHomeScrollRef = useRef(null);
+    const squareTransitionRef = useRef(null);
+    useLayoutEffect(() => {
+        if (inSquare || squareHomeScrollRef.current === null) return;
+        window.scrollTo({top: squareHomeScrollRef.current, left: 0, behavior: 'instant'});
+        // 添加/移除题库可能改变广场卡片的位置，返回时仍让目标卡片可见。
+        squareCardRef.current?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+        squareHomeScrollRef.current = null;
+    }, [inSquare]);
+    const navigateSquare = (opening) => {
+        if (squareTransitionRef.current) return;
+        if (opening) squareHomeScrollRef.current = window.scrollY;
+        const update = () => setParams(previous => {
+            const next = new URLSearchParams(previous);
+            if (opening) next.set('view', 'bank-square');
+            else next.delete('view');
+            return next;
+        }, {replace: !opening, flushSync: true});
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            update();
+            return;
+        }
+        // 与课程卡片进入二级首页采用同一共享元素变换机制。
+        // Router 的 flushSync 选项确保新页面在新快照捕获之前已提交。
+        const transition = document.startViewTransition(update);
+        squareTransitionRef.current = transition;
+        const clear = () => {
+            if (squareTransitionRef.current === transition) squareTransitionRef.current = null;
+        };
+        transition.finished.then(clear, clear);
+        transition.ready.catch(() => {});
+    };
+    const openSquare = () => navigateSquare(true);
+    const closeSquare = () => navigateSquare(false);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition) {
             document.documentElement.classList.add('local-transition');
@@ -547,6 +580,8 @@ export const SubjectSelector = ({
                     <button
                         type="button"
                         onClick={openSquare}
+                        ref={squareCardRef}
+                        style={{ viewTransitionName: 'card-bank-square' }}
                         className="group relative overflow-hidden bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 min-h-[160px] sm:min-h-[200px] md:min-h-[220px] shadow-sm transition-all duration-300 border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl hover:-translate-y-1 text-left flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:hover:shadow-blue-900/5 dark:shadow-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 group-hover:opacity-100 transition-opacity blur-2xl dark:bg-blue-950/20 pointer-events-none"/>

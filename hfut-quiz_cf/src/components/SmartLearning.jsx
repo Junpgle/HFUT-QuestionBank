@@ -1,3 +1,4 @@
+import {useStudyTimeTracker} from '../utils/studyTime';
 import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestionScrollReset} from '../utils/studyMotion';
 import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
@@ -149,6 +150,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const coveragePct=Math.round((100*covered)/Math.max(1,ids.length));
   const q=task&&map.get(task.id);
   const canResume=validDraft(draft,ids,state.cards,state.plan);
+  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!!(active&&(q||inspectId||(historyIndex!==null&&history[historyIndex]?.q)))});
 
   useEffect(()=>{if(task&&draft&&(!validDraft(draft,ids,state.cards,state.plan))&&!busy){draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);}},[task,draft,ids,state,busy,user,subject]);
   useEffect(()=>{if(task)scrollRef.current?.scrollTo({top:0});},[task]);

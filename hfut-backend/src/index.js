@@ -14,6 +14,7 @@ import bcrypt from 'bcryptjs'
 import { createHash } from 'node:crypto'
 import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
+import {registerStudyTimeRoutes} from './study-time.js';
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
 import { authenticateLoginIdentifier } from './login-identifier.js'
@@ -689,6 +690,7 @@ app.post('/api/recoverOutageStats', async (c) => c.json({ success: true }));
 // Extension API uses the same /api/* JWT authentication as Question-Bank.
 registerSiteSyncRoutes(app)
 registerLearningRoutes(app);
+registerStudyTimeRoutes(app);
 registerSiteMetricsRoutes(app);
 registerPasswordResetRoutes(app,{invalidateRegisteredCount});
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});

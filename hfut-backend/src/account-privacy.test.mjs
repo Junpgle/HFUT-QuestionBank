@@ -14,6 +14,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0005_privacy_lifecycle.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0006_learning_privacy_modes.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0009_study_time.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
@@ -46,8 +47,11 @@ test('account deletion requires authentication, explicit confirmation and passwo
  assert.equal((await call('delete',{confirm:true,password:'wrong'})).status,403);
  assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'cloud',shareStats:true})).status,200);
  assert.equal((await call('privacy')).data.accepted,true);
+ db.prepare('INSERT INTO StudyTimeDays(user_id,day,payload) VALUES(?,?,?)').run(1,20000,'[]');
+ assert.equal((await call('export?section=studyTime')).data.items.length,1);
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
  assert.equal(db.prepare('SELECT count(*) n FROM Users').get().n,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM StudyTimeDays WHERE user_id=1').get().n,0);
  assert.equal(db.prepare('SELECT id FROM Users').get().id,2);
  for(const table of ['UserProgress','UserPresence','Comments','Explanations','CommentLikes','ExplanationLikes','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests','AccountConsents','AccountDeleteRate']){
   assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=1').get().n,0,table);
@@ -94,6 +98,7 @@ test('local mode preserves account access and rejects cloud writes; stats prefer
  const s=await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'local',shareStats:true});assert.equal(s.status,200);assert.equal(s.data.accepted,true);assert.equal(s.data.cloudSync,false);assert.equal(s.data.shareStats,true);assert.ok(s.data.statsEpoch);
  assert.throws(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  assert.throws(()=>db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'innovation','blocked-local','{}'));
+ assert.throws(()=>db.prepare('INSERT INTO StudyTimeDays(user_id,day,payload) VALUES(?,?,?)').run(1,20000,'[]'));
  const off=await call('privacy',{policyVersion:POLICY_VERSION,mode:'local',shareStats:false});assert.equal(off.data.shareStats,false);assert.equal(off.data.accepted,true);assert.equal(off.data.statsEpoch,null);
  const cloud=await call('privacy',{policyVersion:POLICY_VERSION,mode:'cloud',shareStats:false});assert.equal(cloud.data.cloudSync,true);assert.doesNotThrow(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  const id='00000000-0000-4000-8000-000000000123';const stmt=db.prepare('INSERT OR IGNORE INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES(?,?,?,?,?,?)');stmt.run(id,'L1-1','题','第一讲',0,'A');stmt.run(id,'L1-1','题','第一讲',0,'A');const receipt=db.prepare('SELECT * FROM AnonymousAttemptReceipts WHERE attempt_id=?').get(id);assert.equal(receipt.question_id,null);assert.equal(receipt.is_correct,null);assert.equal(db.prepare('SELECT total_attempts FROM QuestionStats WHERE question_id=?').get('L1-1').total_attempts,3);

@@ -43,6 +43,7 @@ import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {recordPractice} from './learning/store';
+import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
@@ -3650,6 +3651,8 @@ function App() {
         );
     };
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
+    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&questions[currentIndex]&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
+    useStudyTimeSync(currentUser);
     return (
         <>
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (

@@ -1,3 +1,4 @@
+import {StudyTimeReport} from './components/StudyTimeReport';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {FullscreenButton} from './components/FullscreenButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -893,6 +894,7 @@ function Report() {
       </div>
 
       <div className="flex-1 max-w-3xl mx-auto w-full p-4 space-y-6">
+        <StudyTimeReport user={currentUser} subjects={allSubjects}/>
         {/* 学科切换选项卡 */}
         <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar dark:bg-slate-900 dark:border-slate-800">
           {allSubjects.map((sub) => (

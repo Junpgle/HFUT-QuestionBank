@@ -21,6 +21,7 @@ const exportSections={
  withdrawal:['AccountPrivacyWithdrawals','scope,withdrawn_at,resumed_at','user_id'],
  progress:['UserProgress','brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history,updated_at','user_id'],
  learning:['LearningEvents','subject,event_id,payload','user_id'],
+ studyTime:['StudyTimeDays','day,payload','user_id'],
  siteSync:['SiteSyncState','payload,version,updated_at','user_id'],
  attempts:['QuestionAttemptReceipts','attempt_id,question_id,question_title,category,is_correct,answer_key','user_id'],
  comments:['Comments','id,question_id,content,created_at','user_id'],

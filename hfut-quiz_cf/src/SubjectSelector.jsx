@@ -11,6 +11,8 @@ import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
 import {CURRENT_APP_VERSION} from './config/quizConfig';
+import {useStudyTimeSummary} from './utils/studyTime';
+import {formatStudyTime,localDateKey} from './utils/studyTimeIntervals.js';
 
 const CustomUploadModal = lazy(() => import('./CustomUploadModal.jsx'));
 const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
@@ -48,6 +50,8 @@ export const SubjectSelector = ({
     onDismissStarNotice,
 }) => {
     const isGuest = !currentUser;
+    const {days:studyDays}=useStudyTimeSummary(currentUser);
+    const todayStudyTime=studyDays[localDateKey()]?.total||0;
     const [toolbarMenu, setToolbarMenu] = useState(null);
     const importInputRef = useRef(null);
     const toggleToolbarMenu = (menu) => setToolbarMenu(previous => previous === menu ? null : menu);
@@ -348,6 +352,7 @@ export const SubjectSelector = ({
                                 <span>{label}：</span><strong className="text-slate-800 dark:text-slate-100">{displayMetricCount(value)}</strong>{stale&&<span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">缓存</span>}
                             </span>
                         ))}
+                        <a href="/#/report" title="查看每日学习时长" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm hover:text-blue-600 dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300"><span aria-hidden="true">◷</span><span>今日学习：</span><strong className="text-slate-800 dark:text-slate-100">{formatStudyTime(todayStudyTime)}</strong></a>
                     </div>
                     <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-3 md:mb-6 shadow-lg shadow-blue-500/30 text-white transform rotate-3 hover:rotate-12 transition-transform duration-300 dark:shadow-indigo-900/20">
                         <BookOpen size={24} className="sm:w-8 sm:h-8 md:w-10 md:h-10"/>

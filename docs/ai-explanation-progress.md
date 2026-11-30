@@ -48,3 +48,11 @@
 形势与政策（2026春）第383—502题补充120条AI解析。参考[台胞证证件费政策](https://www.nia.gov.cn/n741440/n741547/c1730864/content.html)、[2025年移民管理工作数据](https://www.nia.gov.cn/n741435/n1194535/n1762482/index.html)、[教育评价改革总体方案](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202010/t20201013_494381.html)、[二十届三中全会决定说明](https://www.cac.gov.cn/2024-08/15/c_1725405901936505.htm)、[钢铁超低排放改造数据](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk13/202511/t20251117_1134011.html)、[双碳目标宣示](https://www.ndrc.gov.cn/fggz/202409/t20240923_1393135.html)、[第六批传统村落统计](https://app.www.gov.cn/govdata/gov/202303/22/498181/article.html)、[渐进式延迟退休决定](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202501/t20250102_3979012.html)、[新能源汽车购置税公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html)。第484题原答案与官方公告不符且无正确选项；其他残缺题型和存疑统计亦已注明。未改原始字段。
 
 形势与政策（2026春）第503—613题补充110条AI解析，跳过已有解析。参考[新一代人工智能发展规划](https://app.www.gov.cn/govdata/gov/201707/20/408540/article.html)、[国家卫健委2023年6月15日发布会](https://www.nhc.gov.cn/xcs/c100122/202306/6d6b8d11f766448bb58668f197817af6.shtml)、[体育法](https://www.sport.gov.cn/n20001280/n20745751/c24405459/content.html)、[工信部6GHz频率划分](https://www.miit.gov.cn/jgsj/wgj/gzdt/art/2023/art_92c8962a03a44a37becc2963cb3c8df9.html)、[2025年固定资产投资数据](https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962326.html)、[奇异罗平龙研究](https://ivpp.cas.cn/xwdt/kyjz/202301/t20230106_6596352.html)、[量子纠错突破](https://www.cas.cn/kj/202303/t20230323_4881506.shtml)、[LAMOST DR10数据](https://www.cas.cn/cm/202304/t20230404_4883017.shtml)。旧统计口径及无法独立核实的数据已说明，第593、596题原答案仍需结合课件复核，未改题面及标准答案。
+
+## 宋崇导演教你拍摄微电影（2026-11-30）
+
+| 题库 | 总题数 | 原解析 | AI 补充 | 待补充 |
+| --- | ---: | ---: | ---: | ---: |
+| microfilm | 364 | 0 | 364 | 0 |
+
+167 道单选、52 道多选、10 道填空、129 道判断、6 道简答全部逐题补充，统一标注【解析由AI生成】。与补充前版本逐项比较，除 explanation 外的全部字段、题目顺序及 364 个唯一 ID 均未改变。疑似错答、表述绝对化、课程统计和分类口径在解析中注明，尚未逐题对照原始课程视频或课件。特写历史参考[加州大学出版社电影研究教材](https://content.ucpress.edu/chapters/10054001.ch01.pdf)，连续性剪辑参考[俄克拉荷马州立大学开放教材](https://open.library.okstate.edu/introfilmtv/part/editing/)。题库内容变更由前端构建生成缓存指纹，正式站是否更新以部署结果为准。

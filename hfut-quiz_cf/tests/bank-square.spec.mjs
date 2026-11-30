@@ -39,3 +39,12 @@ test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', as
     await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+
+test('学习通扩展草稿在游客登录前自动预览题量，不会自动提交',async({page})=>{
+ await page.addInitScript(()=>sessionStorage.setItem('qbank_extension_contribution_v1',JSON.stringify({version:1,name:'测试课程',source:'学习通自测',receivedAt:Date.now(),questions:[{type:'judgment',question:'测试题',answer:false}]})));
+ await page.goto('http://127.0.0.1:4175/#/?view=bank-square&contribute=extension');
+ await expect(page.getByText('已收到扩展题库草稿（1 题），登录后继续投稿。')).toBeVisible();
+ await expect(page.getByRole('button',{name:'登录并继续投稿'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'提交审核'})).toHaveCount(0);
+});

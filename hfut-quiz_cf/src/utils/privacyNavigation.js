@@ -1,6 +1,8 @@
 // Explicit redirect context, limited to known in-app routes.
 export function privacyReturnPath(hash){
- const path=String(hash||'').replace(/^#/,'').split('?')[0];
+ const [path,query='']=String(hash||'').replace(/^#/,'').split('?');
+ const params=new URLSearchParams(query);
+ if(path==='/'&&params.get('view')==='bank-square'&&params.get('contribute')==='extension')return '/?view=bank-square&contribute=extension';
  return path==='/report'?'/report':'/';
 }
 export function privacyRedirect(){

@@ -4,7 +4,7 @@ import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'luc
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         window.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -28,7 +28,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到首页</p>
                     {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
-                <div className="mb-6"><BankContribution key={initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} user={currentUser} onRequireLogin={onRequireLogin}/></div>
+                <div className="mb-6"><BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} user={currentUser} onRequireLogin={onRequireLogin}/></div>
                 <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
                         <Search size={18} className="text-slate-400 shrink-0"/>

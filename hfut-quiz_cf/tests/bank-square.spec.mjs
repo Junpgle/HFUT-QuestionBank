@@ -82,3 +82,56 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await expect.poll(async()=>Math.round((await overlay.boundingBox()).width)).toBe(726);
     await expect.poll(async()=>Math.round((await overlay.boundingBox()).height)).toBe(369);
 });
+
+
+test('贡献题库两步弹窗支持窄屏和宽屏，保留扩展草稿及明确同意',async({page})=>{
+ await page.setViewportSize({width:390,height:680});
+ await page.addInitScript(()=>{
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));
+  sessionStorage.setItem('qbank_extension_contribution_v1',JSON.stringify({version:1,name:'测试课程',source:'学习通自测',receivedAt:Date.now(),questions:[{type:'judgment',question:'测试题',answer:false}]}));
+ });
+ const submitted=[];
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};
+  if(path==='/api/bank-contributions'&&req.method()==='POST'){submitted.push(req.postDataJSON());return route.fulfill({json:{success:true,id:'test'},headers});}
+  await route.fulfill({json:{success:true,...privacy,privacy},headers});
+ });
+ await page.goto('http://127.0.0.1:4175/#/?view=bank-square&contribute=extension');
+ const d=page.getByRole('dialog',{name:'贡献题库'});
+ await expect(d).toBeVisible();
+ await expect(d.getByRole('button',{name:'下一步'})).toBeEnabled();
+ await expect(d.getByText('已载入学习通扩展草稿')).toBeVisible();
+ await d.getByRole('button',{name:'查看前 5 题'}).click();
+ await expect(d.getByText('1. 测试题')).toBeVisible();
+ await d.getByRole('button',{name:/补充已有题库/}).click();
+ await expect(d.getByRole('button',{name:'下一步'})).toBeDisabled();
+ await d.getByRole('button',{name:/创建新题库/}).click();
+ await d.getByRole('button',{name:'下一步'}).click();
+ await expect(d.getByRole('button',{name:'提交审核'})).toBeDisabled();
+ await expect(d.getByLabel('课程名称')).toHaveValue('测试课程');
+ await expect(d.getByLabel('题目来源')).toHaveValue('学习通自测');
+ const region=d.getByRole('region',{name:'投稿内容'});
+ expect(await region.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
+ await expect(d.getByRole('button',{name:'提交审核'})).toBeInViewport();
+ await page.setViewportSize({width:1366,height:768});
+ await expect(d).toBeInViewport();
+ expect(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+ await d.getByRole('button',{name:'上一步'}).click();
+ await expect(d.getByText('已载入学习通扩展草稿')).toBeVisible();
+ await d.getByRole('button',{name:'下一步'}).click();
+ await d.getByLabel('分享授权或许可说明').fill('本人原创，允许公开分享');
+ await d.getByRole('checkbox',{name:'匿名投稿'}).check();
+ await d.getByRole('checkbox',{name:/我确认有权公开分享/}).check();
+ await d.getByRole('checkbox',{name:/我单独同意/}).check();
+ await d.getByRole('button',{name:'提交审核'}).click();
+ await expect(d.getByRole('heading',{name:'投稿已提交'})).toBeVisible();
+ expect(submitted).toHaveLength(1);
+ expect(submitted[0].publishConsent).toBe(true);
+ expect(submitted[0].contributor).toBe('');
+ await d.getByRole('button',{name:'完成'}).click();
+ await expect(d).toHaveCount(0);
+});

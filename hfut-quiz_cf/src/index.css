@@ -11,6 +11,26 @@ html, body, #root {
     padding: 0;
 }
 
+/* 与系统栏主题色一致的视口底色，供支持边到边显示的浏览器使用。 */
+html { background-color: #f8fafc; color-scheme: light; }
+html.dark { background-color: #020617; color-scheme: dark; }
+
+/* 课程主页：动态视口与安全区分别处理，内容只在内部容器滚动。 */
+.dashboard-viewport {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    --dashboard-padding-x: 1rem;
+    --dashboard-padding-y: 1rem;
+    padding-top: calc(var(--dashboard-padding-y) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--dashboard-padding-y) + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(var(--dashboard-padding-x) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--dashboard-padding-x) + env(safe-area-inset-right, 0px));
+}
+@media (min-width: 768px) {
+    .dashboard-viewport { --dashboard-padding-x: 1.5rem; --dashboard-padding-y: 1.5rem; }
+}
+
 body {
     background-image: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
     background-attachment: fixed;

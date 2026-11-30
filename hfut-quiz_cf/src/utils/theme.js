@@ -33,6 +33,12 @@ export const applyTheme = (mode) => {
   } else {
     root.classList.remove('dark');
   }
+
+  // 系统状态栏与导航栏使用当前页面的背景色，不再固定为品牌蓝色。
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute('content', shouldDark ? '#020617' : '#f8fafc');
+  }
 };
 
 // ─── 监听器模块级状态（每次 init 前清理旧的，防止泄漏）────────────────────────

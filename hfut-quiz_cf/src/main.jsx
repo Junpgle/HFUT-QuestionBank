@@ -9,7 +9,10 @@ import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
+import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
 
+// 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
+try { applyTheme(getThemeMode()); } catch { applyTheme(THEME_MODES.SYSTEM); }
 installPointerGuard();
 
 // 只用于本次完整网络导航，启动后移除参数，避免污染分享链接与历史记录。

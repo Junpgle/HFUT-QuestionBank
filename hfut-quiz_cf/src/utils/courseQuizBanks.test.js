@@ -23,6 +23,7 @@ test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
       if(q.explanation!=='暂无解析')explained++;
     }
   }
-  assert.equal(total,1297);
-  assert.equal(explained,1297);
+  const expectedTotal=COURSE_QUIZ_BANKS.reduce((sum,subject)=>sum+subject.questionCount,0);
+  assert.equal(total,expectedTotal);
+  assert.equal(explained,expectedTotal);
 });

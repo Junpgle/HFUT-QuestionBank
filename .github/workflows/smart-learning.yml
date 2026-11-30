@@ -51,9 +51,6 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: hfut-quiz_cf/package-lock.json
-      - name: Verify scheduler and existing question parsers
-        working-directory: hfut-quiz_cf
-        run: node --test src/learning/scheduler.test.js src/learning/backup.test.js src/learning/sync.test.js src/learning/attempt.test.js src/utils/progressSync.test.js src/utils/quizShortcuts.test.js src/utils/siteMetrics.test.js src/utils/starNotice.test.js src/utils/culturalRelics.test.js src/utils/microfilmBank.test.js src/utils/deriveMemoryKeywords.test.js src/utils/questionSearch.test.js src/config/apiEnvironment.test.js src/utils/correctionAttribution.test.js src/utils/myBanks.test.js src/utils/appUpdate.test.js
       - name: Verify learning database migration and sync
         run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs
       - name: Verify community bank contract and registry
@@ -76,9 +73,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci
-      - name: Verify actual innovation question workbooks
+      - name: Verify all frontend unit tests (same as production release)
         working-directory: hfut-quiz_cf
-        run: node --test src/utils/innovationKeywords.workbook.test.js
+        run: node --test src/learning/*.test.js src/utils/*.test.js src/config/*.test.js
       - name: Build frontend
         working-directory: hfut-quiz_cf
         run: npm run build

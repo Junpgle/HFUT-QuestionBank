@@ -26,6 +26,7 @@ import {LoginScreen} from './components/LoginScreen';
 import {QuestionDetailModal} from './components/QuestionDetailModal';
 import {RankingPage} from './components/RankingPage';
 import {SubjectSelector} from './SubjectSelector';
+import {useQuestionScrollReset} from './utils/studyMotion';
 import {StudyCompletion} from './components/StudyCompletion';
 import {ResetConfirmModal} from './components/ResetConfirmModal';
 import {UpdateNoticeModal} from './components/UpdateNoticeModal';
@@ -382,9 +383,12 @@ function App() {
     const searchSectionRef = useRef(null);
     const runTransition = (callback) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.startViewTransition(() => {
+            const transition=document.startViewTransition(() => {
                 flushSync(callback);
             });
+            // 跳过快照动画不代表业务更新失败；避免未处理的动画 Promise 拒绝。
+            transition.ready.catch(()=>{});
+            transition.finished.catch(error=>console.error('页面转场未完成',error));
         } else {
             callback();
         }
@@ -2641,11 +2645,13 @@ function App() {
         setSyncMsg('备注已保存（本地）');
     };
     const quizCommitRef=useRef(null);
+    const completionPendingRef=useRef(false);
+    const quizScrollRef=useQuestionScrollReset(questions[currentIndex]?currentMode+':'+currentIndex+':'+questions[currentIndex].id:null);
     const claimQuizAnswer=(q)=>{
-        if(!q||isAnswered||quizCommitRef.current===q.id)return false;
+        if(!q||isAnswered||completionPendingRef.current||quizCommitRef.current===q.id)return false;
         quizCommitRef.current=q.id;return true;
     };
-    useLayoutEffect(()=>{quizCommitRef.current=null;},[currentIndex,currentMode,questions]);
+    useLayoutEffect(()=>{quizCommitRef.current=null;completionPendingRef.current=false;},[currentIndex,currentMode,questions]);
     const handleOptionClick = (idx) => {
         // 如果是背题模式，或者已经作答过了，点击无效
         if (currentMode === 'memorize' || isAnswered) return;
@@ -2791,6 +2797,7 @@ function App() {
         }, ...prev]);
     };
     const handleMemorizeCheck = () => {
+        if(completionPendingRef.current||!questions[currentIndex])return;
         setMemorizedIds(prev => new Set(prev).add(questions[currentIndex].id));
         setHistory(prev => [{
             id: crypto.randomUUID(),
@@ -2816,6 +2823,7 @@ function App() {
         runTransition(action);
     };
     const changeQuestion = (idx) => {
+        if(completionPendingRef.current||idx<0||idx>=questions.length)return;
         const q = questions[idx];
         const qid = q?.id;
         const restored = qid ? (selectedByQuestion[qid] || []) : [];
@@ -2828,8 +2836,10 @@ function App() {
         setShowExplanation(answered);
     };
     const nextQuestion = () => {
+        if(completionPendingRef.current||!questions[currentIndex])return;
         if (currentIndex < questions.length - 1) changeQuestion(currentIndex + 1);
         else {
+            completionPendingRef.current=true;
             if (sessionAutoSaveTimerRef.current) {
                 clearTimeout(sessionAutoSaveTimerRef.current);
                 sessionAutoSaveTimerRef.current = null;
@@ -2851,6 +2861,7 @@ function App() {
         if (currentIndex > 0) changeQuestion(currentIndex - 1);
     };
     const exitToDashboard = () => {
+        if(completionPendingRef.current)return;
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
@@ -2895,7 +2906,7 @@ function App() {
     useEffect(()=>{
         if(!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!questions[currentIndex]||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
         const onKey=e=>{
-            if(ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
+            if(completionPendingRef.current||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
             const q=questions[currentIndex];
             const action=quizShortcutAction(e.key,{mode:currentMode,type:q.type,answered:isAnswered,selectedCount:selectedIndices.length,optionCount:q.options?.length||0,canGoBack:currentIndex>0});
             if(!action)return;
@@ -3464,7 +3475,7 @@ function App() {
                         total={questions.length}
                         onExit={exitToDashboard}
                     />
-                    <div
+                    <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                         className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-20">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">

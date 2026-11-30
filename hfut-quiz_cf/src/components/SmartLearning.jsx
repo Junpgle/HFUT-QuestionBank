@@ -1,4 +1,4 @@
-import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
+import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestionScrollReset} from '../utils/studyMotion';
 import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
@@ -709,7 +709,9 @@ function SmartLearningSession({
   },[busy,onExit,canPrev,canNext,onPrev,onNext]);
 
   const waitingToday=waitUntil!=null&&localDay(waitUntil)===localDay(now)&&waitUntil>now;
-  const questionMotionRef=useQuestionMotion(q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
+  const questionMotionKey=q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):'waiting';
+  const questionMotionRef=useQuestionMotion(q?questionMotionKey:null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
+  const questionScrollRef=useQuestionScrollReset(questionMotionKey);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
   const roundComplete=!canEarlyRecall&&!waitingToday&&!shortToday;
@@ -779,7 +781,7 @@ function SmartLearningSession({
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
-        <div className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center">
+        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center">
           <div ref={questionMotionRef} className="w-full max-w-5xl space-y-2 md:space-y-3">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">

@@ -30,7 +30,7 @@ export function StudyCompletion({summary,onClose}){
     return ()=>{if(dialog.open)dialog.close();};
   },[]);
   const answered=summary.correct+summary.wrong;
-  return <dialog ref={ref} aria-labelledby="study-completion-title" onCancel={e=>{e.preventDefault();close(onClose);}} className="qbank-completion-dialog qbank-modal-panel m-auto w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
+  return <dialog ref={ref} aria-labelledby="study-completion-title" onCancel={e=>{e.preventDefault();close(onClose);}} className="qbank-completion-dialog qbank-modal-panel m-auto w-full max-w-sm overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
     <CompletionRing/>
     <h2 id="study-completion-title" className="text-xl font-bold text-slate-900 dark:text-slate-100">本组练习完成！</h2>
     <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">本组共 {summary.total} 题，继续保持学习节奏。</p>

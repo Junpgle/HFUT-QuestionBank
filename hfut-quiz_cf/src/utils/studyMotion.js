@@ -206,3 +206,12 @@ export function useModalExit(open=true){
   }
   return {panelRef,backdropRef,close,isClosing:()=>Boolean(running.current)};
 }
+
+// 只在题目身份改变时回到题面顶部，不干扰同一道题内的阅读、输入和解析展开。
+export function useQuestionScrollReset(key){
+  const ref=useRef(null);
+  useLayoutEffect(()=>{
+    if(key!=null&&ref.current)ref.current.scrollTop=0;
+  },[key]);
+  return ref;
+}

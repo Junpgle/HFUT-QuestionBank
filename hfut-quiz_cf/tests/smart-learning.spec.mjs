@@ -788,3 +788,20 @@ test('external animation cancellation still completes the modal close',async({pa
  await dialog.evaluate(el=>el.getAnimations().forEach(a=>a.cancel())).catch(()=>{});
  await expect(dialog).toHaveCount(0);
 });
+
+test('moving to another question resets its scroll position but answering does not',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(url+'?wide-quiz=1&motion-demo=1&long-panel=1');
+ const scroller=page.getByTestId('quiz-question-scroll');
+ await page.getByRole('button',{name:/错误选项乙/}).click();
+ await expect(page.locator('[data-qbank-option-result="wrong"]')).toHaveCount(1);
+ await scroller.evaluate(el=>{el.scrollTop=700;});
+ await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(500);
+ await button(page,'下一题').filter({visible:true}).click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBe(0);
+ await scroller.evaluate(el=>{el.scrollTop=600;});
+ await button(page,'上一题').filter({visible:true}).click();
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBe(0);
+});

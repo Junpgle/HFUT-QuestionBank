@@ -1083,7 +1083,7 @@ function App() {
                     setBankProgress('正在加载创新创业题库...');
                     try {
                         const parsed = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cachedBank)
-                            ? cachedBank : await loadInnovationBank();
+                            ? cachedBank : await loadInnovationBank({cache:'no-cache'});
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey, parsed);
                         await safeSet(cacheVerKey, BANK_CACHE_VERSION);
@@ -1116,7 +1116,7 @@ function App() {
                 if (subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
                     setBankProgress('正在加载题库...');
                     try {
-                        const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
+                        const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'no-cache'});
                         if(!res.ok)throw new Error(`HTTP ${res.status}`);
                         const parsed=(subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
@@ -1133,7 +1133,7 @@ function App() {
                     setBankProgress('正在加载毛概题库...');
                     try {
                         const url = '/maogai_full.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url);
+                        const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
                         const parsed = parseMaogaiJson(rawJson);
@@ -1159,7 +1159,7 @@ function App() {
                     setBankProgress('正在加载马院毛概题库...');
                     try {
                         const url = '/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url);
+                        const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
                         const parsed = parseHgdmyMaogaiJson(rawJson);
@@ -1185,7 +1185,7 @@ function App() {
                     setBankProgress('正在加载英语国家社会与文化题库...');
                     try {
                         const url = '/english-culture.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url);
+                        const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
                         const parsed = parseEnglishCultureJson(rawJson);
@@ -1211,7 +1211,7 @@ function App() {
                     setBankProgress('正在加载文物精品与中华文明题库...');
                     try {
                         const url = '/cultural-relics.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url);
+                        const res = await fetch(url, {cache:'no-cache'});
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
                         const parsed = parseCulturalRelicsJson(rawJson);
@@ -2930,6 +2930,10 @@ function App() {
             setQuizConfig(prev => ({ ...prev, lectureId: 0 }));
         });
     };
+    const handleAppRefresh = () => forceAppReload({
+        // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
+        invalidateBanks: () => Promise.all(SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))),
+    });
     const renderSubjectSelector = () => (
         <>
             <SubjectSelector
@@ -2957,6 +2961,7 @@ function App() {
                 themeMode={themeMode}
                 setThemeMode={setThemeMode}
                 syncStatus={syncStatus}
+                onForceRefresh={handleAppRefresh}
                 onManualSync={() => handleManualSync()}
                 onManualRestore={() => handleManualRestore()}
                 onExport={handleExportProgress}
@@ -2989,10 +2994,6 @@ function App() {
                     setThemeMode={setThemeMode}
                     onSwitchSubject={switchSubject}
                     onToggleSearch={() => setIsSearchOpen(!isSearchOpen)}
-                    onForceRefresh={() => {
-                        localStorage.removeItem('app_version_checked_at');
-                        return forceAppReload();
-                    }}
                 />
             }
             searchPanel={
@@ -3027,7 +3028,7 @@ function App() {
                     open={showUpdateModal}
                     currentVersion={CURRENT_APP_VERSION}
                     remoteVersionInfo={remoteVersionInfo}
-                    onReload={forceAppReload}
+                    onReload={handleAppRefresh}
                     onClose={() => setShowUpdateModal(false)}
                 />
             }

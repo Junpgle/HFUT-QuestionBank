@@ -1,5 +1,4 @@
 import {FullscreenButton} from './FullscreenButton';
-import { useState } from 'react';
 import {
   AlertCircle,
   CheckCircle,
@@ -9,7 +8,6 @@ import {
   Loader2,
   Monitor,
   Moon,
-  RefreshCw,
   Search,
   Sun,
 } from 'lucide-react';
@@ -25,20 +23,7 @@ export function DashboardHeader(props) {
     setThemeMode,
     onSwitchSubject,
     onToggleSearch,
-    onForceRefresh,
   } = props;
-
-  const [refreshing, setRefreshing] = useState(false);
-
-  const handleForceRefresh = async () => {
-    if (refreshing || !onForceRefresh) return;
-    setRefreshing(true);
-    try {
-      await onForceRefresh();
-    } finally {
-      setRefreshing(false);
-    }
-  };
 
   const nextModeMap = {
     'system': 'light',
@@ -87,17 +72,6 @@ export function DashboardHeader(props) {
       <div className="flex gap-2 md:gap-3 items-center">
         {syncMsg && <div className="px-3 py-2 rounded-xl border text-xs md:text-sm font-semibold flex items-center gap-2 bg-white shadow-sm dark:bg-slate-900 dark:border-slate-800" aria-live="polite">{syncStatus === 'success' && <CheckCircle size={14} className="text-green-600" />}{syncStatus === 'error' && <AlertCircle size={14} className="text-red-500" />}{syncStatus === 'uploading' && <Loader2 size={14} className="animate-spin text-blue-500" />}{syncStatus === 'downloading' && <DownloadCloud size={14} className="text-blue-500" />}<span className="text-slate-600 dark:text-slate-300">{syncMsg}</span></div>}
         <button onClick={onToggleSearch} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title="搜索题目"><Search size={18} className="md:w-5 md:h-5" /></button>
-        {onForceRefresh && (
-          <button
-            onClick={handleForceRefresh}
-            disabled={refreshing}
-            className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 disabled:opacity-60"
-            title="强制刷新（清理缓存并重载页面）"
-            aria-label="强制刷新"
-          >
-            <RefreshCw size={18} className={`md:w-5 md:h-5 ${refreshing ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`} />
-          </button>
-        )}
         <FullscreenButton className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" />
         {/* 🌗 日夜模式切换按钮 */}
         <button onClick={() => setThemeMode(nextModeMap[themeMode])} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title={getThemeTitle()}>

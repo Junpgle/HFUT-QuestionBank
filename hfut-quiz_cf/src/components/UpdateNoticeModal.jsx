@@ -3,15 +3,18 @@ import { RefreshCw } from 'lucide-react';
 
 export function UpdateNoticeModal({ open, currentVersion, remoteVersionInfo, onReload, onClose }) {
   const [reloading, setReloading] = useState(false);
+  const [error, setError] = useState('');
 
   if (!open) return null;
 
   const handleReload = async () => {
     if (reloading) return;
     setReloading(true);
+    setError('');
     try {
       await onReload?.();
-    } finally {
+    } catch {
+      setError('缓存更新失败，请检查网络后重试。');
       setReloading(false);
     }
   };
@@ -32,6 +35,7 @@ export function UpdateNoticeModal({ open, currentVersion, remoteVersionInfo, onR
             <div className="text-xs font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase">更新内容</div>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{remoteVersionInfo.log}</p>
           </div>
+          {error && <p role="alert" className="mb-3 text-xs text-red-600 dark:text-red-400">{error}</p>}
           <div className="grid grid-cols-1 gap-3">
             <button
               onClick={handleReload}

@@ -28,46 +28,73 @@ export function isNewerVersion(remoteVersion, currentVersion) {
   return remote !== current;
 }
 
-/**
- * 注销 Service Worker、清理 CacheStorage 静态资源缓存并强制刷新页面
- * 不会清理 localStorage / IndexedDB 中的用户进度与本地题库
- */
-export async function forceAppReload() {
-  const cleanup = (async () => {
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+export const REFRESH_PARAM = '__qbank_refresh';
+
+// 仅清理本应用生成的网络缓存，不触碰 IndexedDB、localStorage 中的学习记录。
+export function isAppCache(name, scope) {
+  return (name.startsWith('workbox-precache-') && (!scope || name.endsWith(scope))) ||
+    ['github-raw-cache', 'jsdelivr-cache', 'api-cache'].includes(name);
+}
+
+export function makeRefreshUrl(href, token) {
+  const url = new URL(href);
+  url.searchParams.set(REFRESH_PARAM, String(token));
+  return url;
+}
+
+// 先验证网络，再等待注销与清理完成，最后进行带唯一参数的完整页面导航。
+export async function performForcedRefresh({href, token, probe, unregister, clearCaches, invalidateBanks, navigate}) {
+  const url = makeRefreshUrl(href, token);
+  const probeUrl = new URL(url);
+  probeUrl.hash = '';
+  await probe(probeUrl.href);
+  await unregister();
+  await clearCaches();
+  await invalidateBanks();
+  navigate(url.href);
+}
+
+let reloadTask = null;
+export function forceAppReload({invalidateBanks = async () => {}} = {}) {
+  if (reloadTask) return reloadTask;
+  const worker = navigator.serviceWorker;
+  let scope;
+  const task = performForcedRefresh({
+    href: window.location.href,
+    token: Date.now(),
+    probe: async url => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
       try {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(
-          registrations.map(async (reg) => {
-            try {
-              if (reg.waiting) {
-                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-              }
-              await reg.unregister();
-            } catch {
-              // ignore individual registration errors
-            }
-          }),
-        );
-      } catch {
-        // ignore SW errors
+        const response = await fetch(url, {cache:'no-store', signal:controller.signal});
+        if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+          throw new Error('无法获取最新网页，请稍后重试。');
+        }
+      } finally {
+        clearTimeout(timeout);
       }
-    }
-
-    if (typeof window !== 'undefined' && 'caches' in window) {
-      try {
-        const cacheNames = await window.caches.keys();
-        await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
-      } catch {
-        // ignore CacheStorage errors
+    },
+    unregister: async () => {
+      if (!worker) return;
+      const registration = await worker.getRegistration(window.location.href);
+      if (registration) {
+        scope = registration.scope;
+        // 不激活 waiting worker，避免旧版本抢先接管页面。
+        await registration.unregister();
       }
-    }
-  })();
-
-  await Promise.race([
-    cleanup,
-    new Promise((resolve) => setTimeout(resolve, 2000)),
-  ]);
-
-  window.location.reload();
+    },
+    clearCaches: async () => {
+      if (!('caches' in window)) return;
+      const names = await window.caches.keys();
+      await Promise.all(names.filter(name => isAppCache(name, scope)).map(name => window.caches.delete(name)));
+    },
+    invalidateBanks,
+    navigate: url => {
+      try { localStorage.removeItem('app_version_checked_at'); } catch { /* 隐私模式 */ }
+      window.location.replace(url);
+    },
+  });
+  reloadTask = task;
+  task.catch(() => { if (reloadTask === task) reloadTask = null; });
+  return task;
 }

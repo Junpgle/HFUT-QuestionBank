@@ -8,8 +8,16 @@ import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
+import {REFRESH_PARAM} from './utils/appUpdate.js';
 
 installPointerGuard();
+
+// 只用于本次完整网络导航，启动后移除参数，避免污染分享链接与历史记录。
+const startupUrl = new URL(window.location.href);
+if (startupUrl.searchParams.has(REFRESH_PARAM)) {
+  startupUrl.searchParams.delete(REFRESH_PARAM);
+  window.history.replaceState(window.history.state, '', startupUrl.href);
+}
 
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {

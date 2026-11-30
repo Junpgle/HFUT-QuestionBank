@@ -1,0 +1,23 @@
+name: 题目勘误
+description: 反馈题干、选项、答案或解析问题。
+title: "[题目勘误] "
+body:
+  - type: input
+    id: subject
+    attributes:
+      label: 课程名称
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: 原题及当前答案
+      description: 可附题目 ID 或截图，不要包含个人信息。
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 建议修改与依据
+    validations:
+      required: true

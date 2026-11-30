@@ -1,0 +1,65 @@
+name: 补充已有题库
+description: 上传增量题目，社区题库自动生成审核 PR，旧内置题库人工审核。
+title: "[题库增量] "
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 目标题库
+      description: 填写网站上的完整课程名称或科目 ID。
+    validations:
+      required: true
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: 来源类型
+      options:
+        - 学习通自测
+        - 课程习题
+        - 慕课
+        - 个人整理
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 题目来源
+      placeholder: 课程自测、教材、原作者或来源链接
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: 分享授权
+      placeholder: 本人原创并允许非商业分享，或注明原始许可
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: 题库文件
+      description: 拖入一份 Qbank JSON 或仅包含一份 JSON 的 ZIP（规范化后不超过 750 KB、1500 道题）。不要上传隐私信息、未授权资料或图片。
+    validations:
+      required: true
+  - type: dropdown
+    id: attribution
+    attributes:
+      label: 题库署名
+      options:
+        - GitHub 用户名
+        - 题库内匿名
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+      description: 学期、章节、疑问等（可选）。Issue 及附件均公开，匿名选项仅影响题库署名。
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 投稿确认
+      options:
+        - label: 我有权公开分享这些题目，并同意在公开 Issue 和审核 PR 中展示投稿内容。
+          required: true

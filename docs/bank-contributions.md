@@ -16,3 +16,11 @@
 ## 当前边界
 
 当前自动流程只收录新社区题库，不自动向旧题库增量追加，不自动生成解析，也不自动重写既有题库。用户可通过账号与数据查看状态，待处理时撤回；已进入处理需要联系维护者。后端与前端启用顺序必须为 D1 迁移、Worker、前端、工作流变量。
+
+## GitHub Issue 快速投稿
+
+在 [Issue 模板选择页](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose) 选择「贡献新题库」或「补充已有题库」，填写课程、来源和分享授权，直接上传 Qbank JSON（或仅包含一个 JSON 的 ZIP）。题量、重复和答案检查由机器人完成。公开 Issue 的用户名、附件与讨论均公开；题库内匿名只影响题库署名，不能匿名发布 Issue。
+
+工作流 `Issue bank contribution PRs` 在创建或编辑投稿 Issue 时运行，复用 `QBANK_CORRECTION_GITHUB_TOKEN` 的 Contents/Pull requests 读写权限，使用工作流自身的 issues:write 权限回复 Issue，无需增加 PAT 的 Issue 权限或重新部署 Worker。设置 `QBANK_ISSUE_CONTRIBUTIONS_ENABLED=false` 可关闭渠道。仅下载 GitHub 公开附件，限制下载及解压大小，不执行用户内容。每人最多一份待审 PR，全站最多五份 Issue 投稿 PR；并发审核可能发生注册表冲突，须人工解决，不自动合并。若附件或格式有误，可编辑原 Issue 重新触发；已有 PR 不会自动覆盖。
+
+新题库使用由仓库名及 Issue 编号派生的稳定 ID。社区题库增量保留历史 ID、章节及逐次来源与授权，跳过完全重复题，拒绝答案冲突。旧内置题库因专用格式和历史 ID 差异仅自动检查、人工处理。ZIP 不落盘解压；Excel/Word 先在网站导入并导出 JSON。公开附件无法访问、图片题或超大题库联系维护者。合并后沿用现有发版流程；PR 通过 Closes 关联 Issue。

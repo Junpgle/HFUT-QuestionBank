@@ -7,6 +7,9 @@ on:
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
       - 'scripts/*correction*.mjs'
+      - 'scripts/*issue-bank*.mjs'
+      - '.github/workflows/issue-bank-contribution.yml'
+      - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
   pull_request:
@@ -15,6 +18,9 @@ on:
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
       - 'scripts/*correction*.mjs'
+      - 'scripts/*issue-bank*.mjs'
+      - '.github/workflows/issue-bank-contribution.yml'
+      - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
   workflow_dispatch:
@@ -40,8 +46,9 @@ jobs:
         run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs
       - name: Verify community bank contract and registry
         run: |
-          node --test scripts/community-bank.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
+          node --test scripts/community-bank.test.mjs scripts/issue-bank.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
           node --check scripts/process-bank-contributions.mjs
+          node --check scripts/process-issue-bank.mjs
           node --check hfut-backend/src/bank-contributions.js
       - name: Verify correction queue and all source mappings
         run: |

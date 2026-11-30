@@ -27,8 +27,8 @@
 | 社会学与中国社会 | 223 | 0 | 223 | 0 | 14 |
 | 走进汉字文化 | 250 | 0 | 250 | 0 | 20 |
 | 就业指导 | 824 | 0 | 824 | 0 | 44 |
-| 形势与政策（2026 春） | 1651 | 42 | 468 | 1141 | 66 |
-| 合计 | 2948 | 42 | 1765 | 1141 | 144 |
+| 形势与政策（2026 春） | 1651 | 42 | 578 | 1031 | 73 |
+| 合计 | 2948 | 42 | 1875 | 1031 | 151 |
 
 新增解析统一标注【解析由AI生成】；保留原题及标准答案。疑似错答、残缺题面和课程特定口径在解析中注明，尚未逐题对照原课件复核。
 
@@ -45,3 +45,5 @@
 形势与政策（2026春）第250—382题补充100条 AI 解析，跳过原有解析。参考[IMF 2025年10月世界经济展望](https://www.imf.org/en/publications/weo/issues/2025/10/14/world-economic-outlook-october-2025)、[WTO 2025年11月G20贸易监测](https://www.wto.org/english/news_e/news25_e/tmg20_13nov25_196_e.htm)、[美国2026年1月7日退出国际组织公告](https://www.whitehouse.gov/fact-sheets/2026/01/fact-sheet-president-donald-j-trump-withdraws-the-united-states-from-international-organizations-that-are-contrary-to-the-interests-of-the-united-states/)、[中美元首釜山会晤公告](https://www.mfa.gov.cn/wjdt_674879/wsrc_674883/202510/t20251029_11743077.shtml)、[设立台湾光复纪念日决定](https://www.gwytb.gov.cn/m/headline/202510/t20251024_12730264.htm)、[中方关于联大2758号决议的立场文件](https://www.fmprc.gov.cn/web/gjhdq_676201/gjhdqzz_681964/lhg_681966/zywj_681978/202509/t20250930_11721834.shtml)、[年度汉字评选报道](https://www.icsd.tsinghua.edu.cn/info/xwzx/2218)及[2026年台湾预算案报道](https://www.cna.com.tw/news/aipl/202508210103.aspx)。课程观点、政治立场与可核实事实分开说明，部分统计与引语未获原始出处；残缺题型与疑似错答已注明，未改题面及标准答案。
 
 形势与政策（2026春）第383—502题补充120条AI解析。参考[台胞证证件费政策](https://www.nia.gov.cn/n741440/n741547/c1730864/content.html)、[2025年移民管理工作数据](https://www.nia.gov.cn/n741435/n1194535/n1762482/index.html)、[教育评价改革总体方案](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202010/t20201013_494381.html)、[二十届三中全会决定说明](https://www.cac.gov.cn/2024-08/15/c_1725405901936505.htm)、[钢铁超低排放改造数据](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk13/202511/t20251117_1134011.html)、[双碳目标宣示](https://www.ndrc.gov.cn/fggz/202409/t20240923_1393135.html)、[第六批传统村落统计](https://app.www.gov.cn/govdata/gov/202303/22/498181/article.html)、[渐进式延迟退休决定](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202501/t20250102_3979012.html)、[新能源汽车购置税公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html)。第484题原答案与官方公告不符且无正确选项；其他残缺题型和存疑统计亦已注明。未改原始字段。
+
+形势与政策（2026春）第503—613题补充110条AI解析，跳过已有解析。参考[新一代人工智能发展规划](https://app.www.gov.cn/govdata/gov/201707/20/408540/article.html)、[国家卫健委2023年6月15日发布会](https://www.nhc.gov.cn/xcs/c100122/202306/6d6b8d11f766448bb58668f197817af6.shtml)、[体育法](https://www.sport.gov.cn/n20001280/n20745751/c24405459/content.html)、[工信部6GHz频率划分](https://www.miit.gov.cn/jgsj/wgj/gzdt/art/2023/art_92c8962a03a44a37becc2963cb3c8df9.html)、[2025年固定资产投资数据](https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962326.html)、[奇异罗平龙研究](https://ivpp.cas.cn/xwdt/kyjz/202301/t20230106_6596352.html)、[量子纠错突破](https://www.cas.cn/kj/202303/t20230323_4881506.shtml)、[LAMOST DR10数据](https://www.cas.cn/cm/202304/t20230404_4883017.shtml)。旧统计口径及无法独立核实的数据已说明，第593、596题原答案仍需结合课件复核，未改题面及标准答案。

@@ -647,17 +647,17 @@ test('question content moves in the navigation direction, indicator follows, and
  await page.getByRole('button',{name:/错误选项乙/}).click();
  await expect(page.locator('[data-qbank-option-result="wrong"]')).toHaveCount(1);
  await expect(page.locator('[data-qbank-option-result="correct"]')).toHaveCount(1);
- await button(page,'下一题').click();
+ await button(page,'下一题').filter({visible:true}).click();
  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.__questionMotion.at(-1))).toBe('12px 0');
  await expect.poll(()=>indicator.evaluate(el=>el.style.transform)).not.toBe(first);
- await button(page,'上一题').click();
+ await button(page,'上一题').filter({visible:true}).click();
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.__questionMotion.at(-1))).toBe('-12px 0');
  await expect.poll(()=>indicator.evaluate(el=>el.style.transform)).toBe(first);
  await page.emulateMedia({reducedMotion:'reduce'});
  const count=await page.evaluate(()=>window.__questionMotion.length);
- await button(page,'下一题').click();
+ await button(page,'下一题').filter({visible:true}).click();
  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
  expect(await page.evaluate(()=>window.__questionMotion.length)).toBe(count);
 });
@@ -716,4 +716,26 @@ test('explanation collapses and expands without changing the current learning qu
  await expect(content).not.toHaveAttribute('inert','');
  await expect(content.getByText('测试解析甲')).toBeVisible();
  await expect(question).toBeVisible();
+});
+
+test.describe('motion interruption',()=>{
+ test.use({hasTouch:true,viewport:{width:980,height:440}});
+ test('rapid hand reversal and rotation do not leave stale transforms or change the question',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(url+'?wide-quiz=1');
+  const toggle=page.locator('[data-wide-hand]');
+  await toggle.evaluate(el=>{el.click();el.click();el.click();});
+  await expect(toggle).toHaveAttribute('data-wide-hand','left');
+  await page.setViewportSize({width:390,height:844});
+  await expect(toggle).toBeHidden();
+  await expect.poll(()=>page.evaluate(()=>document.getAnimations().filter(a=>a.id==='qbank-wide-hand-swap').length)).toBe(0);
+  await expect(page.getByRole('heading',{name:'测试第1题'})).toBeVisible();
+  await page.setViewportSize({width:980,height:440});
+  await expect(toggle).toBeVisible();
+  await expect.poll(async()=>(await page.locator('[data-wide-study-actions]').boundingBox()).x-(await page.locator('[data-wide-study-grid] > :first-child').boundingBox()).x).toBeLessThan(0);
+  await toggle.evaluate(el=>el.click());
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect.poll(()=>page.evaluate(()=>document.getAnimations().filter(a=>a.id==='qbank-wide-hand-swap').length)).toBe(0);
+  await expect(toggle).toHaveAttribute('data-wide-hand','right');
+ });
 });

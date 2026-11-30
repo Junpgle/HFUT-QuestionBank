@@ -1,5 +1,6 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
+import {cancelLayoutMotion,watchMotionEnvironment} from '../utils/studyMotion';
 import {ArrowLeftRight} from 'lucide-react';
 
 const preferenceKey='qbank-wide-study-hand';
@@ -12,6 +13,12 @@ function readHand(){
 export function WideHandToggle({className=''}) {
   const [hand,setHand]=useState(readHand);
   const animations=useRef(new Map());
+  useEffect(()=>{
+    const current=animations.current;
+    const cancel=()=>{for(const a of current.values())a.cancel();current.clear();};
+    const stop=watchMotionEnvironment(cancel,{resize:true});
+    return ()=>{stop();cancel();};
+  },[]);
   const next=hand==='left'?'right':'left';
   const label=next==='left'?'切换为左手布局':'切换为右手布局';
   function toggle(event){
@@ -22,6 +29,7 @@ export function WideHandToggle({className=''}) {
       const panels=[...layout.children,...(grid?[grid.firstElementChild,grid.querySelector(':scope > [data-wide-study-actions]')]:[])].filter(el=>el&&el.getClientRects().length);
       // FLIP：先记录当前可见位置，再更新真实布局；嵌套面板扣除父级位移，避免重复移动。
       const before=new Map(panels.map(el=>[el,el.getBoundingClientRect().left]));
+      cancelLayoutMotion(layout);
       for(const animation of animations.current.values())animation.cancel();
       animations.current.clear();
       flushSync(()=>setHand(next));

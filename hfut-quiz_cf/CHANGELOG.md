@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.13.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.13.0...v5.13.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ci:** 修复题库增量后的题量校验与发版测试遗漏 ([a43e2fd](https://github.com/Junpgle/HFUT-QuestionBank/commit/a43e2fdb8ec2f8edabc2a75cad372cbe6bf9543f))
+
 ## [5.13.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.12.1...v5.13.0) (2026-11-30)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.12.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.12.0...v5.12.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **import:** 接入 Qbank Collector 雨课堂采集 ([8391671](https://github.com/Junpgle/HFUT-QuestionBank/commit/8391671ed6353690201bc0170964514218216a30))
+
 ## [5.12.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.11.0...v5.12.0) (2026-11-30)
 
 

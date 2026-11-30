@@ -960,7 +960,7 @@ function SmartLearningQuestion({
   const big=q.type==='big';
   const toolbarRef=useQuestionToolbarDensity(big);
   const navigateHistory=direction=>{if(busy)return;if(direction<0&&canPrev)onPrev?.();else if(direction>0&&canNext)onNext?.();};
-  const historySwipe=useQuestionSwipe(isHistory?navigateHistory:undefined);
+  const historySwipe=useQuestionSwipe(isHistory?navigateHistory:undefined,q.id);
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
   const chooseRating=rating=>{
     if(busy||isHistory)return;

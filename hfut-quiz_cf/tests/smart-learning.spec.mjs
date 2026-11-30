@@ -754,3 +754,37 @@ test('closing the completion dialog during a motion preference change closes exa
  await button(page,'返回课程主页').click();
  await expect(dialog).toHaveCount(0);
 });
+
+test('interrupted touch cannot navigate after app backgrounding or a question change',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(url+'?wide-quiz=1&motion-demo=1');
+ const heading=page.locator('[data-qbank-swipe]');
+ const start=()=>heading.evaluate(el=>{
+  const send=(type,x)=>{const touch=new Touch({identifier:17,target:el,clientX:x,clientY:100});el.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:[touch],changedTouches:[touch]}));};
+  send('touchstart',180);send('touchmove',80);
+ });
+ const end=()=>heading.evaluate(el=>{
+  const touch=new Touch({identifier:17,target:el,clientX:70,clientY:100});
+  el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[touch]}));
+ });
+ await start();
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await end();
+ await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+ await start();
+ await button(page,'下一题').filter({visible:true}).click();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ await end();
+ await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+ expect(await heading.evaluate(el=>el.style.getPropertyValue('--qbank-swipe-x'))).toBe('');
+});
+test('external animation cancellation still completes the modal close',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto(url+'?motion-fixture=1');
+ await button(page,'打开结算').click();
+ const dialog=page.getByRole('dialog',{name:'本组练习完成！'});
+ await expect(dialog).toBeVisible();
+ await button(page,'返回课程主页').evaluate(el=>el.click());
+ await dialog.evaluate(el=>el.getAnimations().forEach(a=>a.cancel())).catch(()=>{});
+ await expect(dialog).toHaveCount(0);
+});

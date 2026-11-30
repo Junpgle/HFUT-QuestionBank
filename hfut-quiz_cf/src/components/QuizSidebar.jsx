@@ -11,7 +11,7 @@ export function QuizSidebar({
   onExit,
   onChangeQuestion,
 }) {
-  const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length);
+  const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length+':'+(questions[currentIndex]?.id??''));
   return (
     <div data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800">
       <div className="p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">

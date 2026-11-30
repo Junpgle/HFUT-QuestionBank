@@ -22,7 +22,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
   const logId = useId();
 
   const handleReload = async () => {
-    if (reloading) return;
+    if (reloading||closing) return;
     setReloading(true);
     setError('');
     try {
@@ -98,7 +98,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
             <button
               type="button"
               onClick={handleClose}
-              disabled={reloading}
+              disabled={reloading||closing}
               className="rounded-xl px-2 py-3 text-sm font-bold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
               暂不更新

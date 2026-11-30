@@ -43,7 +43,7 @@ export function QuizQuestionPanel({
   const memoryKeywords = (!isQuiz || isAnswered) ? currentQ.memoryKeywords : undefined;
   const questionKey = currentQ?.id ?? currentQ?.question ?? '';
   const motionRef=useQuestionMotion(motionManaged?null:questionKey,motionIndex);
-  const swipe=useQuestionSwipe(onSwipeQuestion);
+  const swipe=useQuestionSwipe(onSwipeQuestion,questionKey);
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
   // Translation is a bank capability, not a detection of isolated Latin letters.

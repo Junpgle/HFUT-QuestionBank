@@ -58,13 +58,15 @@ export function useMovingQuestionIndicator(selectionKey){
       indicator.style.transform='translate3d('+selected.offsetLeft+'px,'+selected.offsetTop+'px,0)';
       indicator.style.width=selected.offsetWidth+'px';
       indicator.style.height=selected.offsetHeight+'px';
-      if(first)indicator.getBoundingClientRect();
+      if(first||!grid.dataset.qbankIndicatorReady)indicator.getBoundingClientRect();
       grid.dataset.qbankIndicatorReady='true';
     };
     update();
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
     observer?.observe(grid);observer?.observe(selected);
-    return ()=>observer?.disconnect();
+    const resize=()=>{delete grid.dataset.qbankIndicatorReady;update();};
+    window.addEventListener('resize',resize);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',resize);};
   },[selectionKey]);
   return ref;
 }
@@ -110,8 +112,14 @@ export function swipeDirection(dx,dy){
 }
 
 // 只允许从题干开始；按钮、翻译词、输入框及文本选择都不参与手势。
-export function useQuestionSwipe(onNavigate){
-  const start=useRef(null);
+export function useQuestionSwipe(onNavigate,questionKey){
+  const start=useRef(null),surface=useRef(null);
+  useLayoutEffect(()=>{
+    const reset=()=>{start.current=null;surface.current?.style.removeProperty('--qbank-swipe-x');surface.current=null;};
+    const events=[[window,'blur'],[window,'pagehide'],[window,'pageshow'],[window,'resize'],[document,'visibilitychange'],[document,'fullscreenchange'],[document,'webkitfullscreenchange']];
+    for(const [target,name] of events)target.addEventListener(name,reset);
+    return ()=>{reset();for(const [target,name] of events)target.removeEventListener(name,reset);};
+  },[questionKey,Boolean(onNavigate)]);
   return {
     onTouchStart:e=>{
       start.current=null;
@@ -119,6 +127,7 @@ export function useQuestionSwipe(onNavigate){
       if(!onNavigate||e.touches.length!==1||e.target.closest?.('button,a,input,textarea,select,[contenteditable],[role="button"],[title="点击查看离线翻译"]'))return;
       if(window.getSelection()?.toString())return;
       const t=e.touches[0];
+      surface.current=e.currentTarget;
       start.current={x:t.clientX,y:t.clientY,id:t.identifier,axis:null};
     },
     onTouchMove:e=>{
@@ -130,12 +139,12 @@ export function useQuestionSwipe(onNavigate){
     },
     onTouchEnd:e=>{
       const s=start.current,t=e.changedTouches[0];
-      start.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');
+      start.current=null;surface.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');
       if(!s||!t||e.touches.length||t.identifier!==s.id||s.axis!=='x'||window.getSelection()?.toString())return;
       const direction=swipeDirection(t.clientX-s.x,t.clientY-s.y);
       if(direction)onNavigate?.(direction);
     },
-    onTouchCancel:e=>{start.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');}
+    onTouchCancel:e=>{start.current=null;surface.current=null;e.currentTarget.style.removeProperty('--qbank-swipe-x');}
   };
 }
 
@@ -174,28 +183,26 @@ export function useModalExit(open=true){
     const panel=panelRef.current,backdrop=backdropRef.current;
     if(!panel?.animate||!motionAllowed()||(shared&&document.startViewTransition)){callback?.();return;}
     const mobile=window.matchMedia('(max-width: 639px)').matches;
-    const animations=[panel.animate([{opacity:1},{opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'})];
-    if(backdrop?.animate&&backdrop!==panel)animations.push(backdrop.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}));
+    // 关闭时从正在显示的状态开始，不强行跳回入场动画的终点。
+    const current=getComputedStyle(panel);
+    const fadeBackdrop=backdrop?.animate&&backdrop!==panel;
+    const animations=[panel.animate([{opacity:current.opacity,transform:current.transform},{opacity:fadeBackdrop?current.opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'})];
+    if(fadeBackdrop)animations.push(backdrop.animate([{opacity:getComputedStyle(backdrop).opacity},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}));
     const operation={animations,panel,stop:null};
     running.current=operation;
     panel.dataset.qbankClosing='true';
+    let done=false;
     function finish(){
-      if(running.current!==operation)return;
+      if(done||running.current!==operation)return;
+      done=true;
       operation.stop?.();
       // 保留退出终态直到 React 卸载弹窗，避免最后一帧闪回。
       for(const a of animations){try{a.finish();}catch{/* 已取消时不影响关闭 */}}
       callback?.();
     }
     operation.stop=watchMotionEnvironment(finish,{resize:true});
-    Promise.all(animations.map(a=>a.finished)).then(finish).catch(()=>{
-      if(running.current===operation){
-        running.current=null;operation.stop?.();delete panel.dataset.qbankClosing;
-      }
-    });
-    // resize 与 finished 可能同一帧到达，保证 callback 仅调用一次。
-    let done=false;
-    const original=callback;
-    callback=()=>{if(!done){done=true;original?.();}};
+    // 外部取消动画也完成关闭；组件卸载时 running 已清空，不再回调。
+    Promise.all(animations.map(a=>a.finished)).then(finish,finish);
   }
   return {panelRef,backdropRef,close,isClosing:()=>Boolean(running.current)};
 }

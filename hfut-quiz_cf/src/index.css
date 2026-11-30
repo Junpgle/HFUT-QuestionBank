@@ -148,3 +148,36 @@ html { overscroll-behavior-x: none; }
 #root:has([data-fullscreen-control="inline"]) [data-fullscreen-control="fallback"] {
     display: none;
 }
+
+
+/* Only touch-capable wide layouts offer a mirrored study arrangement. */
+.wide-hand-toggle { display: none; }
+@media (min-width: 768px) and (any-pointer: coarse) {
+  .wide-hand-toggle { display: inline-flex; min-height: 40px; }
+  [data-wide-study]:has([data-wide-hand="left"]) { flex-direction: row-reverse; }
+  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar] {
+    border-right-width: 0;
+    border-left-width: 1px;
+  }
+  [data-wide-study-grid]:has([data-wide-hand="left"]) > :first-child {
+    grid-column: 2 / span 2;
+    grid-row: 1;
+  }
+  [data-wide-study-grid]:has([data-wide-hand="left"]) > [data-wide-study-actions] {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: stretch;
+  }
+  [data-wide-study] > :not([data-wide-study-sidebar]) { min-width: 0; }
+  [data-wide-study-grid] > * { min-width: 0; }
+}
+/* Landscape phones have much less horizontal space than desktop screens. */
+@media (min-width: 768px) and (max-width: 1100px) and (any-pointer: coarse) {
+  [data-wide-study] > [data-wide-study-sidebar] { width: clamp(150px, 22vw, 220px); flex-shrink: 0; }
+  [data-wide-study] > [data-wide-study-sidebar] > :first-child { padding: 0.75rem; }
+  [data-wide-study] [data-wide-study-grid] { gap: 0.75rem; }
+  [data-wide-study-grid] > :first-child { padding: 1rem; }
+  [data-wide-study="learning"] [data-wide-study-actions] { padding: 0.75rem; }
+  [data-wide-study="learning"] [data-wide-study-actions] kbd { display: none; }
+  [data-wide-study="learning"] [data-wide-study-actions] > :first-child { flex-wrap: wrap; }
+}

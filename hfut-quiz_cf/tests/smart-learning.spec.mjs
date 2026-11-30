@@ -451,3 +451,53 @@ test.describe('mobile interrupted touch gestures',()=>{
   expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
  });
 });
+
+
+test.describe('wide touch hand layouts',()=>{
+ test.use({hasTouch:true,viewport:{width:980,height:440}});
+ test('learning controls and question grid swap without advancing the current question',async({page})=>{
+  await open(page);await plan(page);await button(page,'开始今日学习').click();
+  const first=page.getByRole('heading',{name:'测试单选：首题'});
+  const actions=page.locator('[data-wide-study-actions]');
+  const sidebar=page.locator('[data-wide-study-sidebar]');
+  const question=page.locator('[data-wide-study-grid] > :first-child');
+  await expect(first).toBeVisible();
+  const left=button(page,'切换为左手布局'),right=button(page,'切换为右手布局');
+  await expect(left).toBeVisible();
+  expect((await actions.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+  await left.click();await expect(right).toBeVisible();
+  expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
+  expect((await sidebar.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+  await expect(first).toBeVisible();
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+  await page.reload();await button(page,'继续上次学习').click();
+  await expect(right).toBeVisible();await expect(first).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(right).toBeHidden();
+  await expect(button(page,'已记忆，继续')).toBeVisible();
+  await page.setViewportSize({width:980,height:440});
+  await right.click();await expect(left).toBeVisible();
+  expect((await actions.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+ });
+ test('ordinary quiz uses the same saved preference and mirror rules',async({page})=>{
+  await page.goto(url+'?wide-quiz=1');
+  const left=button(page,'切换为左手布局'),right=button(page,'切换为右手布局');
+  const actions=page.locator('[data-wide-study-actions]'),question=page.locator('[data-wide-study-grid] > :first-child');
+  await expect(left).toBeVisible();
+  await left.click();await expect(right).toBeVisible();
+  expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
+  await page.getByRole('button',{name:'下一题',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'测试第2题'})).toBeVisible();
+  await expect(right).toBeVisible();
+  await page.reload();await expect(right).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(right).toBeHidden();
+ });
+});
+test('desktop mouse layout hides the hand switch even when a left preference exists',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.addInitScript(()=>localStorage.setItem('qbank-wide-study-hand','left'));
+ await page.goto(url+'?wide-quiz=1');
+ await expect(button(page,'切换为右手布局')).toBeHidden();
+ expect((await page.locator('[data-wide-study-actions]').boundingBox()).x).toBeGreaterThan((await page.locator('[data-wide-study-grid] > :first-child').boundingBox()).x);
+});

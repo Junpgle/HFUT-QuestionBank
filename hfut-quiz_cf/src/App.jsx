@@ -3425,7 +3425,7 @@ function App() {
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;
         return (
-            <div className="h-screen flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
+            <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
                 <QuizSidebar
                     questions={questions}
                     currentIndex={currentIndex}
@@ -3444,7 +3444,7 @@ function App() {
                     <div
                         className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-20 mobile-safe-bottom">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
-                            <div className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
+                            <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <QuizQuestionPanel
                                     currentQ={currentQ}
                                     isQuiz={isQuiz}

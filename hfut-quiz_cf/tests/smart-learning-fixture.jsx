@@ -1,6 +1,8 @@
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import SmartLearning from '../src/components/SmartLearning';
+import {QuizSidebar} from '../src/components/QuizSidebar';
+import {QuizNavControls} from '../src/components/QuizNavControls';
 import '../src/index.css';
 import {installPointerGuard} from '../src/utils/pointerGuard.js';
 installPointerGuard();
@@ -37,4 +39,16 @@ function Fixture(){
   }
   return <SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/>;
 }
-createRoot(document.getElementById('root')).render(<React.StrictMode><Fixture/></React.StrictMode>);
+function WideQuizFixture(){
+  const [index,setIndex]=useState(0);
+  return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">
+    <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode="quiz" isQuiz onExit={()=>{}} onChangeQuestion={setIndex}/>
+    <div className="flex-1 p-4">
+      <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
+        <div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>
+        <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz onPrev={()=>setIndex(i=>Math.max(0,i-1))} onNext={()=>setIndex(i=>Math.min(bank[1].length-1,i+1))}/>
+      </div>
+    </div>
+  </div>;
+}
+createRoot(document.getElementById('root')).render(<React.StrictMode>{new URLSearchParams(location.search).has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);

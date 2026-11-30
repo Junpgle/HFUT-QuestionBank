@@ -1,4 +1,5 @@
 import {FullscreenButton} from './FullscreenButton';
+import {WideHandToggle} from './WideHandToggle';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {
   AlertCircle,
@@ -708,9 +709,9 @@ function SmartLearningSession({
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
 
   return (
-    <div className="h-[100dvh] flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
+    <div data-wide-study="learning" className="h-[100dvh] flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
       {/* Desktop sidebar matching QuizSidebar */}
-      <aside className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800 shrink-0 min-h-0 overflow-hidden">
+      <aside data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800 shrink-0 min-h-0 overflow-hidden">
         <div className="shrink-0 p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
           <button
             type="button"
@@ -980,7 +981,7 @@ function SmartLearningQuestion({
     const onKey=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
       const focused=e.target?.closest?.('button');
-      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip]')&&(e.key==='Enter'||e.key===' '))return;
+      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip],[data-wide-hand]')&&(e.key==='Enter'||e.key===' '))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
@@ -1109,7 +1110,7 @@ function SmartLearningQuestion({
     <>
       <QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>
 
-      <div className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
+      <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
           <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 animate-enter h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
             <div data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
@@ -1157,9 +1158,10 @@ function SmartLearningQuestion({
           </div>
         </div>
 
-        <div className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 animate-enter gap-4">
+        <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 animate-enter gap-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{isHistory?'历史答题':relearning?'重新记忆':intro?'记忆确认':!show?'独立回忆':'记忆评分'}</span>
+            <WideHandToggle />
            </div>
 
           <div className="my-auto">

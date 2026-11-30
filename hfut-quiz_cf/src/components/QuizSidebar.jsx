@@ -11,7 +11,7 @@ export function QuizSidebar({
   onChangeQuestion,
 }) {
   return (
-    <div className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800">
+    <div data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800">
       <div className="p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
         <button onClick={onExit} className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-medium dark:text-slate-400 dark:hover:text-slate-200">
           <RotateCcw size={18} /> 退出练习

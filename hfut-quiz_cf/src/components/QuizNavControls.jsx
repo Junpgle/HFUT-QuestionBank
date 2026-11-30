@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {WideHandToggle} from './WideHandToggle';
 
 export function QuizNavControls({
   currentIndex,
@@ -35,7 +36,8 @@ export function QuizNavControls({
         </div>
       </div>
 
-      <div className="hidden md:block sticky md:top-24 self-start">
+      <div data-wide-study-actions className="hidden md:block sticky md:top-24 self-start">
+      <WideHandToggle className="mb-2" />
       <div className="flex flex-col items-center gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200 dark:border-slate-800 px-3 py-5 w-fit min-w-[64px]">
           <button
             onClick={onPrev}

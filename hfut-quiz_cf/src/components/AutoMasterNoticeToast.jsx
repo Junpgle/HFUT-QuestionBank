@@ -59,7 +59,7 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
     <div
       role="region"
       aria-label="学习状态通知"
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,32rem)] pointer-events-none"
+      className="fixed qbank-safe-toast z-50 pointer-events-none"
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcementText}
@@ -70,16 +70,13 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
           ref={popoverRef}
           popover="manual"
           role="status"
-          className={`pointer-events-auto m-0 mx-auto w-[min(92vw,32rem)] rounded-2xl border-2 bg-white/95 backdrop-blur-md p-4 md:p-5 shadow-2xl text-slate-800 animate-enter motion-reduce:animate-none motion-reduce:transition-none dark:bg-slate-900/95 dark:text-slate-100 dark:shadow-black/50 ${
+          className={`pointer-events-auto m-0 mx-auto qbank-safe-toast rounded-2xl border-2 bg-white/95 backdrop-blur-md p-4 md:p-5 shadow-2xl text-slate-800 animate-enter motion-reduce:animate-none motion-reduce:transition-none dark:bg-slate-900/95 dark:text-slate-100 dark:shadow-black/50 ${
             isUnmaster
               ? 'border-amber-300 shadow-amber-900/15 dark:border-amber-700/80'
               : 'border-green-300 shadow-green-900/15 dark:border-green-700/80'
           }`}
           style={{
             position: 'fixed',
-            top: '1rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
           }}
         >
           <div className="flex items-start gap-3.5">

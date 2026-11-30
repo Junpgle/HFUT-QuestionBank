@@ -73,14 +73,14 @@ export const SubjectSelector = ({
     const squareTransitionRef = useRef(null);
     useLayoutEffect(() => {
         if (inSquare || squareHomeScrollRef.current === null) return;
-        window.scrollTo({top: squareHomeScrollRef.current, left: 0, behavior: 'instant'});
+        document.getElementById('root')?.scrollTo({top: squareHomeScrollRef.current, left: 0, behavior: 'instant'});
         // 添加/移除题库可能改变广场卡片的位置，返回时仍让目标卡片可见。
         squareCardRef.current?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
         squareHomeScrollRef.current = null;
     }, [inSquare]);
     const navigateSquare = (opening) => {
         if (squareTransitionRef.current) return;
-        if (opening) squareHomeScrollRef.current = window.scrollY;
+        if (opening) squareHomeScrollRef.current = document.getElementById('root')?.scrollTop ?? 0;
         const update = () => setParams(previous => {
             const next = new URLSearchParams(previous);
             if (opening) next.set('view', 'bank-square');

@@ -550,3 +550,59 @@ test('status actions adapt to actual toolbar width and briefly reveal feedback a
  await expect.poll(()=>labelWidth(favorite)).toBeGreaterThan(0);
  await expect.poll(()=>labelWidth(mastered)).toBeGreaterThan(0);
 });
+
+ 
+test('课程页与更新弹窗共享安全区且内部内容可滚动',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'?dashboard');
+  await page.evaluate(()=>{
+    document.documentElement.style.setProperty('--qbank-safe-top','59px');
+    document.documentElement.style.setProperty('--qbank-safe-bottom','34px');
+  });
+  const header=page.locator('header').first();
+  const search=page.getByTitle('搜索题目');
+  await expect(search).toBeVisible();
+  await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(75);
+  const scroll=page.locator('.dashboard-viewport > .overflow-y-auto');
+  await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
+  await scroll.evaluate(el=>el.scrollTop=500);
+  await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await search.click();
+  const modal=page.getByRole('dialog');
+  await expect(modal).toBeVisible();
+  await expect.poll(async()=>{const b=await modal.boundingBox();return b.y>=59 && b.y+b.height<=810;}).toBeTruthy();
+  await button(page,'展开全部').click();
+  await expect(button(page,'暂不更新')).toBeInViewport();
+  await button(page,'暂不更新').click();
+  await expect(modal).toHaveCount(0);
+});
+
+test('刷题、背题和智能学习的底部操作位于系统手势区上方',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>{
+    const set=()=>{document.documentElement.style.setProperty('--qbank-safe-top','59px');document.documentElement.style.setProperty('--qbank-safe-bottom','34px');};
+    if(document.documentElement)set();else document.addEventListener('DOMContentLoaded',set,{once:true});
+  });
+  for(const mode of ['quiz','memorize']){
+    await page.goto(url+'?wide-quiz='+mode);
+    const layout=page.locator('[data-wide-study="quiz"]');
+    await expect.poll(async()=>Math.round((await layout.boundingBox()).y)).toBe(59);
+    await expect.poll(async()=>Math.round((await layout.boundingBox()).height)).toBe(751);
+    const action=button(page,mode==='quiz'?'下一题':'记住了');
+    const visibleAction=action.filter({visible:true});
+    await expect(visibleAction).toBeVisible();
+    await expect.poll(async()=>{const b=await visibleAction.boundingBox();return b.y+b.height<=810;}).toBeTruthy();
+    await visibleAction.click();
+    await expect(page.getByRole('heading',{name:'测试第2题'})).toBeVisible();
+  }
+  await open(page);await plan(page);
+  await button(page,'开始今日学习').click();
+  const learning=page.locator('[data-wide-study="learning"]');
+  await expect.poll(async()=>Math.round((await learning.boundingBox()).y)).toBe(59);
+  await expect.poll(async()=>Math.round((await learning.boundingBox()).height)).toBe(751);
+  const next=button(page,'已记忆，继续').filter({visible:true});
+  await expect(next).toBeVisible();
+  await expect.poll(async()=>{const b=await next.boundingBox();return b.y+b.height<=810;}).toBeTruthy();
+  await next.click();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+});

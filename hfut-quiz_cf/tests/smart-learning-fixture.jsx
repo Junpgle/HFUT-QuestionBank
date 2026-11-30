@@ -4,6 +4,10 @@ import SmartLearning from '../src/components/SmartLearning';
 import {QuizSidebar} from '../src/components/QuizSidebar';
 import {QuizNavControls} from '../src/components/QuizNavControls';
 import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
+import {DashboardPage} from '../src/components/DashboardPage';
+import {DashboardHeader} from '../src/components/DashboardHeader';
+import {DashboardMainContentShell} from '../src/components/DashboardMainContentShell';
+import {UpdateNoticeModal} from '../src/components/UpdateNoticeModal';
 import '../src/index.css';
 import {installPointerGuard} from '../src/utils/pointerGuard.js';
 installPointerGuard();
@@ -64,5 +68,11 @@ function ToolbarFixture(){
       headerAction={<button type="button" className="shrink-0 rounded-xl border px-3 py-1.5 text-xs">题库搜索</button>}/>
   </div>;
 }
+function DashboardFixture(){
+  const [show,setShow]=useState(false);
+  return <DashboardPage header={<DashboardHeader currentSubject={{name:'测试课程'}} currentUser={{username:'测试用户'}} appVersion="5.9.1" onSwitchSubject={()=>{}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>} updateModal={<UpdateNoticeModal open={show} currentVersion="5.9.1" remoteVersionInfo={{version:'5.10.0',log:'测试日志\n'.repeat(80)}} onClose={()=>setShow(false)}/>}>
+    <DashboardMainContentShell><div style={{minHeight:1500}}>课程练习内容</div></DashboardMainContentShell>
+  </DashboardPage>;
+}
 const params=new URLSearchParams(location.search);
-createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);

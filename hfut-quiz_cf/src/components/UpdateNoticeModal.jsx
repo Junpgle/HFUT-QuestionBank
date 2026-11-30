@@ -27,13 +27,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-enter"
-      style={{
-        paddingTop: 'max(12px, env(safe-area-inset-top))',
-        paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
-        paddingLeft: 'max(12px, env(safe-area-inset-left))',
-        paddingRight: 'max(12px, env(safe-area-inset-right))',
-      }}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-enter p-3"
     >
       <div
         role="dialog"

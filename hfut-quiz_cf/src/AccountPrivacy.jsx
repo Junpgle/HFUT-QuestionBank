@@ -74,7 +74,7 @@ export default function AccountPrivacy(){
  const stateLabel=status?(accepted?(cloud?'云同步':'本地学习'):(labels[status.state]||'待确认')):'待核实';
  const reason=status?.accountAccepted&&!status?.mode?'请先选择学习数据保存方式。':status?.state==='withdrawn'?'你此前已撤回隐私授权，账号云服务目前处于暂停状态。':status?.state==='outdated'?'隐私政策与服务条款已更新，你此前确认的版本需要重新确认。':'你的账号尚未确认当前版本的隐私政策与服务条款。';
  const goBack=()=>{window.location.hash=nav.required&&accepted?nav.returnTo:'/';};
- return <main className="min-h-screen w-full bg-slate-50/80 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-8 sm:pt-9">
+ return <main className="min-h-screen w-full bg-slate-50/80 px-4 pb-8 pt-5 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-8 sm:pt-9">
  <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
  <header className="flex flex-wrap items-center justify-between gap-3">{nav.required&&!accepted&&user&&!deleted?<span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400"><ShieldCheck size={17}/>隐私协议确认</span>:<button onClick={goBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400"><ArrowLeft size={17}/>{nav.required&&accepted&&nav.returnTo==='/report'?'返回原页面':'返回首页'}</button>}<span className="text-xs font-semibold tracking-wide text-slate-400">Qbank / ACCOUNT</span></header>
  <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">账号与数据</h1><p className={subtle+' mt-1'}>管理个人资料、隐私授权与学习数据。</p></div>

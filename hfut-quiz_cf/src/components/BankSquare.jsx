@@ -7,7 +7,7 @@ const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
-        window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+        document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
     }, []);
     const [category,setCategory] = useState('全部');
     const [tag,setTag] = useState('全部');

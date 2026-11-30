@@ -6,10 +6,10 @@ test('从首页下方进入广场时从顶部浏览，标签可筛选', async ({
     const square = page.getByRole('button', {name:/题库广场/});
     await expect(square).toBeVisible();
     await square.scrollIntoViewIfNeeded();
-    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+    await expect.poll(()=>page.evaluate(()=>document.getElementById('root').scrollTop)).toBeGreaterThan(0);
     await square.click();
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
-    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+    await expect.poll(()=>page.evaluate(()=>document.getElementById('root').scrollTop)).toBe(0);
     const tag = page.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
@@ -47,4 +47,38 @@ test('学习通扩展草稿在游客登录前自动预览题量，不会自动�
  await expect(page.getByText('已收到扩展题库草稿（1 题），登录后继续投稿。')).toBeVisible();
  await expect(page.getByRole('button',{name:'登录并继续投稿'})).toBeVisible();
  await expect(page.getByRole('button',{name:'提交审核'})).toHaveCount(0);
+});
+
+
+test('全站安全区在非零顶部、底部及横屏侧边时只计算一次', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('http://127.0.0.1:4175/#/');
+    const root = page.locator('#root');
+    await expect(page.getByRole('button',{name:/题库广场/})).toBeVisible();
+    const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
+        for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
+            document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');
+        }
+    }, [top,right,bottom,left]);
+    await applyInsets(59,0,34,0);
+    await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
+    await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
+    await page.getByRole('button',{name:/题库广场/}).click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    await expect.poll(()=>root.evaluate(el=>el.scrollTop)).toBe(0);
+    await page.setViewportSize({width:844,height:390});
+    await applyInsets(0,59,21,59);
+    await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);
+    await expect.poll(async()=>Math.round((await root.boundingBox()).width)).toBe(726);
+    await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(369);
+    await page.evaluate(()=>{
+        const overlay=document.createElement('div');
+        overlay.className='fixed inset-0';
+        overlay.id='safe-area-test-overlay';
+        document.getElementById('root').append(overlay);
+    });
+    const overlay=page.locator('#safe-area-test-overlay');
+    await expect.poll(async()=>Math.round((await overlay.boundingBox()).x)).toBe(59);
+    await expect.poll(async()=>Math.round((await overlay.boundingBox()).width)).toBe(726);
+    await expect.poll(async()=>Math.round((await overlay.boundingBox()).height)).toBe(369);
 });

@@ -404,7 +404,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 
   return (
     <div ref={scrollRef} className="min-h-[100dvh] w-full overflow-y-auto">
-      <main className="w-full max-w-[1520px] mx-auto px-3.5 py-4 md:px-6 md:py-6 space-y-5 animate-enter mobile-safe-bottom">
+      <main className="w-full max-w-[1520px] mx-auto px-3.5 py-4 md:px-6 md:py-6 space-y-5 animate-enter">
         <header className="flex flex-wrap items-center justify-between gap-3 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-[1.5rem] px-4 py-3 sm:px-5 shadow-sm">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
@@ -752,7 +752,7 @@ function SmartLearningSession({
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col h-[100dvh] relative min-w-0">
+      <div className="flex-1 flex flex-col h-full min-h-0 relative min-w-0">
         {/* Mobile top bar matching QuizMobileTopBar */}
         <div className="md:hidden p-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center shadow-sm z-10">
           <button
@@ -774,7 +774,7 @@ function SmartLearningSession({
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
-        <div className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center mobile-safe-bottom">
+        <div className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center">
           <div className="w-full max-w-5xl space-y-2 md:space-y-3">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
@@ -1155,7 +1155,7 @@ function SmartLearningQuestion({
         )}
 
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-40">
-          <div className="flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-3 w-full mobile-safe-bottom">
+          <div className="flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-3 w-full">
             {mobileControls}
           </div>
         </div>

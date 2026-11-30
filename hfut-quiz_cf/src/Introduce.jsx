@@ -22,9 +22,11 @@ const LandingPage = () => {
 
     // 监听滚动以改变导航栏样式
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 20);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
+        const viewport = document.getElementById('root');
+        const handleScroll = () => setScrolled((viewport?.scrollTop ?? 0) > 20);
+        viewport?.addEventListener('scroll', handleScroll, {passive: true});
+        handleScroll();
+        return () => viewport?.removeEventListener('scroll', handleScroll);
     }, []);
 
     const goApp = () => { window.location.hash = '#/'; };

@@ -27,7 +27,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-enter"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-enter"
       style={{
         paddingTop: 'max(12px, env(safe-area-inset-top))',
         paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
@@ -39,7 +39,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        style={{ viewTransitionName: 'modal' }}
+        style={{ viewTransitionName: 'update-notice-modal' }}
         className="relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-blue-100 opacity-50 blur-2xl dark:bg-blue-950/30" />

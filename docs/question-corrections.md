@@ -13,3 +13,7 @@
 5. PR 是公开的，未审核的提交文本也可能可见。用户提交前须单独确认；过滤器只拦截部分常见的个人信息和链接，不能保证完全识别。维护者应及时处理滥用及删除请求，禁止自动合并机器人 PR。
 
 验证：`node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs`；按 Smart learning checks 运行现有构建及浏览器测试。不要对生产账号进行批量测试。
+
+## Cloudflare Bot Fight Mode
+
+Actions 仅通过已启用的 `https://hfut-backend.a674155783.workers.dev/api/correction-jobs` 请求勘误队列，避免自定义域名区域的 Bot Fight Mode 对非浏览器请求发起质询。网站 API 域名保持原状。机器接口仍使用独立 Bearer Secret 校验，不开放匿名队列、不关闭安全防护；禁止重定向以免凭据被转发。若运行失败，检查状态码及 CF-Ray、cf-mitigated 日志（不输出密钥或用户内容）。

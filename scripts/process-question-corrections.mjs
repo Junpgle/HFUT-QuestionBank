@@ -5,10 +5,11 @@ import {join} from 'node:path';
 import {bankPath,applyCorrection,serializeBank,locate} from './correction-bank.mjs';
 const secret=process.env.QBANK_CORRECTION_SECRET;
 if(!secret||!process.env.GH_TOKEN)throw Error('Correction secrets missing');
-const apiUrl='https://worker.junpgle.me/api/correction-jobs';
+// Use the already-enabled Workers hostname: zone-level Bot Fight Mode can challenge CI.
+const apiUrl='https://hfut-backend.a674155783.workers.dev/api/correction-jobs';
 async function api(body){
- const r=await fetch(apiUrl,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});
- if(!r.ok)throw Error('Correction queue request failed: '+r.status);
+ const r=await fetch(apiUrl,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw Error('Correction queue request failed: '+r.status+'; cf-ray='+ (r.headers.get('cf-ray')||'none')+'; cf-mitigated='+(r.headers.get('cf-mitigated')||'none')+'; content-type='+(r.headers.get('content-type')||'unknown'));
  return r.json();
 }
 const run=(cmd,args)=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024}).trim();
@@ -81,6 +82,8 @@ async function processBatch(rows){
  }finally{rmSync(dir,{recursive:true,force:true});}
 }
 const {items}=await api();
+if(!Array.isArray(items))throw Error('Invalid correction queue response');
+console.log('Authenticated correction queue connection successful. Queue entries: '+items.length);
 const busy=new Set();
 for(const rows of Object.values(by(items.filter(r=>r.status==='review'),'pr_number'))){
  const pr=JSON.parse(gh(['pr','view',String(rows[0].pr_number),'--json',fields]));

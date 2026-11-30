@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { BankSquare } from './components/BankSquare.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
-import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw } from 'lucide-react';
+import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
@@ -13,6 +13,7 @@ import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
 const CustomUploadModal = lazy(() => import('./CustomUploadModal.jsx'));
 const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
 const ApiSettingsModal = lazy(() => import('./ApiSettingsModal.jsx'));
+const homeMenuItem = 'w-full min-w-0 flex items-center gap-2 px-3 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 export const SubjectSelector = ({ 
     allSubjects, 
@@ -45,6 +46,9 @@ export const SubjectSelector = ({
     onDismissStarNotice,
 }) => {
     const isGuest = !currentUser;
+    const [toolbarMenu, setToolbarMenu] = useState(null);
+    const importInputRef = useRef(null);
+    const toggleToolbarMenu = (menu) => setToolbarMenu(previous => previous === menu ? null : menu);
     const [refreshing, setRefreshing] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const handleRefresh = async () => {
@@ -348,70 +352,59 @@ export const SubjectSelector = ({
                         </div>
                     )}
                     
-                    {/* 快捷直达操作菜单 */}
-                    <div className="flex justify-center gap-2 sm:gap-3 mt-6 flex-wrap relative z-30">
-                        {/* 备份 */}
-                        <button onClick={onManualSync} disabled={syncStatus === 'uploading' || !currentUser?.privacy?.cloudSync} className="px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50">
-                            {syncStatus === 'uploading' ? <Loader2 size={14} className="animate-spin" /> : <UploadCloud size={14} />} 备份
-                        </button>
-                        {/* 恢复 */}
-                        <button onClick={onManualRestore} disabled={syncStatus === 'downloading' || !currentUser?.privacy?.cloudSync} className="px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50">
-                            {syncStatus === 'downloading' ? <Loader2 size={14} className="animate-spin" /> : <DownloadCloud size={14} />} 恢复
-                        </button>
-                        {/* 导出 */}
-                        <button onClick={onExport} className="px-3 sm:px-4 py-2.5 bg-white text-blue-600 hover:text-blue-700 border border-blue-100 hover:border-blue-300 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-blue-950/20 dark:border-blue-900/40 dark:text-blue-400 dark:hover:bg-blue-950/40">
-                            <FileUp size={14} /> 导出
-                        </button>
-                        {/* 导入 */}
-                        <label className="px-3 sm:px-4 py-2.5 bg-white text-indigo-600 hover:text-indigo-700 border border-indigo-100 hover:border-indigo-300 hover:bg-indigo-50 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 cursor-pointer dark:bg-indigo-950/20 dark:border-indigo-900/40 dark:text-indigo-400 dark:hover:bg-indigo-950/40">
-                            <FileDown size={14} /> 导入
-                            <input type="file" className="hidden" accept=".json" onChange={onImport} />
-                        </label>
-                        <button onClick={(e) => openModalFrom(e.currentTarget, setShowApiSettingsModal)} className="px-3 sm:px-4 py-2.5 bg-white text-violet-600 hover:text-violet-700 border border-violet-100 hover:border-violet-300 hover:bg-violet-50 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-violet-950/20 dark:border-violet-900/40 dark:text-violet-400 dark:hover:bg-violet-950/40">
-                            <Settings size={14} /> API 设置
-                        </button>
-                        <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className="px-3 sm:px-4 py-2.5 bg-white text-blue-600 hover:text-blue-700 border border-blue-100 hover:border-blue-300 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 dark:bg-blue-950/20 dark:border-blue-900/40 dark:text-blue-400 dark:hover:bg-blue-950/40">
-                            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {refreshing ? '正在更新…' : '强制刷新'}
-                        </button>
-                        {/* 主题切换 */}
-                        <button onClick={() => setThemeMode(nextModeMap[themeMode])} className="px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50">
-                            {labelMap[themeMode] || '🌗 切换主题'}
-                        </button>
-                        {/* 全屏 */}
-                        <FullscreenButton className="hidden sm:flex px-3 sm:px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50" size={14} withLabel />
-                        {/* 整理与排序 */}
-                        <button
-                            onClick={() => setIsEditingOrder(!isEditingOrder)}
-                            className={`px-3 sm:px-4 py-2.5 border rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 ${
-                                isEditingOrder
-                                    ? 'bg-orange-50 border-orange-200 text-orange-600 dark:bg-orange-950/20 dark:border-orange-900/40 dark:text-orange-400'
-                                    : 'bg-white text-slate-600 hover:text-blue-600 border-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:border-blue-900/50'
-                            }`}
-                        >
-                            ✏️ {isEditingOrder ? '完成整理' : '整理 & 排序'}
-                        </button>
-                        {isEditingOrder && (
-                            <button
-                                onClick={handleResetCustomization}
-                                className="px-3 sm:px-4 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 hover:border-red-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-950/40"
-                            >
-                                🔄 恢复默认
+                    {/* 常用入口常驻，低频操作按用途收纳，窄屏无需堆叠多行。 */}
+                    <div className="mt-6 w-full max-w-md relative z-30" onKeyDown={e => {
+                        if (e.key === 'Escape' && toolbarMenu) {
+                            const trigger = e.currentTarget.querySelector('[aria-expanded="true"]');
+                            setToolbarMenu(null);
+                            trigger?.focus();
+                        }
+                    }}>
+                        <div className="flex justify-center gap-2 sm:gap-3 flex-wrap">
+                            <button type="button" aria-expanded={toolbarMenu === 'data'} aria-controls={toolbarMenu === 'data' ? 'home-data-menu' : undefined}
+                                onClick={() => toggleToolbarMenu('data')}
+                                className={'px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(toolbarMenu==='data'?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
+                                <Database size={15}/> 数据管理 <ChevronDown size={12} className={'transition-transform '+(toolbarMenu==='data'?'rotate-180':'')}/>
                             </button>
+                            <button type="button" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
+                                onClick={() => toggleToolbarMenu('settings')}
+                                className={'px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(toolbarMenu==='settings'?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
+                                <Settings size={15} className={refreshing?'animate-spin':''}/> 设置 <ChevronDown size={12} className={'transition-transform '+(toolbarMenu==='settings'?'rotate-180':'')}/>
+                            </button>
+                            <button type="button" aria-pressed={isEditingOrder} onClick={() => {setToolbarMenu(null);setIsEditingOrder(!isEditingOrder);}}
+                                className={'px-3 sm:px-4 py-2.5 border rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(isEditingOrder?'bg-orange-50 border-orange-200 text-orange-600 dark:bg-orange-950/20 dark:border-orange-900/40 dark:text-orange-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
+                                <PencilLine size={15}/> {isEditingOrder ? '完成整理' : '整理 & 排序'}
+                            </button>
+                            {isEditingOrder && <button type="button" onClick={handleResetCustomization} className="px-3 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-600 text-xs font-bold dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400">恢复默认</button>}
+                        </div>
+                        {toolbarMenu === 'data' && (
+                            <section id="home-data-menu" aria-label="数据管理" className="mt-3 grid grid-cols-2 gap-1 p-2 text-left rounded-2xl bg-white/95 border border-slate-200 shadow-lg animate-enter dark:bg-slate-900 dark:border-slate-800">
+                                <button type="button" onClick={onManualSync} disabled={syncStatus === 'uploading' || !currentUser?.privacy?.cloudSync} className={homeMenuItem}>
+                                    {syncStatus === 'uploading' ? <Loader2 size={16} className="animate-spin"/> : <UploadCloud size={16}/>}<span>云端备份</span>
+                                </button>
+                                <button type="button" onClick={onManualRestore} disabled={syncStatus === 'downloading' || !currentUser?.privacy?.cloudSync} className={homeMenuItem}>
+                                    {syncStatus === 'downloading' ? <Loader2 size={16} className="animate-spin"/> : <DownloadCloud size={16}/>}<span>云端恢复</span>
+                                </button>
+                                <button type="button" onClick={onExport} className={homeMenuItem}><FileUp size={16}/><span>导出数据</span></button>
+                                <button type="button" onClick={() => importInputRef.current?.click()} className={homeMenuItem}><FileDown size={16}/><span>导入数据</span></button>
+                                <input ref={importInputRef} type="file" className="hidden" accept=".json" onChange={onImport}/>
+                                {!currentUser?.privacy?.cloudSync && <p className="col-span-2 px-3 pb-1 text-[11px] text-slate-400 dark:text-slate-500">云端备份与恢复需启用云同步，本地导入导出不受影响。</p>}
+                            </section>
                         )}
-
-                        {/* 登录/退出 */}
-                        {currentUser ? (
-                            <button onClick={() => {
-                                if (window.confirm('确定要退出当前账号登录吗？')) {
-                                    onLogout();
-                                }
-                            }} className="px-3 sm:px-4 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 hover:border-red-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-950/40">
-                                🚪 退出登录
-                            </button>
-                        ) : (
-                            <button onClick={onRequireLogin} className="px-3 sm:px-4 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-100 hover:border-emerald-200 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 dark:bg-emerald-950/20 dark:border-emerald-900/40 dark:text-emerald-400 dark:hover:bg-emerald-950/40">
-                                🔐 去登录
-                            </button>
+                        {toolbarMenu === 'settings' && (
+                            <section id="home-settings-menu" aria-label="设置" className="mt-3 grid grid-cols-2 gap-1 p-2 text-left rounded-2xl bg-white/95 border border-slate-200 shadow-lg animate-enter dark:bg-slate-900 dark:border-slate-800">
+                                <button type="button" onClick={e => openModalFrom(e.currentTarget,setShowApiSettingsModal)} className={homeMenuItem}><Settings size={16}/> API 设置</button>
+                                <button type="button" onClick={() => setThemeMode(nextModeMap[themeMode])} className={homeMenuItem}>{labelMap[themeMode] || '🌗 切换主题'}</button>
+                                <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} className={refreshing?'animate-spin':''}/> {refreshing?'正在更新…':'强制刷新'}</button>
+                                <FullscreenButton className={homeMenuItem} size={16} withLabel/>
+                                <div className="col-span-2 border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                                    {currentUser ? (
+                                        <button type="button" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}} className={homeMenuItem+' !text-red-600 dark:!text-red-400'}><LogOut size={16}/> 退出登录</button>
+                                    ) : (
+                                        <button type="button" onClick={onRequireLogin} className={homeMenuItem}><LogIn size={16}/> 去登录</button>
+                                    )}
+                                </div>
+                            </section>
                         )}
                     </div>
                     {refreshError && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{refreshError}</p>}

@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify submission contract
-        run: node --test scripts/community-bank.test.mjs scripts/issue-bank.test.mjs
+        run: node --test scripts/community-bank.test.mjs scripts/issue-bank.test.mjs scripts/bank-contribution-title.test.mjs
       - name: Process public contribution
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}

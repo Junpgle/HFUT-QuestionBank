@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify contribution contract
-        run: node --test scripts/community-bank.test.mjs scripts/bank-supplements.test.mjs scripts/bank-contribution-queue.test.mjs
+        run: node --test scripts/community-bank.test.mjs scripts/bank-supplements.test.mjs scripts/bank-contribution-queue.test.mjs scripts/bank-contribution-title.test.mjs
       - name: Process contribution queue
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}

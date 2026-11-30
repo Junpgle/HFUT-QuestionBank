@@ -40,3 +40,5 @@ Worker 使用 Cloudflare 原生 Rate Limiting bindings，在 `wrangler.toml` 配
 网站和扩展投稿在 D1 成功入队后，由 Worker 调用固定的 GitHub workflow_dispatch API（main 分支），不传题目、用户 ID 或其他凭据。仅成功入队才触发，未授权、格式错误、限流或重复投稿均不会启动工作流。GitHub 请求失败、超时或 Secret 缺失不撤销已保存投稿；界面提示已入队但需维护者手动启动。维护者在 Actions 的 Bank contribution PRs 中选择 main 运行即可恢复历史队列。部署后请手动运行一次以处理切换前的积压。
 
 本仓库 `contribution/bank-*` 审核 PR 合并或关闭后自动触发同一工作流，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub/Worker 故障或超过单次运行时间预算时使用手动恢复，不再安排周期性兜底。GitHub Issue 投稿与解析勘误工作流不变。
+
+网页、扩展和 Issue 投稿机器人统一使用包含课程名称与本次新增题量的 Conventional Commits 标题，例如 `feat(banks): 新增《思想道德与法治》题库（988 题）`、`feat(banks): 补充《计算机网络》题库（新增 12 题）`；新分支的提交信息与 PR 标题一致，便于自动生成发布日志。审核流程不变。

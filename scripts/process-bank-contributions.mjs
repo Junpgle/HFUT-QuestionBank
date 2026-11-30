@@ -1,3 +1,4 @@
+import {bankContributionTitle} from './bank-contribution-title.mjs';
 import {drainBankContributionQueue} from './bank-contribution-queue.mjs';
 import {planSupplement} from './bank-supplements.mjs';
 import {parseExisting} from './bank-source.mjs';
@@ -68,6 +69,7 @@ async function processSupplement(job,submission,branch){
  const old=registry.find(x=>x.subject===subject.id);
  const previous=old?JSON.parse(readFileSync('hfut-quiz_cf/public/'+old.file,'utf8')):[];
  const plan=planSupplement(job.id,submission,subject,parseExisting(subject),previous,old);
+ const title=plan.added?bankContributionTitle(subject.name,plan.added,true):null;
  const note='新增 '+plan.added+' 题；跳过重复 '+plan.duplicates.length+' 题；同题选项或答案冲突 '+plan.conflicts.length+' 题。';
  if(!plan.added){await request({id:job.id,action:'reject',note});return false;}
  const dataPath='hfut-quiz_cf/public/'+plan.metadata.file;
@@ -83,12 +85,12 @@ async function processSupplement(job,submission,branch){
   git('switch','-c',branch);
   writeFileSync(supplementsPath,JSON.stringify(next,null,2)+'\n');
   writeFileSync(dataPath,JSON.stringify(plan.rows,null,2)+'\n');
-  git('add','--',supplementsPath,dataPath);git('commit','-m','feat(banks): 增量补充现有题库');
+  git('add','--',supplementsPath,dataPath);git('commit','-m',title);
   await check();git('push','origin','HEAD:refs/heads/'+branch);
  }
  const details=[note,'重复题原投稿序号：'+(plan.duplicates.join('、')||'无'),'冲突题原投稿序号：'+(plan.conflicts.join('、')||'无')].join('\n\n');
  await check();
- gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title','feat(banks): 审核已有题库增量投稿','--body','目标：'+subject.id+'\n\n'+details+'\n\n仅追加独立增量数据，不覆盖旧题目、答案及 ID。请人工核对来源授权、答案和新增章节。');
+ gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title',title,'--body','目标：'+subject.name+'（'+subject.id+'）'+'\n\n'+details+'\n\n仅追加独立增量数据，不覆盖旧题目、答案及 ID。请人工核对来源授权、答案和新增章节。');
  const created=findPR(branch);if(!created)throw Error('PR creation not confirmed');
  return reconcile(job,created);
 }
@@ -100,6 +102,7 @@ async function processJob(job){
  const {submission}=await request({id:job.id,action:'claim'});
  if(submission.targetSubject)return processSupplement(job,submission,branch);
  const {metadata,rows,report}=prepareCommunityBank(job.id,submission);
+ const title=bankContributionTitle(metadata.name,rows.length);
  const dataPath='hfut-quiz_cf/public/'+metadata.file;
  git('fetch','origin','main');
  git('switch','--detach','origin/main');
@@ -120,13 +123,13 @@ async function processJob(job){
   writeFileSync(registryPath,JSON.stringify(registry,null,2)+'\n');
   writeFileSync(dataPath,JSON.stringify(rows,null,2)+'\n');
   git('add','--',registryPath,dataPath);
-  git('commit','-m','feat(banks): 收录社区贡献题库');
+  git('commit','-m',title);
   await check();
   git('push','origin','HEAD:refs/heads/'+branch);
  }
- const body=['社区题库投稿，必须由维护者人工审核后合并。','题量：'+rows.length+'；重复题组：'+report.duplicates.length+'；缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅按规范化题干文本比较，不保证完整）：'+(matches.length?matches.map(m=>m.id+'：'+m.count+' 题'+(m.sameName?'（同名）':'')).join('；'):'未发现明显重合。'),'来源、许可及公开署名见注册表；请核对答案、重合及公开授权。','未审核的 PR 不代表已收录。'].join('\n\n');
+ const body=['社区题库投稿，必须由维护者人工审核后合并。','课程：'+metadata.name,'题量：'+rows.length+'；重复题组：'+report.duplicates.length+'；缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅按规范化题干文本比较，不保证完整）：'+(matches.length?matches.map(m=>m.id+'：'+m.count+' 题'+(m.sameName?'（同名）':'')).join('；'):'未发现明显重合。'),'来源、许可及公开署名见注册表；请核对答案、重合及公开授权。','未审核的 PR 不代表已收录。'].join('\n\n');
  await check();
- gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title','feat(banks): 审核社区题库投稿','--body',body);
+ gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title',title,'--body',body);
  const created=findPR(branch);if(!created)throw Error('PR creation not confirmed');
  return reconcile(job,created);
 }

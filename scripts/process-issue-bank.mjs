@@ -1,3 +1,4 @@
+import {bankContributionTitle} from './bank-contribution-title.mjs';
 import {planSupplement} from './bank-supplements.mjs';
 import {parseExisting} from './bank-source.mjs';
 import {execFileSync} from 'node:child_process';
@@ -30,7 +31,7 @@ async function main(){
  if(open.length>=5||open.some(p=>p.body.includes('<!-- qbank-author:'+author+' -->'))){
   comment('当前待审核投稿较多，或你已有一份待审核投稿。请在审核结束后编辑本 Issue 重试。');return;
  }
- let form,questions,prepared,registry,dataPath,writeRegistryPath=registryPath,overlap=[];
+ let form,questions,prepared,registry,dataPath,writeRegistryPath=registryPath,overlap=[],targetName='';
  try{
   form=parseIssue(issue);
   questions=parseAttachment(await downloadAttachment(form.url),form.filename);
@@ -38,7 +39,7 @@ async function main(){
   if(form.mode==='append'){
    const targets=SUBJECTS.filter(s=>[s.id,s.name,s.shortName].some(v=>v&&normalize(v)===normalize(form.name)));
    if(targets.length!==1)throw Error('目标题库未找到或存在歧义，请填写网站科目 ID 或完整名称');
-   const target=targets[0];
+   const target=targets[0];targetName=target.name;
    writeRegistryPath='hfut-quiz_cf/src/config/bank-supplements.json';
    registry=JSON.parse(readFileSync(writeRegistryPath,'utf8'));
    const meta=registry.find(x=>x.subject===target.id);
@@ -73,6 +74,8 @@ async function main(){
   return;
  }
  const {metadata,rows,report}=prepared;
+ const courseName=form.mode==='append'?targetName:metadata.name;
+ const title=bankContributionTitle(courseName,report.added??rows.length,form.mode==='append');
  writeFileSync(writeRegistryPath,JSON.stringify(registry,null,2)+'\n');
  writeFileSync(dataPath,JSON.stringify(rows,null,2)+'\n');
  run('node',['--test','scripts/community-bank.test.mjs','scripts/issue-bank.test.mjs','scripts/bank-supplements.test.mjs']);
@@ -83,10 +86,10 @@ async function main(){
   const paths=git('diff','--name-only','HEAD...FETCH_HEAD').split('\n').sort();
   if(JSON.stringify(paths)!==JSON.stringify([writeRegistryPath,dataPath].sort())||git('show','FETCH_HEAD:'+dataPath)!==readFileSync(dataPath,'utf8').trimEnd()||git('show','FETCH_HEAD:'+writeRegistryPath)!==readFileSync(writeRegistryPath,'utf8').trimEnd())throw Error('既有投稿分支与当前内容不一致，请维护者检查');
  }else{
-  git('switch','-c',branch);git('commit','-m',form.mode==='append'?'feat(banks): 补充社区贡献题库':'feat(banks): 收录 Issue 贡献题库');git('push','origin','HEAD:refs/heads/'+branch);
+  git('switch','-c',branch);git('commit','-m',title);git('push','origin','HEAD:refs/heads/'+branch);
  }
- const body=['来自公开 Issue，必须人工核对答案、来源、授权和重复题后合并。','Closes #'+number,'题量：'+rows.length+'；本次新增：'+(report.added??rows.length)+'；跳过重复：'+(report.skipped??0)+'；跳过冲突：'+(report.conflictSkipped??0)+'；冲突原投稿序号：'+(report.conflictIndices?.join('、')||'无')+'；投稿重复题组：'+report.duplicates.length+'；投稿缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅文本比较）：'+(overlap.length?overlap.slice(0,8).join('；'):'未发现或不适用')+'。','来源、许可及署名见注册表。','<!-- qbank-author:'+author+' -->'].join('\n\n');
- gh('pr','create','--repo',repo,'--base','main','--head',branch,'--title',form.mode==='append'?'feat(banks): 审核社区题库增量投稿':'feat(banks): 审核 Issue 题库投稿','--body',body);
+ const body=['来自公开 Issue，必须人工核对答案、来源、授权和重复题后合并。','Closes #'+number,'课程：'+courseName,'题量：'+rows.length+'；本次新增：'+(report.added??rows.length)+'；跳过重复：'+(report.skipped??0)+'；跳过冲突：'+(report.conflictSkipped??0)+'；冲突原投稿序号：'+(report.conflictIndices?.join('、')||'无')+'；投稿重复题组：'+report.duplicates.length+'；投稿缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅文本比较）：'+(overlap.length?overlap.slice(0,8).join('；'):'未发现或不适用')+'。','来源、许可及署名见注册表。','<!-- qbank-author:'+author+' -->'].join('\n\n');
+ gh('pr','create','--repo',repo,'--base','main','--head',branch,'--title',title,'--body',body);
  const pr=find();if(!pr)throw Error('PR 创建未确认');
  comment('自动检查通过，已生成待审核 PR #'+pr.number+'。本次新增 '+(report.added??rows.length)+' 题，重复题组 '+report.duplicates.length+'，跳过重复 '+(report.skipped??0)+' 题，跳过冲突 '+(report.conflictSkipped??0)+' 题，缺解析 '+report.missingExplanation+' 题。人工审核合并并发布后才会正式收录。');
 }

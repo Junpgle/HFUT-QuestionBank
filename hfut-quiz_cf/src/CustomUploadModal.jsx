@@ -162,7 +162,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
       }, numericBank);
 
       reset();
-      onClose();
+      if (!fromExtension) onClose();
       setTimeout(() => alert('成功导入"' + displayName + '"，共 ' + totalQ + ' 道题目（' + lectures.length + ' 个章节）'), 100);
     } catch (err) {
       setError(err.message || '上传失败');

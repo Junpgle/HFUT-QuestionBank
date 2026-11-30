@@ -678,7 +678,11 @@ export const SubjectSelector = ({
                             await safeSet(getBankCacheKey(newSubject.id), bankData);
                             await safeSet('custom_subjects_list', updated);
                             setCustomSubjects(updated);
-                            if(fromExtensionImport) closeExtensionImport();
+                            if(fromExtensionImport) {
+                                closeExtensionImport();
+                                setSelectedSubject(newSubject.id);
+                                return;
+                            }
                             runLocalTransition(() => {
                                 setShowUploadModal(false);
                                 setSelectedSubject(newSubject.id);

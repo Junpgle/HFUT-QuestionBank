@@ -20,7 +20,9 @@ export function readCustomExtensionDraft(storage=globalThis.sessionStorage,now=D
     if(q.options.length<2||q.options.length>8||q.options.some(x=>!x.trim())||!Array.isArray(q.answer)||!q.answer.length||new Set(q.answer).size!==q.answer.length||q.answer.some(x=>!Number.isInteger(x)||x<0||x>=q.options.length)||(q.type==='single'&&q.answer.length!==1))fail();
    }else if(q.type==='judgment'){if(typeof q.answer!=='boolean')fail();}
    else if(typeof q.answer!=='string'||!q.answer.trim())fail();
-   return {type:q.type,question:q.question,options:q.options,answer:q.answer,explanation:q.explanation,category:q.category};
+   const category=q.category.trim()||'全部题目';
+   if(Object.prototype.hasOwnProperty.call(Object.prototype,category)||category==='prototype')fail();
+   return {type:q.type,question:q.question,options:q.options,answer:q.answer,explanation:q.explanation,category};
   });
   return {draft:{name:data.name.trim(),source:data.source,questions},error:''};
  }catch(e){return {draft:null,error:e.message||'扩展题库无法载入'};}

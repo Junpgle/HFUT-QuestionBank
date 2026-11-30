@@ -31,10 +31,17 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     <div aria-label="课程分类" className="flex gap-1.5 overflow-x-auto max-w-full no-scrollbar p-1.5 bg-white/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800 rounded-2xl shadow-sm">
                         {categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)} className={'shrink-0 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all '+(category===c?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>{c}</button>)}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <label htmlFor="bank-square-tag" className="text-xs font-bold text-slate-500 dark:text-slate-400">标签</label>
-                        <select id="bank-square-tag" value={tag} onChange={e=>setTag(e.target.value)} className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200">{tags.map(t=><option key={t}>{t}</option>)}</select>
-                        <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">共 {results.length} 个 · 已添加 {addedCount} 个</span>
+                    <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2 px-1">
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-1">标签</span>
+                        {tags.map(t => (
+                            <button key={t} type="button" aria-pressed={tag===t} onClick={()=>setTag(t)}
+                                className={'rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 '+(tag===t?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-400':'bg-white/70 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:border-blue-900')}>
+                                {t}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex justify-end px-1">
+                        <span className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">共 {results.length} 个 · 已添加 {addedCount} 个</span>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">

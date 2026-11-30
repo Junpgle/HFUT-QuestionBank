@@ -370,15 +370,6 @@ export const SubjectSelector = ({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-slate-100">我的题库</h2>
-                    <button type="button" onClick={openSquare} className="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-600 border border-blue-100 hover:border-blue-300 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all dark:bg-slate-900 dark:border-blue-900/50 dark:text-blue-400 dark:hover:bg-blue-950/40">
-                        <LibraryBig size={16} /> 题库广场 <ChevronRight size={14} />
-                    </button>
-                </div>
-                {!isGuest && !customizedSubjects.some(s => !s.isCustom) && (
-                    <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">还没有添加内置题库，前往题库广场选择需要学习的课程。</p>
-                )}
                 {/* 🏷️ 首页题库分类页签导航栏 (高颜值微交互) */}
                 <div className="flex justify-center items-center mb-8 md:mb-10 animate-fade-in relative z-20">
                     <div className="inline-flex p-1.5 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/80 rounded-2xl shadow-sm max-w-full overflow-x-auto no-scrollbar gap-1 sm:gap-2">
@@ -447,7 +438,7 @@ export const SubjectSelector = ({
                                 {!isCustom && !isEditingOrder && (
                                     <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }}
                                         className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1.5 sm:p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors z-20 dark:hover:bg-red-950/30"
-                                        title="移出我的题库（保留学习记录）" aria-label={'移出我的题库：' + subject.name}>
+                                        title="移出首页（保留学习记录）" aria-label={'移出首页：' + subject.name}>
                                         <MinusCircle size={16} />
                                     </button>
                                 )}
@@ -552,6 +543,27 @@ export const SubjectSelector = ({
                             </div>
                         );
                     })}
+                    
+                    <button
+                        type="button"
+                        onClick={openSquare}
+                        className="group relative overflow-hidden bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 min-h-[160px] sm:min-h-[200px] md:min-h-[220px] shadow-sm transition-all duration-300 border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl hover:-translate-y-1 text-left flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:hover:shadow-blue-900/5 dark:shadow-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 group-hover:opacity-100 transition-opacity blur-2xl dark:bg-blue-950/20 pointer-events-none"/>
+                        <div className="relative flex-1 flex flex-col w-full">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 md:mb-5 bg-blue-100 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400">
+                                <LibraryBig size={20} className="sm:w-6 sm:h-6 md:w-7 md:h-7"/>
+                            </div>
+                            <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-1 sm:mb-2 dark:text-slate-100">题库广场</h2>
+                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">浏览全部内置题库，按课程分类或标签查找并添加需要学习的题库。</p>
+                            <div className="mt-4 text-xs font-semibold text-slate-400 dark:text-slate-500">共 {allSubjects.filter(subject => !subject.isCustom).length} 个内置题库</div>
+                            <div className="mt-auto pt-4">
+                                <span className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/60 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
+                                    浏览全部题库 <ChevronRight size={16} className="transition-transform group-hover:translate-x-1"/>
+                                </span>
+                            </div>
+                        </div>
+                    </button>
                     
                     {/* 只有在“全部”或者“自建题库”分类下，才显示自定义本地上传及 AI 出题卡片，防止官方课程栏被无关卡片打乱 */}
                     {(!categories.includes(activeCategory) || activeCategory === '全部' || activeCategory === '自建题库') && (

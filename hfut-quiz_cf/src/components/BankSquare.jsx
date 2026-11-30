@@ -20,7 +20,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                 <header className="text-center flex flex-col items-center mb-8 mt-3">
                     <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/30 text-white rotate-3 dark:shadow-indigo-900/20"><LibraryBig className="w-7 h-7 md:w-10 md:h-10"/></div>
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">题库广场</h1>
-                    <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到我的题库</p>
+                    <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到首页</p>
                     {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
                 <div className="mb-6 space-y-3">
@@ -52,8 +52,8 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                             <div className="relative flex flex-wrap gap-1.5 mt-3 mb-5">
                                 {getBankTags(subject,aiFiles).map(t=><span key={t} className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
                             </div>
-                            <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出我的题库：':'添加到我的题库：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
-                                {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到我的题库'}
+                            <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
+                                {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到首页'}
                             </button>
                         </article>;
                     })}

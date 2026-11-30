@@ -27,7 +27,7 @@
 
 ### 刷题小站题库来源
 
-四份题库共 2948 题，来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。春季形势与政策保留 42 条上游原始解析；已为社会学与中国社会 223 题、走进汉字文化 250 题补充 AI 解析（其中 34 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核），形势与政策（2026春）新增前248题 AI 解析（31题标记待复核），其余 1361 题暂标暂无解析，答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-原序号`，不得重排。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
+四份题库共 2948 题，来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。春季形势与政策保留 42 条上游原始解析；已为社会学与中国社会 223 题、走进汉字文化 250 题补充 AI 解析（其中 34 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核），形势与政策（2026春）已新增348题 AI 解析（47题标记待复核，已处理至第382题），其余 1261 题暂标暂无解析，答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-原序号`，不得重排。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
 
 ### 智慧马院题库来源与内容许可
 

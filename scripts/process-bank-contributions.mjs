@@ -1,3 +1,4 @@
+import {drainBankContributionQueue} from './bank-contribution-queue.mjs';
 import {planSupplement} from './bank-supplements.mjs';
 import {parseExisting} from './bank-source.mjs';
 import {execFileSync} from 'node:child_process';
@@ -13,8 +14,9 @@ const supplementsPath='hfut-quiz_cf/src/config/bank-supplements.json';
 const command=(cmd,args)=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024}).trim();
 const git=(...args)=>command('git',args);
 const gh=(...args)=>command('gh',args);
-async function request(body){
+async function request(body,retry=0){
  const r=await fetch(endpoint,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+secret,...(body?{'Content-Type':'application/json'}:{})},method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{})});
+ if(r.status===429&&retry<2){await new Promise(resolve=>setTimeout(resolve,60000));return request(body,retry+1);}
  if(!r.ok)throw Error('Queue request failed: '+r.status+'; cf-ray='+(r.headers.get('cf-ray')||'none')+'; cf-mitigated='+(r.headers.get('cf-mitigated')||'none'));
  return r.json();
 }
@@ -128,13 +130,5 @@ async function processJob(job){
  const created=findPR(branch);if(!created)throw Error('PR creation not confirmed');
  return reconcile(job,created);
 }
-const {items}=await request();
-if(!Array.isArray(items))throw Error('Invalid contribution queue');
-let active=false;
-for(const job of items.filter(x=>x.status!=='pending')){
- if(await processJob(job))active=true;
-}
-if(!active){
- const next=items.find(x=>x.status==='pending');
- if(next)await processJob(next);
-}
+const outcome=await drainBankContributionQueue({list:()=>request(),processJob});
+console.log('Contribution queue:',outcome);

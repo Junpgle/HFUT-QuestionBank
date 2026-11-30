@@ -7,16 +7,17 @@ import {registerBankContributionRoutes} from './bank-contributions.js';
 const secret='a'.repeat(40),base='/api/bank-contributions',jobs='/api/bank-contribution-jobs';
 const q={type:'single',question:'TCP?',options:['一','二'],answer:'B'};
 const form={name:'计算机网络',category:'专业课程',sourceType:'个人整理',source:'原创练习',license:'允许公开',contributor:'学习者',hasRights:true,publishConsent:true,questions:[q]};
-function fixture(){
+function fixture({dispatchResult='requested',dispatchError=false}={}){
+ const dispatchCalls=[];
  const sqlite=new DatabaseSync(':memory:');
  sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE Users(id INTEGER PRIMARY KEY,email_verified INTEGER); INSERT INTO Users VALUES(1,1),(2,1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER,resumed_at TEXT);');
  sqlite.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
  const db={prepare(sql){const bound=(...args)=>({run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),first:async()=>sqlite.prepare(sql).get(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})});return {...bound(),bind:bound};}};
  const routes=new Map();
- registerBankContributionRoutes({get:(p,h)=>routes.set('GET '+p,h),post:(p,h)=>routes.set('POST '+p,h)});
+ registerBankContributionRoutes({get:(p,h)=>routes.set('GET '+p,h),post:(p,h)=>routes.set('POST '+p,h)},{dispatch:async()=>{dispatchCalls.push(true);if(dispatchError)throw Error('offline');return dispatchResult;}});
  const call=(method,path,data,uid=1,token='')=>routes.get(method+' '+path)({env:{DB:db,QBANK_CORRECTION_SECRET:secret},get:()=>({id:uid}),req:{text:async()=>JSON.stringify(data),header:k=>k==='Authorization'?token:undefined},header:()=>{},json:(data,status=200)=>({status,data})});
  const machine=(method,data)=>call(method,jobs,data,0,'Bearer '+secret);
- return {call,machine,sqlite};
+ return {call,machine,sqlite,dispatchCalls};
 }
 test('投稿鉴权、格式校验、账号隔离、限频和撤回',async()=>{
  const f=fixture();
@@ -71,4 +72,21 @@ test('增量投稿采用独立接口，目标校验与无新增反馈',async()=>
  const row=(await f.call('GET',base)).data.items[0];
  assert.equal(row.target_subject,'innovation');assert.equal(row.status,'closed');assert.equal(row.review_note,'没有新增题目');
  f.sqlite.close();
+});
+
+test('仅成功入队触发审核；通知失败时返回成功且不丢失投稿',async()=>{
+ const f=fixture({dispatchError:true});
+ assert.equal((await f.call('POST',base,form,0)).status,401);
+ assert.equal((await f.call('POST',base,{...form,publishConsent:false})).status,400);
+ assert.equal(f.dispatchCalls.length,0);
+ const r=await f.call('POST',base,form);
+ assert.equal(r.status,201);assert.equal(r.data.reviewTrigger,'manual');
+ assert.equal(f.dispatchCalls.length,1);
+ assert.equal((await f.call('POST',base,form)).status,409);
+ assert.equal(f.dispatchCalls.length,1);
+ assert.equal((await f.machine('GET')).data.items[0].id,r.data.id);
+ const other=await f.call('POST',base+'/append',{...form,name:'创新创业',targetSubject:'innovation'});
+ assert.equal(other.status,201);assert.equal(f.dispatchCalls.length,2);
+ f.sqlite.close();
+ const g=fixture();assert.equal((await g.call('POST',base,form)).data.reviewTrigger,'requested');g.sqlite.close();
 });

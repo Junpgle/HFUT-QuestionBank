@@ -1,3 +1,4 @@
+import {dispatchBankContribution} from './contribution-dispatch.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {LEGACY_TARGETS} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {MAX_BANK_BYTES,validateSubmission} from '../../hfut-quiz_cf/src/utils/communityBankContract.js';
@@ -18,7 +19,7 @@ async function authorized(c){
  for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
 const ownerFields="id,name,contributor,question_count,status,pr_number,created_at,json_extract(payload,'$.targetSubject') AS target_subject,json_extract(payload,'$.reviewNote') AS review_note";
-export function registerBankContributionRoutes(app){
+export function registerBankContributionRoutes(app,{dispatch=dispatchBankContribution}={}){
  const submit=async(c,append)=>{
   const uid=c.get('user')?.id;if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请登录'},401);
   let s;
@@ -28,7 +29,9 @@ export function registerBankContributionRoutes(app){
    const result=await c.env.DB.prepare("INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM BankContributions WHERE user_id=? AND created_at>datetime('now','-1 day'))<3 AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE user_id=? AND name=? AND status IN ('pending','processing','review'))")
     .bind(id,uid,s.name,s.contributor||'匿名用户',s.questions.length,JSON.stringify(s),uid,uid,s.name).run();
    if(result.meta.changes!==1)return send(c,{error:'同一课程已有待审核投稿，或今日投稿次数已达 3 次'},409);
-   return send(c,{success:true,id,...(s.targetSubject?{targetSubject:s.targetSubject}:{})},201);
+   let reviewTrigger='manual';
+   try{reviewTrigger=await dispatch(c.env);}catch{/* 已持久化，通知失败不影响投稿成功。 */}
+   return send(c,{success:true,id,reviewTrigger,...(s.targetSubject?{targetSubject:s.targetSubject}:{})},201);
   }catch{return send(c,{error:'投稿服务暂不可用，请稍后重试'},503);}
  };
  app.post('/api/bank-contributions',c=>submit(c,false));

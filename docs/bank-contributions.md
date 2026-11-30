@@ -7,8 +7,8 @@
 1. 备份 D1，先执行：
    `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0008_bank_contributions.sql`
 2. Worker 复用现有 QBANK_CORRECTION_SECRET，确认密钥已配置后手动部署 Worker。
-3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写）。新增仓库变量 QBANK_CONTRIBUTIONS_ENABLED=true，再手动运行 Bank contribution PRs，或等待整点后第 37 分钟的调度。
-4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。关闭 PR 后再次运行，确认状态同步。
+3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后自动启动 Bank contribution PRs，不再定时轮询。手动 Run workflow 仍可用于历史积压或故障恢复。
+4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。关闭 PR 后确认工作流自动运行、状态同步。
 5. 审核者必须核对来源、许可、正确答案、与已有题库重叠；不自动合并。通过正常 Release Please 发布前端，构建内容指纹自动更新缓存。
 
 注册表 hfut-quiz_cf/src/config/community-banks.json 和 public/community-<投稿编号>.json 共同构成正式数据。新题库稳定 ID 为 COMM-<投稿编号>-Q<序号>；追加题目时不得重新编号，章节 ID 也必须保持稳定。旧题库没有迁移；社区题库支持原有解析勘误流程。Worker 对新增社区科目从固定可信 GitHub main 注册表读取、缓存 5 分钟，已部署清单兜底，未知科目失败关闭；因此新题库合并后不必逐门重新部署 Worker。网络失败时未缓存的新科目暂不能云同步。队列每次只处理一份待审投稿，避免注册表冲突。GitHub PR 是公开的，包括审核前资料。账号撤回会取消未进入审核的记录，注销删除关联队列；已经公开的内容需要人工处理，无法保证删除所有副本。
@@ -34,3 +34,9 @@
 Worker 使用 Cloudflare 原生 Rate Limiting bindings，在 `wrangler.toml` 配置两个独立命名空间。普通新建/增量投稿、历史查询、撤回共用 IP 20 次/60 秒及已签名验证用户 ID 5 次/60 秒额度；失败请求也计入相应限额。IP 检查位于 JWT 校验之前，用户检查位于账号及隐私 D1 查询之前。只使用 Cloudflare 的 CF-Connecting-IP，不接受 X-Forwarded-For 自报地址。机器人队列接口使用独立 IP 计数键（20 次/60 秒），仍必须通过机器人密钥校验。OPTIONS 与其他站点 API 不限流。超限返回 429、Retry-After: 60、不可缓存提示；绑定异常时仅投稿相关接口返回 503，避免无保护放行。每天每账号最多成功投稿 3 次的 D1 硬限制不变。
 
 原生限流不需要额外 D1/KV 写入或新迁移；随 Worker 部署自动配置绑定（Wrangler >= 4.36，当前锁定版本 4.59.2）。计数按 Cloudflare 数据中心近似生效，不是全球精确硬上限；同一出口 IP 的校园网用户可能共享额度，可按实际使用情况调整。如果要在请求进入 Worker 前拦截流量，还需要在自定义域名的 Cloudflare WAF 配置边缘限速；原生绑定不能阻止已进入 Worker 的请求消耗请求额度。此变更不代替 GitHub Issue 渠道防刷。
+
+## 事件驱动审核（不再定时轮询）
+
+网站和扩展投稿在 D1 成功入队后，由 Worker 调用固定的 GitHub workflow_dispatch API（main 分支），不传题目、用户 ID 或其他凭据。仅成功入队才触发，未授权、格式错误、限流或重复投稿均不会启动工作流。GitHub 请求失败、超时或 Secret 缺失不撤销已保存投稿；界面提示已入队但需维护者手动启动。维护者在 Actions 的 Bank contribution PRs 中选择 main 运行即可恢复历史队列。部署后请手动运行一次以处理切换前的积压。
+
+本仓库 `contribution/bank-*` 审核 PR 合并或关闭后自动触发同一工作流，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub/Worker 故障或超过单次运行时间预算时使用手动恢复，不再安排周期性兜底。GitHub Issue 投稿与解析勘误工作流不变。

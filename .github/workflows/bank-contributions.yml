@@ -1,16 +1,23 @@
 name: Bank contribution PRs
 on:
-  schedule:
-    - cron: '37 * * * *'
   workflow_dispatch:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
 permissions:
   contents: read
-concurrency:
-  group: bank-contributions
-  cancel-in-progress: false
 jobs:
   process:
-    if: github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_CONTRIBUTIONS_ENABLED == 'true'
+    # 仅处理本仓库机器人的投稿 PR；始终 checkout 可信 main，不执行 PR 分支代码。
+    if: >-
+      github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_CONTRIBUTIONS_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.event.pull_request.head.ref, 'contribution/bank-')))
+    concurrency:
+      group: bank-contributions
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -23,7 +30,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify contribution contract
-        run: node --test scripts/community-bank.test.mjs scripts/bank-supplements.test.mjs
+        run: node --test scripts/community-bank.test.mjs scripts/bank-supplements.test.mjs scripts/bank-contribution-queue.test.mjs
       - name: Process contribution queue
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}

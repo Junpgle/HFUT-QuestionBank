@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.13.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.12.1...v5.13.0) (2026-11-30)
+
+
+### Features
+
+* **banks:** 增量补充走进汉字文化题目并完善题源标注 ([b97fc50](https://github.com/Junpgle/HFUT-QuestionBank/commit/b97fc508ab5402aef88792066f04eaa14d2d103d))
+
 ## [5.12.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.12.0...v5.12.1) (2026-11-30)
 
 

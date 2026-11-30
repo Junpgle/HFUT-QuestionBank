@@ -1,5 +1,8 @@
+import communityRegistry from '../hfut-quiz_cf/src/config/community-banks.json' with {type:'json'};
+import {COMMUNITY_SUBJECT,communityQuestionBelongs} from '../hfut-quiz_cf/src/utils/communityBankContract.js';
 // Pure allowlisted source mapping. Never accept a filename or code from a submission.
 export const files=Object.freeze({
+ ...Object.fromEntries(communityRegistry.filter(m=>COMMUNITY_SUBJECT.test(m.id)&&m.file===m.id+'.json').map(m=>[m.id,m.file])),
  ...Object.fromEntries(["cql-hanzi","cql-career","cql-sociology"].map(id=>[id,id+'.json'])),
  innovation:'innovation.json', maogai:'maogai_full.json', 'hgdmy-maogai':'hgdmy-maogai.json',
  'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',microfilm:'microfilm.json',
@@ -14,6 +17,7 @@ export function locate(data,subject,id){
  else if(subject==='english-culture'){rows=data.questions||data;getId=(q,i)=>'ENG-CUL-'+(q.source_problem_id||(i+1));}
  else if(Object.hasOwn(files,subject)&&subject.startsWith('cql-')){rows=data;getId=q=>q.id;}
  else if(subject==='microfilm'){rows=data;getId=q=>q.id;}
+ else if(Object.hasOwn(files,subject)&&communityQuestionBelongs(subject,id)){rows=data;getId=q=>q.id;}
  else if(subject==='cultural-relics'){rows=data;getId=(q,i)=>'RELICS-'+(i+1);}
  else if(Object.hasOwn(files,subject)&&subject.startsWith('hgdmy-')){rows=data;getId=q=>'HGD-'+subject.slice(6).toUpperCase()+'-'+q.id;}
  else throw Error('unknown subject');

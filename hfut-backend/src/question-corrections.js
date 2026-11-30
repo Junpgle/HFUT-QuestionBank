@@ -1,3 +1,4 @@
+import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
 // Corrections are private until an explicitly authorized public PR is opened.
 export const correctionIds={
  ...Object.fromEntries(["cql-hanzi","cql-career","cql-sociology"].map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),
@@ -11,8 +12,9 @@ const send=(c,data,status=200)=>{c.header('Cache-Control','no-store');return c.j
 const clean=(value,max)=>typeof value==='string'&&value.length<=max?value.trim():null;
 // Basic screening only; submitter must also verify that the public text contains no personal data.
 const publicText=s=>!/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&!/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s);
-export function validateCorrection(b){
- if(!b||!Object.hasOwn(correctionIds,b.subject)||typeof b.questionId!=='string'||!correctionIds[b.subject].test(b.questionId)||b.publishConsent!==true)return null;
+export function validateCorrection(b,communityRegistered=false){
+ if(!b||typeof b.questionId!=='string'||b.publishConsent!==true)return null;
+ if(!(Object.hasOwn(correctionIds,b.subject)&&correctionIds[b.subject].test(b.questionId))&&!(communityRegistered&&communityQuestionBelongs(b.subject,b.questionId)))return null;
  const stem=clean(b.stem,8000),original=clean(b.original,20000),proposed=clean(b.proposed,5000),reason=clean(b.reason,1000),alias=clean(b.contributor,24);
  if(!stem||original===null||!proposed||!reason||alias===null||proposed===original||!publicText(proposed)||!publicText(reason))return null;
  if(alias&&(!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias)||/\d{8,}/.test(alias)))return null;
@@ -33,7 +35,7 @@ export function registerCorrectionRoutes(app){
  app.post('/api/question-corrections',async c=>{
   const uid=c.get('user')?.id;
   try{
-   const b=await readBody(c),v=validateCorrection(b);
+   const b=await readBody(c),v=validateCorrection(b,await registeredCommunitySubject(b?.subject));
    if(!v)return send(c,{error:'请填写有效勘误、理由及公开确认；不得包含个人信息、链接或 HTML'},400);
    const id=crypto.randomUUID();
    const r=await c.env.DB.prepare("INSERT OR IGNORE INTO QuestionCorrections(id,user_id,subject,question_id,stem,original,proposed,reason,contributor) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM QuestionCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<10")

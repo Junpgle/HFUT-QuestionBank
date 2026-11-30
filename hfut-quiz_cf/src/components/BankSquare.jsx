@@ -1,9 +1,10 @@
+import {BankContribution} from './BankContribution.jsx';
 import {useLayoutEffect, useMemo, useState} from 'react';
 import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         window.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -27,6 +28,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到首页</p>
                     {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
+                <div className="mb-6"><BankContribution key={initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} user={currentUser} onRequireLogin={onRequireLogin}/></div>
                 <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
                         <Search size={18} className="text-slate-400 shrink-0"/>
@@ -60,6 +62,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                             </div>
                             <h2 className="relative text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-slate-100">{subject.name}</h2>
                             <p className="relative mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>
+                            {subject.contributor&&<p className="relative mt-2 text-xs text-slate-500 dark:text-slate-400">贡献者：{subject.contributor}</p>}
                             <div className="relative flex flex-wrap gap-1.5 mt-3 mb-5">
                                 {getBankTags(subject,aiFiles).map(t=><span key={t} className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
                             </div>

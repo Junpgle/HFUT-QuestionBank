@@ -1,3 +1,4 @@
+import { COMMUNITY_BANKS } from '../utils/communityBanks.js';
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
 import { MICROFILM_SUBJECT_ID, MICROFILM_CHAPTERS } from '../utils/microfilmBank.js';
 import { COURSE_QUIZ_BANKS } from '../utils/courseQuizBanks.js';
@@ -43,6 +44,7 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 // 早期已补充 AI 解析、但未逐题添加统一来源标记的题库，通过 tags 显式声明。
 // 其他题库继续由 Vite 根据实际数据中的 AI 标记自动识别。
 export const SUBJECTS = [
+  ...COMMUNITY_BANKS,
   ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站', ...(course.id === 'cql-hanzi' ? ['慕课'] : [])] })),
   {
     id: MICROFILM_SUBJECT_ID,

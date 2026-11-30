@@ -1,0 +1,34 @@
+name: Bank contribution PRs
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bank-contributions
+  cancel-in-progress: false
+jobs:
+  process:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_CONTRIBUTIONS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify contribution contract
+        run: node --test scripts/community-bank.test.mjs
+      - name: Process contribution queue
+        env:
+          GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        run: |
+          git config user.name "qbank-contributions[bot]"
+          git config user.email "qbank-contributions[bot]@users.noreply.github.com"
+          node scripts/process-bank-contributions.mjs

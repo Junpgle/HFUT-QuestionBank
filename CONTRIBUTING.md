@@ -4,6 +4,12 @@
 
 [在线使用](https://qbank.junpgle.me/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
 
+## 快速投稿（推荐）
+
+登录网站，打开题库广场 → 贡献题库，填写课程名称、来源与分享授权，选择已导入的自定义题库或上传 Qbank JSON，检查预览后提交。Excel / Word 可先导入本地再一键贡献。也可在首页自定义题库卡片点击上传图标直接进入投稿。可选择匿名署名，在账号与数据查看进度、撤回待处理投稿；无需 GitHub 账号或编程。维护者审核机器人 PR 后才发布。
+
+新社区题库使用共享注册表和通用加载器，旧题库保持原 ID。维护说明见 [社区题库投稿](docs/bank-contributions.md)。以下 GitHub Issue / PR 方式仍可作为备用，带图或超大题库请联系维护者。
+
 ## 1. 选择贡献方式
 
 | 我想做什么 | 推荐方式 |

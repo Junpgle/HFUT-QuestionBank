@@ -1,6 +1,8 @@
 export const getQuestionSubjectId = (questionId) => {
   const qid = String(questionId || '');
   if (!qid) return null;
+  const community=qid.match(/^COMM-([a-f0-9]{32})-Q[1-9]\d*$/);
+  if(community)return 'community-'+community[1];
   if (qid.startsWith('custom_')) {
     const idx = qid.lastIndexOf('-Q');
     return idx > 0 ? qid.slice(0, idx) : null;

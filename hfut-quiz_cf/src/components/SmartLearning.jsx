@@ -41,7 +41,7 @@ const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slat
 const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
 
-export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt}){
+export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[]}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
@@ -202,6 +202,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
       <SmartLearningSession
         q={displayQ}
         compareBank={bank}
+        attemptHistory={attemptHistory}
         brushedIds={brushedIds}
         favoriteIds={favoriteIds}
         onToggleFavorite={onToggleFavorite}
@@ -686,7 +687,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 }
 
 function SmartLearningSession({
-  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
+  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,onSkip,
@@ -791,6 +792,7 @@ function SmartLearningSession({
                 key={(isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id}
                 q={q}
                 compareBank={compareBank}
+                attemptHistory={attemptHistory}
                 brushedIds={brushedIds}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={onToggleFavorite}
@@ -921,7 +923,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 }
 
 function SmartLearningQuestion({
-  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,
+  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,onSkip,
@@ -943,7 +945,7 @@ function SmartLearningQuestion({
   const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
   const isFavorited=!!favoriteIds?.has(q.id);
-  const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]}/>;
+  const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
   const patch=p=>{if(!busy&&!isHistory)onAnswer({...answer,...p});};
   const chooseRating=rating=>{

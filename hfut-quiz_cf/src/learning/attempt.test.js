@@ -13,3 +13,10 @@ test('guessing right separates objective result and personal memory; hints and s
  assert.equal(learningAttempt({...q,type:'big'},task,{result:'self'},3,e).objective,false);
  assert.equal(learningAttempt(q,task,{result:'forgot'},1,e).isCorrect,false);
 });
+
+test('independent wrong recall persists wrong option content in original option order',()=>{
+ const question={...q,options:['吴金鼎','李济','安德森'],rawAnswer:[0]};
+ assert.deepEqual(learningAttempt(question,task,{result:'wrong',selected:[1]},1,e).wrongOptionTexts,['李济']);
+ assert.equal(learningAttempt(question,task,{result:'correct',selected:[0]},1,e).wrongOptionTexts,undefined);
+ assert.equal(learningAttempt(question,task,{result:'forgot'},1,e).wrongOptionTexts,undefined);
+});

@@ -29,7 +29,7 @@ import {UpdateNoticeModal} from './components/UpdateNoticeModal';
 import {DashboardHeader} from './components/DashboardHeader';
 import {DashboardSearchPanel} from './components/DashboardSearchPanel';
 import {QuestionCompare} from './components/QuestionCompare';
-import {searchQuestionBank} from './utils/questionSearch';
+import {searchQuestionBank,wrongSelectionTexts} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
 import {QuizSidebar} from './components/QuizSidebar';
@@ -2018,7 +2018,8 @@ function App() {
         setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
             id:attempt.attemptId,questionId:attempt.questionId,questionTitle:attempt.questionTitle,
             action:'answer',source:'smart-learning',isCorrect:attempt.personalCorrect,
-            objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp
+            objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp,
+            ...(Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
         },...prev]);
         if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
     };
@@ -2731,6 +2732,7 @@ function App() {
             action: 'answer',
             isCorrect,
             userAnswer: answerText,
+            ...(!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
             timestamp: new Date().toISOString(),
         }, ...prev]);
     };
@@ -3463,7 +3465,7 @@ function App() {
                                         return n;
                                     })}
                                     onFillSubmit={submitFillAnswer}
-                                    headerAction={(!isQuiz || isAnswered) && <QuestionCompare key={currentQ.id} current={currentQ} bank={allQuestionBank} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} />}
+                                    headerAction={(!isQuiz || isAnswered) && <QuestionCompare key={currentQ.id} current={currentQ} bank={allQuestionBank} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
                                 />
                                 <QuizNavControls
                                     currentIndex={currentIndex}
@@ -3615,7 +3617,7 @@ function App() {
     return (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

@@ -47,3 +47,30 @@ test('multiple-choice only matches incorrectly selected options, not correct cho
  const ranked=recommendRelatedQuestions(q,p,5,{selectedIndices:[0,1]});
  assert.deepEqual(ranked.filter(x=>x.matched).map(x=>x.question.id),['n1']);
 });
+
+test('historical confusion survives days, correct attempts, duplicate sync and works both ways',()=>{
+ const a={id:'a',question:'谁发现山东黑陶文化？',options:['吴金鼎','李济','安德森'],rawAnswer:[0],type:'single'};
+ const b={id:'b',question:'某考古研究主持人是谁？',options:['梁思永','李济'],rawAnswer:[1],type:'single'};
+ const c={id:'c',question:'另一项研究由谁主持？',options:['安德森','梁思永'],rawAnswer:[0],type:'single'};
+ const h=(id,questionId,userAnswer,timestamp,extra={})=>({id,questionId,userAnswer,timestamp,action:'answer',isCorrect:false,...extra});
+ const old=h('1','a','B','2026-11-25T08:00:00Z');
+ const history=[old,old,h('2','a','B','2026-11-26T08:00:00Z',{source:'smart-learning',objectiveCorrect:false}),h('3','a','C','2026-11-27T08:00:00Z'),h('4','a','A','2026-11-28T08:00:00Z',{isCorrect:true}),h('5','a','忘记了','2026-11-29T08:00:00Z'),h('6','a','B','2026-11-29T09:00:00Z',{objectiveCorrect:true})];
+ const ranked=recommendRelatedQuestions(a,[a,b,c],5,{attemptHistory:history});
+ assert.equal(ranked[0].question.id,'b');
+ assert.equal(ranked[0].historicalCount,2);
+ assert.ok(ranked[0].reason.includes('李济'));
+ assert.equal(ranked[1].historicalCount,1);
+ const reverse=recommendRelatedQuestions(b,[a,b,c],5,{attemptHistory:history})[0];
+ assert.equal(reverse.question.id,'a');
+ assert.equal(reverse.historicalCount,2);
+ assert.ok(reverse.reason.includes('此题曾错选'));
+ assert.equal(recommendRelatedQuestions(a,[a,b,c],5,{selectedIndices:[2],attemptHistory:history})[0].question.id,'c');
+});
+test('stored wrong option text takes precedence over letters after reordering',()=>{
+ const a={id:'a',question:'发现者是谁？',options:['李济','吴金鼎','安德森'],rawAnswer:[1],type:'single'};
+ const b={id:'b',question:'另一位研究者是谁？',options:['李济'],rawAnswer:[0],type:'single'};
+ const base={questionId:'a',action:'answer',isCorrect:false,timestamp:'2026-11-25T08:00:00Z',userAnswer:'B'};
+ const history=[{...base,id:'1',wrongOptionTexts:['李济']},{...base,id:'2',wrongOptionTexts:['吴金鼎']},{...base,id:'3',userAnswer:'A',questionTitle:'旧题干'}];
+ assert.equal(recommendRelatedQuestions(a,[a,b],5,{attemptHistory:history})[0].historicalCount,1);
+ assert.equal(recommendRelatedQuestions(a,[a,b],5,{attemptHistory:[]})[0].historicalCount,0);
+});

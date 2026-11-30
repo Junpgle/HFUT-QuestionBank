@@ -19,18 +19,20 @@ async function authorized(c){
 }
 const ownerFields="id,name,contributor,question_count,status,pr_number,created_at,json_extract(payload,'$.targetSubject') AS target_subject,json_extract(payload,'$.reviewNote') AS review_note";
 export function registerBankContributionRoutes(app){
- app.post('/api/bank-contributions',async c=>{
+ const submit=async(c,append)=>{
   const uid=c.get('user')?.id;if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请登录'},401);
   let s;
-  try{s=validateSubmission(await body(c)).submission;if(s.targetSubject&&!LEGACY_TARGETS.includes(s.targetSubject)&&!await registeredCommunitySubject(s.targetSubject))throw Error('目标题库不存在或暂不可用');}catch(e){return send(c,{error:e.message||'题库格式不合法'},400);}
+  try{s=validateSubmission(await body(c)).submission;if(Boolean(s.targetSubject)!==append)throw Error('投稿方式与请求路径不匹配');if(s.targetSubject&&!LEGACY_TARGETS.includes(s.targetSubject)&&!await registeredCommunitySubject(s.targetSubject))throw Error('目标题库不存在或暂不可用');}catch(e){return send(c,{error:e.message||'题库格式不合法'},400);}
   try{
    const id=crypto.randomUUID().replaceAll('-','');
    const result=await c.env.DB.prepare("INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM BankContributions WHERE user_id=? AND created_at>datetime('now','-1 day'))<3 AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE user_id=? AND name=? AND status IN ('pending','processing','review'))")
     .bind(id,uid,s.name,s.contributor||'匿名用户',s.questions.length,JSON.stringify(s),uid,uid,s.name).run();
    if(result.meta.changes!==1)return send(c,{error:'同一课程已有待审核投稿，或今日投稿次数已达 3 次'},409);
-   return send(c,{success:true,id},201);
+   return send(c,{success:true,id,...(s.targetSubject?{targetSubject:s.targetSubject}:{})},201);
   }catch{return send(c,{error:'投稿服务暂不可用，请稍后重试'},503);}
- });
+ };
+ app.post('/api/bank-contributions',c=>submit(c,false));
+ app.post('/api/bank-contributions/append',c=>submit(c,true));
  app.get('/api/bank-contributions',async c=>{
   const uid=c.get('user')?.id;if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请登录'},401);
   try{const r=await c.env.DB.prepare('SELECT '+ownerFields+' FROM BankContributions WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(uid).all();return send(c,{items:r.results||[]});}

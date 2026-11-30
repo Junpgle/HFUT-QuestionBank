@@ -51,10 +51,10 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
   setBusy(true);setMessage('');
   try{
    const {submission}=validateSubmission({name:target?.name||name,category:target?.category||category,targetSubject,sourceType,source,license,contributor:attribution.contributor,hasRights:rights,publishConsent:consent,questions:report.questions});
-   const r=await api.request('/bank-contributions','POST',submission);
-   if(!r?.success)throw Error('未确认投稿成功，请重试');
+   const r=await api.request(targetSubject?'/bank-contributions/append':'/bank-contributions','POST',submission);
+   if(!r?.success||(targetSubject&&r.targetSubject!==targetSubject))throw Error('未确认投稿成功，请重试');
    if(fromExtension)clearExtensionDraft();setHasExtension(false);setSent(true);setMessage('投稿已提交。请在账号与数据中查看审核状态。');
-  }catch(e){setMessage(e.message||'投稿失败');}
+  }catch(e){setMessage(targetSubject&&e.status===404?'增量投稿服务尚未部署，请联系维护者或稍后重试。':e.message||'投稿失败');}
   finally{setBusy(false);}
  };
  return <section className={panel}><button type="button" onClick={()=>{if(!user){onRequireLogin?.();return;}setOpen(v=>!v);}} className="w-full flex items-center justify-between gap-3 text-left"><span className="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-slate-100"><UploadCloud size={18} className="text-blue-600"/> 贡献题库</span><ChevronDown size={18} className={'text-slate-400 transition-transform '+(open?'rotate-180':'')}/></button>
@@ -64,7 +64,7 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
  <label className="block space-y-1">投稿方式<select className={field} disabled={busy||sent} value={targetSubject} onChange={e=>{setTargetSubject(e.target.value);setConsent(false);}}><option value="">创建新题库</option>{officialSubjects.map(s=><option key={s.id} value={s.id}>补充 · {s.name}</option>)}</select></label>
  {target&&<p className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-3 text-xs text-blue-700 dark:text-blue-300">将补充至「{target.name}」。机器人会跳过重复题与答案/选项冲突题，只将新增题目提交人工审核，原有题目和学习记录不变。</p>}
  {!target&&<label className="block space-y-1">课程名称<input required maxLength={100} className={field} value={name} onChange={e=>{setName(e.target.value);setConsent(false);}}/></label>}
- <div className="grid sm:grid-cols-2 gap-3">{!target&&<label className="block space-y-1">分类<select className={field} value={category} onChange={e=>setCategory(e.target.value)}>{CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>}<label className="block space-y-1">来源类型<select className={field} value={sourceType} onChange={e=>setSourceType(e.target.value)}>{SOURCES.map(x=><option key={x}>{x}</option>)}</select></label></div>
+ <div className="grid sm:grid-cols-2 gap-3">{!target&&<label className="block space-y-1">分类<select className={field} value={category} onChange={e=>{setCategory(e.target.value);setConsent(false);}}>{CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>}<label className="block space-y-1">来源类型<select className={field} value={sourceType} onChange={e=>{setSourceType(e.target.value);setConsent(false);}}>{SOURCES.map(x=><option key={x}>{x}</option>)}</select></label></div>
  <label className="block space-y-1">题目来源（课程、学期、原始链接或作者）<textarea required maxLength={500} rows={2} className={field} value={source} onChange={e=>{setSource(e.target.value);setConsent(false);}}/></label>
  <label className="block space-y-1">分享授权或许可说明<input required maxLength={300} className={field} placeholder="例如：本人原创并允许非商业公开分享" value={license} onChange={e=>{setLicense(e.target.value);setConsent(false);}}/></label>
  {hasExtension&&<div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-3 text-sm text-blue-700 dark:text-blue-300 flex flex-wrap items-center justify-between gap-2"><span>已从学习通扩展载入 {report.questions.length} 道题，无需重新选择文件。</span><button type="button" onClick={clear} className="underline text-xs">清除草稿 / 更换题库</button></div>}

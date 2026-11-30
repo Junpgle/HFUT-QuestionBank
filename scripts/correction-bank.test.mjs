@@ -24,3 +24,12 @@ test('rejects unknown or ambiguous IDs and path injection',()=>{
  assert.throws(()=>locate([{id:'Q2'},{id:'Q2'}],'hgdmy-mayuan','HGD-MAYUAN-Q2'),/ambiguous/);
  assert.equal(serializeBank([{a:1}],'[{"a":1}]'),'[{"a":1}]');
 });
+
+test('增量题目勘误只修改增量解析，保留原题和贡献者',()=>{
+ const id='SUP-innovation-'+'a'.repeat(32)+'-Q1';
+ const data=[{id,question:'题干',explanation:'旧解析',rawAnswer:[0],contribution:{id:'a'.repeat(32),contributor:'原贡献者'}}];
+ const r={...base,subject:'innovation',question_id:id};
+ assert.equal(applyCorrection(data,r),'旧解析');
+ assert.equal(data[0].explanation,'新解析');assert.equal(data[0].contribution.contributor,'原贡献者');
+ assert.equal(data[0].id,id);assert.deepEqual(data[0].rawAnswer,[0]);
+});

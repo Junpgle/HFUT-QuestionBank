@@ -31,7 +31,7 @@ export function parseCulturalRelicsJson(data) {
     return {
       id: 'RELICS-' + (i + 1),
       type: q.type, question: q.question, options, rawAnswer,
-      explanation: q.explanation, memoryKeywords, category: RELICS_CHAPTERS[0].name, lectureId: 1,
+      explanation: q.explanation, explanationCorrection: q.explanationCorrection, memoryKeywords, category: RELICS_CHAPTERS[0].name, lectureId: 1,
     };
   }) };
 }

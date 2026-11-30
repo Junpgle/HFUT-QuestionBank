@@ -6,7 +6,8 @@ export const CURRENT_APP_VERSION = packageInfo.version;
 export const LEADERBOARD_LIMIT = 50;
 export const GITHUB_BASE = 'https://raw.githubusercontent.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank/refs/heads/main/questions/';
 export const REPORT_URL = '/#/report';
-export const BANK_CACHE_VERSION = 10;
+// Formal frontend releases invalidate bank data, including reviewed corrections.
+export const BANK_CACHE_VERSION = 10000000 + packageInfo.version.split('.').slice(0,3).reduce((n,v)=>n*1000+(Number.parseInt(v,10)||0),0);
 
 export const LECTURES = [
   { id: 1, name: '第一讲：创新创业概述', file: '创新创业基础第一讲习题.xlsx' },

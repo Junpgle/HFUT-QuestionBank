@@ -22,6 +22,7 @@ import MemoryReport from './MemoryReport';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
+import {QuestionCorrection} from './QuestionCorrection.jsx';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {QuestionCompare} from './QuestionCompare';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
@@ -1218,6 +1219,7 @@ function SmartLearningQuestion({
               <Markdown content={q.explanation} memoryKeywords={q.memoryKeywords}/>
             </div>
           )}
+          <QuestionCorrection question={q}/>
         </div>
       )}
     </>

@@ -1,0 +1,15 @@
+# 题库勘误与审核工作流
+
+内置题库答后可提交完整替代解析和勘误理由。用户自愿填写公开昵称（留空匿名），单独同意将内容、理由及署名公开于 GitHub PR。普通用户不能直接修改题库；D1 仅保存队列和状态，正式 JSON 是唯一发布来源。当前仅处理解析，不自动修改题干、选项和标准答案。每科目每批最多 10 道不同的题，每小时最多创建一个该科目的待审 PR。已存在待审 PR 则等待。按稳定 ID 及原题干、旧解析校验，旧版本冲突不自动覆盖。
+
+审核者在 PR 中查看原解析、建议、理由及贡献者。合并后，题目 JSON 的 explanationCorrection.contributor 显示于普通及智能学习答案解析旁。审核 PR 可以修改建议解析，但如采纳请保留 explanationCorrection.id 和 contributor；如果取消某一题修订，请恢复原解析与元数据。只有人工合并后、正式前端版本发布才会展示新解析。已采纳状态不代表已经上线。前端发布版本用于刷新题库缓存。
+
+## 启用步骤（维护者）
+
+1. 备份 D1，进入 hfut-backend 执行 `npx wrangler d1 execute hfut-db --remote --file=./migrations/0007_question_corrections.sql`，然后通过 `npx wrangler secret put QBANK_CORRECTION_SECRET` 配置至少 32 字符随机密钥，手动部署 Worker。
+2. GitHub Actions Secrets 中设置同值 QBANK_CORRECTION_SECRET，以及仅限本仓库、Contents / Pull requests 读写的细粒度 PAT QBANK_CORRECTION_GITHUB_TOKEN。凭据仅用于可信 main 的工作流，绝不能放到前端或日志。PAT 允许生成 PR 后正常触发现有 CI。
+3. 在 GitHub Actions Variables 设置 QBANK_CORRECTIONS_ENABLED=true，先使用独立测试账号提交一条无个人信息的测试勘误，再手动运行 Question correction PRs。确认自动创建的 PR 只修改对应 JSON，未合并前正式题库不变。关闭测试 PR 并再次运行，确认状态。随后按现有 Release Please 流程发布前端。
+4. 每小时工作流对已创建 PR 的合并/关闭状态进行同步，用户可在账号与数据页面查看最近 100 条勘误、撤回尚未进入处理的申请。已公开 PR 无法通过撤回直接删除，需联系维护者。
+5. PR 是公开的，未审核的提交文本也可能可见。用户提交前须单独确认；过滤器只拦截部分常见的个人信息和链接，不能保证完全识别。维护者应及时处理滥用及删除请求，禁止自动合并机器人 PR。
+
+验证：`node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs`；按 Smart learning checks 运行现有构建及浏览器测试。不要对生产账号进行批量测试。

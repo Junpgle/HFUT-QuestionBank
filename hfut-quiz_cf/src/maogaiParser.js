@@ -57,6 +57,7 @@ export const parseEnglishCultureJson = (data) => {
       options,
       rawAnswer,
       explanation: q.explanation || '暂无解析',
+      explanationCorrection: q.explanationCorrection,
       category: categoryName,
       lectureId: chId,
     },'english-culture',q.memoryKeywords));
@@ -102,6 +103,7 @@ export const parseHgdmyMaogaiJson = (data) => {
       options,
       rawAnswer,
       explanation: q.analysis || '暂无解析',
+      explanationCorrection: q.explanationCorrection,
       category: '全部题目',
       lectureId: 1,
     },'hgdmy-maogai',q.memoryKeywords));
@@ -206,6 +208,7 @@ export const parseMaogaiJson = (data) => {
       options,
       rawAnswer: rawAnswer.sort((a, b) => a - b),
       explanation: q['解析'] || '暂无解析',
+      explanationCorrection: q.explanationCorrection,
       category: chapterMap[chKey] || `第${chKey}章`,
       lectureId: chId,
     },'maogai',q.memoryKeywords));

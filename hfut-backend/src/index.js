@@ -1,3 +1,4 @@
+import {registerCorrectionRoutes} from './question-corrections.js';
 import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
 import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
@@ -87,7 +88,8 @@ app.use('/api/*', async (c, next) => {
     '/api/password-reset/confirm',
     '/api/getWrongQuestionRanking',
     '/api/recoverOutageStats',
-    '/api/SystemConfig'
+    '/api/SystemConfig',
+    '/api/correction-jobs'
   ];
 
   if (publicPaths.includes(path)) {
@@ -119,7 +121,7 @@ app.use('/api/*', async (c, next) => {
       const privacy=await readPrivacyStatus(c.env.DB,payload.id);
       if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
       c.set('privacy',privacy);
-      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
     }
     await next();
   } catch (e) {
@@ -687,5 +689,6 @@ registerLearningRoutes(app);
 registerSiteMetricsRoutes(app);
 registerPasswordResetRoutes(app);
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
+registerCorrectionRoutes(app);
 
 export default app

@@ -316,7 +316,7 @@ export function parseSmartAcademyBank(raw,subject){
       options=[blankCount===1?answer.replace(/[;；]/g,' / '):answer];rawAnswer=[0];
     }
     if(!['single','multiple','judgment','fill'].includes(type)||!Array.isArray(options)||!rawAnswer.length||rawAnswer.some(i=>!Number.isInteger(i)||i<0||i>=options.length))continue;
-    const question={id:'HGD-'+subject.smartAcademySlug.toUpperCase()+'-'+q.id,type,question:q.question,options,rawAnswer,explanation:q.explanation||'暂无解析',category:q.chapter,lectureId,source:'智慧马院',originalSource:q.source||'学习通·学生自测',sourceId:q.id,sourceUrl:'https://github.com/SaltGardenia/HFUT-CS-Online/blob/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks/'+subject.smartAcademySlug+'.json',sourceLicense:'CC BY-NC-SA 4.0'};
+    const question={id:'HGD-'+subject.smartAcademySlug.toUpperCase()+'-'+q.id,type,question:q.question,options,rawAnswer,explanation:q.explanation||'暂无解析',explanationCorrection:q.explanationCorrection,category:q.chapter,lectureId,source:'智慧马院',originalSource:q.source||'学习通·学生自测',sourceId:q.id,sourceUrl:'https://github.com/SaltGardenia/HFUT-CS-Online/blob/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks/'+subject.smartAcademySlug+'.json',sourceLicense:'CC BY-NC-SA 4.0'};
     (bank[lectureId]??=[]).push(withMemoryKeywords(question,subject.id,q.memoryKeywords));
   }
   return bank;

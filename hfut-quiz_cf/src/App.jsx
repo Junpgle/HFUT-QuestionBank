@@ -1113,7 +1113,7 @@ function App() {
                 if (subject.smartAcademySlug) {
                     setBankProgress('正在加载智慧马院题库...');
                     try {
-                        const res=await fetch('/'+subject.file+'?revision=cs-online-1');
+                        const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
                         if(!res.ok)throw new Error(`HTTP ${res.status}`);
                         const parsed=parseSmartAcademyBank(await res.json(),subject);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
@@ -1129,7 +1129,7 @@ function App() {
                 if (subject.id === 'maogai') {
                     setBankProgress('正在加载毛概题库...');
                     try {
-                        const url = '/maogai_full.json?revision=keywords-1';
+                        const url = '/maogai_full.json?revision='+BANK_CACHE_VERSION;
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1155,7 +1155,7 @@ function App() {
                 if (subject.id === 'hgdmy-maogai') {
                     setBankProgress('正在加载马院毛概题库...');
                     try {
-                        const url = '/hgdmy-maogai.json?revision=keywords-1';
+                        const url = '/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION;
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1181,7 +1181,7 @@ function App() {
                 if (subject.id === 'english-culture') {
                     setBankProgress('正在加载英语国家社会与文化题库...');
                     try {
-                        const url = '/english-culture.json?revision=keywords-1';
+                        const url = '/english-culture.json?revision='+BANK_CACHE_VERSION;
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1207,7 +1207,7 @@ function App() {
                 if (subject.id === RELICS_SUBJECT_ID) {
                     setBankProgress('正在加载文物精品与中华文明题库...');
                     try {
-                        const url = '/cultural-relics.json?revision=keywords-1';
+                        const url = '/cultural-relics.json?revision='+BANK_CACHE_VERSION;
                         const res = await fetch(url);
                         if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const rawJson = await res.json();
@@ -1311,7 +1311,7 @@ function App() {
         }
         if (subject.smartAcademySlug) {
             try {
-                const res=await fetch('/'+subject.file+'?revision=cs-online-1',{cache:'reload'});
+                const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'reload'});
                 if(!res.ok)throw new Error(`HTTP ${res.status}`);
                 const parsed=parseSmartAcademyBank(await res.json(),subject);
                 if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
@@ -1326,7 +1326,7 @@ function App() {
         }
         if (subject.id === 'maogai') {
             try {
-                const url = '/maogai_full.json?revision=keywords-1';
+                const url = '/maogai_full.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
@@ -1350,7 +1350,7 @@ function App() {
         }
         if (subject.id === 'hgdmy-maogai') {
             try {
-                const url = '/hgdmy-maogai.json?revision=keywords-1';
+                const url = '/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
@@ -1374,7 +1374,7 @@ function App() {
         }
         if (subject.id === 'english-culture') {
             try {
-                const url = '/english-culture.json?revision=keywords-1';
+                const url = '/english-culture.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
@@ -1398,7 +1398,7 @@ function App() {
         }
         if (subject.id === RELICS_SUBJECT_ID) {
             try {
-                const url = '/cultural-relics.json?revision=keywords-1';
+                const url = '/cultural-relics.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();

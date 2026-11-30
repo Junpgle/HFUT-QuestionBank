@@ -1,5 +1,6 @@
 import { BookOpen, MessageSquare, Send } from 'lucide-react';
 import { Markdown } from './Markdown';
+import { QuestionCorrection } from './QuestionCorrection.jsx';
 
 export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newComment,setNewComment,submitLocalNote,formatDate}) {
     const noteList = Array.isArray(customNotes?.[currentQ.id]) ? customNotes[currentQ.id] : [];
@@ -12,6 +13,7 @@ export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newC
               <BookOpen size={18} className="text-indigo-600 dark:text-indigo-400" /> <span>答案解析</span>
             </div>
             <Markdown content={hasExplanation ? currentQ.explanation : '暂无解析'} memoryKeywords={currentQ.memoryKeywords} size="sm" className="text-indigo-800 leading-relaxed opacity-90 text-sm md:text-base flex-1 dark:text-indigo-200" />
+            <QuestionCorrection question={currentQ}/>
           </div>
         )}
         <div className="animate-enter bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-200 scroll-mt-24 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800" ref={commentSectionRef}>

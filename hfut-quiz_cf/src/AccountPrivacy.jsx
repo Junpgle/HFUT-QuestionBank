@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
+import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
 import {applyTheme,getThemeMode,initThemeListener,destroyThemeListener} from './utils/theme';
 import localforage from 'localforage';
@@ -96,6 +97,7 @@ export default function AccountPrivacy(){
  <Row icon={Download} title="下载个人数据" description="导出云端学习记录、历史贡献及授权信息（JSON）"><button onClick={exportData} disabled={!!busy} className={secondary}>{busy==='export'?<Loader2 size={16} className="animate-spin"/>:<Download size={16}/>}下载数据</button></Row>
  <Row icon={UserRound} title="学习数据报表" description={accepted?'查看'+(cloud?'云端及本地':'本地')+'学习记录':'确认账号协议后可查看学习报表，仍可下载个人数据。'}>{accepted&&<a href="#/report" className={secondary}>查看报表<ChevronRight size={15}/></a>}</Row>
  </Section>
+ {accepted&&<CorrectionHistory/>}
  <Section title="账号操作"><Row icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
  </div></div>
  </>}

@@ -1,3 +1,4 @@
+import {BANK_CACHE_VERSION} from '../config/quizConfig.js';
 import {withMemoryKeywords} from './deriveMemoryKeywords.js';
 
 const chapters = ['1','2','3','4','5','6','7','99'];
@@ -29,7 +30,7 @@ export function parseInnovationJson(bank) {
 }
 
 export async function loadInnovationBank(options) {
-  const response = await fetch('/innovation.json?revision=1', options);
+  const response = await fetch('/innovation.json?revision='+BANK_CACHE_VERSION, options);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return parseInnovationJson(await response.json());
 }

@@ -136,7 +136,7 @@ export function QuizQuestionPanel({
           )}
           {onToggleMastered && (
             <QuestionStatusButton
-              key={questionKey}
+              key={'mastered:'+questionKey}
               label={isMastered
                 ? '已掌握'
                 : correctStreak > 0 && masterThreshold > 1
@@ -160,7 +160,7 @@ export function QuizQuestionPanel({
               <CheckCircle size={15} aria-hidden="true" className={isMastered ? 'text-green-600 dark:text-green-400' : ''} />
             </QuestionStatusButton>
           )}
-          {onToggleFavorite && <QuestionFavoriteButton key={questionKey} isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
+          {onToggleFavorite && <QuestionFavoriteButton key={'favorite:'+questionKey} isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
         </div>
       </div>
       <h2

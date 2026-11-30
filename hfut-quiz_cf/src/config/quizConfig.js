@@ -40,6 +40,8 @@ export const ENGLISH_CULTURE_CHAPTERS = [
   { id: 3, name: '作业三' },
 ];
 
+// 早期已补充 AI 解析、但未逐题添加统一来源标记的题库，通过 tags 显式声明。
+// 其他题库继续由 Vite 根据实际数据中的 AI 标记自动识别。
 export const SUBJECTS = [
   ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站', ...(course.id === 'cql-hanzi' ? ['慕课'] : [])] })),
   {
@@ -64,7 +66,7 @@ export const SUBJECTS = [
     icon: '🚀',
     description: '7个章节 + 经典旧题库，涵盖创新创业基础全部内容',
     file: 'innovation.json',
-    tags: ['课程习题'],
+    tags: ['课程习题', 'AI 解析'],
     lectures: LECTURES,
     getChapters: (bank) => LECTURES.filter((l) => bank[l.id]?.length),
     getChapterName: (id) => LECTURES.find((l) => l.id === id)?.name || `章节${id}`,
@@ -113,7 +115,7 @@ export const SUBJECTS = [
     icon: '🏺',
     description: '254 道题，涵盖考古遗址、青铜器、玉器、古代音乐与天文历法，附完整解析',
     file: 'cultural-relics.json',
-    tags: ['综合自测', '慕课'],
+    tags: ['综合自测', '慕课', 'AI 解析'],
     lectures: RELICS_CHAPTERS,
     getChapters: (bank) => RELICS_CHAPTERS.filter(ch => bank[ch.id]?.length),
     getChapterName: () => '全部题目',
@@ -126,7 +128,7 @@ export const SUBJECTS = [
     icon: '🌍',
     description: '3个作业章节，涵盖英语国家社会与文化全部内容',
     file: 'english-culture.json',
-    tags: ['课程作业', '跨选'],
+    tags: ['课程作业', '跨选', 'AI 解析'],
     chapters: ENGLISH_CULTURE_CHAPTERS,
     getChapters: (bank) => ENGLISH_CULTURE_CHAPTERS.filter((ch) => bank[ch.id]?.length),
     getChapterName: (id) => ENGLISH_CULTURE_CHAPTERS.find((ch) => ch.id === id)?.name || `章节${id}`,

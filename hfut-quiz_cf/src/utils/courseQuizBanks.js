@@ -3,17 +3,6 @@ import {withMemoryKeywords} from './deriveMemoryKeywords.js';
 // 题号使用源文件原始顺序；新增题目必须追加，不得重排。
 export const COURSE_QUIZ_BANKS=[
   {
-    "id": "cql-xingce-2026-spring",
-    "name": "合工大智慧马院-形势与政策（2026春）",
-    "shortName": "形势与政策（2026春）",
-    "category": "思想政治",
-    "icon": "🏛️",
-    "questionCount": 1651,
-    "file": "cql-xingce-2026-spring.json",
-    "sourceUrl": "https://github.com/course-quiz-lab/banks-hfut/blob/main/src/hgdmyxs/xsyzc2026.json",
-    "sourceAuthor": "学习通"
-  },
-  {
     "id": "cql-hanzi",
     "name": "走进汉字文化",
     "shortName": "走进汉字文化",

@@ -1,6 +1,6 @@
 // Pure allowlisted source mapping. Never accept a filename or code from a submission.
 export const files=Object.freeze({
- ...Object.fromEntries(["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].map(id=>[id,id+'.json'])),
+ ...Object.fromEntries(["cql-hanzi","cql-career","cql-sociology"].map(id=>[id,id+'.json'])),
  innovation:'innovation.json', maogai:'maogai_full.json', 'hgdmy-maogai':'hgdmy-maogai.json',
  'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',microfilm:'microfilm.json',
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,'hgdmy-'+s+'.json']))

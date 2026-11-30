@@ -6,7 +6,10 @@ import {getQuestionSubjectId} from './questionId.js';
 import {correctionIds} from '../../../hfut-backend/src/question-corrections.js';
 import {locate} from '../../../scripts/correction-bank.mjs';
 
-test('刷题小站四份题库结构、题量、ID 和勘误定位',()=>{
+test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
+  assert.ok(!COURSE_QUIZ_BANKS.some(s=>s.id==='cql-xingce-2026-spring'));
+  assert.equal(getQuestionSubjectId('CQL-XINGCE-2026-SPRING-1'),'cql-xingce-2026-spring');
+  assert.equal(correctionIds['cql-xingce-2026-spring'],undefined);
   let total=0,explained=0;
   for(const subject of COURSE_QUIZ_BANKS){
     const raw=JSON.parse(readFileSync(new URL('../../public/'+subject.file,import.meta.url),'utf8'));
@@ -20,6 +23,6 @@ test('刷题小站四份题库结构、题量、ID 和勘误定位',()=>{
       if(q.explanation!=='暂无解析')explained++;
     }
   }
-  assert.equal(total,2948);
-  assert.ok(explained>=42);
+  assert.equal(total,1297);
+  assert.equal(explained,1297);
 });

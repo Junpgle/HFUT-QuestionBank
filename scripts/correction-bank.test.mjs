@@ -20,6 +20,7 @@ for(const [subject,question_id,data] of cases)test(subject+' only changes explan
 });
 test('rejects unknown or ambiguous IDs and path injection',()=>{
  assert.throws(()=>bankPath('../../README'));
+ assert.throws(()=>bankPath('cql-xingce-2026-spring'),/unknown subject/);
  assert.throws(()=>locate([{id:'Q2'},{id:'Q2'}],'hgdmy-mayuan','HGD-MAYUAN-Q2'),/ambiguous/);
  assert.equal(serializeBank([{a:1}],'[{"a":1}]'),'[{"a":1}]');
 });

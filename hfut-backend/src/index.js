@@ -587,7 +587,7 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     const limit = parseInt(c.req.query('limit') || '20');
     const subject = c.req.query('subject');
 
-    let querySql = 'SELECT * FROM QuestionStats WHERE error_count > 0';
+    let querySql = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
     let params = [];
 
     if (subject === 'maogai') {

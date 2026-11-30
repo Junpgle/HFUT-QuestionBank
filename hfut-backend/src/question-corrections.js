@@ -1,6 +1,6 @@
 // Corrections are private until an explicitly authorized public PR is opened.
 export const correctionIds={
- ...Object.fromEntries(["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"].map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),
+ ...Object.fromEntries(["cql-hanzi","cql-career","cql-sociology"].map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),
  innovation:/^(L[1-7]-\d+|OLD-99-\d+)$/, maogai:/^MG-\d+$/,
  'hgdmy-maogai':/^HGD-MG-\d+$/, 'english-culture':/^ENG-CUL-\d+$/,
  'cultural-relics':/^RELICS-\d+$/, microfilm:/^MICROFILM-[1-9]\d*$/,

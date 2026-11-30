@@ -81,8 +81,10 @@ async function processBatch(rows){
   await reconcile(valid,pr);
  }finally{rmSync(dir,{recursive:true,force:true});}
 }
-const {items}=await api();
-if(!Array.isArray(items))throw Error('Invalid correction queue response');
+const response=await api();
+if(!Array.isArray(response.items))throw Error('Invalid correction queue response');
+// 下架题库的历史勘误保留，但暂停自动处理，避免阻塞其他题库或重新公开源文件。
+const items=response.items.filter(r=>r.subject!=='cql-xingce-2026-spring');
 console.log('Authenticated correction queue connection successful. Queue entries: '+items.length);
 const busy=new Set();
 for(const rows of Object.values(by(items.filter(r=>r.status==='review'),'pr_number'))){

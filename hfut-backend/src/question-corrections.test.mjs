@@ -5,7 +5,7 @@ const base={subject:'innovation',questionId:'L1-2',stem:'题干',original:'旧�
 test('requires specific authorization and validates public alias',()=>{
  assert.equal(validateCorrection(base).contributor,'同学A');
  assert.equal(validateCorrection({...base,contributor:''}).contributor,'匿名用户');
- for(const patch of [{publishConsent:false},{questionId:'../../x'},{subject:'custom_1'},{contributor:'x@example.com'},{proposed:'https://bad.example/'},{reason:'<img>'},{proposed:'旧解析'}])assert.equal(validateCorrection({...base,...patch}),null);
+ for(const patch of [{publishConsent:false},{questionId:'../../x'},{subject:'custom_1'},{subject:'cql-xingce-2026-spring',questionId:'CQL-XINGCE-2026-SPRING-1'},{contributor:'x@example.com'},{proposed:'https://bad.example/'},{reason:'<img>'},{proposed:'旧解析'}])assert.equal(validateCorrection({...base,...patch}),null);
 });
 
 import {DatabaseSync} from 'node:sqlite';

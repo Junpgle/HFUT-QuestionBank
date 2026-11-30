@@ -464,10 +464,10 @@ test.describe('wide touch hand layouts',()=>{
   await expect(first).toBeVisible();
   const left=button(page,'切换为左手布局'),right=button(page,'切换为右手布局');
   await expect(left).toBeVisible();
-  expect((await actions.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+  await expect.poll(async()=>(await actions.boundingBox()).x-(await question.boundingBox()).x).toBeGreaterThan(0);
   await left.click();await expect(right).toBeVisible();
-  expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
-  expect((await sidebar.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+  await expect.poll(async()=>(await actions.boundingBox()).x-(await question.boundingBox()).x).toBeLessThan(0);
+  await expect.poll(async()=>(await sidebar.boundingBox()).x-(await question.boundingBox()).x).toBeGreaterThan(0);
   await expect(first).toBeVisible();
   expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
   await page.reload();await button(page,'继续上次学习').click();
@@ -477,7 +477,7 @@ test.describe('wide touch hand layouts',()=>{
   await expect(button(page,'已记忆，继续')).toBeVisible();
   await page.setViewportSize({width:980,height:440});
   await right.click();await expect(left).toBeVisible();
-  expect((await actions.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
+  await expect.poll(async()=>(await actions.boundingBox()).x-(await question.boundingBox()).x).toBeGreaterThan(0);
  });
  test('ordinary quiz uses the same saved preference and mirror rules',async({page})=>{
   await page.goto(url+'?wide-quiz=1');
@@ -488,7 +488,7 @@ test.describe('wide touch hand layouts',()=>{
   await expect(left).toHaveText('左手');
   await expect(page.locator('.wide-quiz-hand-header')).toContainText('答题操作');
   await left.click();await expect(right).toBeVisible();
-  expect((await actions.boundingBox()).x).toBeLessThan((await question.boundingBox()).x);
+  await expect.poll(async()=>(await actions.boundingBox()).x-(await question.boundingBox()).x).toBeLessThan(0);
   await page.getByRole('button',{name:'下一题',exact:true}).click();
   await expect(page.getByRole('heading',{name:'测试第2题'})).toBeVisible();
   await expect(right).toBeVisible();
@@ -496,6 +496,28 @@ test.describe('wide touch hand layouts',()=>{
   await expect(right).toHaveText('右手');
   await page.setViewportSize({width:390,height:844});
   await expect(right).toBeHidden();
+ });
+ test('hand swap animates the actual panels and honors reduced motion',async({page})=>{
+  await page.goto(url+'?wide-quiz=1');
+  const actions=page.locator('[data-wide-study-actions]'),question=page.locator('[data-wide-study-grid] > :first-child');
+  const sidebar=page.locator('[data-wide-study-sidebar]');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const frames=await button(page,'切换为左手布局').evaluate(el=>{
+   el.click();
+   const root=el.closest('[data-wide-study]');
+   return [...root.querySelectorAll('[data-wide-study-sidebar],[data-wide-study-grid] > :first-child,[data-wide-study-actions]')].map(panel=>
+    panel.getAnimations().find(animation=>animation.id==='qbank-wide-hand-swap')?.effect.getKeyframes()[0].translate??null);
+  });
+  expect(frames).toHaveLength(3);
+  expect(frames.every(frame=>frame!==null&&parseFloat(frame)!==0)).toBe(true);
+  await expect.poll(async()=>(await actions.boundingBox()).x-(await question.boundingBox()).x).toBeLessThan(0);
+  await expect.poll(async()=>(await sidebar.boundingBox()).x-(await question.boundingBox()).x).toBeGreaterThan(0);
+  await expect.poll(()=>page.evaluate(()=>document.getAnimations().filter(a=>a.id==='qbank-wide-hand-swap').length)).toBe(0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await button(page,'切换为右手布局').click();
+  await expect(button(page,'切换为左手布局')).toBeVisible();
+  expect(await page.evaluate(()=>document.getAnimations().filter(a=>a.id==='qbank-wide-hand-swap').length)).toBe(0);
+  expect((await actions.boundingBox()).x).toBeGreaterThan((await question.boundingBox()).x);
  });
  test('memorize mode uses the same labeled hand switch as learning',async({page})=>{
  await page.goto(url+'?wide-quiz=memorize');

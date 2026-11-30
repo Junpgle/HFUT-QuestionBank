@@ -391,6 +391,7 @@ export function QuizQuestionPanel({
                   key={idx}
                   data-quiz-option
                   data-qbank-option-result={status}
+                  data-qbank-live-feedback={isQuiz&&isAnswered?true:undefined}
                   aria-keyshortcuts={isQuiz&&!isAnswered&&idx<8?`${idx+1} ${String.fromCharCode(65+idx)}`:undefined}
                   aria-pressed={isQuiz&&!isAnswered?selectedIndices.includes(idx):undefined}
                   onClick={() => onOptionClick(idx)}

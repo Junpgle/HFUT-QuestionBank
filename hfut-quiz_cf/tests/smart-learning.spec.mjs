@@ -739,3 +739,18 @@ test.describe('motion interruption',()=>{
   await expect(toggle).toHaveAttribute('data-wide-hand','right');
  });
 });
+
+test('closing the completion dialog during a motion preference change closes exactly once',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto(url+'?motion-fixture=1');
+ await button(page,'打开结算').click();
+ const dialog=page.getByRole('dialog',{name:'本组练习完成！'});
+ await expect(dialog).toBeVisible();
+ await button(page,'返回课程主页').evaluate(el=>el.click());
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(dialog).toHaveCount(0);
+ await button(page,'打开结算').click();
+ await expect(dialog).toBeVisible();
+ await button(page,'返回课程主页').click();
+ await expect(dialog).toHaveCount(0);
+});

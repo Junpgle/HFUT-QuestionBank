@@ -1,5 +1,4 @@
-import {useEffect,useRef} from 'react';
-import {motionAllowed} from '../utils/studyMotion';
+import {useModalExit} from '../utils/studyMotion';
 import { AlertOctagon } from 'lucide-react';
 
 export function ResetConfirmModal({ open, currentUser, onCancel, onConfirm }) {
@@ -7,15 +6,8 @@ export function ResetConfirmModal({ open, currentUser, onCancel, onConfirm }) {
   return <ResetConfirmContent currentUser={currentUser} onCancel={onCancel} onConfirm={onConfirm}/>;
 }
 function ResetConfirmContent({currentUser,onCancel,onConfirm}){
-  const backdrop=useRef(null),panel=useRef(null),closing=useRef(false),animations=useRef([]);
-  useEffect(()=>()=>{for(const a of animations.current)a.cancel();},[]);
-  const close=()=>{
-    if(closing.current)return;
-    if(!motionAllowed()||!panel.current?.animate){onCancel();return;}
-    closing.current=true;
-    animations.current=[panel.current.animate([{opacity:1},{opacity:0,transform:'scale(.98) translateY(8px)'}],{duration:180,fill:'forwards'}),backdrop.current.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'})];
-    animations.current[1].finished.then(onCancel).catch(()=>{});
-  };
+  const {panelRef:panel,backdropRef:backdrop,close:exit,isClosing}=useModalExit();
+  const close=()=>exit(onCancel);
   return (
     <div ref={backdrop} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 qbank-modal-backdrop">
       <div ref={panel} style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
@@ -29,7 +21,7 @@ function ResetConfirmContent({currentUser,onCancel,onConfirm}){
         </div>
         <div className="grid grid-cols-2 gap-3">
           <button onClick={close} className="py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">取消</button>
-          <button onClick={()=>{if(!closing.current)onConfirm();}} className="py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-200 transition-colors">确认重置</button>
+          <button onClick={()=>{if(!isClosing())onConfirm();}} className="py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-200 transition-colors">确认重置</button>
         </div>
       </div>
     </div>

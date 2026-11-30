@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import {motionAllowed} from '../utils/studyMotion';
+import { useId, useState } from 'react';
+import {useModalExit} from '../utils/studyMotion';
 import { ChevronDown, RefreshCw } from 'lucide-react';
 
 export function UpdateNoticeModal({ open, ...props }) {
@@ -12,17 +12,11 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [closing,setClosing]=useState(false);
-  const backdropRef=useRef(null),panelRef=useRef(null),exitAnimations=useRef([]);
-  useEffect(()=>()=>{for(const animation of exitAnimations.current)animation.cancel();},[]);
+  const {panelRef,backdropRef,close}=useModalExit();
   const handleClose=()=>{
     if(closing||reloading)return;
-    if(!motionAllowed()||!panelRef.current?.animate||!backdropRef.current?.animate){onClose?.();return;}
     setClosing(true);
-    const mobile=window.matchMedia('(max-width: 639px)').matches;
-    const panel=panelRef.current.animate([{opacity:1},{opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'});
-    const backdrop=backdropRef.current.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'});
-    exitAnimations.current=[panel,backdrop];
-    backdrop.finished.then(()=>onClose?.()).catch(()=>{});
+    close(onClose);
   };
   const titleId = useId();
   const logId = useId();

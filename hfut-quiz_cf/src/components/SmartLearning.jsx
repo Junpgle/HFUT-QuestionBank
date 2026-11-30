@@ -994,7 +994,8 @@ function SmartLearningQuestion({
     const onKey=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
       const focused=e.target?.closest?.('button');
-      if(focused?.closest('[data-question-compare],[data-question-favorite],[data-question-skip],[data-wide-hand],[data-question-collapse]')&&(e.key==='Enter'||e.key===' '))return;
+      // 已聚焦的普通按钮交给浏览器原生激活，避免关闭解析、勘误、返回等操作被学习快捷键截获。
+      if((e.key==='Enter'||e.key===' ')&&focused&&!focused.hasAttribute('data-quiz-option'))return;
       const key=e.key;
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}

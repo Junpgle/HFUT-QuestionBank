@@ -403,7 +403,7 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 .qbank-question-grid > button { transition: background-color var(--qbank-motion-feedback) ease, color var(--qbank-motion-feedback) ease, border-color var(--qbank-motion-feedback) ease; }
 .qbank-question-grid:not([data-qbank-indicator-ready="true"]) > [aria-current="true"] { outline: 2px solid #3b82f6; }
 [data-quiz-option] { transition: background-color var(--qbank-motion-feedback) ease, color var(--qbank-motion-feedback) ease, border-color var(--qbank-motion-feedback) ease; }
-[data-quiz-option][data-qbank-option-result="wrong"] { animation: qbank-wrong var(--qbank-motion-content) ease-out; }
+[data-quiz-option][data-qbank-live-feedback="true"][data-qbank-option-result="wrong"] { animation: qbank-wrong var(--qbank-motion-content) ease-out; }
 .qbank-result-icon { animation: qbank-result var(--qbank-motion-feedback) var(--qbank-motion-ease); }
 [data-learning-status="complete"] > svg { animation: qbank-result var(--qbank-motion-feedback) var(--qbank-motion-ease); }
 @keyframes qbank-wrong { 0%,100% { translate: 0 0; } 25% { translate: -3px 0; } 60% { translate: 3px 0; } }
@@ -463,3 +463,6 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
   [data-qbank-collapse="closed"] { transition-delay: 0s !important; }
   [data-qbank-question-indicator] { transition: none !important; }
 }
+
+/* 原生 dialog 的背景也遵循系统减少动效设置。 */
+@media (prefers-reduced-motion: reduce) { dialog::backdrop { animation: none !important; transition: none !important; } }

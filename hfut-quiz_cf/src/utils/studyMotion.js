@@ -11,10 +11,12 @@ export function cancelLayoutMotion(root){
 export function watchMotionEnvironment(cancel,{resize=false}={}){
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
   const changed=()=>{if(media.matches)cancel();};
-  media.addEventListener?.('change',changed);
+  if(media.addEventListener)media.addEventListener('change',changed);
+  else media.addListener?.(changed);
   if(resize)window.addEventListener('resize',cancel);
   return ()=>{
-    media.removeEventListener?.('change',changed);
+    if(media.removeEventListener)media.removeEventListener('change',changed);
+    else media.removeListener?.(changed);
     if(resize)window.removeEventListener('resize',cancel);
   };
 }
@@ -156,11 +158,16 @@ export function useAnimatedNumber(value){
   return display;
 }
 
+// 关闭动画可以被系统减少动态效果或视口改变立即结束；业务关闭只执行一次。
 export function useModalExit(open=true){
   const panelRef=useRef(null),backdropRef=useRef(null),running=useRef(null);
   useEffect(()=>()=>{
-    for(const animation of running.current||[])animation.cancel();
+    const operation=running.current;
     running.current=null;
+    if(!operation)return;
+    operation.stop?.();
+    for(const a of operation.animations)a.cancel();
+    delete operation.panel.dataset.qbankClosing;
   },[open]);
   function close(callback,{shared=false}={}){
     if(running.current)return;
@@ -169,12 +176,26 @@ export function useModalExit(open=true){
     const mobile=window.matchMedia('(max-width: 639px)').matches;
     const animations=[panel.animate([{opacity:1},{opacity:0,transform:mobile?'translateY(24px)':'scale(.98) translateY(8px)'}],{duration:180,easing:'ease-in',fill:'forwards'})];
     if(backdrop?.animate&&backdrop!==panel)animations.push(backdrop.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}));
-    running.current=animations;
+    const operation={animations,panel,stop:null};
+    running.current=operation;
     panel.dataset.qbankClosing='true';
-    Promise.all(animations.map(a=>a.finished)).then(()=>callback?.()).catch(()=>{}).finally(()=>{
-      delete panel.dataset.qbankClosing;
-      if(running.current===animations)running.current=null;
+    function finish(){
+      if(running.current!==operation)return;
+      operation.stop?.();
+      // 保留退出终态直到 React 卸载弹窗，避免最后一帧闪回。
+      for(const a of animations){try{a.finish();}catch{/* 已取消时不影响关闭 */}}
+      callback?.();
+    }
+    operation.stop=watchMotionEnvironment(finish,{resize:true});
+    Promise.all(animations.map(a=>a.finished)).then(finish).catch(()=>{
+      if(running.current===operation){
+        running.current=null;operation.stop?.();delete panel.dataset.qbankClosing;
+      }
     });
+    // resize 与 finished 可能同一帧到达，保证 callback 仅调用一次。
+    let done=false;
+    const original=callback;
+    callback=()=>{if(!done){done=true;original?.();}};
   }
-  return {panelRef,backdropRef,close};
+  return {panelRef,backdropRef,close,isClosing:()=>Boolean(running.current)};
 }

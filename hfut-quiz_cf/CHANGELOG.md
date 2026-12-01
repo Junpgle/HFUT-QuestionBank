@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《大学美育（同济大学版）》题库（172 题） ([a29f6e3](https://github.com/Junpgle/HFUT-QuestionBank/commit/a29f6e38f88e0ac12633cde779545d6620fc482e))
+* **banks:** 新增《大学美育（同济大学版）》题库（172 题） ([2ab71fb](https://github.com/Junpgle/HFUT-QuestionBank/commit/2ab71fb365e032676657e3b70c99858f157dcc0c))
+* **banks:** 新增《汉语综合能力实训》题库（219 题） ([4735e5f](https://github.com/Junpgle/HFUT-QuestionBank/commit/4735e5fdbfb6f24e4785c4c6c7b5ae902913cc20))
+
 ## [5.19.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.0...v5.19.1) (2026-12-01)
 
 

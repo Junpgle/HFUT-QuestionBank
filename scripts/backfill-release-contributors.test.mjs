@@ -41,7 +41,7 @@ test('按每个正式版本的差异回填对应贡献者，而非把历史名�
 });
 
 test('历史 Release 已有贡献者板块时替换而不重复追加',()=>{
- const body='## 5.11.0\n\n### Features\n\n- 新题库\n\n### 社区贡献者\n\n- 旧名单';
+ const body='## [5.11.0](link)\n\n### Features\n\n- 新题库\n\n### 社区贡献者\n\n- 旧名单';
  const once=appendChangelogContributors(body,'v5.11.0',['Junpgle']);
  assert.equal((once.match(/### 社区贡献者/g)||[]).length,1);
  assert.match(once,/- Junpgle/);

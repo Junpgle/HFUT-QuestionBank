@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.17.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.16.0...v5.17.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《形势与政策 5》题库（798 题） ([c518eb0](https://github.com/Junpgle/HFUT-QuestionBank/commit/c518eb07e47cca3e75488c27356137f459463142))
+* **banks:** 新增《形势与政策 5》题库（798 题） ([0d83872](https://github.com/Junpgle/HFUT-QuestionBank/commit/0d83872ba21ed783cdebca2fbbd1d95eab2cac7d))
+* **banks:** 新增《抽象艺术学》题库（447 题） ([40dec9f](https://github.com/Junpgle/HFUT-QuestionBank/commit/40dec9fc739ac74b3da30f741075104ae390be59))
+* **banks:** 新增《抽象艺术学》题库（447 题） ([563fd70](https://github.com/Junpgle/HFUT-QuestionBank/commit/563fd70003d3a7b06bbc1198d42ad394ab78adf2))
+
 ## [5.16.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.15.0...v5.16.0) (2026-11-30)
 
 

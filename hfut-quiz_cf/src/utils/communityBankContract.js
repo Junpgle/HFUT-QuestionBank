@@ -92,6 +92,7 @@ export function prepareCommunityBank(id,b){
  return {metadata,rows,report};
 }
 export function communityQuestionBelongs(subject,id){
+ if(subject==='microfilm')return typeof id==='string'&&/^MICROFILM-[1-9]\d*$/.test(id);
  const m=typeof id==='string'&&id.match(COMMUNITY_QUESTION);
  return !!m&&subject==='community-'+m[1];
 }

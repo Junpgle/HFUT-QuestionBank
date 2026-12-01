@@ -37,16 +37,14 @@
 
 | 普通课程 | 智慧马院 |
 | --- | --- |
-| 创新创业 | 毛概（581 题） |
-| 毛概（1084 题） | 思想道德与法治（630 题） |
-| 英语国家社会与文化（169 题） | 马克思主义基本原理（621 题） |
-| 文物精品与中华文明（254 题） | 中国近现代史纲要（527 题） |
-| 宋崇导演教你拍摄微电影（364 题） | 习近平新时代中国特色社会主义思想概论（450 题） |
-| 走进汉字文化（254 题） | |
-| 就业指导（824 题） | |
-| 社会学与中国社会（223 题） | |
-| | 形势与政策（450 题，2026 秋季） |
-| | 中华民族共同体概论（253 题） |
+| [走进汉字文化（254 题）](hfut-quiz_cf/public/cql-hanzi.json) | [马院毛概（581 题）](hfut-quiz_cf/public/hgdmy-maogai.json) |
+| [就业指导（824 题）](hfut-quiz_cf/public/cql-career.json) | [马院思修（630 题）](hfut-quiz_cf/public/hgdmy-sizheng.json) |
+| [社会学与中国社会（223 题）](hfut-quiz_cf/public/cql-sociology.json) | [马院马原（621 题）](hfut-quiz_cf/public/hgdmy-mayuan.json) |
+| [微电影（364 题）](hfut-quiz_cf/public/microfilm.json) | [马院近代史纲要（527 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |
+| [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院习概（450 题）](hfut-quiz_cf/public/hgdmy-xigai.json) |
+| [毛概（1084 题）](hfut-quiz_cf/public/maogai_full.json) | [马院形势与政策（450 题）](hfut-quiz_cf/public/hgdmy-xingce.json) |
+| [文物精品（254 题）](hfut-quiz_cf/public/cultural-relics.json) | [马院共同体概论（253 题）](hfut-quiz_cf/public/hgdmy-gongtongti.json) |
+| [英美文化（169 题）](hfut-quiz_cf/public/english-culture.json) |  |
 <!-- QBANK_BUILTIN_BANKS:END -->
 ### 社区投稿题库
 

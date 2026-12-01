@@ -22,5 +22,29 @@
     "source": "学习通题库 · 思想道德与法治 2024自测",
     "license": "同意",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-e4bcc98ec80a40379c52b4620faa08df",
+    "name": "形势与政策 5",
+    "shortName": "形势与政策 5",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 798 道题",
+    "file": "community-e4bcc98ec80a40379c52b4620faa08df.json",
+    "questionCount": 798,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "Junpgle",
+    "source": "学习通自测 · 形势与政策 · 2026秋",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

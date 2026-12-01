@@ -99,6 +99,7 @@
 - [故宫博物院：黄公望《富春山居图》流传与分藏](https://www.dpm.org.cn/explode/others/252384.html)
 - [故宫博物院：仇英生平与绘画风格](https://www.dpm.org.cn/lemmas/242667.html)
 - [故宫博物院：郎世宁生平及西洋透视画法](https://www.dpm.org.cn/lemmas/240347.html)
+- [台北故宫博物院：清院本《清明上河图》藏品档案](https://digitalarchive.npm.gov.tw/Collection/Detail?dep=P&id=3782)
 - [中国科学院地理科学与资源研究所：张骞出使西域](https://igsnrr.cas.cn/cbkx/kpyd/dlxj/202009/t20200910_5692662.html)
 
 以上公开资料用于辅助核对作品尺寸、收藏地点、画家经历和部分历史背景；课程特定叙事、题跋统计、人物轶事和原题答案未全部得到独立史料验证，相关疑点已在解析中注明。

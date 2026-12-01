@@ -52,7 +52,7 @@ if (configuredCommunityIds.size !== communityBanks.length
   throw new Error('社区题库注册表与前端 SUBJECTS 配置不一致');
 }
 
-const builtInBanks = SUBJECTS.filter(bank => !bank.communityBank).map(readBank);
+const builtInBanks = SUBJECTS.filter(bank => !bank.communityBank).map(bank => readBank(bank));
 if (builtInBanks.length + communityBanks.length !== SUBJECTS.length) {
   throw new Error('前端题库配置存在无法归类的条目');
 }

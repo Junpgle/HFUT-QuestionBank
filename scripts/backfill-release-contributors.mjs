@@ -30,7 +30,7 @@ export function appendChangelogContributors(changelog,tag,contributors){
  while(block.length&&block.at(-1)==='')block.pop();
  const names=[...new Set(contributors.map(x=>String(x||'').trim()).filter(Boolean))];
  if(!names.length)return changelog;
- block.push('','### 社区贡献者','','感谢以下贡献者为本次版本的题库建设提供支持：','',...names.map(name=>'- '+name));
+ block.push('','### 社区贡献者','','感谢以下贡献者为本次版本的题库建设提供支持：','',...names.map(name=>'- '+name),'');
  lines.splice(start,end-start,...block);
  return lines.join('\n');
 }

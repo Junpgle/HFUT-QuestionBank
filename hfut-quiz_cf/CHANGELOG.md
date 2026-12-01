@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.22.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.22.0...v5.22.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **docs:** 修正贡献者 ([15cbe12](https://github.com/Junpgle/HFUT-QuestionBank/commit/15cbe125a24c0bdc7997c3195e5103141ddb801e))
+
 ## [5.22.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.21.0...v5.22.0) (2026-12-01)
 
 

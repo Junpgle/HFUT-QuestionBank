@@ -4,10 +4,12 @@ import {COMMUNITY_SUBJECT,communityQuestionBelongs} from '../../hfut-quiz_cf/src
 const url='https://raw.githubusercontent.com/Junpgle/HFUT-QuestionBank/main/hfut-quiz_cf/src/config/community-banks.json';
 let remoteIds=new Set(),expires=0,pending=null;
 const builtIn=new Set(registry.map(x=>x.id));
+const validRegistryEntry=x=>!!x&&((COMMUNITY_SUBJECT.test(x.id)&&x.file===x.id+'.json')||(x.id==='microfilm'&&x.file==='microfilm.json'&&x.microfilmBank===true));
 export {communityQuestionBelongs};
 export async function registeredCommunitySubject(subject){
- if(typeof subject!=='string'||!COMMUNITY_SUBJECT.test(subject))return false;
+ if(typeof subject!=='string')return false;
  if(builtIn.has(subject))return true;
+ if(!COMMUNITY_SUBJECT.test(subject))return false;
  if(Date.now()>=expires){
   if(!pending)pending=(async()=>{
    try{
@@ -15,7 +17,7 @@ export async function registeredCommunitySubject(subject){
     if(!r.ok)throw Error('registry unavailable');
     const data=await r.text();if(data.length>1000000)throw Error('registry too large');
     const list=JSON.parse(data);
-    if(!Array.isArray(list)||list.some(x=>!x||!COMMUNITY_SUBJECT.test(x.id)||x.file!==x.id+'.json'))throw Error('invalid registry');
+    if(!Array.isArray(list)||list.some(x=>!validRegistryEntry(x)))throw Error('invalid registry');
     remoteIds=new Set(list.map(x=>x.id));expires=Date.now()+300000;
    }catch{expires=Date.now()+30000;}
    finally{pending=null;}

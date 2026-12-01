@@ -35,7 +35,7 @@
 以下列表由 `hfut-quiz_cf/src/config/community-banks.json` 自动生成。题库 PR 合并到 `main` 后，GitHub Actions 会同步更新本表及项目首页。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 9 套已审核收录的社区题库。**
+**共 10 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -48,6 +48,7 @@
 | [汉语综合能力实训](../hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
 | [大学美育（同济大学版）](../hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
 | [宋崇导演教你拍摄微电影](../hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
+| [中华传统文化之戏曲瑰宝](../hfut-quiz_cf/public/community-8b26474390b446aaeaa89abade301fd5.json) | 公共课程 | 249 题 | 自测 | Chordilyyy |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 ### 宋崇导演教你拍摄微电影：来源与整理说明
 

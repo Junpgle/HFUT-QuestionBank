@@ -1,0 +1,3389 @@
+[
+  {
+    "type": "single",
+    "question": "徐悲鸿曾说:“()习画之所,盖中国西洋画之摇篮也。”",
+    "options": [
+      "董家渡",
+      "土山湾",
+      "广东",
+      "上海"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "融习西画",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "新兴版画美术运动的主要推动者是()。",
+    "options": [
+      "江丰",
+      "鲁迅",
+      "内山嘉吉",
+      "陈烟桥"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "木刻社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q2",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "1928年,林风眠在成立国立艺术院的同时,发起组建了()。",
+    "options": [
+      "东方画会",
+      "苏州美术会",
+      "艺术运动社",
+      "赤社"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q3",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "齐白石早期的绘画风格受()的影响。",
+    "options": [
+      "陈师曾",
+      "恽南田",
+      "吴昌硕",
+      "石涛"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "齐白石",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q4",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "潘玉良的作品特点接近()的风格。",
+    "options": [
+      "野兽派",
+      "立体主义",
+      "分离派",
+      "印象派"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "颜文樑、潘玉良及留日画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q5",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "()不属于中华美术协会的目的。",
+    "options": [
+      "谋求美术界的发展",
+      "普及艺术",
+      "宣传中国文化",
+      "融合中外艺术"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "现代主义的衰微",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q6",
+    "lectureId": 6
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的“海派”画家产生的背景。",
+    "options": [
+      "金石趣味的流行,大大削弱了传统文人的淡泊、柔弱的气质,为人们摆脱传统,接受西方新艺术提供了帮助。",
+      "全国的书画家纷至上海,使上海的绘画社团和组织得到了延伸,市场经济的规则开始进入书画领域。",
+      "《南京条约》的签订后,五口通商,使得大量西洋商品进入中国,带来的图像和符号对中国画家产生了直接的影响。",
+      "清政府宫廷绘画中,西洋画风的流行。"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "海派形成",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q7",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "三十年代的木刻团体的最大特点是()。",
+    "options": [
+      "学习西方版画技巧",
+      "借鉴了传统中国画技巧",
+      "崇尚纯粹的艺术",
+      "关注现实"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "木刻社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q8",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "初学中国画的基本方法路径是()。",
+    "options": [
+      "临摹前人作品",
+      "写生",
+      "游历山川",
+      "大量创作"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "黄宾虹",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q9",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "()是林纾翻译的。",
+    "options": [
+      "《李尔王》",
+      "《茶花女》",
+      "《羊脂球》",
+      "《巴黎圣母院》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "传统主义者",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q10",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "()事件导致了国民党签署《淞沪停战协定》。",
+    "options": [
+      "济南惨案",
+      "清党大屠杀",
+      "一二八事变",
+      "九一八事变"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "左翼美术家联盟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q11",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "《天演论》翻译自()的著作。",
+    "options": [
+      "爱因斯坦",
+      "赫胥黎",
+      "培根",
+      "达尔文"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "科学与民主",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q12",
+    "lectureId": 11
+  },
+  {
+    "type": "single",
+    "question": "从哪个年代开始，葡萄牙人就到澳门安家落户？（）",
+    "options": [
+      "1550年代",
+      "1560年代",
+      "1540年代",
+      "1570年代"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q13",
+    "lectureId": 12
+  },
+  {
+    "type": "single",
+    "question": "()不是董希文的作品?",
+    "options": [
+      "《苗女赶场》",
+      "《高原傍晚》",
+      "《戈壁驼影》",
+      "《哈萨克牧羊女》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "在民族化实践中的画家（下）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q14",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "《胜利与和平》是()的作品。",
+    "options": [
+      "吕斯百",
+      "唐一禾",
+      "徐悲鸿",
+      "董希文"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国艺术家的写实主义",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q15",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "林风眠的新艺术阶段中的主题比较少出现的是()。",
+    "options": [
+      "仕女",
+      "仙鹤",
+      "风景",
+      "社会"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中华独立美术协会、林风眠",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q16",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "1902年,()创办了“南京两江优等师范学堂”。",
+    "options": [
+      "陈抱一",
+      "蔡元培",
+      "李瑞清",
+      "郑锦"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "学校及背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q17",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "1938年6月组建的漫画宣传队中,张乐平带领的宣传队在()。",
+    "options": [
+      "重庆",
+      "上海",
+      "长沙",
+      "桂林"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q18",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "1921年,“赤社”美术研究会成立于(),同时举办了自己的展览。",
+    "options": [
+      "北京",
+      "上海",
+      "苏州",
+      "广州"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q19",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "()是梁启超的著作。",
+    "options": [
+      "《敬告青年》",
+      "《热风》",
+      "《欧游心影录》",
+      "《欧洲十一国游记》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "争论",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q20",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "常书鸿对临摹现代主义的倾向持()态度。",
+    "options": [
+      "批判",
+      "赞赏",
+      "中立",
+      "肯定"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "在民族化实践中的画家（下）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q21",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "“新年画”由()发明。",
+    "options": [
+      "彦涵",
+      "庄言",
+      "马达",
+      "蔡若虹"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "版画的变化",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q22",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "《在延安文艺座谈会上的讲话》指出,文艺的服务对象不包括()。",
+    "options": [
+      "工人",
+      "城市小资产阶级、劳动群众和知识分子",
+      "农民",
+      "武装起来的资产阶级"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "《在延安文艺座谈会上的讲话》",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q23",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "杭州艺专与北平艺专在()合并。",
+    "options": [
+      "浙江诸暨",
+      "江西贵溪",
+      "湖南沅陵",
+      "重庆"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "学校及迁徙",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q24",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "“苏州美术专科学校”的创办者是()。",
+    "options": [
+      "徐悲鸿",
+      "蔡元培",
+      "颜文樑",
+      "林风眠"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "学校及迁徙",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q25",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的建立“鲁迅艺术学院”的目的。",
+    "options": [
+      "培养服务于抗日战争的新的文艺工作者",
+      "训练适合抗战需要的大批艺术干部",
+      "培养宣传干事、培养鼓动人才等实用性人才",
+      "培养专职艺术家"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "鲁迅艺术学院",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q26",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "1923年高剑父创办(),开始招收学徒、推广新国画。",
+    "options": [
+      "审美书馆",
+      "南京中央大学艺术系",
+      "春睡画院",
+      "中华画院"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "新国画：高剑父",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q27",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "梁漱溟曾经主张摒弃()。",
+    "options": [
+      "印度教",
+      "伊斯兰教",
+      "基督教",
+      "儒家思想"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "争论",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q28",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "()被徐悲鸿赞赏为“中国艺术界中一卓绝之天才”。",
+    "options": [
+      "力群",
+      "蔡若虹",
+      "古元",
+      "彦涵"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "版画的变化",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q29",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "全国第一届美展中展出的,不包含()。",
+    "options": [
+      "油画",
+      "中国画",
+      "雕塑",
+      "工艺美术"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全国美展及徐悲鸿",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q30",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "“鲁迅艺术学院”的第一任院长是()。",
+    "options": [
+      "吴玉章",
+      "周扬",
+      "江丰",
+      "蔡若虹"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "鲁迅艺术学院",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q31",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "漫画《现相图》是()的作品。",
+    "options": [
+      "张光宇",
+      "丁聪",
+      "丁悚",
+      "张郁光"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q32",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "()游离欧洲后提出了“求真”。",
+    "options": [
+      "康有为",
+      "利玛窦",
+      "梁启超",
+      "端方"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "“中国画”一词的产生",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q33",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "()不是美术革命所强调的特征。",
+    "options": [
+      "客观性",
+      "科学性",
+      "物理特征",
+      "气韵生动"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "美术思想的展开",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q34",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "林文铮笔下的新艺术运动的“四大巨子”是指()。",
+    "options": [
+      "塞尚、凡·高、高更、雷诺阿",
+      "塞尚、凡·高、马蒂斯、毕加索",
+      "塞尚、高更、毕加索、席勒",
+      "凡·高、席勒、马蒂斯、毕加索"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中华独立美术协会、林风眠",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q35",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "知识分子从()开始关心自己的民族文化。",
+    "options": [
+      "1940年",
+      "1920年",
+      "1935年",
+      "1930年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "传统主义思想与意识形态",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q36",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "颜文樑的绘画作品具有()的特点。",
+    "options": [
+      "写实主义",
+      "点彩派",
+      "古典主义",
+      "表现主义"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "颜文樑、潘玉良及留日画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q37",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "()指出了“中国已经在文化领域消失了”。",
+    "options": [
+      "《中国本位的文化建设宣言》",
+      "《欧游心影录》",
+      "《中国基督教年鉴》",
+      "《中国文化的出路》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "传统主义思想与意识形态",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q38",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "梁鼎铭、梁又名、梁中铭三兄弟的写实主义绘画主题多为()。",
+    "options": [
+      "历史",
+      "神话",
+      "军事",
+      "生活"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国艺术家的写实主义",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q39",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "吴作人是()的学生。",
+    "options": [
+      "林风眠",
+      "徐悲鸿",
+      "蔡元培",
+      "林文铮"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "现代主义的衰微",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q40",
+    "lectureId": 6
+  },
+  {
+    "type": "single",
+    "question": "文人画的特点不包括()。",
+    "options": [
+      "格局严谨",
+      "立论幽微",
+      "讲究技巧",
+      "匠意精密"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "陈师曾",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q41",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "世界范围内,“美术”一词最早出现在()。",
+    "options": [
+      "日本建立的工部美术学校校名中",
+      "商业文件和公共文件中",
+      "美国学者芬诺罗萨到日本讲学的题目中",
+      "奥地利万国博览会的文件中"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "蔡元培的美术思想",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q42",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的“海派”画家。",
+    "options": [
+      "任熊",
+      "赵之谦",
+      "虚谷",
+      "陈老莲"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "海派画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q43",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "庞薰琹在创作时所关注的重点是()。",
+    "options": [
+      "色彩",
+      "形式和图案",
+      "解剖学",
+      "绘画主题"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "庞薰琹与决澜社",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q44",
+    "lectureId": 31
+  },
+  {
+    "type": "single",
+    "question": "抗战时期,1937年8月上海漫画界组建了宣传队,当时的领队有()。",
+    "options": [
+      "丰子恺",
+      "叶浅予",
+      "张光直",
+      "汪子美"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q45",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "()指出:在学习西方绘画的过程中,出现了很多不良的倾向,用一些粗浅的方法,描绘色情、庸俗、艳俗的内容。",
+    "options": [
+      "吕澂《美术的革命》",
+      "陈独秀《敬告青年》",
+      "蔡元培《美术的起原(源)》",
+      "A. 鲁迅《拟播布美术意见书》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "美术思想的展开",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q46",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "柯勒惠支的作品中经常出现的主题是()。",
+    "options": [
+      "劳动人民",
+      "战争场景",
+      "亲情",
+      "反抗"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "鲁迅的工作",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q47",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "塞尚是()大师。",
+    "options": [
+      "手法主义",
+      "新古典主义",
+      "印象派",
+      "表现主义"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "刘海粟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q48",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "传教士罗明坚、利玛窦将欧洲的()带到了中国。",
+    "options": [
+      "圣像画",
+      "静物",
+      "风景画",
+      "世界地图"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q49",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "知识分子在对比东西方文明时,对比了()的思想。",
+    "options": [
+      "斯宾塞",
+      "达芬奇",
+      "柏拉图",
+      "孟德斯鸠"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国学研究",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q50",
+    "lectureId": 35
+  },
+  {
+    "type": "single",
+    "question": "吴作人的两次()之行,决定了他以后的艺术风格和方向,促使他作出了《喇嘛寺复道》等作品。",
+    "options": [
+      "东部",
+      "西部",
+      "南部",
+      "北部"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "在民族化实践中的画家（上）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q51",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "1912年,刘海粟、乌始光、汪亚尘、丁悚创办“上海图画美术院”时,提出的口号不包括()。",
+    "options": [
+      "我们要发展东方固有的艺术,研究西方艺术的蕴奥",
+      "我们要在残酷、无情、枯寂的社会里尽宣传艺术的责任,并谋中华艺术的复兴",
+      "我们原没有什么学问;我们却自信有研究和宣传的诚心",
+      "我们要打倒一切传统的艺术,我们要打倒一切为阶级而制作的艺术"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "学校及背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q52",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "决澜社成立之后一共举办过()次展览。",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "庞薰琹与决澜社",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q53",
+    "lectureId": 31
+  },
+  {
+    "type": "single",
+    "question": "()主张“艺术是为人生的”并且对吴作人产生了巨大影响。",
+    "options": [
+      "田汉",
+      "徐悲鸿",
+      "蔡元培",
+      "巴思天"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "在民族化实践中的画家（上）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q54",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "高剑父第二次去日本的原因是()。",
+    "options": [
+      "披露宋教仁案",
+      "孙中山去世",
+      "廖仲恺被刺杀",
+      "黄花岗起义失败"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "新国画：高剑父",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q55",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "()在编纂美术史时将美术史分成了中国美术史和西洋美术史。",
+    "options": [
+      "姜丹书",
+      "傅抱石",
+      "潘天寿",
+      "余绍宋"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "陈师曾",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q56",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "()不属于北派画家。",
+    "options": [
+      "溥心畬",
+      "黄宾虹",
+      "胡佩衡",
+      "陈半丁"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "张大千及其他传统主义画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q57",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的第三厅的艺术家。",
+    "options": [
+      "倪贻德",
+      "冯法祀",
+      "李可染",
+      "丰子恺"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "第三厅和新的木刻组织",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q58",
+    "lectureId": 38
+  },
+  {
+    "type": "single",
+    "question": "《中国文人画之研究》包括了()的文章。",
+    "options": [
+      "中村不折",
+      "小鹿青云",
+      "大村西崖",
+      "岸田吟香"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "陈师曾",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q59",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "林风眠担任“北平艺专”的校长之后增设了哪个系()。",
+    "options": [
+      "油画系",
+      "艺术史系",
+      "国画系",
+      "雕塑系"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中华独立美术协会、林风眠",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q60",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的对冯钢百产生影响的艺术。",
+    "options": [
+      "文艺复兴时期的艺术",
+      "美国的艺术",
+      "日本的艺术",
+      "古典艺术"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "融习西画",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q61",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()的思想,对蔡元培的艺术思想产生了深刻影响。",
+    "options": [
+      "卢梭",
+      "康德",
+      "黑格尔",
+      "尼采"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "蔡元培的美术思想",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q62",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "()是雕塑家廖新学的代表作品。",
+    "options": [
+      "《牧羊人》",
+      "《沉思》",
+      "《吴湖帆》",
+      "《渔妇》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国艺术家的写实主义",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q63",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "徐悲鸿评价界画“去理太远”的“理”是指()。",
+    "options": [
+      "理学",
+      "物理学",
+      "透视学",
+      "心理学"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全国美展及徐悲鸿",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q64",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "()属于颜文樑的早期创作。",
+    "options": [
+      "《夕阳艳雪图》",
+      "《春天的梦》",
+      "《湖畔夕阳》",
+      "《肉店》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "颜文樑、潘玉良及留日画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q65",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "()是许幸之的作品。",
+    "options": [
+      "《失业者》",
+      "《母与子》",
+      "《牺牲》",
+      "《幸存者》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "木刻社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q66",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "鲁迅认为木刻的基础是什么()。",
+    "options": [
+      "造型",
+      "构图",
+      "线条",
+      "素描"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "鲁迅的工作",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q67",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "()不是《在延安文艺座谈会上的讲话》所讨论的问题。",
+    "options": [
+      "文艺的性质",
+      "文艺的服务对象",
+      "文艺的历史",
+      "文艺批评的政治标准和艺术标准"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "《在延安文艺座谈会上的讲话》",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q68",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "北大的激进知识分子不包括()。",
+    "options": [
+      "蔡元培",
+      "胡适",
+      "陈独秀",
+      "翁同龢"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "传统主义者",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q69",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "()提出“美术”这种新词,以及提出美术革命的目的。",
+    "options": [
+      "学习新技法",
+      "学习西洋画的写实精神",
+      "为艺术而艺术",
+      "与整体性的文明的变化改造结合"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "美术思想的展开",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q70",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "鲁迅所推崇的艺术风格是()。",
+    "options": [
+      "立体主义",
+      "写实主义",
+      "野兽派",
+      "表现主义"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "鲁迅的工作",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q71",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "()不是左翼作家联盟成员。",
+    "options": [
+      "倪贻德",
+      "茅盾",
+      "郁达夫",
+      "郭沫若"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "左翼美术家联盟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q72",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "庞薰琹的()体现了祖国大地与人民这一主题。",
+    "options": [
+      "《笙舞》",
+      "《地之子》",
+      "《人生的哑谜》",
+      "《时代的女儿》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "庞薰琹与决澜社",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q73",
+    "lectureId": 31
+  },
+  {
+    "type": "single",
+    "question": "讽刺漫画《西游漫记》是()的作品。",
+    "options": [
+      "张光宇",
+      "丁聪",
+      "丁悚",
+      "张郁光"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q74",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "()不是课程中提到的,任伯年作画的特点。",
+    "options": [
+      "强调都市趣味",
+      "强调金石入画",
+      "用传统的国画材料,表现写实手法",
+      "能够准确表现人物对象"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "海派画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q75",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "()不属于课程中提到的清朝时期广东流行的绘画风格。",
+    "options": [
+      "英国",
+      "荷兰",
+      "意大利",
+      "法国"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q76",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "由林风眠任校长的“国立艺术院”成立于()年。",
+    "options": [
+      "1927年",
+      "1928年",
+      "1918年",
+      "1921年"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "学校及背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q77",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "作为的真正的正宗“月份牌”，可以说是开始于（）。",
+    "options": [
+      "周慕桥",
+      "郑曼陀",
+      "杭稺英",
+      "吴友如"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "融习西画",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q78",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()不属于课程中提到的蔡元培“美育”思想的特征。",
+    "options": [
+      "超越性",
+      "无目的性",
+      "无功利性",
+      "宗教信仰"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "蔡元培的美术思想",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q79",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "()是拉斐尔的作品。",
+    "options": [
+      "《维纳斯的诞生》",
+      "《泉》",
+      "《披纱巾的少女》",
+      "《夜巡》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "“中国画”一词的产生",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q80",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "全国第一届美展中展出的,不包含()。",
+    "options": [
+      "创新中国画",
+      "学习西方艺术",
+      "使用人体模特",
+      "按西方理念创办学校"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "刘海粟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q81",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "“全木抗协”于1938年6月成立于()。",
+    "options": [
+      "武汉",
+      "南京",
+      "重庆",
+      "延安"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三厅和新的木刻组织",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q82",
+    "lectureId": 38
+  },
+  {
+    "type": "single",
+    "question": "张大千作品的特点不包括()。",
+    "options": [
+      "精致细腻",
+      "色彩艳丽",
+      "大幅泼墨",
+      "工写结合"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "张大千及其他传统主义画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q83",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "黄宾虹认为国画在用墨方面应该强调的是()。",
+    "options": [
+      "轻",
+      "流",
+      "柔",
+      "实"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "黄宾虹",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q84",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "()不是吴作人的作品。",
+    "options": [
+      "《乌拉》",
+      "《负水女》",
+      "《青海市场》",
+      "《街头幼女》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "在民族化实践中的画家（上）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q85",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "十九世纪二三十年代知识分子的任务不包括()。",
+    "options": [
+      "救国",
+      "强国",
+      "学习西方文明",
+      "喂尊国学"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "国学研究",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q86",
+    "lectureId": 35
+  },
+  {
+    "type": "single",
+    "question": "()不是40年代艺术民族化的代表画家。",
+    "options": [
+      "吴作人",
+      "常书鸿",
+      "丰子恺",
+      "董希文"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "在民族化实践中的画家（下）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q87",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "()哪一个不属于课程中提到的早期外销画。",
+    "options": [
+      "制茶",
+      "陶艺",
+      "中国风情",
+      "制丝"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q88",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "徐悲鸿主张(),因此他的教学基础是素描。",
+    "options": [
+      "写实绘画",
+      "传统绘画",
+      "古典绘画",
+      "油画艺术"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "学校及迁徙",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q89",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "陈小蝶所说的“粗枝大杆深红惨绿”评论的是()的作品。",
+    "options": [
+      "徐悲鸿",
+      "刘海粟",
+      "王一亭",
+      "吴昌硕"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全国美展及徐悲鸿",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q90",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "()是五四运动的导火索。",
+    "options": [
+      "鸦片战争",
+      "巴黎和会",
+      "洋务运动",
+      "辛亥革命"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "争论",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q91",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "()属于吴湖帆。",
+    "options": [
+      "《远岫寒山图》",
+      "《秋山飞瀑》",
+      "《翠谷清溪》",
+      "《借山图卷》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "张大千及其他传统主义画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q92",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "“好的画,在似与不似之间是最好的”是()的绘画心得。",
+    "options": [
+      "齐白石",
+      "陈师曾",
+      "吴昌硕",
+      "潘天寿"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "齐白石",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q93",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "()不属于黄宾虹。",
+    "options": [
+      "《美术丛书》",
+      "《欧洲心影录》",
+      "《国画之民学》",
+      "《古画微》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "黄宾虹",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q94",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "陈独秀在()中对科学做了描述和定义。",
+    "options": [
+      "《独秀文存》",
+      "《陈独秀文章选编》",
+      "《文字新诠》",
+      "《敬告青年》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "科学与民主",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q95",
+    "lectureId": 11
+  },
+  {
+    "type": "multiple",
+    "question": "()是画西洋画的中国画家。",
+    "options": [
+      "游文辉",
+      "李铁夫",
+      "郎世宁",
+      "关乔昌"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q96",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "一开始的清代外销画有哪些不同的题材？（）",
+    "options": [
+      "茶叶的制作过程",
+      "陶艺的制作课程",
+      "制丝的过程",
+      "农作的过程"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q97",
+    "lectureId": 12
+  },
+  {
+    "type": "multiple",
+    "question": "高剑父将自己的画表述为()。",
+    "options": [
+      "纯绘画",
+      "折中画",
+      "革新画",
+      "新国画"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q98",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "民国时期西方美术传入对中国传统绘画思想产生的调适作用主要体现在以下哪些方面？",
+    "options": [
+      "引入写实主义造型体系，弥补传统文人画重写意轻写实的部分局限",
+      "推动美术教育体制化，建立现代意义上的美术专科学校",
+      "完全取代传统绘画的笔墨审美体系，实现中国画的全盘西化",
+      "促进中西融合的艺术探索，形成兼容中西的新绘画路径"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "西方美术传入并未完全取代中国传统绘画体系，而是形成了传统调适、中西融合的格局，C选项表述错误，其余选项均符合当时中西美术交流的实际影响。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q99",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于国统区漫画创作的表述正确的有？",
+    "options": [
+      "具有鲜明的讽刺性与战斗性，针砭时弊、揭露侵略行径",
+      "形式通俗易懂，适合面向普通民众进行宣传",
+      "完全脱离中国传统视觉元素，全部照搬西方漫画风格",
+      "是抗战时期国统区进步美术的重要组成部分"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "国统区漫画创作融合了中国本土的视觉审美与传播特点，并非完全照搬西方风格，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q100",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "徐悲鸿倡导的写实主义美术主张在近代中国产生重要影响，其内容包括？",
+    "options": [
+      "借鉴西方古典绘画的写实造型方法，改良中国画",
+      "强调艺术关注现实，反对脱离生活的形式主义摹古",
+      "主张完全废除中国画的笔墨技法，照搬西方油画创作模式",
+      "将写实技法与历史题材、现实题材创作相结合"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "徐悲鸿的美术改良主张是融合中西写实方法改良中国画，并非完全废除中国画笔墨，C选项表述错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q101",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "现代教育意义上的美术学校包括()。",
+    "options": [
+      "苏州美术专科学校",
+      "上海图画美术院",
+      "国立北平美术学校",
+      "国立艺术院"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q102",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "()是有野兽派绘画风格的画家。",
+    "options": [
+      "赵兽",
+      "倪贻德",
+      "潘玉良",
+      "颜文樑"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q103",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "文人画的特点是()。",
+    "options": [
+      "格局严谨",
+      "下笔衿慎",
+      "学养深醇",
+      "立论幽微"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q104",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "近代中国传统绘画面对西方文明冲击时，出现的主要思想倾向包括？",
+    "options": [
+      "主张固守传统，完全排斥西方美术的影响",
+      "主张融合中西，借鉴西方美术长处改良中国画",
+      "主张全盘西化，完全否定中国传统绘画的价值",
+      "所有艺术家都形成了统一的艺术主张，不存在观点分歧"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "近代美术界面对中西文化碰撞存在多种不同的思想倾向，观点分歧明显，并未形成统一主张，D选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q105",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "抗战时期国统区的木刻艺术十分活跃，其原因包括？",
+    "options": [
+      "木刻制作简便、复制性强，适合战争环境下的宣传传播需求",
+      "受到西方现实主义版画创作理念的影响",
+      "木刻作品能够直接反映抗战现实，激发民众的爱国热情",
+      "当时国统区完全禁止其他任何绘画形式的创作"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "国统区抗战时期存在国画、油画、漫画等多种绘画创作形式，并非完全禁止其他绘画，D选项不符合史实。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q106",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "在用笔、用墨上,黄宾虹认为()笔墨是不可取。",
+    "options": [
+      "死",
+      "甜",
+      "浮",
+      "柔"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q107",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于国统区艺术生态的表述，正确的有？",
+    "options": [
+      "艺术风格多元，既有坚持传统的创作，也有中西融合的探索，还有现实主义的进步美术",
+      "艺术创作与时代背景紧密关联，抗战、救亡是重要的创作主题",
+      "所有在国统区创作的艺术家都持有完全相同的政治立场与艺术主张",
+      "西方艺术的传播与传统艺术的发展并行，在碰撞中产生新的艺术面貌"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "国统区艺术家的政治立场与艺术主张存在明显差异，并非完全统一，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q108",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "蔡元培在《美术的起原》中对于“美术”一次的定义包括()。",
+    "options": [
+      "美术有狭义的,广义的。",
+      "狭义的,是专指建筑、造像(雕刻)、图画与工艺美术(包括装饰品等)。",
+      "广义的,是于上列各种美术外,又包含文学、音乐、舞蹈等。",
+      "西洋人著的美术史,用狭义;美术或美术学,用广义。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q109",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "()是在抗战时期,反映后方城市中,国民党统治下的凋敝、腐败及其专制的作品。",
+    "options": [
+      "丰子恺《遇赦》",
+      "丁聪《现相图》",
+      "丰子恺《指冷玉笙寒》",
+      "张光宇《西游漫记》"
+    ],
+    "rawAnswer": [
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q110",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "陈独秀认为要拥护德先生和赛先生,就要反对()。",
+    "options": [
+      "西方文学",
+      "国粹",
+      "西方艺术",
+      "旧文学"
+    ],
+    "rawAnswer": [
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q111",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "国统区的现实主义美术创作的社会意义包括？",
+    "options": [
+      "记录了战争年代的社会现实与民众生存状态，具有历史文献价值",
+      "推动了中国美术面向现实、关注大众的创作转向",
+      "完全消解了中国传统绘画的审美价值",
+      "以艺术的方式参与民族救亡运动，发挥了社会动员作用"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "国统区现实主义美术并未消解传统绘画的审美价值，而是拓展了中国美术的创作维度，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q112",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "()属于1929年第一届全国美展委员会的成员。",
+    "options": [
+      "蒋中正",
+      "徐悲鸿",
+      "王一亭",
+      "徐志摩"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q113",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "()属于潘玉良的作品。",
+    "options": [
+      "《窗前的女人》",
+      "《海》",
+      "《花与扑克》",
+      "《抱宠物女子》"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q114",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于20世纪上半叶“中西融合”艺术探索的表述正确的有？",
+    "options": [
+      "是西方文明影响下中国传统绘画思想主动调适的产物",
+      "不同艺术家的融合路径存在差异，有的侧重写实融合，有的侧重形式语言融合",
+      "所有探索中西融合的艺术家都彻底放弃了中国传统绘画的精神内核",
+      "为中国现代绘画的发展提供了多元的可能性"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "中西融合的探索大多保留了中国传统艺术的精神内核，并非彻底放弃传统，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q115",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "()属于北大知识分子。",
+    "options": [
+      "蔡元培",
+      "林纾",
+      "陈独秀",
+      "胡适"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q116",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "下列属于国统区进步美术运动中常见的创作主题的有？",
+    "options": [
+      "表现日军侵略暴行，反映战争带来的苦难",
+      "歌颂军民抗战的英勇事迹，传递救亡图存的信念",
+      "揭露国统区的社会黑暗与民生疾苦",
+      "完全脱离现实，只表现古代文人的隐逸生活"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "完全脱离现实的隐逸主题并非国统区进步美术的主流创作方向，D选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q117",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "西方写实主义绘画之所以能在近代中国产生广泛影响，原因包括？",
+    "options": [
+      "其科学的造型方法能够弥补部分传统绘画在现实题材表现上的不足",
+      "契合了当时中国社会变革、艺术需要关注现实服务社会的时代需求",
+      "得到了一批有影响力的美术家与美术教育家的倡导推广",
+      "写实主义是当时世界上唯一存在的艺术风格，没有其他风格可选"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "20世纪初西方艺术流派多元，并非只有写实主义一种风格，D选项不符合史实。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q118",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "西方美术教育模式引入中国后，对传统艺术传承产生的影响有？",
+    "options": [
+      "打破了传统师徒相授的单一传承模式，建立了学校化的美术教育体系",
+      "将素描、透视、色彩等西方美术基础课程纳入美术教学体系",
+      "使得传统书画传承完全消失，没有任何传承空间",
+      "培养了一批兼具传统素养与西方美术视野的新型艺术家"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "西方美术教育模式引入后，传统书画传承依然在学校教育与民间传承中延续，并未完全消失，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q119",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于20世纪上半叶中国传统绘画“调适”的理解，正确的有？",
+    "options": [
+      "这种调适是在西方文明冲击下中国美术的主动回应，并非完全被动接受",
+      "调适的过程中既吸收外来艺术的有益因素，也保留中国艺术的核心精神",
+      "调适意味着传统绘画必须彻底改造成西方绘画的样式才算进步",
+      "调适的探索为新中国成立后的中国画发展奠定了重要基础"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "传统绘画的调适是中西融合的探索，并非要彻底变成西方绘画样式，C选项是对调适的错误理解。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q120",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "以下艺术家的创作实践，能够体现西方文明影响下传统绘画调适特点的有？",
+    "options": [
+      "徐悲鸿以中国画笔墨结合写实造型创作《愚公移山》",
+      "林风眠在彩墨创作中融合西方现代绘画的形式语言",
+      "蒋兆和将西方写实素描方法融入中国水墨人物画创作",
+      "部分画家完全照搬西方超现实主义绘画，不加入任何中国艺术元素"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "完全照搬西方艺术、不融合中国艺术元素的创作不属于传统绘画调适的范畴，D选项不符合题意。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q121",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "鲁迅艺术学院的专业设置中,包括()。",
+    "options": [
+      "美术运动",
+      "美术概论",
+      "工艺美术",
+      "解剖学"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q122",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "以下属于抗战及解放战争时期国统区艺术创作特点的有？",
+    "options": [
+      "作品多具有现实关怀，反映战争背景下的民众生活与社会现实",
+      "艺术承担一定的社会动员功能，以木刻、漫画等形式传播抗战思想",
+      "完全摒弃传统笔墨语言，所有作品均采用西方现代主义抽象风格",
+      "存在坚持传统文人画脉络探索，同时融入时代感受的创作实践"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "国统区艺术创作风格多元，既有现实主义的抗战美术，也有传统绘画的时代性探索，并未完全摒弃传统、全部采用抽象风格，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q123",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "以下属于国统区艺术家在传统绘画调适方面做出的探索的有？",
+    "options": [
+      "在传统山水画、花鸟画创作中融入现实生活感受，弱化陈陈相因的摹古风气",
+      "借鉴西方绘画的光影、透视方法，丰富传统中国画的表现力",
+      "坚持完全闭门摹古，拒绝任何外来艺术因素的影响",
+      "以传统绘画形式表现抗战、流民等时代性主题"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "完全闭门摹古、拒绝外来影响并非当时国统区艺术的主流探索方向，C选项错误。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q124",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "()曾是北大画法研究会的老师。",
+    "options": [
+      "林文铮",
+      "李毅士",
+      "徐悲鸿",
+      "冯汉叔"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q125",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "()是被称为“海上三任”的海派画家。",
+    "options": [
+      "任熊",
+      "任薰",
+      "任颐",
+      "任宁"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q126",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "林风眠教育理念的基本主张是()。",
+    "options": [
+      "填空1：中西融合"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q127",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "“漫画就是一个工具,这工具可以割去我们身上的那些病菌和毒瘤,我们需要这样的战士。”是漫画家()发表在《解放日报》上的文章,强调了漫画的重要性。",
+    "options": [
+      "填空1：张仃"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q128",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "郑午昌写的关于中国美术史的著作是()。",
+    "options": [
+      "填空1：《中国画学全史》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q129",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "产生于广东地区的一个画派叫()。",
+    "options": [
+      "填空1：岭南画派"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q130",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "在《中国美术小史》中,作者认为从()开始中国的绘画发生了病变。",
+    "options": [
+      "填空1：元明清"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q131",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "蔡元培的美育思想可以简单归纳为()和()两点。",
+    "options": [
+      "填空1：以美育代宗教；填空2：美育无功利性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q132",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "徐悲鸿在北大画法研究会所做的讲演,主题关于()。",
+    "options": [
+      "填空1：中国画改良"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q133",
+    "lectureId": 34
+  },
+  {
+    "type": "fill",
+    "question": "民国时期从欧洲回来的年轻画家绘画时注重经验、物理世界、观察和()。",
+    "options": [
+      "填空1：分析"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q134",
+    "lectureId": 34
+  },
+  {
+    "type": "judgment",
+    "question": "春地美术研究所是由时代美术社创办的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "木刻社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q135",
+    "lectureId": 2
+  },
+  {
+    "type": "judgment",
+    "question": "常书鸿一生最具贡献性的工作是云冈石窟艺术的拯救工作。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "在民族化实践中的画家（下）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q136",
+    "lectureId": 13
+  },
+  {
+    "type": "judgment",
+    "question": "中国现代主义绘画的潮流完全是由留学欧洲的年轻艺术家引领。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "颜文樑、潘玉良及留日画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q137",
+    "lectureId": 5
+  },
+  {
+    "type": "judgment",
+    "question": "鲁迅举办画展的目的是为了展览新兴木刻、新兴版画。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "鲁迅的工作",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q138",
+    "lectureId": 32
+  },
+  {
+    "type": "judgment",
+    "question": "蔡元培的美育思想,提倡以美育代替宗教,批判宗教迷信,以及无功利地培养崭新的人格。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "蔡元培的美术思想",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q139",
+    "lectureId": 29
+  },
+  {
+    "type": "judgment",
+    "question": "“东方画会”成立的目的是实践西画,推动共同研究。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q140",
+    "lectureId": 3
+  },
+  {
+    "type": "judgment",
+    "question": "新兴美术中的版画美术的主要风格是表现主义。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "鲁迅的工作",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q141",
+    "lectureId": 32
+  },
+  {
+    "type": "judgment",
+    "question": "左翼作家联盟与其他团体最大的不同之处在于他们具有鲜明的政治立场。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "左翼美术家联盟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q142",
+    "lectureId": 10
+  },
+  {
+    "type": "judgment",
+    "question": "林风眠认为尽管清以后的绘画有很多是模仿,但也不乏时代意味和独特的风格。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中华独立美术协会、林风眠",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q143",
+    "lectureId": 15
+  },
+  {
+    "type": "judgment",
+    "question": "天马会的宗旨是:专在西洋艺术之合作与中国艺术之沟通上下功夫。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q144",
+    "lectureId": 3
+  },
+  {
+    "type": "judgment",
+    "question": "作为同学,鲁迅和陈师曾对国粹的态度是一样的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "科学与民主",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q145",
+    "lectureId": 11
+  },
+  {
+    "type": "judgment",
+    "question": "颜文樑在教学科目的设置上注重西方绘画理论。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "学校及迁徙",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q146",
+    "lectureId": 21
+  },
+  {
+    "type": "judgment",
+    "question": "在中国引进西方艺术的过程中,徐悲鸿对于现代主义是持批判态度的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国艺术家的写实主义",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q147",
+    "lectureId": 14
+  },
+  {
+    "type": "judgment",
+    "question": "任伯年绘画题材丰富,包括历史、神话、民间生活、文人故事等。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "海派画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q148",
+    "lectureId": 30
+  },
+  {
+    "type": "judgment",
+    "question": "陈独秀认为,只有欧洲的写实主义方法,才能改变中国美术的现状。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "美术思想的展开",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q149",
+    "lectureId": 26
+  },
+  {
+    "type": "judgment",
+    "question": "土山湾的绘画题材包括宗教画和日常风俗,以日常风俗为主。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "融习西画",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q150",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁减弱了绘画中的光影、透视和结构。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q151",
+    "lectureId": 34
+  },
+  {
+    "type": "judgment",
+    "question": "林风眠所提出的教学理念是:介绍西洋艺术,整理中国艺术,调和中西艺术,创造时代的艺术。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "学校及背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q152",
+    "lectureId": 16
+  },
+  {
+    "type": "judgment",
+    "question": "“四王”是指王翚、王鉴、王时敏和王原祁。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "陈师曾",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q153",
+    "lectureId": 28
+  },
+  {
+    "type": "judgment",
+    "question": "徐悲鸿对现代主义绘画持否定态度。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "现代主义的衰微",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q154",
+    "lectureId": 6
+  },
+  {
+    "type": "judgment",
+    "question": "徐悲鸿“新七法”中的“性格毕现”针对的是传统人物画。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "学校及迁徙",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q155",
+    "lectureId": 21
+  },
+  {
+    "type": "judgment",
+    "question": "1940年开始,鲁艺的课程设置已经体现出了专业化的倾向。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "鲁迅艺术学院",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q156",
+    "lectureId": 22
+  },
+  {
+    "type": "judgment",
+    "question": "临摹抄袭的作品不能参加画赛会。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "颜文樑、潘玉良及留日画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q157",
+    "lectureId": 5
+  },
+  {
+    "type": "judgment",
+    "question": "1918年,“北京美术专门学校”建立,并于1921年更名为“国立北平美术学校”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "学校及背景",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q158",
+    "lectureId": 16
+  },
+  {
+    "type": "judgment",
+    "question": "1918年,上海的漫画杂志《上海泼克》的内容主要是讽刺和批判军阀。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q159",
+    "lectureId": 17
+  },
+  {
+    "type": "judgment",
+    "question": "张大千带领的团队在临摹敦煌壁画时采用的是流水线作业。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "张大千及其他传统主义画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q160",
+    "lectureId": 37
+  },
+  {
+    "type": "judgment",
+    "question": "陈独秀主张既要反抗帝国主义的侵略,又要拒绝它的文化。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "传统主义思想与意识形态",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q161",
+    "lectureId": 27
+  },
+  {
+    "type": "judgment",
+    "question": "20世纪在欧洲兴起的艺术形式有野兽派、立体派、达达主义等等。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "庞薰琹与决澜社",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q162",
+    "lectureId": 31
+  },
+  {
+    "type": "judgment",
+    "question": "西安事变后,为了规避国民党的政治审查,艺术家们新成立了“全国木刻研究会”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三厅和新的木刻组织",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q163",
+    "lectureId": 38
+  },
+  {
+    "type": "judgment",
+    "question": "延安时期,版画的风格从国统区的表现主义慢慢大众化,向民间版画靠近。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "版画的变化",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q164",
+    "lectureId": 19
+  },
+  {
+    "type": "judgment",
+    "question": "外销画出现在1680年代。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q165",
+    "lectureId": 34
+  },
+  {
+    "type": "judgment",
+    "question": "西画、西风盛行于20世纪初。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国学研究",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q166",
+    "lectureId": 35
+  },
+  {
+    "type": "judgment",
+    "question": "苔蒙画会的宗旨是把中国的艺术和意大利的艺术结合起来。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "庞薰琹与决澜社",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q167",
+    "lectureId": 31
+  },
+  {
+    "type": "judgment",
+    "question": "徐悲鸿所崇尚的写实主义具有历史画、风俗画的倾向。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全国美展及徐悲鸿",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q168",
+    "lectureId": 24
+  },
+  {
+    "type": "judgment",
+    "question": "林风眠与蔡元培一样,都认为应该以美育代宗教。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中华独立美术协会、林风眠",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q169",
+    "lectureId": 15
+  },
+  {
+    "type": "judgment",
+    "question": "20世纪40年代,国内大多数艺术的的创作焦点是现实。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "在民族化实践中的画家（下）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q170",
+    "lectureId": 13
+  },
+  {
+    "type": "judgment",
+    "question": "吕斯百的写实主义绘画题材,同徐悲鸿一样,多为表现宏大叙事。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国艺术家的写实主义",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q171",
+    "lectureId": 14
+  },
+  {
+    "type": "judgment",
+    "question": "20世纪上半叶,南北方画家对于国画有着一致的理解。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "黄宾虹",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q172",
+    "lectureId": 8
+  },
+  {
+    "type": "judgment",
+    "question": "在二三十年代,文化圈的各方势力形成区域性的影响力是非常普遍的现象。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "张大千及其他传统主义画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q173",
+    "lectureId": 37
+  },
+  {
+    "type": "judgment",
+    "question": "《点石斋画报》里的很多图像,都使用了西方绘画的技法,表现了日常发生在大街小巷里的事件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "融习西画",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q174",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "张君劢认为中国文化不会受西方思想的影响。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "争论",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q175",
+    "lectureId": 18
+  },
+  {
+    "type": "judgment",
+    "question": "从趣味、形式、思想、理念方面来说,“金石入画”都可以被称为是中国的“文艺复兴”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "海派形成",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q176",
+    "lectureId": 7
+  },
+  {
+    "type": "judgment",
+    "question": "全国第一届美展和以往自由展览的不同之处在于,全国第一届美展有政府的参与。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全国美展及徐悲鸿",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q177",
+    "lectureId": 24
+  },
+  {
+    "type": "judgment",
+    "question": "齐白石作品的题材有油灯、锄头、篱笆、昆虫、瓜果等等。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "齐白石",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q178",
+    "lectureId": 4
+  },
+  {
+    "type": "judgment",
+    "question": "批评家洪毅然认为,中国画的“现代化”包括内容的“抗战化”和技术的“西洋化”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "在民族化实践中的画家（上）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q179",
+    "lectureId": 36
+  },
+  {
+    "type": "judgment",
+    "question": "“普罗艺术”是指反映劳苦大众,反映无产阶级的艺术。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "在民族化实践中的画家（上）",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q180",
+    "lectureId": 36
+  },
+  {
+    "type": "judgment",
+    "question": "黄宾虹认为艺术只有民族性,没有时代性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "黄宾虹",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q181",
+    "lectureId": 8
+  },
+  {
+    "type": "judgment",
+    "question": "中国画学研究会的口号是提倡风雅、保存国粹。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "传统主义者",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q182",
+    "lectureId": 9
+  },
+  {
+    "type": "judgment",
+    "question": "与徐悲鸿不同,刘海粟在欧洲所关注的是写实主义。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "刘海粟",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q183",
+    "lectureId": 33
+  },
+  {
+    "type": "judgment",
+    "question": "胡适是实证主义的崇拜者。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "争论",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q184",
+    "lectureId": 18
+  },
+  {
+    "type": "judgment",
+    "question": "滕固认为西学于国粹而言只是一种滋补品。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "科学与民主",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q185",
+    "lectureId": 11
+  },
+  {
+    "type": "judgment",
+    "question": "岭南画派希望国画改革是全国性的,不能局限于某一区域。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "新国画：高剑父",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q186",
+    "lectureId": 23
+  },
+  {
+    "type": "judgment",
+    "question": "中国的艺术史学曾受日本影响。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "陈师曾",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q187",
+    "lectureId": 28
+  },
+  {
+    "type": "judgment",
+    "question": "早期的“美术”一词,广义上涵盖了文学、音乐、舞蹈等。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "蔡元培的美术思想",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q188",
+    "lectureId": 29
+  },
+  {
+    "type": "judgment",
+    "question": "“美联”解散于1935年。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "木刻社团",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q189",
+    "lectureId": 2
+  },
+  {
+    "type": "judgment",
+    "question": "1922年,梁启超在为北京美术学校的师生做的讲座中提到,要取纯客观的态度。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "美术思想的展开",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q190",
+    "lectureId": 26
+  },
+  {
+    "type": "judgment",
+    "question": "第三厅组织的“战时工作委员会”,组织发动各地的漫画家,从事艺术创作,支持前线的抗战。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "漫画与漫画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q191",
+    "lectureId": 17
+  },
+  {
+    "type": "judgment",
+    "question": "《在延安文艺座谈会上的讲话》指出,“无产阶级的文学艺术是无产阶级整个革命事业的一部分”,是“整个革命机器中的‘齿轮和螺丝钉’”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "《在延安文艺座谈会上的讲话》",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q192",
+    "lectureId": 20
+  },
+  {
+    "type": "judgment",
+    "question": "清代推崇西方绘画是出于政治目的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "“中国画”一词的产生",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q193",
+    "lectureId": 25
+  },
+  {
+    "type": "judgment",
+    "question": "在上海兴起的绘画社团和组织,是为了通过一种组织,来保证画家的创作次序和他们的生产,保证他们的利益。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "海派画家",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q194",
+    "lectureId": 30
+  },
+  {
+    "type": "big",
+    "question": "简述抗战时期国统区现实主义美术的主要特点与历史作用。",
+    "options": [
+      "主要特点：1.创作主题紧扣时代，集中反映日军侵略暴行、民众苦难、军民抗战事迹与国统区社会现实，具有鲜明的现实针对性；2.艺术形式以木刻、漫画、写实水墨人物画等为主，作品通俗易懂、传播性强，适合面向普通民众进行宣传；3.创作方法上多借鉴现实主义创作理念，部分作品融合西方写实造型与中国传统美术的表现特点，具有强烈的感染力。历史作用：1.发挥了社会动员与思想宣传功能，以艺术为武器激发民众的爱国热情与抗战斗志，服务于民族救亡的时代需求；2.推动了中国美术的大众化转向，让艺术从传统的文人审美圈层走向普通大众，确立了美术关注现实、服务社会的创作传统；3.留下了大量记录战争年代社会面貌的作品，具有珍贵的历史文献价值，也为后续中国现实主义美术的发展奠定了实践基础。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "本题需从主题、形式、创作方法三个维度总结特点，从社会动员、美术转向、历史价值三个层面说明历史作用，需结合国统区的时代背景作答。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q195",
+    "lectureId": 39
+  },
+  {
+    "type": "big",
+    "question": "简述何为“月份牌”。",
+    "options": [
+      "(1)概述:19世纪末,出现于上海的一种绘画。(2)特点:与广告绘画有关,中西绘画方法结合,题材偏向现实生活。表明了西方的商业、绘画对中国的影响。(3)代表画家:周慕桥/郑曼陀/杭穉英(写出一个即可),等。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q196",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "请简单介绍一下《点石斋画报》。",
+    "options": [
+      "(1)概述:19世纪晚期-20世纪初,外国人在中国上海开办的媒体。(2)特点:用图像记录、反映新闻。(3)代表人物:吴友如、周慕桥曾为主笔。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q197",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "分析近代中国美术发展过程中，“中西融合”主张与“固守传统”主张各自的合理性与局限性。",
+    "options": [
+      "1.中西融合主张：合理性在于主动回应西方文明的冲击，打破传统美术后期僵化摹古的局限，借鉴西方美术在造型、色彩、教育体系等方面的长处，为中国传统绘画的现代转型提供了多元路径，契合了时代变革对艺术反映现实、服务社会的需求；局限性在于部分探索存在生硬照搬西方艺术形式、对传统艺术精神理解不足的问题，甚至出现极端全盘西化的倾向，一定程度上忽视了传统笔墨体系自身的审美价值与演进逻辑。2.固守传统主张：合理性在于坚守中国传统绘画的笔墨审美体系与精神内核，重视传统书画文脉的传承，保留了中国艺术的独特审美特质，避免了在文化冲击下完全丧失自身艺术身份；局限性在于部分持该主张的画家存在闭门摹古、脱离时代生活的问题，拒绝吸收外来艺术的有益因素，难以适应现代社会的审美变化与时代需求，限制了传统绘画的表现力与传播范围。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "本题需辩证分析两种艺术主张，分别从合理性与局限性两个层面展开，核心是理解两种主张都是中西文化碰撞下的回应，共同构成了近代中国美术发展的复杂生态。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q198",
+    "lectureId": 39
+  },
+  {
+    "type": "big",
+    "question": "结合具体史实，说明国统区艺术创作是如何体现时代性与艺术传承的统一的。",
+    "options": [
+      "国统区的艺术创作并非在时代浪潮中割裂传统，而是实现了时代主题表达与艺术传承的统一：1.传统绘画领域，不少坚守传统脉络的画家并未完全闭门摹古，而是在传统笔墨语言中融入时代感受，例如部分山水画家在创作中加入现实生活中的时代景致，人物画家以传统笔墨表现流民、抗战等现实主题，既保留了中国画的笔墨审美特质，也让传统绘画能够回应时代命题。2.中西融合探索的艺术家，始终以中国艺术精神为内核进行借鉴吸收，例如徐悲鸿的写实改良中国画，虽然引入西方素描造型方法，但依然保留中国画的笔墨韵味与传统叙事特点；林风眠的融合探索始终追求东方艺术的意境表达，并未完全被西方艺术体系同化。3.木刻、漫画等具有宣传功能的大众美术，也吸收了中国传统民间美术、传统版画的视觉元素与审美特点，让外来的艺术形式能够适配中国民众的欣赏习惯，更好地实现传播效果，体现了对外来艺术形式的本土化转化。整体来看，国统区艺术既承担了救亡图存的时代功能，也在创作中延续、转化着中国自身的艺术传统，实现了二者的统一。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "本题需从传统绘画的时代转化、中西融合的本土立场、大众美术的本土化三个层面展开，结合国统区的创作实践说明时代性与传承性并非对立关系。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q199",
+    "lectureId": 39
+  },
+  {
+    "type": "big",
+    "question": "简述几条“徐悲鸿”的艺术特点或主张。",
+    "options": [
+      "(1)提倡写实主义;不提倡现代派绘画。(2)以历史题材为主,具有历史主义和功能主义的特点。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q200",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "留学日本的李叔同作为老师,教学特点有哪些。",
+    "options": [
+      "(1)大致沿着日本的体制;(2)教学灵活,不限于一般临摹;(3)在教育中引入西方先进方法,讲解西洋美术史,用知识结构培养学生。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q201",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "简述“美术”这个词,在中国的产生背景是怎样的。",
+    "options": [
+      "(1)1871年,日本人在参加奥地利的万国博览会时首先使用了“美术”一词。(2)甲午海战中国的战败,促使大量中国人留学日本,在此期间接触到西方艺术和思想。(3)1902,王国维在译著《伦理学》中开始使用“美术”一词,但这时对“美术”的使用还不甚精确。(4)1913年,鲁迅在《拟播布美术意见书》一文中详细介绍了“美术”一词的基本情况。(4)1913年,鲁迅在《拟播布美术意见书》一文中详细介绍了“美术”一词的基本情况。(5)1920年,蔡元培《美术的起源》给出了相对清晰的定义。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q202",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "简述“海派”的绘画特点,并举出几位代表画家。",
+    "options": [
+      "(1)特点:受西洋画和市场的影响,不同于传统文人画的国画。(2)代表画家:任熊、任薰、任伯年、吴昌硕、赵之谦等人(写2个以上)。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q203",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "简述“延安画派”。",
+    "options": [
+      "(1)以古元为首。版画。(2)特点:抛弃严格素描的特点,多以平面构图,简洁线条为主。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q204",
+    "lectureId": 34
+  },
+  {
+    "type": "big",
+    "question": "简述20世纪上半叶西方美术传入背景下，中国传统绘画思想进行调适的主要路径。",
+    "options": [
+      "1.以徐悲鸿为代表的写实改良路径：借鉴西方古典写实主义的造型方法与素描体系，将写实技法融入中国画创作，改良传统文人画脱离现实、摹古成风的弊端，强调艺术关注现实、服务社会，以写实造型表现历史与现实题材。2.以林风眠等为代表的形式融合路径：借鉴西方现代艺术的形式语言与色彩表现，结合中国传统艺术的意境与精神，探索中西艺术在审美层面的融合，形成兼具现代感与东方审美特质的新绘画面貌。3.传统本位的发展路径：部分艺术家在坚守传统笔墨体系与精神内核的基础上，弱化僵化的摹古风气，在传统山水、花鸟、人物创作中融入时代感受与现实观察，实现传统绘画的内部演进。4.教育层面的调适：引入西方现代美术教育体制，打破传统师徒相授的单一模式，在美术院校中同时设置传统书画与西方美术课程，培养兼具中西艺术视野的新型美术人才。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "西方文明的影响与传统思想的调适 国统区的艺术",
+    "explanation": "本题需从写实改良、形式融合、传统演进、教育变革四个维度作答，核心是明确调适并非全盘西化，而是立足传统主动吸收外来因素实现中国绘画的现代转型。",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q205",
+    "lectureId": 39
+  },
+  {
+    "type": "big",
+    "question": "简述1938年,在毛泽东、周恩来等人的领导下,鲁迅美术学院在延安成立,决定培养新的文艺工作者。这一时期的艺术有什么特点。",
+    "options": [
+      "(1)服务于人民,服务于革命。(2)以马列主义为指导思想"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-fe2099edcb0e7fe97b9b60070e4c5c9a-Q206",
+    "lectureId": 34
+  }
+]

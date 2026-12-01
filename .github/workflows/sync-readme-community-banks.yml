@@ -1,0 +1,50 @@
+name: Sync README community bank lists
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hfut-quiz_cf/src/config/community-banks.json'
+      - 'hfut-quiz_cf/public/community-*.json'
+      - 'scripts/readme-community-banks.mjs'
+      - 'scripts/readme-community-banks.test.mjs'
+      - 'scripts/sync-readme-community-banks.mjs'
+      - 'README.md'
+      - 'docs/question-banks.md'
+      - '.github/workflows/sync-readme-community-banks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-readme-community-banks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 测试题库清单生成逻辑
+        run: node --test scripts/readme-community-banks.test.mjs
+      - name: 从社区题库注册表同步 README 与题库文档
+        run: node scripts/sync-readme-community-banks.mjs
+      - name: 提交文档更新
+        run: |
+          if git diff --quiet -- README.md docs/question-banks.md; then
+            echo '题库清单已是最新。'
+            exit 0
+          fi
+          git config user.name 'qbank-docs[bot]'
+          git config user.email 'qbank-docs[bot]@users.noreply.github.com'
+          git add README.md docs/question-banks.md
+          git commit -m 'docs: 自动同步社区题库清单'
+          git push origin HEAD:main

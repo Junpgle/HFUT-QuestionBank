@@ -392,5 +392,61 @@
     "license": "公开转载许可未独立核实",
     "schemaVersion": 1,
     "microfilmBank": true
+  },
+  {
+    "id": "community-8b26474390b446aaeaa89abade301fd5",
+    "name": "中华传统文化之戏曲瑰宝",
+    "shortName": "中华传统文化之戏曲瑰宝",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 249 道题",
+    "file": "community-8b26474390b446aaeaa89abade301fd5.json",
+    "questionCount": 249,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      },
+      {
+        "id": 2,
+        "name": "尚长荣说京剧发展： 传承不离谱，创新不离宗"
+      },
+      {
+        "id": 3,
+        "name": "戏曲音乐的创新： 崭新见解的开拓之举"
+      },
+      {
+        "id": 4,
+        "name": "戏曲音乐的价值： 民族传承的空灵之美"
+      },
+      {
+        "id": 5,
+        "name": "戏曲之上的思考： 繁荣市场下应该追求什么样的艺术？"
+      },
+      {
+        "id": 6,
+        "name": "戏曲声腔的困境： 都市进程的乡音隐没"
+      },
+      {
+        "id": 7,
+        "name": "李树建谈豫剧发展： 心酸学艺始，服务百姓终"
+      },
+      {
+        "id": 8,
+        "name": "戏曲流派的束缚： 狭隘认识的发展局促"
+      },
+      {
+        "id": 9,
+        "name": "沈铁梅讲川剧声腔： 由恨转为爱，茫茫声腔路"
+      }
+    ],
+    "contributor": "Chordilyyy",
+    "source": "自测",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

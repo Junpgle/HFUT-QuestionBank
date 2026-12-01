@@ -1,0 +1,2623 @@
+[
+  {
+    "type": "single",
+    "question": "全真教属于（）。",
+    "options": [
+      "佛教",
+      "天主教",
+      "道教",
+      "基督教"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国的马画中最著名的是下面的哪一幅？（）",
+    "options": [
+      "《照夜白图》",
+      "《百骏图》",
+      "《八骏图》",
+      "《马术图》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q2",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "为《千里江山图》写下跋文的是（）。",
+    "options": [
+      "宋徽宗",
+      "蔡京",
+      "乾隆",
+      "苏轼"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q3",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "历史上著名的杯酒释兵权是发生在以下哪位皇帝在位的时期？",
+    "options": [
+      "宋高祖",
+      "宋太祖",
+      "宋徽宗",
+      "宋太宗"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "张择端为什么画了很多驴？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q4",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "《清明上河图》上已知最早的跋文由谁所题？",
+    "options": [
+      "宋徽宗",
+      "金人张著",
+      "乾隆",
+      "蔡京"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "《清明上河图》是怎么流传的呢？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q5",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "从北宋时开始，《清明上河图》几次被收入皇宫，又几次被盗？",
+    "options": [
+      "4, 4",
+      "3, 4",
+      "4， 3",
+      "3， 3"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q6",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《富春山居图》的第一位收藏者是（）。",
+    "options": [
+      "黄公望",
+      "沈周",
+      "赵孟頫",
+      "无用道人"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q7",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《剩山图》和《无用师卷》首次合璧是（）年。",
+    "options": [
+      "1948",
+      "2011",
+      "2010",
+      "1956"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q8",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "仇英第一次去拜访项元汴时，带了（）让门童递进去。",
+    "options": [
+      "一大笔钱",
+      "一首诗",
+      "精心临摹的《采莲图》",
+      "《汉宫春晓图 》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "仇英是如何走向艺术巅峰的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q9",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "把自己毕生的所得传授给仇英的是？",
+    "options": [
+      "周臣",
+      "项元汴",
+      "沈周",
+      "文征明"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "仇英是如何走向艺术巅峰的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q10",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "哪幅画能说明郎世宁与乾隆皇帝私交甚好？（）",
+    "options": [
+      "《乾隆帝及后妃图卷》",
+      "《瑞谷图》",
+      "《乾隆大阅图》",
+      "《百骏图》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q11",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "黄公望开始创作《富春山居图》是在（）岁。",
+    "options": [
+      "82",
+      "61",
+      "79",
+      "42"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "“赫然长卷”是如何作成的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q12",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "宋徽宗为什么称驴是大宋的吉祥物？",
+    "options": [
+      "它为北宋的经济发展作出重大。",
+      "它是北宋百姓日常必不可少的工具",
+      "它曾在战时救过宋太宗的命。",
+      "北宋人民对于养驴更有感情。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q13",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "郎世宁根据（）的旨意，向中国画家们传授西洋画技巧，令宫廷画中西合璧。",
+    "options": [
+      "顺治皇帝",
+      "康熙皇帝",
+      "雍正皇帝",
+      "乾隆皇帝"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "乾隆皇帝是怎么礼遇郎世宁的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q14",
+    "lectureId": 6
+  },
+  {
+    "type": "single",
+    "question": "元朝一统天下后，地位最低的是（）。",
+    "options": [
+      "色目人",
+      "汉人",
+      "蒙古人",
+      "南人"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "黄公望是怎么被牵连下狱的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q15",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "张择端用了多长时间完成清明上河图？",
+    "options": [
+      "几十年时间",
+      "几个月时间",
+      "几年时间",
+      "几天时间"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q16",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "黄公望开始创作《富春山居图》是在（ ）岁》",
+    "options": [
+      "82",
+      "61",
+      "79",
+      "42"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q17",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "宋徽宗之前是哪位皇帝（）。",
+    "options": [
+      "宋神宗",
+      "秦始皇",
+      "宋哲宗",
+      "周文王"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q18",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "清院本《清明上河图》现存于何处？",
+    "options": [
+      "故宫博物馆",
+      "中国国家博物馆",
+      "大都会博物馆",
+      "台北故宫博物院"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q19",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "单选题《清明上河图》的第一个收藏者是谁？",
+    "options": [
+      "乾隆。",
+      "宋徽宗。",
+      "蔡京。",
+      "雍正。"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "《清明上河图》有哪些疑点呢？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q20",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "（ ）命郎世宁作《瑞谷图》。",
+    "options": [
+      "康熙皇帝",
+      "雍正皇帝",
+      "乾隆皇帝",
+      "嘉庆皇帝"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "郎世宁是怎么描绘康乾盛世的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q21",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "张骞是（）朝的臣子。",
+    "options": [
+      "宋",
+      "秦",
+      "唐",
+      "汉"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "宋徽宗有怎样的国土情怀？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q22",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "“明四家”指的是明代中期的四位杰出画家，下面哪位画家不是其中之一？",
+    "options": [
+      "沈周",
+      "唐寅",
+      "董其昌",
+      "仇英"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "“明四家”有着怎样的精彩人生？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q23",
+    "lectureId": 11
+  },
+  {
+    "type": "single",
+    "question": "因为（）的缘故，沈周一生没有远游。",
+    "options": [
+      "身体有病",
+      "忙于仕途",
+      "缺乏钱财",
+      "母亲"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q24",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "历史上罕见的宫女弑君的“宫变”是在（）发生的。",
+    "options": [
+      "汉代",
+      "明代",
+      "唐代",
+      "宋代"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q25",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "结识赵孟頫时，黄公望是（）岁。",
+    "options": [
+      "61",
+      "50",
+      "42",
+      "79"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "黄公望为什么会选择“入道”？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q26",
+    "lectureId": 12
+  },
+  {
+    "type": "single",
+    "question": "“羞花”是用来形容中国古代的美女（）。",
+    "options": [
+      "西施",
+      "貂蝉",
+      "杨玉环",
+      "王昭君"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "《汉宫春晓图》描绘的仅仅是汉代宫廷吗？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q27",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "名画《清明上河图》出现在宋朝最根本的社会和历史必然因素是什么？",
+    "options": [
+      "宋朝经济繁荣，社会稳定。",
+      "宋朝人艺术造诣普遍偏高。",
+      "宋徽宗大力发展宋朝文化。",
+      "宋都汴梁艺术氛围浓厚。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "张择端为什么会画《清明上河图》呢？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q28",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "看了昭君的画像，（）对她一见倾心。",
+    "options": [
+      "汉元帝",
+      "嘉靖帝",
+      "呼韩邪单于",
+      "毛延寿"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q29",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《汉宫春晓图》里描述了（）人宫中生活的状态。",
+    "options": [
+      "一百一十人",
+      "一百一十五人",
+      "一百二十人",
+      "一百二十五人"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q30",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "北宋时期造酒卖酒的店称做什么？",
+    "options": [
+      "瓦肆。",
+      "坊。",
+      "市。",
+      "正店。"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "汴梁的市井生活是怎样的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q31",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "宋徽宗创立了（）书法字体。",
+    "options": [
+      "楷书",
+      "瘦金体",
+      "颜体",
+      "草书"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "宋徽宗是怎样一个皇帝？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q32",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "教导王希孟的皇帝是（）。",
+    "options": [
+      "宋哲宗",
+      "宋徽宗",
+      "宋神宗",
+      "周文王"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q33",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《千里江山图》是一副（）画。",
+    "options": [
+      "人物",
+      "故事",
+      "动物",
+      "山水"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q34",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下面哪幅画不是黄公望所做（）。",
+    "options": [
+      "《富春山居图》",
+      "《剩山图》",
+      "《子明卷》",
+      "《无用师卷》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q35",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《清明上河图》中出现以下哪种体育项目？",
+    "options": [
+      "马球",
+      "空竹",
+      "蹴鞠",
+      "武术"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q36",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "郎世宁擅长画马是出于什么目的？",
+    "options": [
+      "兴趣使然。",
+      "喜欢马。",
+      "迎合统治者趣味。",
+      "沽名钓誉。"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国人对马有着怎样的感情？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q37",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "一间宫室里饲养了地位和尊严象征的（）。",
+    "options": [
+      "孔雀",
+      "鹦鹉",
+      "鹤",
+      "大雁"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "仇英在《汉宫春晓图》里画了些什么？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q38",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "仇英擅长（），同时在山水画领域也取得了骄人的成绩。",
+    "options": [
+      "文人画",
+      "花鸟画",
+      "山水画",
+      "人物画"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q39",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《汉宫春晓图》里画师为妃子画像的场景让我们想起汉代（）为王昭君画像的故事。",
+    "options": [
+      "龚宽",
+      "陈敞",
+      "刘白",
+      "毛延寿"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "《汉宫春晓图》的背后有哪些故事呢？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q40",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "汉武帝喜爱宝马，曾特意命人铸金马，以换下面的哪匹宝马？（）",
+    "options": [
+      "玉花骢",
+      "的卢马",
+      "乌骓马",
+      "汗血宝马"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "郎世宁是怎么进入清廷的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q41",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "“伯乐”一词始于（）。",
+    "options": [
+      "春秋时期",
+      "战国时期",
+      "秦末汉初",
+      "三国时期"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q42",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "郎世宁擅长画马是出于什么目的？（）",
+    "options": [
+      "兴趣使然",
+      "喜欢马",
+      "迎合统治者趣味",
+      "沽名钓誉"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q43",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《无用师卷》南迁经过上海是（）年。",
+    "options": [
+      "1933",
+      "1948",
+      "1956",
+      "1934"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "《富春山居图》能否合而为一？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q44",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "被称为王希孟画的作品的是（）。",
+    "options": [
+      "《千里江山图》",
+      "《清明上河图》",
+      "《富春山居图》",
+      "《汉宫春晓图》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "王希孟究竟怎样一个人？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q45",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "欲焚烧《富春山居图》为自己殉葬的是（）。",
+    "options": [
+      "吴之矩",
+      "吴洪裕",
+      "吴贞度",
+      "董其昌"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "清人为何误判了《富春山居图》真迹？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q46",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "《千里江山图》有（）长。",
+    "options": [
+      "23.45米",
+      "5.5米",
+      "11.915 米",
+      "12米"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "《千里江山图》为什么能名垂千古？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q47",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "张骞奉命出使（）。",
+    "options": [
+      "越国",
+      "大月氏国",
+      "西夏",
+      "匈奴"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q48",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《千里江山图》上的印章有（）个。",
+    "options": [
+      "十几个",
+      "五十几个",
+      "二十几个",
+      "三个"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "《千里江山图》是怎么流传的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q49",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "“明四家”指的是明代中期的四位杰出画家，下面哪位画家不是其中之一？（）",
+    "options": [
+      "沈周",
+      "唐寅",
+      "董其昌",
+      "仇英"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q50",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）的作品在业内被称为“软黄金”和书画市场的“领头羊”。",
+    "options": [
+      "张大千",
+      "齐白石",
+      "仇英",
+      "唐寅"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "仇英和齐白石有着怎样的异同？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q51",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "《乾隆大阅图》记录的事件发生在（）。",
+    "options": [
+      "蒙古",
+      "澳门",
+      "新疆",
+      "京城附近"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q52",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被称为“画中之兰亭”的是（）。",
+    "options": [
+      "《千里江山图》",
+      "《清明上河图》",
+      "《富春山居图》",
+      "《汉宫春晓图》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "黄公望是怎么被牵连下狱的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q53",
+    "lectureId": 7
+  },
+  {
+    "type": "multiple",
+    "question": "章闾是一位（）的官员。\nZhang Lv is an official who is ( ).",
+    "options": [
+      "欺上瞒下\ndeceptive",
+      "谋取私利\nkeen on seeking private interest",
+      "卑鄙无耻\ndespicable",
+      "清正廉明\nhonest and clean"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q54",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "《汉宫春晓图》描述的宫廷生活场景包括（）。",
+    "options": [
+      "捕蝶",
+      "采花",
+      "下棋",
+      "舞蹈"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "仇英在《汉宫春晓图》里画了些什么？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q55",
+    "lectureId": 18
+  },
+  {
+    "type": "multiple",
+    "question": "马画让郎世宁在中国名垂画史，关键因素是（）。",
+    "options": [
+      "画法新颖",
+      "诗意清新",
+      "逼真生动",
+      "富有立体感"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "郎世宁是怎么描绘康乾盛世的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q56",
+    "lectureId": 9
+  },
+  {
+    "type": "multiple",
+    "question": "为什么北宋的驴的数量大大超过马匹？",
+    "options": [
+      "北宋政权管辖范围不是主要产马区。",
+      "养驴的饲料来源丰富。",
+      "农耕地区养马成本比草原地区高。",
+      "北宋鼓励百姓多养驴。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q57",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "《清明上河图》在哪些方面出现争议？",
+    "options": [
+      "题目中“清明”的意思。",
+      "画中表现的季节。",
+      "现存的画是否完整。",
+      "作者是否为张择端。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q58",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "客居在项家时，仇英得到了项元汴提供的（）。",
+    "options": [
+      "坚实的物质基础",
+      "良好的创作环境",
+      "C可以临摹的历代画作真迹",
+      "从一个鉴赏家的角度提出的建议"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q59",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "《千里江山图》曾被（）收藏。",
+    "options": [
+      "蔡京",
+      "梁清标",
+      "乾隆",
+      "苏轼"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q60",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下对于北宋市井生活的描述，哪些是正确的？",
+    "options": [
+      "粮食供应充足，政府鼓励造酒。",
+      "宋朝服装以对襟，长袍，窄袖为特点。",
+      "北宋已经出现烧烤，火锅，和冷饮店。",
+      "北宋百姓习惯在外就餐。"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "汴梁的市井生活是怎样的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q61",
+    "lectureId": 15
+  },
+  {
+    "type": "multiple",
+    "question": "古代封建社会时期，画院的职责主要是（）。",
+    "options": [
+      "为皇家绘制图画。",
+      "负责皇家藏画的鉴定和整理。",
+      "负责绘画生徒的培养。",
+      "挑选优秀画师。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q62",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "乾隆皇帝为什么后来同意惩罚在福建被抓的在华传教士？（）。",
+    "options": [
+      "害怕这些传教士再违法传教",
+      "害怕这些传教士动摇自己的国本",
+      "赞同基督教教义",
+      "利用他们的才华和技艺"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q63",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪几位曾在《清明上河图》书写了题跋？",
+    "options": [
+      "元人杨准。",
+      "金人张著。",
+      "乾隆皇帝。",
+      "太监冯保。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q64",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "乾隆的大臣们为什么不指出《无用师卷》是真品（）。",
+    "options": [
+      "害怕触怒皇帝",
+      "皇帝自己辨别不出",
+      "他们没有辨认出来",
+      "《无用师卷》来历不明"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q65",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "汉元帝将昭君送往大漠的原因是（）。",
+    "options": [
+      "担心匈奴的侵犯",
+      "满朝文武怯懦自私",
+      "昭君自愿去匈奴",
+      "觉得昭君有克夫相"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q66",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "中国历史上画马名家辈出，比如有（）。",
+    "options": [
+      "韩干",
+      "李公麟",
+      "赵孟頫",
+      "郎世宁"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "中国人对马有着怎样的感情？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q67",
+    "lectureId": 17
+  },
+  {
+    "type": "multiple",
+    "question": "宋徽宗任用了哪些奸臣（）。",
+    "options": [
+      "蔡京",
+      "高俅",
+      "童贯",
+      "秦桧"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q68",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "《千里江山图》上有什么（）。",
+    "options": [
+      "山",
+      "水",
+      "人",
+      "建筑"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q69",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "徐邦达为什么可以给《无用师卷》正名？",
+    "options": [
+      "他善于鉴赏书画",
+      "不用担心皇帝责罚",
+      "得到了国民政府的许可",
+      "希望可以卖出高价"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q70",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "马画让郎世宁在中国名垂画史，关键因素是（）。",
+    "options": [
+      "画法新颖。",
+      "诗意清新。",
+      "逼真生动。",
+      "富有立体感。"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q71",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "唐寅遭遇过的不幸有（）。",
+    "options": [
+      "乡试失败",
+      "家人去世",
+      "家境衰败",
+      "卷入科场舞弊案"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q72",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "黄公望能成功创作《富春山居图》是因为（）。",
+    "options": [
+      "素材丰富",
+      "体验真切",
+      "画技高超",
+      "观察深入"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q73",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "和张骞一起出使的有（）。",
+    "options": [
+      "堂邑父",
+      "一百随从",
+      "妻子",
+      "儿子"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q74",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "《汉宫春晓图》描述的宫廷生活场景包括以下（）。",
+    "options": [
+      "捕蝶",
+      "采花",
+      "下棋",
+      "舞蹈"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q75",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "通过《汉宫春晓图》，仇英向我们（）。",
+    "options": [
+      "讲述了中国古代四大美女的故事",
+      "显示了当时人们积极向上，热爱生活的人文思想",
+      "展示了一种轻松活泼的欢快氛围",
+      "讲述了他对历史的思考与眷念"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "《汉宫春晓图》描绘的仅仅是汉代宫廷吗？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q76",
+    "lectureId": 13
+  },
+  {
+    "type": "multiple",
+    "question": "画院的职责是（）。",
+    "options": [
+      "为皇家绘制图画",
+      "负责皇家藏画的鉴定和整理",
+      "负责绘画生徒的培养",
+      "挑选优秀画师"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q77",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "同为绘画大师，齐白石的以下哪些成就（）是仇英所不能及的。",
+    "options": [
+      "书法",
+      "篆刻",
+      "诗文",
+      "人物画"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q78",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下对于宋徽宗的评价，哪些是正确的？",
+    "options": [
+      "才华横溢的书法家和艺术家。",
+      "善于治国。",
+      "开创瘦金体书法。",
+      "擅长花鸟画。"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q79",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "客居在项家时，仇英得到了项元汴提供的（）。",
+    "options": [
+      "坚实的物质基础",
+      "良好的创作环境",
+      "可以临摹的历代画作真迹",
+      "从一个鉴赏家的角度提出的建议"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "仇英是如何走向艺术巅峰的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q80",
+    "lectureId": 4
+  },
+  {
+    "type": "multiple",
+    "question": "章闾是一位（）的官员。",
+    "options": [
+      "欺上瞒下",
+      "谋取私利",
+      "卑鄙无耻",
+      "清正廉明"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "黄公望是怎么被牵连下狱的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q81",
+    "lectureId": 7
+  },
+  {
+    "type": "multiple",
+    "question": "黄公望放弃仕途选择绘画是因为（）。",
+    "options": [
+      "仕途无望",
+      "结识赵孟頫",
+      "画技大进",
+      "谋生所迫"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q82",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "郎世宁是如何迎合统治者的喜好作画的？",
+    "options": [
+      "钻研画法",
+      "弱化阴影技法",
+      "随意发挥",
+      "学习绢上作画"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q83",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "王昭君在番汉交界处自杀，以死捍卫她与元帝的爱情，这是真实的历史事件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q84",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "汴梁城内坊和市交叉存在，取消了坊墙和市墙，也没有晨钟暮鼓制度，大大便利了百姓生活。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "汴梁的市井生活是怎样的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q85",
+    "lectureId": 15
+  },
+  {
+    "type": "judgment",
+    "question": "张骞出使西域历经13年。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q86",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "项元汴认为仇英临摹的《采莲图》比前人画得更好。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q87",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《千里江山图》无任何破损，保存完好如初。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q88",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《千里江山图》可竖分为三部分。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q89",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现存的清院本《清明上河图》是由乾隆组织宫廷画师临摹而成。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q90",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "黄公望以“大痴”为号。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q91",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "清院本《清明上河图》气势宏大，但细节不连贯。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q92",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁于康熙末年到达中国，后来成为一名宫廷画师。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q93",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《千里江山图》至今无任何破损，保存完好如初。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q94",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "由于某些特殊原因，乾隆皇帝并不钟爱《富春山居图》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q95",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "根据《汉宫春晓图》的描述，宫廷里的生活乏味无趣。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q96",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在两个版本的昭君出塞的故事里，出于同样的原因，毛延寿都丑化了昭君的画像。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q97",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "沈周不惜花大价钱把《富春山居图》重新买回来。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q98",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "‘杯酒释兵权’抑制了武将专权，但同时也因善战将领缺乏导致边患不断。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q99",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "马由于其形象和品性成为中国画家青睐的题材之一。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国人对马有着怎样的感情？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q100",
+    "lectureId": 17
+  },
+  {
+    "type": "judgment",
+    "question": "关于仇英的史料记载甚少，主要是因为他寿命短暂。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q101",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "仇英和齐白石都是工匠出身。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q102",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁一共创作了百余幅马画。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q103",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "仇英与项元汴第一次见面时，仇英只有十六七岁。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q104",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国古代的四大美女都与宫廷有关。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q105",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁是因为自己作画条件艰苦才向乾隆冒死进谏的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q106",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "清明上河图是张择端看到汴梁的繁华富足之后自发创作而成。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q107",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁将“焦点透视法”传入中国，并经他转述由他人著成《视学》一书。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q108",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "宋徽宗将《千里江山图》赐给蔡京。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q109",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "成为章闾的幕僚时，黄公望已经42岁。\nWhen he became the secretary of Zhang, Huang Gongwang was already 42 years old.",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q110",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1126年，金军大举进犯中原，占领了北宋都城汴京，这便是中国历史上著名的“靖康之变”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q111",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《剩山图》现保存在浙江省博物馆。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q112",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "黄公望信仰全真教是为了排解仕途受阻而带来的苦闷。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q113",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "王石谷认为画山水画很容易。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q114",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "宋徽宗继承父位成为皇帝。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q115",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "宋徽宗曾将《千里江山图》赐给蔡京。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q116",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "沈周仿画过《富春山居图》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q117",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "吴洪裕对《富春山居图》爱到痴狂。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q118",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "文征明非常欣赏仇英的绘画才华，支持他转行做职业画家的想法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q119",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《清明上河图》上共出现45头驴，20匹马。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q120",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《汉宫春晓图》描绘的仅仅是汉代女子宫廷的生活场景。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q121",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从金代以来，《清明上河图》上共有13人书写了14段题跋,这是了解这幅名画历史的重要参考。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q122",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁擅长画马，理解中国人的“骏马情节”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q123",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "王希孟二十岁完成《千里江山图》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q124",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《千里江山图》现保存在北京故宫博物馆。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q125",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "清朝实行教禁，主要是因为皇帝信仰佛教而不是基督教。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q126",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "宋徽宗的画重视写生，尤善画花鸟画，极强调细节，以精工逼真著称。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q127",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "文征明与仇英第一次见面时，仇英正在楼阁上作画。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q128",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "两个版本的《汉宫春晓图》都有可能是仇英的作品。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q129",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "章闾建议元仁宗核查土地其实是另有所谋。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "黄公望是怎么被牵连下狱的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q130",
+    "lectureId": 7
+  },
+  {
+    "type": "judgment",
+    "question": "根据民间传说，是相国寺主持引荐张择端给宋徽宗并因此被纳入国家画院。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q131",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《剩山图》和《无用师卷》已经合二为一。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q132",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "成为章闾的幕僚时，黄公望已经42岁。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "黄公望是怎么被牵连下狱的？",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q133",
+    "lectureId": 7
+  },
+  {
+    "type": "judgment",
+    "question": "大月氏国和汉国联盟攻打匈奴。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q134",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "勾栏是艺人们表现自己技能的表演场所。根据流派不同，又分为不同的场子，称为瓦肆。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q135",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "郎世宁在《百骏图》中只描绘了一百匹骏马，姿态各异，十分生动。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q136",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "有些学者认为这幅画作者曲谏忧国,巧妙地向皇帝暗示繁荣背后蕴藏的危机，研究画中的暗示和细节，阐述你的观点。",
+    "options": [
+      "（答题要点）必须要结合史料和对于这幅画的理解。只要言之有理，做出怎样的判断都是可以的。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q137",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "简要介绍北宋的娱乐行业。",
+    "options": [
+      "（答题要点）结合本节的内容，要求学生表达清楚，言之有理。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q138",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "宋徽宗欣赏张骞的什么品质？",
+    "options": [
+      "（答案要点）结合本章的内容，言之有理即可。例如，爱国，忠诚，坚韧，不畏生死。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q139",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请阅读“齐白石画虾”的故事，欣赏齐白石关于虾的画作，分析、描述他如何将虾画得既实又美，简化传神。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q140",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "王希孟二十多岁就死了，你觉得可能是什么原因？",
+    "options": [
+      "（答案要点）为答谢徽宗的欣赏，过度劳累而死。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q141",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "谈谈你学习完本章后的心得体会。",
+    "options": [
+      "（答案要点）结合本章的内容，言之有理即可。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q142",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "以‘踏花归去马蹄香’为题作画一幅，你会如何表达？\n（答题要点）在内容上可以展开自己的想象, 构思和具体画作结构内容必须要表达清晰。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q143",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请查看《百骏图》，或者观看相关评论，分析《百骏图》成为最著名马画的主要原因。",
+    "options": [
+      "（答题要点）此题考查学生的阅读广度和分析、表达能力。学生分析出画作主题或画法技巧其一即可。要求表述清楚，并且言之有理。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q144",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "简述黄公望出狱后的人生经历。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q145",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "中国历史上有许多臣子，他们为了维护集团整体利益敢于置个人生死不顾，向统治者直言进谏，请举一例说明。",
+    "options": [
+      "（答题要点）此题考查学生的阅读广度和理解、表达能力。要求表述清楚，并且言之有理。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q146",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请阅读相关文献，解释朱元璋为什么题下“历代创业之君未尝不赖马之成功”一句。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q147",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简述宋徽宗的瘦金体的特点。",
+    "options": [
+      "（答案要点）字体瘦削，风格独特。现代中国美术字体中的“仿宋体”就是模仿瘦金体的神韵而创立的。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q148",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请预测被误判的《无用师卷》还有没有被正名的机会。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q149",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "如果唐寅未被卷入科举舞弊案，他可能会科举高中，走上仕途，而明代可能会少了一位绘画大师。请说说你对此的看法。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q150",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "黄公望出狱时已经快50岁了，你认为他会继续追求仕途上的发展吗？\nAt the age of 50, Huang Gongwang was released. Do you think he will continue his pursuit of political career or not?",
+    "options": [
+      "以第一节里对黄公望的介绍为依据，只要言之有理，做出怎样的判断都是可以的。\nBased on the content of Section 1, students are required to answer the question clearly and reasonably."
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q151",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "简述沈周仿画《富春山居图》的原因。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q152",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "《清明上河图》被誉为中国十大名画之一，享有很高的地位，请阐述其中缘由。",
+    "options": [
+      "（答题要点）此题考查学生对此画的理解和分析能力。需要从图画的创作背景，历史意义，社会价值和艺术创作等角度分析。要求表述清楚，并且言之有理。\n必须要结合史料。只要言之有理，做出怎样的判断都是可以的。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q153",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "谈谈你学习完本章后的心得体会。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q154",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "如何评价王安石的‘保马法’？",
+    "options": [
+      "（答题要点） 进一步了解王安石变法的内容。本题主要引导学生深入了解历史，结合史料, 要求学生表达清楚，言之有理。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q155",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "郎世宁进入清廷时中国当时的历史背景是怎样的，请结合史料说出你的理解。",
+    "options": [
+      "（答题要点）必须要结合史料。只要言之有理，能说出自己的理解都是可以的。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q156",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请欣赏仇英的《汉宫春晓图》，选择其中你喜欢的一幅或几幅场景加以描述，并谈谈你的感受。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q157",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "在《汉宫春晓图》里，仇英将艺术与历史融为一体，以极其华丽的笔墨表现出宫中佳丽的日常生活。仇英出身平民，为何能够创作出如此生动的上层社会的生活场景呢？请结合史料加以分析。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q158",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "简述王希孟画《千里江山图》并非完美的原因。",
+    "options": [
+      "（答案要点）王希孟年岁小，阅历不足，在些许地方处理有失误，因身体羸弱，画中线条稍欠刚劲，行笔游刃不足"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q159",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请阅读马致远的《汉宫秋》，谈谈你对汉元帝、王昭君以及他们之间爱情的理解。",
+    "options": [
+      "（答题要点）此题考查学生的阅读广度和分析、表达能力。学生可以阅读相关文章，准确、清晰地进行描述和表达自己的理解。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q160",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "仇英好像生来就有一种天然的谦逊，无论是古人还是同时代的画家，只要有长处，他都愿意向他们认真学习。请结合史料，举例说明。",
+    "options": [
+      "（原平台未提供标准答案）"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "原平台未提供标准答案，请自行补充后再用于背诵。",
+    "id": "COMM-22a7eb221e8f0efa341a26f7b996065e-Q161",
+    "lectureId": 1
+  }
+]

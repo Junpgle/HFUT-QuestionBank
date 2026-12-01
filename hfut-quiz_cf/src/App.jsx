@@ -581,6 +581,8 @@ function App() {
         const uid=snapshot.currentUser.id;
         const privacy=api.getCurrentUser()?.privacy;
         if(!privacy?.accepted)return null;
+        const guardState=await api.getResourceStatus();
+        if(guardState?.level>=1){includeStats=false;heartbeat=false;checkVersion=false;}
         if(!privacy.cloudSync){includeProgress=false;pullProgress=false;heartbeat=false;}
         if(!privacy.shareStats){includeStats=false;statsBuffer.current=[];}
         if(String(j.userId)!==String(uid))return null;
@@ -634,9 +636,16 @@ function App() {
                 if(!keepalive){setSyncStatus('success');setSyncMsg(pending.length?'已同步，仍有待上传记录':'同步成功');}
             }
             syncRetryRef.current=0;
+            if(guardState?.level===1&&!keepalive){setSyncStatus('success');setSyncMsg('资源预警：统计与在线状态已暂停，学习进度仍可同步');}
             if(checkVersion&&res.appVersion)applyRemoteVersion(res.appVersion);
             return res;
         }catch(e){
+            if(e?.code==='RESOURCE_PROTECTION_ACTIVE'){
+                const resetAt=Date.parse(e.resourceStatus?.resetAt||'');
+                syncRetryRef.current=Math.max(Date.now()+5*60*1000,Number.isFinite(resetAt)?resetAt+60_000:0);
+                if(!keepalive){setSyncStatus('error');setSyncMsg('服务器资源保护中，云同步暂时暂停；本地进度已保存，额度恢复后自动补传');}
+                return null;
+            }
             syncRetryRef.current=Date.now()+60000;
             checkApiLimitError(e);
             console.error('普通题库同步失败',e);

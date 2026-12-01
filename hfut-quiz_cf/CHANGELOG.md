@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.24.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.24.0...v5.24.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sync:** surface server resource warning on first guarded sync ([8535a6e](https://github.com/Junpgle/HFUT-QuestionBank/commit/8535a6e04fd3032e1a66455c8f7bbd9e0f7543c6))
+
+
+### Performance Improvements
+
+* **frontend:** avoid extra status API calls during normal sync ([4d02d8c](https://github.com/Junpgle/HFUT-QuestionBank/commit/4d02d8c3cee42fba417e947fea49ec0ab2fdb0c1))
+
 ## [5.24.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.23.0...v5.24.0) (2026-12-01)
 
 

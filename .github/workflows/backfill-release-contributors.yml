@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/backfill-release-contributors.mjs'
+      - 'scripts/backfill-release-contributors.test.mjs'
       - 'scripts/release-contributors.mjs'
       - '.github/workflows/backfill-release-contributors.yml'
   workflow_dispatch:

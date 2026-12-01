@@ -18,7 +18,7 @@ const builtInEnd = '<!-- QBANK_BUILTIN_BANKS:END -->';
 const communityStart = '<!-- QBANK_COMMUNITY_BANKS:START -->';
 const communityEnd = '<!-- QBANK_COMMUNITY_BANKS:END -->';
 
-function readBank(bank) {
+function readBank(bank, strictCount = false) {
   if (!bank || typeof bank.id !== 'string' || typeof bank.file !== 'string'
       || basename(bank.file) !== bank.file || !/\.json$/i.test(bank.file)) {
     throw new Error('题库注册信息无效：' + (bank?.id || 'unknown'));
@@ -26,10 +26,11 @@ function readBank(bank) {
   const dataPath = resolve(root, 'hfut-quiz_cf/public', bank.file);
   const raw = JSON.parse(readFileSync(dataPath, 'utf8'));
   const actualCount = countQuestionRows(raw);
-  if (Number.isInteger(bank.questionCount) && bank.questionCount !== actualCount) {
+  if (strictCount && Number.isInteger(bank.questionCount) && bank.questionCount !== actualCount) {
     throw new Error('题量与注册表不一致：' + bank.name + '（注册表 ' + bank.questionCount + '，文件 ' + actualCount + '）');
   }
-  return { ...bank, questionCount: actualCount };
+  // 部分来源题库会在运行时过滤 badAnswer 等无效题；有显式 questionCount 时以运行时配置为准。
+  return { ...bank, questionCount: Number.isInteger(bank.questionCount) ? bank.questionCount : actualCount };
 }
 
 const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
@@ -38,7 +39,7 @@ if (!Array.isArray(registry)) throw new Error('社区题库注册表不是数组
 const ids = new Set();
 const files = new Set();
 const communityBanks = registry.map((bank) => {
-  const validated = readBank(bank);
+  const validated = readBank(bank, true);
   if (ids.has(validated.id) || files.has(validated.file)) throw new Error('社区题库 ID 或文件名重复');
   ids.add(validated.id);
   files.add(validated.file);

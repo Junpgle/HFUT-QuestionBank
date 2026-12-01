@@ -7,7 +7,7 @@ export const files=Object.freeze({
  ...Object.fromEntries(communityRegistry.filter(m=>COMMUNITY_SUBJECT.test(m.id)&&m.file===m.id+'.json').map(m=>[m.id,m.file])),
  ...Object.fromEntries(["cql-hanzi","cql-career","cql-sociology"].map(id=>[id,id+'.json'])),
  innovation:'innovation.json', maogai:'maogai_full.json', 'hgdmy-maogai':'hgdmy-maogai.json',
- 'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',microfilm:'microfilm.json',
+ 'english-culture':'english-culture.json','cultural-relics':'cultural-relics.json',microfilm:'community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json',
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,'hgdmy-'+s+'.json']))
 });
 export const bankPath=(s,id)=>{if(supplementBelongs(s,id)){const meta=supplements.find(m=>m.subject===s&&m.file===supplementFilename(s));if(!meta)throw Error('unknown supplement');return 'hfut-quiz_cf/public/'+meta.file;}if(!Object.hasOwn(files,s))throw Error('unknown subject');return 'hfut-quiz_cf/public/'+files[s];};

@@ -34,7 +34,7 @@ test('审核通过的每个通用题库都可解析且注册表无重复',()=>{
  assert.equal(new Set(registry.map(x=>x.id)).size,registry.length);
  for(const meta of registry){
   assert.match(meta.id,/^community-[a-f0-9]{32}$/);assert.equal(meta.file,meta.id+'.json');
-  if(meta.microfilmBank){assert.equal(meta.legacySubjectId,'microfilm');assert.equal(meta.contributor,'条小条');}
+  if(meta.microfilmBank){assert.equal(meta.legacySubjectId,'microfilm');assert.equal(meta.contributor,'盛夏');}
   const rows=JSON.parse(readFileSync(new URL('../hfut-quiz_cf/public/'+meta.file,import.meta.url),'utf8'));
   assert.equal(Object.values(parseCommunityBank(rows,meta)).flat().length,meta.questionCount);
  }

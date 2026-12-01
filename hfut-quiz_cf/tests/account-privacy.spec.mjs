@@ -75,7 +75,7 @@ test('privacy status outage falls back to local learning, keeps online banks ava
  await expect(notice).toBeVisible();
  await expect(notice.getByRole('link',{name:'隐私政策'})).toHaveAttribute('href','#/privacy');
  await expect(page).not.toHaveURL(/reason=privacy/);
- await page.getByRole('link',{name:'隐私政策'}).click();
+ await notice.getByRole('link',{name:'隐私政策'}).click();
  await expect(page.getByRole('heading',{name:'隐私政策'})).toBeVisible();
  expect(calls.some(x=>['/api/sync-all','/api/learning/exchange','/api/learning/events','/api/study-time/exchange','/api/site-sync/exchange'].includes(x.path))).toBe(false);
 });

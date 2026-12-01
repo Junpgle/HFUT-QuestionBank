@@ -54,11 +54,15 @@ async function readResourceStatus(force=false) {
         cache:'default',
         credentials:'omit'
       });
-      if(!response.ok)return null;
+      if(!response.ok){
+        if(resourceStatusCache){resourceStatusCheckedAt=Date.now();return resourceStatusCache;}
+        return rememberResourceStatus({level:0,monitorReady:false,unavailable:true});
+      }
       const data=await response.json();
-      return data?.success ? rememberResourceStatus(data) : null;
+      return data?.success ? rememberResourceStatus(data) : (resourceStatusCache||rememberResourceStatus({level:0,monitorReady:false,unavailable:true}));
     } catch {
-      return null;
+      if(resourceStatusCache){resourceStatusCheckedAt=Date.now();return resourceStatusCache;}
+      return rememberResourceStatus({level:0,monitorReady:false,unavailable:true});
     } finally {
       resourceStatusPromise=null;
     }
@@ -177,7 +181,14 @@ export const api = {
     const response=await fetch(requireApiBase()+'/site-metrics/visit',{
       method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId,cache:'no-store',credentials:'omit'
     });
-    if(!response.ok)throw new Error('站点统计暂不可用');
+    if(!response.ok){
+      const failure=await response.json().catch(()=>null);
+      if(failure?.code==='RESOURCE_PROTECTION_ACTIVE'&&failure?.resourceStatus){
+        rememberResourceStatus(failure.resourceStatus);
+        throw resourceProtectionError(failure.resourceStatus);
+      }
+      throw new Error('站点统计暂不可用');
+    }
     const data=await response.json();
     if(!data?.success||!Number.isSafeInteger(data.pageViews)||!Number.isSafeInteger(data.registeredCount))throw new Error('站点统计响应异常');
     return data;

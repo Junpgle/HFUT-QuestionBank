@@ -37,7 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --force --tags origin
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq 'add' > "$RUNNER_TEMP/qbank-releases.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/qbank-release-pages.json"
+          jq 'add' "$RUNNER_TEMP/qbank-release-pages.json" > "$RUNNER_TEMP/qbank-releases.json"
           node -e 'const r=require(process.env.RUNNER_TEMP+"/qbank-releases.json"); if(!Array.isArray(r)||!r.length) process.exit(1); console.log("Loaded "+r.length+" published releases")'
       - name: Generate historically accurate release notes
         run: |

@@ -52,20 +52,20 @@
 <!-- QBANK_COMMUNITY_BANKS:START -->
 **共 12 套已审核收录的社区题库。**
 
-| 题库 | 分类 | 题量 | 来源 | 贡献者 |
-| --- | --- | ---: | --- | --- |
-| [思想道德与法治](hfut-quiz_cf/public/community-255440ba8b6249f6b30c9bd1c885b5bc.json) | 思想政治 | 988 题 | 学习通题库 · 思想道德与法治 2024自测 | Junpgle |
-| [形势与政策 5](hfut-quiz_cf/public/community-e4bcc98ec80a40379c52b4620faa08df.json) | 公共课程 | 798 题 | 学习通自测 · 形势与政策 · 2026秋 | Junpgle |
-| [抽象艺术学](hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json) | 公共课程 | 447 题 | 学习通自测 · 抽象艺术学 | newma |
-| [数字影视编导与制作](hfut-quiz_cf/public/community-155b151edb752fe7c9824a8ee154d89b.json) | 公共课程 | 495 题 | 学习通 | suiwint |
-| [漫画艺术欣赏与创作](hfut-quiz_cf/public/community-7b3b964324dc482994d854e41bba094d.json) | 公共课程 | 344 题 | 学习通慕课 | 轻羽 |
-| [地学景观探秘·审美·文化](hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷 |
-| [汉语综合能力实训](hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
-| [大学美育（同济大学版）](hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
-| [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
+| 题库 | 分类 | 题量 | 来源 | 贡献者        |
+| --- | --- | ---: | --- |------------|
+| [思想道德与法治](hfut-quiz_cf/public/community-255440ba8b6249f6b30c9bd1c885b5bc.json) | 思想政治 | 988 题 | 学习通题库 · 思想道德与法治 2024自测 | Junpgle    |
+| [形势与政策 5](hfut-quiz_cf/public/community-e4bcc98ec80a40379c52b4620faa08df.json) | 公共课程 | 798 题 | 学习通自测 · 形势与政策 · 2026秋 | Junpgle    |
+| [抽象艺术学](hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json) | 公共课程 | 447 题 | 学习通自测 · 抽象艺术学 | newma      |
+| [数字影视编导与制作](hfut-quiz_cf/public/community-155b151edb752fe7c9824a8ee154d89b.json) | 公共课程 | 495 题 | 学习通 | suiwint    |
+| [漫画艺术欣赏与创作](hfut-quiz_cf/public/community-7b3b964324dc482994d854e41bba094d.json) | 公共课程 | 344 题 | 学习通慕课 | 轻羽         |
+| [地学景观探秘·审美·文化](hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷        |
+| [汉语综合能力实训](hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元        |
+| [大学美育（同济大学版）](hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure    |
+| [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 条小条        |
 | [中华传统文化之戏曲瑰宝](hfut-quiz_cf/public/community-8b26474390b446aaeaa89abade301fd5.json) | 公共课程 | 249 题 | 自测 | Chordilyyy |
 | [中国名画与中华文化](hfut-quiz_cf/public/community-22a7eb221e8f0efa341a26f7b996065e.json) | 公共课程 | 161 题 | 自测 | Chordilyyy |
-| [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 公共课程 | 206 题 | 自测 | 来财 |
+| [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 公共课程 | 206 题 | 自测 | 来财         |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 
 [完整题库清单、数据文件及来源说明](docs/question-banks.md)

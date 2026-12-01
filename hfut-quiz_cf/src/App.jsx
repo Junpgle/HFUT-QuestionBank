@@ -636,7 +636,7 @@ function App() {
                 if(!keepalive){setSyncStatus('success');setSyncMsg(pending.length?'已同步，仍有待上传记录':'同步成功');}
             }
             syncRetryRef.current=0;
-            if(guardState?.level===1&&!keepalive){setSyncStatus('success');setSyncMsg('资源预警：统计与在线状态已暂停，学习进度仍可同步');}
+            if((res?.resourceStatus||guardState)?.level===1&&!keepalive){setSyncStatus('success');setSyncMsg('资源预警：统计与在线状态已暂停，学习进度仍可同步');}
             if(checkVersion&&res.appVersion)applyRemoteVersion(res.appVersion);
             return res;
         }catch(e){

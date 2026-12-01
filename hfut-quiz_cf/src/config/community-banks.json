@@ -94,5 +94,29 @@
     "source": "学习通",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-7b3b964324dc482994d854e41bba094d",
+    "name": "漫画艺术欣赏与创作",
+    "shortName": "漫画艺术欣赏与创作",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 344 道题",
+    "file": "community-7b3b964324dc482994d854e41bba094d.json",
+    "questionCount": 344,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "轻羽",
+    "source": "学习通慕课",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

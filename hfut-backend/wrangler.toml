@@ -5,9 +5,16 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = true
 
+[vars]
+QBANK_CF_ACCOUNT_ID = "59dccb378a4f0f52a6411bee637a2057"
+
 routes = [
   { pattern = "worker.junpgle.me", zone_name = "junpgle.me", custom_domain = true }
 ]
+
+[[kv_namespaces]]
+binding = "RESOURCE_GUARD"
+id = "405687e49855490bb06f149f05b74d2f"
 
 [[d1_databases]]
 binding = "DB"
@@ -28,6 +35,9 @@ namespace_id = "2026113002"
 [ratelimits.simple]
 limit = 5
 period = 60
+
+[triggers]
+crons = ["*/5 * * * *"]
 
 # 保留投稿触发诊断日志，不采集自动请求调用日志。
 [observability.logs]

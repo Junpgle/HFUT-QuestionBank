@@ -132,7 +132,7 @@ test('places the final release source-author section before the next top-level c
  ].join('\n');
  const result=backfillReleaseContributors({
   releases:[{tag_name:'v5.5.1',published_at:'2026-11-29T00:00:00Z',body:'old'}],
-  readSnapshot:(tag,path)=>path.endsWith('smartAcademyBanks.js')?[{id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'}]:[],
+  readSnapshot:(tag,path)=>!tag?[]:path.endsWith('smartAcademyBanks.js')?[{id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'}]:[],
   changelog
  });
  const versionBlock=result.changelog.split('## Changelog')[0];

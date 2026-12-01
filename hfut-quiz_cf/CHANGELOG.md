@@ -273,7 +273,9 @@
 * **search:** 修复智能学习模式选项搜索及结果展示 ([c7c8bf2](https://github.com/Junpgle/HFUT-QuestionBank/commit/c7c8bf2a2afe9c4cf096da582185c097e1f48d42))
 * **ui:** 防止移动端切换应用及全屏变化后误触答题按钮 ([42ab760](https://github.com/Junpgle/HFUT-QuestionBank/commit/42ab7605aab1bba9f02678ae6241829178e91b87))
 
-### 题库贡献者
+### 社区贡献者
+
+感谢以下贡献者为本次版本收录的社区题库提供支持：
 
 - 盛夏（《宋崇导演教你拍摄微电影》）
 

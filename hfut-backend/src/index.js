@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto'
 import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
 import {registerStudyTimeRoutes} from './study-time.js';
+import {readResourceGuardState,resourceGuardDecision,resourceProtectionResponse,refreshResourceGuard} from './resource-guard.js';
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
 import { authenticateLoginIdentifier } from './login-identifier.js'
@@ -24,6 +25,14 @@ import { publicInteractionRetired } from './public-interaction.js'
 import { registerAccountPrivacyRoutes, POLICY_VERSION, validConsent, consentStatement, readPrivacyStatus, isAccountRightsPath } from './account-privacy.js';
 
 const app = new Hono()
+
+const authStateCache = new Map();
+const AUTH_STATE_CACHE_MS = 20_000;
+const AUTH_STATE_STALE_MS = 15 * 60_000;
+function cacheAuthState(uid, value) {
+  authStateCache.set(String(uid), value);
+  if (authStateCache.size > 2000) authStateCache.delete(authStateCache.keys().next().value);
+}
 
 // 🔐 统一获取 JWT 密钥
 const getJwtSecret = (env) => {
@@ -77,12 +86,24 @@ app.use('/api/*', async (c, next) => {
   const method = c.req.method;
 
   if (method === 'OPTIONS') return c.text('', 204);
-  const rateScope=contributionRateScope(path,method);
-  if(rateScope){const limited=await checkContributionIp(c,rateScope);if(limited)return limited;}
   if (publicInteractionRetired(path)) {
     c.header('Cache-Control','no-store');
     return c.json({error:'公开评论和用户贡献解析已停止'},410);
   }
+
+  // Resource protection runs before authentication and D1 access. The login
+  // and status endpoints remain available even in the critical protection tier.
+  const guardState = await readResourceGuardState(c.env);
+  const guardDecision = resourceGuardDecision(path,method,guardState);
+  if (guardDecision?.blocked) {
+    const protectedResponse = resourceProtectionResponse(guardState);
+    c.header('Cache-Control','no-store');
+    c.header('Retry-After',String(protectedResponse.retryAfter));
+    return c.json(protectedResponse.body,protectedResponse.status);
+  }
+
+  const rateScope=contributionRateScope(path,method);
+  if(rateScope){const limited=await checkContributionIp(c,rateScope);if(limited)return limited;}
 
   // 免登录白名单
   const publicPaths = [
@@ -91,6 +112,7 @@ app.use('/api/*', async (c, next) => {
     '/api/onlineCount',
     '/api/site-metrics/visit',
     '/api/site-metrics',
+    '/api/resource-status',
     '/api/verify-email',
     '/api/password-reset/request',
     '/api/password-reset/confirm',
@@ -119,25 +141,49 @@ app.use('/api/*', async (c, next) => {
   }
 
   const token = authHeader.split(' ')[1];
+  let payload;
   try {
-    const payload = await verify(token, jwtSecret, 'HS256');
-    if(rateScope){const limited=await checkContributionUser(c,rateScope,payload.id);if(limited)return limited;}
-    const account=await c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(payload.id).first();
-    if(!account||Number(account.token_version||0)!==Number(payload.token_version||0)) {
-      return c.json({error:'登录状态已失效，请重新登录'},401);
-    }
-    c.set('user', payload);
-    if(!isAccountRightsPath(path)) {
-      const privacy=await readPrivacyStatus(c.env.DB,payload.id);
-      if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
-      c.set('privacy',privacy);
-      if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
-    }
-    await next();
-  } catch (e) {
-    console.error(`[Auth Error] ${path}: ${e.message}`);
+    payload = await verify(token, jwtSecret, 'HS256');
+  } catch {
     return c.json({ error: '身份过期，请重新登录' }, 401);
   }
+
+  if(rateScope){const limited=await checkContributionUser(c,rateScope,payload.id);if(limited)return limited;}
+
+  const uid=payload.id,now=Date.now();
+  let authState=authStateCache.get(String(uid));
+  if(!authState || now-authState.cachedAt>=AUTH_STATE_CACHE_MS) {
+    try {
+      const [account,privacy]=await Promise.all([
+        c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(uid).first(),
+        readPrivacyStatus(c.env.DB,uid)
+      ]);
+      if(!account || Number(account.token_version||0)!==Number(payload.token_version||0)) {
+        authStateCache.delete(String(uid));
+        return c.json({error:'登录状态已失效，请重新登录'},401);
+      }
+      authState={tokenVersion:Number(account.token_version||0),privacy,cachedAt:now};
+      cacheAuthState(uid,authState);
+    } catch {
+      // A transient D1 failure is not proof that a valid JWT is invalid.
+      // Reuse a recently verified account state rather than logging the user out.
+      if(!authState || now-authState.cachedAt>=AUTH_STATE_STALE_MS) {
+        return c.json({error:'身份验证服务暂时不可用，请稍后重试',code:'AUTH_BACKEND_UNAVAILABLE'},503);
+      }
+    }
+  }
+
+  if(!authState || Number(authState.tokenVersion)!==Number(payload.token_version||0)) {
+    return c.json({error:'登录状态已失效，请重新登录'},401);
+  }
+  c.set('user', payload);
+  if(!isAccountRightsPath(path)) {
+    const privacy=authState.privacy;
+    if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
+    c.set('privacy',privacy);
+    if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+  }
+  await next();
 });
 
 // 🔐 辅助函数
@@ -246,7 +292,7 @@ function buildStatsStatements(db, results) {
 app.post('/api/sync-all', async (c) => {
   try {
     const user = c.get('user');
-    const {
+    let {
       progress = null,
       progressOps = null,
       heartbeat = true,
@@ -255,6 +301,8 @@ app.post('/api/sync-all', async (c) => {
       checkVersion = false
     } = await c.req.json();
     const privacy=c.get('privacy');
+    const guardState=await readResourceGuardState(c.env);
+    if(guardState.level>=1){heartbeat=false;stats=null;checkVersion=false;}
     if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress||heartbeat!==false))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
     const now = new Date().toISOString();
     const writeTasks = [];
@@ -283,9 +331,8 @@ app.post('/api/sync-all', async (c) => {
     if (writeTasks.length > 0) await c.env.DB.batch(writeTasks);
 
     const threshold = new Date(Date.now() - 180 * 1000).toISOString();
-    const readTasks = [
-      c.env.DB.prepare('SELECT count(*) as count FROM UserPresence WHERE last_seen > ?').bind(threshold)
-    ];
+    const readTasks = [];
+    if(guardState.level<1)readTasks.push(c.env.DB.prepare('SELECT count(*) as count FROM UserPresence WHERE last_seen > ?').bind(threshold));
     if (pullProgress && mergedProgress===null) {
       readTasks.push(c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id));
     }
@@ -293,14 +340,13 @@ app.post('/api/sync-all', async (c) => {
       readTasks.push(c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'"));
     }
 
-    const readResults = await c.env.DB.batch(readTasks);
+    const readResults = readTasks.length ? await c.env.DB.batch(readTasks) : [];
     let idx = 0;
-    const onlineRow = readResults[idx++]?.results?.[0];
-    const responsePayload = {
-      success: true,
-      onlineCount: onlineRow?.count || 0,
-      statsAck: attemptStats.ack
-    };
+    const responsePayload = { success: true, statsAck: attemptStats.ack };
+    if(guardState.level<1){
+      const onlineRow = readResults[idx++]?.results?.[0];
+      responsePayload.onlineCount=onlineRow?.count||0;
+    }
 
     if (mergedProgress!==null) responsePayload.progress=mergedProgress;
     if (validatedOps!==null){responsePayload.progressProtocol=2;responsePayload.ack=validatedOps.map(o=>o.id);}
@@ -319,6 +365,12 @@ app.post('/api/sync-all', async (c) => {
   } catch (e) {
     return c.json({ error: e.message }, 500);
   }
+});
+
+app.get('/api/resource-status', async (c) => {
+  const state=await readResourceGuardState(c.env);
+  c.header('Cache-Control','public, max-age=30, stale-while-revalidate=30');
+  return c.json({success:true,...state});
 });
 
 app.get('/api/SystemConfig', async (c) => {
@@ -480,7 +532,8 @@ app.post('/api/login', async (c) => {
     }, getJwtSecret(c.env), 'HS256');
 
     const privacy=await readPrivacyStatus(c.env.DB,user.id);
-    if(!privacy.accepted||!privacy.cloudSync){
+    const guardState=await readResourceGuardState(c.env);
+    if(guardState.level>=1||!privacy.accepted||!privacy.cloudSync){
       c.header('Cache-Control','no-store');
       return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null});
     }
@@ -507,8 +560,8 @@ app.post('/api/login', async (c) => {
       onlineCount: onlineRow?.count || 0,
       appVersion: versionRow ? { success: true, ...versionRow } : null
     });
-  } catch (e) {
-    return c.json({ error: '登录异常: ' + e.message }, 500);
+  } catch {
+    return c.json({ error: '登录服务暂时不可用，请稍后重试',code:'AUTH_BACKEND_UNAVAILABLE' }, 503);
   }
 });
 
@@ -697,4 +750,12 @@ registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegister
 registerCorrectionRoutes(app);
 registerBankContributionRoutes(app);
 
-export default app
+export default {
+  fetch(request,env,ctx){return app.fetch(request,env,ctx);},
+  async scheduled(controller,env,ctx){
+    const job=refreshResourceGuard(env).catch(()=>{
+      console.warn('[Resource guard] Analytics refresh failed; retaining the last known protection state');
+    });
+    if(ctx?.waitUntil)ctx.waitUntil(job);else await job;
+  }
+}

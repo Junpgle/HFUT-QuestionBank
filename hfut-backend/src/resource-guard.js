@@ -1,0 +1,291 @@
+const STATE_KEY = 'qbank-resource-guard:v1';
+const CACHE_MS = 30_000;
+const STALE_AFTER_MS = 15 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+
+export const RESOURCE_LIMITS = Object.freeze({
+  workersRequests: 100_000,
+  d1RowsRead: 5_000_000,
+  d1RowsWritten: 100_000
+});
+
+const LEVELS = [
+  { level: 0, mode: 'normal', label: '正常运行' },
+  { level: 1, mode: 'warning', label: '资源预警' },
+  { level: 2, mode: 'sync-paused', label: '云同步暂停' },
+  { level: 3, mode: 'restricted', label: '非核心服务暂停' },
+  { level: 4, mode: 'critical', label: '核心保护模式' }
+];
+
+let cachedState = null;
+let cachedUntil = 0;
+let pendingRead = null;
+
+const utcDay = now => new Date(now).toISOString().slice(0, 10);
+const nextUtcMidnight = now => new Date(Date.UTC(
+  new Date(now).getUTCFullYear(),
+  new Date(now).getUTCMonth(),
+  new Date(now).getUTCDate() + 1
+)).toISOString();
+
+function defaultState(now = Date.now()) {
+  return {
+    day: utcDay(now),
+    level: 0,
+    mode: 'normal',
+    label: '正常运行',
+    monitorReady: false,
+    metrics: null,
+    lastCheckedAt: null,
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+}
+
+function levelForRatio(ratio) {
+  if (ratio >= 0.9) return 4;
+  if (ratio >= 0.8) return 3;
+  if (ratio >= 0.7) return 2;
+  if (ratio >= 0.6) return 1;
+  return 0;
+}
+
+function modeForLevel(level) {
+  return LEVELS[Math.max(0, Math.min(4, Number(level) || 0))];
+}
+
+function normalizeStoredState(value, now = Date.now()) {
+  const fallback = defaultState(now);
+  if (!value || typeof value !== 'object' || value.day !== fallback.day) return fallback;
+  const level = Math.max(0, Math.min(4, Number(value.level) || 0));
+  const mode = modeForLevel(level);
+  return {
+    ...fallback,
+    ...value,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: value.monitorReady === true,
+    stale: false,
+    resetAt: fallback.resetAt
+  };
+}
+
+export function clearResourceGuardCache() {
+  cachedState = null;
+  cachedUntil = 0;
+  pendingRead = null;
+}
+
+export async function readResourceGuardState(env, now = Date.now()) {
+  if (cachedState && now < cachedUntil) {
+    if (cachedState.monitorReady && cachedState.lastCheckedAt &&
+        now - Date.parse(cachedState.lastCheckedAt) > STALE_AFTER_MS) {
+      const level = Math.max(2, cachedState.level);
+      const mode = modeForLevel(level);
+      return { ...cachedState, level, mode: mode.mode, label: mode.label, stale: true, reason: 'monitor_stale' };
+    }
+    return cachedState;
+  }
+  if (!env?.RESOURCE_GUARD) {
+    const state = defaultState(now);
+    cachedState = state;
+    cachedUntil = now + CACHE_MS;
+    return state;
+  }
+  if (pendingRead) return pendingRead;
+  pendingRead = (async () => {
+    try {
+      const stored = await env.RESOURCE_GUARD.get(STATE_KEY, 'json');
+      const state = normalizeStoredState(stored, now);
+      if (state.monitorReady && state.lastCheckedAt &&
+          now - Date.parse(state.lastCheckedAt) > STALE_AFTER_MS) {
+        const level = Math.max(2, state.level);
+        const mode = modeForLevel(level);
+        Object.assign(state, { level, mode: mode.mode, label: mode.label, stale: true, reason: 'monitor_stale' });
+      }
+      cachedState = state;
+      cachedUntil = now + CACHE_MS;
+      return state;
+    } catch {
+      const state = cachedState || defaultState(now);
+      cachedUntil = now + 5_000;
+      return state;
+    } finally {
+      pendingRead = null;
+    }
+  })();
+  return pendingRead;
+}
+
+export function resourceGuardDecision(path, method, state) {
+  const level = Number(state?.level) || 0;
+  if (method === 'OPTIONS' || path === '/api/login' || path === '/api/resource-status') return null;
+
+  const warningPaths = new Set([
+    '/api/site-metrics',
+    '/api/site-metrics/visit',
+    '/api/onlineCount',
+    '/api/getWrongQuestionRanking',
+    '/api/SystemConfig',
+    '/api/heartbeat',
+    '/api/batchRecord'
+  ]);
+  if (level >= 1 && warningPaths.has(path)) return { blocked: true, level, reason: 'optional_service' };
+
+  const syncPaths = new Set([
+    '/api/sync-all',
+    '/api/secureSync',
+    '/api/userProgress',
+    '/api/user/report-bundle',
+    '/api/learning/exchange',
+    '/api/learning/events',
+    '/api/study-time/exchange',
+    '/api/site-sync',
+    '/api/site-sync/exchange',
+    '/api/site-sync/course'
+  ]);
+  if (level >= 2 && (syncPaths.has(path) || path.startsWith('/api/site-sync/'))) {
+    return { blocked: true, level, reason: 'cloud_sync' };
+  }
+
+  const restrictedPaths = [
+    '/api/register',
+    '/api/verify-email',
+    '/api/bank-contributions',
+    '/api/question-corrections',
+    '/api/correction-jobs',
+    '/api/bank-contribution-jobs'
+  ];
+  const restricted = restrictedPaths.some(prefix => path === prefix || path.startsWith(prefix + '/'));
+  if (level >= 3 && restricted) return { blocked: true, level, reason: 'non_core_service' };
+
+  if (level >= 4) {
+    const securityPaths = new Set([
+      '/api/password-reset/request',
+      '/api/password-reset/confirm',
+      '/api/account/privacy',
+      '/api/account/privacy/withdraw',
+      '/api/account/delete'
+    ]);
+    if (!securityPaths.has(path)) return { blocked: true, level, reason: 'critical_protection' };
+  }
+  return null;
+}
+
+export function resourceProtectionResponse(state) {
+  const resetAt = state?.resetAt || nextUtcMidnight(Date.now());
+  const seconds = Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1000));
+  return {
+    status: 503,
+    retryAfter: seconds,
+    body: {
+      error: '服务器正在进行资源保护，云端功能暂时暂停；本地题库和学习记录不受影响。',
+      code: 'RESOURCE_PROTECTION_ACTIVE',
+      resourceStatus: state
+    }
+  };
+}
+
+export function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWritten }, now = Date.now()) {
+  const actualRatios = {
+    workersRequests: Math.max(0, Number(workersRequests) || 0) / RESOURCE_LIMITS.workersRequests,
+    d1RowsRead: Math.max(0, Number(d1RowsRead) || 0) / RESOURCE_LIMITS.d1RowsRead,
+    d1RowsWritten: Math.max(0, Number(d1RowsWritten) || 0) / RESOURCE_LIMITS.d1RowsWritten
+  };
+  const actualRatio = Math.max(...Object.values(actualRatios));
+  const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+  const elapsedRatio = Math.max(1 / 48, Math.min(1, (now - start) / DAY_MS));
+  const projectedRatio = actualRatio / elapsedRatio;
+  const riskRatio = Math.max(actualRatio, projectedRatio);
+  return {
+    level: levelForRatio(riskRatio),
+    actualRatio,
+    projectedRatio,
+    riskRatio,
+    elapsedRatio,
+    actualRatios
+  };
+}
+
+export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fetch } = {}) {
+  if (!env?.RESOURCE_GUARD) return { ...defaultState(now), reason: 'kv_binding_missing' };
+  const token = env.QBANK_CF_ANALYTICS_TOKEN;
+  const accountTag = env.QBANK_CF_ACCOUNT_ID;
+  if (typeof token !== 'string' || !token.trim() || typeof accountTag !== 'string' || !accountTag.trim()) {
+    const previous = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
+    const state = normalizeStoredState(previous, now);
+    clearResourceGuardCache();
+    cachedState = state;
+    cachedUntil = now + CACHE_MS;
+    return { ...state, monitorReady: false, reason: 'analytics_token_missing' };
+  }
+
+  const day = utcDay(now);
+  const start = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate())).toISOString();
+  const end = new Date(now).toISOString();
+  const query = `query QbankResourceGuard($accountTag:String!, $startTime:DateTime!, $endTime:DateTime!, $day:Date!) {
+    viewer { accounts(filter:{accountTag:$accountTag}) {
+      workersInvocationsAdaptive(limit:10000,filter:{datetime_geq:$startTime,datetime_lt:$endTime}) { sum { requests } }
+      d1AnalyticsAdaptiveGroups(limit:10000,filter:{date_geq:$day,date_leq:$day}) { sum { rowsRead rowsWritten } }
+    }}
+  }`;
+
+  const response = await fetcher('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify({ query, variables: { accountTag, startTime: start, endTime: end, day } })
+  });
+  if (!response?.ok) throw new Error('Cloudflare Analytics API request failed');
+  const payload = await response.json();
+  if (Array.isArray(payload?.errors) && payload.errors.length) throw new Error('Cloudflare Analytics API returned GraphQL errors');
+  const account = payload?.data?.viewer?.accounts?.[0];
+  if (!account) throw new Error('Cloudflare Analytics account metrics unavailable');
+  const workerRows = account.workersInvocationsAdaptive;
+  const d1Rows = account.d1AnalyticsAdaptiveGroups;
+  if (!Array.isArray(workerRows) || !Array.isArray(d1Rows) || workerRows.length >= 10000 || d1Rows.length >= 10000) {
+    throw new Error('Cloudflare Analytics metrics were incomplete');
+  }
+
+  const metrics = {
+    workersRequests: workerRows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.requests) || 0), 0),
+    d1RowsRead: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsRead) || 0), 0),
+    d1RowsWritten: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsWritten) || 0), 0)
+  };
+  const calculated = calculateResourceLevel(metrics, now);
+  const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
+  const previous = normalizeStoredState(previousRaw, now);
+  const level = previous.day === day ? Math.max(previous.level, calculated.level) : calculated.level;
+  const mode = modeForLevel(level);
+  const state = {
+    day,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: true,
+    metrics: {
+      ...metrics,
+      limits: RESOURCE_LIMITS,
+      actualRatio: calculated.actualRatio,
+      projectedRatio: calculated.projectedRatio,
+      riskRatio: calculated.riskRatio,
+      percentages: {
+        workersRequests: Math.round(metrics.workersRequests / RESOURCE_LIMITS.workersRequests * 1000) / 10,
+        d1RowsRead: Math.round(metrics.d1RowsRead / RESOURCE_LIMITS.d1RowsRead * 1000) / 10,
+        d1RowsWritten: Math.round(metrics.d1RowsWritten / RESOURCE_LIMITS.d1RowsWritten * 1000) / 10
+      }
+    },
+    lastCheckedAt: new Date(now).toISOString(),
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+  await env.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state), { expirationTtl: 172800 });
+  clearResourceGuardCache();
+  cachedState = state;
+  cachedUntil = now + CACHE_MS;
+  return state;
+}

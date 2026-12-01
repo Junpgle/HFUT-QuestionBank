@@ -1,17 +1,28 @@
+import { useCallback, useEffect, useState } from 'react';
 import {
+  Activity,
+  AlertTriangle,
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Brain,
+  CheckCircle2,
+  Clock3,
   Code2,
+  Database,
   ExternalLink,
   Github,
   Heart,
   Layers3,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
+  Users,
 } from 'lucide-react';
+import { api } from './api';
 import { CURRENT_APP_VERSION } from './config/quizConfig';
+import { COMMUNITY_BANKS } from './utils/communityBanks';
+import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
 
 const projectLinks = [
   { label: 'GitHub 仓库', href: 'https://github.com/Junpgle/HFUT-QuestionBank' },
@@ -46,21 +57,21 @@ const features = [
   },
 ];
 
-const contributors = [
-  {
-    displayName: 'newma',
-    handle: 'newma-wcis',
-    contribution: '《抽象艺术学》',
-    description: '提供《抽象艺术学》社区题库的原始内容，题库中保留其公开署名 newma。',
-    sources: [
-      { label: '查看题库', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json' },
-    ],
-  },
+const allCommunityContributors = groupCommunityContributors(COMMUNITY_BANKS);
+const communityContributors = allCommunityContributors.filter(item => item.displayName.toLocaleLowerCase() !== 'junpgle');
+const maintainerCommunityContribution = allCommunityContributors.find(item => item.displayName.toLocaleLowerCase() === 'junpgle');
+const communitySummary = summarizeCommunityBanks(COMMUNITY_BANKS);
+
+const communityProfileUrls = {
+  newma: 'https://github.com/newma-wcis',
+};
+
+const upstreamSourceAuthors = [
   {
     displayName: 'gforoosge',
-    handle: 'gforoosge',
-    contribution: '《走进汉字文化》《社会学与中国社会》',
-    description: '提供刷题小站来源的两门题库内容；《就业指导》为 Excel 导入资料，不归入该作者名下。',
+    profileUrl: 'https://github.com/gforoosge',
+    role: '刷题小站上游题库作者',
+    description: '《走进汉字文化》254 题、《社会学与中国社会》223 题，共 477 题。题目后续整理与解析维护由 Qbank 另行完成。',
     sources: [
       { label: 'banks-hfut', href: 'https://github.com/course-quiz-lab/banks-hfut' },
       { label: 'banks-universe', href: 'https://github.com/course-quiz-lab/banks-universe' },
@@ -68,14 +79,107 @@ const contributors = [
   },
   {
     displayName: 'SaltGardenia',
-    handle: 'SaltGardenia',
-    contribution: '六门智慧马院题库',
-    description: '提供来自 HFUT-CS-Online 的题库内容：思想道德与法治、马克思主义基本原理、中国近现代史纲要、习近平新时代中国特色社会主义思想概论、形势与政策、中华民族共同体概论。',
+    profileUrl: 'https://github.com/SaltGardenia',
+    role: 'HFUT-CS-Online 上游题库作者与维护者',
+    description: '提供六门智慧马院题库，共 2,931 题。Qbank 保留来源署名，并独立负责格式转换、AI 辅助解析与后续维护。',
     sources: [
       { label: 'HFUT-CS-Online 题库源文件', href: 'https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks' },
     ],
   },
 ];
+
+const RESOURCE_LEVELS = [
+  {
+    level: 0,
+    label: '正常运行',
+    threshold: '低于 80%',
+    effect: '所有功能正常提供，不触发资源保护。',
+    tone: 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/60 dark:bg-emerald-950/20',
+    marker: 'bg-emerald-500',
+  },
+  {
+    level: 1,
+    label: '资源预警',
+    threshold: '达到 80%',
+    effect: '暂停访问量、在线人数、排行榜、心跳及非必要统计接口；刷题、智能学习与云同步继续。',
+    tone: 'border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20',
+    marker: 'bg-amber-500',
+  },
+  {
+    level: 2,
+    label: '云同步暂停',
+    threshold: '达到 85%',
+    effect: '暂停普通进度、智能学习、学习时长等云同步；本地学习与在线题库继续开放。',
+    tone: 'border-orange-200 bg-orange-50/70 dark:border-orange-900/60 dark:bg-orange-950/20',
+    marker: 'bg-orange-500',
+  },
+  {
+    level: 3,
+    label: '非核心服务暂停',
+    threshold: '达到 90%',
+    effect: '暂停题库投稿与题目勘误；本地刷题、智能学习及已有题库继续可用。',
+    tone: 'border-orange-300 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/30',
+    marker: 'bg-orange-600',
+  },
+  {
+    level: 4,
+    label: '核心保护模式',
+    threshold: '达到 95%',
+    effect: '限制其他非核心后端 API；登录、注册、邮箱验证、密码找回及账号权利接口保留。本地题库、普通刷题和智能学习仍可使用，云同步暂停。',
+    tone: 'border-rose-200 bg-rose-50/70 dark:border-rose-900/60 dark:bg-rose-950/20',
+    marker: 'bg-rose-500',
+  },
+];
+
+const RESOURCE_METRICS = [
+  {
+    key: 'workersRequests',
+    label: 'Workers 请求',
+    description: 'Cloudflare 账户当日请求次数',
+    unit: '次',
+  },
+  {
+    key: 'd1RowsRead',
+    label: 'D1 行读取',
+    description: '数据库查询读取的行数',
+    unit: '行',
+  },
+  {
+    key: 'd1RowsWritten',
+    label: 'D1 行写入',
+    description: '数据库写入的行数',
+    unit: '行',
+  },
+];
+
+function communityBankUrl(file) {
+  return 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/public/' + encodeURIComponent(file).replace(/%2F/g, '/');
+}
+
+function formatCount(value) {
+  return Number(value || 0).toLocaleString('zh-CN');
+}
+
+function formatPercent(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(1) + '%' : '—';
+}
+
+function formatBeijingTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(date);
+}
 
 function SectionHeading({ eyebrow, title, description, id }) {
   return (
@@ -84,6 +188,210 @@ function SectionHeading({ eyebrow, title, description, id }) {
       <h2 id={id} className="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">{title}</h2>
       {description && <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 dark:text-slate-400">{description}</p>}
     </div>
+  );
+}
+
+function ResourceStatusSection() {
+  const [resourceStatus, setResourceStatus] = useState(null);
+  const [resourceLoading, setResourceLoading] = useState(true);
+  const [resourceError, setResourceError] = useState(false);
+
+  const refreshResourceStatus = useCallback(async () => {
+    setResourceLoading(true);
+    setResourceError(false);
+    try {
+      const data = await api.request('/resource-status', 'GET', null, { skipAuth: true, cache: 'no-store' });
+      if (!data?.success || !Number.isFinite(Number(data.level))) throw new Error('资源状态响应无效');
+      setResourceStatus(data);
+    } catch {
+      setResourceError(true);
+    } finally {
+      setResourceLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshResourceStatus();
+  }, [refreshResourceStatus]);
+
+  const level = Math.max(0, Math.min(4, Number(resourceStatus?.level) || 0));
+  const currentLevel = RESOURCE_LEVELS[level];
+  const nextLevel = RESOURCE_LEVELS.find(item => item.level > level);
+  const metrics = resourceStatus?.metrics && typeof resourceStatus.metrics === 'object' ? resourceStatus.metrics : null;
+  const monitorReady = resourceStatus?.monitorReady === true;
+  const hasMetrics = monitorReady && !!metrics;
+  const riskPercent = metrics ? Number(metrics.riskRatio) * 100 : NaN;
+  const actualPercent = metrics ? Number(metrics.actualRatio) * 100 : NaN;
+  const levelTone = resourceStatus?.stale
+    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200'
+    : level === 0
+      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200'
+      : level >= 4
+        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200'
+        : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200';
+
+  return (
+    <section aria-labelledby="resource-status-heading">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHeading
+          id="resource-status-heading"
+          eyebrow="BACKEND HEALTH"
+          title="后端资源状态"
+          description="展示 Cloudflare 账户当日资源用量、当前保护等级，以及触发不同等级后会暂停哪些服务。"
+        />
+        <button
+          type="button"
+          onClick={refreshResourceStatus}
+          disabled={resourceLoading}
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-600 disabled:cursor-wait disabled:opacity-60 sm:mb-8 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-400"
+        >
+          <RefreshCw size={15} className={resourceLoading ? 'animate-spin' : ''} aria-hidden="true" />
+          重新读取
+        </button>
+      </div>
+
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/85">
+        <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold tracking-[0.16em] text-slate-400 dark:text-slate-500">CURRENT PROTECTION LEVEL</span>
+              {resourceLoading && <span className="text-xs text-slate-400">读取中</span>}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <span className={'inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-extrabold ' + levelTone}>
+                <span className="font-mono">L{level}</span>
+                {monitorReady ? currentLevel.label : resourceStatus ? '监控未就绪 · ' + currentLevel.label : '状态未知'}
+              </span>
+              {resourceStatus?.stale && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                  <AlertTriangle size={14} aria-hidden="true" />
+                  数据已过期，已启用保守保护
+                </span>
+              )}
+            </div>
+
+            {resourceError && !resourceStatus ? (
+              <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                暂时无法读取后端监控状态。这里不会把监控不可用误显示成 0% 或正常运行。
+              </p>
+            ) : !monitorReady ? (
+              <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                监控数据暂不可用，当前等级按后端保守保护状态展示；恢复可信监控后才会显示具体用量。
+              </p>
+            ) : resourceStatus?.stale ? (
+              <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                最近一次监测已超过允许间隔。为避免监控失联时继续消耗资源，后端至少按 L2「云同步暂停」保护。
+              </p>
+            ) : (
+              <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                {level === 0
+                  ? '当前处于 L0，尚未触发任何资源保护措施，云同步、题库投稿和其他服务均按正常策略运行。'
+                  : '当前已进入 L' + level + '「' + currentLevel.label + '」。' + currentLevel.effect}
+              </p>
+            )}
+
+            {hasMetrics && (
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">实际最高占用</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatPercent(actualPercent)}</p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">当前速度预测风险</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatPercent(riskPercent)}</p>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 space-y-2 text-xs text-slate-500 dark:text-slate-400">
+              <p className="flex items-center gap-2">
+                <Clock3 size={14} aria-hidden="true" />
+                最近监测：{formatBeijingTime(resourceStatus?.lastCheckedAt)}（北京时间）
+              </p>
+              <p className="flex items-center gap-2">
+                <RefreshCw size={14} aria-hidden="true" />
+                统计周期重置：{formatBeijingTime(resourceStatus?.resetAt)}（北京时间）
+              </p>
+              {nextLevel && hasMetrics && (
+                <p className="flex items-center gap-2">
+                  <Activity size={14} aria-hidden="true" />
+                  下一档保护：L{nextLevel.level} · {nextLevel.threshold}；当前风险值 {formatPercent(riskPercent)}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <div className="mb-4 flex items-center gap-2">
+              <Database size={17} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">今日资源用量</h3>
+            </div>
+            {hasMetrics ? (
+              <div className="space-y-5">
+                {RESOURCE_METRICS.map(item => {
+                  const used = Math.max(0, Number(metrics[item.key]) || 0);
+                  const limit = Math.max(0, Number(metrics.limits?.[item.key]) || 0);
+                  const rawPercent = Number(metrics.percentages?.[item.key]);
+                  const percent = Number.isFinite(rawPercent) ? rawPercent : (limit > 0 ? used / limit * 100 : 0);
+                  const width = Math.min(100, Math.max(0, percent));
+                  return (
+                    <div key={item.key}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{item.label}</p>
+                          <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{item.description}</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{formatPercent(percent)}</p>
+                          <p className="text-[11px] tabular-nums text-slate-400 dark:text-slate-500">{formatCount(used)} / {formatCount(limit)} {item.unit}</p>
+                        </div>
+                      </div>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, percent))}>
+                        <div className="h-full rounded-full bg-blue-500 transition-[width] duration-500 dark:bg-blue-400" style={{ width: width + '%' }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 text-center dark:border-slate-700">
+                <Database size={24} className="text-slate-300 dark:text-slate-600" aria-hidden="true" />
+                <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">暂无可信用量数据</p>
+                <p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">监控恢复后会在下一个定时采样周期更新，不会用估算的 0% 冒充真实用量。</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 bg-slate-50/80 px-5 py-4 text-xs leading-6 text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:px-7">
+          <p>监控范围：Cloudflare 账户当日 Workers 请求、D1 行读取和 D1 行写入；保护等级取三项资源中最高的实际占用或按当前速度预测的风险值。</p>
+          <p>监控频率：北京时间 08:00–24:00 每 15 分钟一次，00:00–08:00 每小时一次。手动「重新读取」只读取最近一次监测快照，不会额外触发 Analytics 统计。</p>
+          <p>保护等级按当日已达到的最高等级保持，不会因短时用量回落立即解除；新统计周期开始后重新评估。</p>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">资源保护等级与影响</h3>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {RESOURCE_LEVELS.map(item => {
+            const active = monitorReady && level === item.level;
+            return (
+              <article key={item.level} className={'rounded-2xl border p-3.5 transition-colors ' + (active ? item.tone + ' ring-1 ring-current/10' : 'border-slate-200/80 bg-white/70 dark:border-slate-800 dark:bg-slate-900/60')}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                    <span className={'h-2.5 w-2.5 rounded-full ' + item.marker} />
+                    L{item.level} · {item.label}
+                  </span>
+                  {active && <CheckCircle2 size={15} className="shrink-0 text-current" aria-label="当前等级" />}
+                </div>
+                <p className="mt-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{item.threshold}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{item.effect}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -129,6 +437,10 @@ export default function AboutPage() {
                 <Heart size={16} aria-hidden="true" />
                 致谢贡献者
               </button>
+              <button type="button" onClick={() => document.getElementById('resource-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <Activity size={16} aria-hidden="true" />
+                运行状态
+              </button>
             </div>
           </div>
         </section>
@@ -143,7 +455,7 @@ export default function AboutPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {features.map(({ icon: Icon, title, description, tone }) => (
               <article key={title} className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/85">
-                <div className={"mb-4 flex h-11 w-11 items-center justify-center rounded-xl " + tone}>
+                <div className={'mb-4 flex h-11 w-11 items-center justify-center rounded-xl ' + tone}>
                   <Icon size={21} aria-hidden="true" />
                 </div>
                 <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h3>
@@ -179,6 +491,11 @@ export default function AboutPage() {
                 <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">Junpgle</h3>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">项目发起者 · 开发者 · 维护者</p>
                 <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">个人非官方开源学习工具，与合肥工业大学无隶属关系</p>
+                {maintainerCommunityContribution && (
+                  <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">
+                    同时以公开署名贡献社区题库 {maintainerCommunityContribution.banks.length} 套 · {formatCount(maintainerCommunityContribution.questionCount)} 题
+                  </p>
+                )}
               </div>
             </div>
             <a href="https://github.com/Junpgle" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-400">
@@ -192,35 +509,89 @@ export default function AboutPage() {
         <section id="contributors" className="scroll-mt-24" aria-labelledby="contributors-heading">
           <SectionHeading
             id="contributors-heading"
-            eyebrow="WITH THANKS"
-            title="题库来源贡献者"
-            description="感谢他们分享原始题库内容，让更多同学能够在 Qbank 中找到可用的学习资料。点击账号可访问贡献者主页。"
+            eyebrow="COMMUNITY"
+            title="社区题库贡献者"
+            description="以下署名来自已审核收录的社区题库注册表。相同署名的多套题库合并展示；自定义昵称不会被擅自当作 GitHub 用户名。"
           />
-          <div className="grid gap-4 lg:grid-cols-3">
-            {contributors.map((contributor) => (
-              <article key={contributor.handle} className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/85">
+          <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
+              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{communitySummary.bankCount}</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">套已收录题库</p>
+            </div>
+            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
+              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatCount(communitySummary.questionCount)}</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">道社区题目</p>
+            </div>
+            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
+              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{communityContributors.length}</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">位其他公开署名者</p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {communityContributors.map(contributor => {
+              const profileUrl = communityProfileUrls[contributor.displayName];
+              return (
+                <article key={contributor.displayName} className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/85">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                      <Users size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-slate-100">{contributor.displayName}</h3>
+                      {profileUrl ? (
+                        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
+                          GitHub 主页 <ExternalLink size={11} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="text-xs text-slate-400 dark:text-slate-500">社区公开署名</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{contributor.banks.length} 套题库</span>
+                    <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{formatCount(contributor.questionCount)} 题</span>
+                  </div>
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    {contributor.banks.map(bank => (
+                      <a key={bank.id} href={communityBankUrl(bank.file)} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 rounded-lg px-2 py-2 text-xs transition-colors hover:bg-blue-50 dark:hover:bg-blue-950/30">
+                        <span className="min-w-0 font-medium leading-5 text-slate-700 dark:text-slate-200">{bank.name}</span>
+                        <span className="shrink-0 whitespace-nowrap tabular-nums text-slate-400">{formatCount(bank.questionCount)} 题</span>
+                      </a>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-labelledby="upstream-heading">
+          <SectionHeading
+            id="upstream-heading"
+            eyebrow="UPSTREAM SOURCES"
+            title="上游题库来源作者"
+            description="感谢上游作者开放或分享原始题库内容。这里记录的是原始内容来源，不代表其参与 Qbank 的后续开发、格式转换或 AI 解析。"
+          />
+          <div className="grid gap-3 md:grid-cols-2">
+            {upstreamSourceAuthors.map(author => (
+              <article key={author.displayName} className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/85">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-                    <Github size={22} aria-hidden="true" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-slate-700">
+                    <Github size={20} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-extrabold text-slate-900 dark:text-slate-100">{contributor.displayName}</h3>
-                    <a href={'https://github.com/' + contributor.handle} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
-                      @{contributor.handle}
-                      <ExternalLink size={11} aria-hidden="true" />
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{author.displayName}</h3>
+                    <a href={author.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
+                      {author.role} <ExternalLink size={11} aria-hidden="true" />
                     </a>
                   </div>
                 </div>
-                <div className="mt-5">
-                  <span className="inline-flex rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">题库来源贡献</span>
-                  <h4 className="mt-3 text-sm font-bold leading-6 text-slate-800 dark:text-slate-100">{contributor.contribution}</h4>
-                  <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">{contributor.description}</p>
-                </div>
-                <div className="mt-auto flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-                  {contributor.sources.map((source) => (
+                <p className="mt-4 text-sm leading-7 text-slate-500 dark:text-slate-400">{author.description}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {author.sources.map(source => (
                     <a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
-                      {source.label}
-                      <ArrowUpRight size={12} aria-hidden="true" />
+                      {source.label} <ArrowUpRight size={12} aria-hidden="true" />
                     </a>
                   ))}
                 </div>
@@ -228,10 +599,14 @@ export default function AboutPage() {
             ))}
           </div>
           <p className="mt-4 text-xs leading-6 text-slate-400 dark:text-slate-500">
-            署名仅说明原始题库来源，不代表上述作者参与 Qbank 后续代码开发、格式转换、AI 解析或答案维护。完整来源与署名范围见
+            完整来源、许可与署名范围见
             {' '}<a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">贡献者说明</a>。
           </p>
         </section>
+
+        <div id="resource-status" className="scroll-mt-24">
+          <ResourceStatusSection />
+        </div>
 
         <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900/85">
           <div className="flex items-start gap-3">
@@ -254,7 +629,7 @@ export default function AboutPage() {
               <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">独立维护的非官方开源学习工具 · v{CURRENT_APP_VERSION}</p>
             </div>
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-              {projectLinks.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-blue-600 hover:underline dark:hover:text-blue-400">{link.label}<ExternalLink size={11} aria-hidden="true" /></a>)}
+              {projectLinks.map(link => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-blue-600 hover:underline dark:hover:text-blue-400">{link.label}<ExternalLink size={11} aria-hidden="true" /></a>)}
               <a href="#/privacy" className="hover:text-blue-600 hover:underline dark:hover:text-blue-400">隐私政策</a>
               <a href="#/terms" className="hover:text-blue-600 hover:underline dark:hover:text-blue-400">服务条款</a>
             </div>

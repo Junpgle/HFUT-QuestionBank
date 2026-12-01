@@ -152,7 +152,7 @@ app.use('/api/*', async (c, next) => {
 
   const uid=payload.id,now=Date.now();
   let authState=authStateCache.get(String(uid));
-  if(!authState || now-authState.cachedAt>=AUTH_STATE_CACHE_MS) {
+  if(!authState || now-(authState.retryAt||authState.cachedAt)>=AUTH_STATE_CACHE_MS) {
     try {
       const [account,privacy]=await Promise.all([
         c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(uid).first(),
@@ -162,7 +162,7 @@ app.use('/api/*', async (c, next) => {
         authStateCache.delete(String(uid));
         return c.json({error:'登录状态已失效，请重新登录'},401);
       }
-      authState={tokenVersion:Number(account.token_version||0),privacy,cachedAt:now};
+      authState={tokenVersion:Number(account.token_version||0),privacy,cachedAt:now,retryAt:now};
       cacheAuthState(uid,authState);
     } catch {
       // A transient D1 failure is not proof that a valid JWT is invalid.
@@ -170,6 +170,8 @@ app.use('/api/*', async (c, next) => {
       if(!authState || now-authState.cachedAt>=AUTH_STATE_STALE_MS) {
         return c.json({error:'身份验证服务暂时不可用，请稍后重试',code:'AUTH_BACKEND_UNAVAILABLE'},503);
       }
+      authState={...authState,retryAt:now};
+      cacheAuthState(uid,authState);
     }
   }
 
@@ -519,7 +521,8 @@ app.post('/api/login', async (c) => {
 
     if (!user) return c.json({ error: '用户名、邮箱或密码错误' }, 401);
     if (user.email_verified === 0) return c.json({ error: '请先完成邮箱验证', needVerify: true }, 403);
-    if (isLegacy(user)) {
+    const guardState=await readResourceGuardState(c.env);
+    if (isLegacy(user) && guardState.level<1) {
       const newHash = await bcrypt.hash(password, 10);
       await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?').bind(newHash, user.id).run();
     }
@@ -532,7 +535,6 @@ app.post('/api/login', async (c) => {
     }, getJwtSecret(c.env), 'HS256');
 
     const privacy=await readPrivacyStatus(c.env.DB,user.id);
-    const guardState=await readResourceGuardState(c.env);
     if(guardState.level>=1||!privacy.accepted||!privacy.cloudSync){
       c.header('Cache-Control','no-store');
       return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null});

@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.27.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.26.0...v5.27.0) (2026-12-01)
+
+
+### Features
+
+* **about:** list community contributors and backend resource status ([6771cea](https://github.com/Junpgle/HFUT-QuestionBank/commit/6771cead835f393bc399380ccfda78f52e90c0b9))
+
+
+### Bug Fixes
+
+* **about:** distinguish unavailable resource monitoring ([7d321b2](https://github.com/Junpgle/HFUT-QuestionBank/commit/7d321b2f3e13ee351057725c32beda35ccd29643))
+* avoid false offline-mode banner ([68315fd](https://github.com/Junpgle/HFUT-QuestionBank/commit/68315fdf2b3052291db4c1bb80599f6705717264))
+* **banks:** correct microfilm community attribution ([a4ec639](https://github.com/Junpgle/HFUT-QuestionBank/commit/a4ec6392037ba2451ba387ae59deaf23bff9c513))
+* **banks:** restore contributor-requested microfilm attribution ([7cf4127](https://github.com/Junpgle/HFUT-QuestionBank/commit/7cf41271db627a13ce711c342da98c454e67e84d))
+* keep consent notice state updates pure ([3872954](https://github.com/Junpgle/HFUT-QuestionBank/commit/387295463f0002706939754ce9af831371fd7cff))
+
 ## [5.26.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.25.1...v5.26.0) (2026-12-01)
 
 
@@ -120,7 +136,7 @@
 
 感谢以下贡献者为本次版本的题库建设提供支持：
 
-- 盛夏
+- 条小条
 - Chordilyyy
 
 ## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)
@@ -452,4 +468,3 @@
 ## Changelog
 
 从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
-

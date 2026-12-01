@@ -45,6 +45,7 @@ if (!preview) registerSW({
 const App = lazy(() => import('./App.jsx'));
 const Report = lazy(() => import('./Report.jsx'));
 const Introduce = lazy(() => import('./Introduce.jsx'));
+const AboutPage = lazy(() => import('./AboutPage.jsx'));
 const Register = lazy(() => import('./Register.jsx'));
 const PasswordReset = lazy(() => import('./PasswordReset.jsx'));
 const PrivacyPage = lazy(() => import('./PrivacyPage.jsx'));
@@ -58,6 +59,7 @@ const router = createHashRouter([
   { path: '/', element: withSuspense(<ConsentGate><App /></ConsentGate>), errorElement: <RouteError /> },
   { path: '/report', element: withSuspense(<ConsentGate><Report /></ConsentGate>), errorElement: <RouteError /> },
   { path: '/introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
+  { path: '/about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
   { path: '/register', element: withSuspense(<Register />), errorElement: <RouteError /> },
   { path: '/reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
   { path: '/privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },

@@ -33,25 +33,24 @@
 ## 内置课程
 
 <!-- QBANK_BUILTIN_BANKS:START -->
-**15 套内置课程题库，其中智慧马院题库 7 套。**
+**14 套内置课程题库，其中智慧马院题库 7 套。**
 
 | 普通课程 | 智慧马院 |
 | --- | --- |
 | [走进汉字文化（254 题）](hfut-quiz_cf/public/cql-hanzi.json) | [马院毛概（581 题）](hfut-quiz_cf/public/hgdmy-maogai.json) |
 | [就业指导（824 题）](hfut-quiz_cf/public/cql-career.json) | [马院思修（630 题）](hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | [社会学与中国社会（223 题）](hfut-quiz_cf/public/cql-sociology.json) | [马院马原（621 题）](hfut-quiz_cf/public/hgdmy-mayuan.json) |
-| [微电影（364 题）](hfut-quiz_cf/public/microfilm.json) | [马院近代史纲要（527 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |
-| [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院习概（450 题）](hfut-quiz_cf/public/hgdmy-xigai.json) |
-| [毛概（1084 题）](hfut-quiz_cf/public/maogai_full.json) | [马院形势与政策（450 题）](hfut-quiz_cf/public/hgdmy-xingce.json) |
-| [文物精品（254 题）](hfut-quiz_cf/public/cultural-relics.json) | [马院共同体概论（253 题）](hfut-quiz_cf/public/hgdmy-gongtongti.json) |
-| [英美文化（169 题）](hfut-quiz_cf/public/english-culture.json) |  |
+| [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院近代史纲要（527 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |
+| [毛概（1084 题）](hfut-quiz_cf/public/maogai_full.json) | [马院习概（450 题）](hfut-quiz_cf/public/hgdmy-xigai.json) |
+| [文物精品（254 题）](hfut-quiz_cf/public/cultural-relics.json) | [马院形势与政策（450 题）](hfut-quiz_cf/public/hgdmy-xingce.json) |
+| [英美文化（169 题）](hfut-quiz_cf/public/english-culture.json) | [马院共同体概论（253 题）](hfut-quiz_cf/public/hgdmy-gongtongti.json) |
 <!-- QBANK_BUILTIN_BANKS:END -->
 ### 社区投稿题库
 
 以下列表由社区题库注册表自动生成。新题库经审核合并到 `main` 后，会自动同步到此处。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 8 套已审核收录的社区题库。**
+**共 9 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -63,6 +62,7 @@
 | [地学景观探秘·审美·文化](hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷 |
 | [汉语综合能力实训](hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
 | [大学美育（同济大学版）](hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
+| [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/microfilm.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 
 [完整题库清单、数据文件及来源说明](docs/question-banks.md)

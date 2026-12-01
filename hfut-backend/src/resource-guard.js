@@ -215,6 +215,12 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   if (typeof token !== 'string' || !token.trim() || typeof accountTag !== 'string' || !accountTag.trim()) {
     const previous = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
     const state = { ...normalizeStoredState(previous, now), monitorReady: false, reason: 'analytics_token_missing' };
+    if(previous?.day===utcDay(now)&&previous?.monitorReady===true){
+      state.level=Math.max(2,state.level);
+      const mode=modeForLevel(state.level);
+      state.mode=mode.mode;
+      state.label=mode.label;
+    }
     clearResourceGuardCache();
     cachedState = state;
     cachedUntil = now + CACHE_MS;

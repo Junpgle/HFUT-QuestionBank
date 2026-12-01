@@ -48,7 +48,7 @@ body:
     attributes:
       label: 题库署名
       description: 填写希望显示在题库中的昵称，最多 24 个字符；支持中文、英文、数字、空格、下划线和连字符。留空则显示为“匿名用户”。公开 Issue 仍会显示你的 GitHub 账号。
-      placeholder: 例如：皖岁爷
+      placeholder: 例如：Junpgle
   - type: textarea
     id: notes
     attributes:

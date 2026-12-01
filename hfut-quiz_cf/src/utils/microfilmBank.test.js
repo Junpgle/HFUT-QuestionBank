@@ -13,7 +13,7 @@ test('微电影题库保留全部五种题型、原答案、稳定 ID 与勘误�
  assert.deepEqual(rows.reduce((a,q)=>(a[q.type]=(a[q.type]||0)+1,a),{}),{single:167,multiple:52,fill:10,judgment:129,big:6});
  assert.equal(new Set(rows.map(q=>q.id)).size,364);
  const subject=SUBJECTS.find(s=>s.id===MICROFILM_SUBJECT_ID);
- assert.equal(subject.questionCount,364);assert.deepEqual(subject.getChapters(bank),[{id:1,name:'全部题目'}]);
+ assert.equal(subject.questionCount,364);assert.equal(subject.contributor,'盛夏');assert.deepEqual(subject.getChapters(bank),[{id:1,name:'全部题目'}]);
  assert.equal(bankPath(subject.id),'hfut-quiz_cf/public/microfilm.json');
  for(const [i,q] of rows.entries()){
    const s=source[i];assert.equal(q.id,s.id);assert.equal(q.question,s.question);

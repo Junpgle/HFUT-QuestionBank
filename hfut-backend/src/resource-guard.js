@@ -2,6 +2,7 @@ const STATE_KEY = 'qbank-resource-guard:v1';
 const CACHE_MS = 30_000;
 const STALE_AFTER_MS = 15 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
+const EDGE_CACHE_URL = 'https://qbank-resource-guard.internal/state';
 
 export const RESOURCE_LIMITS = Object.freeze({
   workersRequests: 100_000,
@@ -54,6 +55,33 @@ function modeForLevel(level) {
   return LEVELS[Math.max(0, Math.min(4, Number(level) || 0))];
 }
 
+async function readEdgeCache(now) {
+  try {
+    const cache=globalThis.caches?.default;
+    if(!cache)return null;
+    const response=await cache.match(new Request(EDGE_CACHE_URL));
+    if(!response)return null;
+    return normalizeStoredState(await response.json(),now);
+  } catch {
+    return null;
+  }
+}
+async function writeEdgeCache(state) {
+  try {
+    const cache=globalThis.caches?.default;
+    if(!cache)return;
+    await cache.put(new Request(EDGE_CACHE_URL),new Response(JSON.stringify(state),{
+      headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=30'}
+    }));
+  } catch {}
+}
+async function clearEdgeCache() {
+  try {
+    const cache=globalThis.caches?.default;
+    if(cache)await cache.delete(new Request(EDGE_CACHE_URL));
+  } catch {}
+}
+
 function normalizeStoredState(value, now = Date.now()) {
   const fallback = defaultState(now);
   if (!value || typeof value !== 'object' || value.day !== fallback.day) return fallback;
@@ -93,6 +121,16 @@ export async function readResourceGuardState(env, now = Date.now()) {
     cachedUntil = now + CACHE_MS;
     return state;
   }
+  const edgeState=await readEdgeCache(now);
+  if(edgeState){
+    cachedState=edgeState;
+    cachedUntil=now+CACHE_MS;
+    if(edgeState.monitorReady&&edgeState.lastCheckedAt&&now-Date.parse(edgeState.lastCheckedAt)>STALE_AFTER_MS){
+      const level=Math.max(2,edgeState.level),mode=modeForLevel(level);
+      return {...edgeState,level,mode:mode.mode,label:mode.label,stale:true,reason:'monitor_stale'};
+    }
+    return edgeState;
+  }
   if (pendingRead) return pendingRead;
   pendingRead = (async () => {
     try {
@@ -106,6 +144,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
       }
       cachedState = state;
       cachedUntil = now + CACHE_MS;
+      await writeEdgeCache(state);
       return state;
     } catch {
       const state = cachedState || defaultState(now);
@@ -290,6 +329,7 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     stale: false
   };
   await env.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state), { expirationTtl: 172800 });
+  await clearEdgeCache();
   clearResourceGuardCache();
   cachedState = state;
   cachedUntil = now + CACHE_MS;

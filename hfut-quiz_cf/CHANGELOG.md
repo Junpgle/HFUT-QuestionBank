@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.25.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.25.0...v5.25.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **privacy:** resume sync without reloading cached sessions ([0f5fbba](https://github.com/Junpgle/HFUT-QuestionBank/commit/0f5fbba2a8be466bc9d6c47f61d034f0f5012029))
+* **privacy:** reuse cached consent and allow offline local acceptance ([28a59bf](https://github.com/Junpgle/HFUT-QuestionBank/commit/28a59bf89296e795f87364bee19ca103be74e01d))
+
 ## [5.25.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.24.1...v5.25.0) (2026-12-01)
 
 

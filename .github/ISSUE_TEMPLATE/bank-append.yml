@@ -43,15 +43,12 @@ body:
       description: 拖入一份 Qbank JSON 或仅包含一份 JSON 的 ZIP（规范化后不超过 750 KB、1500 道题）。不要上传隐私信息、未授权资料或图片。
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: attribution
     attributes:
-      label: 题库署名
-      options:
-        - GitHub 用户名
-        - 题库内匿名
-    validations:
-      required: true
+      label: 题库署名（可选）
+      description: 填写希望显示在题库中的昵称，最多 24 个字符；支持中文、英文、数字、空格、下划线和连字符。留空则显示为“匿名用户”。公开 Issue 仍会显示你的 GitHub 账号。
+      placeholder: 例如：皖岁爷
   - type: textarea
     id: notes
     attributes:

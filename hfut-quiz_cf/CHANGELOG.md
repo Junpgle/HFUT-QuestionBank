@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.25.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.24.1...v5.25.0) (2026-12-01)
+
+
+### Features
+
+* **resource-guard:** raise thresholds and allow local fallback on worker outage ([7617ed4](https://github.com/Junpgle/HFUT-QuestionBank/commit/7617ed4db90e1e6763e62a81b45a4dfdfa172d32))
+
 ## [5.24.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.24.0...v5.24.1) (2026-12-01)
 
 

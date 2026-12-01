@@ -15,7 +15,7 @@ test('微电影题库保留全部五种题型、原答案、稳定 ID 与勘误�
  const subject=SUBJECTS.find(s=>s.id===MICROFILM_SUBJECT_ID);
  const bank=parseCommunityBank(source,subject),rows=bank[1];
  assert.equal(subject.communityBank,true);assert.equal(subject.microfilmBank,true);
- assert.ok(subject.tags.includes('社区贡献'));assert.equal(subject.contributor,'条小条');
+ assert.ok(subject.tags.includes('社区贡献'));assert.equal(subject.contributor,'盛夏');
  assert.equal(communityQuestionBelongs(subject.id,'MICROFILM-1'),true);
  assert.deepEqual(bank,directBank);
  assert.equal(rows.length,364);assert.deepEqual(source,legacySource);

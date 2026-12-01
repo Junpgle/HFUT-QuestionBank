@@ -366,5 +366,31 @@
     "source": "自测",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "microfilm",
+    "name": "宋崇导演教你拍摄微电影",
+    "shortName": "微电影",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "慕课",
+      "社区贡献"
+    ],
+    "icon": "🎬",
+    "description": "学习通 · 学生自测 · 364 道题，包含五种题型",
+    "file": "microfilm.json",
+    "questionCount": 364,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "盛夏",
+    "source": "学习通·学生自测",
+    "license": "公开转载许可未独立核实",
+    "schemaVersion": 1,
+    "microfilmBank": true
   }
 ]

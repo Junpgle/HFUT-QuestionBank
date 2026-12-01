@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.24.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.23.0...v5.24.0) (2026-12-01)
+
+
+### Features
+
+* **frontend:** pause background API calls during resource protection ([6031037](https://github.com/Junpgle/HFUT-QuestionBank/commit/6031037c1a70c92d41195f8179595b1daef4eb8f))
+* **sync:** pause cloud sync gracefully and retain local journals ([91f5e6c](https://github.com/Junpgle/HFUT-QuestionBank/commit/91f5e6c1e98475b3d23373c96f75489c04904647))
+
+
+### Bug Fixes
+
+* **frontend:** cache unavailable guard status and handle protected metrics ([085ea23](https://github.com/Junpgle/HFUT-QuestionBank/commit/085ea23a95f8eae8f91ba7ade452dbeacec766ab))
+* **frontend:** stop non-core requests in critical protection mode ([52eea74](https://github.com/Junpgle/HFUT-QuestionBank/commit/52eea7477818d1bba4afe73486f54adda1ba4d3e))
+
 ## [5.23.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.22.1...v5.23.0) (2026-12-01)
 
 

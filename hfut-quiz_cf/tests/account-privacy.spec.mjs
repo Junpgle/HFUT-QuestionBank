@@ -130,3 +130,22 @@ test('current local-only consent survives an online server response that has no 
  const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
  expect(privacy).toMatchObject({accepted:true,localOnly:true,cloudSync:false,mode:'local'});
 });
+
+test('cached current consent is revalidated without reloading the page',async({page})=>{
+ let mainNavigations=0;
+ page.on('framenavigated',frame=>{if(frame===page.mainFrame())mainNavigations++;});
+ await page.addInitScript(()=>{
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:4,username:'缓存授权用户',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+ });
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request();
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({json:{success:true,version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'},headers});
+ });
+ await page.goto(base+'/#/');
+ await expect(page.getByRole('status').filter({hasText:'后端暂不可用'})).toHaveCount(0);
+ await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);
+ await expect.poll(()=>mainNavigations).toBe(1);
+});

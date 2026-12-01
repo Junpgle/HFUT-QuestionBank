@@ -1,5 +1,5 @@
 import {privacyRedirect} from '../utils/privacyNavigation.js';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {api} from '../api';
 
 const POLICY_VERSION='2026-11-29-v3';
@@ -15,7 +15,6 @@ export function ConsentGate({children}){
  const [needsLocalConsent,setNeedsLocalConsent]=useState(false);
  const [localConsentChecked,setLocalConsentChecked]=useState(false);
  const [retry,setRetry]=useState(0);
- const fallbackRef=useRef(cachedAtMountValid);
 
  useEffect(()=>{
   let live=true;
@@ -25,7 +24,6 @@ export function ConsentGate({children}){
    setReady(true);
    setLocalFallback(false);
    setNeedsLocalConsent(false);
-   fallbackRef.current=false;
    return;
   }
 
@@ -35,7 +33,6 @@ export function ConsentGate({children}){
   // confirm cloud-sync permission for this session.
   api.setCloudSyncPaused(true);
   if(cachedValid){
-   fallbackRef.current=true;
    setReady(true);
    setLocalFallback(true);
    setNeedsLocalConsent(false);
@@ -49,22 +46,16 @@ export function ConsentGate({children}){
    if(!live)return;
    if(!api.getCurrentUser()){setReady(true);return;}
    if(status?.accepted){
-    const wasFallback=fallbackRef.current;
     api.setCloudSyncPaused(status.cloudSync!==true);
-    fallbackRef.current=false;
     setLocalFallback(false);
     setNeedsLocalConsent(false);
     setReady(true);
-    // The app may already have rendered in local mode. Reload only after the
-    // server confirms the user's current cloud-sync choice.
-    if(wasFallback)window.location.reload();
    }else if(status){
     if(cachedValid&&cached?.localOnly&&status.state!=='withdrawn'){
      // The server has no online consent record for this offline-only choice.
      // Preserve it for local use, but never treat it as cloud authorization.
      api.rememberLocalPrivacyConsent(cached);
      api.setCloudSyncPaused(true);
-     fallbackRef.current=true;
      setLocalFallback(true);
      setNeedsLocalConsent(false);
      setReady(true);
@@ -75,7 +66,6 @@ export function ConsentGate({children}){
    }else{
     if(!api.getCurrentUser()){setReady(true);return;}
     api.setCloudSyncPaused(true);
-    fallbackRef.current=true;
     setLocalFallback(true);
     setNeedsLocalConsent(!cachedValid);
     setReady(true);
@@ -88,7 +78,6 @@ export function ConsentGate({children}){
     return;
    }
    api.setCloudSyncPaused(true);
-   fallbackRef.current=true;
    setLocalFallback(true);
    // Reuse a valid cached consent. Ask locally only when this browser has no
    // current-policy record to rely on.
@@ -102,7 +91,6 @@ export function ConsentGate({children}){
   const status=api.acceptLocalPrivacyConsent();
   if(!status)return;
   api.setCloudSyncPaused(true);
-  fallbackRef.current=true;
   setNeedsLocalConsent(false);
   setLocalConsentChecked(false);
   setLocalFallback(true);

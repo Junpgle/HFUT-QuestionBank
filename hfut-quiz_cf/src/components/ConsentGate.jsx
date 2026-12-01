@@ -101,7 +101,7 @@ export function ConsentGate({children}){
     // Only previously cloud-enabled users need the additional status notice.
     if(cachedValid&&!intentionalLocalMode){
      const shouldShowNotice=shouldShowBackendNoticeOnce();
-     setShowCloudSyncPausedNotice(current=>current||shouldShowNotice);
+    setShowCloudSyncPausedNotice(current=>current||shouldShowNotice);
     }else{
      setShowCloudSyncPausedNotice(false);
     }

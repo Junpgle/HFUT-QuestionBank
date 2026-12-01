@@ -4,16 +4,23 @@ import {readFileSync} from 'node:fs';
 import {parseMicrofilmBank,MICROFILM_SUBJECT_ID} from './microfilmBank.js';
 import {getQuestionSubjectId} from './questionId.js';
 import {SUBJECTS} from '../config/quizConfig.js';
+import {parseCommunityBank} from './communityBanks.js';
+import {communityQuestionBelongs} from './communityBankContract.js';
 import {correctionIds} from '../../../hfut-backend/src/question-corrections.js';
 import {locate,bankPath} from '../../../scripts/correction-bank.mjs';
 const source=JSON.parse(readFileSync(new URL('../../public/microfilm.json',import.meta.url),'utf8'));
 test('微电影题库保留全部五种题型、原答案、稳定 ID 与勘误映射',()=>{
- const bank=parseMicrofilmBank(source),rows=bank[1];
+ const directBank=parseMicrofilmBank(source);
+ const subject=SUBJECTS.find(s=>s.id===MICROFILM_SUBJECT_ID);
+ const bank=parseCommunityBank(source,subject),rows=bank[1];
+ assert.equal(subject.communityBank,true);assert.equal(subject.microfilmBank,true);
+ assert.ok(subject.tags.includes('社区贡献'));assert.equal(subject.contributor,'盛夏');
+ assert.equal(communityQuestionBelongs(subject.id,'MICROFILM-1'),true);
+ assert.deepEqual(bank,directBank);
  assert.equal(rows.length,364);
  assert.deepEqual(rows.reduce((a,q)=>(a[q.type]=(a[q.type]||0)+1,a),{}),{single:167,multiple:52,fill:10,judgment:129,big:6});
  assert.equal(new Set(rows.map(q=>q.id)).size,364);
- const subject=SUBJECTS.find(s=>s.id===MICROFILM_SUBJECT_ID);
- assert.equal(subject.questionCount,364);assert.equal(subject.contributor,'盛夏');assert.deepEqual(subject.getChapters(bank),[{id:1,name:'全部题目'}]);
+ assert.equal(subject.questionCount,364);assert.deepEqual(subject.getChapters(bank),[{id:1,name:'全部题目'}]);
  assert.equal(bankPath(subject.id),'hfut-quiz_cf/public/microfilm.json');
  for(const [i,q] of rows.entries()){
    const s=source[i];assert.equal(q.id,s.id);assert.equal(q.question,s.question);

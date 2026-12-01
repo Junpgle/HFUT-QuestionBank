@@ -30,6 +30,24 @@
 
 | 宋崇导演教你拍摄微电影 | 364 题 · 综合题库 | [microfilm.json](../hfut-quiz_cf/public/microfilm.json) |
 
+### 社区投稿题库
+
+以下列表由 `hfut-quiz_cf/src/config/community-banks.json` 自动生成。题库 PR 合并到 `main` 后，GitHub Actions 会同步更新本表及项目首页。
+
+<!-- QBANK_COMMUNITY_BANKS:START -->
+**共 8 套已审核收录的社区题库。**
+
+| 题库 | 分类 | 题量 | 来源 | 贡献者 |
+| --- | --- | ---: | --- | --- |
+| [思想道德与法治](../hfut-quiz_cf/public/community-255440ba8b6249f6b30c9bd1c885b5bc.json) | 思想政治 | 988 题 | 学习通题库 · 思想道德与法治 2024自测 | Junpgle |
+| [形势与政策 5](../hfut-quiz_cf/public/community-e4bcc98ec80a40379c52b4620faa08df.json) | 公共课程 | 798 题 | 学习通自测 · 形势与政策 · 2026秋 | Junpgle |
+| [抽象艺术学](../hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json) | 公共课程 | 447 题 | 学习通自测 · 抽象艺术学 | newma |
+| [数字影视编导与制作](../hfut-quiz_cf/public/community-155b151edb752fe7c9824a8ee154d89b.json) | 公共课程 | 495 题 | 学习通 | suiwint |
+| [漫画艺术欣赏与创作](../hfut-quiz_cf/public/community-7b3b964324dc482994d854e41bba094d.json) | 公共课程 | 344 题 | 学习通慕课 | 轻羽 |
+| [地学景观探秘·审美·文化](../hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷 |
+| [汉语综合能力实训](../hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
+| [大学美育（同济大学版）](../hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
+<!-- QBANK_COMMUNITY_BANKS:END -->
 ### 微电影题库来源
 
 来源：学习通·学生自测，维护者提供的 2026-11-30 导出 JSON。原卷 365 题，其中第 17 与第 84 题题干、选项、答案相同，导出时去重为 364 题（单选 167、多选 52、判断 129、填空 10、简答 6）。保留导出顺序及标准答案，未逐题对照课程课件核验；原导出未提供解析，现已补充全部 364 道题的 AI 解析，并统一标注「【解析由AI生成】」；存疑答案保留并注明。不虚构章节，统一归为「全部题目」。ID 使用 `MICROFILM-` 加导出序号，不代表原始试卷题号，后续新增应使用未占用 ID。来源内容的公开转载许可未独立核实，不声明第三方授权或学校官方认证。

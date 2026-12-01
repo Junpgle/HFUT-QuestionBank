@@ -9,6 +9,11 @@
 * **banks:** 新增《地学景观探秘·审美·文化》社区题库（338题） ([7126bcb](https://github.com/Junpgle/HFUT-QuestionBank/commit/7126bcb407089ddfbcb7c61e73d0ce147a3bbab9))
 * **banks:** 注册《地学景观探秘·审美·文化》社区题库 ([20de142](https://github.com/Junpgle/HFUT-QuestionBank/commit/20de14275e742b6536b1e92885edc98ece524a19))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 皖岁爷
 ## [5.18.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.17.0...v5.18.0) (2026-12-01)
 
 
@@ -35,6 +40,12 @@
 * **learning:** 按题型和实际学习速度估算剩余时间 ([61abb28](https://github.com/Junpgle/HFUT-QuestionBank/commit/61abb28fc050a7adc01d1733051cb7c506180e87))
 * **投稿:** 完善触发重试、故障诊断和补偿提示 ([ecbc536](https://github.com/Junpgle/HFUT-QuestionBank/commit/ecbc5369af2ad5edb96056e2cd3561a4e89a03e5))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- suiwint
+- 轻羽
 ## [5.17.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.16.0...v5.17.0) (2026-12-01)
 
 
@@ -45,6 +56,12 @@
 * **banks:** 新增《抽象艺术学》题库（447 题） ([40dec9f](https://github.com/Junpgle/HFUT-QuestionBank/commit/40dec9fc739ac74b3da30f741075104ae390be59))
 * **banks:** 新增《抽象艺术学》题库（447 题） ([563fd70](https://github.com/Junpgle/HFUT-QuestionBank/commit/563fd70003d3a7b06bbc1198d42ad394ab78adf2))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- Junpgle
+- newma
 ## [5.16.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.15.0...v5.16.0) (2026-11-30)
 
 
@@ -133,6 +150,11 @@
 
 * **ui:** 统一全站移动端安全区与滚动视口 ([144cf45](https://github.com/Junpgle/HFUT-QuestionBank/commit/144cf4582e777513684365dc5097bf27b0a3108b))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- Junpgle
 ## [5.10.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0) (2026-11-30)
 
 

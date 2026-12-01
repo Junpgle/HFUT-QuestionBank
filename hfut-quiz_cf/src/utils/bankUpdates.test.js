@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from './bankUpdates.js';
 
-const localTimestamp = (day, hour = 12) => new Date(2026, 11, day, hour).getTime() / 1000;
+const localTimestamp = (daysAgo, hour = 12) => new Date(2026, 11, 1 - daysAgo, hour).getTime() / 1000;
 
 test('题库按题目数据文件的最近更新时间倒序排列', () => {
   const banks = [
@@ -33,10 +33,10 @@ test('同一更新时间保持原有顺序，缺少更新时间的题库排在�
 
 test('近三天显示对应的本地日期标签，较早更新不显示标签', () => {
   const now = new Date(2026, 11, 1, 12);
-  assert.equal(getBankUpdateLabel(localTimestamp(1, 8), now), '今天更新');
-  assert.equal(getBankUpdateLabel(localTimestamp(30, 8), now), '昨天更新');
-  assert.equal(getBankUpdateLabel(localTimestamp(29, 8), now), '前天更新');
-  assert.equal(getBankUpdateLabel(localTimestamp(28, 8), now), null);
+  assert.equal(getBankUpdateLabel(localTimestamp(0, 8), now), '今天更新');
+  assert.equal(getBankUpdateLabel(localTimestamp(1, 8), now), '昨天更新');
+  assert.equal(getBankUpdateLabel(localTimestamp(2, 8), now), '前天更新');
+  assert.equal(getBankUpdateLabel(localTimestamp(3, 8), now), null);
   assert.equal(getBankUpdateLabel(null, now), null);
   assert.equal(getBankUpdateLabel(Number.NaN, now), null);
 });

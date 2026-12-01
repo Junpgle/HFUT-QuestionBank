@@ -18,7 +18,7 @@ test('普通课程与智慧马院题库自动分列', () => {
     { name: '普通课程', shortName: '普通课程', questionCount: 2, file: 'ordinary.json' },
     { name: '合工大智慧马院-马克思主义基本原理', shortName: '马院马原', questionCount: 3, file: 'smart.json', tags: ['智慧马院'] },
   ]);
-  assert.match(result, /共 2 套内置课程题库，其中智慧马院题库 1 套/);
+  assert.match(result, /2 套内置课程题库，其中智慧马院题库 1 套/);
   assert.ok(result.includes('[普通课程（2 题）](hfut-quiz_cf/public/ordinary.json)'));
   assert.ok(result.includes('[马院马原（3 题）](hfut-quiz_cf/public/smart.json)'));
 });

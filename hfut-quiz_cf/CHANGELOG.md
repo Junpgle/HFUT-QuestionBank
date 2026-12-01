@@ -14,6 +14,7 @@
 感谢以下贡献者为本次版本的题库建设提供支持：
 
 - 皖岁爷
+
 ## [5.18.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.17.0...v5.18.0) (2026-12-01)
 
 
@@ -46,6 +47,7 @@
 
 - suiwint
 - 轻羽
+
 ## [5.17.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.16.0...v5.17.0) (2026-12-01)
 
 
@@ -62,6 +64,7 @@
 
 - Junpgle
 - newma
+
 ## [5.16.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.15.0...v5.16.0) (2026-11-30)
 
 
@@ -155,6 +158,7 @@
 感谢以下贡献者为本次版本的题库建设提供支持：
 
 - Junpgle
+
 ## [5.10.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0) (2026-11-30)
 
 

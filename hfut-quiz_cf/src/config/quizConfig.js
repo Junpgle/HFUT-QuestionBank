@@ -1,7 +1,6 @@
 import {withBankSupplements} from '../utils/bankSupplements.js';
 import { COMMUNITY_BANKS } from '../utils/communityBanks.js';
 import { RELICS_SUBJECT_ID, RELICS_CHAPTERS } from '../utils/culturalRelics.js';
-import { MICROFILM_SUBJECT_ID, MICROFILM_CHAPTERS } from '../utils/microfilmBank.js';
 import { COURSE_QUIZ_BANKS } from '../utils/courseQuizBanks.js';
 import { SMART_ACADEMY_BANKS } from '../utils/smartAcademyBanks.js';
 
@@ -47,22 +46,6 @@ export const ENGLISH_CULTURE_CHAPTERS = [
 export const SUBJECTS = [
   ...COMMUNITY_BANKS,
   ...COURSE_QUIZ_BANKS.map(course => ({ ...course, tags: ['刷题小站', ...(course.id === 'cql-hanzi' ? ['慕课'] : [])] })),
-  {
-    id: MICROFILM_SUBJECT_ID,
-    name: '宋崇导演教你拍摄微电影',
-    shortName: '微电影',
-    category: '公共课程',
-    icon: '🎬',
-    description: '学习通 · 学生自测 · 364 道题，包含五种题型',
-    questionCount: 364,
-    file: 'microfilm.json',
-    microfilmBank: true,
-    contributor: '盛夏',
-    tags: ['学习通自测', '慕课'],
-    lectures: MICROFILM_CHAPTERS,
-    getChapters: bank => MICROFILM_CHAPTERS.filter(ch => bank[ch.id]?.length),
-    getChapterName: () => '全部题目',
-  },
   {
     id: 'innovation',
     name: '创新创业',

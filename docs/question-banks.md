@@ -47,7 +47,7 @@
 | [地学景观探秘·审美·文化](../hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷 |
 | [汉语综合能力实训](../hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
 | [大学美育（同济大学版）](../hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
-| [宋崇导演教你拍摄微电影](../hfut-quiz_cf/public/microfilm.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
+| [宋崇导演教你拍摄微电影](../hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 ### 宋崇导演教你拍摄微电影：来源与整理说明
 

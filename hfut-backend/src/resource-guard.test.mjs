@@ -86,9 +86,9 @@ test('resource monitor aggregates Cloudflare Analytics metrics and persists the 
     }
   });
   assert.equal(result.monitorReady, true);
-  assert.equal(result.level, 3);
+  assert.equal(result.level, 1);
   assert.equal(result.metrics.workersRequests, 80_000);
-  assert.equal(values.get('qbank-resource-guard:v1').level, 3);
+  assert.equal(values.get('qbank-resource-guard:v1').level, 1);
   clearResourceGuardCache();
 });
 

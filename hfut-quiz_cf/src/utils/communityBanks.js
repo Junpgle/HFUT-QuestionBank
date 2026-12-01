@@ -1,6 +1,7 @@
 import registry from '../config/community-banks.json' with {type:'json'};
 import {COMMUNITY_SUBJECT,communityQuestionBelongs,normalizeQuestion} from './communityBankContract.js';
 import {withMemoryKeywords} from './deriveMemoryKeywords.js';
+import {parseMicrofilmBank} from './microfilmBank.js';
 
 export const COMMUNITY_BANKS=registry.map(meta=>({
  ...meta,communityBank:true,
@@ -8,6 +9,10 @@ export const COMMUNITY_BANKS=registry.map(meta=>({
  getChapterName:id=>meta.lectures.find(ch=>ch.id===id)?.name||'章节'+id
 }));
 export function parseCommunityBank(raw,subject){
+ if(subject?.id==='microfilm'&&subject.microfilmBank===true){
+  if(!Array.isArray(raw)||raw.length!==subject.questionCount)throw Error('历史社区微电影题库格式或题量不正确');
+  return parseMicrofilmBank(raw);
+ }
  if(!COMMUNITY_SUBJECT.test(subject?.id||'')||!Array.isArray(raw)||raw.length!==subject.questionCount)throw Error('社区题库格式或题量不正确');
  const ids=new Set(),bank={};
  for(const [i,q] of raw.entries()){

@@ -11,13 +11,15 @@ function requireApiBase() {
 }
 
 const getToken = () => localStorage.getItem('auth_token');
+const PRIVACY_POLICY_VERSION = '2026-11-29-v3';
 
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
 
 // Session-only fallback used when the Worker cannot verify stored privacy consent.
 // It never writes a fabricated consent record to localStorage.
-let cloudSyncPausedForSession = false;
+// A persisted login must start with cloud writes paused until its consent is verified.
+let cloudSyncPausedForSession = !!getToken();
 const CLOUD_SYNC_PATHS = new Set([
   '/sync-all', '/secureSync', '/userProgress', '/user/report-bundle',
   '/learning/exchange', '/learning/events', '/study-time/exchange',
@@ -288,6 +290,47 @@ export const api = {
   getCurrentUser() {
     const userStr = localStorage.getItem('user_info');
     return userStr ? JSON.parse(userStr) : null;
+  },
+
+  getCachedPrivacyConsent() {
+    return this.getCurrentUser()?.privacy || null;
+  },
+
+  rememberLocalPrivacyConsent(status) {
+    const user=this.getCurrentUser();
+    if(!user||!status?.localOnly||status.version!==PRIVACY_POLICY_VERSION)return null;
+    localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));
+    cloudSyncPausedForSession=true;
+    return status;
+  },
+
+  acceptLocalPrivacyConsent() {
+    const user=this.getCurrentUser();
+    if(!user)return null;
+    const previous=user.privacy||{};
+    const samePolicy=previous.version===PRIVACY_POLICY_VERSION;
+    const acceptedAt=new Date().toISOString();
+    const status={
+      ...previous,
+      version:PRIVACY_POLICY_VERSION,
+      accepted:true,
+      // Local acceptance does not assert that the server has recorded the
+      // separate account/cross-border processing consent.
+      accountAccepted:samePolicy&&previous.accountAccepted===true,
+      mode:'local',
+      cloudSync:false,
+      shareStats:false,
+      state:'accepted',
+      localOnly:true,
+      source:'offline-local',
+      consent:samePolicy&&previous.consent?previous.consent:{
+        policy_version:'2026-11-29',
+        terms_accepted_at:acceptedAt,
+        transfer_consent:false,
+        local_only:true
+      }
+    };
+    return this.rememberLocalPrivacyConsent(status);
   },
 
   // ============================

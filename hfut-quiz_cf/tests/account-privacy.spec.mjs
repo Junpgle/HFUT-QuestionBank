@@ -79,3 +79,54 @@ test('privacy status outage falls back to local learning, keeps online banks ava
  await expect(page.getByRole('heading',{name:'隐私政策'})).toBeVisible();
  expect(calls.some(x=>['/api/sync-all','/api/learning/exchange','/api/learning/events','/api/study-time/exchange','/api/site-sync/exchange'].includes(x.path))).toBe(false);
 });
+
+test('without cached consent, worker outage asks for local consent and remembers it across reloads',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const calls=[];
+ await page.addInitScript(()=>{
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:2,username:'离线同学',email:'offline@example.test'}));
+ });
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  calls.push({path,method:req.method()});
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({status:503,headers,body:JSON.stringify({error:'Worker 暂不可用'})});
+ });
+ await page.goto(base+'/#/');
+ const dialog=page.getByRole('dialog',{name:'离线授权确认'});
+ await expect(dialog).toBeVisible();
+ const accept=dialog.getByRole('button',{name:'同意并以本地模式继续'});
+ await expect(accept).toBeDisabled();
+ await dialog.getByRole('checkbox').check();
+ await accept.click();
+ await expect(dialog).toHaveCount(0);
+ await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toBeVisible();
+ const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
+ expect(privacy).toMatchObject({version:'2026-11-29-v3',accepted:true,mode:'local',cloudSync:false,shareStats:false,localOnly:true,source:'offline-local'});
+ expect(privacy.accountAccepted).toBe(false);
+ expect(calls.some(x=>['/api/sync-all','/api/learning/exchange','/api/learning/events','/api/study-time/exchange','/api/site-sync/exchange'].includes(x.path))).toBe(false);
+ await page.reload();
+ await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);
+ await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toBeVisible();
+});
+test('current local-only consent survives an online server response that has no cloud consent record',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:3,username:'本地同学',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:false,mode:'local',cloudSync:false,shareStats:false,state:'accepted',localOnly:true,source:'offline-local'}}));
+ });
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  if(path==='/api/account/privacy')return route.fulfill({json:{success:true,version:'2026-11-29-v3',accepted:false,accountAccepted:false,state:'pending'},headers});
+  return route.fulfill({status:503,headers,body:JSON.stringify({error:'temporarily unavailable'})});
+ });
+ await page.goto(base+'/#/');
+ await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toBeVisible();
+ await expect(page).not.toHaveURL(/reason=privacy/);
+ await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);
+ const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
+ expect(privacy).toMatchObject({accepted:true,localOnly:true,cloudSync:false,mode:'local'});
+});

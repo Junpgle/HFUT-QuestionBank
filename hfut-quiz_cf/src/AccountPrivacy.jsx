@@ -38,19 +38,47 @@ function Modal({title,children,onClose,busy}){
 export default function AccountPrivacy(){
  const user=api.getCurrentUser();
  const [nav]=useState(()=>privacyNavigation(window.location.hash));
- const [status,setStatus]=useState(null),[busy,setBusy]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState('');
+ const [status,setStatus]=useState(()=>api.getCachedPrivacyConsent()),[busy,setBusy]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState('');
+ const [offlineUnavailable,setOfflineUnavailable]=useState(false);
  const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[withdrawConfirm,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
  const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(false),[clearLocal,setClearLocal]=useState(false),[deleted,setDeleted]=useState(false),[localWarning,setLocalWarning]=useState('');
  const [retry,setRetry]=useState(0);
  useEffect(()=>{applyTheme(getThemeMode());initThemeListener();return destroyThemeListener;},[]);
- useEffect(()=>{let active=true;if(user)api.readPrivacyConsent().then(s=>{if(active){if(!s)throw Error('无法读取授权状态');setStatus(s);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[user?.id,retry]);
+ useEffect(()=>{
+  let active=true;
+  if(user){
+   const cached=api.getCachedPrivacyConsent();
+   if(cached)setStatus(cached);
+   api.readPrivacyConsent().then(s=>{
+    if(!active)return;
+    if(!s)throw Error('无法读取授权状态');
+    if(cached?.localOnly&&cached.accepted&&cached.version==='2026-11-29-v3'&&!s.accepted&&s.state!=='withdrawn'){
+     api.rememberLocalPrivacyConsent(cached);
+     setStatus(cached);
+    }else setStatus(s);
+    setOfflineUnavailable(false);
+   }).catch(e=>{
+    if(active){setOfflineUnavailable(true);setError(e.message);}
+   });
+  }
+  return()=>{active=false;};
+ },[user?.id,retry]);
  const close=()=>{setModal('');setPassword('');setConfirm(false);setClearLocal(false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setError('');};
  function openPrivacy(){setError('');setMessage('');setChoice(status?.mode||'');setShareStats(status?.mode?!!status.shareStats:true);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setModal('privacy');}
  function changeChoice(value){setChoice(value);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);}
  async function savePrivacy(e){
-  e.preventDefault();if(busy||!choice||(!status?.accountAccepted&&(!consent||!transferConsent)))return;
+  e.preventDefault();
+  const offlineLocal=offlineUnavailable&&choice==='local';
+  const missingConsent=!status?.accountAccepted&&(!consent||(!offlineLocal&&!transferConsent));
+  if(busy||!choice||missingConsent||(offlineUnavailable&&choice!=='local'))return;
   setBusy('privacy');setError('');
   try{
+   if(offlineLocal){
+    const result=api.acceptLocalPrivacyConsent();
+    if(!result?.accepted||!result.localOnly)throw Error('本地授权记录保存失败，请重试');
+    setStatus(result);close();setMessage('已在本机记录授权。云同步仍关闭；后端恢复后可重新确认云端授权。');
+    return;
+   }
    const result=await api.acceptPrivacyConsent(consent,transferConsent,choice,shareStats);
    if(!result?.success||!result.accepted||result.mode!==choice)throw Error('未确认学习方式已更新，请重试');
    if(!shareStats){const uid=user.id;await localforage.removeItem('app_attempt_outbox_v1:'+uid).catch(()=>{});}
@@ -81,6 +109,7 @@ export default function AccountPrivacy(){
  {deleted?<section className={surface+' p-6 space-y-4'}><h2 className="flex items-center gap-2 text-base font-semibold text-emerald-600"><CheckCircle2 size={22}/>账号已注销</h2><p className={subtle}>云端账号及关联个人明细已删除，旧令牌已失效。其他设备的本地副本及导出文件请自行清除。</p>{localWarning&&<p role="alert" className="text-sm text-amber-600">{localWarning}</p>}<a href="#/" onClick={()=>setTimeout(()=>window.location.reload(),0)} className={primary}>返回首页</a></section>:!user?<section className={surface+' p-6 space-y-4'}><h2 className="font-semibold">尚未登录</h2><p className={subtle}>登录后即可管理隐私授权和个人数据。</p><a href="#/" className={primary}>返回首页</a></section>:<>
  {(nav.required||status&&!accepted)&&<section aria-label={nav.required?'自动跳转原因':'隐私授权提示'} className="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/70 dark:bg-blue-950/30 sm:p-5">
  <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/60 dark:text-blue-300"><ShieldCheck size={22}/></div><div className="min-w-0 flex-1"><h2 className="font-semibold text-blue-900 dark:text-blue-200">{accepted?'隐私授权已完成':nav.required?'为什么跳转到这里？':status?.state==='withdrawn'?'云服务已暂停':'隐私协议需要确认'}</h2><p className="mt-1 text-sm leading-6 text-blue-800/90 dark:text-blue-200/90">{accepted?'你已确认当前协议，可以返回原页面继续学习。':status?reason+(nav.required?' 为保护个人信息，系统已自动跳转至此，请先选择授权方式。':' 请按需管理授权方式。'):'系统需要核实你的隐私协议状态，因此自动打开了账号管理页面。'}</p>{!accepted&&<p className="mt-1 text-xs leading-5 text-blue-700 dark:text-blue-300">登录并确认账号所需协议后，两种学习方式都可使用在线题库。启用云同步可跨设备同步；仅本地学习不上传个人学习记录。全站统计贡献可独立关闭。</p>}<div className="mt-3 flex flex-wrap gap-2">{accepted?<a className={primary} href={'#'+nav.returnTo}>继续学习<ArrowRight size={16}/></a>:<><button className={primary} disabled={!status||!!busy} onClick={openPrivacy}>查看并管理授权<ArrowRight size={16}/></button>{status&&!accepted&&<button className={secondary} onClick={()=>api.logout()}>进入本地学习</button>}</>}</div></div></div></section>}
+ {offlineUnavailable&&<div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">后端暂不可用，当前展示本机缓存的授权记录。仅本地学习可以继续；云同步必须等后端恢复后在线确认。</div>}
  {error&&!modal&&<div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"><AlertCircle size={18} className="shrink-0"/><span className="flex-1">{error}</span>{!status&&<button className="underline" onClick={()=>{setError('');setRetry(n=>n+1);}}>重试</button>}</div>}
  {message&&<div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"><CheckCircle2 size={18} className="shrink-0"/>{message}</div>}
  <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start">
@@ -105,11 +134,11 @@ export default function AccountPrivacy(){
  <footer className="py-3 text-center text-xs text-slate-400">Qbank · 个人非官方开源学习工具</footer>
  </div>
  {modal==='privacy'&&<Modal title="选择学习数据保存方式" onClose={close} busy={!!busy}><form className="space-y-4" onSubmit={savePrivacy}>
- <p className={subtle}>当前状态：{stateLabel}。两种方式都可使用在线题库，可随时更改；原有云端数据不会自动删除。</p>
- <fieldset className="space-y-2"><legend className="mb-2 text-sm font-semibold">授权方式</legend>{[['cloud','启用云同步','解锁在线题库，学习进度、错题、收藏、智能学习及有效学习时长支持跨设备同步；现有可同步的本地记录也会合并上传。'],['local','仅本地学习','同样解锁在线题库，个人学习记录仅保存在当前设备，不上传云端。']].map(([value,title,desc])=><label key={value} className={'flex cursor-pointer items-start gap-3 rounded-xl border p-3 '+(choice===value?'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30':'border-slate-200 dark:border-slate-700')}><input className="mt-1 accent-blue-600" type="radio" name="privacy-choice" checked={choice===value} onChange={()=>changeChoice(value)}/><span><span className="block text-sm font-semibold">{title}</span><span className="block text-xs leading-5 text-slate-500 dark:text-slate-400">{desc}</span></span></label>)}</fieldset>
- {choice&&!status?.accountAccepted&&<div className="space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50"><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>我已阅读并同意 <a href="#/privacy" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">隐私政策</a> 和 <a href="#/terms" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">服务条款</a>。</span></label><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={transferConsent} onChange={e=>setTransferConsent(e.target.checked)}/><span>我单独同意 Cloudflare、Resend 可能在境外处理账号验证及安全保障所需的个人信息；启用云同步时还处理学习记录，已阅读 <a href="#/privacy" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">境外处理说明</a>。</span></label></div>}
- {choice&&<label className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm leading-6 dark:bg-slate-800/50"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={shareStats} onChange={e=>setShareStats(e.target.checked)}/><span>参与全站答题统计（可选）<span className="block text-xs text-slate-500">经登录验证后仅汇总正确率、错误次数及选项编码，不保存填空输入原文或新增账号关联明细；可随时关闭，不影响学习功能。</span></span></label>}
- {error&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" className={secondary} disabled={!!busy} onClick={close}>取消</button><button className={primary} type="submit" disabled={!!busy||!choice||(!status?.accountAccepted&&(!consent||!transferConsent))}>{busy==='privacy'?'保存中…':'保存授权设置'}</button></div>
+ <p className={subtle}>当前状态：{stateLabel}。两种方式都可使用在线题库，可随时更改；原有云端数据不会自动删除。{offlineUnavailable?' 后端不可用时只能保存本地学习选择，不能在线启用云同步。':''}</p>
+ <fieldset className="space-y-2"><legend className="mb-2 text-sm font-semibold">授权方式</legend>{[['cloud','启用云同步','解锁在线题库，学习进度、错题、收藏、智能学习及有效学习时长支持跨设备同步；现有可同步的本地记录也会合并上传。'],['local','仅本地学习','同样解锁在线题库，个人学习记录仅保存在当前设备，不上传云端。']].map(([value,title,desc])=><label key={value} className={'flex cursor-pointer items-start gap-3 rounded-xl border p-3 '+(choice===value?'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30':'border-slate-200 dark:border-slate-700')}><input className="mt-1 accent-blue-600" type="radio" name="privacy-choice" checked={choice===value} disabled={offlineUnavailable&&value==='cloud'} onChange={()=>changeChoice(value)}/><span><span className="block text-sm font-semibold">{title}</span><span className="block text-xs leading-5 text-slate-500 dark:text-slate-400">{desc}</span></span></label>)}</fieldset>
+ {choice&&!status?.accountAccepted&&<div className="space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50"><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>我已阅读并同意 <a href="#/privacy" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">隐私政策</a> 和 <a href="#/terms" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">服务条款</a>。</span></label>{(!offlineUnavailable||choice==='cloud')&&<label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={transferConsent} onChange={e=>setTransferConsent(e.target.checked)}/><span>我单独同意 Cloudflare、Resend 可能在境外处理账号验证及安全保障所需的个人信息；启用云同步时还处理学习记录，已阅读 <a href="#/privacy" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">境外处理说明</a>。</span></label>}</div>}
+ {choice&&<label className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-sm leading-6 dark:bg-slate-800/50"><input type="checkbox" className="mt-1.5 accent-blue-600" checked={shareStats} disabled={offlineUnavailable} onChange={e=>setShareStats(e.target.checked)}/><span>参与全站答题统计（可选）<span className="block text-xs text-slate-500">经登录验证后仅汇总正确率、错误次数及选项编码，不保存填空输入原文或新增账号关联明细；可随时关闭，不影响学习功能。</span></span></label>}
+ {error&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" className={secondary} disabled={!!busy} onClick={close}>取消</button><button className={primary} type="submit" disabled={!!busy||!choice||(offlineUnavailable&&choice!=='local')||(!status?.accountAccepted&&(!consent||(!(offlineUnavailable&&choice==='local')&&!transferConsent)))}>{busy==='privacy'?'保存中…':offlineUnavailable?'仅保存本地授权':'保存授权设置'}</button></div>
  </form></Modal>}
  {modal==='delete'&&<Modal title="永久注销账号" onClose={close} busy={!!busy}><form onSubmit={remove} className="space-y-4"><div className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/40 dark:text-red-300"><p className="font-semibold">此操作不可恢复</p>账号、学习记录、扩展同步、历史贡献及关联明细将被删除。匿名统计和服务商周期内保留的备份不在即时删除范围内，请先备份。</div><label className="block text-sm font-medium">当前密码<input autoComplete="current-password" type="password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-slate-200 bg-transparent px-3 outline-none focus:ring-2 focus:ring-red-500 dark:border-slate-700"/></label><a href="#/reset-password" className="text-xs text-blue-600 underline dark:text-blue-400">忘记密码？通过邮箱找回</a><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>我确认永久注销当前账号，了解云端数据无法恢复。</label><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5" checked={clearLocal} onChange={e=>setClearLocal(e.target.checked)}/>同时清空本浏览器所有 Qbank 本地数据（包括其他账号数据、自定义题库及备注；非必选）。</label>{error&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className={secondary} type="button" disabled={!!busy} onClick={close}>取消</button><button className={danger} type="submit" disabled={!!busy||!password||!confirm}>{busy==='delete'?'处理中…':'永久注销账号'}</button></div></form></Modal>}
  </main>;

@@ -36,7 +36,8 @@ jobs:
           release_json=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
           tag=$(jq -r '.tag_name // empty' <<< "$release_json")
           test -n "$tag"
-          previous_tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq --arg current "$tag" '[.[] | select(.tag_name != $current and .draft == false and .prerelease == false)][0].tag_name // empty')
+          releases_json=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          previous_tag=$(jq -r --arg current "$tag" '[.[] | select(.tag_name != $current and .draft == false and .prerelease == false)][0].tag_name // empty' <<< "$releases_json")
           work="$RUNNER_TEMP/qbank-release-contributors"
           mkdir -p "$work"
           write_snapshot() {

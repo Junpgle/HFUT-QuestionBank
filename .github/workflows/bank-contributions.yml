@@ -1,6 +1,12 @@
 name: Bank contribution PRs
 on:
   workflow_dispatch:
+  # 独立于 Worker 的触发凭据，每小时检查持久化队列。
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bank-contributions.yml']
   pull_request_target:
     types: [closed]
     branches: [main]
@@ -8,10 +14,10 @@ permissions:
   contents: read
 jobs:
   process:
-    # 仅处理本仓库机器人的投稿 PR；始终 checkout 可信 main，不执行 PR 分支代码。
+    # 仅运行可信 main；关闭事件只处理本仓库机器人的投稿 PR。
     if: >-
       github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_CONTRIBUTIONS_ENABLED == 'true' &&
-      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
        (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         startsWith(github.event.pull_request.head.ref, 'contribution/bank-')))
@@ -21,17 +27,33 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: 检查待处理投稿（定时或配置变更）
+        id: queue
+        if: github.event_name == 'schedule' || github.event_name == 'push'
+        env:
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$QBANK_CORRECTION_SECRET"
+          queue=$(curl --fail --silent --show-error --max-time 20 --retry 1 --retry-max-time 45 --header "Authorization: Bearer $QBANK_CORRECTION_SECRET" 'https://hfut-backend.a674155783.workers.dev/api/bank-contribution-jobs')
+          jq -e '.items | type == "array"' <<< "$queue" >/dev/null
+          echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.queue.outputs.has_work != 'false'
         with:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
+        if: steps.queue.outputs.has_work != 'false'
         with:
           node-version: '22'
       - name: Verify contribution contract
+        if: steps.queue.outputs.has_work != 'false'
         run: node --test scripts/community-bank.test.mjs scripts/bank-supplements.test.mjs scripts/bank-contribution-queue.test.mjs scripts/bank-contribution-title.test.mjs
       - name: Process contribution queue
+        if: steps.queue.outputs.has_work != 'false'
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
           QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}

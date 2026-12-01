@@ -15,7 +15,7 @@ const getToken = () => localStorage.getItem('auth_token');
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
 
-const RESOURCE_STATUS_TTL_MS = 60_000;
+const RESOURCE_STATUS_TTL_MS = 5 * 60_000;
 let resourceStatusCache = null;
 let resourceStatusCheckedAt = 0;
 let resourceStatusPromise = null;
@@ -91,9 +91,11 @@ export const api = {
     const url = `${requireApiBase()}${safeEndpoint}`;
 
     const guardThreshold=resourceGuardThreshold(safeEndpoint,method);
-    if(guardThreshold!==null){
-      const guardState=await readResourceStatus();
-      if(guardState&&Number(guardState.level)>=guardThreshold)throw resourceProtectionError(guardState);
+    let guardProbe=false;
+    if(guardThreshold!==null&&resourceStatusCache&&Number(resourceStatusCache.level)>0){
+      const guardFresh=Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS;
+      if(guardFresh&&Number(resourceStatusCache.level)>=guardThreshold)throw resourceProtectionError(resourceStatusCache);
+      if(!guardFresh)guardProbe=true;
     }
 
     // GET 请求去重
@@ -124,6 +126,8 @@ export const api = {
       let data;
       try {
         data = JSON.parse(responseText);
+        if(data?.resourceStatus)rememberResourceStatus(data.resourceStatus);
+        else if(guardProbe&&res.ok){resourceStatusCache=null;resourceStatusCheckedAt=0;}
       } catch {
         if (!res.ok) {
           const err = new Error(`[${res.status}] ${responseText || '服务器路径不存在'}`);
@@ -177,8 +181,12 @@ export const api = {
     return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'no-store'});
   },
   async recordSiteVisit(visitId) {
-    const guardState=await readResourceStatus();
-    if(guardState&&Number(guardState.level)>=1)throw resourceProtectionError(guardState);
+    let guardProbe=false;
+    if(resourceStatusCache&&Number(resourceStatusCache.level)>0){
+      const guardFresh=Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS;
+      if(guardFresh)throw resourceProtectionError(resourceStatusCache);
+      guardProbe=true;
+    }
     const response=await fetch(requireApiBase()+'/site-metrics/visit',{
       method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId,cache:'no-store',credentials:'omit'
     });
@@ -191,6 +199,8 @@ export const api = {
       throw new Error('站点统计暂不可用');
     }
     const data=await response.json();
+    if(data?.resourceStatus)rememberResourceStatus(data.resourceStatus);
+    else if(guardProbe){resourceStatusCache=null;resourceStatusCheckedAt=0;}
     if(!data?.success||!Number.isSafeInteger(data.pageViews)||!Number.isSafeInteger(data.registeredCount))throw new Error('站点统计响应异常');
     return data;
   },
@@ -236,7 +246,7 @@ export const api = {
 
   // 5. 获取当前用户信息
   async getResourceStatus(force=false) {
-    return await readResourceStatus(force);
+    return force ? await readResourceStatus(true) : resourceStatusCache;
   },
   isResourceProtectionActive(level=1) {
     return !!resourceStatusCache&&Number(resourceStatusCache.level)>=level;

@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.23.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.22.1...v5.23.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《大国兵器》题库（200 题） ([c940f53](https://github.com/Junpgle/HFUT-QuestionBank/commit/c940f5393b718d6144e1dec49ebcd2c46d357bb4))
+* **banks:** 新增《大国兵器》题库（200 题） ([4addd5b](https://github.com/Junpgle/HFUT-QuestionBank/commit/4addd5b4f47a1907aceead10a1198b8c253b288b))
+* **content:** 补充大国兵器题库 AI 解析 ([f7801b2](https://github.com/Junpgle/HFUT-QuestionBank/commit/f7801b225dcf4ecb4afa65024aea39b7495a859b))
+
+
+### Bug Fixes
+
+* **content:** 校正大国兵器第179题解析 ([fea8cf1](https://github.com/Junpgle/HFUT-QuestionBank/commit/fea8cf1acfd4482da989f26c40c940f082a73b4b))
+
 ## [5.22.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.22.0...v5.22.1) (2026-12-01)
 
 

@@ -55,3 +55,27 @@ test('manual visit with outdated consent explains required action without claimi
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('privacy status outage falls back to local learning, keeps online banks available, and pauses cloud sync',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const calls=[];
+ await page.addInitScript(()=>{
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+ });
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  calls.push({path,method:req.method()});
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({status:503,headers,body:JSON.stringify({error:'Worker 暂不可用'})});
+ });
+ await page.goto(base+'/#/');
+ const notice=page.getByRole('status').filter({hasText:'在线题库仍可使用'});
+ await expect(notice).toBeVisible();
+ await expect(notice.getByRole('link',{name:'隐私政策'})).toHaveAttribute('href','#/privacy');
+ await expect(page).not.toHaveURL(/reason=privacy/);
+ await page.getByRole('link',{name:'隐私政策'}).click();
+ await expect(page.getByRole('heading',{name:'隐私政策'})).toBeVisible();
+ expect(calls.some(x=>['/api/sync-all','/api/learning/exchange','/api/learning/events','/api/study-time/exchange','/api/site-sync/exchange'].includes(x.path))).toBe(false);
+});

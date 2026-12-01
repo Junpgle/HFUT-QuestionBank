@@ -59,10 +59,10 @@ function defaultState(now = Date.now()) {
 }
 
 function levelForRatio(ratio) {
-  if (ratio >= 0.9) return 4;
-  if (ratio >= 0.8) return 3;
-  if (ratio >= 0.7) return 2;
-  if (ratio >= 0.6) return 1;
+  if (ratio >= 0.95) return 4;
+  if (ratio >= 0.90) return 3;
+  if (ratio >= 0.85) return 2;
+  if (ratio >= 0.80) return 1;
   return 0;
 }
 

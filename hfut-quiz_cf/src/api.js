@@ -15,6 +15,31 @@ const getToken = () => localStorage.getItem('auth_token');
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
 
+// Session-only fallback used when the Worker cannot verify stored privacy consent.
+// It never writes a fabricated consent record to localStorage.
+let cloudSyncPausedForSession = false;
+const CLOUD_SYNC_PATHS = new Set([
+  '/sync-all', '/secureSync', '/userProgress', '/user/report-bundle',
+  '/learning/exchange', '/learning/events', '/study-time/exchange',
+  '/site-sync', '/site-sync/exchange', '/site-sync/course'
+]);
+const OPTIONAL_BACKEND_PATHS = new Set([
+  '/site-metrics', '/site-metrics/visit', '/onlineCount',
+  '/getWrongQuestionRanking', '/SystemConfig', '/heartbeat',
+  '/batchRecord', '/recoverOutageStats'
+]);
+function isPausedDuringLocalFallback(endpoint) {
+  const path=String(endpoint||'').split('?')[0];
+  return CLOUD_SYNC_PATHS.has(path) || path.startsWith('/site-sync/') || OPTIONAL_BACKEND_PATHS.has(path);
+}
+function localOnlyFallbackError() {
+  const error=new Error('后端暂不可用，当前按本地模式运行；云同步和统计暂时暂停，在线题库仍可使用。');
+  error.status=503;
+  error.code='CLOUD_SYNC_PAUSED_LOCAL_MODE';
+  error.localOnly=true;
+  return error;
+}
+
 const RESOURCE_STATUS_TTL_MS = 5 * 60_000;
 let resourceStatusCache = null;
 let resourceStatusCheckedAt = 0;
@@ -24,8 +49,8 @@ function resourceGuardThreshold(endpoint, method) {
   const path=String(endpoint||'').split('?')[0];
   if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path)) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
-  if (['/register','/verify-email'].includes(path) || path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
-  if (!['/login','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
+  if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
+  if (!['/login','/register','/verify-email','/resource-status','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
   return null;
 }
 
@@ -88,6 +113,7 @@ export const api = {
     }
 
     const safeEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    if (cloudSyncPausedForSession && isPausedDuringLocalFallback(safeEndpoint)) throw localOnlyFallbackError();
     const url = `${requireApiBase()}${safeEndpoint}`;
 
     const guardThreshold=resourceGuardThreshold(safeEndpoint,method);
@@ -162,6 +188,7 @@ export const api = {
       clearAllInteractionCaches();
       localStorage.setItem('auth_token', data.token);
       localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
+      cloudSyncPausedForSession = data.privacy?.accepted !== true || data.privacy?.cloudSync !== true;
     }
     return data.user;
   },
@@ -172,6 +199,7 @@ export const api = {
       clearAllInteractionCaches();
       localStorage.setItem('auth_token', data.token);
       localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
+      cloudSyncPausedForSession = data.privacy?.accepted !== true || data.privacy?.cloudSync !== true;
     }
     return {...data,user:{...data.user,privacy:data.privacy}};
   },
@@ -181,6 +209,7 @@ export const api = {
     return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'no-store'});
   },
   async recordSiteVisit(visitId) {
+    if(cloudSyncPausedForSession)throw localOnlyFallbackError();
     let guardProbe=false;
     if(resourceStatusCache&&Number(resourceStatusCache.level)>0){
       const guardFresh=Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS;
@@ -210,10 +239,12 @@ export const api = {
     return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29-v3' }, { skipAuth: true });
   },
 
+  setCloudSyncPaused(paused){cloudSyncPausedForSession=!!paused;},
+  isCloudSyncPaused(){return cloudSyncPausedForSession;},
   rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));}return status;},
-  async readPrivacyConsent(){const token=getToken();const status=await this.request('/account/privacy');return token===getToken()?this.rememberPrivacy(status):null;},
-  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'});return token===getToken()?this.rememberPrivacy(status):null;},
-  async withdrawPrivacyConsent(scope){return this.rememberPrivacy(await this.request('/account/privacy/withdraw','POST',{scope,confirm:true}));},
+  async readPrivacyConsent(){const token=getToken();const status=await this.request('/account/privacy');if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
+  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'});if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
+  async withdrawPrivacyConsent(scope){const status=await this.request('/account/privacy/withdraw','POST',{scope,confirm:true});cloudSyncPausedForSession=true;return this.rememberPrivacy(status);},
   async exportAccountData(){
     const start=await this.request('/account/export');if(!Array.isArray(start?.sections))throw Error('无法读取数据导出目录');
     const data={exportedAt:new Date().toISOString(),sections:{}};
@@ -237,6 +268,7 @@ export const api = {
 
   // 4. 登出
   logout() {
+    cloudSyncPausedForSession=false;
     clearAllInteractionCaches();
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
@@ -246,6 +278,7 @@ export const api = {
 
   // 5. 获取当前用户信息
   async getResourceStatus(force=false) {
+    if(cloudSyncPausedForSession)return resourceStatusCache||{level:0,monitorReady:false,unavailable:true,localOnly:true};
     return force ? await readResourceStatus(true) : resourceStatusCache;
   },
   isResourceProtectionActive(level=1) {

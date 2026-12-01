@@ -9,13 +9,13 @@ import {
   resourceMonitorStaleAfterMs
 } from './resource-guard.js';
 
-test('resource thresholds pause non-core services before daily quotas are exhausted', () => {
+test('resource thresholds pause non-core services at 80, 85, 90 and 95 percent', () => {
   const endOfDay = Date.parse('2026-12-01T23:59:00Z');
-  assert.equal(calculateResourceLevel({ workersRequests: 59_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 0);
-  assert.equal(calculateResourceLevel({ workersRequests: 60_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 1);
-  assert.equal(calculateResourceLevel({ workersRequests: 70_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 2);
-  assert.equal(calculateResourceLevel({ workersRequests: 80_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 3);
-  assert.equal(calculateResourceLevel({ workersRequests: 90_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 4);
+  assert.equal(calculateResourceLevel({ workersRequests: 79_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 0);
+  assert.equal(calculateResourceLevel({ workersRequests: 80_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 1);
+  assert.equal(calculateResourceLevel({ workersRequests: 85_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 2);
+  assert.equal(calculateResourceLevel({ workersRequests: 90_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 3);
+  assert.equal(calculateResourceLevel({ workersRequests: 95_000, d1RowsRead: 0, d1RowsWritten: 0 }, endOfDay).level, 4);
 });
 
 test('early-day projection does not treat a brief burst as a full-day forecast', () => {
@@ -25,10 +25,12 @@ test('early-day projection does not treat a brief burst as a full-day forecast',
   assert.equal(result.projectedRatio, result.actualRatio);
 });
 
-test('D1 read and write quotas independently trigger protection', () => {
+test('D1 read and write quotas independently trigger the revised protection levels', () => {
   const endOfDay = Date.parse('2026-12-01T23:59:00Z');
-  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 3_500_000, d1RowsWritten: 0 }, endOfDay).level, 2);
-  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 80_000 }, endOfDay).level, 3);
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 4_000_000, d1RowsWritten: 0 }, endOfDay).level, 1);
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 4_250_000, d1RowsWritten: 0 }, endOfDay).level, 2);
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 85_000 }, endOfDay).level, 2);
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 90_000 }, endOfDay).level, 3);
 });
 
 test('warning level blocks statistics but preserves progress sync; higher levels pause sync', () => {

@@ -1,5 +1,31 @@
 # Changelog
 
+## [5.18.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.17.0...v5.18.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《数字影视编导与制作》题库（495 题） ([92be8ab](https://github.com/Junpgle/HFUT-QuestionBank/commit/92be8ab1cde22e2c3486e15f7d55a7cef6fa45ce))
+* **banks:** 新增《数字影视编导与制作》题库（495 题） ([206585c](https://github.com/Junpgle/HFUT-QuestionBank/commit/206585ce3981b84ad424735d770f5d06682b0807))
+* **banks:** 新增《漫画艺术欣赏与创作》题库（344 题） ([bdce1d9](https://github.com/Junpgle/HFUT-QuestionBank/commit/bdce1d915b0cb97146112aaaf72bf204049268c7))
+* **banks:** 新增《漫画艺术欣赏与创作》题库（344 题） ([6b0b59b](https://github.com/Junpgle/HFUT-QuestionBank/commit/6b0b59b438ab4eeb9bf7e2b1f6ca8165972ddb3e))
+* **题库:** 补充形势与政策5同题解析及首批新题解析 ([31fd5a1](https://github.com/Junpgle/HFUT-QuestionBank/commit/31fd5a1d28d9a8b6ed0adda56531a47440daf9f3))
+* **题库:** 补充形势与政策5第三批100题AI解析 ([25ab018](https://github.com/Junpgle/HFUT-QuestionBank/commit/25ab01839a1369671ba3513d6974c255cc96e5b1))
+* **题库:** 补充形势与政策5第二批100题AI解析 ([3e3cf5e](https://github.com/Junpgle/HFUT-QuestionBank/commit/3e3cf5e7c9a21e52cac51e3cf02d5e9d29e9f1b6))
+* **题库:** 补全抽象艺术学447题AI解析 ([68086f2](https://github.com/Junpgle/HFUT-QuestionBank/commit/68086f24ab61646d7b8a610e71cb6e7e5e1de0b7))
+* **题库:** 补全漫画艺术欣赏与创作344题AI解析 ([913b101](https://github.com/Junpgle/HFUT-QuestionBank/commit/913b101a70d34baa0aa9ec5512d9345ca3916d7d))
+* **题库:** 补齐形势与政策5最后99题AI解析 ([a844710](https://github.com/Junpgle/HFUT-QuestionBank/commit/a844710db4ec7ae93bb8654595a1a4c8aa0c8976))
+
+
+### Bug Fixes
+
+* **banks:** 修正数字影视编导与制作题库提供者署名 ([10e19e6](https://github.com/Junpgle/HFUT-QuestionBank/commit/10e19e6e9084d2205dfe8244f352ca04de083735))
+* **banks:** 补充数字影视编导与制作单选题解析 ([22211a2](https://github.com/Junpgle/HFUT-QuestionBank/commit/22211a2c001d9159d92d28ff9fd7f15d5772d5c4))
+* **banks:** 补充数字影视编导与制作多选题解析 ([da4e889](https://github.com/Junpgle/HFUT-QuestionBank/commit/da4e88918c95c4fc1f42a68722dcc1db27236598))
+* **banks:** 补齐数字影视编导与制作判断题解析 ([9798ab4](https://github.com/Junpgle/HFUT-QuestionBank/commit/9798ab48663a2d4f981ea9ea53b2362631ff6ab9))
+* **learning:** 按题型和实际学习速度估算剩余时间 ([61abb28](https://github.com/Junpgle/HFUT-QuestionBank/commit/61abb28fc050a7adc01d1733051cb7c506180e87))
+* **投稿:** 完善触发重试、故障诊断和补偿提示 ([ecbc536](https://github.com/Junpgle/HFUT-QuestionBank/commit/ecbc5369af2ad5edb96056e2cd3561a4e89a03e5))
+
 ## [5.17.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.16.0...v5.17.0) (2026-12-01)
 
 

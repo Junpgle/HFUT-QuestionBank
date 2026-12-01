@@ -22,7 +22,7 @@ test('生成社区题库表并保留题库链接、来源和贡献者', () => {
     file: 'community-example.json',
   }]);
   assert.match(result, /共 1 套已审核收录的社区题库/);
-  assert.match(result, /\\[汉语综合能力实训\\]\\(hfut-quiz_cf\\/public\\/community-example\\.json\\)/);
+  assert.ok(result.includes('[汉语综合能力实训](hfut-quiz_cf/public/community-example.json)'));
   assert.match(result, /219 题/);
   assert.match(result, /学习通自测/);
   assert.match(result, /六十元/);
@@ -37,14 +37,15 @@ test('表格单元格中的竖线会转义', () => {
     contributor: '用户',
     file: 'community-example.json',
   }]);
-  assert.match(result, /来源 A \\\\| 来源 B/);
+  assert.ok(result.includes('来源 A \\| 来源 B'));
 });
 
 test('只替换两个标记之间的生成内容', () => {
-  const source = 'before\\n<!-- START -->\\nold\\n<!-- END -->\\nafter';
+  const source = ['before', '<!-- START -->', 'old', '<!-- END -->', 'after'].join('\n');
+  const expected = ['before', '<!-- START -->', 'new', '<!-- END -->', 'after'].join('\n');
   assert.equal(
     replaceGeneratedBlock(source, '<!-- START -->', '<!-- END -->', 'new'),
-    'before\\n<!-- START -->\\nnew\\n<!-- END -->\\nafter',
+    expected,
   );
 });
 

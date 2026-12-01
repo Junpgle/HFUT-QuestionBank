@@ -423,13 +423,13 @@
 
 * **ci:** validate version imports and serialize PR preview publishing ([b5b66fd](https://github.com/Junpgle/HFUT-QuestionBank/commit/b5b66fdc3f287d2f223343b541c2006110ae6c35))
 
-## Changelog
-
-从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
-
 ### 题库来源作者
 
 本版本所涉及的上游题库来源作者（不代表其参与 Qbank 后续代码或解析维护）：
 
 - SaltGardenia
+
+## Changelog
+
+从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
 

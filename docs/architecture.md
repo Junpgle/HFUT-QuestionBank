@@ -22,6 +22,31 @@
 
 线上 D1 `hfut-db` 已增加上述两张表及 `Users.token_version` 列，原有账号无需重新注册。
 
+## Cloudflare 每日资源保护
+
+后端使用 Worker Cron 每 5 分钟读取 Cloudflare GraphQL Analytics，并将当日保护状态写入 KV（绑定 `RESOURCE_GUARD`）。监控覆盖账号级 Workers 请求量、D1 行读取量和行写入量；按实际使用率与全天使用趋势的较高值分级，避免等到硬额度耗尽才降级。
+
+启用前必须在 Cloudflare Worker `hfut-backend` 的 Settings → Variables and Secrets 中配置 Secret：
+
+- 名称：`QBANK_CF_ANALYTICS_TOKEN`
+- 权限：仅目标 Cloudflare Account 的 **Account Analytics → Read**
+- 另有非敏感变量 `QBANK_CF_ACCOUNT_ID`，由 `wrangler.toml` 配置。
+
+没有 Analytics Token 时，监控状态会显示 `monitorReady=false`，不会假装已完成监控；配置后 Cron 才能自动更新额度状态。不要把 Token 放进前端、Git 仓库或日志。
+
+保护等级：
+
+| 等级 | 触发参考 | 措施 |
+|---|---:|---|
+| 预警 | 60% | 停止站点统计、在线人数、排行榜、心跳、版本检查和共享答题统计；普通进度同步仍可继续 |
+| 同步暂停 | 70% | 暂停普通进度、智能学习、学习时长及扩展云同步 |
+| 非核心暂停 | 80% | 进一步暂停注册、投稿和题目勘误处理 |
+| 核心保护 | 90% | 只保留登录及必要账号安全操作 |
+
+同一天内保护等级只升不降，避免反复启停。额度按 Cloudflare UTC 日期计算，在 UTC 00:00（北京时间 08:00）后自动恢复；监控连续 15 分钟未成功刷新时，至少暂停云同步。客户端仅在服务端确认后才清除待同步记录，保护期间所有学习数据继续写入本地，恢复后再增量补传。
+
+认证中间件缓存已验证的账号状态以减少 D1 读取。D1 暂时不可用时，已验证且仍在短时容错窗口内的 JWT 不会被误判为过期；无法确认身份时返回 503，而不是 401，避免客户端错误清除登录状态。登录在保护等级升高时跳过首次进度、在线人数和版本信息聚合查询，优先签发会话。
+
 ## 智能学习同步
 
 同步接口禁止 PWA 缓存，返回用户 ID 用于客户端校验；升级时应先部署兼容的 Worker。

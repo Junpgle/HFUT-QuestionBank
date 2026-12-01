@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   countQuestionRows,
+  renderBuiltInBankTable,
   renderCommunityBankTable,
   replaceGeneratedBlock,
 } from './readme-community-banks.mjs';
@@ -10,6 +11,16 @@ test('统计数组、questions 字段和分章节题库', () => {
   assert.equal(countQuestionRows([{ id: 1 }, { id: 2 }]), 2);
   assert.equal(countQuestionRows({ questions: [{ id: 1 }], metadata: {} }), 1);
   assert.equal(countQuestionRows({ 1: [{ id: 1 }], 2: [{ id: 2 }, { id: 3 }] }), 3);
+});
+
+test('普通课程与智慧马院题库自动分列', () => {
+  const result = renderBuiltInBankTable([
+    { name: '普通课程', shortName: '普通课程', questionCount: 2, file: 'ordinary.json' },
+    { name: '合工大智慧马院-马克思主义基本原理', shortName: '马院马原', questionCount: 3, file: 'smart.json', tags: ['智慧马院'] },
+  ]);
+  assert.match(result, /共 2 套内置课程题库，其中智慧马院题库 1 套/);
+  assert.ok(result.includes('[普通课程（2 题）](hfut-quiz_cf/public/ordinary.json)'));
+  assert.ok(result.includes('[马院马原（3 题）](hfut-quiz_cf/public/smart.json)'));
 });
 
 test('生成社区题库表并保留题库链接、来源和贡献者', () => {

@@ -17,6 +17,31 @@ function escapeTableCell(value) {
     .trim() || '—';
 }
 
+function bankLink(bank, filePrefix) {
+  const label = escapeTableCell(bank.shortName || bank.name) + '（' + bank.questionCount + ' 题）';
+  return '[' + label + '](' + filePrefix + bank.file + ')';
+}
+
+export function renderBuiltInBankTable(banks, filePrefix = 'hfut-quiz_cf/public/') {
+  if (!Array.isArray(banks)) throw new TypeError('内置题库列表必须是数组');
+  const ordinary = banks.filter(bank => !(bank.tags || []).includes('智慧马院'));
+  const smart = banks.filter(bank => (bank.tags || []).includes('智慧马院'));
+  const rowCount = Math.max(ordinary.length, smart.length);
+  const rows = Array.from({ length: rowCount }, (_, index) => {
+    return '| ' + [
+      ordinary[index] ? bankLink(ordinary[index], filePrefix) : '',
+      smart[index] ? bankLink(smart[index], filePrefix) : '',
+    ].join(' | ') + ' |';
+  });
+  return [
+    '**' + banks.length + ' 套内置课程题库，其中智慧马院题库 ' + smart.length + ' 套。**',
+    '',
+    '| 普通课程 | 智慧马院 |',
+    '| --- | --- |',
+    ...rows,
+  ].join('\n');
+}
+
 export function renderCommunityBankTable(banks, filePrefix = 'hfut-quiz_cf/public/') {
   if (!Array.isArray(banks)) throw new TypeError('社区题库注册表必须是数组');
   if (!banks.length) return '**共 0 套已审核收录的社区题库。**\n\n_暂无社区题库。_';

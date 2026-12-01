@@ -46,5 +46,29 @@
     "source": "学习通自测 · 形势与政策 · 2026秋",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-77c180942b2e45c29e217715a133685e",
+    "name": "抽象艺术学",
+    "shortName": "抽象艺术学",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 447 道题",
+    "file": "community-77c180942b2e45c29e217715a133685e.json",
+    "questionCount": 447,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "newma",
+    "source": "学习通自测 · 抽象艺术学",
+    "license": "无说明",
+    "schemaVersion": 1
   }
 ]

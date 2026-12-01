@@ -3,15 +3,40 @@ import {useEffect,useState} from 'react';
 import {api} from '../api';
 
 const POLICY_VERSION='2026-11-29-v3';
+const BACKEND_NOTICE_SESSION_KEY='qbank.backend-unavailable-notice';
+let backendNoticeShownInTab=false;
+
 function hasCurrentLocalConsent(status){
  return status?.accepted===true&&status?.version===POLICY_VERSION;
+}
+
+function isExplicitLocalMode(status){
+ return status?.localOnly===true||status?.mode==='local'||status?.cloudSync===false;
+}
+
+function shouldShowBackendNoticeOnce(){
+ if(backendNoticeShownInTab)return false;
+ try{
+  if(window.sessionStorage.getItem(BACKEND_NOTICE_SESSION_KEY)==='1'){
+   backendNoticeShownInTab=true;
+   return false;
+  }
+  window.sessionStorage.setItem(BACKEND_NOTICE_SESSION_KEY,'1');
+ }catch{}
+ backendNoticeShownInTab=true;
+ return true;
+}
+
+function clearBackendNoticeHistory(){
+ backendNoticeShownInTab=false;
+ try{window.sessionStorage.removeItem(BACKEND_NOTICE_SESSION_KEY);}catch{}
 }
 
 export function ConsentGate({children}){
  const cachedAtMount=api.getCachedPrivacyConsent();
  const cachedAtMountValid=!!api.getCurrentUser()&&hasCurrentLocalConsent(cachedAtMount);
  const [ready,setReady]=useState(()=>!api.getCurrentUser()||cachedAtMountValid);
- const [localFallback,setLocalFallback]=useState(cachedAtMountValid);
+ const [showCloudSyncPausedNotice,setShowCloudSyncPausedNotice]=useState(false);
  const [needsLocalConsent,setNeedsLocalConsent]=useState(false);
  const [localConsentChecked,setLocalConsentChecked]=useState(false);
  const [retry,setRetry]=useState(0);
@@ -22,51 +47,63 @@ export function ConsentGate({children}){
   if(!user){
    api.setCloudSyncPaused(false);
    setReady(true);
-   setLocalFallback(false);
+   setShowCloudSyncPausedNotice(false);
    setNeedsLocalConsent(false);
+   clearBackendNoticeHistory();
    return;
   }
 
   const cached=api.getCachedPrivacyConsent();
   const cachedValid=hasCurrentLocalConsent(cached);
+  const intentionalLocalMode=cachedValid&&isExplicitLocalMode(cached);
   // Never upload using a browser cache alone. A live server response must
   // confirm cloud-sync permission for this session.
   api.setCloudSyncPaused(true);
   if(cachedValid){
+   // Keep the app usable from its valid local consent while verification runs.
+   // Do not flash an outage notice merely because the request is still pending.
    setReady(true);
-   setLocalFallback(true);
    setNeedsLocalConsent(false);
   }else{
    setReady(false);
-   setLocalFallback(false);
    setNeedsLocalConsent(false);
   }
 
   api.readPrivacyConsent().then(status=>{
    if(!live)return;
-   if(!api.getCurrentUser()){setReady(true);return;}
+   if(!api.getCurrentUser()){setReady(true);setShowCloudSyncPausedNotice(false);clearBackendNoticeHistory();return;}
    if(status?.accepted){
+    clearBackendNoticeHistory();
     api.setCloudSyncPaused(status.cloudSync!==true);
-    setLocalFallback(false);
+    setShowCloudSyncPausedNotice(false);
     setNeedsLocalConsent(false);
     setReady(true);
    }else if(status){
-    if(cachedValid&&cached?.localOnly&&status.state!=='withdrawn'){
-     // The server has no online consent record for this offline-only choice.
-     // Preserve it for local use, but never treat it as cloud authorization.
+    if(cachedValid&&intentionalLocalMode&&status.state!=='withdrawn'){
+     // The user explicitly chose local-only mode. The backend is reachable;
+     // this is a preference, not an outage.
      api.rememberLocalPrivacyConsent(cached);
      api.setCloudSyncPaused(true);
-     setLocalFallback(true);
+     clearBackendNoticeHistory();
+     setShowCloudSyncPausedNotice(false);
      setNeedsLocalConsent(false);
      setReady(true);
     }else{
+     clearBackendNoticeHistory();
+     setShowCloudSyncPausedNotice(false);
      api.setCloudSyncPaused(true);
      privacyRedirect();
     }
    }else{
-    if(!api.getCurrentUser()){setReady(true);return;}
+    if(!api.getCurrentUser()){setReady(true);clearBackendNoticeHistory();return;}
     api.setCloudSyncPaused(true);
-    setLocalFallback(true);
+    // Users without a cached consent see the local-consent dialog below.
+    // Only previously cloud-enabled users need the additional status notice.
+    if(cachedValid&&!intentionalLocalMode){
+     setShowCloudSyncPausedNotice(current=>current||shouldShowBackendNoticeOnce());
+    }else{
+     setShowCloudSyncPausedNotice(false);
+    }
     setNeedsLocalConsent(!cachedValid);
     setReady(true);
    }
@@ -75,12 +112,18 @@ export function ConsentGate({children}){
    if(!api.getCurrentUser()){
     api.setCloudSyncPaused(false);
     setReady(true);
+    setShowCloudSyncPausedNotice(false);
+    clearBackendNoticeHistory();
     return;
    }
    api.setCloudSyncPaused(true);
-   setLocalFallback(true);
-   // Reuse a valid cached consent. Ask locally only when this browser has no
-   // current-policy record to rely on.
+   // A local-only choice is not evidence of an outage. For users with no
+   // cached consent, the confirmation dialog already explains the fallback.
+   if(cachedValid&&!intentionalLocalMode){
+    setShowCloudSyncPausedNotice(current=>current||shouldShowBackendNoticeOnce());
+   }else{
+    setShowCloudSyncPausedNotice(false);
+   }
    setNeedsLocalConsent(!cachedValid);
    setReady(true);
   });
@@ -93,20 +136,23 @@ export function ConsentGate({children}){
   api.setCloudSyncPaused(true);
   setNeedsLocalConsent(false);
   setLocalConsentChecked(false);
-  setLocalFallback(true);
+  setShowCloudSyncPausedNotice(false);
   setReady(true);
  };
 
  if(!ready)return <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100"><p className="text-sm text-slate-500">正在核实账号授权状态…</p></main>;
  return <>
-  {localFallback&&<div role="status" className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+  {showCloudSyncPausedNotice&&<div role="status" className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
     <div className="min-w-0 flex-1 text-sm leading-6">
-     <strong>后端暂不可用，已切换为本地学习模式。</strong>
-     <span> 已保存的本地授权继续有效；云同步和共享统计暂停，学习记录保存在本机，在线题库仍可使用。云同步须在后端恢复后重新核实。</span>
+     <strong>暂时无法核实云端授权，已暂停云同步。</strong>
+     <span> 本地学习记录保存在本机，在线题库仍可使用；连接恢复后会重新核实授权。</span>
      <span className="ml-2 inline-flex flex-wrap gap-x-3"><a className="underline" href="#/privacy">隐私政策</a><a className="underline" href="#/terms">服务条款</a></span>
     </div>
-    <button type="button" className="shrink-0 rounded-lg border border-amber-700/30 px-3 py-1.5 text-sm font-semibold hover:bg-amber-100 dark:hover:bg-amber-900" onClick={()=>setRetry(x=>x+1)}>重试连接</button>
+    <div className="flex shrink-0 items-center gap-2">
+     <button type="button" className="rounded-lg border border-amber-700/30 px-3 py-1.5 text-sm font-semibold hover:bg-amber-100 dark:hover:bg-amber-900" onClick={()=>setRetry(x=>x+1)}>重试连接</button>
+     <button type="button" aria-label="关闭提示" title="关闭提示" className="rounded-lg px-2 py-1.5 text-lg leading-none text-amber-900/70 hover:bg-amber-100 dark:text-amber-100/70 dark:hover:bg-amber-900" onClick={()=>setShowCloudSyncPausedNotice(false)}>×</button>
+    </div>
    </div>
   </div>}
   {needsLocalConsent&&<div className="fixed inset-0 z-[10001] flex items-center justify-center overflow-y-auto bg-slate-950/65 p-4">

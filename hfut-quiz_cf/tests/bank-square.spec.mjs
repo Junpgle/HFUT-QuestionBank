@@ -62,7 +62,7 @@ test('移动端可从持久化存储恢复扩展自定义题库',async({page})=>
  await page.goto('http://127.0.0.1:4175/#/?import=extension');
  await expect(page.getByRole('heading',{name:'从扩展导入自定义题库'})).toBeVisible();
  await expect(page.getByText('题目已交接至本页，确认后保存为个人题库，不会公开投稿')).toBeVisible();
- await expect(page.getByDisplayValue('手机自定义题库')).toBeVisible();
+ await expect(page.getByPlaceholder('例如：高等数学、大学物理')).toHaveValue('手机自定义题库');
 });
 test('全站安全区在非零顶部、底部及横屏侧边时只计算一次', async ({page}) => {
     await page.setViewportSize({width:390,height:844});

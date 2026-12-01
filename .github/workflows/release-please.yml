@@ -16,6 +16,9 @@ jobs:
     outputs:
       released: ${{ steps.release.outputs.releases_created }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: googleapis/release-please-action@v5
         id: release
         with:
@@ -23,6 +26,42 @@ jobs:
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - name: Add community contributors to release notes
+        if: steps.release.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch --force --tags origin
+          release_json=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          tag=$(jq -r '.tag_name // empty' <<< "$release_json")
+          test -n "$tag"
+          previous_tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq --arg current "$tag" '[.[] | select(.tag_name != $current and .draft == false and .prerelease == false)][0].tag_name // empty')
+          work="$RUNNER_TEMP/qbank-release-contributors"
+          mkdir -p "$work"
+          write_snapshot() {
+            local ref="$1" path="$2" output="$3"
+            if [[ -n "$ref" ]] && git cat-file -e "$ref:$path" 2>/dev/null; then
+              git show "$ref:$path" > "$output"
+            else
+              printf '[]\n' > "$output"
+            fi
+          }
+          write_snapshot "$previous_tag" "hfut-quiz_cf/src/config/community-banks.json" "$work/previous-banks.json"
+          write_snapshot "$tag" "hfut-quiz_cf/src/config/community-banks.json" "$work/current-banks.json"
+          write_snapshot "$previous_tag" "hfut-quiz_cf/src/config/bank-supplements.json" "$work/previous-supplements.json"
+          write_snapshot "$tag" "hfut-quiz_cf/src/config/bank-supplements.json" "$work/current-supplements.json"
+          jq -r '.body // ""' <<< "$release_json" > "$work/release-body.md"
+          node scripts/release-contributors.mjs \
+            "$work/previous-banks.json" "$work/current-banks.json" \
+            "$work/previous-supplements.json" "$work/current-supplements.json" \
+            "$work/release-body.md" "$work/release-notes.md"
+          if ! cmp -s "$work/release-body.md" "$work/release-notes.md"; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$work/release-notes.md"
+            if grep -qF '### 社区贡献者' "$work/release-notes.md"; then
+              gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .body | grep -Fq '### 社区贡献者'
+            fi
+          fi
   deploy:
     if: needs.release.outputs.released == 'true'
     needs: release

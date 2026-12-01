@@ -70,5 +70,29 @@
     "source": "学习通自测 · 抽象艺术学",
     "license": "无说明",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-155b151edb752fe7c9824a8ee154d89b",
+    "name": "数字影视编导与制作",
+    "shortName": "数字影视编导与制作",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 495 道题",
+    "file": "community-155b151edb752fe7c9824a8ee154d89b.json",
+    "questionCount": 495,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "匿名用户",
+    "source": "学习通",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

@@ -46,7 +46,7 @@ const communityBanks = registry.map((bank) => {
   return validated;
 });
 
-const configuredCommunityIds = new Set(SUBJECTS.filter(bank => bank.communityBank).map(bank => bank.id));
+const configuredCommunityIds = new Set(SUBJECTS.filter(bank => bank.communityBank).map(bank => bank.communityRegistryId || bank.id));
 if (configuredCommunityIds.size !== communityBanks.length
     || communityBanks.some(bank => !configuredCommunityIds.has(bank.id))) {
   throw new Error('社区题库注册表与前端 SUBJECTS 配置不一致');

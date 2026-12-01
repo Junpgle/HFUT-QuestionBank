@@ -51,14 +51,14 @@ export function appendChangelogSourceAuthors(changelog,tag,sourceAuthors){
  );
 }
 
-function parseSourceModule(raw,exportName){
+export function parseSourceModule(raw,exportName){
  const marker='export const '+exportName+'=';
  const declaration=raw.indexOf(marker);
  if(declaration<0)return [];
  const open=raw.indexOf('[',declaration);
  const mappedEnd=raw.indexOf('].map(',open);
  const lineEnd=raw.indexOf('\n];',open);
- const close=mappedEnd>=0?mappedEnd:lineEnd;
+ const close=mappedEnd>=0?mappedEnd:(lineEnd>=0?lineEnd+1:-1);
  if(open<0||close<0)return [];
  let banks;
  try{banks=JSON.parse(raw.slice(open,close+1));}catch{return [];}

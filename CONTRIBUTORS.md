@@ -6,7 +6,7 @@ This page records people who provided original question-bank material or upstrea
 
 | GitHub account | Contribution | Source / scope |
 | --- | --- | --- |
-| [newma-wcis](https://github.com/newma-wcis) | Original contributor of **抽象艺术学** | [Qbank community bank](hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json). The community registry retains the contributor's public display name \`newma\`. |
+| [newma-wcis](https://github.com/newma-wcis) | Original contributor of **抽象艺术学** | [Qbank community bank](hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json). The community registry retains the contributor's public display name **newma**. |
 | [gforoosge](https://github.com/gforoosge) | Upstream author of **走进汉字文化** and **社会学与中国社会** | [banks-hfut](https://github.com/course-quiz-lab/banks-hfut) and [banks-universe](https://github.com/course-quiz-lab/banks-universe). The separate **就业指导** bank is recorded as Excel-imported material and is not attributed to this account. |
 | [SaltGardenia](https://github.com/SaltGardenia) | Source author / maintainer of the six **智慧马院** question banks imported from HFUT-CS-Online | [HFUT-CS-Online question-bank sources](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks): 思想道德与法治、马克思主义基本原理、中国近现代史纲要、习近平新时代中国特色社会主义思想概论、形势与政策、中华民族共同体概论. |
 

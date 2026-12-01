@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {backfillReleaseContributors,appendChangelogContributors} from './backfill-release-contributors.mjs';
+import {backfillReleaseContributors,appendChangelogContributors,parseSourceModule} from './backfill-release-contributors.mjs';
 
 const bank=(id,name,contributor)=>({id,name,questionCount:10,contributor});
 const releases=[
@@ -92,4 +92,31 @@ test('historical releases receive the upstream authors for the banks first inclu
  ]);
  assert.match(result.changelog,/## \[5\.11\.0\][\s\S]*### 题库来源作者[\s\S]*- SaltGardenia/);
  assert.match(result.changelog,/## \[5\.18\.0\][\s\S]*- gforoosge/);
+});
+
+
+test('parses the Smart Academy source registry and its module-level SaltGardenia credit',()=>{
+ const source=[
+  '// Source: SaltGardenia/HFUT-CS-Online, commit 4928fa6, CC BY-NC-SA 4.0.',
+  'export const SMART_ACADEMY_BANKS=[',
+  '  {"id":"hgdmy-sizheng","questionCount":630},',
+  '];',
+  'export function parse(){}'
+ ].join('\n');
+ assert.deepEqual(parseSourceModule(source,'SMART_ACADEMY_BANKS'),[
+  {id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'}
+ ]);
+});
+
+test('parses the mapped course-bank registry without assigning generic import labels as authors',()=>{
+ const source=[
+  'export const COURSE_QUIZ_BANKS=[',
+  '  {"id":"cql-hanzi","questionCount":254,"sourceAuthor":"gforoosge"},',
+  '  {"id":"cql-career","questionCount":824,"sourceAuthor":"Excel 导入"}',
+  '].map(course=>({...course}));'
+ ].join('\n');
+ assert.deepEqual(parseSourceModule(source,'COURSE_QUIZ_BANKS'),[
+  {id:'cql-hanzi',questionCount:254,sourceAuthor:'gforoosge'},
+  {id:'cql-career',questionCount:824,sourceAuthor:'Excel 导入'}
+ ]);
 });

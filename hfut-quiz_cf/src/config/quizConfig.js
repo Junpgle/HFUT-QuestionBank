@@ -57,6 +57,7 @@ export const SUBJECTS = [
     questionCount: 364,
     file: 'microfilm.json',
     microfilmBank: true,
+    contributor: '盛夏',
     tags: ['学习通自测', '慕课'],
     lectures: MICROFILM_CHAPTERS,
     getChapters: bank => MICROFILM_CHAPTERS.filter(ch => bank[ch.id]?.length),

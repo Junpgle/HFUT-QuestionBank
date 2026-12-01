@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.21.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.20.0...v5.21.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 按题库更新时间排序并标注近期更新 ([4947bbd](https://github.com/Junpgle/HFUT-QuestionBank/commit/4947bbd10bc6afe60b7cc4de956d5fe5e3a2e7f4))
+* **banks:** 新增《中华传统文化之戏曲瑰宝》题库（249 题） ([25f782b](https://github.com/Junpgle/HFUT-QuestionBank/commit/25f782bdc89c445a049701541aad947a96e51b0f))
+* **banks:** 新增《中华传统文化之戏曲瑰宝》题库（249 题） ([d1c95aa](https://github.com/Junpgle/HFUT-QuestionBank/commit/d1c95aae9542479fae38bbd14b0db7baf5e9a52e))
+* **banks:** 新增《中国名画与中华文化》题库（161 题） ([7eb9f7a](https://github.com/Junpgle/HFUT-QuestionBank/commit/7eb9f7a27e35f587f527bd78be5c7daf20558560))
+* **banks:** 新增《中国名画与中华文化》题库（161 题） ([bfe1077](https://github.com/Junpgle/HFUT-QuestionBank/commit/bfe10772a8d2e7c17fdaa066e224600ad7959ce4))
+
+
+### Bug Fixes
+
+* **banks:** 修正微电影题库贡献者署名 ([76bff8e](https://github.com/Junpgle/HFUT-QuestionBank/commit/76bff8e614ba3510161160855d455179e90f12df))
+* **banks:** 修正微电影题库贡献者署名 ([621adf2](https://github.com/Junpgle/HFUT-QuestionBank/commit/621adf2a1d1bd3126d8b486bb2ad3eb442b895d7))
+* **banks:** 修正微电影题库贡献者署名 ([300da39](https://github.com/Junpgle/HFUT-QuestionBank/commit/300da399f4440024f3d132a2a29e9f91c8f95376))
+* **banks:** 修正更新时间标签测试日期 ([3ce1b9d](https://github.com/Junpgle/HFUT-QuestionBank/commit/3ce1b9dc97cba3d9f5619d65190de8949a947f86))
+* **banks:** 清理题库解析中的重复原平台说明 ([6a099bd](https://github.com/Junpgle/HFUT-QuestionBank/commit/6a099bd2c79dd82968c109cf5ef99bb150552b16))
+* **banks:** 补充清院本临摹题的史料辨析 ([e14cef3](https://github.com/Junpgle/HFUT-QuestionBank/commit/e14cef336f578173db548f431332cfd6c9528e99))
+* **banks:** 补全中国名画与中华文化题库AI解析 ([0d7dedf](https://github.com/Junpgle/HFUT-QuestionBank/commit/0d7dedf4cd4d9e69f43c55df0005f93669caf315))
+
 ## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)
 
 

@@ -37,6 +37,7 @@ test('按每个正式版本的差异回填对应贡献者，而非把历史名�
  assert.match(result.changelog,/## \[5\.18\.0\][\s\S]*### 社区贡献者[\s\S]*- sui wint|## \[5\.18\.0\][\s\S]*- suiwint/);
  assert.match(result.changelog,/## \[5\.17\.0\][\s\S]*- Junpgle[\s\S]*- newma/);
  assert.match(result.changelog,/## \[5\.11\.0\][\s\S]*- Junpgle/);
+ assert.match(result.changelog,/- 轻羽\\n\\n## \\[5\\.17\\.0\\]/);
  assert.doesNotMatch(result.updates[0].body,/newma|suiwint|轻羽/);
 });
 

@@ -125,10 +125,10 @@ export default function AboutPage() {
                 GitHub 开源仓库
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
-              <a href="#contributors" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <button type="button" onClick={() => document.getElementById('contributors')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 <Heart size={16} aria-hidden="true" />
                 致谢贡献者
-              </a>
+              </button>
             </div>
           </div>
         </section>

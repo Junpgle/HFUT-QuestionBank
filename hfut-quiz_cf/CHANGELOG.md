@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.19.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.18.0...v5.19.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《地学景观探秘·审美·文化》社区题库（338题） ([d26001a](https://github.com/Junpgle/HFUT-QuestionBank/commit/d26001a6be17e2c7833ee9450a2614d24cc252a7))
+* **banks:** 新增《地学景观探秘·审美·文化》社区题库（338题） ([7126bcb](https://github.com/Junpgle/HFUT-QuestionBank/commit/7126bcb407089ddfbcb7c61e73d0ce147a3bbab9))
+* **banks:** 注册《地学景观探秘·审美·文化》社区题库 ([20de142](https://github.com/Junpgle/HFUT-QuestionBank/commit/20de14275e742b6536b1e92885edc98ece524a19))
+
 ## [5.18.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.17.0...v5.18.0) (2026-12-01)
 
 

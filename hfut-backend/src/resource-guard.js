@@ -180,7 +180,10 @@ export async function readResourceGuardState(env, now = Date.now()) {
 
 export function resourceGuardDecision(path, method, state) {
   const level = Number(state?.level) || 0;
-  if (method === 'OPTIONS' || path === '/api/login' || path === '/api/resource-status') return null;
+  // Account onboarding is core functionality: resource protection must never
+  // proactively block registration or email verification, even at level 4.
+  const essentialAccountPaths = new Set(['/api/register', '/api/verify-email']);
+  if (method === 'OPTIONS' || path === '/api/login' || path === '/api/resource-status' || essentialAccountPaths.has(path)) return null;
 
   const warningPaths = new Set([
     '/api/site-metrics',
@@ -210,8 +213,6 @@ export function resourceGuardDecision(path, method, state) {
   }
 
   const restrictedPaths = [
-    '/api/register',
-    '/api/verify-email',
     '/api/bank-contributions',
     '/api/question-corrections',
     '/api/correction-jobs',

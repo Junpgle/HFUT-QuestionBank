@@ -15,7 +15,7 @@
 | 皖岁爷 | [地学景观探秘·审美·文化](hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 1 | 338 |
 | 六十元 | [汉语综合能力实训](hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 1 | 219 |
 | leisure | [大学美育（同济大学版）](hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 1 | 172 |
-| 条小条 | [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 1 | 364 |
+| 盛夏 | [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 1 | 364 |
 | Chordilyyy | [中华传统文化之戏曲瑰宝](hfut-quiz_cf/public/community-8b26474390b446aaeaa89abade301fd5.json)、[中国名画与中华文化](hfut-quiz_cf/public/community-22a7eb221e8f0efa341a26f7b996065e.json) | 2 | 410 |
 | 来财 | [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 1 | 206 |
 | 起立 | [大国兵器](hfut-quiz_cf/public/community-8b2e132409d98872a5680b9104e7d99d.json) | 1 | 200 |

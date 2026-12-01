@@ -26,42 +26,34 @@ jobs:
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      - name: Add community contributors to release notes
+      - name: Add community contributors to release notes and changelog
         if: steps.release.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git fetch --force --tags origin
-          release_json=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
-          tag=$(jq -r '.tag_name // empty' <<< "$release_json")
-          test -n "$tag"
-          releases_json=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")
-          previous_tag=$(jq -r --arg current "$tag" '[.[] | select(.tag_name != $current and .draft == false and .prerelease == false)][0].tag_name // empty' <<< "$releases_json")
           work="$RUNNER_TEMP/qbank-release-contributors"
           mkdir -p "$work"
-          write_snapshot() {
-            local ref="$1" path="$2" output="$3"
-            if [[ -n "$ref" ]] && git cat-file -e "$ref:$path" 2>/dev/null; then
-              git show "$ref:$path" > "$output"
-            else
-              printf '[]\n' > "$output"
-            fi
-          }
-          write_snapshot "$previous_tag" "hfut-quiz_cf/src/config/community-banks.json" "$work/previous-banks.json"
-          write_snapshot "$tag" "hfut-quiz_cf/src/config/community-banks.json" "$work/current-banks.json"
-          write_snapshot "$previous_tag" "hfut-quiz_cf/src/config/bank-supplements.json" "$work/previous-supplements.json"
-          write_snapshot "$tag" "hfut-quiz_cf/src/config/bank-supplements.json" "$work/current-supplements.json"
-          jq -r '.body // ""' <<< "$release_json" > "$work/release-body.md"
-          node scripts/release-contributors.mjs \
-            "$work/previous-banks.json" "$work/current-banks.json" \
-            "$work/previous-supplements.json" "$work/current-supplements.json" \
-            "$work/release-body.md" "$work/release-notes.md"
-          if ! cmp -s "$work/release-body.md" "$work/release-notes.md"; then
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$work/release-pages.json"
+          jq 'add' "$work/release-pages.json" > "$work/releases.json"
+          node scripts/backfill-release-contributors.mjs \
+            "$work/releases.json" \
+            hfut-quiz_cf/CHANGELOG.md \
+            "$work/updates.json"
+          while IFS= read -r item; do
+            tag=$(jq -r '.tag' <<< "$item")
+            printf '%s\n' "$(jq -r '.body' <<< "$item")" > "$work/release-notes.md"
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$work/release-notes.md"
-            if grep -qF '### 社区贡献者' "$work/release-notes.md"; then
-              gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .body | grep -Fq '### 社区贡献者'
-            fi
+            echo "Updated $tag contributor section"
+          done < <(jq -c '.updates[]' "$work/updates.json")
+          jq -r '.changelog' "$work/updates.json" > hfut-quiz_cf/CHANGELOG.md
+          if ! git diff --quiet -- hfut-quiz_cf/CHANGELOG.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add hfut-quiz_cf/CHANGELOG.md
+            git commit -m "docs: 同步版本题库贡献者署名"
+            git push origin HEAD:main
           fi
   deploy:
     if: needs.release.outputs.released == 'true'

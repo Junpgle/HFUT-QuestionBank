@@ -120,3 +120,38 @@ test('parses the mapped course-bank registry without assigning generic import la
   {id:'cql-career',questionCount:824,sourceAuthor:'Excel 导入'}
  ]);
 });
+
+
+test('places the final release source-author section before the next top-level changelog heading',()=>{
+ const changelog=[
+  '## [5.6.0](link)','',
+  '- Earlier release','',
+  '## [5.5.1](link)','',
+  '### Bug Fixes','','- Existing fix','',
+  '## Changelog','','从 v5.5.0 起，后续前端版本由 Release Please 管理。',''
+ ].join('\n');
+ const result=backfillReleaseContributors({
+  releases:[{tag_name:'v5.5.1',published_at:'2026-11-29T00:00:00Z',body:'old'}],
+  readSnapshot:(tag,path)=>path.endsWith('smartAcademyBanks.js')?[{id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'}]:[],
+  changelog
+ });
+ const versionBlock=result.changelog.split('## Changelog')[0];
+ const tail=result.changelog.split('## Changelog')[1];
+ assert.match(versionBlock,/## \[5\.5\.1\][\s\S]*### 题库来源作者[\s\S]*- SaltGardenia/);
+ assert.doesNotMatch(tail,/### 题库来源作者/);
+});
+
+test('removes an earlier misplaced source-author section from the global changelog footer',()=>{
+ const changelog=[
+  '## [5.5.1](link)','',
+  '### Bug Fixes','','- Existing fix','',
+  '## Changelog','','从 v5.5.0 起管理。','',
+  '### 题库来源作者','','- SaltGardenia',''
+ ].join('\n');
+ const result=backfillReleaseContributors({
+  releases:[{tag_name:'v5.5.1',published_at:'2026-11-29T00:00:00Z',body:'old'}],
+  readSnapshot:()=>[],
+  changelog
+ });
+ assert.doesNotMatch(result.changelog.split('## Changelog')[1],/### 题库来源作者/);
+});

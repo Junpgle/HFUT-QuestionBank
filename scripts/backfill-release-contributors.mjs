@@ -20,7 +20,7 @@ function replaceChangelogSection(changelog,tag,heading,names,description){
  const lines=String(changelog||'').split(/\r?\n/);
  const start=lines.findIndex(line=>line.startsWith('## ['+version+']'));
  if(start<0)return changelog;
- let end=lines.findIndex((line,index)=>index>start&&/^## \[/.test(line));
+ let end=lines.findIndex((line,index)=>index>start&&/^## /.test(line));
  if(end<0)end=lines.length;
  const block=lines.slice(start,end);
  const existing=block.findIndex(line=>line.trim()===heading);
@@ -78,12 +78,26 @@ function gitSnapshot(ref,path,runner=execFileSync){
  }catch{return [];}
 }
 
+function stripMisplacedContributorSections(changelog){
+ const lines=String(changelog||'').split(/\r?\n/);
+ const marker=lines.findIndex(line=>line.trim()==='## Changelog');
+ if(marker<0)return changelog;
+ const head=lines.slice(0,marker+1),tail=lines.slice(marker+1);
+ for(let i=tail.length-1;i>=0;i--){
+  if(!['### 社区贡献者','### 题库来源作者'].includes(tail[i].trim()))continue;
+  let end=tail.findIndex((line,index)=>index>i&&/^#{2,3} /.test(line));
+  if(end<0)end=tail.length;
+  tail.splice(i,end-i);
+ }
+ return [...head,...tail].join('\n');
+}
+
 export function backfillReleaseContributors({releases,readSnapshot=gitSnapshot,changelog=''}={}){
  if(!Array.isArray(releases))throw Error('GitHub releases must be an array');
  const ordered=releases.filter(r=>r&&!r.draft&&!r.prerelease&&releaseVersion(r.tag_name))
   .sort((a,b)=>new Date(a.published_at||a.created_at||0)-new Date(b.published_at||b.created_at||0));
  const updates=[];
- let nextChangelog=changelog;
+ let nextChangelog=stripMisplacedContributorSections(changelog);
  for(let i=0;i<ordered.length;i++){
   const current=ordered[i],previous=ordered[i-1];
   const read=(tag,path)=>readSnapshot(tag,path);

@@ -147,9 +147,15 @@ export async function readResourceGuardState(env, now = Date.now()) {
       await writeEdgeCache(state);
       return state;
     } catch {
-      const state = cachedState || defaultState(now);
+      const fallback=cachedState || {
+        ...defaultState(now),
+        level:2,
+        mode:'sync-paused',
+        label:'云同步暂停',
+        reason:'guard_state_unavailable'
+      };
       cachedUntil = now + 5_000;
-      return state;
+      return fallback;
     } finally {
       pendingRead = null;
     }
@@ -259,6 +265,7 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
       const mode=modeForLevel(state.level);
       state.mode=mode.mode;
       state.label=mode.label;
+      await env.RESOURCE_GUARD.put(STATE_KEY,JSON.stringify(state),{expirationTtl:172800}).catch(()=>{});
     }
     clearResourceGuardCache();
     cachedState = state;

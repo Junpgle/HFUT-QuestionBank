@@ -5,7 +5,8 @@ import {
   clearResourceGuardCache,
   readResourceGuardState,
   refreshResourceGuard,
-  resourceGuardDecision
+  resourceGuardDecision,
+  resourceMonitorStaleAfterMs
 } from './resource-guard.js';
 
 test('resource thresholds pause non-core services before daily quotas are exhausted', () => {
@@ -78,6 +79,25 @@ test('resource monitor aggregates Cloudflare Analytics metrics and persists the 
   assert.equal(result.metrics.workersRequests, 80_000);
   assert.equal(values.get('qbank-resource-guard:v1').level, 3);
   clearResourceGuardCache();
+});
+
+test('monitoring stale timeout follows Beijing daytime and overnight schedules', () => {
+  // 08:00 Beijing after the final hourly overnight check at 07:00:
+  // allow the first daytime Cron to run without a false stale alarm.
+  assert.equal(
+    resourceMonitorStaleAfterMs('2026-11-30T23:00:00.000Z', Date.parse('2026-12-01T00:00:00.000Z')),
+    75 * 60_000
+  );
+  // Once a daytime check has succeeded, tolerate two missed 15-minute checks.
+  assert.equal(
+    resourceMonitorStaleAfterMs('2026-12-01T00:00:00.000Z', Date.parse('2026-12-01T00:30:00.000Z')),
+    40 * 60_000
+  );
+  // Overnight, tolerate one missed hourly run plus a safety margin.
+  assert.equal(
+    resourceMonitorStaleAfterMs('2026-12-01T16:00:00.000Z', Date.parse('2026-12-01T17:30:00.000Z')),
+    2 * 60 * 60_000
+  );
 });
 
 test('stale or missing monitoring state never produces a false authenticated logout', async () => {

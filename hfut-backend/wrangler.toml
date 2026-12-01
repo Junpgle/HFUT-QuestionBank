@@ -37,7 +37,7 @@ limit = 5
 period = 60
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/15 0-15 * * *", "0 16-23 * * *"]
 
 # 保留投稿触发诊断日志，不采集自动请求调用日志。
 [observability.logs]

@@ -1,6 +1,8 @@
 const STATE_KEY = 'qbank-resource-guard:v1';
 const CACHE_MS = 30_000;
-const STALE_AFTER_MS = 15 * 60_000;
+const DAYTIME_STALE_MS = 40 * 60_000;
+const NIGHTTIME_STALE_MS = 2 * 60 * 60_000;
+const DAYTIME_HANDOVER_STALE_MS = 75 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 const EDGE_CACHE_URL = 'https://qbank-resource-guard.internal/state';
 
@@ -28,6 +30,19 @@ const nextUtcMidnight = now => new Date(Date.UTC(
   new Date(now).getUTCMonth(),
   new Date(now).getUTCDate() + 1
 )).toISOString();
+
+function beijingHour(timestamp) {
+  return (new Date(timestamp).getUTCHours() + 8) % 24;
+}
+
+export function resourceMonitorStaleAfterMs(lastCheckedAt, now = Date.now()) {
+  const checkedAt = typeof lastCheckedAt === 'number' ? lastCheckedAt : Date.parse(lastCheckedAt);
+  if (!Number.isFinite(checkedAt)) return NIGHTTIME_STALE_MS;
+  const currentIsDaytime = beijingHour(now) >= 8;
+  const lastCheckWasDaytime = beijingHour(checkedAt) >= 8;
+  if (!currentIsDaytime) return NIGHTTIME_STALE_MS;
+  return lastCheckWasDaytime ? DAYTIME_STALE_MS : DAYTIME_HANDOVER_STALE_MS;
+}
 
 function defaultState(now = Date.now()) {
   return {
@@ -108,7 +123,7 @@ export function clearResourceGuardCache() {
 export async function readResourceGuardState(env, now = Date.now()) {
   if (cachedState && now < cachedUntil) {
     if (cachedState.monitorReady && cachedState.lastCheckedAt &&
-        now - Date.parse(cachedState.lastCheckedAt) > STALE_AFTER_MS) {
+        now - Date.parse(cachedState.lastCheckedAt) > resourceMonitorStaleAfterMs(cachedState.lastCheckedAt, now)) {
       const level = Math.max(2, cachedState.level);
       const mode = modeForLevel(level);
       return { ...cachedState, level, mode: mode.mode, label: mode.label, stale: true, reason: 'monitor_stale' };
@@ -125,7 +140,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
   if(edgeState){
     cachedState=edgeState;
     cachedUntil=now+CACHE_MS;
-    if(edgeState.monitorReady&&edgeState.lastCheckedAt&&now-Date.parse(edgeState.lastCheckedAt)>STALE_AFTER_MS){
+    if(edgeState.monitorReady&&edgeState.lastCheckedAt&&now-Date.parse(edgeState.lastCheckedAt)>resourceMonitorStaleAfterMs(edgeState.lastCheckedAt,now)){
       const level=Math.max(2,edgeState.level),mode=modeForLevel(level);
       return {...edgeState,level,mode:mode.mode,label:mode.label,stale:true,reason:'monitor_stale'};
     }
@@ -137,7 +152,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
       const stored = await env.RESOURCE_GUARD.get(STATE_KEY, 'json');
       const state = normalizeStoredState(stored, now);
       if (state.monitorReady && state.lastCheckedAt &&
-          now - Date.parse(state.lastCheckedAt) > STALE_AFTER_MS) {
+          now - Date.parse(state.lastCheckedAt) > resourceMonitorStaleAfterMs(state.lastCheckedAt, now)) {
         const level = Math.max(2, state.level);
         const mode = modeForLevel(level);
         Object.assign(state, { level, mode: mode.mode, label: mode.label, stale: true, reason: 'monitor_stale' });

@@ -6,13 +6,20 @@ import {CUSTOM_DRAFT_KEY,readCustomExtensionDraft} from './extensionCustomImport
 import {privacyReturnPath} from './privacyNavigation.js';
 const now=100000000;
 const draft={version:1,name:'计算机网络',source:'学习通题库 · 2026秋',receivedAt:now,questions:[{type:'judgment',question:'测试题',answer:false}]};
-const storage=value=>{let s=value===undefined?null:JSON.stringify(value);return {getItem:k=>k===DRAFT_KEY?s:null,removeItem:k=>{if(k===DRAFT_KEY)s=null;}};};
+const storage=(value,key=DRAFT_KEY)=>{let s=value==null?null:JSON.stringify(value);return {getItem:k=>k===key?s:null,removeItem:k=>{if(k===key)s=null;}};};
 test('扩展草稿校验、对错保真、超时和清除',()=>{
  const s=storage(draft),result=readExtensionDraft(s,now);
  assert.equal(result.draft.name,'计算机网络');assert.deepEqual(result.report.questions[0].rawAnswer,[1]);
  assert.match(readExtensionDraft(storage({...draft,questions:[{type:'judgment',question:'缺答案'}]}),now).error,/判断题/);
  assert.match(readExtensionDraft(storage({...draft,receivedAt:0}),now).error,/过期/);
  clearExtensionDraft(s);assert.match(readExtensionDraft(s,now).error,/未收到/);
+});
+test('手机/PWA 跨标签页时从 localStorage 读取公开投稿草稿并双向清理',()=>{
+ const session=storage(null),persistent=storage(draft);
+ const result=readExtensionDraft(session,now,persistent);
+ assert.equal(result.error,'');assert.equal(result.draft.name,'计算机网络');assert.equal(result.report.questions.length,1);
+ clearExtensionDraft(session,persistent);
+ assert.match(readExtensionDraft(session,now,persistent).error,/未收到/);
 });
 test('隐私确认返回仅允许固定投稿路由，拒绝任意跳转',()=>{
  assert.equal(privacyReturnPath('#/?view=bank-square&contribute=extension'),'/?view=bank-square&contribute=extension');

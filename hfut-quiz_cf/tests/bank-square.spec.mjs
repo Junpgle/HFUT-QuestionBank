@@ -50,6 +50,20 @@ test('学习通扩展草稿在游客登录前自动预览题量，不会自动�
 });
 
 
+test('移动端可从持久化存储恢复扩展投稿草稿',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('qbank_extension_contribution_v1',JSON.stringify({version:1,name:'手机测试课程',source:'学习通自测',receivedAt:Date.now(),questions:[{type:'judgment',question:'手机交接测试题',answer:false}]})));
+ await page.goto('http://127.0.0.1:4175/#/?view=bank-square&contribute=extension');
+ await expect(page.getByText('已收到扩展题库草稿（1 题），登录后继续投稿。')).toBeVisible();
+});
+test('移动端可从持久化存储恢复扩展自定义题库',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('qbank_extension_custom_v1',JSON.stringify({version:1,name:'手机自定义题库',source:'学习通自测',receivedAt:Date.now(),questions:[{type:'judgment',question:'手机导入测试题',options:[],answer:false,explanation:'',category:'全部题目'}]})));
+ await page.goto('http://127.0.0.1:4175/#/?import=extension');
+ await expect(page.getByRole('heading',{name:'从扩展导入自定义题库'})).toBeVisible();
+ await expect(page.getByText('题目已交接至本页，确认后保存为个人题库，不会公开投稿')).toBeVisible();
+ await expect(page.getByDisplayValue('手机自定义题库')).toBeVisible();
+});
 test('全站安全区在非零顶部、底部及横屏侧边时只计算一次', async ({page}) => {
     await page.setViewportSize({width:390,height:844});
     await page.goto('http://127.0.0.1:4175/#/');

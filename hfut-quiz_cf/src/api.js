@@ -15,6 +15,57 @@ const getToken = () => localStorage.getItem('auth_token');
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
 
+const RESOURCE_STATUS_TTL_MS = 60_000;
+let resourceStatusCache = null;
+let resourceStatusCheckedAt = 0;
+let resourceStatusPromise = null;
+
+function resourceGuardThreshold(endpoint, method) {
+  const path=String(endpoint||'').split('?')[0];
+  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path)) return 1;
+  if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
+  if (['/register','/verify-email'].includes(path) || path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
+  return null;
+}
+
+function rememberResourceStatus(status) {
+  if (!status || typeof status !== 'object' || !Number.isFinite(Number(status.level))) return null;
+  resourceStatusCache=status;
+  resourceStatusCheckedAt=Date.now();
+  return status;
+}
+
+function resourceProtectionError(status) {
+  const error=new Error(status?.label ? `服务器资源保护中：${status.label}。本地学习不受影响。` : '服务器资源保护中，云端功能暂时暂停；本地学习不受影响。');
+  error.status=503;
+  error.code='RESOURCE_PROTECTION_ACTIVE';
+  error.resourceStatus=status;
+  return error;
+}
+
+async function readResourceStatus(force=false) {
+  if (!force && resourceStatusCache && Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS) return resourceStatusCache;
+  if (resourceStatusPromise) return resourceStatusPromise;
+  resourceStatusPromise=(async()=>{
+    try {
+      const response=await fetch(requireApiBase()+'/resource-status',{
+        method:'GET',
+        headers:{Accept:'application/json'},
+        cache:'default',
+        credentials:'omit'
+      });
+      if(!response.ok)return null;
+      const data=await response.json();
+      return data?.success ? rememberResourceStatus(data) : null;
+    } catch {
+      return null;
+    } finally {
+      resourceStatusPromise=null;
+    }
+  })();
+  return resourceStatusPromise;
+}
+
 function getRequestKey(endpoint, method, body, skipAuth = false, token = '') {
   return `${method}:${endpoint}:${skipAuth ? 'pub' : 'auth:'+token}:${body ? JSON.stringify(body) : ''}`;
 }
@@ -33,6 +84,12 @@ export const api = {
 
     const safeEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
     const url = `${requireApiBase()}${safeEndpoint}`;
+
+    const guardThreshold=resourceGuardThreshold(safeEndpoint,method);
+    if(guardThreshold!==null){
+      const guardState=await readResourceStatus();
+      if(guardState&&Number(guardState.level)>=guardThreshold)throw resourceProtectionError(guardState);
+    }
 
     // GET 请求去重
     const key = getRequestKey(safeEndpoint, method, body, skipAuth, requestToken);
@@ -72,6 +129,7 @@ export const api = {
       }
 
       if (!res.ok) {
+        if(data?.code==='RESOURCE_PROTECTION_ACTIVE'&&data?.resourceStatus)rememberResourceStatus(data.resourceStatus);
         if(res.status===403&&data?.privacy&&getToken()===requestToken){this.rememberPrivacy(data.privacy);if(data.code==='PRIVACY_CONSENT_REQUIRED'||data.code==='CLOUD_SYNC_DISABLED')privacyRedirect();}
         const err = new Error(data.error || `请求失败 (状态码: ${res.status})`);
         err.status = res.status;
@@ -114,6 +172,8 @@ export const api = {
     return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'no-store'});
   },
   async recordSiteVisit(visitId) {
+    const guardState=await readResourceStatus();
+    if(guardState&&Number(guardState.level)>=1)throw resourceProtectionError(guardState);
     const response=await fetch(requireApiBase()+'/site-metrics/visit',{
       method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId,cache:'no-store',credentials:'omit'
     });
@@ -163,6 +223,13 @@ export const api = {
   },
 
   // 5. 获取当前用户信息
+  async getResourceStatus(force=false) {
+    return await readResourceStatus(force);
+  },
+  isResourceProtectionActive(level=1) {
+    return !!resourceStatusCache&&Number(resourceStatusCache.level)>=level;
+  },
+
   getCurrentUser() {
     const userStr = localStorage.getItem('user_info');
     return userStr ? JSON.parse(userStr) : null;

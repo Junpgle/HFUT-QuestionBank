@@ -47,6 +47,12 @@
 
 * **content:** 校正大国兵器第179题解析 ([fea8cf1](https://github.com/Junpgle/HFUT-QuestionBank/commit/fea8cf1acfd4482da989f26c40c940f082a73b4b))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 起立
+
 ## [5.22.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.22.0...v5.22.1) (2026-12-01)
 
 
@@ -61,6 +67,12 @@
 
 * **banks:** 新增《绘画里的中国：走进大师与经典》题库（206 题） ([430c8a3](https://github.com/Junpgle/HFUT-QuestionBank/commit/430c8a33889a5a3d6245bc262085216f60baba98))
 * **banks:** 新增《绘画里的中国：走进大师与经典》题库（206 题） ([06be7d7](https://github.com/Junpgle/HFUT-QuestionBank/commit/06be7d77a1cd4f9d755b37f9ab858eb251d0cf6a))
+
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 来财
 
 ## [5.21.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.20.0...v5.21.0) (2026-12-01)
 
@@ -84,6 +96,13 @@
 * **banks:** 补充清院本临摹题的史料辨析 ([e14cef3](https://github.com/Junpgle/HFUT-QuestionBank/commit/e14cef336f578173db548f431332cfd6c9528e99))
 * **banks:** 补全中国名画与中华文化题库AI解析 ([0d7dedf](https://github.com/Junpgle/HFUT-QuestionBank/commit/0d7dedf4cd4d9e69f43c55df0005f93669caf315))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 盛夏
+- Chordilyyy
+
 ## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)
 
 
@@ -92,6 +111,13 @@
 * **banks:** 新增《大学美育（同济大学版）》题库（172 题） ([a29f6e3](https://github.com/Junpgle/HFUT-QuestionBank/commit/a29f6e38f88e0ac12633cde779545d6620fc482e))
 * **banks:** 新增《大学美育（同济大学版）》题库（172 题） ([2ab71fb](https://github.com/Junpgle/HFUT-QuestionBank/commit/2ab71fb365e032676657e3b70c99858f157dcc0c))
 * **banks:** 新增《汉语综合能力实训》题库（219 题） ([4735e5f](https://github.com/Junpgle/HFUT-QuestionBank/commit/4735e5fdbfb6f24e4785c4c6c7b5ae902913cc20))
+
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 六十元
+- leisure
 
 ## [5.19.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.0...v5.19.1) (2026-12-01)
 
@@ -363,6 +389,12 @@
 
 - 条小条（《宋崇导演教你拍摄微电影》）
 
+### 题库来源作者
+
+本版本所涉及的上游题库来源作者（不代表其参与 Qbank 后续代码或解析维护）：
+
+- gforoosge
+
 ## [5.7.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.6.0...v5.7.0) (2026-11-30)
 
 
@@ -394,3 +426,4 @@
 ## Changelog
 
 从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
+

@@ -195,8 +195,8 @@ export function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWrit
   };
   const actualRatio = Math.max(...Object.values(actualRatios));
   const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
-  const elapsedRatio = Math.max(1 / 48, Math.min(1, (now - start) / DAY_MS));
-  const projectedRatio = actualRatio / elapsedRatio;
+  const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
+  const projectedRatio = elapsedRatio >= 1 / 48 ? actualRatio / elapsedRatio : actualRatio;
   const riskRatio = Math.max(actualRatio, projectedRatio);
   return {
     level: levelForRatio(riskRatio),
@@ -214,11 +214,11 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   const accountTag = env.QBANK_CF_ACCOUNT_ID;
   if (typeof token !== 'string' || !token.trim() || typeof accountTag !== 'string' || !accountTag.trim()) {
     const previous = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
-    const state = normalizeStoredState(previous, now);
+    const state = { ...normalizeStoredState(previous, now), monitorReady: false, reason: 'analytics_token_missing' };
     clearResourceGuardCache();
     cachedState = state;
     cachedUntil = now + CACHE_MS;
-    return { ...state, monitorReady: false, reason: 'analytics_token_missing' };
+    return state;
   }
 
   const day = utcDay(now);

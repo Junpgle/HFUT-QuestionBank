@@ -7,7 +7,13 @@ on:
       - 'scripts/backfill-release-contributors.mjs'
       - 'scripts/backfill-release-contributors.test.mjs'
       - 'scripts/release-contributors.mjs'
+      - 'hfut-quiz_cf/src/utils/courseQuizBanks.js'
+      - 'hfut-quiz_cf/src/utils/smartAcademyBanks.js'
+      - 'hfut-quiz_cf/src/config/community-banks.json'
+      - 'hfut-quiz_cf/src/config/bank-supplements.json'
       - '.github/workflows/backfill-release-contributors.yml'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -47,7 +54,7 @@ jobs:
             "$RUNNER_TEMP/qbank-releases.json" \
             hfut-quiz_cf/CHANGELOG.md \
             "$RUNNER_TEMP/qbank-release-contributor-updates.json"
-          jq -r '.updates[] | [.tag, (.contributors | join(", "))] | @tsv' \
+          jq -r '.updates[] | [.tag, ((.contributors // []) | join(", ")), ((.sourceAuthors // []) | join(", "))] | @tsv' \
             "$RUNNER_TEMP/qbank-release-contributor-updates.json" || true
       - name: Update published GitHub releases
         env:
@@ -67,3 +74,19 @@ jobs:
               --notes-file "$RUNNER_TEMP/qbank-release-notes.md"
             echo "Updated $tag"
           done < <(jq -c '.updates[]' "$updates")
+
+      - name: Persist historical source credits in CHANGELOG
+        run: |
+          set -euo pipefail
+          updates="$RUNNER_TEMP/qbank-release-contributor-updates.json"
+          jq -r '.changelog' "$updates" > "$RUNNER_TEMP/qbank-updated-changelog.md"
+          if cmp -s "$RUNNER_TEMP/qbank-updated-changelog.md" hfut-quiz_cf/CHANGELOG.md; then
+            echo "CHANGELOG already contains all source credits."
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/qbank-updated-changelog.md" hfut-quiz_cf/CHANGELOG.md
+          git config user.name 'qbank-docs[bot]'
+          git config user.email 'qbank-docs[bot]@users.noreply.github.com'
+          git add hfut-quiz_cf/CHANGELOG.md
+          git commit -m "docs: backfill historical question-bank source credits"
+          git push origin HEAD:main

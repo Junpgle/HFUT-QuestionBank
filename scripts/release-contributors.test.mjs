@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectReleaseContributors,appendCommunityContributors} from './release-contributors.mjs';
+import {collectReleaseContributors,appendCommunityContributors,collectReleaseSourceAuthors,appendSourceAuthors} from './release-contributors.mjs';
 
 test('只收录本次版本新增题库的公开署名',()=>{
  const names=collectReleaseContributors({
@@ -57,4 +57,34 @@ test('匿名投稿不公开显示，且更新发布说明可重复执行',()=>{
  assert.doesNotMatch(once,/匿名用户/);
  assert.equal(appendCommunityContributors(once,['Junpgle']),once);
  assert.equal(appendCommunityContributors(body,['匿名用户'] ),body);
+});
+
+
+test('upstream authors are credited when their source banks first enter the release',()=>{
+ const names=collectReleaseSourceAuthors({
+  currentCourseBanks:[
+   {id:'cql-hanzi',questionCount:254,sourceAuthor:'gforoosge'},
+   {id:'cql-career',questionCount:824,sourceAuthor:'Excel 导入'}
+  ],
+  currentSmartAcademyBanks:[
+   {id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'},
+   {id:'hgdmy-mayuan',questionCount:621,sourceAuthor:'SaltGardenia'}
+  ]
+ });
+ assert.deepEqual(names,['gforoosge','SaltGardenia']);
+});
+
+test('unchanged upstream banks are not re-credited for later Qbank-only maintenance',()=>{
+ const banks=[{id:'cql-hanzi',questionCount:254,sourceAuthor:'gforoosge'}];
+ const names=collectReleaseSourceAuthors({previousCourseBanks:banks,currentCourseBanks:banks});
+ assert.deepEqual(names,[]);
+});
+
+test('source-author release section is idempotent and remains separate from community contributors',()=>{
+ const body='## release\n\n### Features\n\n- Added bank';
+ const once=appendSourceAuthors(body,['gforoosge','SaltGardenia']);
+ const twice=appendSourceAuthors(once,['SaltGardenia','gforoosge']);
+ assert.equal((twice.match(/### 题库来源作者/g)||[]).length,1);
+ assert.match(twice,/- gforoosge/);
+ assert.match(twice,/- SaltGardenia/);
 });

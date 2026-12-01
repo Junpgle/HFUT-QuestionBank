@@ -62,3 +62,34 @@ test('匿名署名和无注册表记录的版本不生成虚构名单',()=>{
 test('CHANGELOG 中不存在的版本不会被误写到其他版本',()=>{
  assert.equal(appendChangelogContributors('## [5.18.0](link)','v5.11.0',['Junpgle']),'## [5.18.0](link)');
 });
+
+
+test('historical releases receive the upstream authors for the banks first included in each version',()=>{
+ const smart=[{id:'hgdmy-sizheng',questionCount:630,sourceAuthor:'SaltGardenia'}];
+ const course=[{id:'cql-hanzi',questionCount:254,sourceAuthor:'gforoosge'}];
+ const readSnapshot=(tag,path)=>{
+  if(path.endsWith('community-banks.json'))return snapshots[tag]||[];
+  if(path.endsWith('smartAcademyBanks.js'))return tag==='v5.10.0'?[]:smart;
+  if(path.endsWith('courseQuizBanks.js'))return tag==='v5.18.0'?course:[];
+  return [];
+ };
+ const result=backfillReleaseContributors({
+  releases:[
+   {tag_name:'v5.18.0',published_at:'2026-12-03T00:00:00Z',body:'## v5.18.0'},
+   {tag_name:'v5.11.0',published_at:'2026-11-30T00:00:00Z',body:'## v5.11.0'},
+   {tag_name:'v5.10.0',published_at:'2026-11-29T00:00:00Z',body:'## v5.10.0'}
+  ],
+  readSnapshot,
+  changelog:[
+   '## [5.18.0](link)','',
+   '## [5.11.0](link)','',
+   '## [5.10.0](link)',''
+  ].join('\n')
+ });
+ assert.deepEqual(result.updates.map(x=>[x.tag,x.sourceAuthors]),[
+  ['v5.11.0',['SaltGardenia']],
+  ['v5.18.0',['gforoosge']]
+ ]);
+ assert.match(result.changelog,/## \[5\.11\.0\][\s\S]*### 题库来源作者[\s\S]*- SaltGardenia/);
+ assert.match(result.changelog,/## \[5\.18\.0\][\s\S]*- gforoosge/);
+});

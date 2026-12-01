@@ -95,7 +95,7 @@ test('Smart Academy banks preserve source IDs, chapters, question types and answ
    for(const q of qs){
      assert.equal(getQuestionSubjectId(q.id),course.id);assert.ok(!ids.has(q.id));ids.add(q.id);
      const source=raw.find(r=>r.id===q.sourceId);assert.ok(source&&!source.badAnswer);
-     assert.equal(q.question,source.question);assert.equal(q.category,source.chapter);assert.equal(q.source,'智慧马院');
+     assert.equal(q.question,source.question);assert.equal(q.category,source.chapter);assert.equal(q.source,'智慧马院');assert.equal(q.sourceAuthor,'SaltGardenia');
      assert.ok(q.rawAnswer.every(i=>i>=0&&i<q.options.length));
      if(q.type==='fill'){assert.deepEqual(q.rawAnswer,[0]);assert.ok(parseFillAnswer(q.options[0],q.question).length);}
      else if(q.type==='judgment')assert.deepEqual(q.rawAnswer,[source.answer]);

@@ -1,6 +1,6 @@
 # 智慧马院新增课程题库来源
 
-- 整理来源：SaltGardenia/HFUT-CS-Online 及贡献者
+- 来源作者 / 项目维护者：[SaltGardenia](https://github.com/SaltGardenia)；整理来源：SaltGardenia/HFUT-CS-Online 及其贡献者
 - 上游原始文件：https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks
 - 原题来源标记：学习通·学生自测
 - 内容许可：CC BY-NC-SA 4.0（https://creativecommons.org/licenses/by-nc-sa/4.0/），详见 hgdmy-source-LICENSE.md。

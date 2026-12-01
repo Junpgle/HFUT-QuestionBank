@@ -8,6 +8,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "sizheng",
     "name": "合工大智慧马院-思想道德与法治",
     "shortName": "马院思修",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 630,
     "lectures": [
       {
@@ -45,6 +46,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "mayuan",
     "name": "合工大智慧马院-马克思主义基本原理",
     "shortName": "马院马原",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 621,
     "lectures": [
       {
@@ -86,6 +88,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "jingang",
     "name": "合工大智慧马院-中国近现代史纲要",
     "shortName": "马院近代史纲要",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 527,
     "lectures": [
       {
@@ -135,6 +138,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "xigai",
     "name": "合工大智慧马院-习近平新时代中国特色社会主义思想概论",
     "shortName": "马院习概",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 450,
     "lectures": [
       {
@@ -200,6 +204,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "xingce",
     "name": "合工大智慧马院-形势与政策",
     "shortName": "马院形势与政策",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 450,
     "lectures": [
       {
@@ -233,6 +238,7 @@ export const SMART_ACADEMY_BANKS=[
     "slug": "gongtongti",
     "name": "合工大智慧马院-中华民族共同体概论",
     "shortName": "马院共同体概论",
+    "sourceAuthor": "SaltGardenia",
     "questionCount": 253,
     "lectures": [
       {
@@ -316,7 +322,7 @@ export function parseSmartAcademyBank(raw,subject){
       options=[blankCount===1?answer.replace(/[;；]/g,' / '):answer];rawAnswer=[0];
     }
     if(!['single','multiple','judgment','fill'].includes(type)||!Array.isArray(options)||!rawAnswer.length||rawAnswer.some(i=>!Number.isInteger(i)||i<0||i>=options.length))continue;
-    const question={id:'HGD-'+subject.smartAcademySlug.toUpperCase()+'-'+q.id,type,question:q.question,options,rawAnswer,explanation:q.explanation||'暂无解析',explanationCorrection:q.explanationCorrection,category:q.chapter,lectureId,source:'智慧马院',originalSource:q.source||'学习通·学生自测',sourceId:q.id,sourceUrl:'https://github.com/SaltGardenia/HFUT-CS-Online/blob/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks/'+subject.smartAcademySlug+'.json',sourceLicense:'CC BY-NC-SA 4.0'};
+    const question={id:'HGD-'+subject.smartAcademySlug.toUpperCase()+'-'+q.id,type,question:q.question,options,rawAnswer,explanation:q.explanation||'暂无解析',explanationCorrection:q.explanationCorrection,category:q.chapter,lectureId,source:'智慧马院',originalSource:q.source||'学习通·学生自测',sourceId:q.id,sourceUrl:'https://github.com/SaltGardenia/HFUT-CS-Online/blob/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks/'+subject.smartAcademySlug+'.json',sourceAuthor:subject.sourceAuthor||'SaltGardenia',sourceLicense:'CC BY-NC-SA 4.0'};
     (bank[lectureId]??=[]).push(withMemoryKeywords(question,subject.id,q.memoryKeywords));
   }
   return bank;

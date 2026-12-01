@@ -82,6 +82,60 @@ export function appendCommunityContributors(body,contributors){
  return [base,section].filter(Boolean).join('\n\n');
 }
 
+const ignoredSourceAuthors=new Set(['excel 导入','学习通','用户提供的超星学习通练习页','unknown']);
+
+function sourceAuthorName(value){
+ const name=contributorName(value);
+ if(!name||ignoredSourceAuthors.has(name.normalize('NFKC').toLocaleLowerCase()))return '';
+ return name;
+}
+
+/**
+ * Collects upstream authors only when a source bank first enters the release
+ * history. Later Qbank-only edits (such as AI explanations) are not attributed
+ * to the upstream author.
+ */
+export function collectReleaseSourceAuthors({
+ previousCourseBanks=[],currentCourseBanks=[],previousSmartAcademyBanks=[],currentSmartAcademyBanks=[]
+}={}){
+ const names=[],seen=new Set();
+ const appendNewBanks=(previous,current,defaultAuthor='')=>{
+  const oldIds=new Set(previous.filter(x=>x?.id).map(x=>x.id));
+  for(const bank of current){
+   if(!bank?.id||oldIds.has(bank.id)||Number(bank.questionCount)<=0)continue;
+   const author=sourceAuthorName(bank.sourceAuthor||defaultAuthor);
+   if(!author)continue;
+   const key=author.normalize('NFKC').toLocaleLowerCase();
+   if(seen.has(key))continue;
+   seen.add(key);names.push(author);
+  }
+ };
+ appendNewBanks(previousCourseBanks,currentCourseBanks);
+ appendNewBanks(previousSmartAcademyBanks,currentSmartAcademyBanks,'SaltGardenia');
+ return names;
+}
+
+export function appendSourceAuthors(body,sourceAuthors){
+ const names=[...new Set((sourceAuthors||[]).map(sourceAuthorName).filter(Boolean))];
+ if(!names.length)return String(body||'').trim();
+ const lines=String(body||'').split(/\r?\n/);
+ const start=lines.findIndex(line=>line.trim()==='### 题库来源作者');
+ if(start>=0){
+  let end=lines.findIndex((line,index)=>index>start&&/^#{2,3} /.test(line));
+  if(end<0)end=lines.length;
+  lines.splice(start,end-start);
+ }
+ const base=lines.join('\n').trim();
+ const section=[
+  '### 题库来源作者',
+  '',
+  '以下账号提供了本项目所收录题库的上游原始内容；Qbank 后续转换、解析与维护另行负责：',
+  '',
+  ...names.map(name=>'- '+name)
+ ].join('\n');
+ return [base,section].filter(Boolean).join('\n\n');
+}
+
 function readJson(path){
  const value=JSON.parse(readFileSync(path,'utf8'));
  if(!Array.isArray(value))throw Error('Expected a JSON array: '+path);

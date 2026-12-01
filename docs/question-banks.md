@@ -59,7 +59,7 @@
 
 ### 刷题小站题库来源
 
-当前三份在架题库共 1301 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化另增 4 题，来自用户提供的超星学习通练习页，未声明开放许可，不继承上游 CC0-1.0。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化 254 题补充 AI 解析（其中 37 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
+当前三份在架题库共 1301 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，其中《走进汉字文化》《社会学与中国社会》的上游作者署名为 [gforoosge](https://github.com/gforoosge)；《就业指导》为 Excel 导入资料，不归属该账号。上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化另增 4 题，来自用户提供的超星学习通练习页，未声明开放许可，不继承上游 CC0-1.0。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化 254 题补充 AI 解析（其中 37 题明确标记待复核），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
 
 ### 已下架题库
 
@@ -67,13 +67,14 @@
 
 ### 智慧马院题库来源与内容许可
 
-新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，原始题目整理者为该项目及其贡献者，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目分批补充 AI 辅助解析，统一标注「【解析由AI生成】」；未补全的仍显示「暂无解析」。保留题源及标准答案，补充解析未逐题核对课程原文。详见 [AI 解析补全进度](ai-explanation-progress.md)。形势与政策题库为来源项目所整理的 2026 秋季内容。
+新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，来源作者与项目维护者署名为 [SaltGardenia](https://github.com/SaltGardenia)，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目分批补充 AI 辅助解析，统一标注「【解析由AI生成】」；未补全的仍显示「暂无解析」。保留题源及标准答案，补充解析未逐题核对课程原文。详见 [AI 解析补全进度](ai-explanation-progress.md)。形势与政策题库为来源项目所整理的 2026 秋季内容。
 
 文物精品与中华文明为内置题库，题目 ID 使用 `RELICS-` 前缀，参与常规云同步和学习报告。题干、选项、课程标准答案与原始导出一致；补充解析中的课程口径和争议说明保留。当前来源为一份综合自测卷，统一归为「全部题目」，不虚构章节。为保持历史学习记录，未来新增题目请追加，不要重排现有题目。
 
 ## 开发者与声明
 
 - 主要开发者：[Junpgle](https://github.com/Junpgle)
+- 上游题库来源贡献者及署名范围：[CONTRIBUTORS.md](../CONTRIBUTORS.md)
 - 本项目仅供学习交流使用，请勿用于商业用途。
 - 六门新增智慧马院题库整理来源：[SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测；相关内容按 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md) 使用，详见[来源声明](../hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。该许可仅覆盖上游有权授权的内容。
 

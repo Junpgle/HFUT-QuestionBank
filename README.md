@@ -106,6 +106,16 @@ npm run dev
 | [更新日志](docs/changelog.md) | 版本历史 |
 | [贡献指南](CONTRIBUTING.md) | 投稿题库、题目勘误、功能开发 |
 
+## 题库来源贡献者
+
+Qbank 保留第三方题库的原始来源与作者署名。以下为上游题库内容贡献者，不代表其参与 Qbank 应用代码、后续 AI 解析或维护工作：
+
+- [newma-wcis](https://github.com/newma-wcis)：《抽象艺术学》（题库公开署名为 `newma`）。
+- [gforoosge](https://github.com/gforoosge)：刷题小站来源的《走进汉字文化》《社会学与中国社会》。
+- [SaltGardenia](https://github.com/SaltGardenia)：HFUT-CS-Online 来源的六门智慧马院题库。
+
+完整贡献范围、上游链接及署名边界见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
+
 ## 致谢与声明
 
 主要开发者：[Junpgle](https://github.com/Junpgle)。项目仅供非商业学习交流。

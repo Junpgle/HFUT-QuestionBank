@@ -1,13 +1,40 @@
 import { defineConfig } from 'vite'
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {readFileSync,readdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 // A data fingerprint also invalidates updated PR previews before package version changes.
 const hash=createHash('sha256');
 const aiExplanationFiles=[];
-for(const file of readdirSync(new URL('./public/',import.meta.url)).filter(f=>/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics|microfilm|cql-[a-z0-9-]+|community-[a-f0-9]{32}|supplement-[a-z0-9-]+)\.json$/.test(f)).sort()){
+const bankUpdateTimes={};
+const bankFilePattern=/^(innovation|maogai_full|hgdmy-[a-z]+|english-culture|cultural-relics|microfilm|cql-[a-z0-9-]+|community-[a-f0-9]{32}|supplement-[a-z0-9-]+)\.json$/;
+const bankFiles=readdirSync(new URL('./public/',import.meta.url)).filter(file=>bankFilePattern.test(file)).sort();
+for(const file of bankFiles){
   const data=readFileSync(new URL('./public/'+file,import.meta.url));
   hash.update(file).update(data);
   if(data.toString('utf8').includes('【解析由AI生成】')) aiExplanationFiles.push(file);
+}
+// Use the latest Git commit touching each question-bank file as its update time.
+// CI preview builds fetch full history so dates remain correct for unchanged banks too.
+try{
+  const paths=bankFiles.map(file=>'hfut-quiz_cf/public/'+file);
+  const history=execFileSync('git',['log','--format=%ct','--name-only','--',...paths],{
+    cwd:fileURLToPath(new URL('../',import.meta.url)),
+    encoding:'utf8',
+    stdio:['ignore','pipe','ignore']
+  });
+  let timestamp=null;
+  for(const line of history.split(/\r?\n/)){
+    const value=line.trim();
+    if(/^\d{9,}$/.test(value)){timestamp=Number(value);continue;}
+    const prefix='hfut-quiz_cf/public/';
+    if(value.startsWith(prefix)){
+      const file=value.slice(prefix.length);
+      if(!Object.hasOwn(bankUpdateTimes,file)&&Number.isFinite(timestamp))bankUpdateTimes[file]=timestamp;
+    }
+  }
+}catch{
+  // Source archives without Git history omit update labels rather than fabricating dates.
 }
 hash.update(readFileSync(new URL('./src/config/community-banks.json',import.meta.url)));
 hash.update(readFileSync(new URL('./src/config/bank-supplements.json',import.meta.url)));
@@ -18,7 +45,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  define:{__QBANK_BANK_CACHE_VERSION__:JSON.stringify(bankCacheVersion),__QBANK_AI_EXPLANATION_FILES__:JSON.stringify(aiExplanationFiles)},
+  define:{
+    __QBANK_BANK_CACHE_VERSION__:JSON.stringify(bankCacheVersion),
+    __QBANK_AI_EXPLANATION_FILES__:JSON.stringify(aiExplanationFiles),
+    __QBANK_BANK_UPDATE_TIMES__:JSON.stringify(bankUpdateTimes)
+  },
   plugins: [
     react(),
     VitePWA({

@@ -2,8 +2,10 @@ import {BankContribution} from './BankContribution.jsx';
 import {useLayoutEffect, useMemo, useState} from 'react';
 import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
+import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
+const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : [];
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
@@ -14,7 +16,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const [query,setQuery] = useState('');
     const categories = useMemo(() => ['全部', ...new Set(subjects.map(s => s.category || '其他'))], [subjects]);
     const tags = useMemo(() => ['全部', ...new Set(subjects.flatMap(s => getBankTags(s, aiFiles)))], [subjects]);
-    const results = filterBanks(subjects, {category, tag, query}, aiFiles);
+    const results = sortBanksByUpdatedAt(filterBanks(subjects, {category, tag, query}, aiFiles), bankUpdateTimes);
     const addedCount = isGuest ? 0 : subjects.filter(s => isMyBank(s,choices)).length;
     return (
         <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
@@ -53,12 +55,16 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                     {results.map(subject=>{
                         const added=!isGuest && isMyBank(subject,choices);
+                        const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;
                         return <article key={subject.id} className="group relative overflow-hidden flex flex-col bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-sm border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl transition-all dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:shadow-none">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 blur-2xl dark:bg-blue-950/20 pointer-events-none"/>
                             <div className="relative flex items-center justify-between gap-2 mb-3 sm:mb-4">
                                 <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center bg-indigo-100 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"><Icon size={22}/></div>
-                                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">{subject.totalCount>0?subject.totalCount+' 题':subject.category}</span>
+                                <div className="flex flex-col items-end gap-1.5 shrink-0">
+                                    {updateBadge&&<span className="px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60">{updateBadge}</span>}
+                                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">{subject.totalCount>0?subject.totalCount+' 题':subject.category}</span>
+                                </div>
                             </div>
                             <h2 className="relative text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-slate-100">{subject.name}</h2>
                             <p className="relative mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>

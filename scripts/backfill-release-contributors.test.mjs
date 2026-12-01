@@ -99,7 +99,7 @@ test('parses the Smart Academy source registry and its module-level SaltGardenia
  const source=[
   '// Source: SaltGardenia/HFUT-CS-Online, commit 4928fa6, CC BY-NC-SA 4.0.',
   'export const SMART_ACADEMY_BANKS=[',
-  '  {"id":"hgdmy-sizheng","questionCount":630},',
+  '  {"id":"hgdmy-sizheng","questionCount":630}',
   '];',
   'export function parse(){}'
  ].join('\n');

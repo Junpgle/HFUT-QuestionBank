@@ -4,12 +4,12 @@ import {withMemoryKeywords} from './deriveMemoryKeywords.js';
 import {parseMicrofilmBank} from './microfilmBank.js';
 
 export const COMMUNITY_BANKS=registry.map(meta=>({
- ...meta,communityBank:true,
+ ...meta,id:meta.legacySubjectId||meta.id,communityRegistryId:meta.id,communityBank:true,
  getChapters:bank=>meta.lectures.filter(ch=>bank[ch.id]?.length),
  getChapterName:id=>meta.lectures.find(ch=>ch.id===id)?.name||'章节'+id
 }));
 export function parseCommunityBank(raw,subject){
- if(subject?.id==='microfilm'&&subject.microfilmBank===true){
+ if(subject?.microfilmBank===true&&(subject.id==='microfilm'||subject.legacySubjectId==='microfilm')){
   if(!Array.isArray(raw)||raw.length!==subject.questionCount)throw Error('历史社区微电影题库格式或题量不正确');
   return parseMicrofilmBank(raw);
  }

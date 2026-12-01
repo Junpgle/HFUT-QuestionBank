@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           node scripts/backfill-release-contributors.mjs \
             "$RUNNER_TEMP/qbank-releases.json" \
-            CHANGELOG.md \
+            hfut-quiz_cf/CHANGELOG.md \
             "$RUNNER_TEMP/qbank-release-contributor-updates.json"
           jq -r '.updates[] | [.tag, (.contributors | join(", "))] | @tsv' \
             "$RUNNER_TEMP/qbank-release-contributor-updates.json" || true

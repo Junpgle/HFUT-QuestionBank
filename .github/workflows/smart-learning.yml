@@ -13,6 +13,7 @@ on:
       - 'scripts/process-bank-contributions.mjs'
       - 'scripts/bank-contribution-queue*.mjs'
       - 'scripts/bank-contribution-title*.mjs'
+      - 'scripts/release-contributors*.mjs'
       - '.github/workflows/bank-contributions.yml'
       - '.github/workflows/issue-bank-contribution.yml'
       - '.github/ISSUE_TEMPLATE/**'
@@ -30,6 +31,7 @@ on:
       - 'scripts/process-bank-contributions.mjs'
       - 'scripts/bank-contribution-queue*.mjs'
       - 'scripts/bank-contribution-title*.mjs'
+      - 'scripts/release-contributors*.mjs'
       - '.github/workflows/bank-contributions.yml'
       - '.github/workflows/issue-bank-contribution.yml'
       - '.github/ISSUE_TEMPLATE/**'
@@ -55,9 +57,10 @@ jobs:
         run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs hfut-backend/src/study-time.test.mjs
       - name: Verify community bank contract and registry
         run: |
-          node --test hfut-backend/src/contribution-rate-limit.test.mjs hfut-backend/src/contribution-dispatch.test.mjs scripts/bank-contribution-queue.test.mjs scripts/bank-contribution-title.test.mjs scripts/bank-supplements.test.mjs scripts/community-bank.test.mjs scripts/issue-bank.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
+          node --test hfut-backend/src/contribution-rate-limit.test.mjs hfut-backend/src/contribution-dispatch.test.mjs scripts/bank-contribution-queue.test.mjs scripts/bank-contribution-title.test.mjs scripts/bank-supplements.test.mjs scripts/community-bank.test.mjs scripts/issue-bank.test.mjs scripts/release-contributors.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
           node --check scripts/process-bank-contributions.mjs
           node --check scripts/process-issue-bank.mjs
+          node --check scripts/release-contributors.mjs
           node --check hfut-backend/src/bank-contributions.js
       - name: Verify correction queue and all source mappings
         run: |

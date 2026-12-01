@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.19.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.0...v5.19.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* 修复移动端跨标签页题库交接 ([8d6db65](https://github.com/Junpgle/HFUT-QuestionBank/commit/8d6db652cd7f227a56cfd844dd87beb73fe5bf66))
+
 ## [5.19.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.18.0...v5.19.0) (2026-12-01)
 
 

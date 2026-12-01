@@ -28,9 +28,10 @@ jobs:
         working-directory: hfut-backend
         run: |
           node --check src/index.js
+          node --check src/resource-guard.js
           node --check src/site-sync.js
           node --check src/password-reset.js
-          node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs src/account-privacy.test.mjs src/anonymous-attempts.test.mjs
+          node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs src/account-privacy.test.mjs src/anonymous-attempts.test.mjs src/resource-guard.test.mjs
       - name: Install Question-Bank frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci --no-audit --no-fund
@@ -47,6 +48,7 @@ jobs:
           test -f hfut-backend/.build/index.js
           grep -q "SiteSyncState" hfut-backend/.build/index.js
           grep -q "PasswordResetRequests" hfut-backend/.build/index.js
+          grep -q "qbank-resource-guard" hfut-backend/.build/index.js
           wc -c hfut-backend/.build/index.js
       - name: Publish compiled script to deployment-only branch
         run: |

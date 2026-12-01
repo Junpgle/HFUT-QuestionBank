@@ -1,0 +1,2793 @@
+[
+  {
+    "type": "single",
+    "question": "下列书法家中，哪一位不属于开启元代书法回归传统，引领潮流的先导者？（）",
+    "options": [
+      "文征明",
+      "鲜于枢",
+      "邓文原",
+      "赵孟頫"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下哪一幅壁画是莫高窟最大的佛教史迹画？（）",
+    "options": [
+      "铺经变画",
+      "五台山",
+      "佛光寺",
+      "水月观音像"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q2",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，关于二胡的说法错误的是？（）",
+    "options": [
+      "二胡是阿拉伯文化影响中原文化的标志之一",
+      "二胡有多元文化的基因",
+      "二胡形制简约而独特",
+      "二胡的音色柔和浑厚"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q3",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“现代艺术之父”是哪一位艺术家？（）",
+    "options": [
+      "毕加索",
+      "杜尚",
+      "塞尚",
+      "达利"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q4",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，不属于我国古代通过海上丝绸之路向外输出的四大宗商品的是？（）",
+    "options": [
+      "木材",
+      "丝绸",
+      "瓷器",
+      "茶叶"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q5",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于技术美，下列说法错误的一项是？()",
+    "options": [
+      "技术可能性成为人们审美创造的现实物质基础",
+      "技术美总是历史的，而不可能是当代的",
+      "技术美表现着向前不断发展的动力",
+      "“传感椅”能够体现出设计美"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q6",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "抗战和解放战争时期涌现的艺术社团呈较为集中的地域分布，是因为下列的哪一个因素在其中起到了至关重要的作用。（）",
+    "options": [
+      "政治因素",
+      "地域因素",
+      "文化因素",
+      "经济因素"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q7",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下那一句诗能用来形容“宋调”？（）",
+    "options": [
+      "清水出芙蓉",
+      "庭前芍药妖无格",
+      "老树着花无丑枝",
+      "池上芙蕖净少情"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q8",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下哪一种画体是宋徽宗赵佶开山立派的？（）",
+    "options": [
+      "道释画",
+      "文人画",
+      "院体画",
+      "民间画"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q9",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一个作品不属于刘天华所创作？",
+    "options": [
+      "《良宵》",
+      "《光明行》",
+      "《空山鸟语》",
+      "《二泉映月》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q10",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "咖啡渣的回收再利用充分体现出设计的（）美。",
+    "options": [
+      "形式美",
+      "技术美",
+      "生态美",
+      "功能美"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q11",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "对东方的礼制之美表述错误的一项是？（）",
+    "options": [
+      "布局上讲究“辩方正位”",
+      "布局上讲究“中轴对称”",
+      "理念上遵循“天人合一”",
+      "理念上遵循“统一集权”"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q12",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "北宋画家张择端的《清明上河图》中描绘的北宋东京城是今天的哪一个城市？（）",
+    "options": [
+      "商丘",
+      "开封",
+      "洛阳",
+      "西安"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q13",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "礼、乐、射、御、书、数被称为什么？（）",
+    "options": [
+      "六艺",
+      "六经",
+      "六能",
+      "六技"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q14",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下哪一项不是构成“时尚的简单的公式”的必要要素？（）",
+    "options": [
+      "流行",
+      "美",
+      "个性",
+      "生活方式"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q15",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "李斯书写在《泰山刻石》上的文字属于以下哪一种书法种类？（）",
+    "options": [
+      "大篆",
+      "小篆",
+      "楷书",
+      "隶书"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q16",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一个作品，符合温克尔曼对于古希腊雕塑艺术“高贵的单纯和静穆的伟大”的评价？（）",
+    "options": [
+      "《自由女神像》",
+      "《思想者》",
+      "《空中之鸟》",
+      "《断臂的维纳斯》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q17",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据王伯敏先生所著的《中国版画通史》，中国版画的新兴时期是？（）",
+    "options": [
+      "1912年到1929年",
+      "1911年到1929年",
+      "1930年到1949年",
+      "1930年到1945年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q18",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "古代长安城规模宏大、规划齐整、有严整方正的建筑群，这体现了哪一种城市之美？（）",
+    "options": [
+      "城市自然之美",
+      "城市秩序之美",
+      "城市人文之美",
+      "城市历史之美"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q19",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“悲怆”钢琴鸣奏曲的创作者是？（）",
+    "options": [
+      "巴赫",
+      "贝多芬",
+      "肖邦",
+      "格什温"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q20",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，关于人文中的“文”的理解错误的是？（）",
+    "options": [
+      "“文”可以是自然的呈现，也可以是人与道沟通的路径",
+      "“文”是道的规律的外显",
+      "“文”只能通过文字的方式显现",
+      "“文”也可以是文明的显现"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q21",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一幅美术作品中能够展现出黄金分割？（）",
+    "options": [
+      "拉斐尔的《雅典学院》",
+      "达·芬奇的《蒙娜丽莎》",
+      "丢勒的《忧郁》",
+      "梵高的《星空》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q22",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "位于成都平原的都江堰有（）多年的历史，至今仍然发挥着防洪灌溉的作用。",
+    "options": [
+      "一千",
+      "一千五",
+      "两千",
+      "三千"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q23",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一选项不属于现代主义艺术的基本原则？（）",
+    "options": [
+      "以自我为中心",
+      "自由",
+      "具有形式美感",
+      "个性"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q24",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "从时代美学的角度出发，对艺术形式进行排名，排在第一名的是哪一种艺术形式？（）",
+    "options": [
+      "音乐",
+      "文学",
+      "美术",
+      "戏剧"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q25",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "文艺复兴时期在思想上发生了的重要变化，下列哪一项的内容不属于这一时期的思想变化？（）",
+    "options": [
+      "以人为中心来追求人性的完善",
+      "提倡科学和理性，反对盲目的宗教信仰",
+      "肯定现世的幸福和感官享受",
+      "强调保障公民的人权"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q26",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国古代文艺思想的集大成者的文学作品是？（）",
+    "options": [
+      "《沧浪诗话》",
+      "《文心雕龙》",
+      "《诗品》",
+      "《文赋》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q27",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“扬州八怪”是指（）朝活跃在扬州的八位书画家。",
+    "options": [
+      "宋",
+      "元",
+      "清",
+      "明"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q28",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，认为建筑的含义要越清楚越好，越直白越好的是哪一种主义?（）",
+    "options": [
+      "古典主义",
+      "现代主义",
+      "后现代主义",
+      "解构主义"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q29",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一个园林不属于苏州园林？（）",
+    "options": [
+      "豫园",
+      "拙政园",
+      "刘园",
+      "网师园"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q30",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于“人文”的表述，下列说法错误的是？（）",
+    "options": [
+      "“人文”是人类文化中先进、优秀、科学、积极、健康的部分",
+      "“人文”是人类思想的核心内容",
+      "“人文”只能体现在生活中衣食住行等物质的方面",
+      "《辞海》中说：“人文指人类活动中的各种文化现象。”"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q31",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "法国国王（）被称为“太阳王”，他构建的园林的道路像阳光一样四射向四面八方。",
+    "options": [
+      "路易十三",
+      "路易十五",
+      "路易十六",
+      "路易十四"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q32",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，哪一个物品能够更好地体现出设计的实用之美？()",
+    "options": [
+      "《我在故宫修文物》的海报",
+      "北京奥运会会徽",
+      "可乐的包装瓶",
+      "口袋车"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q33",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列说法错误的的一项是？（）",
+    "options": [
+      "在音+音的关系组合中，纵向可体现为和弦构成音的主次关系",
+      "在音+音的关系组合中，横向可以体现为旋律音的强弱关系",
+      "从感性出发来理解“乐”，是要关照音乐的整体性感受",
+      "从理性出发来理解“乐”，要弱化部分在整体中的作用"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q34",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "古代的漆器主要有哪两种颜色？（）",
+    "options": [
+      "黄色和红色",
+      "黑色和红色",
+      "黑色和黄色",
+      "棕色和红色"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q35",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "至今，莫高窟还保留着（）多个洞窟，（）多身泥塑。",
+    "options": [
+      "600；1000",
+      "700；1000",
+      "600；2000",
+      "700；2000"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q36",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一部芭蕾舞剧，被称为“19世纪古典芭蕾的百科全书”？（）",
+    "options": [
+      "《天鹅湖》",
+      "《关不住的女儿》",
+      "《睡美人》",
+      "《胡桃夹子》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q37",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "正多面体只有（）种。",
+    "options": [
+      "三",
+      "四",
+      "五",
+      "六"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q38",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一种选项不属于勃兰兑斯在《十九世纪文学主流》中认为的我们观察事物的方式。",
+    "options": [
+      "实际的",
+      "理论的",
+      "审美的",
+      "心理的"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q39",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "杜甫诗歌的创作风格是？（）",
+    "options": [
+      "沉郁顿挫",
+      "清新淡雅",
+      "挥洒自如",
+      "气象沉雄"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q40",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列诗句中，那一句属于“宋调”？（）",
+    "options": [
+      "一枝红艳露凝香，云雨巫山枉断肠。",
+      "唯有牡丹真国色，花开时节动京城。",
+      "国色朝酣酒，天香夜染衣。",
+      "遥知不是雪，为有暗香来。"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q41",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，表述错误的是？（）",
+    "options": [
+      "“仁者，爱人”一句，选自《论语》",
+      "“民胞物与”一句，选自《孟子》",
+      "“天地与我并生，万物与我为一”一句，选自《庄子·齐物论》",
+      "“先天下之忧而忧，后天下之乐而乐”一句，选自《岳阳楼记》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q42",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "迄今为止中国发现的最早的文字系统，是什么文字？（）",
+    "options": [
+      "楔形文字",
+      "甲骨文",
+      "圣书字",
+      "玛雅文"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q43",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国现存的最早的唐代建筑遗存是以下哪一项？（）",
+    "options": [
+      "白马寺",
+      "南禅寺正殿",
+      "佛光寺大殿",
+      "大慈恩寺"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q44",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "欧几里得所著的《几何原本》体现了数理的何种美？（）",
+    "options": [
+      "逻辑美",
+      "形式美",
+      "抽象美",
+      "应用美"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q45",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "迄今为止，芭蕾简史可以分为几个时期？（）",
+    "options": [
+      "六个",
+      "五个",
+      "四个",
+      "三个"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q46",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "书法家（）的书法理论中有：“宁拙毋巧，宁丑毋媚，宁支离毋轻滑，宁真率勿安排”的表述。",
+    "options": [
+      "金农",
+      "郑板桥",
+      "邓石如",
+      "傅山"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q47",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列选项中，表述错误的是？（）",
+    "options": [
+      "《全国抗战》是林夫所作",
+      "《逆水行舟》是王琦所作",
+      "《母与子》是陈铁耕所作",
+      "《负伤的头》是张望所作"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q48",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "唐氏综合征是由于以下的哪种原因导致的？（）",
+    "options": [
+      "基因突变",
+      "基因数目的异常",
+      "染色体的数目异常",
+      "染色体的形态异常"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q49",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "控制生物性状的基本单位是什么？（）",
+    "options": [
+      "DNA",
+      "细胞核",
+      "基因",
+      "染色体"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q50",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "法国人蒙日创作的《画法几何》体现了机械的哪种美？（）",
+    "options": [
+      "机械图画之美",
+      "古代机械之美",
+      "机械智慧之美",
+      "机械精密之美"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q51",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一位是经验主义美学家？（）",
+    "options": [
+      "叔本华",
+      "尼采",
+      "康德",
+      "休谟"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q52",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下哪一幅作品能够反映出鲁迅先生对于当时积贫积弱的中华民族焕发出新的生命的期望？（）",
+    "options": [
+      "《牺牲》",
+      "《人民》",
+      "《战令》",
+      "《希望》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q53",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "大约距今（）年前，生产工具发生了历史上第一次大飞跃，出现了以弓箭为代表的复合工具。",
+    "options": [
+      "二万",
+      "三万",
+      "四万",
+      "五万"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q54",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于“唐音”和“宋调”，下列说法错误的一项是？（）",
+    "options": [
+      "“唐音”是指唐诗，“宋调”是指宋诗。",
+      "“唐音”求新出奇，“宋调”自然精美。",
+      "“唐音”和“宋调”非仅朝代之别，乃体格性分之殊。",
+      "“唐音”和“宋调”是一种审美概念。"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q55",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "中国传统园林可以通过哪两种艺术化的突破方式，从“家国同构”回归到“天人合一”？（）",
+    "options": [
+      "突破城市的网格",
+      "置换材质",
+      "打破线性逻辑",
+      "微缩尺度从而放置更多材料"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q56",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "PH系列灯具有哪些功能特点？（）",
+    "options": [
+      "所有的光线必须经过至少二次反射才能达到工作面，以获得柔和均匀的照明效果",
+      "不论从任何角度均不能看到光源，以免眩光刺激眼睛",
+      "对白炽灯光谱进行 补偿，以获得适宜的光色",
+      "减弱灯罩边沿的亮度，并允许部分光线溢出，以防止灯具与黑暗背景形成过大反差，造成眼睛不适"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q57",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，表述正确的有？（）",
+    "options": [
+      "艺术包括美术、电影、音乐、舞蹈、戏曲、戏剧等",
+      "教育包括科学教育、素质教育等",
+      "哲学包括思想、宗教等",
+      "社会包括政治、秩序、经济等"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q58",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "近代木刻的最大发展，体现在版画的创造上表现为（）都由画家一人担当。",
+    "options": [
+      "绘",
+      "摹",
+      "印",
+      "刷"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q59",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "结合本节课程，哪两个城市能够很好地体现出“负阴抱阳，背山面水”的城市选址理念？（）",
+    "options": [
+      "阆中古城",
+      "丽江古城",
+      "商丘古城",
+      "平遥古城"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q60",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "人文艺术有哪些特点？（）",
+    "options": [
+      "生命感",
+      "历史感",
+      "宇宙感",
+      "世间感"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q61",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "审美是人生的基本体验，审美的对象主要包含以下哪几个方面？（）",
+    "options": [
+      "人格魅力",
+      "自然",
+      "社会生活",
+      "艺术创造"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q62",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“宋调”的代表人物有？（）",
+    "options": [
+      "李白",
+      "王维",
+      "苏轼",
+      "黄庭坚"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q63",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "壁画是石窟艺术中讲述或者宣传教义的不可或缺的“教科书”。壁画包括以下哪些内容题材？（）",
+    "options": [
+      "尊像画",
+      "故事画",
+      "装饰图案",
+      "供养人像画"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q64",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "东汉时期的错银铜牛灯主要由哪几个部分构成？（）",
+    "options": [
+      "灯管",
+      "灯盏",
+      "灯座",
+      "灯芯"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q65",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，关于现代人文主义思想的表述正确的有？（）",
+    "options": [
+      "现代人文主义思想强调人的自由",
+      "现代人文主义思想强调科学的重要性",
+      "现代人文主义思想强调道德的重要性",
+      "现代人文主义思想强调人的尊严"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q66",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "本课程中的唐人牡丹诗有哪些共同特点？（）",
+    "options": [
+      "都是侧面描写",
+      "都是正面描写",
+      "都集中于对牡丹的形色香味之美的描写",
+      "都将牡丹拟人化"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q67",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "唐文宗时期有唐代“三绝”之说，“三绝”包括？（）",
+    "options": [
+      "张旭的草书",
+      "李白的诗歌",
+      "裴旻的剑舞",
+      "吴道子的画"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q68",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "关于意大利的佛罗伦萨，下列哪些表述是正确的？（）",
+    "options": [
+      "是世界著名的艺术之都",
+      "是中世纪和文艺复兴时期的商业重镇",
+      "是欧洲的文艺复兴运动的发祥地",
+      "佛罗伦萨历史城市中心是城市规划和建筑艺术的杰作"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q69",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "经典遗传学的三大定律包括哪三个定律？（）",
+    "options": [
+      "分离定律",
+      "顺序组合定律",
+      "自由组合定律",
+      "连锁和交换定律"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q70",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "数学的形式之美体现为以下哪些方面？（）",
+    "options": [
+      "简洁而深刻",
+      "对立而统一",
+      "对称而和谐",
+      "韵律而灵动"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q71",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪些选项属于影视批评的目的？（）",
+    "options": [
+      "移风俗、正人伦",
+      "为政治服务",
+      "让影视创作者反省",
+      "让观众深度理解影片的价值"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q72",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "结合建筑之美课程，传统三大视觉艺术包括什么？（）",
+    "options": [
+      "建筑",
+      "戏剧",
+      "雕塑",
+      "绘画"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q73",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下选项中，属于王羲之的书法作品有？（）",
+    "options": [
+      "《上虞贴》",
+      "《兰亭序》",
+      "《鸭头丸贴》",
+      "《中秋贴》"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q74",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "中国的四大石窟包括：（）",
+    "options": [
+      "敦煌莫高窟",
+      "麦积山石窟",
+      "云岗石窟",
+      "龙门石窟"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q75",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "大自然中复杂的物种关系，可以用以下哪三个模型来概括？（）",
+    "options": [
+      "遗传模型",
+      "捕食模型",
+      "驱替模型",
+      "互助模型"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q76",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "戏剧的三重本体论包括哪三种本体？（）",
+    "options": [
+      "矛盾冲突论",
+      "现实反映论",
+      "舞台行动论",
+      "观演关系论"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q77",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "中国话剧的百年历史中，涌现出多位著名的话剧的创作者，其中包括以下的哪些作者？（）",
+    "options": [
+      "曹禺",
+      "田汉",
+      "老舍",
+      "郭沫若"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q78",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "可以从以下哪些方面来欣赏画面、建构画面？（）",
+    "options": [
+      "线条、形状",
+      "颜色、明暗",
+      "形体、空间",
+      "肌理"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q79",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "我国书法史上并称“二王”的是？（）",
+    "options": [
+      "王维",
+      "王凝之",
+      "王羲之",
+      "王献之"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q80",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，属于时尚的形成的三个阶段的有？（）",
+    "options": [
+      "新的生活方式的出现和形成",
+      "把新的生活方式转换成一种流行的物质载体",
+      "通过传播而形成最终的流行",
+      "专业的设计师创造出最前沿的产品"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q81",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，表述正确的有？（）",
+    "options": [
+      "“不著一字，尽得风流”是司空图提出的",
+      "《诗式》的作者是皎然",
+      "《诗格》的作者是苏轼",
+      "《沧浪诗话》的作者是严羽"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q82",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列哪些诗句和作品能够体现出中华传统艺术的线条逻辑？（）",
+    "options": [
+      "王献之的《鸭头丸帖》",
+      "“三万里河东入海”",
+      "“五千刃岳上摩天”",
+      "“门前一片横塘水”"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q83",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，哪些著作属于歌德的代表作？（）",
+    "options": [
+      "《少年维特之烦恼》",
+      "《浮士德》",
+      "《人间喜剧》",
+      "《纯粹理性批判》"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q84",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "根据缪钺先生对唐宋诗歌的评价，下列说法正确的有？（）",
+    "options": [
+      "唐诗以韵胜",
+      "宋诗以意胜",
+      "唐诗之美在情辞，故丰腴",
+      "宋诗之美在气骨，故瘦劲"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q85",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "克莱因瓶是超乎现实的存在，它是存在于（）维空间的三维曲面。",
+    "options": [
+      "填空1：四"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q86",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "黄庭坚的诗中写到：“世上岂无千里马，人中难得（）。”",
+    "options": [
+      "填空1：九方皋"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q87",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "在19世纪至20世纪期间，由于晋商的活跃，（）古城成为中国金融业的中心。",
+    "options": [
+      "填空1：平遥"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q88",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "西方戏剧的起源可以追溯到（）时期的祭祀活动。",
+    "options": [
+      "填空1：古希腊"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q89",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "现代遗传学的奠基人（）提出了遗传学的三大定律中分离定律和自由组合定律。",
+    "options": [
+      "填空1：孟德尔"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q90",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "文学家（）与版画有着不解之缘，被誉为“中国新兴版画之父”。",
+    "options": [
+      "填空1：鲁迅"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q91",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "根据所学课程，通过观看来审美包括（）、感受、体悟三个层次。",
+    "options": [
+      "填空1：识别"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q92",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "认为艺术表现仅仅是艺术家的自己的内在感受和内心世界而已，这是（）主义的观点。",
+    "options": [
+      "填空1：直觉"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q93",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "（）时期雕塑艺术的进一步发展，即对于人体的比例及人物性格的表现已十分娴熟，而更注重精神气质的表现。",
+    "options": [
+      "填空1：唐"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q94",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "古希腊哲人（）曾说过：“未经审视的生活是不值得过的生活。”",
+    "options": [
+      "填空1：苏格拉底"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q95",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "“追求平淡境界”“以禅喻诗”是（）代时期的美学的特点。",
+    "options": [
+      "填空1：宋"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q96",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "“西方音乐之父”是（）。",
+    "options": [
+      "填空1：巴赫"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q97",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "我国FAST球面射电望远镜，直径达（）米，是世界上最大的单口径望远镜，也是目前世界上灵敏度最高的望远镜。",
+    "options": [
+      "填空1：500"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q98",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "（）美具有很强的变化性，是科技发展水平的表现。",
+    "options": [
+      "填空1：技术"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q99",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "芭蕾成长史上的第一部完整的芭蕾舞剧是《皇后喜剧芭蕾》。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q100",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“唐音”更重人工锤炼，“宋调”为天然。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q101",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "过度的尺度浓缩是中国传统园林的一大弊端。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q102",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "就文学的独创性而言，宋词是宋代文学的代表。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q103",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "串联机器人具有承载能力大、杆件柔性变形小的优点。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q104",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "太阳系的海王星和冥王星是先被观察到而后被理论推导验证的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q105",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1926年毛泽东在广州主办的第六期农民运动讲习所时,特地建议设立了音乐课程。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q106",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "随着新民主主义革命的爆发，美术也从为封建和统治阶级服务的美术变为人民大众服务的美术。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q107",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "欧拉公式被誉为最美公式，数学家评价它是“上帝创造的公式”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q108",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "哲学家黑格尔曾说：“哪有什么胜利可言，挺住意味着一切。”（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q109",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“你若喜爱你自己的价值，你就要为世界创造价值。”这句话是歌德的名言。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q110",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "创意策划、营销宣传、衍生品开发等是一个作品的相关元素。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q111",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“本质论”认为世界的美是上帝创造的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q112",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "遗传和变异是进化的生物学基础，为世界的生物多样性提供了最基本的素材。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q113",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "儒家提倡的“居中不偏，不正不威”指导着我国古代都城形成了宫城居中、轴线对称的布局。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q114",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "解构主义认为可以把理性的结构打碎，呈现混乱破碎的状态，拥有混杂的意义。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q115",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现代艺术主张“内容至上”，强调内容的原创性。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q116",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“人文学科”就是对人的求知和人的知识的研究。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q117",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国传统园林能够在原始的城市化的生活中给人以心灵的释放和艺术的熏陶。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q118",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现代主义电影的开山之作是《公民凯恩》。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q119",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人文科学包括文学、历史、哲学、艺术等学科。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q120",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《睡美人》属于浪漫芭蕾舞剧。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q121",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "道释画是不能解读的，是注重表现境界的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q122",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "金农被曾被评价为“四体书海内第一”，能写楷书、篆书、隶书、草书。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q123",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "历史上的丝绸之路是一成不变的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q124",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "索福克勒斯被称为“悲剧之父”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q125",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "让细胞重新回到原始的状态，有一种方法是进行体细胞核移植，这种方法也被称为“克隆”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q126",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "结合所学课程，芭蕾舞《归来》属于现代芭蕾舞。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q127",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从17世纪的法国规则式园林到18世纪英国的自然风景园，体现出了从权威和几何化的叙事中挣脱出来回归诗性的过程。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q128",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "小篆是秦始武皇统一六国以后使用的文字。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q129",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "书法史上，曾用“如锥画沙，无往不收”来形容张旭草书的用笔。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q130",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "审美价值先于使用价值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q131",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "书法家张瑞图的笔体独特，书风奔逸，运笔变圆转为纵折。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q132",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1877年，德国地理学家李希霍芬首次把汉代中国和中亚南部、西部以及印度之间的丝绸贸易为主的交通路线，称作“丝绸之路”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q133",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "坚持民族文化之魂与真善美的音乐个性是“二胡与世界握手”的精髓所在。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q134",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "浙江杭州西湖孤山西泠印社主要体现了中国传统园林的体感的回归，而不是质感的回归。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q135",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "钢琴被誉为“西方乐器之王”，二胡被誉为是“中国乐器之王”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q136",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“意境”一词出自于韩愈的《诗格》一书。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q137",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "鲍姆嘉通首次提出了“美学”概念，标志这“美学”作为学科的独立。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q138",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "到2008年，世界上已经有超过三分之二的人口居住在城市。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q139",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "敦煌石窟不仅仅包括敦煌市的莫高窟，还包括西千佛洞和瓜州县境内的榆林窟、东千佛洞。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q140",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现代起重机可以搬起2000吨重的化工塔罐体现了出机械力量之美。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q141",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "三花猫一般为雌性，红绿色盲的人群中女性的比例高于男性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q142",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "年画娃娃是具有符号化的形象，不能随意变化。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q143",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“乐”是由“音”组成的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q144",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "设计利用创造力来解决问题和共同创造解决方案，使产品、系统、服务或商业变得更好。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q145",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "故事依据主题和题材可以分为爱情、家庭、战争、科幻、神话、历史故事等。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q146",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "柏拉图最早提出了“美是什么”这一问题，他认为真正的美是美的理式。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q147",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“基因”一词是由遗传学家摩尔根所提出。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q148",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "亚里士多德提出“美是整一”这一观点。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q149",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "延安鲁艺的创办为我国美术教育开辟了与革命实际相结合的道路。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q150",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "著名学者钱钟书先生曾在《谈艺录》中说：“唐诗多以丰神情韵擅长，宋诗多以筋骨思理见胜。”（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q151",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《说园》一书的作者是建筑学家冯纪忠。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q152",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "二胡的声音是最接近人声的，也是最能表达我们的喜怒哀乐的乐器。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q153",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "同济大学原创戏剧三部曲有《同舟共济》《国之英豪》《铸诗成剑》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q154",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "德国哲学家康德曾说：“音乐是流动的建筑，建筑是凝固的音乐。”（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q155",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "怀素是唐代杰出的书法家，史称“草圣”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q156",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "世界上第一台机器人是美国Argonne国家实验室设计的连杆关节型主从式遥操作机器人。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q157",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "创造的灵感只能从当下新兴的生活和趋势中获得，而不能从过去历史的生活形成的艺术形象中获得。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q158",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "宇宙感让我们具备超越性、自由性和非功利性。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q159",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "工业社会中，技术美主要指现代科技在大规模批量化机器生产中的应用所创造出来的美的形式。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q160",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从事自然科学工作不需要学习人文艺术。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q161",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "不同人群的生活方式以及个性需求是决定时尚的不断变迁和丰富程度的主要原因。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q162",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "内容是影视作品的灵魂，影视作品的内容和形式都是为其服务的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q163",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "形式美是通过设计作品的形式来表现功能目的性。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q164",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合所学课程，简述著名戏剧家莎士比亚的作品。",
+    "options": [
+      "莎士比亚的悲剧有《麦克白》《罗密欧与朱丽叶》《哈姆雷特》等；喜剧有《第十二夜》《仲夏夜之梦》《威尼斯商人》等；历史剧有《亨利四世》《亨利五世》《亨利六世》等。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q165",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合设计之美的课程，简述设计的结果和目标。",
+    "options": [
+      "形式美、功能美、技术美和生态美是设计的结果。以美怡情、以美储善、以美启真和以美达仁是设计的目标。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q166",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合所学课程，简述有哪些学习人文艺术的方式？",
+    "options": [
+      "学习人文艺术的方式有阅读、行路、体验、习得、听课等。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q167",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合机械之美课程，简述机械自动化生产经历了哪五个阶段？",
+    "options": [
+      "第一阶段是刚性自动化；第二阶段是数控加工；第三阶段是柔性制造；第四阶段是计算机集成制造系统（CIMS）；第五阶段是智能制造系统（IMS）。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q168",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合所学课程，简述中国古典美学思想的基本特征。",
+    "options": [
+      "中国古典美学思想的基本特征是始终坚持天人合一，即从人与自然、个体与社会的一体圆融关系着眼，探求审美现象的根源、实质和意义。在一定意义上天人合一体现了中国古典美学的内在精神和主导思想线索。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q169",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合数理之美课程，简述数理之美表现在哪些方面？",
+    "options": [
+      "数理之美表现在逻辑美、形式美、抽象美、自然美、艺术美、应用美。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q170",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合所学课程，简述影视评价的标准的种类。",
+    "options": [
+      "影视评价的标准包括：政治标准、道德标准、艺术标准、技术标准、商业标准。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q171",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "结合本课程，简述“人权”的内容。",
+    "options": [
+      "人权包括个人权利和个人观念两个部分。个人权利是生而有之的权利，包括生命权、自由权和财产权三个不分离的部分。个人观念的含义是尊重每一个人，任何人不能损害他人的利益。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-98bb8896f4f400b0f2858590e97f6140-Q172",
+    "lectureId": 1
+  }
+]

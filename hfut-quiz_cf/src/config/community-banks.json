@@ -342,5 +342,29 @@
     "source": "自测",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-98bb8896f4f400b0f2858590e97f6140",
+    "name": "大学美育（同济大学版）",
+    "shortName": "大学美育（同济大学版）",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 172 道题",
+    "file": "community-98bb8896f4f400b0f2858590e97f6140.json",
+    "questionCount": 172,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "leisure",
+    "source": "自测",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

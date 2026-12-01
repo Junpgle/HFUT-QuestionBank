@@ -345,6 +345,7 @@ app.post('/api/sync-all', async (c) => {
     const readResults = readTasks.length ? await c.env.DB.batch(readTasks) : [];
     let idx = 0;
     const responsePayload = { success: true, statsAck: attemptStats.ack };
+    responsePayload.resourceStatus=guardState;
     if(guardState.level<1){
       const onlineRow = readResults[idx++]?.results?.[0];
       responsePayload.onlineCount=onlineRow?.count||0;
@@ -537,7 +538,7 @@ app.post('/api/login', async (c) => {
     const privacy=await readPrivacyStatus(c.env.DB,user.id);
     if(guardState.level>=1||!privacy.accepted||!privacy.cloudSync){
       c.header('Cache-Control','no-store');
-      return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null});
+      return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null,resourceStatus:guardState});
     }
     // 优化 3: 登录时捎带进度数据 + 首次心跳 + 在线人数 + 版本信息
     const now = new Date().toISOString();
@@ -560,7 +561,8 @@ app.post('/api/login', async (c) => {
       privacy,
       initialProgress: formatProgressRow(progress),
       onlineCount: onlineRow?.count || 0,
-      appVersion: versionRow ? { success: true, ...versionRow } : null
+      appVersion: versionRow ? { success: true, ...versionRow } : null,
+      resourceStatus: guardState
     });
   } catch {
     return c.json({ error: '登录服务暂时不可用，请稍后重试',code:'AUTH_BACKEND_UNAVAILABLE' }, 503);

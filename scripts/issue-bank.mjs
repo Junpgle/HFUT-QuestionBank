@@ -21,9 +21,11 @@ export function parseIssue(issue){
  const field=k=>(fields.get(k)||[]).join('\n').trim();
  check(field('投稿确认')===consent,'请勾选投稿确认');
  const attribution=field('题库署名');
- check(['GitHub 用户名','题库内匿名'].includes(attribution),'请选择题库署名');
  const login=issue.user?.login||'';
- const contributor=attribution==='GitHub 用户名'&&/^[\p{L}\p{N}_ -]{1,24}$/u.test(login)&&!/\d{8,}/.test(login)?login:'';
+ // 兼容旧版下拉表单：旧的“GitHub 用户名”仍映射到提交者账号，“题库内匿名”仍为空。
+ const contributor=attribution==='GitHub 用户名'
+  ?(/^[\p{L}\p{N}_ -]{1,24}$/u.test(login)&&!/\d{8,}/.test(login)?login:'')
+  :attribution==='题库内匿名'?'':attribution;
  const file=field('题库文件');
  // 只接受单一 GitHub 上传附件，不处理任意外链、HTML 或用户提供的文件路径。
  const m=file.match(/^\[[^\]\r\n]+\]\((https:\/\/github\.com\/user-attachments\/files\/[0-9]+\/[A-Za-z0-9_.%~-]+)\)$/);

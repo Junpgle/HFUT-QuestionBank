@@ -62,7 +62,7 @@
 | [地学景观探秘·审美·文化](hfut-quiz_cf/public/community-987df2f3acbf3f0aa306c396847533ec.json) | 公共课程 | 338 题 | 学习通自测 | 皖岁爷 |
 | [汉语综合能力实训](hfut-quiz_cf/public/community-b34ff4c767024c56841825ef53046ac6.json) | 公共课程 | 219 题 | 自测 | 六十元 |
 | [大学美育（同济大学版）](hfut-quiz_cf/public/community-98bb8896f4f400b0f2858590e97f6140.json) | 公共课程 | 172 题 | 自测 | leisure |
-| [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 条小条 |
+| [宋崇导演教你拍摄微电影](hfut-quiz_cf/public/community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json) | 公共课程 | 364 题 | 学习通·学生自测 | 盛夏 |
 | [中华传统文化之戏曲瑰宝](hfut-quiz_cf/public/community-8b26474390b446aaeaa89abade301fd5.json) | 公共课程 | 249 题 | 自测 | Chordilyyy |
 | [中国名画与中华文化](hfut-quiz_cf/public/community-22a7eb221e8f0efa341a26f7b996065e.json) | 公共课程 | 161 题 | 自测 | Chordilyyy |
 | [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 公共课程 | 206 题 | 自测 | 来财 |

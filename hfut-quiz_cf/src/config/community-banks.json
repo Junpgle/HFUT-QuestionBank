@@ -318,5 +318,29 @@
     "source": "学习通自测",
     "license": "允许非商业公开分享",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-b34ff4c767024c56841825ef53046ac6",
+    "name": "汉语综合能力实训",
+    "shortName": "汉语综合能力实训",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 219 道题",
+    "file": "community-b34ff4c767024c56841825ef53046ac6.json",
+    "questionCount": 219,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "六十元",
+    "source": "自测",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

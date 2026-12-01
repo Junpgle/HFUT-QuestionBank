@@ -25,6 +25,7 @@ function resourceGuardThreshold(endpoint, method) {
   if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path)) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
   if (['/register','/verify-email'].includes(path) || path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
+  if (!['/login','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
   return null;
 }
 

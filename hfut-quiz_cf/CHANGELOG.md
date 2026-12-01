@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.26.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.25.1...v5.26.0) (2026-12-01)
+
+
+### Features
+
+* **about:** add project page and contributor acknowledgements ([03b96ee](https://github.com/Junpgle/HFUT-QuestionBank/commit/03b96eec4334f9654ec63fa6944c4b41a98e7ea4))
+
+
+### Bug Fixes
+
+* **about:** keep contributor jump within hash route ([c7be8fb](https://github.com/Junpgle/HFUT-QuestionBank/commit/c7be8fb4c304e3542cdf249923cb1ba20ebd8a69))
+
 ## [5.25.1](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.25.0...v5.25.1) (2026-12-01)
 
 
@@ -440,4 +452,3 @@
 ## Changelog
 
 从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
-

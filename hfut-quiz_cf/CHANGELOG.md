@@ -120,7 +120,7 @@
 
 感谢以下贡献者为本次版本的题库建设提供支持：
 
-- 条小条
+- 盛夏
 - Chordilyyy
 
 ## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)
@@ -452,3 +452,4 @@
 ## Changelog
 
 从 v5.5.0 起，后续前端版本由 Release Please 管理。既有版本历史见 [历史更新日志](../docs/changelog.md)。
+

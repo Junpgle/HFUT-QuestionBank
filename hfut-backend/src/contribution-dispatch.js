@@ -1,19 +1,54 @@
-// 仅唤醒固定 main 工作流；投稿内容、用户 ID 和其他凭据不发给 GitHub。
+// 只唤醒固定 main 工作流，不发送投稿内容、用户 ID 或其他凭据。
 const endpoint='https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/bank-contributions.yml/dispatches';
-export async function dispatchBankContribution(env,fetcher=fetch){
- const token=env?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
- if(typeof token!=='string'||!token.trim())return 'manual';
- try{
-  const r=await fetcher(endpoint,{
-   method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
-   headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Qbank-contribution-dispatch'},
-   body:JSON.stringify({ref:'main'})
-  });
-  if(r.ok)return 'requested';
-  console.warn('[bank-contributions] workflow dispatch rejected:',r.status);
- }catch{
-  console.warn('[bank-contributions] workflow dispatch unavailable');
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const header=(r,name)=>r.headers?.get?.(name)??null;
+function classify(r){
+ const status=r.status,retryAfter=header(r,'retry-after');
+ if(status===429||(status===403&&(retryAfter!==null||header(r,'x-ratelimit-remaining')==='0')))return {reason:'rate_limited',retryable:true,retryAfter,reset:header(r,'x-ratelimit-reset')};
+ if(status===401)return {reason:'invalid_credentials',retryable:false};
+ if(status===403)return {reason:'forbidden',retryable:false};
+ if(status===404)return {reason:'workflow_or_access_not_found',retryable:false};
+ if(status===408||status>=500)return {reason:'upstream_unavailable',retryable:true};
+ return {reason:'request_rejected',retryable:false};
+}
+function retryDelay(failure,attempt,now){
+ const fallback=attempt*500;
+ if(failure.retryAfter!=null){
+  const numeric=Number(failure.retryAfter);
+  const delay=Number.isFinite(numeric)?numeric*1000:Date.parse(failure.retryAfter)-now;
+  return Number.isFinite(delay)?Math.max(fallback,delay):Infinity;
  }
- // D1 已持久化成功；不要把通知失败伪装成投稿失败，否则用户可能重复提交。
+ if(failure.reset&&Number.isFinite(Number(failure.reset)))return Math.max(fallback,Number(failure.reset)*1000-now);
+ // 未给出重试时间的限流由独立定时补偿接管。
+ return failure.reason==='rate_limited'?Infinity:fallback;
+}
+export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,now=Date.now,logger=console}={}){
+ const token=env?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
+ // 仅记录受控枚举、次数、HTTP 状态，不记录响应正文、异常原文、请求头、投稿内容或密钥。
+ const log=(reason,attempt,status=null)=>logger.warn('[bank-contributions] workflow dispatch',{reason,attempt,status});
+ if(typeof token!=='string'||!token.trim()){log('missing_token',0);return 'manual';}
+ const deadline=now()+12000;
+ for(let attempt=1;attempt<=3;attempt++){
+  const remaining=deadline-now();
+  if(remaining<=0)break;
+  let failure,status=null;
+  try{
+   const r=await fetcher(endpoint,{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(Math.max(1,Math.min(5000,Math.floor(remaining)))),
+    headers:{Authorization:'Bearer '+token.trim(),Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Qbank-contribution-dispatch'},
+    body:JSON.stringify({ref:'main'})
+   });
+   if(r.ok)return 'requested';
+   status=r.status;failure=classify(r);
+  }catch(error){
+   failure={reason:error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'network_error',retryable:true};
+  }
+  log(failure.reason,attempt,status);
+  if(!failure.retryable||attempt===3)break;
+  const delay=retryDelay(failure,attempt,now());
+  if(!Number.isFinite(delay)||delay>2000||now()+delay>=deadline)break;
+  await sleep(delay);
+ }
+ // D1 已持久化；通知失败不撤销投稿。独立定时工作流负责恢复积压。
  return 'manual';
 }

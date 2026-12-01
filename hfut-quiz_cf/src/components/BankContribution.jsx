@@ -62,7 +62,7 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
    const {submission}=validateSubmission({name:target?.name||name,category:target?.category||category,targetSubject,sourceType,source,license,contributor:attribution.contributor,hasRights:rights,publishConsent:consent,questions:report.questions});
    const r=await api.request(targetSubject?'/bank-contributions/append':'/bank-contributions','POST',submission);
    if(!r?.success||(targetSubject&&r.targetSubject!==targetSubject))throw Error('未确认投稿成功，请重试');
-   if(fromExtension)clearExtensionDraft();setHasExtension(false);setSent(true);setMessage(r.reviewTrigger==='manual'?'投稿已保存，自动审核暂未启动。维护者可手动处理，请在账号与数据中查看状态。':'投稿已提交。请在账号与数据中查看审核状态。');
+   if(fromExtension)clearExtensionDraft();setHasExtension(false);setSent(true);setMessage(r.reviewTrigger==='manual'?'投稿已保存，自动审核暂未启动。系统将定期检查积压投稿，维护者也可手动处理，请在账号与数据中查看状态。':'投稿已提交。请在账号与数据中查看审核状态。');
   }catch(e){setMessage(targetSubject&&e.status===404?'增量投稿服务尚未部署，请联系维护者或稍后重试。':e.message||'投稿失败');}
   finally{setBusy(false);}
  };

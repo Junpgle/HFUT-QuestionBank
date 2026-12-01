@@ -29,3 +29,8 @@ namespace_id = "2026113002"
 limit = 5
 period = 60
 
+# 保留投稿触发诊断日志，不采集自动请求调用日志。
+[observability.logs]
+enabled = true
+invocation_logs = false
+head_sampling_rate = 1

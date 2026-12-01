@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.22.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.21.0...v5.22.0) (2026-12-01)
+
+
+### Features
+
+* **banks:** 新增《绘画里的中国：走进大师与经典》题库（206 题） ([430c8a3](https://github.com/Junpgle/HFUT-QuestionBank/commit/430c8a33889a5a3d6245bc262085216f60baba98))
+* **banks:** 新增《绘画里的中国：走进大师与经典》题库（206 题） ([06be7d7](https://github.com/Junpgle/HFUT-QuestionBank/commit/06be7d77a1cd4f9d755b37f9ab858eb251d0cf6a))
+
 ## [5.21.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.20.0...v5.21.0) (2026-12-01)
 
 

@@ -47,14 +47,6 @@ jobs:
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$work/release-notes.md"
             echo "Updated $tag contributor section"
           done < <(jq -c '.updates[]' "$work/updates.json")
-          jq -r '.changelog' "$work/updates.json" > hfut-quiz_cf/CHANGELOG.md
-          if ! git diff --quiet -- hfut-quiz_cf/CHANGELOG.md; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add hfut-quiz_cf/CHANGELOG.md
-            git commit -m "docs: 同步版本题库贡献者署名"
-            git push origin HEAD:main
-          fi
   deploy:
     if: needs.release.outputs.released == 'true'
     needs: release

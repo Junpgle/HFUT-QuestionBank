@@ -222,7 +222,7 @@ function ResourceStatusSection() {
   const hasMetrics = monitorReady && !!metrics;
   const riskPercent = metrics ? Number(metrics.riskRatio) * 100 : NaN;
   const actualPercent = metrics ? Number(metrics.actualRatio) * 100 : NaN;
-  const levelTone = resourceStatus?.stale
+  const levelTone = !monitorReady || resourceStatus?.stale
     ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200'
     : level === 0
       ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200'
@@ -273,6 +273,10 @@ function ResourceStatusSection() {
             {resourceError && !resourceStatus ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                 暂时无法读取后端监控状态。这里不会把监控不可用误显示成 0% 或正常运行。
+              </p>
+            ) : resourceError ? (
+              <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                本次重新读取失败，以下显示的是上一次成功读取的监控快照。
               </p>
             ) : !monitorReady ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
@@ -374,7 +378,7 @@ function ResourceStatusSection() {
         <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">资源保护等级与影响</h3>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {RESOURCE_LEVELS.map(item => {
-            const active = monitorReady && level === item.level;
+            const active = !!resourceStatus && level === item.level && (monitorReady || level > 0);
             return (
               <article key={item.level} className={'rounded-2xl border p-3.5 transition-colors ' + (active ? item.tone + ' ring-1 ring-current/10' : 'border-slate-200/80 bg-white/70 dark:border-slate-800 dark:bg-slate-900/60')}>
                 <div className="flex items-center justify-between gap-2">

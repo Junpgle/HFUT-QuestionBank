@@ -100,7 +100,8 @@ export function ConsentGate({children}){
     // Users without a cached consent see the local-consent dialog below.
     // Only previously cloud-enabled users need the additional status notice.
     if(cachedValid&&!intentionalLocalMode){
-     setShowCloudSyncPausedNotice(current=>current||shouldShowBackendNoticeOnce());
+     const shouldShowNotice=shouldShowBackendNoticeOnce();
+     setShowCloudSyncPausedNotice(current=>current||shouldShowNotice);
     }else{
      setShowCloudSyncPausedNotice(false);
     }
@@ -120,7 +121,8 @@ export function ConsentGate({children}){
    // A local-only choice is not evidence of an outage. For users with no
    // cached consent, the confirmation dialog already explains the fallback.
    if(cachedValid&&!intentionalLocalMode){
-    setShowCloudSyncPausedNotice(current=>current||shouldShowBackendNoticeOnce());
+    const shouldShowNotice=shouldShowBackendNoticeOnce();
+     setShowCloudSyncPausedNotice(current=>current||shouldShowNotice);
    }else{
     setShowCloudSyncPausedNotice(false);
    }

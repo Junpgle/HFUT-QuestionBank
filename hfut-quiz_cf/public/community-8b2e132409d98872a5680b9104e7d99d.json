@@ -1,0 +1,3322 @@
+[
+  {
+    "type": "single",
+    "question": "国产95式4管25mm自行高炮系统除了携带4门25mm机关炮，还配备有4枚（）。",
+    "options": [
+      "榴弹",
+      "穿甲弹",
+      "防空导弹",
+      "烟幕弹"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：高射炮的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列不是自行炮的三种类型的是哪一项？（）",
+    "options": [
+      "履带式自行炮",
+      "牵引炮",
+      "轮式自行炮",
+      "车载炮"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：李魁武院士谈榴弹炮的发展趋势",
+    "explanation": "自行和牵引是两个类别",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q2",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "朱德元帅在哪里打响了“中国革命第一枪”？（）",
+    "options": [
+      "武汉",
+      "井冈山",
+      "西安",
+      "南昌"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "红色故事：朱德元帅与“中国革命第一枪”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q3",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项不是静电危害的三个基本条件？（）",
+    "options": [
+      "能量耦合通道",
+      "静电放电敏感器件及装置等",
+      "可靠接地装置",
+      "危险静电源"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "院士访谈：刘尚合院士谈常规弹药防静电安全",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q4",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "下列对于国产新型AR-3火箭炮描述错误的是（）。",
+    "options": [
+      "口径330毫米",
+      "220公里的射程",
+      "具备打击移动目标的能力",
+      "采用制导火箭弹"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：享誉世界的国产63式火箭炮",
+    "explanation": "370mm",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q5",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "下列哪一种战略导弹的飞行弹道会存在自由抛物体轨迹飞行？（）",
+    "options": [
+      "战略巡航导弹",
+      "战略制导导弹",
+      "战略弹道导弹",
+      "以上都是"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：战略导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q6",
+    "lectureId": 6
+  },
+  {
+    "type": "single",
+    "question": "以下关于导弹与火炮的区别说法有误的是（）。",
+    "options": [
+      "导弹出现后，中大口径的火炮受到严重威胁。",
+      "导弹的精度更好",
+      "导弹的造价更贵",
+      "导弹的效费更高"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "院士访谈：李魁武院士谈高射炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q7",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "国产54式手枪是使用（）毫米口径的子弹。",
+    "options": [
+      "9",
+      "11.7",
+      "7.62",
+      "5.56"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "实践教学：国产54式手枪拆装实验",
+    "explanation": "前后视频容易选9mm",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q8",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "国产125毫米尾翼稳定破甲弹采用前张式尾翼，炮弹发射过程中是利用（）来展开尾翼的。",
+    "options": [
+      "电子助力",
+      "机械弹簧",
+      "记忆金属材料",
+      "压力差"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "实践教学：国产125毫米破甲弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q9",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "1967年6月17日，我国（）。",
+    "options": [
+      "第一颗原子弹爆炸成功",
+      "第一颗装有核弹头的地地导弹飞行爆炸成功",
+      "第一颗人造卫星发射成功",
+      "第一颗氢弹空爆试验成功"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国故事：让中华民族为之骄傲的“两弹一星”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q10",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "杨绍卿团队成功开辟了我国（）技术领域的全新天地。（）",
+    "options": [
+      "穿甲弹",
+      "榴弹",
+      "末敏弹",
+      "钨弹"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "军工故事：横空出世的中国“末敏弹”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q11",
+    "lectureId": 11
+  },
+  {
+    "type": "single",
+    "question": "朵英贤院士认为他所带领的团队所体现的革命精神可以用八个字的代替，那就是“百折不挠，（）”。",
+    "options": [
+      "坚韧不拔",
+      "自力更生",
+      "吃苦耐劳",
+      "勤俭节约"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：朵英贤院士谈冲锋枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q12",
+    "lectureId": 12
+  },
+  {
+    "type": "single",
+    "question": "钨弹和贫铀弹的炮弹初速可以达到（）。",
+    "options": [
+      "1650-1800米/秒",
+      "2150-2300米/秒",
+      "2450-2800米/秒",
+      "2500-2750米/秒"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：王哲荣院士谈装甲防护与反装甲弹药的发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q13",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "哪一场战争是新中国的立国之战，是中国人民站起来的标志？（）",
+    "options": [
+      "中印边境自卫反击战",
+      "中苏珍宝岛战役",
+      "抗美援朝战争",
+      "抗美援越战争"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "红色故事：孤胆英雄刘光子与50式冲锋枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q14",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "（）的发展是改变战争形态的主要因素。",
+    "options": [
+      "侦察技术",
+      "通讯技术",
+      "武器装备",
+      "军队素质"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "红色故事：英雄机枪手徐泽贵与56式轻机枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q15",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "国产95式步枪研制时选定制造材料的性质是（）材料。",
+    "options": [
+      "热塑性",
+      "热固性",
+      "聚氨酯",
+      "以上都不是"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：朵英贤院士谈步枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q16",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "当前世界上最为先进的炮射末敏弹是哪个国家生产的？（）",
+    "options": [
+      "德国",
+      "美国",
+      "俄罗斯",
+      "法国"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：末敏弹的作用原理和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q17",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "美国民兵3洲际弹道导弹发射过程中，在经历第几级分离后，开始由轨道机动载具进行机动？（）",
+    "options": [
+      "第一级",
+      "第二级",
+      "第三级",
+      "第四级"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：战略导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q18",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "下列对于我国鹰击-62反舰导弹的技术数据描述有误的是（）。",
+    "options": [
+      "射程280km",
+      "弹长6.1m",
+      "弹径0.54m",
+      "中段为主动雷达制导"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：反舰导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q19",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "对于破甲弹来说，在气体流汇集过程中，总会出现直径最小、能量密度最高的气体流断面，该断面常称为“（）”。",
+    "options": [
+      "高能点",
+      "破甲点",
+      "穿透点",
+      "焦点"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：破甲弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q20",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "小口径迫击炮和中口径迫击炮的分界线是（）毫米。",
+    "options": [
+      "40",
+      "50",
+      "60",
+      "70"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：迫击炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q21",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "下列对迫击炮的基本描述错误的是哪一项？（）",
+    "options": [
+      "射角大",
+      "炮身短",
+      "弹道弧线高",
+      "初速高"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：迫击炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q22",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "国产56式轻机枪在结构上比国产85式冲锋枪多了下列哪一个零部件？（）",
+    "options": [
+      "枪管",
+      "枪架",
+      "机匣",
+      "瞄准装置"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "实践教学：国产56式轻机枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q23",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "以下关于防空导弹型号和对应国家匹配有误的是（）。",
+    "options": [
+      "爱国者3--美国",
+      "S400--俄罗斯",
+      "箭-2--印度",
+      "HQ--中国"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：防空导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q24",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "一般复杂的远程导弹武器系统由五大系统组成，其中哪个系统是核心系统？（）。",
+    "options": [
+      "指控系统",
+      "发射系统",
+      "导弹系统",
+      "技术支援系统",
+      "任务规划系统"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "院士访谈：刘永才院士谈导弹武器的作战原理",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q25",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "朵英贤院士是（）枪族的总设计师，被誉为“中国枪王”。",
+    "options": [
+      "92式",
+      "95式",
+      "81式",
+      "54式"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：朵英贤院士谈手枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q26",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "以下关于大口径迫击炮的特点说法有误的是（）。",
+    "options": [
+      "射程近",
+      "炮身长",
+      "炮弹重",
+      "采用后装式炮身"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：迫击炮的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q27",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "步枪种类、型号很多，AUG突击步枪是哪个国家的型号？（）",
+    "options": [
+      "英国",
+      "奥地利",
+      "德国",
+      "中国"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：步枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q28",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "旋转稳定超速脱壳穿甲弹的穿甲威力由于与（）有关，因而受到飞行稳定性的限制。",
+    "options": [
+      "弹长",
+      "风速",
+      "射击角度",
+      "风帽"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：穿甲弹的作用原理和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q29",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "警用手枪在满装枪弹后的总质量比军用手枪略低，约为（）。",
+    "options": [
+      "600g",
+      "800g",
+      "1000g",
+      "1200g"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：手枪的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q30",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "1962年，地空导弹二营伪装成地质勘探队，在（）设伏，击落了U-2侦察机。",
+    "options": [
+      "南昌",
+      "广州",
+      "漳州",
+      "上海"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：我军用导弹游击战击落美制U-2高空侦察机",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q31",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "机枪的口径一般不超过（）mm。",
+    "options": [
+      "8",
+      "12",
+      "15",
+      "18"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：机枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q32",
+    "lectureId": 31
+  },
+  {
+    "type": "single",
+    "question": "下列对于贫铀合金更适合做穿甲弹的原因描述正确的是（）。",
+    "options": [
+      "其侵彻能力高于钨合金50%",
+      "其密度是钢材料的2.5倍",
+      "在穿甲过程中可以升华，增加毁伤能力",
+      "贫铀合金材料耐储存"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "实践教学：国产71式100毫米脱壳穿甲弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q33",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "“历史雄辩的证明：西方侵略者几百年来只要在东方海岸线上架起几尊大炮就可以霸占一个国家的时代一去不复返了”这句历史名言出自下列哪一位伟人？（）",
+    "options": [
+      "毛泽东",
+      "彭德怀",
+      "朱德",
+      "邓小平"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "红色故事：孤胆英雄刘光子与50式冲锋枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q34",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "目前世界各国装备的步枪种类、型号很多，下列哪一种型号的步枪是奥地利装备的步枪？（）",
+    "options": [
+      "SA80",
+      "HKG35",
+      "QBZ95",
+      "AUG"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：步枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q35",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "当前著名的冲锋枪中，QCW05式是哪个国家生产的？（）",
+    "options": [
+      "中国",
+      "美国",
+      "比利时",
+      "瑞士"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：冲锋枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q36",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "对越自卫反击战中，越军装备的56式机枪主要来源是（）。",
+    "options": [
+      "我国早期无偿援助",
+      "战场缴获",
+      "走私",
+      "仿制"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：英雄机枪手徐泽贵与56式轻机枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q37",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "自动步枪每分钟能发射的弹药量是多少？（）",
+    "options": [
+      "35-40发",
+      "80-100发",
+      "120-140发",
+      "150-200发"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：步枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q38",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "在解放战争中使用的“炸药包投射器”和“圆盘药炮弹”是谁研制的？（）",
+    "options": [
+      "李二喜",
+      "魏增祥",
+      "刘鼎",
+      "彭德怀"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "军工故事：军工泰斗刘鼎的迫击炮情缘",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q39",
+    "lectureId": 35
+  },
+  {
+    "type": "single",
+    "question": "装有敏感子弹药的母弹在目标区域上空预定高度点燃抛射药，将敏感子弹从弹体（）抛出。",
+    "options": [
+      "头部",
+      "尾部",
+      "中部",
+      "以上都是"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：末敏弹的作用原理和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q40",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "末端防空，比如30公里以内特别是10公里以内，主要依靠的是（）。",
+    "options": [
+      "飞机",
+      "导弹",
+      "火炮",
+      "无人机"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "院士访谈：李魁武院士谈高射炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q41",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "下列防空导弹型号中，属于中低空近程导弹类型的是（）。",
+    "options": [
+      "红旗-7",
+      "海红旗-10",
+      "红旗-18",
+      "SA-n-4"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：防空导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q42",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "1941年3月，八路军在（）根据地开办了地雷训练班。",
+    "options": [
+      "井冈山",
+      "太行山",
+      "大别山",
+      "陕甘宁"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国故事：感动中国的排雷英雄杜富国",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q43",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "与榴弹炮相比，下列是高射炮特有的设备的是哪一项？（）",
+    "options": [
+      "搜索雷达",
+      "炮闩",
+      "平衡机",
+      "方向机"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：高射炮的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q44",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "国产1130高射炮射速高达每分钟（）发。",
+    "options": [
+      "3000",
+      "5000",
+      "8000",
+      "10000"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：高射炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q45",
+    "lectureId": 38
+  },
+  {
+    "type": "single",
+    "question": "下列对于我国第一代“红箭-73”反坦克导弹的描述错误的是（）。",
+    "options": [
+      "采用目视瞄准",
+      "采用三点法导引",
+      "采用目视跟踪",
+      "采用红外传输"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "实践教学：国产红箭73反坦克导弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q46",
+    "lectureId": 39
+  },
+  {
+    "type": "single",
+    "question": "下列对于穿甲弹的概念描述不正确的是（）。",
+    "options": [
+      "穿甲弹依靠自身的动能来穿透并毁伤装甲目标",
+      "穿甲弹直射距离大、初速高",
+      "穿甲弹可配备于舰艇上",
+      "穿甲弹主要用于破坏坚固防御工事"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：穿甲弹的概念和发展史",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q47",
+    "lectureId": 40
+  },
+  {
+    "type": "single",
+    "question": "榴弹炮的射角范围一般是（）度。",
+    "options": [
+      "-10至80",
+      "10至80",
+      "5至75",
+      "-5至75"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：榴弹炮的概念和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q48",
+    "lectureId": 41
+  },
+  {
+    "type": "single",
+    "question": "国产54式手枪的有效射程是（）。",
+    "options": [
+      "20",
+      "30",
+      "40",
+      "50"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "实践教学：国产54式手枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q49",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "“红箭”系列反坦克导弹中，（）反坦克导弹参加了抗战胜利70周年阅兵、建军90周年沙场阅兵、建国70周年大阅兵。",
+    "options": [
+      "红箭-8",
+      "红箭-9",
+      "红箭-10",
+      "红箭-12"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国故事：领先世界的国产红箭系列反坦克导弹",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q50",
+    "lectureId": 42
+  },
+  {
+    "type": "single",
+    "question": "我国第一代反舰导弹主要是仿制（）的“冥河”反舰导弹。（）",
+    "options": [
+      "美国",
+      "德国",
+      "苏联",
+      "俄罗斯"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国故事：海上惊雷国产“鹰击”系列反舰导弹",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q51",
+    "lectureId": 43
+  },
+  {
+    "type": "single",
+    "question": "设某破甲弹的速度达到了8000m/s，则该破甲弹属于哪一种聚能侵彻体类型？（）",
+    "options": [
+      "聚能杆式弹丸",
+      "聚能射流",
+      "爆炸成型弹丸",
+      "以上都不是"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：破甲弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q52",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "我军炮兵攻击在我国长江横行霸道的英国紫石英号军舰所采用的榴弹炮是多大口径的？（）",
+    "options": [
+      "105毫米",
+      "120毫米",
+      "155毫米",
+      "180毫米"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：解放军炮击英国“紫石英”号军舰",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q53",
+    "lectureId": 44
+  },
+  {
+    "type": "single",
+    "question": "下列哪个模块不属于导弹系统中的制导系统？（）。",
+    "options": [
+      "末制导",
+      "发动机",
+      "高度表",
+      "驾驶仪"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：刘永才院士谈导弹武器的作战原理",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q54",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "我国第一颗原子弹爆炸成功是在（）。",
+    "options": [
+      "1964年",
+      "1965年",
+      "1966年",
+      "1967年"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：让中华民族为之骄傲的“两弹一星”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q55",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "世界上第一个用防空导弹击落飞机的国家是（）。",
+    "options": [
+      "美国",
+      "中国",
+      "意大利",
+      "土耳其"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "红色故事：我军用导弹游击战击落美制U-2高空侦察机",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q56",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "破甲战斗部之所以能够击穿装甲，得益于带凹槽装药爆炸时的（）效应。",
+    "options": [
+      "高温",
+      "热熔",
+      "聚能",
+      "空间"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "理论教学：破甲弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q57",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "中国61式双管37毫米舰炮的有效射程为（）。",
+    "options": [
+      "3400米",
+      "4100米",
+      "5300米",
+      "6000米"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：1974年西沙海战中“小艇打大舰”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q58",
+    "lectureId": 45
+  },
+  {
+    "type": "single",
+    "question": "中小口径的迫击炮普遍采用（）炮身。",
+    "options": [
+      "前装式",
+      "分段式",
+      "后装式",
+      "以上都可以"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：迫击炮的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q59",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "下列哪些武器装备不是高射炮的主要攻击目标？（）",
+    "options": [
+      "直升机",
+      "坦克",
+      "飞机",
+      "巡航导弹"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：高射炮的概念、特点和分类",
+    "explanation": "必要时可以攻击地面目标，但地面目标不是主要攻击目标",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q60",
+    "lectureId": 38
+  },
+  {
+    "type": "single",
+    "question": "美国M898式“萨达姆”155mm末敏弹的敏感装置中，不存在下列的哪一种设备？（）",
+    "options": [
+      "主动式毫米波探测器",
+      "被动式毫米波探测器",
+      "红外探测器",
+      "磁力探测器"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "理论教学：末敏弹的作用原理和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q61",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "1949年4月，渡江战役前夕，我中国人民解放军向外国军舰发出最后通牒，要求一切外国军舰，必须在（）之前撤离长江水域。",
+    "options": [
+      "4月10日",
+      "4月15日",
+      "4月20日",
+      "4月30日"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "红色故事：解放军炮击英国“紫石英”号军舰",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q62",
+    "lectureId": 44
+  },
+  {
+    "type": "single",
+    "question": "中国航天日是哪一天？（）",
+    "options": [
+      "2月17日",
+      "4月24日",
+      "6月18日",
+      "10月12日"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：刘永才院士谈导弹武器的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q63",
+    "lectureId": 46
+  },
+  {
+    "type": "single",
+    "question": "“红箭-73”反坦克导弹的破甲战斗部采用的是（）。",
+    "options": [
+      "圆形装药",
+      "锥形装药",
+      "方形装药",
+      "菱形装药"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "实践教学：国产红箭73反坦克导弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q64",
+    "lectureId": 39
+  },
+  {
+    "type": "multiple",
+    "question": "李魁武院士认为未来加榴炮的发展方向包括（）。",
+    "options": [
+      "加大射程",
+      "增大威力",
+      "提高毁伤效能",
+      "减小体积"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：李魁武院士谈榴弹炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q65",
+    "lectureId": 2
+  },
+  {
+    "type": "multiple",
+    "question": "用于毁伤坦克和其他装甲目标的战术导弹成为反坦克导弹，那么反坦克导弹除了攻击坦克以外还可以攻击下列哪些目标？（）",
+    "options": [
+      "深海潜艇",
+      "水面舰艇",
+      "防御工事",
+      "桥梁"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：反坦克导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q66",
+    "lectureId": 47
+  },
+  {
+    "type": "multiple",
+    "question": "下列描述拆解国产56式自动步枪的“枪机”的步骤正确的有哪些？（）",
+    "options": [
+      "将拉机柄向后将枪机及枪机框拉到最后方位置",
+      "从上方位置取出枪机框",
+      "将枪机向后推到位",
+      "枪机旋转180°并向前取出枪机"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "实践教学：国产56式自动步枪拆装实验",
+    "explanation": "90度，前面讲手枪拆解才是180",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q67",
+    "lectureId": 48
+  },
+  {
+    "type": "multiple",
+    "question": "步枪有哪几种自动方式？（）",
+    "options": [
+      "枪机后坐式",
+      "管退式",
+      "导管式",
+      "导气式"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "理论教学：步枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q68",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "未来地面火炮武器系统发展方向中的无人化包括哪些具备的部分？（）",
+    "options": [
+      "作战无人化",
+      "操纵无人化",
+      "通讯指挥车无人化",
+      "射击无人化"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：火箭炮的结构及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q69",
+    "lectureId": 49
+  },
+  {
+    "type": "multiple",
+    "question": "随着技术地雷技术的发展，出现了哪些新型的布雷方式？（）",
+    "options": [
+      "地面车辆布雷",
+      "人工布雷",
+      "火炮火箭布雷",
+      "飞机布雷"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "理论教学：地雷的概念和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q70",
+    "lectureId": 50
+  },
+  {
+    "type": "multiple",
+    "question": "刘鼎发现太行山根据地的军工厂存在下列哪些问题？（）",
+    "options": [
+      "生产方式原始落后",
+      "工人知识水平低",
+      "生产工艺差距大",
+      "用料浪费严重"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "军工故事：鲜为人知的中国智造“八一式”马步枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q71",
+    "lectureId": 51
+  },
+  {
+    "type": "multiple",
+    "question": "火箭炮按定向器结构分为哪几种类型？（）",
+    "options": [
+      "导轨火箭炮",
+      "自行火箭炮",
+      "多管火箭炮",
+      "箱式火箭炮"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "理论教学：火箭炮的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q72",
+    "lectureId": 52
+  },
+  {
+    "type": "multiple",
+    "question": "一般把采用（）、（）和（）等的聚能装药，在装药爆炸后，药型罩被爆炸载荷压垮、翻转和闭合形成的高速弹丸，称之为EFP。",
+    "options": [
+      "球缺罩",
+      "杆型罩",
+      "双曲形药型罩",
+      "大锥角罩（120°-160°）"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "理论教学：破甲弹的结构类型及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q73",
+    "lectureId": 53
+  },
+  {
+    "type": "multiple",
+    "question": "迫榴炮未来有哪些发展方向？（）",
+    "options": [
+      "轻量化和高机动",
+      "智能化和无人化",
+      "炮弹本身上的改进",
+      "扩大应用范围"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：李魁武院士谈迫击炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q74",
+    "lectureId": 54
+  },
+  {
+    "type": "multiple",
+    "question": "朵英贤院士认为我国机枪还有哪些方面需要继续改进发展？（）",
+    "options": [
+      "子弹口径",
+      "质量",
+      "射速",
+      "瞄具"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "院士访谈：朵英贤院士谈机枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q75",
+    "lectureId": 55
+  },
+  {
+    "type": "multiple",
+    "question": "穿甲弹大致可以以下哪些阶段？",
+    "options": [
+      "普通穿甲弹",
+      "次口径穿甲弹",
+      "脱壳穿甲弹",
+      "特制穿甲弹"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "实践教学：国产71式100毫米脱壳穿甲弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q76",
+    "lectureId": 32
+  },
+  {
+    "type": "multiple",
+    "question": "下列世界著名反舰导弹中，哪些是属于俄罗斯研制的？（）",
+    "options": [
+      "日炙",
+      "捕鲸叉",
+      "花岗岩",
+      "飞鱼"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "理论教学：反舰导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q77",
+    "lectureId": 19
+  },
+  {
+    "type": "multiple",
+    "question": "国产东风-41战略核导弹所采用的制导系统包括哪些？（）",
+    "options": [
+      "惯性制导",
+      "主动雷达制导",
+      "北斗导航",
+      "星光制导"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "理论教学：战略导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q78",
+    "lectureId": 18
+  },
+  {
+    "type": "multiple",
+    "question": "按未来战争军事需求来说，刘永才院士认为导弹武器系统的未来发展方向体现在哪几个方面？（）",
+    "options": [
+      "体系化、全域化",
+      "网络化、数字化",
+      "射程远、强突防",
+      "高毁伤、准命中"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "院士访谈：刘永才院士谈导弹武器的发展趋势",
+    "explanation": "AB是系统的发展、CD是导弹武器本体",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q79",
+    "lectureId": 46
+  },
+  {
+    "type": "multiple",
+    "question": "刘鼎对研制适合我军战斗特点的新型步枪提出了哪些要求？（）",
+    "options": [
+      "制式化",
+      "射程达500米",
+      "重量要轻",
+      "枪管不能太长"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "军工故事：鲜为人知的中国智造“八一式”马步枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q80",
+    "lectureId": 51
+  },
+  {
+    "type": "multiple",
+    "question": "下列对于火炸药在现代战争中的意义描述正确的有哪些？（）",
+    "options": [
+      "与武器的系统性能紧密相关，也相互促进",
+      "火炸药在武器当中是不可或缺的能源",
+      "关系着一个国家国防安全的水平",
+      "是我国从军事大国向军事强国迈进的重要战略物资"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：王泽山院士谈火炸药在现代战争中的作用",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q81",
+    "lectureId": 56
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪些属于手枪的组成部分？（）",
+    "options": [
+      "套筒",
+      "闭锁机构",
+      "击发机构",
+      "保险机构"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：手枪的分类、结构及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q82",
+    "lectureId": 57
+  },
+  {
+    "type": "multiple",
+    "question": "电子对抗主要包括以下哪些内容？（）",
+    "options": [
+      "电子侦察与反侦察",
+      "电子干扰与反干扰",
+      "电子屏蔽",
+      "电子防护"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "院士访谈：张锡祥院士谈电子对抗技术的运用与发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q83",
+    "lectureId": 58
+  },
+  {
+    "type": "multiple",
+    "question": "苏哲子院士认为榴弹炮的未来发展方向有哪些？（）",
+    "options": [
+      "提高射程",
+      "提高射击精度",
+      "提高弹药威力",
+      "提高最大射速"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：苏哲子院士谈榴弹炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q84",
+    "lectureId": 59
+  },
+  {
+    "type": "multiple",
+    "question": "机枪是一种近战的主要支援火器，属于机枪的特点的有（）。",
+    "options": [
+      "威力大",
+      "机动性高",
+      "射击精准",
+      "能够全天候作战"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：机枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q85",
+    "lectureId": 60
+  },
+  {
+    "type": "multiple",
+    "question": "下列那些火炮类型属于突击火炮？（）",
+    "options": [
+      "坦克炮",
+      "身管火炮",
+      "战车炮",
+      "火箭炮"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "理论教学：火炮武器的分类和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q86",
+    "lectureId": 61
+  },
+  {
+    "type": "multiple",
+    "question": "以下属于步枪的结构组成的有（）。",
+    "options": [
+      "自动方式",
+      "护木",
+      "闭锁机构",
+      "导气复进缓冲装置"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：步枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q87",
+    "lectureId": 27
+  },
+  {
+    "type": "multiple",
+    "question": "国产65式37毫米高射炮有哪些特点？（）",
+    "options": [
+      "操作轻便",
+      "机动性好",
+      "快速瞄准",
+      "自动发射"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "实践教学：国产65式双37毫米高射炮拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q88",
+    "lectureId": 62
+  },
+  {
+    "type": "multiple",
+    "question": "按运动方式分类，可以将迫击炮分为哪几种类型？（）",
+    "options": [
+      "牵引式迫击炮",
+      "车载式迫击炮",
+      "自行迫击炮",
+      "便携式迫击炮"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：迫击炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q89",
+    "lectureId": 21
+  },
+  {
+    "type": "multiple",
+    "question": "与其他枪械相比较，手枪的主要特点包括哪些？（）",
+    "options": [
+      "质量小",
+      "易于大批量生产",
+      "制造成本低",
+      "体积小"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：手枪的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q90",
+    "lectureId": 29
+  },
+  {
+    "type": "multiple",
+    "question": "冲锋枪有哪几种类型？（）",
+    "options": [
+      "折叠冲锋枪",
+      "轻型冲锋枪",
+      "微型冲锋枪",
+      "微声冲锋枪"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：冲锋枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q91",
+    "lectureId": 63
+  },
+  {
+    "type": "multiple",
+    "question": "穿甲弹与目标撞击后的运动形式有哪几种可能？（）。",
+    "options": [
+      "穿透",
+      "嵌埋",
+      "跳飞",
+      "以上都不是"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "理论教学：穿甲弹的作用原理和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q92",
+    "lectureId": 28
+  },
+  {
+    "type": "multiple",
+    "question": "按发射点和目标的位置分类，可以将战略导弹分为哪些类型？（）",
+    "options": [
+      "地地战略导弹",
+      "潜地战略导弹",
+      "空地战略导弹",
+      "空空战略导弹"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "理论教学：战略导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q93",
+    "lectureId": 6
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪些国家使用的穿甲弹是贫铀弹。（）",
+    "options": [
+      "美国",
+      "俄罗斯",
+      "中国",
+      "德国"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "院士访谈：王哲荣院士谈装甲防护与反装甲弹药的发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q94",
+    "lectureId": 13
+  },
+  {
+    "type": "multiple",
+    "question": "反舰导弹按发射平台的位置和种类分为哪几个类型？（）",
+    "options": [
+      "舰舰",
+      "潜舰",
+      "空舰",
+      "岸舰"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：反舰导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q95",
+    "lectureId": 64
+  },
+  {
+    "type": "multiple",
+    "question": "机枪有哪几种类型？（）",
+    "options": [
+      "重机枪",
+      "轻机枪",
+      "通用机枪",
+      "高射机枪"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：机枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q96",
+    "lectureId": 31
+  },
+  {
+    "type": "multiple",
+    "question": "制导火箭能实现制导，得益于（）技术的发展？",
+    "options": [
+      "尾翼自动修正技术",
+      "自身的定位技术",
+      "控制执行机构技术",
+      "制导控制技术"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：杨树兴院士谈火箭弹的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q97",
+    "lectureId": 65
+  },
+  {
+    "type": "multiple",
+    "question": "迫击炮有哪些特点？（）",
+    "options": [
+      "外弹道弯曲，可对隐蔽物背后的目标进行超越射击",
+      "装弹容易，射速高，火力猛",
+      "迫击炮质量小体积小，机动性强",
+      "迫击炮结构简单，易于大规模生产"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：迫击炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q98",
+    "lectureId": 21
+  },
+  {
+    "type": "multiple",
+    "question": "下列对于机枪的主要用途描述正确的有哪些？（）",
+    "options": [
+      "压制地方火力点",
+      "毁伤地面薄壁装甲目标",
+      "毁伤高空薄壁装甲目标",
+      "坦克或装甲车的辅助武器"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "理论教学：机枪的概念、特点和分类",
+    "explanation": "低空",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q99",
+    "lectureId": 31
+  },
+  {
+    "type": "multiple",
+    "question": "下列对83式122毫米榴弹炮的“四架”描述正确的有哪些？（）",
+    "options": [
+      "上架",
+      "下架",
+      "大架",
+      "摇架"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "实践教学：国产83式122毫米榴弹炮拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q100",
+    "lectureId": 66
+  },
+  {
+    "type": "multiple",
+    "question": "战略导弹是指用于打击战略目标的导弹，通常战略导弹会攻击下列哪些敌军目标？（）",
+    "options": [
+      "驱逐舰",
+      "核武器库",
+      "政治经济中心",
+      "军事基地"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：战略导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q101",
+    "lectureId": 6
+  },
+  {
+    "type": "multiple",
+    "question": "下列对于长鼻式破甲弹的杆型头部结构特征描述正确的有哪些？（）",
+    "options": [
+      "减小了头部的升力",
+      "提供了稳定力矩",
+      "增强了飞行稳定性",
+      "保证了破甲弹的有力炸高"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：破甲弹的结构类型及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q102",
+    "lectureId": 53
+  },
+  {
+    "type": "multiple",
+    "question": "杨树兴院士理解的人民军工的精神包括（）。",
+    "options": [
+      "无私奉献",
+      "独立自主，自力更生",
+      "艰苦奋斗",
+      "开拓创新"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：杨树兴院士谈火箭弹的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q103",
+    "lectureId": 65
+  },
+  {
+    "type": "multiple",
+    "question": "防空导弹有以下哪些部分组成？（）",
+    "options": [
+      "弹体",
+      "推进系统",
+      "制导系统",
+      "引战系统",
+      "电气系统"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "category": "理论教学：防空导弹的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q104",
+    "lectureId": 23
+  },
+  {
+    "type": "multiple",
+    "question": "下列对于步枪的全自动射击模式主要缺点描述正确的有哪些？（）",
+    "options": [
+      "弹药消耗快",
+      "容易卡壳",
+      "远距离射击精度低",
+      "以上都不是"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "理论教学：步枪的概念、特点和分类",
+    "explanation": "卡壳并不是主要缺点，现代枪械设计一般不容易卡壳",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q105",
+    "lectureId": 34
+  },
+  {
+    "type": "multiple",
+    "question": "杨绍卿院士认为末敏弹的发展方向有哪几个？（）",
+    "options": [
+      "扩大应用范围",
+      "研究新型的稳定平台",
+      "提高探测距离高度",
+      "降低探测热源温度差"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：杨绍卿院士谈末敏弹的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q106",
+    "lectureId": 67
+  },
+  {
+    "type": "multiple",
+    "question": "实践证明，穿甲弹比动能越大，则穿甲能力越强，那么可以从哪些方面提高比动能？（）",
+    "options": [
+      "提高初速",
+      "提高弹径",
+      "降低飞行时空气阻力",
+      "降低射击角度"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "理论教学：穿甲弹的概念和发展史",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q107",
+    "lectureId": 40
+  },
+  {
+    "type": "multiple",
+    "question": "按用途不同可以将地雷分为哪几个种类？（）",
+    "options": [
+      "防步兵地雷",
+      "防坦克地雷",
+      "防直升机雷",
+      "特种地雷"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "理论教学：地雷的分类和布雷扫雷技术",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q108",
+    "lectureId": 68
+  },
+  {
+    "type": "multiple",
+    "question": "我国自主研制的PGZ-95式4管25毫米自行高炮系统有效提高了我军（）、（）和（）防御能力。",
+    "options": [
+      "低空",
+      "高空",
+      "末端",
+      "超低空"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "军工故事：李魁武院士与国产4-25自行高炮",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q109",
+    "lectureId": 69
+  },
+  {
+    "type": "multiple",
+    "question": "我国第一代自行防空武器系统95式4-25毫米自行高炮研制过程中遇到哪些技术难题？（）",
+    "options": [
+      "系统技术方案确定-开创红外热像跟踪系统等技术",
+      "行进间防空掩护-需要一套稳定系统",
+      "电磁相互干扰严重-实现电磁兼容",
+      "“找不着北”-自动寻北"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：李魁武院士谈高射炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q110",
+    "lectureId": 7
+  },
+  {
+    "type": "multiple",
+    "question": "当时军方论证时，为计划研制的新武器提出“四新”要求，包括哪些？（）",
+    "options": [
+      "新工艺",
+      "新材料",
+      "新技术",
+      "新指标"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "院士访谈：朵英贤院士谈步枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q111",
+    "lectureId": 16
+  },
+  {
+    "type": "multiple",
+    "question": "83式122毫米榴弹炮中，主要用于减小后坐力的装置包括哪些？（）",
+    "options": [
+      "炮口制退器",
+      "炮尾",
+      "制退复进机",
+      "高低机"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "实践教学：国产83式122毫米榴弹炮拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q112",
+    "lectureId": 66
+  },
+  {
+    "type": "fill",
+    "question": "我国自主研制95式突击步枪所采用的子弹口径为（）mm。",
+    "options": [
+      "填空1：5.8;五点八"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q113",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "国产通用机枪QJY88式采用（）mm口径弹药。",
+    "options": [
+      "填空1：5.8;五点八"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q114",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "1988年泰国海军试射中，我国“（）”反舰导弹力压法国“飞鱼”导弹，准确击中32公里外的靶船。",
+    "options": [
+      "填空1：鹰击8;鹰击-8"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q115",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "PL-15防空导弹是歼-20战斗机的主要超视距空空导弹武器，由于PL-15导弹直径较粗，歼-20的内置舱只能携带（）枚。",
+    "options": [
+      "填空1：4;四"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q116",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "国产85式冲锋枪由85式轻型冲锋枪和85式（）冲锋枪组成。",
+    "options": [
+      "填空1：微声"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q117",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "“热爱祖国、无私奉献，自力更生、艰苦奋斗，大力协同、勇于登攀”的“（）”精神，是爱国主义、集体主义和科学精神的生动体现，是中国人民在党的领导下创造的新的宝贵精神财富，是激励全国各族人民在社会主义现代化建设道路上奋勇前进的巨大精神力量。",
+    "options": [
+      "填空1：两弹一星"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q118",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "国产82式130毫米火箭炮有（）根炮管。",
+    "options": [
+      "填空1：30;三十"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q119",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "自动式手枪是指用火药燃气能量完成（）或连续发射的手枪，包括半自动手枪、自动转轮手枪、全自动手枪。",
+    "options": [
+      "填空1：自动装填"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q120",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "国产83式122毫米榴弹炮的初速是（）米/秒。",
+    "options": [
+      "填空1：618;六百一十八"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q121",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "俄罗斯的“（）”战略导弹是世界上体积最大、威力最大的现役导弹。",
+    "options": [
+      "填空1：撒旦"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q122",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "机载电子干扰机对抗制导导弹时，首先干扰（）雷达，若导弹已进入制导过程，则干扰制导雷达和末制导雷达。",
+    "options": [
+      "填空1：预警;警戒搜索;警戒"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q123",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "随着防空导弹的出现，大口径高射炮逐渐退出历史舞台，各国保留的40毫米以下的高射炮系统主要用于（）任务。",
+    "options": [
+      "填空1：低空防御;中低空防御"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q124",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "迫击炮的座钣的主要作用是：通过控制土壤，保证迫击炮有良好的（）稳定性和复进稳定性、良好的连续射击能力、射击精度和射击密集度。",
+    "options": [
+      "填空1：后坐"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q125",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "被誉为“中国的保尔柯察金”的是新中国兵器工业开拓者-（）。",
+    "options": [
+      "填空1：吴运铎"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q126",
+    "lectureId": 70
+  },
+  {
+    "type": "fill",
+    "question": "JD-11电点火具的安全能量729mJ，而在（）作用下，其50%发火能量仅为1.73mJ。",
+    "options": [
+      "填空1：脉冲"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q127",
+    "lectureId": 70
+  },
+  {
+    "type": "judgment",
+    "question": "冲锋枪是一种短枪管、采用双手握持、近距离火力猛烈的全自动枪械的总称。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：冲锋枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q128",
+    "lectureId": 63
+  },
+  {
+    "type": "judgment",
+    "question": "地雷不能杀伤直升机。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：地雷的概念和结构",
+    "explanation": "能杀伤低空飞行的直升机",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q129",
+    "lectureId": 50
+  },
+  {
+    "type": "judgment",
+    "question": "我国完全自主研制的63式107毫米火箭炮被誉为火炮中的AK-47。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：享誉世界的国产63式火箭炮",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q130",
+    "lectureId": 5
+  },
+  {
+    "type": "judgment",
+    "question": "国产85式冲锋枪采用自由枪机式原理，不需要设置导气装置。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产85式冲锋枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q131",
+    "lectureId": 71
+  },
+  {
+    "type": "judgment",
+    "question": "MEFP与传统EFP相比，能够在保证一定侵彻威力的前提下，形成多个爆炸成型弹丸，对地面集群装甲目标、空中装甲目标进行大密度攻击。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：破甲弹的结构类型及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q132",
+    "lectureId": 53
+  },
+  {
+    "type": "judgment",
+    "question": "通用机枪携弹的基数在3000发以上。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：朵英贤院士谈机枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q133",
+    "lectureId": 55
+  },
+  {
+    "type": "judgment",
+    "question": "国产72式反坦克地雷的制造技术至今都是谜，完全和其他各国的地雷不同，几乎每一颗都是专门定制的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产72式反坦克地雷拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q134",
+    "lectureId": 72
+  },
+  {
+    "type": "judgment",
+    "question": "54式手枪研制成功，标志着我军军用手枪步入了世界手枪先进行列。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：手枪的分类、结构及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q135",
+    "lectureId": 57
+  },
+  {
+    "type": "judgment",
+    "question": "末敏弹又称灵巧弹药，是在外弹道某段上能自身搜索、识别目标、跟踪目标，直至命中和毁伤目标的弹药。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：末敏弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q136",
+    "lectureId": 73
+  },
+  {
+    "type": "judgment",
+    "question": "在1974年中越西沙海战中，我军与越军舰艇实力差距悬殊，于是采用了近战手段与敌厮杀，充分发挥小舰艇高机动性的优点。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：1974年西沙海战中“小艇打大舰”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q137",
+    "lectureId": 45
+  },
+  {
+    "type": "judgment",
+    "question": "火炸药的性能在一定程度上说是决定了武器的性能。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：王泽山院士谈火炸药在现代战争中的作用",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q138",
+    "lectureId": 56
+  },
+  {
+    "type": "judgment",
+    "question": "我国在反舰导弹领域是绝对的世界领先水平。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：海上惊雷国产“鹰击”系列反舰导弹",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q139",
+    "lectureId": 43
+  },
+  {
+    "type": "judgment",
+    "question": "雷壳是用于盛装炸药和引信等部件，因此所有地雷都是有雷壳的。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：地雷的概念和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q140",
+    "lectureId": 50
+  },
+  {
+    "type": "judgment",
+    "question": "抗日军民所创造的“地雷战”，是人民战争的重要表现形式，是打击日本侵略者的有效手段，充分体现了人民群众的聪明才智，是马克思主义关于人民群众是历史的创造者的真实写照。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：感动中国的排雷英雄杜富国",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q141",
+    "lectureId": 37
+  },
+  {
+    "type": "judgment",
+    "question": "穿甲弹侵彻深度和靶板材料密度的平方根成反比，与弹芯材料密度的平方根也成反比。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：穿甲弹的概念和发展史",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q142",
+    "lectureId": 40
+  },
+  {
+    "type": "judgment",
+    "question": "机枪供弹使用专用的弹鼓或者弹链，不能使用步枪的弹夹。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：机枪的结构组成及发展趋势",
+    "explanation": "有的可以",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q143",
+    "lectureId": 60
+  },
+  {
+    "type": "judgment",
+    "question": "我国具有拥有自主知识产权的末敏弹武器系统。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "军工故事：横空出世的中国“末敏弹”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q144",
+    "lectureId": 11
+  },
+  {
+    "type": "judgment",
+    "question": "破甲弹是指聚能装药破甲弹，通常要求弹丸必须具有很高的弹着速度。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：破甲弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q145",
+    "lectureId": 20
+  },
+  {
+    "type": "judgment",
+    "question": "采用爆炸成型弹丸战斗部的反坦克导弹，一定要直接撞到坦克上才能发挥作用。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：反坦克导弹的结构组成和作用原理",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q146",
+    "lectureId": 74
+  },
+  {
+    "type": "judgment",
+    "question": "反舰导弹具有独特的飞行轨迹，其发射时先爬到一定高度，然后下降高度掠海飞行，接近目标时冲高一下俯冲撞向目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：反舰导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q147",
+    "lectureId": 64
+  },
+  {
+    "type": "judgment",
+    "question": "在1974年中越西沙海战中，有18位烈士永远长眠祖国海疆。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：1974年西沙海战中“小艇打大舰”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q148",
+    "lectureId": 45
+  },
+  {
+    "type": "judgment",
+    "question": "1962年的对印自卫反击作战是世界海拔最高的一场大规模战争。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：对印自卫反击战中的国产56式火箭筒",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q149",
+    "lectureId": 75
+  },
+  {
+    "type": "judgment",
+    "question": "新时代的青年学生要从学好基础知识、积累实践经验、增强创新能力等方面去树立军工精神。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：王哲荣院士谈装甲防护与反装甲弹药的发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q150",
+    "lectureId": 13
+  },
+  {
+    "type": "judgment",
+    "question": "反坦克导弹系统按质量大小分为轻型和重型，一般轻型反坦克导弹由车载发射，重型反坦克导弹由直升机发射。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：反坦克导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q151",
+    "lectureId": 47
+  },
+  {
+    "type": "judgment",
+    "question": "国产56式冲锋枪是仿制卡拉什尼科夫设计的AK-47步枪的一支自动步枪。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产56式自动步枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q152",
+    "lectureId": 48
+  },
+  {
+    "type": "judgment",
+    "question": "国产125毫米尾翼稳定破甲弹可用于滑膛炮。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产125毫米破甲弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q153",
+    "lectureId": 9
+  },
+  {
+    "type": "judgment",
+    "question": "小口径末端防空反导武器在现代战争条件下已经被淘汰了。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：李魁武院士谈高射炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q154",
+    "lectureId": 7
+  },
+  {
+    "type": "judgment",
+    "question": "国产56式7.62毫米机枪能够杀伤800米内集结或单个的有效目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产56式轻机枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q155",
+    "lectureId": 22
+  },
+  {
+    "type": "judgment",
+    "question": "国产56式冲锋枪的闭锁方式是枪机后坐式。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：冲锋枪的结构组成及发展趋势",
+    "explanation": "枪击回转式",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q156",
+    "lectureId": 33
+  },
+  {
+    "type": "judgment",
+    "question": "反坦克导弹具备制导装置，可以自动跟踪运动目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：反坦克导弹的结构组成和作用原理",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q157",
+    "lectureId": 74
+  },
+  {
+    "type": "judgment",
+    "question": "在第二次世界大战后，电子对抗发展速度逐步下降。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：张锡祥院士谈电子对抗技术的运用与发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q158",
+    "lectureId": 58
+  },
+  {
+    "type": "judgment",
+    "question": "受到干扰的导弹命中概率都比较低，没有受到干扰的命中概率可达90%以上。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "院士访谈：张锡祥院士谈对...防空导弹武器系统中的应用",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q159",
+    "lectureId": 76
+  },
+  {
+    "type": "judgment",
+    "question": "破甲弹采用的毁伤原理是聚能装药毁伤原理。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产红箭73反坦克导弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q160",
+    "lectureId": 39
+  },
+  {
+    "type": "judgment",
+    "question": "国产56式火箭筒装备部队后，先后参加了西藏平叛、抗美援越、珍宝岛自卫反击战等多次战斗。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：对印自卫反击战中的国产56式火箭筒",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q161",
+    "lectureId": 75
+  },
+  {
+    "type": "judgment",
+    "question": "防步兵地雷可以分为跳雷和定向雷两种类型。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：地雷的分类和布雷扫雷技术",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q162",
+    "lectureId": 68
+  },
+  {
+    "type": "judgment",
+    "question": "从发展历程上看，当1861年有了电报时，电子对抗就开始了。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：张锡祥院士谈电子对抗技术的运用与发展",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q163",
+    "lectureId": 58
+  },
+  {
+    "type": "judgment",
+    "question": "小口径高射炮由于其体积小，不易击中目标，因此多在目标附近引爆弹丸，以弹丸破片毁伤目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：高射炮的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q164",
+    "lectureId": 38
+  },
+  {
+    "type": "judgment",
+    "question": "火箭炮相对于榴弹炮，火箭炮靠自身的火箭发动机动力飞抵目标区，不需要能够承受巨大膛压的炮身和炮门，因此也没有后坐装置。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：火箭炮的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q165",
+    "lectureId": 52
+  },
+  {
+    "type": "judgment",
+    "question": "现代冲锋枪还在向质量小、外形小、火力猛、使用灵活、环境适应性强的方向发展。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：冲锋枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q166",
+    "lectureId": 33
+  },
+  {
+    "type": "judgment",
+    "question": "穿甲弹的尾翼的作用在于保持飞行的稳定性。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产71式100毫米脱壳穿甲弹拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q167",
+    "lectureId": 32
+  },
+  {
+    "type": "judgment",
+    "question": "手枪口径越小，其停止作用越小。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：朵英贤院士谈手枪的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q168",
+    "lectureId": 25
+  },
+  {
+    "type": "judgment",
+    "question": "杨绍卿团队创造性地对末敏弹总体技术、双色红外复合敏感器技术、稳态扫描技术、自锻成型战斗部技术、安全与引爆技术等五个关键技术开展了全面研究并取得重大突破。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "军工故事：横空出世的中国“末敏弹”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q169",
+    "lectureId": 11
+  },
+  {
+    "type": "judgment",
+    "question": "朱德元帅所使用的“中国革命第一枪”是在德国生产的M1896式短管警用型毛瑟手枪。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：朱德元帅与“中国革命第一枪”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q170",
+    "lectureId": 3
+  },
+  {
+    "type": "judgment",
+    "question": "末敏弹在伊拉克战争中，对于反装甲发挥了巨大的作用。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：杨绍卿院士谈末敏弹的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q171",
+    "lectureId": 67
+  },
+  {
+    "type": "judgment",
+    "question": "火炮武器系统装备在海军舰艇上的称作“航炮”。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：火炮武器的分类和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q172",
+    "lectureId": 61
+  },
+  {
+    "type": "judgment",
+    "question": "二战期间，被德军称作“鬼炮”的是俄罗斯的“喀秋莎”火箭炮。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：火箭炮的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q173",
+    "lectureId": 52
+  },
+  {
+    "type": "judgment",
+    "question": "高射炮是指只能在地面对空中目标射击的火炮。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：高射炮的概念、特点和分类",
+    "explanation": "水面也可以",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q174",
+    "lectureId": 38
+  },
+  {
+    "type": "judgment",
+    "question": "反坦克导弹与传统反坦克武器相比具有威力大、重量轻、精度高、结构简单、造价低廉等特点。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：反坦克导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q175",
+    "lectureId": 47
+  },
+  {
+    "type": "judgment",
+    "question": "机枪最早的雏形是来自德国。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "红色故事：英雄机枪手徐泽贵与56式轻机枪",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q176",
+    "lectureId": 15
+  },
+  {
+    "type": "judgment",
+    "question": "触发式地雷按承受外力作用的方式可以分为压发、绊发、松发等方式。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：地雷的分类和布雷扫雷技术",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q177",
+    "lectureId": 68
+  },
+  {
+    "type": "judgment",
+    "question": "末敏弹搜索面积较大，主要用于攻击敌军单个重要的装甲目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：末敏弹的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q178",
+    "lectureId": 73
+  },
+  {
+    "type": "judgment",
+    "question": "榴弹炮是一种身管较短，弹道比较弯曲，适合于打击隐蔽目标和地面目标的火炮。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：榴弹炮的概念和结构",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q179",
+    "lectureId": 41
+  },
+  {
+    "type": "judgment",
+    "question": "国产65式37毫米高射炮所发射的炮弹是榴弹。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产65式双37毫米高射炮拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q180",
+    "lectureId": 62
+  },
+  {
+    "type": "judgment",
+    "question": "国产82式130毫米火箭炮最大射程为15.6公里。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "实践教学：国产82式130毫米火箭炮拆装实验",
+    "explanation": "10.2km",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q181",
+    "lectureId": 77
+  },
+  {
+    "type": "judgment",
+    "question": "迫击炮和榴弹炮合二为一的迫榴炮最核心的一个关键问题是如何保证精度性和密闭性。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：李魁武院士谈迫击炮的发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q182",
+    "lectureId": 54
+  },
+  {
+    "type": "judgment",
+    "question": "1941年，八路军试制成功能够与日军装备抗衡的迫击炮和炮弹，标志着人民军工的武器制造由制造枪支为主转向制造小炮和炮弹为主的历史阶段。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "军工故事：军工泰斗刘鼎的迫击炮情缘",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q183",
+    "lectureId": 35
+  },
+  {
+    "type": "judgment",
+    "question": "手枪是贴身护卫的主要武器，主要是为了保证使用者在作战中的最后安全。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：手枪的概念和特点",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q184",
+    "lectureId": 29
+  },
+  {
+    "type": "judgment",
+    "question": "国产56式火箭筒简便易携，在作战中可紧随步兵冲锋。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红色故事：对印自卫反击战中的国产56式火箭筒",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q185",
+    "lectureId": 75
+  },
+  {
+    "type": "judgment",
+    "question": "火箭弹由战斗部、引信、火箭发动机、电点火装置及尾翼组成（涡轮弹除外）。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：火箭炮的结构及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q186",
+    "lectureId": 49
+  },
+  {
+    "type": "judgment",
+    "question": "81式7.62mm轻机枪的重量约为5.15公斤。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：机枪的结构组成及发展趋势",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q187",
+    "lectureId": 60
+  },
+  {
+    "type": "judgment",
+    "question": "防空导弹机动性和制导精度高，部分高性能防空导弹已经可以采用直接碰撞的方式进行杀伤目标。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "理论教学：防空导弹的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q188",
+    "lectureId": 36
+  },
+  {
+    "type": "judgment",
+    "question": "按照命中率80%-90%来估算，一个红箭-10发射连一次齐射能够消灭一个常规装甲旅实力的三分之一。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：领先世界的国产红箭系列反坦克导弹",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q189",
+    "lectureId": 42
+  },
+  {
+    "type": "judgment",
+    "question": "我们在进行手枪操作之前，要进行安全检查。安全检查分为两步，即：退弹夹和检查枪膛内是否有枪弹。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产54式手枪拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q190",
+    "lectureId": 8
+  },
+  {
+    "type": "judgment",
+    "question": "钝头穿甲弹在结构上，比普通穿甲弹加设了风帽和被帽。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：穿甲弹的作用原理和结构",
+    "explanation": "钝头穿甲弹只有风帽",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q191",
+    "lectureId": 28
+  },
+  {
+    "type": "judgment",
+    "question": "防护静电危害要从控制危险静电源开始。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "院士访谈：刘尚合院士谈常规弹药防静电安全",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q192",
+    "lectureId": 4
+  },
+  {
+    "type": "judgment",
+    "question": "“大力协作、用于攀登”是“两弹一星”事业取得成功的重要保证。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：让中华民族为之骄傲的“两弹一星”",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q193",
+    "lectureId": 10
+  },
+  {
+    "type": "judgment",
+    "question": "我国第一代反舰导弹普遍存在体积大、射程近、制导系统落后等缺点。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国故事：海上惊雷国产“鹰击”系列反舰导弹",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q194",
+    "lectureId": 43
+  },
+  {
+    "type": "judgment",
+    "question": "所有的步枪都能够安装榴弹发射器发射枪榴弹。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "理论教学：步枪的概念、特点和分类",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q195",
+    "lectureId": 34
+  },
+  {
+    "type": "judgment",
+    "question": "82毫米迫击炮的射程较远，可达6.5公里。（）",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "实践教学：国产82毫米迫击炮拆装实验",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q196",
+    "lectureId": 78
+  },
+  {
+    "type": "big",
+    "question": "请简述手枪的发展趋势。（）",
+    "options": [
+      "1、进一步提高枪械的可靠性；2、加装战术皮卡，满足各种环境的作战；3、信息化改造提高枪械的作战能力和安全管理水平。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q197",
+    "lectureId": 70
+  },
+  {
+    "type": "big",
+    "question": "国产加榴炮的还需改进的地方有哪些？（）",
+    "options": [
+      "1、加大射程，增大威力，提高毁伤效能；2、减小体积，减轻重量， 实现轻量化、高机动；3、身管的寿命需要进一步提高；4、信息化、无人化和智能化；5、提高打击精度。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q198",
+    "lectureId": 70
+  },
+  {
+    "type": "big",
+    "question": "请简述步枪未来的发展方向。（）",
+    "options": [
+      "1、加强的步枪的火力；2、减小步枪的质量、提高便携性；3、实现步枪的点面杀伤能力和破甲一体化；4、步机枪可能合二为一或枪族化；5、狙击步枪更趋于多样化；6、新概念步枪有很大发展潜力；7、进一步改善瞄准装置。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q199",
+    "lectureId": 70
+  },
+  {
+    "type": "big",
+    "question": "新时代的大学生该如何学习致敬“排雷英雄”杜富国？（）",
+    "options": [
+      "学习他舍己为人的英雄气概，作为新时代的大学生，我们还应该通过自己的刻苦学习，努力攀登科学高峰，将来能研制出更先进的扫雷装备，通过机器人、大数据、人工智能等技术将扫雷的风险降到最低，用你们的智慧为扫雷战士的生命安全保驾护航！"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-8b2e132409d98872a5680b9104e7d99d-Q200",
+    "lectureId": 70
+  }
+]

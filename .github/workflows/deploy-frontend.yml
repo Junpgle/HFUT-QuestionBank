@@ -167,28 +167,8 @@ jobs:
           def notice(body):
               if not isinstance(body, str) or not body.strip():
                   raise RuntimeError("Published release has no changelog")
-              headings = {"Features": "新增功能", "Bug Fixes": "问题修复",
-                          "Performance Improvements": "性能优化", "BREAKING CHANGES": "重大变更",
-                          "Documentation": "文档更新", "Miscellaneous Chores": "其他改进"}
-              out = []
-              for raw in body.splitlines():
-                  line = raw.strip()
-                  if not line or line.startswith("## "):
-                      continue
-                  if line.startswith("### "):
-                      heading = line[4:].strip()
-                      out.extend(["", headings.get(heading, heading)])
-                      continue
-                  line = re.sub(r"\s*\(\[[0-9a-f]{7,40}\]\(https://github\.com/[^)]+/commit/[0-9a-f]+\)\)", "", line)
-                  line = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", line)
-                  line = line.replace("**", "")
-                  if line.startswith(("* ", "- ")):
-                      line = "• " + line[2:]
-                  out.append(line)
-              result = "\n".join(out).strip()
-              if not result:
-                  raise RuntimeError("Formatted changelog is empty")
-              return result
+              # Store the original Markdown; the frontend renders and sanitizes it.
+              return body.strip()
 
           account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
           token = os.environ.get("CLOUDFLARE_D1_API_TOKEN", "")

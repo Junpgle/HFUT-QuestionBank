@@ -58,6 +58,30 @@ test('missed new-card quotas roll forward and are spread with a two-quota daily 
   const state=replayEvents([ev('p','plan',{plan})]);
   assert.equal(todayQuestionIds({ids,state,now:t+DAY}).length,40);
 });
+test('catch-up protects reserved review days and correctly allocates the final partial quota',()=>{
+  const ids=Array.from({length:103},(_,i)=>'q'+i);
+  const plan={exam:localDay(t+7*DAY),reserve:2,scope:'all',startDay:localDay(t)};
+  const late=dailyPlan(ids,{},plan,t+3*DAY);
+  assert.equal(late.quota,52);
+  assert.equal(late.remainingNew,52);
+  const cards=Object.fromEntries(ids.slice(0,63).map(id=>[id,{introducedDay:localDay(t+2*DAY)}]));
+  const last=dailyPlan(ids,cards,plan,t+4*DAY);
+  assert.equal(last.baseQuota,21);
+  assert.equal(last.backlog,21);
+  assert.equal(last.quota,40);
+  assert.equal(last.carryover,21);
+  assert.equal(last.backlogRemaining,0);
+  assert.equal(dailyPlan(ids,{},plan,t+4*DAY).remainingNew,103);
+  assert.equal(dailyPlan(ids,{},plan,t+5*DAY).remainingNew,103);
+});
+test('sprint grid contains all remaining questions without changing normal quota',()=>{
+  const ids=Array.from({length:100},(_,i)=>'q'+i);
+  const plan={exam:localDay(t+5*DAY),reserve:0,scope:'all',startDay:localDay(t)};
+  const state=replayEvents([ev('p','plan',{plan})]);
+  assert.equal(todayQuestionIds({ids,state,now:t}).length,20);
+  assert.equal(todayQuestionIds({ids,state,now:t,extra:true}).length,100);
+  assert.equal(dailyPlan(ids,state.cards,state.plan,t).quota,20);
+});
 test('new cards completed ahead of schedule reduce the next daily target',()=>{
   const ids=Array.from({length:100},(_,i)=>'q'+i);
   const plan={exam:localDay(t+5*DAY),reserve:0,scope:'all',startDay:localDay(t)};

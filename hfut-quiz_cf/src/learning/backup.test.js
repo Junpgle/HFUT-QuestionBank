@@ -12,6 +12,15 @@ test('backup roundtrip, merge idempotency, strip cloud acknowledgment',()=>{
  assert.deepEqual(mergeBackup([e],result),[e]);
  assert.deepEqual(mergeBackup([],result),result);
 });
+test('backup preserves explicit plan start dates and accepts legacy plans',()=>{
+ const plan={...e,kind:'plan',plan:{...p,reserve:3,target:.9,startDay:'2026-11-20'}};
+ const parse=event=>parseBackup(JSON.stringify(makeBackup('maogai',[event],t)),'maogai',['MG-1'],t)[0];
+ assert.deepEqual(parse(plan).plan,plan.plan);
+ const legacy={...plan,plan:{...p,reserve:3}};
+ assert.equal(parse(legacy).plan.startDay,undefined);
+ assert.throws(()=>parse({...plan,plan:{...plan.plan,startDay:'2026-11-31'}}));
+ assert.throws(()=>parse({...plan,plan:{...plan.plan,startDay:'2026-11-29'}}));
+});
 test('reject different course, unknown IDs, corrupted or duplicate events',()=>{
  const raw=JSON.stringify(makeBackup('maogai',[e],t));
  assert.throws(()=>parseBackup(raw,'innovation',['MG-1'],t));

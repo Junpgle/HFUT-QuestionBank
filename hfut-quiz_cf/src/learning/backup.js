@@ -18,7 +18,8 @@ export function parseBackup(raw,subject,ids,now=Date.now()){
     if(e.kind==='plan'){
       const p=e.plan;
       if(!p||!day(p.exam)||!Number.isInteger(p.reserve)||p.reserve<0||p.reserve>30||typeof p.scope!=='string'||p.scope.length>200||![undefined,.85,.9,.95].includes(p.target))throw Error('备份计划无效');
-      events.push({...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9}});
+      if(p.startDay!==undefined&&(!day(p.startDay)||p.startDay>base.day))throw Error('备份计划起始日期无效');
+      events.push({...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9,...(p.startDay?{startDay:p.startDay}:{})}});
     }else{
       if(!validIds.has(e.questionId))throw Error('备份含当前题库不存在的题目，请先恢复相应题库版本');
       if(e.kind==='intro')events.push({...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(uuid.test(e.relearnOf||'')?{relearnOf:e.relearnOf}:{})});

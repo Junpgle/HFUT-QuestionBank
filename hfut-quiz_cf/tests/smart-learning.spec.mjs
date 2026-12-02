@@ -221,6 +221,8 @@ test('one-day sprint opens the remaining new-card queue without changing the exa
   const sprint=page.getByRole('button',{name:/一天突击/});
   await expect(sprint).toBeVisible();
   await sprint.click();
+  await expect(page.getByTestId('learning-daily-progress')).toContainText('0 / 5');
+  await expect(page.getByTestId('learning-daily-progress')).toContainText('一天突击');
   await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
   await button(page,'已记忆，继续').click();
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
@@ -241,6 +243,12 @@ test('one-day sprint mode survives reload while a question draft is pending',asy
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
   await button(page,'已记忆，继续').click();
   await expect(page.getByRole('heading',{name:'测试填空：第三题'})).toBeVisible();
+  await expect(page.getByTestId('learning-daily-progress')).toContainText('2 / 5');
+  await page.clock.setSystemTime(new Date(t.getTime()+86400000));
+  await page.reload();
+  await button(page,'继续上次学习').click();
+  await expect(page.getByRole('heading',{name:'测试填空：第三题'})).toBeVisible();
+  await expect(page.getByTestId('learning-daily-progress')).not.toContainText('一天突击');
 });
 
 test('legacy one-success card is demoted and shows remaining reinforcement',async({page})=>{

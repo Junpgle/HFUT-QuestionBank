@@ -86,12 +86,18 @@ export function dailyPlan(ids,cards,plan,now) {
   const plannedThroughToday=Math.min(totalNew,(elapsed+1)*baseQuota);
   const backlog=Math.max(0,plannedBeforeToday-introducedBeforeToday);
   const dueByToday=Math.max(0,plannedThroughToday-introducedBeforeToday);
-  const finalCatchup=day>=plan.exam;
-  const dailyCap=finalCatchup?dueByToday:baseQuota+Math.min(backlog,baseQuota);
-  const quota=Math.max(todayNew,Math.min(dueByToday,dailyCap));
+  // Prefer a two-quota catch-up cap, but raise it if the remaining study
+  // days would otherwise be insufficient to finish before the review reserve.
+  const finalCatchup=remainingDays===1;
+  const normalCap=baseQuota+Math.min(backlog,baseQuota);
+  const requiredDaily=Math.ceil((unseen.length+todayNew)/remainingDays);
+  const dailyCap=finalCatchup?unseen.length+todayNew:Math.max(normalCap,backlog>0?requiredDaily:0);
+  const quota=Math.max(todayNew,Math.min(finalCatchup?unseen.length+todayNew:dueByToday,dailyCap));
   const remainingNew=Math.min(unseen.length,Math.max(0,quota-todayNew));
-  const carryover=Math.min(backlog,Math.max(0,quota-Math.min(baseQuota,dueByToday)));
-  const backlogRemaining=Math.max(0,dueByToday-quota);
+  // The last scheduled day may contain fewer than baseQuota new questions.
+  const currentTarget=Math.max(0,dueByToday-backlog);
+  const carryover=Math.min(backlog,Math.max(0,quota-currentTarget));
+  const backlogRemaining=Math.max(0,backlog-carryover);
   return {days,reserve,quota,todayNew,unseen,remainingNew,backlog,carryover,backlogRemaining,baseQuota,totalNew};
 }
 export function replayEvents(events) {
@@ -285,12 +291,12 @@ export function scopedActivity(ids,byQuestion){
 
 // Today's planned question IDs, not a fixed answer sequence. New introductions
 // use the same priority as chooseNext; repeated recalls keep the original ID.
-export function todayQuestionIds({ids,state,now,priorityIds=[]}){
+export function todayQuestionIds({ids,state,now,priorityIds=[],extra=false}){
   const {cards,plan,todayCounts}=state;
   if(!plan)return [];
   const day=localDay(now),p=dailyPlan(ids,cards,plan,now);
   const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
-  const fresh=[...p.unseen].sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity)).slice(0,p.remainingNew);
+  const fresh=[...p.unseen].sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity)).slice(0,extra?p.unseen.length:p.remainingNew);
   const assigned=new Set(fresh);
   for(const id of ids){
     const c=cards[id];

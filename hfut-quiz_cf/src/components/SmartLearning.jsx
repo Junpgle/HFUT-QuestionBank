@@ -91,7 +91,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
   const [showExcluded,setShowExcluded]=useState(false);
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
-  const [active,setActive]=useState(false),[extra,setExtra]=useState(false),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
+  const [active,setActive]=useState(false),[extraDay,setExtraDay]=useState(null),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
   const [history,setHistory]=useState([]),[historyIndex,setHistoryIndex]=useState(null);
   const [sessionQuestionIds,setSessionQuestionIds]=useState([]);
   const [inspectId,setInspectId]=useState(null),[showLearnedGrid,setShowLearnedGrid]=useState(false);
@@ -106,16 +106,22 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
   const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
+  const studyDay=localDay(now);
+  const extra=extraDay===studyDay;
   const plan=state.plan?dailyPlan(ids,state.cards,state.plan,now):null;
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
   const todayIds=useMemo(()=>todayQuestionIds({ids,state,now,priorityIds:priority}),[ids,state,now,priority]);
+  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids,state,now,priorityIds:priority,extra:true}):todayIds,[extra,ids,state,now,priority,todayIds]);
+  const sessionDayRef=useRef(studyDay);
   useEffect(()=>{
     if(!active)return;
+    const newDay=sessionDayRef.current!==studyDay;
+    sessionDayRef.current=studyDay;
     setSessionQuestionIds(prev=>{
-      const next=[...new Set([...prev,...todayIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
+      const next=[...new Set([...(newDay?[]:prev),...sprintIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
       return next.length===prev.length&&next.every((id,i)=>id===prev[i])?prev:next;
     });
-  },[active,todayIds,task,ids]);
+  },[active,sprintIds,task,ids,studyDay]);
 
   useEffect(()=>{
     alive.current=true;
@@ -158,7 +164,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
       const resume=draftRef.current||draft;
       if(validDraft(resume,ids,state.cards,state.plan)){setTask(resume.task);return;}
       const next=chooseNext({ids,state,now,extra,priorityIds:priority});
-      if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra)};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
+      if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
     }
   },[active,task,data,busy,syncing,ids,state,now,extra,priority,draft,user,subject]);
 
@@ -212,16 +218,19 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   function start(extraMode=false,id=null){
     if(!ids.length||(id&&!ids.includes(id))){setError('当前学习范围没有可学习的题目，请调整跳过设置。');return;}
     if(id&&state.cards[id]&&!canRetryToday(state.cards[id],now)){setError('此题今天连续回忆未成功，已安排次日继续巩固。');return;}
-    const resumeExtra=!id&&canResume&&draft.extra===true;
+    const resumeExtra=!id&&canResume&&draft.extraDay===studyDay;
+    const sprint=Boolean(extraMode||resumeExtra);
     setInspectId(null);setShowLearnedGrid(false);
-    setSessionQuestionIds([...new Set([...todayIds,...(id?[id]:canResume?[draft.task.id]:[])])]);
-    setExtra(Boolean(extraMode||resumeExtra));setActive(true);setHistory([]);setHistoryIndex(null);
+    sessionDayRef.current=studyDay;
+    const plannedIds=sprint?todayQuestionIds({ids,state,now,priorityIds:priority,extra:true}):todayIds;
+    setSessionQuestionIds([...new Set([...plannedIds,...(id?[id]:canResume?[draft.task.id]:[])])]);
+    setExtraDay(sprint?studyDay:null);setActive(true);setHistory([]);setHistoryIndex(null);
     if(id){
       const t={id,kind:state.cards[id]?.pendingRelearn?'relearn':state.cards[id]?'recall':'intro'};
       const d={task:t,version:cardVersion(state.cards[id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:false};
       draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(t);
     }else{
-      const resumeDraft=canResume?{...draft,extra:Boolean(extraMode||draft.extra===true)}:null;
+      const resumeDraft=canResume?{...draft,extra:sprint,extraDay:sprint?studyDay:null}:null;
       draftRef.current=resumeDraft;setDraft(resumeDraft);
       if(resumeDraft)setDraftWarning(!writeDraft(user,subject,resumeDraft));
       else{setDraftWarning(false);writeDraft(user,subject,null);}
@@ -257,7 +266,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
     const goPrev=()=>{if(locked||!canPrev)return;if(inspectedQ){setInspectId(null);setHistoryIndex(history.length-1);}else setHistoryIndex(i=>i===null?history.length-1:Math.max(0,i-1));};
     const goNext=()=>{if(locked||!canNext)return;if(inspectedQ)returnCurrent();else setHistoryIndex(i=>i>=history.length-1?null:i+1);};
     const recent=new Map(history.map((entry,i)=>[entry.task.id,i]));
-    const dailyIds=[...new Set([...sessionQuestionIds,...todayIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
+    const dailyIds=[...new Set([...sessionQuestionIds,...sprintIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
     // Previously learned questions are browsable even after reloading or starting another session.
     // Preserve today's numbering and append other learned cards only when requested.
     const learnedIds=ids.filter(id=>state.cards[id]&&!dailyIds.includes(id));
@@ -267,7 +276,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
     const startEarlyRecall=()=>{
       if(locked||task||!earlyRecall||!state.plan)return;
       returnCurrent();
-      const d={task:earlyRecall,version:cardVersion(state.cards[earlyRecall.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra)};
+      const d={task:earlyRecall,version:cardVersion(state.cards[earlyRecall.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};
       draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(earlyRecall);
     };
     const selectGrid=id=>{
@@ -293,7 +302,8 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         onToggleLearnedGrid={()=>setShowLearnedGrid(v=>!v)}
         olderLearnedCount={learnedIds.length}
         isInspection={Boolean(inspectedQ)}
-        plan={plan}
+        plan={extra&&plan?{...plan,quota:plan.todayNew+plan.unseen.length,remainingNew:plan.unseen.length,backlogRemaining:0}:plan}
+        sprint={extra}
         due={due}
         pending={pending}
         shuffleOptions={shuffleOptions}
@@ -304,7 +314,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         canEarlyRecall={Boolean(earlyRecall)}
         onEarlyRecall={startEarlyRecall}
         canExtraNew={!task&&Boolean(plan?.unseen.length)}
-        onExtraNew={()=>{if(!locked&&!task){returnCurrent();setExtra(true);setNow(Date.now());}}}
+        onExtraNew={()=>{if(!locked&&!task){returnCurrent();setExtraDay(localDay());setNow(Date.now());}}}
         now={now}
         busy={locked}
         error={error}
@@ -583,11 +593,11 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                       {plan.backlog>0&&(
                         <div role="status" className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">
                           此前有 {plan.backlog} 道计划新题未完成，已自动结转 {plan.carryover} 道到今天
-                          {plan.backlogRemaining>0?'，另有 '+plan.backlogRemaining+' 道会按每日上限分摊到后续日期。':'。'}
+                          {plan.backlogRemaining>0?'，另有 '+plan.backlogRemaining+' 道会分摊到后续日期。':'。'}
                         </div>
                       )}
 
-                      <p className="text-xs text-slate-500 dark:text-slate-400">一天突击只在本次学习中放开新题配额，不会修改考试计划；短时强化与到期复习仍会按记忆规则穿插。</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">一天突击放开当天的新题配额，不修改考试计划；短时强化与到期复习仍会穿插。漏学过多时，会优先提高配额以保留考前复习时间。</p>
 
                       <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -789,7 +799,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 
 function SmartLearningSession({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
-  q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
+  q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,onSkip,
 }){
@@ -831,7 +841,7 @@ function SmartLearningSession({
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden p-4 gap-4">
           {plan&&(
             <div className="shrink-0 space-y-2.5" data-testid="learning-daily-progress">
-              <div className="px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">今日进度</div>
+              <div className="px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">{sprint?'一天突击 · 今日进度':'今日进度'}</div>
               <div className="grid grid-cols-1 gap-2">
                 {[
                   ['今日新题',`${plan.todayNew} / ${Math.max(plan.quota,plan.todayNew)}`],
@@ -929,7 +939,7 @@ function SmartLearningSession({
                   {canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 leading-relaxed [text-wrap:pretty]">
-                  {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':plan?.backlogRemaining>0?'还有 '+plan.backlogRemaining+' 道未完成新题已按每日上限分摊到后续日期。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
+                  {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':plan?.backlogRemaining>0?'还有 '+plan.backlogRemaining+' 道未完成新题已分摊到后续日期。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
                 </p>
                 {roundComplete&&<div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
                   <AnimatedMetric label="今日已巩固新题" value={todayStrengthened}/>

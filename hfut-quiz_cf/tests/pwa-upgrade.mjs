@@ -118,6 +118,13 @@ try{
   await waitForControl();
   await home(oldVersion);
   await checkStorage();
+  // Record the actual controller replacement in the SAME tab. It survives an auto reload.
+  await page.evaluate(()=>{
+    sessionStorage.removeItem('pwa-ci-controller-changed');
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      sessionStorage.setItem('pwa-ci-controller-changed','yes');
+    },{once:true});
+  });
   // Leave the old homepage open and do not prime the report's lazy import.
   // Switch the files atomically on the SAME origin. Old hashed files disappear.
   activeDir=newDir;
@@ -133,6 +140,20 @@ try{
       // vite-plugin-pwa autoUpdate may reload the document as the worker takes over.
       if(!/Execution context was destroyed|navigation/i.test(String(error)))throw error;
     });
+  }
+  // A completed install is insufficient: the new worker must actually take over.
+  // Never send SKIP_WAITING from the test or close the old tab to mask a waiting worker.
+  if(changed){
+    await expect.poll(async()=>{
+      try{
+        return await page.evaluate(async()=>{
+          const registration=await navigator.serviceWorker.getRegistration();
+          return sessionStorage.getItem('pwa-ci-controller-changed')==='yes' &&
+            registration?.active?.state==='activated' && !registration.installing && !registration.waiting &&
+            navigator.serviceWorker.controller===registration.active;
+        });
+      }catch{return false;}
+    },{timeout:45000,message:'Updated service worker must activate and claim the existing tab'}).toBe(true);
   }
   // If the entry changed, require the new SW precache to contain it before reload.
   if(oldEntry!==newEntry){
@@ -172,7 +193,7 @@ try{
   if(page){
     await page.screenshot({path:resolve(output,'failure.png'),fullPage:true}).catch(()=>{});
     console.error('Current URL:',page.url(),'Page errors:',errors,'Local request failures:',requestFailures,'Worker messages:',workerMessages);
-    console.error('SW state:',await page.evaluate(async()=>({registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state})),controller:navigator.serviceWorker.controller?.scriptURL,cacheNames:await caches.keys()})).catch(e=>String(e)));
+    console.error('SW state:',await page.evaluate(async()=>({controllerChanged:sessionStorage.getItem('pwa-ci-controller-changed'),registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state})),controller:navigator.serviceWorker.controller?.scriptURL,cacheNames:await caches.keys()})).catch(e=>String(e)));
   }
   if(context)await context.tracing.stop({path:resolve(output,'trace.zip')}).catch(()=>{});
   throw error;

@@ -45,6 +45,12 @@
 * 补充历史题库来源与贡献者署名 ([bc86abb](https://github.com/Junpgle/HFUT-QuestionBank/commit/bc86abb4a60fc92f8480a39a4a06148bd7af9fe6))
 * 补充历史题库来源与贡献者署名 ([8fccb30](https://github.com/Junpgle/HFUT-QuestionBank/commit/8fccb30517af2fd9b5f5efb4bb96e68b688e880a))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- SaltGardenia
+
 ## [5.28.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.27.0...v5.28.0) (2026-12-02)
 
 

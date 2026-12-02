@@ -15,9 +15,12 @@ export const NON_MASTERY_QUESTION_IDS = new Set([
   'CQL-HANZI-101',
   'CQL-HANZI-104',
   'CQL-HANZI-111',
+  'CQL-HANZI-119',
+  'CQL-HANZI-122',
   'CQL-HANZI-125',
   'CQL-HANZI-129',
   'CQL-HANZI-136',
+  'CQL-HANZI-140',
   'CQL-HANZI-142',
   'CQL-HANZI-144',
   'CQL-HANZI-145',
@@ -25,6 +28,7 @@ export const NON_MASTERY_QUESTION_IDS = new Set([
   'CQL-HANZI-150',
   'CQL-HANZI-153',
   'CQL-HANZI-157',
+  'CQL-HANZI-167',
   'CQL-HANZI-174',
   'CQL-HANZI-190',
   'CQL-HANZI-194',
@@ -33,6 +37,7 @@ export const NON_MASTERY_QUESTION_IDS = new Set([
   'CQL-HANZI-235',
   'CQL-HANZI-248',
   'CQL-HANZI-249',
+  'CQL-HANZI-266',
 ]);
 const MASTER_THRESHOLD_KEY = 'app_masterThreshold';
 const AUTO_MASTER_NOTICE_KEY = 'app_autoMasterNotified';

@@ -3110,10 +3110,10 @@ function App() {
                                         <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-02</span>
                                     </div>
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        交叉核对两份学习通自测结果页（835 条记录）并完整去重合并后，本题库共 252 道题（含 <strong>29 道争议题</strong>）。部分相同题目在学习通中显示不同答案，也存在选项版本差异；有实质差异的有效版本分别保留。
+                                        已交叉核对两份学习通自测结果页（835 条记录）、同学整理的章节/自测题库（277 题）和去年自测（435 条记录），完整去重合并后共 262 道题（含 <strong>34 道争议题</strong>）。同题可能存在不同评分答案或选项版本；有实质差异的有效版本分别保留。
                                     </p>
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        Qbank 保留原题库答案，并在争议题解析中列出原始答案对照、联网考证建议、可信程度及资料来源。考证建议不代表课程官方评分标准，请结合课程内容参考，尤其注意低可信度结论。
+                                        Qbank 保留原题库答案，并在争议题解析中列出原始答案对照、联网考证、同学整理的课程章节判分及去年自测参考。章节判分为转录记录，并非独立核实的官方评分标准；请优先阅读最新来源核对说明，注意仍有冲突的结论。
                                     </p>
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
                                         争议题不计入掌握度统计；智能学习采用记忆自评，不依据争议答案自动判定掌握。其他题目仍按正常规则练习。

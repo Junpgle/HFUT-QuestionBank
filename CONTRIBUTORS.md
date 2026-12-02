@@ -29,6 +29,7 @@
 | [newma-wcis](https://github.com/newma-wcis) | 《抽象艺术学》题库原始内容作者 | [Qbank 社区题库](hfut-quiz_cf/public/community-77c180942b2e45c29e217715a133685e.json)。社区题库注册表保留其公开署名 **newma**。 |
 | [gforoosge](https://github.com/gforoosge) | 《走进汉字文化》《社会学与中国社会》的上游作者 | [banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 与 [banks-universe](https://github.com/course-quiz-lab/banks-universe)。另有《就业指导》为 Excel 导入资料，不归属该账号。 |
 | [SaltGardenia](https://github.com/SaltGardenia) | 六门智慧马院题库的来源作者及上游项目维护者 | [HFUT-CS-Online 题库源文件](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)：思想道德与法治、马克思主义基本原理、中国近现代史纲要、习近平新时代中国特色社会主义思想概论、形势与政策、中华民族共同体概论。 |
+| [lurunfan](https://github.com/lurunfan) | 《走进汉字文化》章节题库整理版及去年自测资料提供者 | [PR #90](https://github.com/Junpgle/HFUT-QuestionBank/pull/90)：提供 277 道整理题、435 条去年自测记录，用于增量合并及争议答案核对。 |
 
 ## 署名范围说明
 

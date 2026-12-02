@@ -71,11 +71,18 @@ const upstreamSourceAuthors = [
     displayName: 'gforoosge',
     profileUrl: 'https://github.com/gforoosge',
     role: '刷题小站上游题库作者',
-    description: '《走进汉字文化》254 题、《社会学与中国社会》223 题，共 477 题。题目后续整理与解析维护由 Qbank 另行完成。',
+    description: '《走进汉字文化》《社会学与中国社会》的基础题库来自刷题小站。后续增量资料与整理、解析维护另行署名。',
     sources: [
       { label: 'banks-hfut', href: 'https://github.com/course-quiz-lab/banks-hfut' },
       { label: 'banks-universe', href: 'https://github.com/course-quiz-lab/banks-universe' },
     ],
+  },
+  {
+    displayName: 'lurunfan',
+    profileUrl: 'https://github.com/lurunfan',
+    role: '走进汉字文化题库资料贡献者',
+    description: '提供 277 道章节与自测整理题及 435 条去年自测记录，帮助补充题库及核对争议答案。',
+    sources: [{ label: '题库增量合并 PR #90', href: 'https://github.com/Junpgle/HFUT-QuestionBank/pull/90' }],
   },
   {
     displayName: 'SaltGardenia',

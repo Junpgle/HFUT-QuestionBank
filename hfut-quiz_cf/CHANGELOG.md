@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.30.0 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### AI 解析
+* feat(banks): 补充《舌尖上的植物学》429 道题 AI 解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/84
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.29.0...v5.30.0
+
 ## [5.29.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.28.0...v5.29.0) (2026-12-02)
 
 

@@ -23,7 +23,7 @@ jobs:
     if: github.repository == 'Junpgle/HFUT-QuestionBank' && github.ref == 'refs/heads/main' && vars.QBANK_FRONTEND_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: frontend-production
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +40,9 @@ jobs:
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha=$(git rev-parse --verify "$tag^{commit}")
           git merge-base --is-ancestor "$sha" origin/main
+          # Keep the current CI gate even when manually redeploying an older tag.
+          cp scripts/check-pwa-upgrade.sh "$RUNNER_TEMP/qbank-check-pwa-upgrade.sh"
+          cp hfut-quiz_cf/tests/pwa-upgrade.mjs "$RUNNER_TEMP/qbank-pwa-upgrade.mjs"
           git checkout --detach "$sha"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -59,6 +62,35 @@ jobs:
           node --test src/learning/*.test.js src/utils/*.test.js src/config/*.test.js
           npm run build
           test -f dist/index.html
+      - name: Resolve current production PWA baseline
+        id: pwa_baseline
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # Compare with the deployment users actually have cached, not a PR preview.
+          response=$(curl --fail --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/question-bank")
+          PWA_BASE_SHA=$(jq -er '.result.canonical_deployment | select(.environment == "production" and .latest_stage.status == "success") | .deployment_trigger.metadata.commit_hash | select(test("^[0-9a-f]{40}$"))' <<< "$response")
+          echo "sha=$PWA_BASE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Gate production deploy on same-origin PWA upgrade
+        env:
+          PWA_BASE_SHA: ${{ steps.pwa_baseline.outputs.sha }}
+          VITE_QBANK_PREVIEW: 'false'
+        run: |
+          set -euo pipefail
+          export PWA_TEST_SCRIPT="$RUNNER_TEMP/qbank-pwa-upgrade.mjs"
+          (cd hfut-quiz_cf && npm install --no-save --package-lock=false @playwright/test@1.56.1 && npx playwright install --with-deps chromium)
+          bash "$RUNNER_TEMP/qbank-check-pwa-upgrade.sh"
+      - name: Upload PWA upgrade diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-pwa-upgrade-diagnostics
+          path: hfut-quiz_cf/test-results/pwa-upgrade
+          if-no-files-found: ignore
       - name: Deploy only the released frontend to production Pages
         env:
           GH_TOKEN: ${{ github.token }}

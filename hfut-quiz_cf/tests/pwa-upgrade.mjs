@@ -1,0 +1,163 @@
+import {chromium, expect} from '@playwright/test';
+import {createServer} from 'node:http';
+import {readFile, stat, mkdir} from 'node:fs/promises';
+import {resolve, extname, sep} from 'node:path';
+import assert from 'node:assert/strict';
+
+const [oldArg, newArg, oldVersion, newVersion, requireRefresh='true'] = process.argv.slice(2);
+assert.ok(oldArg && newArg && oldVersion && newVersion, 'Usage: node tests/pwa-upgrade.mjs OLD_DIST NEW_DIST OLD_VERSION NEW_VERSION');
+const oldDir=resolve(oldArg), newDir=resolve(newArg);
+const output=resolve('test-results/pwa-upgrade');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+let activeDir=oldDir;
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(pathname==='/__pwa_fixture'){
+      res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><title>PWA fixture</title>');return;
+    }
+    const file=resolve(activeDir,'.'+(pathname==='/'?'/index.html':pathname));
+    if(!file.startsWith(activeDir+sep)||!(await stat(file)).isFile())throw Error('not found');
+    const body=await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':pathname.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-store'});
+    res.end(body);
+  }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}
+});
+const oldWorker=await readFile(resolve(oldDir,'sw.js'),'utf8');
+const newWorker=await readFile(resolve(newDir,'sw.js'),'utf8');
+const changed=oldWorker!==newWorker;
+const entry=async dir=>{
+  const html=await readFile(resolve(dir,'index.html'),'utf8');
+  const match=html.match(/<script[^>]+src="([^"]+\.js)"/);
+  assert.ok(match,'Missing Vite entry');
+  return match[1];
+};
+const oldEntry=await entry(oldDir), newEntry=await entry(newDir);
+if(oldVersion!==newVersion)assert.ok(changed,'Different releases must have different SW manifests');
+await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
+const base='http://127.0.0.1:'+server.address().port+'/';
+let browser,context,page;
+const errors=[];
+const subject='custom_pwa_ci', qid=subject+'-Q1', bankKey='hf_question_bank_'+subject;
+const bank={'1':[{id:qid,type:'single',question:'PWA 本地题库保留测试',options:['甲','乙'],rawAnswer:[0],category:'测试章节'}]};
+const stored={
+  app_brushedIds:[qid],
+  app_favoriteIds:[qid],
+  custom_subjects_list:[{id:subject,name:'PWA 升级测试题库',isCustom:true,questionCount:1,lectures:[{id:1,name:'测试章节'}]}],
+  [bankKey]:bank,
+};
+const checkStorage=async()=>{
+  const data=await page.evaluate(async(keys)=>{
+    const db=await new Promise((ok,fail)=>{
+      const req=indexedDB.open('localforage');req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+    });
+    try{
+      const values=await Promise.all(keys.map(key=>new Promise((ok,fail)=>{
+        const req=db.transaction('keyvaluepairs').objectStore('keyvaluepairs').get(key);
+        req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+      })));
+      return Object.fromEntries(keys.map((key,i)=>[key,values[i]]));
+    }finally{db.close();}
+  },Object.keys(stored));
+  assert.ok(data.app_brushedIds?.includes(qid),'学习进度丢失');
+  assert.ok(data.app_favoriteIds?.includes(qid),'收藏丢失');
+  assert.ok(data.custom_subjects_list?.some(s=>s.id===subject),'自定义课程丢失');
+  assert.deepEqual(data[bankKey],bank,'自定义题库内容丢失');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pwa-ci-sentinel')),'keep','localStorage 被清空');
+};
+const home=async version=>{
+  await expect(page.getByText('HFUT 刷题系统',{exact:true})).toBeVisible({timeout:20000});
+  await expect(page.getByText('v'+version,{exact:true})).toBeVisible({timeout:20000});
+  await expect(page.getByText('PWA 升级测试题库',{exact:true})).toBeVisible({timeout:20000});
+  await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);
+};
+const report=async()=>{
+  await page.goto(base+'#/report');
+  await expect(page.getByText('学习数据报表',{exact:true})).toBeVisible({timeout:20000});
+  await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);
+};
+try{
+  // A loopback-only proxy prevents even service-worker-owned requests from hitting production.
+  browser=await chromium.launch({headless:true,args:['--proxy-server=http://127.0.0.1:1']});
+  context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
+  await context.tracing.start({screenshots:true,snapshots:true,sources:true});
+  page=await context.newPage();
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(base+'__pwa_fixture');
+  await page.evaluate(async data=>{
+    localStorage.setItem('pwa-ci-sentinel','keep');
+    const db=await new Promise((ok,fail)=>{
+      const req=indexedDB.open('localforage',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('keyvaluepairs');
+      req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+    });
+    try{
+      await new Promise((ok,fail)=>{
+        const tx=db.transaction('keyvaluepairs','readwrite');
+        for(const [key,value] of Object.entries(data))tx.objectStore('keyvaluepairs').put(value,key);
+        tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);
+      });
+    }finally{db.close();}
+  },stored);
+  await page.goto(base+'#/');
+  await home(oldVersion);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
+  await checkStorage();
+  // Leave the old homepage open and do not prime the report's lazy import.
+  // Switch the files atomically on the SAME origin. Old hashed files disappear.
+  activeDir=newDir;
+  await report();
+  await page.goto(base+'#/');
+  // Observe update activation from the current controlled document.
+  if(changed){
+    await page.evaluate(async()=>{
+      const registration=await navigator.serviceWorker.getRegistration();
+      if(!registration)throw Error('Missing SW registration during upgrade');
+      await registration.update();
+    }).catch(error=>{
+      // vite-plugin-pwa autoUpdate may reload the document as the worker takes over.
+      if(!/Execution context was destroyed|navigation/i.test(String(error)))throw error;
+    });
+  }
+  // If the entry changed, require the new SW precache to contain it before reload.
+  if(oldEntry!==newEntry){
+    await page.waitForFunction(async ([previous,current])=>{
+      const oldPath=new URL(previous,location.href).pathname;
+      const newPath=new URL(current,location.href).pathname;
+      const paths=[];
+      for(const name of await caches.keys()){
+        if(!name.startsWith('workbox-precache-'))continue;
+        paths.push(...(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname));
+      }
+      return paths.includes(newPath)&&!paths.includes(oldPath);
+    },[oldEntry,newEntry],{timeout:30000});
+  }
+  // The new page must load without clearing site data or switching browser context.
+  await page.reload({waitUntil:'domcontentloaded',timeout:15000});
+  await home(newVersion);
+  assert.ok(await page.evaluate(entry=>[...document.scripts].some(s=>s.src===new URL(entry,location.href).href),newEntry),'New entry was not loaded');
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
+  await checkStorage();
+  await report();
+  // Test the error-page refresh control on a deliberately invalid route.
+  if(requireRefresh==='true'){
+  await page.goto(base+'#/__pwa_invalid_route');
+  await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toBeVisible();
+  const navigation=page.waitForNavigation({waitUntil:'domcontentloaded',timeout:20000});
+  await page.getByRole('button',{name:'强制刷新',exact:true}).click();
+  await navigation;
+  await page.goto(base+'#/');
+  await home(newVersion);
+  await checkStorage();
+  }
+  assert.deepEqual(errors,[],'Unexpected uncaught browser errors');
+  console.log('PWA upgrade passed: '+oldVersion+' -> '+newVersion+'; same-origin SW, home, report, forced refresh, local data');
+}catch(error){
+  await mkdir(output,{recursive:true});
+  if(page){await page.screenshot({path:resolve(output,'failure.png'),fullPage:true}).catch(()=>{});console.error('Current URL:',page.url(),'Page errors:',errors);}
+  if(context)await context.tracing.stop({path:resolve(output,'trace.zip')}).catch(()=>{});
+  throw error;
+}finally{
+  if(browser)await browser.close();
+  await new Promise(ok=>server.close(ok));
+}

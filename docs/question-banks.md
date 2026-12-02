@@ -24,7 +24,7 @@
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 254 题 · 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
 
-| 走进汉字文化 | 254 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
+| 走进汉字文化 | 252 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
 

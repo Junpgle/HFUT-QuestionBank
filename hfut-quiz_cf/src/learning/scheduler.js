@@ -104,7 +104,11 @@ export function replayEvents(events) {
   for(const e of [...events].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))) {
     if(seen.has(e.id))continue;
     seen.add(e.id);
-    if(e.kind==='plan'){plan={...e.plan,startDay:e.plan?.startDay||localDay(e.at)};continue;}
+    if(e.kind==='plan'){
+      const sameSchedule=Boolean(plan&&plan.exam===e.plan?.exam&&plan.reserve===e.plan?.reserve&&plan.scope===e.plan?.scope);
+      plan={...e.plan,startDay:e.plan?.startDay||(sameSchedule?plan.startDay:localDay(e.at))};
+      continue;
+    }
     const id=e.questionId;
     if(e.kind==='intro'){
       if(e.relearnOf){

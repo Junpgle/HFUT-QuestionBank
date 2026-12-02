@@ -47,7 +47,7 @@ test('invalid input rejects entire batch and unauthenticated access',async()=>{
   const legacy=event(5,{kind:'plan',at:stamp+3*86400000,day:'2026-01-04',plan:{exam:'2026-12-10',scope:'all',reserve:3}});
   assert.equal((await f.post(1,'maogai',[legacy])).status,200);
   const legacySaved=(await f.get(1,'maogai')).body.events.find(e=>e.id===legacy.id);
-  assert.equal(legacySaved.plan.startDay,'2026-01-04');
+  assert.equal(legacySaved.plan.startDay,undefined);
   const invalidStart=event(6,{kind:'plan',plan:{exam:'2026-12-10',scope:'all',reserve:3,startDay:'2026-02-31'}});
   assert.equal((await f.post(1,'maogai',[invalidStart])).status,400);
   f.sqlite.close();

@@ -29,6 +29,15 @@ test('legacy plan events gain a stable start day for carryover scheduling',()=>{
   const state=replayEvents([ev('p','plan',{plan:p})]);
   assert.equal(state.plan.startDay,localDay(t));
 });
+test('legacy plan edits with unchanged schedule preserve the original start day',()=>{
+  const first=ev('p1','plan',{plan:p});
+  const second=ev('p2','plan',{plan:{...p,target:.95}},t+2*DAY);
+  const preserved=replayEvents([first,second]);
+  assert.equal(preserved.plan.startDay,localDay(t));
+  const changed=ev('p3','plan',{plan:{...p,exam:'2026-12-20'}},t+3*DAY);
+  const reset=replayEvents([first,second,changed]);
+  assert.equal(reset.plan.startDay,localDay(t+3*DAY));
+});
 test('missed new-card quotas roll forward and are spread with a two-quota daily cap',()=>{
   const ids=Array.from({length:100},(_,i)=>'q'+i);
   const plan={exam:localDay(t+5*DAY),reserve:0,scope:'all',startDay:localDay(t)};

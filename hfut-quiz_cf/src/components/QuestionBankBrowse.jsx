@@ -113,6 +113,10 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   useLayoutEffect(()=>{
     cancelAnimationFrame(frameRef.current);
     if(scrollRef.current)scrollRef.current.scrollTop=0;
+    // A reset at scrollTop=0 does not emit a scroll event. Resolve the first
+    // displayed number directly rather than retaining a stale original number.
+    const first=listRef.current?.firstElementChild;
+    if(first)setCurrent(Number(first.dataset.browseNumber));
   },[keyword,type,chapter,status,order]);
   useEffect(()=>()=>cancelAnimationFrame(frameRef.current),[]);
   const handleScroll=()=>{
@@ -132,6 +136,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
     });
   };
   const savedRow=savedPosition&&rows.find(row=>row.q.id===savedPosition.id);
+  const initialRow=saved&&rows.find(row=>row.q.id===saved.id);
   const jumpTo=e=>{e.preventDefault();const n=Number(jump);if(filtered.some(row=>row.number===n))goTo(n);};
   const visibleNumber=display.some(({row})=>row.number===current)?current:display[0]?.row.number;
   const activeIndex=display.findIndex(({row})=>row.number===visibleNumber);
@@ -159,7 +164,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   const toggleRows=[[showAnswers,setShowAnswers,'显示答案'],[showOptions,setShowOptions,'显示选项'],[showAnalysis,setShowAnalysis,'显示解析']];
   return <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950" data-testid="bank-browse">
     <header className="z-10 shrink-0 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 lg:px-6 lg:py-3">
+      <div className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 lg:px-6 lg:py-3 [@media(max-height:500px)]:py-1">
         <button type="button" aria-label="返回科目主页" onClick={onBack} className={iconButton}><ArrowLeft size={21}/></button>
         <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-3">
           <h1 className="truncate text-base font-bold text-slate-900 dark:text-slate-100 lg:text-lg">题库速览</h1>
@@ -170,22 +175,22 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
         <button type="button" aria-label="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>setDrawer(v=>v==='settings'?null:'settings')} className={iconButton+' relative xl:hidden'}><SlidersHorizontal size={19}/>{filterCount>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-indigo-500"/>}</button>
         <FullscreenButton className={iconButton} size={20}/>
       </div>
-      <div className="px-3 pb-2 sm:px-5 lg:hidden">{orderSwitch}</div>
+      <div className="flex items-center gap-2 px-3 pb-2 sm:px-5 lg:hidden"><div className="min-w-0 flex-1">{orderSwitch}</div><span className="shrink-0 text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400" aria-label="当前浏览位置">{activeIndex+1}/{display.length}</span></div>
       <div className="h-1 overflow-hidden bg-slate-100 dark:bg-slate-800" aria-hidden="true"><div className="h-full rounded-r-full bg-indigo-500 transition-[width] duration-200 motion-reduce:transition-none" style={{width:progress+'%'}}/></div>
     </header>
 
     <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
       {drawer&&<button type="button" aria-label="关闭面板" onClick={()=>setDrawer(null)} className={'absolute inset-0 z-20 bg-slate-950/40 backdrop-blur-[2px] '+(drawer==='directory'?'lg:hidden':'xl:hidden')}/>}
       <aside id="browse-directory" className={'min-h-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:static lg:z-auto lg:flex lg:w-64 lg:shrink-0 2xl:w-72 '+(drawer==='directory'?'absolute inset-y-0 left-0 z-30 flex w-[min(86vw,20rem)] shadow-xl lg:shadow-none':'hidden')}>
-        <div className="shrink-0 border-b border-slate-100 p-4 dark:border-slate-800">
-          <div className="mb-3 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><ListOrdered size={18} className="text-indigo-500"/>题目目录</h2><button type="button" onClick={()=>setDrawer(null)} aria-label="关闭目录" className={iconButton+' lg:hidden'}><X size={19}/></button></div>
-          <div className="flex items-end justify-between gap-2"><span className="text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{activeIndex+1}<span className="ml-1 text-sm font-medium text-slate-400">/ {display.length}</span></span><span className="text-xs text-slate-500">浏览位置</span></div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-500 transition-[width] motion-reduce:transition-none" style={{width:progress+'%'}}/></div>
-          <form onSubmit={e=>{jumpTo(e);if(filtered.some(row=>row.number===Number(jump)))setDrawer(null);}} className="mt-4 flex items-center gap-2">
+        <div className="shrink-0 border-b border-slate-100 p-4 dark:border-slate-800 [@media(max-height:500px)]:p-2">
+          <div className="mb-3 [@media(max-height:500px)]:mb-1 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><ListOrdered size={18} className="text-indigo-500"/>题目目录</h2><button type="button" onClick={()=>setDrawer(null)} aria-label="关闭目录" className={iconButton+' lg:hidden'}><X size={19}/></button></div>
+          <div className="flex items-end justify-between gap-2 [@media(max-height:500px)]:hidden"><span className="text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{activeIndex+1}<span className="ml-1 text-sm font-medium text-slate-400">/ {display.length}</span></span><span className="text-xs text-slate-500">浏览位置</span></div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 [@media(max-height:500px)]:hidden"><div className="h-full rounded-full bg-indigo-500 transition-[width] motion-reduce:transition-none" style={{width:progress+'%'}}/></div>
+          <form onSubmit={e=>{jumpTo(e);if(filtered.some(row=>row.number===Number(jump)))setDrawer(null);}} className="mt-4 flex items-center gap-2 [@media(max-height:500px)]:mt-1">
             <input aria-label="跳转题号" type="number" min="1" max={rows.length||1} value={jump} onChange={e=>setJump(e.target.value)} placeholder="原题号" className={fieldClass+' w-0 flex-1'}/>
             <button type="submit" disabled={!filtered.some(r=>r.number===Number(jump))} className={buttonClass+' shrink-0 disabled:opacity-40'}>跳转</button>
           </form>
-          {unfiltered&&savedRow&&savedRow.number>1&&<button type="button" onClick={()=>{goTo(savedRow.number);setDrawer(null);}} className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">继续第 {savedRow.number} 题<ChevronRight size={16}/></button>}
+          {unfiltered&&savedRow&&savedRow.number>1&&<button type="button" onClick={()=>{goTo(savedRow.number);setDrawer(null);}} className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 [@media(max-height:500px)]:hidden">继续第 {savedRow.number} 题<ChevronRight size={16}/></button>}
         </div>
         <nav ref={directoryRef} aria-label="题号导航" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           <div className="grid grid-cols-5 gap-2">
@@ -196,17 +201,17 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
           </div>
           {!display.length&&<p className="py-8 text-center text-sm text-slate-400">暂无匹配题目</p>}
         </nav>
-        <div className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800"><button type="button" onClick={()=>{backToTop();setDrawer(null);}} className={buttonClass+' w-full'}><ArrowUp size={16}/>回到顶部</button></div>
+        <div className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800 [@media(max-height:500px)]:p-1.5"><button type="button" onClick={()=>{backToTop();setDrawer(null);}} className={buttonClass+' w-full'}><ArrowUp size={16}/>回到顶部</button></div>
       </aside>
 
       <main ref={scrollRef} onScroll={handleScroll} className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 pt-3 sm:px-5 sm:pt-5 lg:px-6 lg:pt-6 2xl:px-10" data-testid="bank-browse-scroll">
         <div className="mx-auto w-full max-w-4xl">
           <div className="mb-3 flex min-w-0 items-center justify-between gap-2 px-1 sm:mb-4">
             <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300"><span className="hidden text-indigo-500 sm:inline-flex"><Eye size={18}/></span><span className="truncate">{order==='similar'?'相似题聚合':'连续阅读'}</span><span className="shrink-0 text-xs font-medium text-slate-400">· {display.length} 题</span></div>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400 lg:hidden">{activeIndex+1} / {display.length}</span>
+            {filterCount>0&&<button type="button" onClick={()=>setDrawer('settings')} className="shrink-0 rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 xl:hidden">筛选 {filterCount}</button>}
             <span className="hidden shrink-0 text-xs text-slate-400 lg:block">浏览不计入掌握度</span>
           </div>
-          {unfiltered&&savedRow&&savedRow.number>1&&<button type="button" onClick={()=>goTo(savedRow.number)} className="mb-3 flex w-full items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300 lg:hidden">继续第 {savedRow.number} 题<ChevronRight size={16}/></button>}
+          {unfiltered&&initialRow&&initialRow.number>1&&<button type="button" onClick={()=>goTo(initialRow.number)} className="mb-3 flex w-full items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300 lg:hidden">继续第 {initialRow.number} 题<ChevronRight size={16}/></button>}
           <div ref={listRef} className="space-y-3 sm:space-y-4" data-testid="bank-browse-list">
             {display.map(({row,groupLabel})=><BrowseCard key={row.q.id} row={row} groupLabel={groupLabel} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favoriteIds.has(row.q.id)} onToggleFavorite={onToggleFavorite}/>)}
           </div>

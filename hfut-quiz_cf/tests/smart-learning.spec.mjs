@@ -636,7 +636,17 @@ test('课程页与更新弹窗共享安全区且内部内容可滚动',async({pa
   const modal=page.getByRole('dialog');
   await expect(modal).toBeVisible();
   await expect.poll(async()=>{const b=await modal.boundingBox();return b.y>=59 && b.y+b.height<=810;}).toBeTruthy();
+  await expect(modal.getByRole('heading',{name:'新功能'})).toBeVisible();
+  await expect(modal.locator('strong').filter({hasText:'题库速览'})).toBeVisible();
+  await expect(modal.getByRole('link',{name:'#91',exact:true})).toHaveAttribute('href','https://github.com/Junpgle/HFUT-QuestionBank/pull/91');
+  await expect(modal.getByRole('link',{name:'@Junpgle',exact:true})).toHaveAttribute('href','https://github.com/Junpgle');
+  await expect(modal.getByRole('link',{name:'查看完整更新日志'})).toHaveAttribute('target','_blank');
+  await expect(modal).not.toContainText('internal release marker');
+  await expect(modal.locator('script')).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>window.qbankUnsafeRelease)).toBeUndefined();
   await button(page,'展开全部').click();
+  await modal.getByText('详细说明',{exact:true}).click();
+  await expect(modal.getByText('安全 HTML',{exact:true})).toBeVisible();
   await expect(button(page,'暂不更新')).toBeInViewport();
   await button(page,'暂不更新').click();
   await expect(modal).toHaveCount(0);

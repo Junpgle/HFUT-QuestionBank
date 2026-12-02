@@ -82,7 +82,7 @@ function ToolbarFixture(){
 }
 function DashboardFixture(){
   const [show,setShow]=useState(false);
-  return <DashboardPage header={<DashboardHeader currentSubject={{name:'测试课程'}} currentUser={{username:'测试用户'}} appVersion="5.9.1" onSwitchSubject={()=>{}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>} updateModal={<UpdateNoticeModal open={show} currentVersion="5.9.1" remoteVersionInfo={{version:'5.10.0',log:'测试日志\n'.repeat(80)}} onClose={()=>setShow(false)}/>}>
+  return <DashboardPage header={<DashboardHeader currentSubject={{name:'测试课程'}} currentUser={{username:'测试用户'}} appVersion="5.9.1" onSwitchSubject={()=>{}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>} updateModal={<UpdateNoticeModal open={show} currentVersion="5.9.1" remoteVersionInfo={{version:'5.10.0',log:'<!-- internal release marker -->\n\n### 新功能\n- **题库速览** by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/91\n\n<details><summary>详细说明</summary><p>安全 HTML</p></details>\n\n<script>window.qbankUnsafeRelease = true</script>\n\n'+('- 测试日志\n'.repeat(80))+'\n**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0'}} onClose={()=>setShow(false)}/>}>
     <DashboardMainContentShell><div style={{minHeight:1500}}>课程练习内容</div></DashboardMainContentShell>
   </DashboardPage>;
 }

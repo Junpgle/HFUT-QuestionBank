@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import {useModalExit} from '../utils/studyMotion';
 import { ChevronDown, RefreshCw } from 'lucide-react';
+import { ReleaseNotes } from './ReleaseNotes';
 
 export function UpdateNoticeModal({ open, ...props }) {
   if (!open) return null;
@@ -78,7 +79,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
               style={{ WebkitOverflowScrolling: 'touch' }}
               className={`min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 text-sm leading-relaxed text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 dark:text-slate-300 sm:px-4 ${expanded ? 'max-h-[var(--qbank-safe-height)]' : 'max-h-36 sm:max-h-48'} qbank-log-expand`}
             >
-              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{remoteVersionInfo.log || '暂无更新说明。'}</p>
+              <ReleaseNotes content={remoteVersionInfo.log} />
             </div>
           </section>
         </div>

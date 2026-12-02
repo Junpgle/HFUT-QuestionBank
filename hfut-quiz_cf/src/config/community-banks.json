@@ -1081,5 +1081,29 @@
     "source": "自测",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-907b817b0d9e9aa903ed79d8006624b0",
+    "name": "书法鉴赏",
+    "shortName": "书法鉴赏",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 305 道题",
+    "file": "community-907b817b0d9e9aa903ed79d8006624b0.json",
+    "questionCount": 305,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "加勒比水稻",
+    "source": "自测",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

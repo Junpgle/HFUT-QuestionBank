@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.28.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.27.0...v5.28.0) (2026-12-02)
+
+
+### Features
+
+* **banks:** 新增《书法鉴赏》题库（305 题） ([9de3b9f](https://github.com/Junpgle/HFUT-QuestionBank/commit/9de3b9f381aae673b4df157de085bcdf8f7a5b86))
+* **banks:** 新增《书法鉴赏》题库（305 题）并补齐 AI 解析 ([eb041d1](https://github.com/Junpgle/HFUT-QuestionBank/commit/eb041d1b3cad7c02771fd80c756c0f5966b86bcc))
+
+
+### Bug Fixes
+
+* **banks:** 补充书法鉴赏题库AI解析 ([98e735e](https://github.com/Junpgle/HFUT-QuestionBank/commit/98e735e9648cd9ffc8e523741359b2a883c38a72))
+
 ## [5.27.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.26.0...v5.27.0) (2026-12-01)
 
 

@@ -37,7 +37,7 @@ if(oldVersion!==newVersion)assert.ok(changed,'Different releases must have diffe
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
 const base='http://127.0.0.1:'+server.address().port+'/';
 let browser,context,page;
-const errors=[];
+const errors=[], requestFailures=[], workerMessages=[];
 const subject='custom_pwa_ci', qid=subject+'-Q1', bankKey='hf_question_bank_'+subject;
 const bank={'1':[{id:qid,type:'single',question:'PWA 本地题库保留测试',options:['甲','乙'],rawAnswer:[0],category:'测试章节'}]};
 const stored={
@@ -71,6 +71,17 @@ const home=async version=>{
   await expect(page.getByText('PWA 升级测试题库',{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);
 };
+// A newly installed worker need not control the initial document until a full navigation.
+const waitForControl=async()=>{
+  await page.waitForFunction(async()=>{
+    const registration=await navigator.serviceWorker.getRegistration();
+    return registration?.active?.state==='activated';
+  },{},{timeout:30000});
+  if(!await page.evaluate(()=>Boolean(navigator.serviceWorker.controller))){
+    await page.reload({waitUntil:'domcontentloaded',timeout:15000});
+  }
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
+};
 const report=async()=>{
   await page.goto(base+'#/report');
   await expect(page.getByText('学习数据报表',{exact:true})).toBeVisible({timeout:20000});
@@ -83,6 +94,9 @@ try{
   await context.tracing.start({screenshots:true,snapshots:true,sources:true});
   page=await context.newPage();
   page.on('pageerror',e=>errors.push(String(e)));
+  page.on('console',m=>{if(m.type()==='error'||/service worker|workbox/i.test(m.text()))workerMessages.push(m.text());});
+  page.on('requestfailed',r=>{if(r.url().startsWith(base))requestFailures.push(r.url()+' '+r.failure()?.errorText);});
+  context.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)requestFailures.push(r.status()+' '+r.url());});
   await page.goto(base+'__pwa_fixture');
   await page.evaluate(async data=>{
     localStorage.setItem('pwa-ci-sentinel','keep');
@@ -101,7 +115,8 @@ try{
   },stored);
   await page.goto(base+'#/');
   await home(oldVersion);
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
+  await waitForControl();
+  await home(oldVersion);
   await checkStorage();
   // Leave the old homepage open and do not prime the report's lazy import.
   // Switch the files atomically on the SAME origin. Old hashed files disappear.
@@ -136,7 +151,7 @@ try{
   await page.reload({waitUntil:'domcontentloaded',timeout:15000});
   await home(newVersion);
   assert.ok(await page.evaluate(entry=>[...document.scripts].some(s=>s.src===new URL(entry,location.href).href),newEntry),'New entry was not loaded');
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
+  await waitForControl();
   await checkStorage();
   await report();
   // Test the error-page refresh control on a deliberately invalid route.
@@ -154,7 +169,11 @@ try{
   console.log('PWA upgrade passed: '+oldVersion+' -> '+newVersion+'; same-origin SW, home, report, forced refresh, local data');
 }catch(error){
   await mkdir(output,{recursive:true});
-  if(page){await page.screenshot({path:resolve(output,'failure.png'),fullPage:true}).catch(()=>{});console.error('Current URL:',page.url(),'Page errors:',errors);}
+  if(page){
+    await page.screenshot({path:resolve(output,'failure.png'),fullPage:true}).catch(()=>{});
+    console.error('Current URL:',page.url(),'Page errors:',errors,'Local request failures:',requestFailures,'Worker messages:',workerMessages);
+    console.error('SW state:',await page.evaluate(async()=>({registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state})),controller:navigator.serviceWorker.controller?.scriptURL,cacheNames:await caches.keys()})).catch(e=>String(e)));
+  }
   if(context)await context.tracing.stop({path:resolve(output,'trace.zip')}).catch(()=>{});
   throw error;
 }finally{

@@ -240,8 +240,6 @@ test('one-day sprint mode survives reload while a question draft is pending',asy
   await button(page,'继续上次学习').click();
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
   await button(page,'已记忆，继续').click();
-  await page.getByRole('button',{name:/正确选项甲/}).click();
-  await button(page,'记得').click();
   await expect(page.getByRole('heading',{name:'测试填空：第三题'})).toBeVisible();
 });
 

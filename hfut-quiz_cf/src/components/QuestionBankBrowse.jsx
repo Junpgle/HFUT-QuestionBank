@@ -6,6 +6,7 @@ import {MemoryKeywordText} from './MemoryKeywordText';
 import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionType';
 import {answerTexts,groupSimilarQuestions} from '../utils/questionSearch';
 import {parseFillAnswer} from '../utils/fillAnswer';
+import {BROWSE_SORTS,buildBrowseStats,browseComparator,arrangeBrowseRows,statsFor} from '../utils/browseSort';
 
 const types=['single','multiple','judgment','fill','big'];
 const buttonClass='inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400';
@@ -22,7 +23,7 @@ function RichText({value,keywords}){
     : <span className="whitespace-pre-wrap break-words"><MemoryKeywordText text={text} keywords={keywords}/></span>;
 }
 
-const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOptions,showAnalysis,favorite,onToggleFavorite}){
+const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOptions,showAnalysis,favorite,onToggleFavorite,sort,stats}){
   const {q,number}=row;
   const [revealed,setRevealed]=useState(false);
   const visible=showAnswers||revealed;
@@ -44,6 +45,8 @@ const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOption
       {q.masteryEligible===false&&<span className="rounded-md bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">答案有争议</span>}
       <button type="button" onClick={()=>onToggleFavorite(q.id)} aria-pressed={favorite} aria-label={favorite?'取消收藏':'收藏此题'} className={iconButton+' ml-auto '+(favorite?'!text-amber-500':'hover:!text-amber-500')}><Bookmark size={19} fill={favorite?'currentColor':'none'}/></button>
     </div>
+    {sort!=='original'&&stats.attempts>0&&<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-slate-500 dark:text-slate-400"><span>已刷 {stats.attempts} 次</span><span className={stats.wrong?'text-red-600 dark:text-red-400':''}>错 {stats.wrong} 次</span><span>正确率 {Math.round(stats.correct/stats.attempts*100)}%</span>{stats.last!==null&&<span>最近 {new Date(stats.last).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</span>}{sort==='last-wrong'&&stats.lastWrong!==null&&<span>最近答错 {new Date(stats.lastWrong).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</span>}</div>}
+    {sort!=='original'&&!stats.attempts&&<p className="mb-3 text-xs text-slate-400">暂无作答记录</p>}
     <div className="mb-4 break-words text-base font-bold leading-relaxed text-slate-900 dark:text-slate-100 sm:text-lg xl:text-xl"><RichText value={q.question} keywords={keywords}/></div>
     {objective&&showOptions&&<div className="space-y-2">
       {options.map((opt,i)=>{
@@ -65,11 +68,13 @@ const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOption
   </article>;
 });
 
-export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wrongIds,masteredIds,onToggleFavorite,onBack}){
+export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
   const storageKey='qbank-browse-position:'+encodeURIComponent(String(user?.id??'guest'))+':'+encodeURIComponent(subject);
   const [saved]=useState(()=>readPosition(storageKey));
   const [keyword,setKeyword]=useState('');
   const [order,setOrder]=useState('original');
+  const [sort,setSort]=useState('original');
+  const stats=useMemo(()=>buildBrowseStats(attemptHistory),[attemptHistory]);
   const [type,setType]=useState('all');
   const [chapter,setChapter]=useState('all');
   const [status,setStatus]=useState('all');
@@ -84,7 +89,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   const listRef=useRef(null),scrollRef=useRef(null),frameRef=useRef(0),positionRef=useRef(saved);
   const rows=useMemo(()=>Object.entries(bank||{}).flatMap(([chapterId,questions])=>questions.map(q=>({q,chapterId}))).map((row,i)=>({...row,number:i+1})),[bank]);
   const chapters=useMemo(()=>[...new Map(rows.map(({q,chapterId})=>[chapterId,q.category||'章节 '+chapterId]))],[rows]);
-  const unfiltered=order==='original'&&!keyword.trim()&&type==='all'&&chapter==='all'&&status==='all';
+  const unfiltered=order==='original'&&sort==='original'&&!keyword.trim()&&type==='all'&&chapter==='all'&&status==='all';
   const groups=useMemo(()=>order==='similar'?groupSimilarQuestions(rows.map(row=>row.q)):[],[rows,order]);
   const filtered=useMemo(()=>{
     const term=normalize(keyword);
@@ -92,20 +97,8 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
       (status==='all'||status==='favorite'&&favoriteIds.has(q.id)||status==='wrong'&&wrongIds.has(q.id)||status==='unmastered'&&!masteredIds.has(q.id))&&
       (!term||String(number)===term||normalize([q.question,...(q.options||[]),q.explanation].join('\n')).includes(term)));
   },[rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
-  const display=useMemo(()=>{
-    if(order==='original')return filtered.map(row=>({row,groupLabel:null}));
-    const visible=new Set(filtered.map(row=>row.number));
-    const result=[],singles=[];
-    let groupNumber=0;
-    for(const group of groups){
-      const members=group.map(i=>rows[i]).filter(row=>visible.has(row.number));
-      if(members.length<2){singles.push(...members);continue;}
-      groupNumber++;
-      members.forEach((row,i)=>result.push({row,groupLabel:i===0?'相似题组 '+groupNumber+' · '+members.length+' 题':null}));
-    }
-    singles.sort((a,b)=>a.number-b.number).forEach((row,i)=>result.push({row,groupLabel:i===0?'其他题目 · '+singles.length+' 题':null}));
-    return result;
-  },[order,groups,rows,filtered]);
+  const compare=useMemo(()=>browseComparator(sort,stats,{masteredIds,favoriteIds}),[sort,stats,masteredIds,favoriteIds]);
+  const display=useMemo(()=>arrangeBrowseRows({filtered,rows,groups,grouped:order==='similar',sort,compare}),[filtered,rows,groups,order,sort,compare]);
   const goTo=number=>{
     const el=listRef.current?.querySelector('[data-browse-number="'+number+'"]');
     if(el){el.scrollIntoView({block:'start',behavior:'instant'});setCurrent(number);if(unfiltered&&el.dataset.browseId){const value={id:el.dataset.browseId,number};positionRef.current=value;writePosition(storageKey,value);setSavedPosition(value);}}
@@ -117,7 +110,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
     // displayed number directly rather than retaining a stale original number.
     const first=listRef.current?.firstElementChild;
     if(first)setCurrent(Number(first.dataset.browseNumber));
-  },[keyword,type,chapter,status,order]);
+  },[keyword,type,chapter,status,order,sort]);
   useEffect(()=>()=>cancelAnimationFrame(frameRef.current),[]);
   const handleScroll=()=>{
     cancelAnimationFrame(frameRef.current);
@@ -149,7 +142,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
     const rect=item.getBoundingClientRect(),outer=nav.getBoundingClientRect();
     if(rect.top<outer.top+16||rect.bottom>outer.bottom-16)
       nav.scrollTop+=rect.top-outer.top-(nav.clientHeight-rect.height)/2;
-  },[visibleNumber,drawer,order,filterCount]);
+  },[visibleNumber,drawer,order,sort,filterCount]);
   useEffect(()=>{
     if(!drawer)return;
     const close=e=>{if(e.key==='Escape'){e.preventDefault();setDrawer(null);}};
@@ -159,8 +152,9 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   const resetFilters=()=>{setKeyword('');setType('all');setChapter('all');setStatus('all');};
   const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});if(display[0])setCurrent(display[0].row.number);};
   const orderSwitch=<div role="group" aria-label="题目排列方式" className="flex min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-    {[[ 'original','原始顺序',ListOrdered ],[ 'similar','相似题聚合',Layers ]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={order===value} onClick={()=>setOrder(value)} className={'flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-3 sm:text-sm '+(order===value?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={15} className="shrink-0"/>{label}</button>)}
+    {[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={order===value} onClick={()=>setOrder(value)} className={'flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-3 sm:text-sm '+(order===value?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={15} className="shrink-0"/>{label}</button>)}
   </div>;
+  const sortLabel=BROWSE_SORTS.find(([value])=>value===sort)?.[1]||'原始题号';
   const toggleRows=[[showAnswers,setShowAnswers,'显示答案'],[showOptions,setShowOptions,'显示选项'],[showAnalysis,setShowAnalysis,'显示解析']];
   return <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950" data-testid="bank-browse">
     <header className="z-10 shrink-0 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -208,12 +202,13 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
         <div className="mx-auto w-full max-w-4xl">
           <div className="mb-3 flex min-w-0 items-center justify-between gap-2 px-1 sm:mb-4">
             <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300"><span className="hidden text-indigo-500 sm:inline-flex"><Eye size={18}/></span><span className="truncate">{order==='similar'?'相似题聚合':'连续阅读'}</span><span className="shrink-0 text-xs font-medium text-slate-400">· {display.length} 题</span></div>
-            {filterCount>0&&<button type="button" onClick={()=>setDrawer('settings')} className="shrink-0 rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 xl:hidden">筛选 {filterCount}</button>}
+            <button type="button" aria-label="更改排序" onClick={()=>setDrawer('settings')} className="min-w-0 truncate rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 xl:hidden">{sortLabel}{filterCount>0?' · 筛选 '+filterCount:''}</button>
+            <span className="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 xl:block">{sortLabel}</span>
             <span className="hidden shrink-0 text-xs text-slate-400 lg:block">浏览不计入掌握度</span>
           </div>
           {unfiltered&&initialRow&&initialRow.number>1&&<button type="button" onClick={()=>goTo(initialRow.number)} className="mb-3 flex w-full items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300 lg:hidden">继续第 {initialRow.number} 题<ChevronRight size={16}/></button>}
           <div ref={listRef} className="space-y-3 sm:space-y-4" data-testid="bank-browse-list">
-            {display.map(({row,groupLabel})=><BrowseCard key={row.q.id} row={row} groupLabel={groupLabel} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favoriteIds.has(row.q.id)} onToggleFavorite={onToggleFavorite}/>)}
+            {display.map(({row,groupLabel})=><BrowseCard key={row.q.id} row={row} groupLabel={groupLabel} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favoriteIds.has(row.q.id)} onToggleFavorite={onToggleFavorite} sort={sort} stats={statsFor(stats,row.q.id)}/>)}
           </div>
           <p className="py-8 text-center text-sm text-slate-400">{display.length?'已到达题库末尾':'暂无符合条件的题目'}</p>
         </div>
@@ -223,6 +218,11 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 p-4 dark:border-slate-800"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><SlidersHorizontal size={18} className="text-indigo-500"/>阅读设置</h2><button type="button" aria-label="关闭阅读设置" onClick={()=>setDrawer(null)} className={iconButton+' xl:hidden'}><X size={19}/></button></div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
           <section className="space-y-2">
+            <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">排序方式</h3>
+            <select aria-label="题目排序方式" className={fieldClass+' w-full'} value={sort} onChange={e=>setSort(e.target.value)}>{BROWSE_SORTS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+            {order==='similar'&&sort!=='original'&&<p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">按组内最优先题目排列相似组，组内也按此排序；其他题目集中在后面。</p>}
+          </section>
+          <section className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">题目筛选</h3>{filterCount>0&&<button type="button" onClick={resetFilters} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">重置</button>}</div>
             <label className="relative block"><Search size={16} className="absolute left-3 top-3.5 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>setKeyword(e.target.value)} placeholder="搜索题干、题号" className={fieldClass+' w-full pl-9'}/></label>
             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">题型<select aria-label="筛选题型" className={fieldClass+' mt-1 w-full'} value={type} onChange={e=>setType(e.target.value)}><option value="all">全部题型</option>{types.map(t=><option key={t} value={t}>{getQuestionTypeLabel(t)}题</option>)}</select></label>

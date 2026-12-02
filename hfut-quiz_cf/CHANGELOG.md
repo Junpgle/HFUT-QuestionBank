@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.32.0 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* fix: 保留并安全渲染版本更新日志 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/95
+* feat: 重构题库速览响应式布局并支持多维排序 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/94
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.31.0...v5.32.0
+
 ## 5.31.0 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

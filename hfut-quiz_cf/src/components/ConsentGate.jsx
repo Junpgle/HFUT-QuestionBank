@@ -75,6 +75,7 @@ export function ConsentGate({children}){
    if(status?.accepted){
     clearBackendNoticeHistory();
     api.setCloudSyncPaused(status.cloudSync!==true);
+    if(status.cloudSync===true)window.dispatchEvent(new Event('qbank:cloud-sync-ready'));
     setShowCloudSyncPausedNotice(false);
     setNeedsLocalConsent(false);
     setReady(true);

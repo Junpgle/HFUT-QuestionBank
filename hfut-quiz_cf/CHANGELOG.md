@@ -7,11 +7,15 @@
 ## What's Changed
 ### 题库更新
 * fix(bank): 完整去重合并走进汉字文化题库 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/89
+* fix(bank): 合并《走进汉字文化》章节题库及去年自测（262 题、34 道争议题），资料贡献者 @lurunfan，by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/90
 ### 文档更新
 * docs: 补充历史题库来源与贡献者署名 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/87
 ### 其他改动
 * fix(ci): 支持外部题库投稿预览与已合并 PR 补跑 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/86
 
+
+### 题库贡献者
+- @lurunfan：提供《走进汉字文化》277 道整理题及 435 条去年自测记录，用于增量合并与争议答案核对。
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.30.0...v5.30.1
 

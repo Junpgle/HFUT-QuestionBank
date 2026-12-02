@@ -21,7 +21,8 @@ concurrency:
 jobs:
   deploy:
     if: github.repository == 'Junpgle/HFUT-QuestionBank' && github.ref == 'refs/heads/main' && vars.QBANK_FRONTEND_DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    # Keep Playwright 1.56.1 on a supported runner, consistent with PR browser CI.
+    runs-on: ubuntu-24.04
     environment: frontend-production
     timeout-minutes: 35
     steps:

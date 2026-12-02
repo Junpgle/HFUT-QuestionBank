@@ -1027,6 +1027,7 @@ function SmartLearningQuestion({
   };
   const submit=(v=selected)=>{
     if(show||busy||isHistory||!v.length)return;
+    if(q.masteryEligible===false){patch({selected:v,result:'self'});return;}
     const a=correctIndices(q);
     patch({selected:v,result:a.length===v.length&&a.every(x=>v.includes(x))?'correct':'wrong'});
   };
@@ -1214,7 +1215,8 @@ function SmartLearningQuestion({
             motionManaged
             onSwipeQuestion={isHistory?navigateHistory:undefined}
             currentQ={shuffledQ}
-            isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')}
+            isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')&&!(q.masteryEligible===false&&result==='self')}
+            suppressAnswerFeedback={q.masteryEligible===false&&result==='self'}
             isAnswered={show}
             headerAction={<>{skipAction}{compareAction}</>}
             isFavorited={isFavorited}

@@ -8,7 +8,7 @@ export const COURSE_QUIZ_BANKS=[
     "shortName": "走进汉字文化",
     "category": "公共课程",
     "icon": "✍️",
-    "questionCount": 254,
+    "questionCount": 252,
     "file": "cql-hanzi.json",
     "sourceUrl": "https://github.com/course-quiz-lab/banks-hfut/blob/main/src/走进汉字文化.json",
     "sourceAuthor": "gforoosge"

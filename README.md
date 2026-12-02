@@ -50,7 +50,7 @@
 以下列表由社区题库注册表自动生成。新题库经审核合并到 `main` 后，会自动同步到此处。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 13 套已审核收录的社区题库。**
+**共 14 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -67,6 +67,7 @@
 | [中国名画与中华文化](hfut-quiz_cf/public/community-22a7eb221e8f0efa341a26f7b996065e.json) | 公共课程 | 161 题 | 自测 | Chordilyyy |
 | [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 公共课程 | 206 题 | 自测 | 来财 |
 | [大国兵器](hfut-quiz_cf/public/community-8b2e132409d98872a5680b9104e7d99d.json) | 公共课程 | 200 题 | 自测 | 起立 |
+| [书法鉴赏](hfut-quiz_cf/public/community-907b817b0d9e9aa903ed79d8006624b0.json) | 公共课程 | 305 题 | 自测 | 加勒比水稻 |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 
 [完整题库清单、数据文件及来源说明](docs/question-banks.md)

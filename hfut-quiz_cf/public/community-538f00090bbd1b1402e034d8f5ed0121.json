@@ -1,0 +1,6921 @@
+[
+  {
+    "type": "single",
+    "question": "最早发现的植物界自然发生的转基因是()中的基因进入了植物的基因。",
+    "options": [
+      "伯克氏菌",
+      "浮霉菌",
+      "网团菌",
+      "农杆菌"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "自养生物的能量来源中,化能合成作用是利用体外环境中的特定()时所释放的能量,来制造有机物的合成作用。",
+    "options": [
+      "有机物氧化",
+      "无机物氧化",
+      "有机物酸化",
+      "无机物酸化"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q2",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "抱子甘蓝最早出现于()。",
+    "options": [
+      "西班牙",
+      "比利时",
+      "土耳其",
+      "意大利"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q3",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "马铃薯基因测序过程中存在的难题不包括()。",
+    "options": [
+      "基因组高度杂合",
+      "物理图谱质量低",
+      "测序成本太高",
+      "测序技术准确度低"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q4",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "保鲜番茄失败的原因是()。",
+    "options": [
+      "果实无法成熟",
+      "营养成分被破坏",
+      "外观变形严重",
+      "糖分下降"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q5",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国古代称菰米饭为()。",
+    "options": [
+      "碧粳",
+      "丝苗",
+      "江米",
+      "雕胡"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q6",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "野生罗汉果通过快繁苗方式繁殖成为作物后,产量最高可以提升约()。",
+    "options": [
+      "一倍",
+      "两倍",
+      "五倍",
+      "十倍"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q7",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "曾为人类栽培利用过的植物大约有()。",
+    "options": [
+      "2000种",
+      "10000种",
+      "20000种",
+      "100000种"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q8",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列植物中不属于十字花科的是()。",
+    "options": [
+      "白萝卜",
+      "雪里红",
+      "非洲紫罗兰",
+      "花椰菜"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q9",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "青蒿素在()被确定为疟疾特效药。",
+    "options": [
+      "1969年",
+      "1973年",
+      "1977年",
+      "1981年"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q10",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据夜间断实验,()的夜间断效果最强。",
+    "options": [
+      "绿光",
+      "红光",
+      "蓝光",
+      "紫光"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q11",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "卡尔文循环中,()在固碳时发挥重要作用。",
+    "options": [
+      "GAD",
+      "PEPCK",
+      "RuBisCO",
+      "AAAD"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q12",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国黄瓜的单产大约是荷兰的()。",
+    "options": [
+      "三分之一",
+      "五分之一",
+      "八分之一",
+      "十分之一"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q13",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "茄子原产于()。",
+    "options": [
+      "阿根廷",
+      "土耳其",
+      "埃及",
+      "印度"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q14",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "据估算,绿色植物每年可以制造约()有机物。",
+    "options": [
+      "440亿千克",
+      "4400亿千克",
+      "440亿吨",
+      "4400亿吨"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q15",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国有()种可以植物可以用作药用植物。",
+    "options": [
+      "300多种",
+      "600多种",
+      "3000多种",
+      "6000多种"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q16",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "为了满足大部分消费者需求,在不改变甚至提高稻米营养价值的前提下改良稻米的食味品质的方法不包括()。",
+    "options": [
+      "控制稻米的蛋白质含量小于8%",
+      "提高谷蛋白含量",
+      "提高球蛋白含量",
+      "降低醇溶蛋白含量"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q17",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于植物的初级代谢与次生代谢,下列说法错误的是()。",
+    "options": [
+      "植物需要的蛋白质、脂肪、核酸都可以通过植物初级代谢合成",
+      "初级代谢为生物体的生存、生长、发育、繁殖提供物质基础、能源和中间产物",
+      "植物的次生代谢一般是以某些初级代谢产物为前体",
+      "次生代谢会合成对植物生长有利或起到保护作用的植物生长所必须的化合物"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q18",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "草莓、香蕉等植物基本上都种植的是通过试管培育出的苗,主要是为了()。",
+    "options": [
+      "避免生长初期虫害",
+      "避免生长初期低温冻害",
+      "得到有抗病能力的苗",
+      "得到没有病毒的苗"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q19",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "萱草在中国传统文化中指代的是()。",
+    "options": [
+      "父亲",
+      "母亲",
+      "长辈",
+      "晚辈"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q20",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "水稻中,淀粉的含量大约是()。",
+    "options": [
+      "10%-20%",
+      "30%-40%",
+      "50%-60%",
+      "70%-80%"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q21",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "小偃系列小麦品种主要是小麦和()杂交后得到的。",
+    "options": [
+      "硬叶偃麦草",
+      "脆轴偃麦草",
+      "长穗偃麦草",
+      "中间偃麦草"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q22",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "目前已知的次生代谢产物中,种类最多的是()。",
+    "options": [
+      "萜类化合物",
+      "生物碱",
+      "酚类化合物",
+      "多炔类物质"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q23",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "甘薯是植物的()。",
+    "options": [
+      "块根",
+      "块茎",
+      "果实",
+      "球根"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q24",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "番茄驯化后形成的品种是()。",
+    "options": [
+      "醋栗番茄",
+      "樱桃番茄",
+      "大果番茄",
+      "契斯曼尼番茄"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q25",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "从1999年到2010年,基因组测序成本降低了()倍。",
+    "options": [
+      "一百",
+      "一千",
+      "一万",
+      "一百万"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q26",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国现阶段正在推动()成为第四种主食。",
+    "options": [
+      "高粱",
+      "小米",
+      "红薯",
+      "马铃薯"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q27",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "自从地球上开始光合作用以后,大气中氧气的含量()。",
+    "options": [
+      "不断增加",
+      "不断降低",
+      "增加到一个峰值后略有降低,其后基本维持不变",
+      "减少到一个低谷后略有回升,其后基本维持不变"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q28",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下水稻新品种中,按照现有技术,()可以通过非转基因方法获得。",
+    "options": [
+      "富含人抗胰蛋白酶的水稻",
+      "富含γ氨基丁酸的水稻",
+      "富含人乳铁蛋白的水稻",
+      "富含人胰岛素样生长因子的水稻"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q29",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "辣椒原产于()。",
+    "options": [
+      "东亚",
+      "南亚",
+      "北美",
+      "拉丁美洲"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q30",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "要改善番茄的风味,需要提高含量的物质不包括()。",
+    "options": [
+      "糖",
+      "苹果酸",
+      "3-甲基丁醇",
+      "1-硝基-苯乙烷"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q31",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()不属于萜类化合物。",
+    "options": [
+      "胡萝卜素",
+      "松脂",
+      "天然橡胶",
+      "吗啡"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q32",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "从形态到口感上都与现代大白菜类似的崧出现于()。",
+    "options": [
+      "两晋",
+      "唐朝",
+      "宋朝",
+      "明朝"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q33",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "光合作用包括()。",
+    "options": [
+      "光反应和氧反应",
+      "光反应和碳反应",
+      "光反应和氮反应",
+      "光反应和氢反应"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q34",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "光周期现象的发现最早因为发现()的变异。",
+    "options": [
+      "玉米",
+      "小麦",
+      "烟草",
+      "西红柿"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q35",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列植物中不属于豆科牧草的是()。",
+    "options": [
+      "苜蓿",
+      "猫尾草",
+      "紫云英",
+      "田菁"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q36",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "玉米在()传入我国。",
+    "options": [
+      "唐朝末期",
+      "北宋末期",
+      "元朝末期",
+      "明朝末期"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q37",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "欧洲最早食用马铃薯的是()。",
+    "options": [
+      "英国人",
+      "西班牙人",
+      "荷兰人",
+      "意大利人"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q38",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "从科学角度来说,截至2015年,人类确定的基本味道不包括()。",
+    "options": [
+      "酸",
+      "鲜",
+      "辣",
+      "脂肪味"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q39",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "稻谷在我国口粮消费中占()。",
+    "options": [
+      "60%",
+      "70%",
+      "80%",
+      "90%"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q40",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "用于制作意面的是()。",
+    "options": [
+      "二倍体小麦",
+      "四倍体小麦",
+      "六倍体小麦",
+      "八倍体小麦"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q41",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "在玉米的栽培作物驯化过程中,人们更倾向于选择()的植株。",
+    "options": [
+      "分蘖数为奇数",
+      "分蘖数为偶数",
+      "无分蘖或少分蘖",
+      "更多分蘖"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q42",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "地球上大部分植物通过()来判断季节。",
+    "options": [
+      "光照强度",
+      "昼夜相对长度",
+      "温度",
+      "降水"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q43",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "不属于裸子植物的是()。",
+    "options": [
+      "松树",
+      "银杏树",
+      "棕榈树",
+      "铁树"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q44",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "世界上稻属作物的品种数量大约是()。",
+    "options": [
+      "140种",
+      "1400种",
+      "14000种",
+      "140000种"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q45",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "在森林中存在大量植物时,可能存在的现象是()。",
+    "options": [
+      "树木较多的时候,新生长的树木生长更快,侧枝更少",
+      "树木较多的时候,新生长的树木生长更快,侧枝更多",
+      "树木较多的时候,新生长的树木生长更慢,侧枝更少",
+      "树木较多的时候,新生长的树木生长更慢,侧枝更多"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q46",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列植物中不属于伞形科蔬菜的是()。",
+    "options": [
+      "香菜",
+      "水芹",
+      "当归",
+      "白萝卜"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q47",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国水稻单产在60年代的提高主要得益于()的利用。",
+    "options": [
+      "矮秆基因",
+      "雄性不育基因",
+      "有机化肥",
+      "生物农药"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q48",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于十字花科,下列说法错误的是()。",
+    "options": [
+      "十字形花冠",
+      "通常有6个雄蕊",
+      "植株具有辛辣味",
+      "雄蕊中一般有2个较长"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q49",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国重点培育的转基因品种不包括()。",
+    "options": [
+      "水稻",
+      "土豆",
+      "大豆",
+      "牛"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q50",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "传统育种是基因在()方面的变化。",
+    "options": [
+      "个数",
+      "类别",
+      "组合",
+      "形状"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q51",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "无籽西瓜的形成原因是()。",
+    "options": [
+      "秋水仙素的直接影响",
+      "转基因",
+      "特定品种的人工授粉",
+      "四倍体西瓜与二倍体西瓜杂交"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q52",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "世界营养日是()。",
+    "options": [
+      "4月28日",
+      "5月20日",
+      "6月2日",
+      "7月15日"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q53",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于微萍,下列说法错误的是()。",
+    "options": [
+      "与浮萍同属,有十余种",
+      "世界上最小的有花植物",
+      "世界上果实最小的植物",
+      "世界上花最小的植物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q54",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "麻、辣、烫实质上都是()感觉。",
+    "options": [
+      "滑车神经",
+      "三叉神经",
+      "外旋神经",
+      "迷走神经"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q55",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物中合成的萜类化合物总量通常占到光合固碳的()。",
+    "options": [
+      "百分之一",
+      "百分之二",
+      "百分之三",
+      "百分之四"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q56",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()培育出了绿色的西兰花。",
+    "options": [
+      "英国人",
+      "德国人",
+      "西班牙人",
+      "意大利人"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q57",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "可以抗肿瘤、抗衰老、抗感染、降血糖血脂的化合物是()。",
+    "options": [
+      "谷维素",
+      "植物多酚",
+      "活性多糖",
+      "磷脂"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q58",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "生物碱指的是存在于自然界的一类含()的有机化合物。",
+    "options": [
+      "碳",
+      "氰",
+      "氮",
+      "硫"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q59",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "葫芦素XG可以作为()的替代品。",
+    "options": [
+      "盐",
+      "防腐剂",
+      "辣椒",
+      "糖"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q60",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国农作物的种植机构上,在近20年内比例大幅度增加的是()。",
+    "options": [
+      "玉米",
+      "小麦",
+      "水稻",
+      "现金作物"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q61",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "世界上大约80%的大麦被用于制作()。",
+    "options": [
+      "饲料",
+      "面粉",
+      "啤酒",
+      "绿肥"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q62",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于菰,下列说法错误的是()。",
+    "options": [
+      "植株高度较高",
+      "生长周期较短",
+      "生长于水中",
+      "花朵较大"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q63",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "2015年美国种植的农作物中,转基因作物占比最大的是()。",
+    "options": [
+      "玉米",
+      "棉花",
+      "甜菜",
+      "大豆"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q64",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "调控黄瓜叶片苦味的基因是()。",
+    "options": [
+      "Bm",
+      "Bt",
+      "Bl",
+      "Bi"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q65",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于十字花科,说法错误的是()。",
+    "options": [
+      "双子叶植物,白菜花目",
+      "共有370余属,3700多种",
+      "多为木本植物",
+      "我国有98属,420余种"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q66",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "玉米在全球粮食产量排第()位。",
+    "options": [
+      "一",
+      "二",
+      "三",
+      "四"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q67",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于水稻的芒,下列说法错误的是()。",
+    "options": [
+      "野生水稻是红芒",
+      "野生水稻有倒刺",
+      "栽培稻已经完全没有芒",
+      "芒的存在可以防止鸟类啄食"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q68",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "呈现出浓重的红色的番茄果实中,每一百克果实大约含有()番茄红素。",
+    "options": [
+      "2000-3000毫克",
+      "200-300毫克",
+      "20-30毫克",
+      "2-3毫克"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q69",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "黄瓜的葫芦素的合成受()基因控制。",
+    "options": [
+      "5个",
+      "7个",
+      "9个",
+      "11个"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q70",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "紫杉醇主要存在于红豆杉的()中。",
+    "options": [
+      "树种",
+      "树皮",
+      "树叶",
+      "树根"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q71",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "切叶蚁切割叶片运回巢穴主要是为了()。",
+    "options": [
+      "作为植物肥料",
+      "搭建巢穴",
+      "种植该种植物",
+      "培养特定真菌"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q72",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "茭白是菰的()受真菌侵染后形成的。()",
+    "options": [
+      "根部",
+      "枝干",
+      "新芽",
+      "穗"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q73",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "经济到达中等发达水平后,人们会更多关注()。",
+    "options": [
+      "植物高产量",
+      "植物品种改良",
+      "食品安全",
+      "食品营养健康"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q74",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于转座子,下列说法正确的是()。",
+    "options": [
+      "主要存在于植物中",
+      "一般是由于一段基因从原单位上断裂而非复制下来",
+      "断裂的基因环化后插入另一位点,对其后基因没有调控作用",
+      "又称为跳跃基因"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q75",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列物质中,属于植物光合作用的产出物的是()。",
+    "options": [
+      "二氧化碳",
+      "水",
+      "碳水化合物",
+      "氮气"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q76",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "传统育种技术局限性不包括()。",
+    "options": [
+      "缺乏突破性基因",
+      "建立在表型选择基础上传统育种方法效率偏低",
+      "育种周期长",
+      "预见性差"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q77",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "熊猫在7月主要食用()。",
+    "options": [
+      "箭竹竹笋",
+      "箭竹竹叶",
+      "木竹竹笋",
+      "木竹竹叶"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q78",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "秋末冬初时温差大,导致大白菜叶子中积累大量的(),有利于提高其口感。",
+    "options": [
+      "水分",
+      "叶绿素",
+      "细胞壁",
+      "糖分"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q79",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国选择黄瓜基因组作为测序突破口的原因不包括()。",
+    "options": [
+      "基因组小",
+      "设施栽培第一大蔬菜",
+      "遗传基因宽泛,遗传研究基础好",
+      "育种基础好,资源累积较多"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q80",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被美国农业部列为北美地区毒性最强的植物，其内部富含能够破坏中枢神经的毒芹素的是下列哪一种植物？（）",
+    "options": [
+      "夹竹桃",
+      "水毒芹",
+      "蓖麻子",
+      "箭毒木"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q81",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "选到一个好的个体后,需要()才可以通过自交达到99%纯合。",
+    "options": [
+      "十一代",
+      "八代",
+      "五代",
+      "三代"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q82",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "现阶段,CRISPR/Cas技术的利用方式不包括对基因的()。",
+    "options": [
+      "删除",
+      "编辑",
+      "新添",
+      "替换"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q83",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "热质说在()受到了广泛的质疑。",
+    "options": [
+      "14世纪末",
+      "15世纪末",
+      "16世纪末",
+      "17世纪末"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q84",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "西瓜起源于()。",
+    "options": [
+      "非洲",
+      "地中海",
+      "墨西哥",
+      "西亚"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q85",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "据估计,到2030年,我国木材进口的依存度可能达到()左右。",
+    "options": [
+      "60%",
+      "70%",
+      "80%",
+      "90%"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q86",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列植物中属于甘蓝类的不包括()。",
+    "options": [
+      "西兰花",
+      "卷心菜",
+      "花菜",
+      "紫菜薹"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q87",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "对于大众消费需求来说,对黄瓜基因研究的目的是培育出()的黄瓜。",
+    "options": [
+      "叶片和果实都苦",
+      "叶片和果实都不苦",
+      "叶片苦而果实不苦",
+      "果实苦而叶片不苦"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q88",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "分子标记辅助育种的特点不包括()。",
+    "options": [
+      "针对性强",
+      "效率高",
+      "规模小",
+      "不需要经验"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q89",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据现有研究,防涝水稻能在短时间内迅速长高是受到了()的影响。",
+    "options": [
+      "生长素",
+      "赤霉素",
+      "脱落酸",
+      "乙烯"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q90",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "竹子一般在()左右会发生开花现象。",
+    "options": [
+      "5年",
+      "15年",
+      "40年",
+      "70年"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q91",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "法国植物学家Schimper在()发现并命名了叶绿体。",
+    "options": [
+      "1872年",
+      "1878年",
+      "1883年",
+      "1886年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q92",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于人类对疾病基因的研究,下列说法错误的是()。",
+    "options": [
+      "2005年以前,每年发现的疾病基因只有1-2个",
+      "2007年发现的疾病基因达到了66个",
+      "目前已经发现超过3000个单基因疾病",
+      "目前已经发现150个基因参与复杂疾病"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q93",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "禾本科在营养和繁殖器官上的特化,尤其是花部在系统发育上适应风媒的高度简化,使其可以()。",
+    "options": [
+      "提高抗病能力",
+      "增加光合作用强度",
+      "产生大量种子",
+      "有效延长生命"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q94",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "茄科在()种类最多。",
+    "options": [
+      "亚洲热带",
+      "亚洲温带",
+      "美洲热带",
+      "美洲温带"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q95",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列关于休伦冰河时期的说法错误的是？（）",
+    "options": [
+      "大氧化事件使空气中的温室效应气体甲烷以氧化的方式大量消耗",
+      "原核细胞生物互相吞噬，形成一个内在的内共生的新物体",
+      "地球表面的温度急剧升高",
+      "地球进入最早的冰川时期，导致原核生物大灭绝"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q96",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国小麦的单产在2014年可以达到每亩()。",
+    "options": [
+      "168公斤",
+      "219公斤",
+      "273公斤",
+      "359公斤"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q97",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于光合作用中的光反应,下列说法错误的是()。",
+    "options": [
+      "条件是光照、光合色素、光反应酶",
+      "场所是色素所在地",
+      "过程中产生的化学能储存在NADPH中",
+      "产生氧气主要是由于光解水"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q98",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "同等重量下,马铃薯中的维生素C的含量是苹果的()。",
+    "options": [
+      "4倍",
+      "7倍",
+      "10倍",
+      "13倍"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q99",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "得益于绿色植物的维管结构,绿色植物大量出现后,引起了空气中()含量的下降。",
+    "options": [
+      "氧气",
+      "二氧化碳",
+      "氮气",
+      "甲烷"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q100",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国蔬菜的种植面积大约是()。",
+    "options": [
+      "1.2亿亩",
+      "1.2亿公顷",
+      "2.8亿亩",
+      "2.8亿公顷"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q101",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "禾本科大约有()。",
+    "options": [
+      "800多种",
+      "1200多种",
+      "8000多种",
+      "12000多种"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q102",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于水稻分类,下列说法错误的是()。",
+    "options": [
+      "稻米可以分为籼稻和粳稻两类",
+      "籼稻谷粒更长",
+      "粳稻黏性更高",
+      "籼稻旱作更多"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q103",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "低谷蛋白水稻主要提升了其()的含量。",
+    "options": [
+      "谷蛋白",
+      "球蛋白",
+      "白蛋白",
+      "醇溶蛋白"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q104",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "明胶替代物转基因水稻主要是通过改变其()性质来作为明胶或琼脂的替代物。",
+    "options": [
+      "膳食纤维",
+      "脂肪",
+      "淀粉",
+      "蛋白"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q105",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "转植酸酶基因玉米主要是为了转化玉米中的()。",
+    "options": [
+      "焦磷酸四乙酯",
+      "氨甲酰磷酸",
+      "植酸磷",
+      "硫胺素焦磷酸"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q106",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "光合作用主要在叶绿体的()进行。",
+    "options": [
+      "淀粉粒",
+      "核糖体",
+      "叶绿体被膜",
+      "类囊体膜"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q107",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "史高维尔定义辣度是考察用()稀释到多少倍才能使人感受不到辣味。",
+    "options": [
+      "盐水",
+      "醋",
+      "蒸馏水",
+      "糖水"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q108",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于植物,下列说法错误的是()。",
+    "options": [
+      "为动物和人类无偿提供食物能量",
+      "入乡随俗,任劳任怨,开疆劈土的先驱者",
+      "被动地逆来顺受,能够适应各种环境而不改变环境",
+      "飘到哪里,就在那里扎根一辈子"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q109",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于马铃薯基因与育种的困难,下列说法错误的是()。",
+    "options": [
+      "马铃薯为同源四倍体基因组",
+      "马铃薯基因组杂合子非常高",
+      "基因分析复杂",
+      "育种积累周期长"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q110",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "世界上大约()的人口以小麦为主食。",
+    "options": [
+      "百分之三十",
+      "百分之四十",
+      "百分之五十",
+      "百分之六十"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q111",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "海带属于草类植物中的()。",
+    "options": [
+      "蓝藻门",
+      "褐藻门",
+      "绿藻门",
+      "隐藻门"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q112",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列植物中不属于豆科的是()。",
+    "options": [
+      "苜蓿",
+      "花椒",
+      "甘草",
+      "三叶草"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q113",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列菌类中可以食用的是()。",
+    "options": [
+      "黄粘盖牛肝菌",
+      "美丽粘草菇",
+      "大青褶伞",
+      "羊肚菌"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q114",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "马铃薯再驯化需要跨越的两大障碍是()。",
+    "options": [
+      "自交不亲和和近交融合",
+      "自交不亲和和近交衰退",
+      "自交亲和和近交融合",
+      "自交亲和和近交衰退"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q115",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "花椰菜最早的驯化记录出现于()。",
+    "options": [
+      "公元6世纪的法国",
+      "公元2世纪的北欧",
+      "公元前6世纪的塞浦路斯",
+      "公元前2世纪的土耳其"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q116",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物转基因技术的组成不涉及()。",
+    "options": [
+      "植物组织培养",
+      "植物种类分析",
+      "植物克隆",
+      "植物冠瘿瘤/根瘤病"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q117",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "隐性饥饿指的是人体摄入()的不足。",
+    "options": [
+      "碳水化合物",
+      "脂类",
+      "必需微量营养素",
+      "蛋白"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q118",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被古代中国尊为五谷之首的是()。",
+    "options": [
+      "粟",
+      "黍",
+      "稷",
+      "梁"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q119",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于植物的发育,下列说法正确的是()。",
+    "options": [
+      "植物是固定模式发育,强调固定地点",
+      "植物是可塑性发育,强调固定地点",
+      "植物是固定模式发育,强调可移动性",
+      "植物是可塑性发育,强调可移动性"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q120",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国最早在()时期已经有了明确的酿酒的文字记录。",
+    "options": [
+      "夏商",
+      "西周",
+      "东周",
+      "秦汉"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q121",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据栽培品种类型来分,油菜的品种类型不包括()。",
+    "options": [
+      "甘蓝型油菜",
+      "白菜型油菜",
+      "芥菜型油菜",
+      "擘蓝型油菜"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q122",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "对咸味的感知主要是对()的感知。",
+    "options": [
+      "氯离子",
+      "氢离子",
+      "钾离子",
+      "钠离子"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q123",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中餐中一般使用的最辣的辣椒的辣度大约是()。",
+    "options": [
+      "30万",
+      "44万",
+      "72万",
+      "103万"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q124",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()在转基因作物种植面积上仅次于美国,位于全球第二位。",
+    "options": [
+      "巴西",
+      "阿根廷",
+      "加拿大",
+      "印度"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q125",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "现阶段开发新的天然橡胶资源是()。",
+    "options": [
+      "蒲公英",
+      "菊苣",
+      "异株荨麻",
+      "繁缕"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q126",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "考古学家证据标明,人类开始种植辣椒大约在()之间。",
+    "options": [
+      "公元前7000年到公元前5400年",
+      "公元前6000年到公元前4400年",
+      "公元前5000年到公元前3400年",
+      "公元前4000年到公元前2400年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q127",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于植物的寄生,下列说法错误的是()。",
+    "options": [
+      "寄生植物的根主要生长在寄主的树干或树皮上",
+      "寄生植物也可以通过根部获得养分",
+      "寄生植物叶绿体中的基因可能产生变化",
+      "寄生的植物也必须通过光合作用获取养分"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q128",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "影响人对番茄风味感知的最重要的器官是()。",
+    "options": [
+      "舌",
+      "唇",
+      "鼻",
+      "喉"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q129",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被子植物出现于()。",
+    "options": [
+      "侏罗纪初期",
+      "侏罗纪末期",
+      "白垩纪初期",
+      "白垩纪末期"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q130",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "转基因水稻新品种的培育主要方向不包括()。",
+    "options": [
+      "抗虫",
+      "抗除草剂",
+      "抗花叶病",
+      "抗逆"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q131",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "酵母属于()。",
+    "options": [
+      "单细胞真菌",
+      "多细胞真菌",
+      "霉菌",
+      "大型真菌"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q132",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "与其他三种水果不属于同一科的是()。",
+    "options": [
+      "苹果",
+      "樱桃",
+      "石榴",
+      "山楂"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q133",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "全球产量排名前五位的水果不包括()。",
+    "options": [
+      "柑橘",
+      "葡萄",
+      "香蕉",
+      "西瓜"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q134",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "黄瓜起源于()。",
+    "options": [
+      "南美",
+      "印度",
+      "西亚",
+      "北非"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q135",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于青蒿,下列说法正确的是()。",
+    "options": [
+      "豆科蒿属植物",
+      "多年生木本植物",
+      "先秦医书已经有所记载",
+      "李时珍的《本草纲目》首次描述了青蒿的退热功能"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q136",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "茨菰的叶子是()。",
+    "options": [
+      "圆形",
+      "戟形",
+      "椭圆形",
+      "掌形"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q137",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "组培苗其实利用的是()。",
+    "options": [
+      "植物组织培养",
+      "植物种类分析",
+      "植物克隆",
+      "植物冠瘿瘤/根瘤病"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q138",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "对于能量来说,可以供任何生物有效利用的能源是()。",
+    "options": [
+      "光能",
+      "化学能",
+      "热能",
+      "动能"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q139",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "用于计量苦的味道的是()。",
+    "options": [
+      "小檗碱",
+      "奎宁",
+      "可可碱",
+      "芦竹碱"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q140",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "禾本科的植物不包括()。",
+    "options": [
+      "竹子",
+      "水稻",
+      "玉米",
+      "烟草"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q141",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "地球植物为人类提供了()的蛋白质。",
+    "options": [
+      "60%",
+      "70%",
+      "80%",
+      "90%"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q142",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国橡胶的主要种植区域是()。",
+    "options": [
+      "福建和广东",
+      "福建和海南",
+      "云南和广东",
+      "云南和海南"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q143",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "南方地区的杂交水稻和东北地区种植的粳稻的差异不包括()。",
+    "options": [
+      "粳稻淀粉含量更低",
+      "粳稻种植过程中施肥量低",
+      "粳稻放凉后更容易回生",
+      "杂交水稻首要目标是提高产量而忽略了品质"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q144",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列蔬菜中,适合用于发展脱水蔬菜的是()。",
+    "options": [
+      "芋头",
+      "南瓜",
+      "菠菜",
+      "毛豆"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q145",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "气温的升高可能导致()。",
+    "options": [
+      "海水中溶解的二氧化碳增多,珊瑚类物质固定的碳元素减少",
+      "海水中溶解的二氧化碳增多,珊瑚类物质固定的碳元素增多",
+      "海水中溶解的二氧化碳减少,珊瑚类物质固定的碳元素增多",
+      "海水中溶解的二氧化碳减少,珊瑚类物质固定的碳元素减少"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q146",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列属于灌木辣椒的是()。",
+    "options": [
+      "朝天椒",
+      "牛角椒",
+      "大红袍辣椒",
+      "墨西哥辣椒"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q147",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "葱、蒜、洋葱等植物的有刺激性的味道组成以()为主。",
+    "options": [
+      "硒",
+      "硫",
+      "钾",
+      "磷"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q148",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于马铃薯,下列说法错误的是()。",
+    "options": [
+      "马铃薯的果实有剧毒",
+      "马铃薯的果实是紫黑色的",
+      "马铃薯的果实形状与番茄类似",
+      "油炸马铃薯的果实可能形成有毒的丙烯酰胺"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q149",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "玉米原产于()一带。",
+    "options": [
+      "博茨瓦纳",
+      "墨西哥",
+      "秘鲁",
+      "乌拉圭"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q150",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "基因中()氨基酸的变化就可能改变水稻是否容易落粒的性状。()",
+    "options": [
+      "1个",
+      "17个",
+      "23个",
+      "39个"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q151",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "长期来看,我国提高作物总产量的唯一途径是()。",
+    "options": [
+      "增加农药化肥使用",
+      "扩大粮食种植面积",
+      "提高单位面积产量",
+      "推广转基因作物"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q152",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "熊猫从肉食性转为植食性大约发生在()前。",
+    "options": [
+      "500万年",
+      "600万年",
+      "700万年",
+      "800万年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q153",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "据调查,我国农村6-12个月儿童缺铁率为()。",
+    "options": [
+      "17%",
+      "27%",
+      "42%",
+      "50%"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q154",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "马铃薯在法国的传播主要是得益于其()。",
+    "options": [
+      "块茎",
+      "果实",
+      "花朵",
+      "枝叶"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q155",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "双单倍体育种技术是指利用诱导系诱导产生()植株,在通过染色体组加倍使植物恢复到正常染色体数的育种方法。()",
+    "options": [
+      "单倍体",
+      "双倍体",
+      "四倍体",
+      "六倍体"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q156",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "野生稻在中国主要分布的地区是()。",
+    "options": [
+      "南方海拔600米以上的江河流域",
+      "南方海拔600米以下的江河流域",
+      "南方海拔600米以上的丘陵地区",
+      "南方海拔600米以下的丘陵地区"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q157",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "马铃薯晚疫病会导致()。",
+    "options": [
+      "马铃薯块茎数量减少和块茎腐烂",
+      "马铃薯块茎数量减少和块茎中毒素含量大幅度上升",
+      "马铃薯茎叶死亡和块茎腐烂",
+      "马铃薯茎叶死亡和块茎中毒素含量大幅度上升"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q158",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列关于罗汉果的说法错误的是？（）",
+    "options": [
+      "作为野生药用植物的罗汉果可以变成作物",
+      "使用快繁苗的方式可以将罗汉果这种多年生植物变为一年生",
+      "罗汉果变作物是因为通过繁育技术使其产量大大提高",
+      "罗汉果在野外时一棵苗大概能结280个果"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q159",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "()认为,就世界性的解放而言,人工取火的进步超过了蒸汽机。",
+    "options": [
+      "马克思",
+      "恩格斯",
+      "达尔文",
+      "达芬奇"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q160",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于中国转基因抗虫棉,下列说法有误的是()。",
+    "options": [
+      "育成并审定品种超200个",
+      "种植面积超过总棉花种植面积的80%",
+      "减少农药使用65万吨",
+      "减少了所有昆虫的数量"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q161",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于中国水稻的育种历程,下列说法错误的是()。",
+    "options": [
+      "50-60年代,优良农家品种筛选",
+      "70-80年代,抗病育种",
+      "80-90年代,优势利用杂交稻",
+      "21世纪,分子育种"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q162",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "绿色革命本质上是有()的引入所驱动的。",
+    "options": [
+      "抗倒伏基因",
+      "抗冻基因",
+      "抗病基因",
+      "矮化基因"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q163",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国人均消耗的大米、小麦等谷物重量在()开始逐步下降。",
+    "options": [
+      "1980年",
+      "1985年",
+      "1990年",
+      "1995年"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q164",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "食物链的生产者指的是()。",
+    "options": [
+      "人类",
+      "食肉动物",
+      "食草动物",
+      "植物"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q165",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "林奈根据有花植物雄蕊的有无、数目及着生情况,分为()纲。",
+    "options": [
+      "17个",
+      "21个",
+      "24个",
+      "29个"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q166",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于《植物的活动能力》,下列说法错误的是()。",
+    "options": [
+      "达尔文与其儿子费朗西斯合作参与编写",
+      "记载了大量植物活动的例子",
+      "科学地解释了其中记录的植物活动的原因",
+      "出版于1880年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q167",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "两宋时期的轮作制度中,一般在()种植油菜。",
+    "options": [
+      "春季",
+      "夏季",
+      "秋季",
+      "冬季"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q168",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于土豆中的马铃薯毒,下列说法错误的是()。",
+    "options": [
+      "土豆芽含量较高",
+      "霉变的部位含量较高",
+      "在醋中加热可以破坏马铃薯毒素",
+      "累计摄入40克土豆芽就有可能致病"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q169",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "转基因育种大约开始于()。",
+    "options": [
+      "1761年",
+      "1930年",
+      "1987年",
+      "1998年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q170",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列国家中,大豆单产最高的是()。",
+    "options": [
+      "美国",
+      "阿根廷",
+      "巴西",
+      "印度"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q171",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于种子植物,下列说法错误的是()。",
+    "options": [
+      "最古老的种子植物化石形成于3亿多年前",
+      "根据种子外部是否有子房壁包被,可以分为两大类",
+      "裸子植物现存7000多种",
+      "被子植物出现于1.3亿年前"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q172",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "远红光对植物的萌发和开花的作用是()。",
+    "options": [
+      "抑制萌发和开花",
+      "促进萌发和开花",
+      "抑制萌发,促进开花",
+      "抑制开花,促进萌发"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q173",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物中的光敏色素随着光照量的增加而()。",
+    "options": [
+      "增加",
+      "减少",
+      "不变",
+      "上下波动"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q174",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "地球表面温度升高,冻层融化,其中微生物大量繁殖以后,可能导致的结果是()。",
+    "options": [
+      "空气中氧气含量大幅度增加",
+      "空气中氮气含量大幅度增加",
+      "空气中二氧化碳含量大幅度增加",
+      "空气中甲烷含量大幅度增加"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q175",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "日常食用的马铃薯是植物的()。",
+    "options": [
+      "块根",
+      "块茎",
+      "果实",
+      "球根"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q176",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被科学家选为植物的模式生物的是()。",
+    "options": [
+      "水稻",
+      "芦苇",
+      "胡萝卜",
+      "拟南芥"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q177",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "基因定点突破技术在()才被普遍认为获得了成功。",
+    "options": [
+      "1998年",
+      "2002年",
+      "2007年",
+      "2013年"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q178",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列测序技术中,属于传统的技术的是()。",
+    "options": [
+      "焦磷酸测序",
+      "双脱氧核苷酸测序",
+      "边合成边测序",
+      "边连接边测序"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q179",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据考古研究,大白菜在中国最早可以追溯到()。",
+    "options": [
+      "新石器时代",
+      "旧石器时代",
+      "夏朝",
+      "商朝"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q180",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于卷心菜的生长方式,下列说法错误的是()。",
+    "options": [
+      "先生长结球叶,再生长莲座叶",
+      "莲座叶叶子是轮生的",
+      "莲座叶一般不用于食用",
+      "结球叶叶柄很短甚至消失"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q181",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "地球上现阶段人类大量食用的植物大约有()。",
+    "options": [
+      "30种",
+      "300种",
+      "3000种",
+      "30000种"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q182",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于玉米和水稻各自的杂交过程,下列说法错误的是()。",
+    "options": [
+      "玉米雄花位于顶端,雌花位于下方",
+      "玉米去雄技术含量较低",
+      "水稻属于雌雄同花",
+      "水稻去雄可以使用传统人力途径解决"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q183",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "东汉晚期的()是野生芸薹属的驯化中心。",
+    "options": [
+      "两广地区",
+      "江浙地区",
+      "巴蜀地区",
+      "两湖地区"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q184",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列食物中,中国需求缺口最大的是()。",
+    "options": [
+      "玉米",
+      "大豆",
+      "水果",
+      "食糖"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q185",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "光周期现象最早发现于()。",
+    "options": [
+      "1906年",
+      "1918年",
+      "1923年",
+      "1931年"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q186",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "根据2009年数据,全球食用油消费中,占比最大的是()。",
+    "options": [
+      "菜籽油",
+      "大豆油",
+      "花生油",
+      "棕榈油"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q187",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于大刍草,下列说法错误的是()。",
+    "options": [
+      "原生于美洲",
+      "3个基因改变使其变成玉米",
+      "种子有坚硬的外壳",
+      "大刍草有多个茎杆"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q188",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "地球在()开始才发生了光合作用的活动。",
+    "options": [
+      "45亿年",
+      "38亿年",
+      "30亿年",
+      "22亿年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q189",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国农业结构中,占比第三位的是()。",
+    "options": [
+      "农作物",
+      "畜牧业",
+      "渔业",
+      "林业"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q190",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "只要()辣椒就可以满足人一天对维生素C的需求。",
+    "options": [
+      "30克",
+      "50克",
+      "70克",
+      "90克"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q191",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "关于刀豆氨酸,下列说法不正确的是()。",
+    "options": [
+      "植物吸收后会导致死亡",
+      "能够合成蛋白质",
+      "在植物种子发育过程中为胚胎提供氮源",
+      "是精氨酸的高度类似物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q192",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "番茄的驯化程度与（）有显著相关。",
+    "options": [
+      "果实颜色的均匀",
+      "果实口味的改变",
+      "果实大小的增加",
+      "果实甜度的变化"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q193",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "荷兰人把()尊为“国菜”。",
+    "options": [
+      "马铃薯、洋葱、番茄",
+      "马铃薯、洋葱、胡萝卜",
+      "马铃薯、莴苣、番茄",
+      "马铃薯、莴苣、胡萝卜"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q194",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "人类食用谷物和薯类最主要是为了获取()。",
+    "options": [
+      "蛋白质",
+      "维生素",
+      "淀粉",
+      "氨基酸"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q195",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物的庇荫反应决定了植物生长过程中()。",
+    "options": [
+      "叶子见光后迅速变绿",
+      "生物节律因光变化而变化",
+      "植物气孔开关随昼夜变化而变化",
+      "周边植物越多向上生长越快"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q196",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "一般认为,水稻的驯化大约发生在()前。",
+    "options": [
+      "6000年",
+      "8000年",
+      "10000年",
+      "12000年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q197",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪种药物是越战时期西方的疟疾特效药？（）",
+    "options": [
+      "氯奎宁",
+      "甲氟喹",
+      "多西环素",
+      "氯胍"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q198",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "铁和锌的缺乏会引发()。",
+    "options": [
+      "贫血症",
+      "骨质疏松",
+      "认知功能发育问题",
+      "心脏疾病"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q199",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物的种子相当于人体发育的()阶段。",
+    "options": [
+      "受精卵",
+      "胚胎发育初期",
+      "胚胎发育完成",
+      "婴儿"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q200",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "据估算,到2020年,要弥补中国的粮食缺口,单产必须提高()。",
+    "options": [
+      "2%",
+      "8%",
+      "20%",
+      "28%"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q201",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物可看见的光的波长大约是()。",
+    "options": [
+      "300-600纳米",
+      "300-800纳米",
+      "500-1000纳米",
+      "500-1200纳米"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q202",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国食品问题的现状不包括()。",
+    "options": [
+      "对食品需求不断增长",
+      "库存不断减少",
+      "进口量不断上升",
+      "成为粮食进口国"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q203",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "在河南省的()发现了最早的稻壳。",
+    "options": [
+      "仰韶村遗址",
+      "八里岗遗址",
+      "贾湖遗址",
+      "孟庄遗址"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q204",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "水华指的是水体中()的含量大幅度增加后导致蓝细菌大量繁殖。()",
+    "options": [
+      "氮和磷",
+      "氮和氧",
+      "碳和磷",
+      "碳和氧"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q205",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "百合科的植物不包括()。",
+    "options": [
+      "洋葱",
+      "韭菜",
+      "葱",
+      "茴香"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q206",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "植物的特点不包括()。",
+    "options": [
+      "生命力非常长",
+      "具有在自身选择的环境下生存的能力",
+      "所做的决定不可逆",
+      "在生长过程中会不断更新"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q207",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "李时珍描述芸薹“须采其薹食,则分枝必多”,其主要原因是因为失去了()的影响。",
+    "options": [
+      "光合作用",
+      "膨压运动",
+      "细胞分裂素",
+      "顶端优势"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q208",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "林奈双名法中,第一个名是植物的()。",
+    "options": [
+      "科名",
+      "纲名",
+      "目名",
+      "属名"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q209",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "甜味和()的产生方式相似。",
+    "options": [
+      "酸味",
+      "辣味",
+      "苦味",
+      "咸味"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q210",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "袁隆平得以正式开始杂交稻的研究得益于在()发现的野生水稻品种。",
+    "options": [
+      "广东",
+      "云南",
+      "海南",
+      "广西"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q211",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "光合作用产生的物质包括氧气和()。",
+    "options": [
+      "山梨糖",
+      "来苏糖",
+      "木糖",
+      "葡萄糖"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q212",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "我国尚未批准产业化且未大范围种植的转基因作物有()。",
+    "options": [
+      "棉花",
+      "水稻",
+      "玉米",
+      "大豆"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q213",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列植物与其对应科的匹配中,有误的是()。",
+    "options": [
+      "西瓜:葫芦科",
+      "芋头:天南星科",
+      "含羞草:茄科",
+      "马铃薯:豆科"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q214",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "一般认为,下列植物中起源于中国的有()。",
+    "options": [
+      "水稻",
+      "茶",
+      "小米",
+      "小麦"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q215",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "在中国,转基因生物新品种在获得安全证书之前需要进行的研发流程包括()。",
+    "options": [
+      "3到5年的实验研究",
+      "1到2年的中间试验",
+      "1到2年的环境释放",
+      "1到2年的生产性试验"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q216",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列植物中,我国单产位于世界第一位的有()。",
+    "options": [
+      "水稻",
+      "小麦",
+      "玉米",
+      "大豆"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q217",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列植物中属于葫芦科的是()。",
+    "options": [
+      "南瓜",
+      "冬瓜",
+      "丝瓜",
+      "西瓜"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q218",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列选项中，说法正确的是？（）",
+    "options": [
+      "早期地球上并没有氧气，二氧化碳的浓度可能高达98%",
+      "约30亿年前蓝细菌就开始进行光合作用",
+      "最初产生的氧气被海水和海底岩石吸附，并未进入大气",
+      "约25亿年前蓝细菌进化出多细胞形态，更高的光合效率彻底改变世界"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q219",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "番茄成熟过程中，果实内的多聚半乳糖醛酸酶将细胞壁上的果胶降解成糖类，会使番茄（）。",
+    "options": [
+      "变熟",
+      "变大",
+      "变甜",
+      "变软"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q220",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "宋代炒菜这种烹饪形式的出现主要因为()。",
+    "options": [
+      "柴火的充足",
+      "柴火的不足",
+      "食用油的增多",
+      "食用油的减少"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q221",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "舌头的五味受体包括()。",
+    "options": [
+      "酸",
+      "甜",
+      "苦",
+      "辣"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q222",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "植物的三套密码中包括()。",
+    "options": [
+      "光合作用",
+      "固氮作用",
+      "呼吸作用",
+      "次生代谢"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q223",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列植物中,属于茄科的是()。",
+    "options": [
+      "烟草",
+      "辣椒",
+      "枸杞",
+      "马铃薯"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q224",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "关于光合作用,下列说法错误的是()。",
+    "options": [
+      "光合作用即光能合成作用",
+      "绿色植物发生光反应和暗反应",
+      "主要利用光合色素,将二氧化碳和氮气进行转化",
+      "把光能转变为无机物中化学能并释放氧气"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q225",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列属于20世纪60年代绿色革命中矮生小麦优点的是？（）",
+    "options": [
+      "产量高",
+      "适应性强",
+      "麦秆变高",
+      "麦穗更小"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q226",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "金鸡纳霜曾被当作治疗疟疾的神药，但之后人们还是在不断寻求抗疟新药，原因是？（）",
+    "options": [
+      "金鸡纳霜不能预防疟疾",
+      "金鸡纳霜不能根治疟疾",
+      "使用金鸡纳霜容易出现耐药性和毒副作用",
+      "金鸡纳霜无法实现大批量生产"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q227",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列植物果实中基本不含番茄红素的有()。",
+    "options": [
+      "西瓜",
+      "番茄",
+      "草莓",
+      "樱桃"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q228",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "卷心菜传入中国的两条途径分别经过中国的（）。",
+    "options": [
+      "新疆",
+      "云南",
+      "福建",
+      "东北"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q229",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列关于夹竹桃这种植物说法正确的是？（）",
+    "options": [
+      "夹竹桃属于夹竹桃科夹竹桃属",
+      "夹竹桃包含多种致命毒素，含量最高的是欧夹竹桃甙",
+      "原产于印度、伊朗、阿富汗",
+      "在我国有悠久的栽培历史"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q230",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "植物对外界的感知需要通过()。",
+    "options": [
+      "光的强度",
+      "不同波长的光强度分布",
+      "光方向",
+      "光昼夜周期"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q231",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "野生稻的特点有()。",
+    "options": [
+      "匍匐生长",
+      "易落粒",
+      "紧穗",
+      "短芒"
+    ],
+    "rawAnswer": [
+      0,
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q232",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "全世界植物科学领域规模最大、水平最高的学术会议是()。",
+    "options": [
+      "填空1：国际植物学大会"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q233",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "进化论的奠基人是()。",
+    "options": [
+      "填空1：达尔文"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q234",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "植物界最大和最高级的一类植物是()植物。",
+    "options": [
+      "填空1：被子;被子植物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q235",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "植物是根据其()系统来判断是否快出土。",
+    "options": [
+      "填空1：感受"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q236",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "不能直接利用无机物制成有机物,只能把从外界摄取的现成有机物转变成自身的组成物质,并储存了能量的一类生物被称为()。",
+    "options": [
+      "填空1：异养生物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q237",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "能够直接把从外界环境摄取的无机物转变成为自身的组成物质,并储存了能量的一类生物被称为()。",
+    "options": [
+      "填空1：自养生物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q238",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "（）是地质时代中的一个纪，开始于25亿年前，结束于23亿年前，是人类有纪录的最早的一个纪。",
+    "options": [
+      "填空1：成铁纪"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q239",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "()国家森林公园是中国第一个国家森林公园。",
+    "options": [
+      "填空1：张家界"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q240",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "植物在10.5小时的黑暗内,即使短至30秒的单次、低强度的光照都将干扰夜晚并阻止开花,这是()现象。",
+    "options": [
+      "填空1：夜间断;夜间断现象"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q241",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "从19世纪后末期开始,力求客观地反映植物界的亲缘关系和演化发展的分类方法被称为()方法。",
+    "options": [
+      "填空1：系统发育分类"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q242",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "()曾用来解释热的物理现象,认为热是一种称为“热质”的物质。",
+    "options": [
+      "填空1：热质说"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q243",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "鸡母珠又名美人豆、相思豆，是一种落叶性多年生缠绕性藤本植物，它包含剧毒，其最毒的部位是（）。",
+    "options": [
+      "填空1：种子"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q244",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "如果使用转基因方法降低多聚半乳糖醛酸酶活性，可以研发保鲜期长的番茄新品种，而且其甜度会大大增加。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q245",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "重金属、醇溶蛋白、棉酚等都属于植物中的抗营养因子。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q246",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "近两百年美国主要的马铃薯品种基本没有发生变化。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q247",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "目前为止没有科学证据证明,食物中的DNA会通过人的胃进入到生殖细胞并传递给下一代。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q248",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "温度可以影响光反应,也可以影响暗反应。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q249",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类对植物的分类推动了人类文明的进步。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q250",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大刍草在一个节上可能生长出多个棒子。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q251",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "种子生长的过程中,依次经历了种子萌发、见光变绿、出土三个过程。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q252",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "糯米指的是谷粒中淀粉接近100%都是支链淀粉的籼稻。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q253",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现代人工培育出的紫色番茄主要是人为引导生成了大量的番茄红素使颜色加深。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q254",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "番茄风味是有糖、酸和多种挥发性小分子等多种物质互作决定的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q255",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "约翰·多布里在2002年通过基因分析判断出玉米在9200年前起源于大刍草。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q256",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "相较于粳稻,籼稻的谷粒更长。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q257",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "不同于次生代谢,初生代谢产物在每种植物中基本上都是一样的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q258",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "生物信息数据增长缓慢导致能够直接用于育种工作的数据很少。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q259",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "番茄与豌豆、玉米类似,都有良好的遗传体系。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q260",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从能量的利用角度来说,人类直接食用植物可以比食用肉类更好地利用植物光合作用产生的能量。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q261",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "转基因技术就是利用现代生物技术手段,从一个生物体中提取结构、功能清楚的基因再转移到另一个生物体,以获得新性状的技术。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q262",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我们日常食用的花椰菜是它的花轴、花梗和未分化的花芽。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q263",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "食物安全不仅仅涉及到量,也涉及到质与多样性。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q264",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "古希腊人已经开始栽培结球甘蓝。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q265",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "小麦、水稻、玉米至少占据全世界消耗的50%以上卡路里。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q266",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "杏的核中含有生氰醣甙类物质,含有剧毒。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q267",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "全球粮油产量不断增长,主要得益于播种面积的增加。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q268",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物次生代谢产物中,酚类化合物主要包含单酚类、醌类和黄酮类三种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q269",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "熊猫在竹子开花死亡后不吃其他植物主要是由于其生理结构决定其无法消化其他植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q270",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大气中氧气含量越高对植物生长越有利。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q271",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大白菜原产于中国。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q272",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "为了维护我国的生态安全,育种学需要培育对化肥高效利用、少打农药、抗涝、节水的品种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q273",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "一般来说,相较于玉米和水稻,每公斤的小麦种子种植后可产出的果实最少。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q274",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "水稻和玉米的驯化均是几个少数重要基因的变化造成的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q275",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "美国在2014年的时候其转基因大豆、玉米和棉花的普及率都已经超过了90%。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q276",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在保证产量不减少的情况下,一种新品种作物的种植过程可以减少化肥和农药的使用量也是一种成功的新品种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q277",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "商周时期的葑即为现在大白菜的祖先,当时人们已经发现其叶子部分最适宜食用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q278",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "一般来说,稻米的GABA氨基酸主要分布于稻米的胚中。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q279",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物的趋光性导致植物会向着光的来源方向生长。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q280",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "焦耳提出的电热当量概念推动了对热质说的彻底抛弃。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q281",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《本草纲目》中记载的植物超过了一千种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q282",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "胡萝卜演化到现在常见的颜色主要是自然选择的结果。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q283",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "达尔文的进化论与孟德尔的遗传学同属生命科学的支柱理论。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q284",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "辣椒在清朝才被中国人当作食物,最早大量使用辣椒的是湖南。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q285",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "菰结的菰米很容易从穗上脱落。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q286",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "马铃薯较为耐寒,山坡上接近雪线的地方也可以种植。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q287",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物一般是多次发育,而动物尤其是哺乳动物一般是一次发育。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q288",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "一般的动物同时在一种东西中吃到甜味和苦味时,更优先辨识甜味。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q289",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "罗汉果是葫芦科多年生藤本植物，其主要功效是止咳化痰。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q290",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "相较于植物的进化,植物的驯化更强调人的选择。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q291",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "一般情况下，在面对战争、饥荒以及其他巨大自然灾害时，更容易研制出新药。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q292",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "甘蓝型油菜原产于欧洲,是几种油菜品种类型中种植最为广泛的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q293",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "狗尾草与水稻同属于禾本科植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q294",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人血清白蛋白转基因水稻提取的植物源重组人血清白蛋白注射液已经完成药品注册申请。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q295",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "高抗性淀粉水稻中的淀粉更有利于人体消化吸收。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q296",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "空气中氮的间接利用主要是得益于硝化细菌。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q297",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "光敏色素吸收红光后,会变为有活性的吸收远红光的状态。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q298",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中医认为荸荠具有止咳的作用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q299",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物的次生代谢产物很容易对自身产生威胁,植物一般会将其包含在果实中排出体外。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q300",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "马铃薯基因测序最终使用的是二倍体马铃薯。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q301",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国油菜的单产与世界平均水平基本持平。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q302",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "相较于中国普遍采用的玉米品种,美国的玉米脱水时间更长,更有利于玉米的保鲜。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q303",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类基因组计划催生了基因组学。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q304",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类在饮食过程中更倾向于把不同的味道混合在一起。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q305",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "实践证明,经过科学评估、依法审批的转基因作物是安全的,它的风险是可以预防和控制的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q306",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从总体上看,我国农作物的单产在80年代到21世纪初提高最快。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q307",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "罂粟果汁的主要成分是吗啡和可待因。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q308",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "归根结底,为所有生命体提供能量来源的是光。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q309",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "少根浮萍可直接用于乙醇和丙醇的发酵。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q310",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "从生理角度来说,味觉一定要是对味蕾产生刺激而产生的感觉。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q311",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "动物在进化过程中更多依靠物理条件的变化,而植物更多通过化学方式自保。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q312",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "农业生产并非只有人类才会从事。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q313",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "十字花科的主要次生代谢产物一般都含有硫。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q314",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "竹米就是竹子的种子,含有毒素不可食用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q315",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "甜瓜和西瓜都可以合成葫芦素C。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q316",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物是可以通过多种方式长时间生存的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q317",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "全世界被批准的转基因番茄只有5种。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q318",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物对其生长的空间意识很强。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q319",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "基因定点突破技术在水稻中操作是最困难的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q320",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《黄帝内经》中提到的五味指的是鲜、酸、甘、苦、咸。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q321",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "对于烟草、大豆等植物来说,夜晚的时长比白昼的时长对其是否开花产生的影响更大。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q322",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "甘蓝原产于欧洲,传入中国仅有两百多年的时间。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q323",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "光合作用的暗反应主要需要发生场所是叶绿体基质。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q324",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国作物营养强化成果中,玉米方面主要是培育出了高叶酸的品种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q325",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "传统育种培育杂交种子其实就是培育种子的两个不同亲本。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q326",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "辣椒素是TRPV1的高选择性激动剂,帮助人感知到热。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q327",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "鸟类无法感觉到辣。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q328",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "菱角原产于中国。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q329",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "藓苔植物不存在真正的根,因为其根只能吸收水分而不能吸收营养元素。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q330",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "禾本科植物吸收了地壳中的硅之后,形成了坚硬的细胞。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q331",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物分类的基本阶层中,级别由高到低依次是界、门、纲、目、科、属、种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q332",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "豆科仅次于菊科和兰科,植物种类数量排第三位。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q333",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "邓小平在1988年提出,将来农业问题的出路,最终要由遗传工程来解决。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q334",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中医认为瓜蒂可以起到排毒护肝的作用,而现代医学证明其中的葫芦素确实可以有效抑制多种癌细胞,尤其是肝癌细胞。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q335",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在果实的发育过程中，大约80%的养分是从叶子运输到果实里的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q336",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物应对气候和环境变化的基础研究是未来植物科学的导向之一。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q337",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "诱变育种强调利用化学因素诱发生物体产生突变,从而培育成新品种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q338",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "辣椒最初从印度经过云贵高原传入中国。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q339",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "诺曼·布劳格的小麦改良使得墨西哥、印度等国的小麦产量大增，最终由小麦输入国变为出口国。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q340",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "紫色的番茄主要是由于导入了甜菜青素。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q341",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人参皂苷可以通过基因手段在酵母发酵过程中合成。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q342",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "以青蒿素类药物为主的联合疗法已经成为世界卫生组织推荐的抗疟疾标准疗法。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q343",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "咖啡因是一种黄嘌呤生物碱,是一种周围神经系统兴奋剂。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q344",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "芦笋、文竹、郁金香同属于百合科。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q345",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "全世界范围内,香蕉在东南亚地区产量最大。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q346",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "北魏《齐民要术》中已经有了对茄子栽培的记载。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q347",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在栅栏叶肉细胞和海绵叶肉细胞均可能发生光合作用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q348",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "百合原产于中国,是多年生草本球根植物。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q349",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "转基因技术可以在提高单产的同时降低农药和化肥的使用量。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q350",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "海水的颜色从古至今一直都保持着我们肉眼所认为的蓝色。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q351",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "苏铁纲在我国进村苏铁属一属,9到10种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q352",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "赤潮发生后,蓝细菌大量死亡的时候会导致水中氧气含量大幅度增加,对水中其他生物产生威胁。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q353",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "箭毒木是国家三级保护植物，其根系发达、抗风力强，主要分布于中国西北地区。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q354",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "寄生于人体的疟原虫共有四种，不同的疟原虫会分别引起不同的疟疾。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q355",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "散叶白菜和结球白菜在宋朝被大量引种到北方。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q356",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "杂交水稻的一个育种方向是由高杆向半矮秆转变。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q357",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "蕨菜具有一定的致癌成分,过量食用可能导致癌症的发病率提高。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q358",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物的形态特征可以起到规范动物行为的作用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q359",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "分蘖菜在19世纪传入日本,培育出了“京水菜”。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q360",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "豆科植物能固氮,对自然界的单循环起到了一定的阻碍作用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q361",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1848年爱尔兰大饥荒就是因为马铃薯的大范围绝收。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q362",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类进行的农业活动种植了大量的植物,起到了较大的固碳作用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q363",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "随着人类的发展,食用植物的多样性其实是大大降低了。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q364",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "猕猴桃原产于中国。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q365",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "同种的植物可以融合生长,但是不同属的植物不可以。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q366",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "现在食用的结球白菜形成于宋元时期。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q367",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "截至2016年,中国国内种植的转基因食品只有木瓜一种。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q368",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "马铃薯最早发现与南美的河谷中。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q369",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "草本辣椒生长周期已经缩短到三个多月便可开花结果,这有利于其种植范围从热带向寒带的延伸。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q370",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我国约有五分之一的耕地受到了不同程度的重金属污染。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q371",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我国已基本实现蔬菜的周年均衡效应。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q372",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在全世界粮食产量中,小麦的总产量仅次于玉米。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q373",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类属于自养生物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q374",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "日常生活中食用的香蕉是三倍体植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q375",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "热力学是从微观角度研究了物质的热运动性质及其规律的学科。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q376",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "发现光周期现象的实验中,光照周期被人为缩短的植物开花更晚。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q377",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "世界上近一半人口以稻米为食。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q378",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国发现青蒿素的523项目最早开始于1967年。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q379",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "淀粉味也有可能成为一种基本味道。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q380",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "桉树因为其植物特性,树下不可能生长其他草类植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q381",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "南方的籼稻属于散穗型水稻。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q382",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物可以通过光合作用形成自身生长所需要的糖。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q383",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "含羞草对外界刺激的反应说明植物具有传导功能。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q384",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大航海时代的到来一定程度上推动了不同种类植物在全球范围的大范围传播。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q385",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "植物生长过程中,叶子的平衡程度和杆子的伸长程度是需要植物自身不断根据环境协调的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q386",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "番茄在驯化过程中选择的改变果重的基因的数量要多于改良过程中的数量。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q387",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "双单倍体育种技术得到的种子只需1代即可完成纯化。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q388",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在生物界,两个不一样的亲本杂交的后代一定更有优势。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q389",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "甘薯属于十字花科。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q390",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "美国认定基因定点突破技术得到的种子不属于转基因产品。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q391",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "茭白可分为双季茭白和单季茭白,中国和泰国是主要的培育地区。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q392",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "精准医学、精准农业、精准营养等多方面合力才能做到人类的精准健康。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q393",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "谷类作物具有易种、易收、易储藏的特点。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q394",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我国粮食平均成本构成中,占比最大的是化肥的费用。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q395",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "兰科是全球第二大科,仅次于菊科。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q396",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "相较于花椰菜,西兰花的花芽已经发育成完备的花蕾了。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q397",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "木薯、马铃薯和甘薯等薯类单位面积的生物能产量要高于其他栽培作物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q398",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "迄今为止已经发现黄瓜约有400个变异位点。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q399",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "荷兰人最早把朝天椒带出了美洲,首先传播到了西欧。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q400",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "人类开始观测以来,空气中氧气的含量基本上是没有变化的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q401",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我国森林资源目前总量不足、质量不高、分布不均匀,防护效应弱且固碳能力高。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q402",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国作物营养强化实施战略第一期的目标营养元素包括铁、锌、维生素A源。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q403",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1778年爆发的巴伐利亚王位继承战争因为战争双方都忙着再波西米亚收获土豆而被称为“土豆战争”。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q404",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "实际栽培过程中的马铃薯是四倍体植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q405",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "2005年提出的食物金字塔中,蔬菜所占的比重与谷物所占比重基本相当。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q406",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "根据2013年的数据,男性患癌症最多的类型是食道癌。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q407",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "谷物和薯类的膳食纤维含量较低。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q408",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "夹竹桃所含的强心甙类毒素对心脏同时有正面或毒性的影响。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q409",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "严格来说,麻是一种痛觉。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q410",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "抱子甘蓝一般在欧美地区用于生吃。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q411",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "对番茄中营养物质利用程度最高的烹饪方式是短时间油炸。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q412",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国的转基因棉花品种有一半左右来自国外。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q413",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "阿斯巴甜被许多糖尿病患者作为糖的代用品。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q414",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "杜仲树较为珍贵因为其树根具有治疗心脏病、冠心病的效果。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q415",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "芸薹属的植物很不容易发生基因变异,演化出的类型比较稳定。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q416",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "根据国家统计年鉴,2013年我国饲料粮的消耗已经超过了口粮。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q417",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "黄山迎客松现有的形状主要是由于周边树木较多造成的。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q418",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "黄花菜属于百合科萱草属的植物。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q419",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "马铃薯毒素又称龙葵素,摄入量过大可能会因为呼吸麻痹而死亡。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q420",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "野生甘蓝是两年生植物,第一年春末发芽。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q421",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "西欧国家中,最后开始大面积种植马铃薯的国家是英国。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q422",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "转基因技术全称全基因组分子标记辅助设计育种技术。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q423",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国生产的水产养殖品占全球产量的三分之二。()",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q424",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请指出植物的三套密码是什么?",
+    "options": [
+      "答:(1)光合作用;(2)次生代谢;(3)作物驯化。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q425",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简要概述光合作用原理的主要内容。",
+    "options": [
+      "答:光合作用即光能合成作用,是指绿色植物在可见光的照射下,经过光反应和碳反应(旧称暗反应),利用光合色素,将二氧化碳和水转化为有机物,同时将光能转变为有机物中化学能,并释放出氧气的过程。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q426",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简要概述“热力学第二定律”。",
+    "options": [
+      "答:(1)不可能把热从低温物体传到高温物体而不产生任何影响;(2)不可能从单一热源取热使之完全转换为有用的功而不产生其他影响;(3)在自然过程中,一个孤立系统的总混乱度不会减小。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q427",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简述十字花科植物的特点。",
+    "options": [
+      "1、十字花科蔬菜如花椰菜、球芽甘蓝和圆白菜等能增加膳食中的纤维，有利于消化和肠道健康，而且富含维生素和矿物质。2、十字花科食物和大蒜一样，它们也会在分解过程中产生硫化物，发出一些令人掩鼻的气味。3、十字花科蔬菜中含葡萄糖异硫氰酸盐，经过切割、咀嚼破坏植物细胞后，在某些酶类作用下，形成具有抗癌效果的异硫氰酸酯(具有化学通式R-N=C=S的一类化合物，isothiocyanate)，同时可能还有其他活性物质形成，如吲哚、萝卜硫素等。异硫氰酸酯也是萝卜、芥子、芥末、辣根等食物辣味的来源，生食蔬菜比加热食用可能获得更多的异硫氰酸酯。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q428",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简要概述大豆在生产生活中的重要作用。",
+    "options": [
+      "答:(1)大豆油是我国最主要的食用油,约占食用植物油消费的65%; (2)豆粕是最重要的饲用蛋白原料,占国内饲料工业蛋白原料的60%以上; (3)大豆蛋白也是最重要的食品添加物和营养品的成分,豆制品是我国主要的传统蛋白食品。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-538f00090bbd1b1402e034d8f5ed0121-Q429",
+    "lectureId": 1
+  }
+]

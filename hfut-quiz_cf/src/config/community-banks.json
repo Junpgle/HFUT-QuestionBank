@@ -1105,5 +1105,29 @@
     "source": "自测",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-538f00090bbd1b1402e034d8f5ed0121",
+    "name": "舌尖上的植物学",
+    "shortName": "舌尖上的植物学",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 429 道题",
+    "file": "community-538f00090bbd1b1402e034d8f5ed0121.json",
+    "questionCount": 429,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "SaltGardenia",
+    "source": "学习通自测 · 舌尖上的植物学",
+    "license": "用户投稿并同意公开共享（题库来源未声明开放许可）",
+    "schemaVersion": 1
   }
 ]

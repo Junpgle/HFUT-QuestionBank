@@ -181,6 +181,26 @@ function App() {
     const [bankProgress, setBankProgress] = useState("");
     const [bankPercent, setBankPercent] = useState(0);
     const [errorMsg, setErrorMsg] = useState(null);
+    const nonMasteryQuestionIds = useMemo(() => new Set(
+        Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)
+    ), [allQuestionBank]);
+    useEffect(() => {
+        if (!nonMasteryQuestionIds.size) return;
+        setMasteredIds(prev => {
+            const next = new Set(Array.from(prev).filter(id => !nonMasteryQuestionIds.has(id)));
+            return next.size === prev.size ? prev : next;
+        });
+        setCorrectStreaks(prev => {
+            let next = prev;
+            for (const id of nonMasteryQuestionIds) {
+                if (Object.prototype.hasOwnProperty.call(next, id)) {
+                    if (next === prev) next = {...prev};
+                    delete next[id];
+                }
+            }
+            return next;
+        });
+    }, [nonMasteryQuestionIds]);
     // 学习数据
     // 动态计算当前选中学科下的错题数量，实现错题卡片学科隔离
     const currentWrongCount = useMemo(() => {
@@ -225,9 +245,9 @@ function App() {
     }, [allQuestionBank]);
 
     const currentMasteredIds = useMemo(() => {
-        const filtered = Array.from(masteredIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(masteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
         return new Set(filtered);
-    }, [masteredIds, currentSubjectQids]);
+    }, [masteredIds, currentSubjectQids, nonMasteryQuestionIds]);
 
     const currentMemorizedIds = useMemo(() => {
         const filtered = Array.from(memorizedIds).filter(id => currentSubjectQids.has(id));
@@ -255,7 +275,7 @@ function App() {
     };
 
     const toggleMastered = (questionId) => {
-        if (!questionId) return;
+        if (!questionId || nonMasteryQuestionIds.has(questionId)) return;
         const currentlyMastered = masteredIds.has(questionId);
         setMasteredIds(prev => {
             const next = new Set(prev);
@@ -303,7 +323,7 @@ function App() {
     const getProgressSnapshot = (subjectId = 'all') => {
         const brushed = filterProgressBySubject(Array.from(brushedIds), subjectId);
         const memorized = filterProgressBySubject(Array.from(memorizedIds), subjectId);
-        const mastered = filterProgressBySubject(Array.from(masteredIds), subjectId);
+        const mastered = filterProgressBySubject(Array.from(masteredIds).filter(id => !nonMasteryQuestionIds.has(id)), subjectId);
         const wrong = filterProgressBySubject(Array.from(wrongIds), subjectId);
         const favorite = filterProgressBySubject(Array.from(favoriteIds), subjectId);
         const hist = filterHistoryBySubject(history, subjectId);
@@ -1076,6 +1096,7 @@ function App() {
                         rawAnswer: Array.isArray(x.rawAnswer) ? x.rawAnswer : (Array.isArray(x.answer) ? x.answer : []),
                         explanation: x.explanation || x.exp || '',
                         ...(Array.isArray(x.memoryKeywords)?{memoryKeywords:x.memoryKeywords}:{}),
+                        ...(x.masteryEligible === false ? {masteryEligible:false} : {}),
                         category: x.category || '',
                         lectureId: Number(k)
                     })).filter(q => q.question && q.options && q.options.length > 0);
@@ -1950,8 +1971,8 @@ function App() {
         }
         else if (quizConfig.filter === 'wrong') sourcePool = sourcePool.filter(q => wrongIds.has(q.id));
         else if (quizConfig.filter === 'favorite') sourcePool = sourcePool.filter(q => favoriteIds.has(q.id));
-        else if (quizConfig.filter === 'unmastered') sourcePool = sourcePool.filter(q => !masteredIds.has(q.id));
-        else if (quizConfig.filter === 'mastered') sourcePool = sourcePool.filter(q => masteredIds.has(q.id));
+        else if (quizConfig.filter === 'unmastered') sourcePool = sourcePool.filter(q => q.masteryEligible !== false && !masteredIds.has(q.id));
+        else if (quizConfig.filter === 'mastered') sourcePool = sourcePool.filter(q => q.masteryEligible !== false && masteredIds.has(q.id));
         if (sourcePool.length === 0) {
             alert("该条件下没有可用题目");
             return;
@@ -2700,8 +2721,9 @@ function App() {
         return [];
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
-        // Only enrolled smart-learning cards receive new practice evidence; old records remain intact.
-        if (selectedSubject&&source!=='smart-learning') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
+        const masteryEligible = !nonMasteryQuestionIds.has(questionId);
+        // Source-conflict questions do not feed automatic memory/mastery evidence.
+        if (masteryEligible && selectedSubject&&source!=='smart-learning') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));
         setBrushedIds(prev => new Set(prev).add(questionId));
         if (isCorrect) {
@@ -2710,7 +2732,7 @@ function App() {
                 n.delete(questionId);
                 return n;
             });
-            if (countMastered) {
+            if (masteryEligible && countMastered) {
                 const nextCount = (correctStreaks[questionId] || 0) + 1;
                 setCorrectStreaks(prev => ({...prev, [questionId]: nextCount}));
                 if (nextCount >= masterThreshold) {
@@ -2724,22 +2746,24 @@ function App() {
             }
             setAnswerResults(prev => ({...prev, [questionId]: 'correct'}));
         } else {
-            const wasMastered = masteredIds.has(questionId);
-            setMasteredIds(prev => {
-                const n = new Set(prev);
-                n.delete(questionId);
-                return n;
-            });
-            if (wasMastered && !hasSeenAutoUnmasterNotice()) {
-                markAutoUnmasterNoticeSeen();
-                setAutoMasterNotice({ type: 'unmaster', threshold: masterThreshold });
+            if (masteryEligible) {
+                const wasMastered = masteredIds.has(questionId);
+                setMasteredIds(prev => {
+                    const n = new Set(prev);
+                    n.delete(questionId);
+                    return n;
+                });
+                if (wasMastered && !hasSeenAutoUnmasterNotice()) {
+                    markAutoUnmasterNoticeSeen();
+                    setAutoMasterNotice({ type: 'unmaster', threshold: masterThreshold });
+                }
+                setCorrectStreaks(prev => {
+                    if (!prev[questionId]) return prev;
+                    const next = {...prev};
+                    delete next[questionId];
+                    return next;
+                });
             }
-            setCorrectStreaks(prev => {
-                if (!prev[questionId]) return prev;
-                const next = {...prev};
-                delete next[questionId];
-                return next;
-            });
             setWrongIds(prev => new Set(prev).add(questionId));
             setAnswerResults(prev => ({...prev, [questionId]: 'wrong'}));
         }
@@ -3499,9 +3523,9 @@ function App() {
                                     fillInputs={fillInputs}
                                     isFavorited={favoriteIds.has(currentQ.id)}
                                     onToggleFavorite={() => toggleFavorite(currentQ.id)}
-                                    isMastered={masteredIds.has(currentQ.id)}
-                                    onToggleMastered={() => toggleMastered(currentQ.id)}
-                                    correctStreak={correctStreaks[currentQ.id] || 0}
+                                    isMastered={currentQ.masteryEligible === false ? false : masteredIds.has(currentQ.id)}
+                                    onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
+                                    correctStreak={currentQ.masteryEligible === false ? 0 : (correctStreaks[currentQ.id] || 0)}
                                     masterThreshold={masterThreshold}
                                     onOptionClick={handleOptionClick}
                                     onSubmit={submitAnswer}
@@ -3585,8 +3609,8 @@ function App() {
             onClose={() => setViewingRankQuestion(null)}
             isFavorited={viewingRankQuestion ? favoriteIds.has(viewingRankQuestion.id) : false}
             onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-            isMastered={viewingRankQuestion ? masteredIds.has(viewingRankQuestion.id) : false}
-            onToggleMastered={() => viewingRankQuestion && toggleMastered(viewingRankQuestion.id)}
+            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? masteredIds.has(viewingRankQuestion.id) : false}
+            onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
         />
     );
     // --- 排行榜页面 ---

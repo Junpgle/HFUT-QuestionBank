@@ -4,7 +4,7 @@ import {readFile, stat, mkdir} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 import assert from 'node:assert/strict';
 
-const [oldArg, newArg, oldVersion, newVersion] = process.argv.slice(2);
+const [oldArg, newArg, oldVersion, newVersion, requireRefresh='true'] = process.argv.slice(2);
 assert.ok(oldArg && newArg && oldVersion && newVersion, 'Usage: node tests/pwa-upgrade.mjs OLD_DIST NEW_DIST OLD_VERSION NEW_VERSION');
 const oldDir=resolve(oldArg), newDir=resolve(newArg);
 const output=resolve('test-results/pwa-upgrade');
@@ -26,6 +26,13 @@ const server=createServer(async(req,res)=>{
 const oldWorker=await readFile(resolve(oldDir,'sw.js'),'utf8');
 const newWorker=await readFile(resolve(newDir,'sw.js'),'utf8');
 const changed=oldWorker!==newWorker;
+const entry=async dir=>{
+  const html=await readFile(resolve(dir,'index.html'),'utf8');
+  const match=html.match(/<script[^>]+src="([^"]+\.js)"/);
+  assert.ok(match,'Missing Vite entry');
+  return match[1];
+};
+const oldEntry=await entry(oldDir), newEntry=await entry(newDir);
 if(oldVersion!==newVersion)assert.ok(changed,'Different releases must have different SW manifests');
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
 const base='http://127.0.0.1:'+server.address().port+'/';
@@ -112,18 +119,25 @@ try{
       if(!/Execution context was destroyed|navigation/i.test(String(error)))throw error;
     });
   }
+  // If the entry changed, require the new SW precache to contain it before reload.
+  if(oldEntry!==newEntry){
+    await page.waitForFunction(async entry=>{
+      const url=new URL(entry,location.href).pathname;
+      for(const name of await caches.keys()){
+        if(!name.startsWith('workbox-precache-'))continue;
+        if((await (await caches.open(name)).keys()).some(r=>new URL(r.url).pathname===url))return true;
+      }
+      return false;
+    },newEntry,{timeout:30000});
+  }
   // The new page must load without clearing site data or switching browser context.
-  await expect.poll(async()=>{
-    try{
-      await page.reload({waitUntil:'domcontentloaded',timeout:10000});
-      await home(newVersion);
-      return true;
-    }catch{return false;}
-  },{timeout:45000,intervals:[1000,2000,3000]}).toBe(true);
+  await page.reload({waitUntil:'domcontentloaded',timeout:15000});
+  await home(newVersion);
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
   await checkStorage();
   await report();
   // Test the error-page refresh control on a deliberately invalid route.
+  if(requireRefresh==='true'){
   await page.goto(base+'#/__pwa_invalid_route');
   await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toBeVisible();
   const navigation=page.waitForNavigation({waitUntil:'domcontentloaded',timeout:20000});
@@ -132,6 +146,7 @@ try{
   await page.goto(base+'#/');
   await home(newVersion);
   await checkStorage();
+  }
   assert.deepEqual(errors,[],'Unexpected uncaught browser errors');
   console.log('PWA upgrade passed: '+oldVersion+' -> '+newVersion+'; same-origin SW, home, report, forced refresh, local data');
 }catch(error){

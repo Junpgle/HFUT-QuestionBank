@@ -47,7 +47,7 @@
 
 | 普通课程 | 智慧马院 |
 | --- | --- |
-| [走进汉字文化（252 题）](hfut-quiz_cf/public/cql-hanzi.json) | [马院毛概（581 题）](hfut-quiz_cf/public/hgdmy-maogai.json) |
+| [走进汉字文化（262 题）](hfut-quiz_cf/public/cql-hanzi.json) | [马院毛概（581 题）](hfut-quiz_cf/public/hgdmy-maogai.json) |
 | [就业指导（824 题）](hfut-quiz_cf/public/cql-career.json) | [马院思修（630 题）](hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | [社会学与中国社会（223 题）](hfut-quiz_cf/public/cql-sociology.json) | [马院马原（621 题）](hfut-quiz_cf/public/hgdmy-mayuan.json) |
 | [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院近代史纲要（527 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |

@@ -13,16 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Delegate Fork previews to trusted publisher
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: echo 'External PR will be validated and built from trusted main in the publisher.'
       - uses: actions/checkout@v4
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: hfut-quiz_cf/package-lock.json
+      - name: Verify safe Fork preview rules
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: node --test scripts/prepare-fork-bank-preview.test.mjs
       - name: Build isolated frontend preview
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         working-directory: hfut-quiz_cf
         env:
           VITE_QBANK_PREVIEW: 'true'
@@ -32,6 +41,7 @@ jobs:
           npm run build
           test -f dist/index.html
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         with:
           name: qbank-frontend-preview
           path: hfut-quiz_cf/dist/

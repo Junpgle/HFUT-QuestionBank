@@ -1,5 +1,39 @@
 # Changelog
 
+## [5.29.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.28.0...v5.29.0) (2026-12-02)
+
+
+### 新功能
+
+* **banks:** 新增《舌尖上的植物学》题库（429 题） ([c513443](https://github.com/Junpgle/HFUT-QuestionBank/commit/c5134435bd1134c0a3db25f59ac1377f231740e8))
+* **banks:** 新增《舌尖上的植物学》题库（429 题） ([91363cb](https://github.com/Junpgle/HFUT-QuestionBank/commit/91363cbf146b39f76b6387063da980227d4a41ab))
+* **import:** link custom bank guide in upload dialog ([b896740](https://github.com/Junpgle/HFUT-QuestionBank/commit/b896740eaa70f34775db3ab7b4e44c7653454878))
+* **quiz:** label disputed questions and suppress smart-learning grading ([eed6112](https://github.com/Junpgle/HFUT-QuestionBank/commit/eed611278525e3d732f16610f2ebadfc0d1c653c))
+* **quiz:** show Hanzi source answer conflict notice on course dashboard ([2b09869](https://github.com/Junpgle/HFUT-QuestionBank/commit/2b098699d249e7b4520aa6c3e3006088b9662720))
+* **smart-learning:** add sprint mode and carry over missed study tasks ([8db5602](https://github.com/Junpgle/HFUT-QuestionBank/commit/8db560288f2dd871d1aba21aed0b6185593abc4a))
+
+
+### 问题修复
+
+* **banks:** annotate conflicting Hanzi answers and exclude mastery ([7add9bd](https://github.com/Junpgle/HFUT-QuestionBank/commit/7add9bdafe5709548628d47c913fc0579bdbf769))
+* **banks:** audit and repair Chinese culture question bank ([8822175](https://github.com/Junpgle/HFUT-QuestionBank/commit/8822175ad3c7cb034d966928a51793b335ac5352))
+* **banks:** retain source conflict notes in explanations ([755b846](https://github.com/Junpgle/HFUT-QuestionBank/commit/755b84654c8db447bb34138a98cec43d71407e47))
+* **learning-sync:** retain legacy study plan start dates ([2e6b943](https://github.com/Junpgle/HFUT-QuestionBank/commit/2e6b943ec672c75c88a43d19642e85c330699f9f))
+* **learning:** never count disputed questions as mastered ([0390ed6](https://github.com/Junpgle/HFUT-QuestionBank/commit/0390ed655dca63a0d1a98dfda5a22ae63aed3e8c))
+* **learning:** self-rate disputed answer questions ([40256a6](https://github.com/Junpgle/HFUT-QuestionBank/commit/40256a6e95496f1d74996195ecb5a5f581ccab45))
+* **mastery:** define source-conflict question exclusions ([e9998e3](https://github.com/Junpgle/HFUT-QuestionBank/commit/e9998e3f02bcc62d1e3a33dec724dccbe8a064de))
+* **mastery:** exclude disputed questions before bank load ([a015996](https://github.com/Junpgle/HFUT-QuestionBank/commit/a015996deff91e5f413802726c396f241e5a9365))
+* **mastery:** exclude disputed questions from mastery tracking ([63a6f06](https://github.com/Junpgle/HFUT-QuestionBank/commit/63a6f06c121837337958bc11d512226a4da89df9))
+* **smart-learning:** protect review reserve and reconcile sprint progress and backups ([c100cb8](https://github.com/Junpgle/HFUT-QuestionBank/commit/c100cb804eeef4d7cb96bbb6014ab8a9a751505d))
+* **smart-learning:** resume sprint mode after reload ([ec6eb69](https://github.com/Junpgle/HFUT-QuestionBank/commit/ec6eb69e2e5b1a6b454f81b7d7badf25dc5116df))
+
+
+### 文档更新
+
+* **quiz:** annotate disputed Hanzi answers with research sources ([793589e](https://github.com/Junpgle/HFUT-QuestionBank/commit/793589e442453e8bda216bb4e7edec5b45232606))
+* 补充历史题库来源与贡献者署名 ([bc86abb](https://github.com/Junpgle/HFUT-QuestionBank/commit/bc86abb4a60fc92f8480a39a4a06148bd7af9fe6))
+* 补充历史题库来源与贡献者署名 ([8fccb30](https://github.com/Junpgle/HFUT-QuestionBank/commit/8fccb30517af2fd9b5f5efb4bb96e68b688e880a))
+
 ## [5.28.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.27.0...v5.28.0) (2026-12-02)
 
 

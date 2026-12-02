@@ -93,7 +93,8 @@ import {
     clearAutoMasterNoticeSeen,
     hasSeenAutoUnmasterNotice,
     markAutoUnmasterNoticeSeen,
-    clearAutoUnmasterNoticeSeen
+    clearAutoUnmasterNoticeSeen,
+    NON_MASTERY_QUESTION_IDS
 } from './utils/mastery';
 import {getSubjectById, getSubjectChapterOptions} from './utils/subjectAdapter';
 import {
@@ -146,7 +147,7 @@ function App() {
 
             // 计算已刷题数与已掌握题数
             const brushedCount = Array.from(brushedIds).filter(id => id && getQuestionSubjectId(id) === s.id).length;
-            const masteredCount = Array.from(masteredIds).filter(id => id && getQuestionSubjectId(id) === s.id).length;
+            const masteredCount = Array.from(masteredIds).filter(id => id && getQuestionSubjectId(id) === s.id && !NON_MASTERY_QUESTION_IDS.has(id)).length;
 
             // 计算总题数
             let totalCount = 0;
@@ -181,9 +182,10 @@ function App() {
     const [bankProgress, setBankProgress] = useState("");
     const [bankPercent, setBankPercent] = useState(0);
     const [errorMsg, setErrorMsg] = useState(null);
-    const nonMasteryQuestionIds = useMemo(() => new Set(
-        Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)
-    ), [allQuestionBank]);
+    const nonMasteryQuestionIds = useMemo(() => new Set([
+        ...NON_MASTERY_QUESTION_IDS,
+        ...Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)
+    ]), [allQuestionBank]);
     useEffect(() => {
         if (!nonMasteryQuestionIds.size) return;
         setMasteredIds(prev => {

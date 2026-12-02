@@ -622,7 +622,7 @@ function App() {
             j={...disk,view:applyOps(disk.view,pending),pending};
             journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
         }
-        if(readOnly){
+        if(readOnly||(privacy.cloudSync&&needsInitialProgressRead(j.view,initialReadUidRef.current===String(uid)))){
             if(!privacy.cloudSync)return null;
             try{
                 setSyncStatus('uploading');setSyncMsg('正在读取云端学习记录…');
@@ -630,6 +630,7 @@ function App() {
                 if(String(api.getCurrentUser()?.id)!==String(uid)||String(journalRef.current?.userId)!==String(uid))return null;
                 const latest=captureProgress();
                 const next={...latest,view:reconcileProgress(cloud,latest.view,latest.pending),lastPull:Date.now()};
+                applyView(next.view);
                 const saved=await persistJournal(next,'remote',cloud,[]);
                 if(!saved)throw Error('本地进度保存失败，未完成恢复');
                 if(String(api.getCurrentUser()?.id)!==String(uid)||String(journalRef.current?.userId)!==String(uid))return null;

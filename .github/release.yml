@@ -1,0 +1,25 @@
+# PR 分类由 pr-label.yml 自动维护；优先展示题库和 AI 解析。
+changelog:
+  exclude:
+    labels: ["autorelease: pending", "autorelease: tagged", dependencies, skip-changelog]
+  categories:
+    - title: 题库更新
+      labels: [bank-update]
+    - title: AI 解析
+      labels: [ai-explanations]
+    - title: 新功能
+      labels: [feat]
+    - title: 问题修复
+      labels: [fix, revert]
+    - title: 性能优化
+      labels: [perf]
+    - title: 界面与交互
+      labels: [ui-update, style]
+    - title: 功能优化
+      labels: [refactor]
+    - title: 文档更新
+      labels: [docs]
+    - title: 工程与维护
+      labels: [ci, build, test, chore]
+    - title: 其他改动
+      labels: ['*']

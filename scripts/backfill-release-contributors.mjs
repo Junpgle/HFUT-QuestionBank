@@ -18,9 +18,9 @@ function replaceChangelogSection(changelog,tag,heading,names,description){
  const version=releaseVersion(tag);
  if(!version||!names?.length)return changelog;
  const lines=String(changelog||'').split(/\r?\n/);
- const start=lines.findIndex(line=>line.startsWith('## ['+version+']'));
+ const start=lines.findIndex(line=>line.startsWith('## ['+version+']')||line.startsWith('## '+version+' ('));
  if(start<0)return changelog;
- let end=lines.findIndex((line,index)=>index>start&&/^## /.test(line));
+ let end=lines.findIndex((line,index)=>index>start&&/^## (?:\[?\d+\.\d+\.\d+\b|Changelog\s*$)/.test(line));
  if(end<0)end=lines.length;
  const block=lines.slice(start,end);
  const existing=block.findIndex(line=>line.trim()===heading);

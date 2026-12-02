@@ -21,3 +21,12 @@ ci(release): 自动同步后端版本配置
 refactor(ui): 优化智能学习页面布局
 docs: 更新题库贡献指南
 ```
+
+## 分支、PR 与正式发布
+
+- 从最新 main 创建独立功能分支，提交后开 PR 到 main；维护者与 Agent 日常改动不再直接 push main，不重写历史。
+- 一个 PR 聚焦一个用户可理解的变更；同一功能的连续修复在同一 PR 内完成，避免发布日志重复。
+- PR 标题使用 Conventional Commits + 简体中文，摘要面向用户。题库使用 `feat(banks): ...`，解析使用 `fix(banks): 补充《课程》AI 解析`。
+- CI 通过后默认 Squash merge，保留准确的 PR 标题及编号；不得跳过检查。
+- Release Please 自动生成独立发布 PR；普通功能 PR 合并不等于正式发版，不手动修改版本号、Tag 或生产部署设置。发布 PR 由维护者核对并合并。
+- 自动生成的 README 与历史贡献者文档也通过独立 PR 合并；部署专用分支不在此限制内。

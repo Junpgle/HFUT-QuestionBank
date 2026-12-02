@@ -155,3 +155,10 @@ test('removes an earlier misplaced source-author section from the global changel
  });
  assert.doesNotMatch(result.changelog.split('## Changelog')[1],/### 题库来源作者/);
 });
+
+test('native GitHub notes preserve the version block and next version',()=>{
+ const before='## 5.30.0 (2026-12-03)\n\n## What\'s Changed\n\n### 新功能\n\n* feat: 测试\n\n**Full Changelog**: https://example.com\n\n## [5.29.0](https://example.com) (2026-12-02)\n\n### 新功能\n\n* 上一版本\n';
+ const result=appendChangelogContributors(before,'v5.30.0',['示例贡献者']);
+ assert.ok(result.indexOf('Full Changelog')<result.indexOf('### 社区贡献者'));
+ assert.ok(result.indexOf('### 社区贡献者')<result.indexOf('## [5.29.0]'));
+});

@@ -9,5 +9,6 @@
       "package-name": "hfut-quiz",
       "changelog-path": "CHANGELOG.md"
     }
-  }
+  },
+  "changelog-type": "github"
 }

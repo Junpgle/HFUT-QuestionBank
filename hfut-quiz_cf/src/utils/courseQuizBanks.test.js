@@ -14,6 +14,11 @@ test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
   for(const subject of COURSE_QUIZ_BANKS){
     const raw=JSON.parse(readFileSync(new URL('../../public/'+subject.file,import.meta.url),'utf8'));
     const bank=parseCourseQuizBank(raw,subject);
+    if(subject.id==='cql-hanzi'){
+      const disputed=bank[1].filter(q=>q.masteryEligible===false);
+      assert.equal(disputed.length,29);
+      assert.ok(disputed.every(q=>q.explanation.includes('【学习通重复题答案对照｜不计掌握度】')));
+    }
     assert.equal(bank[1].length,subject.questionCount);
     total+=bank[1].length;
     for(const q of bank[1]){

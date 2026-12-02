@@ -35,7 +35,7 @@
 以下列表由 `hfut-quiz_cf/src/config/community-banks.json` 自动生成。题库 PR 合并到 `main` 后，GitHub Actions 会同步更新本表及项目首页。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 14 套已审核收录的社区题库。**
+**共 15 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -53,6 +53,7 @@
 | [绘画里的中国：走进大师与经典](../hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 公共课程 | 206 题 | 自测 | 来财 |
 | [大国兵器](../hfut-quiz_cf/public/community-8b2e132409d98872a5680b9104e7d99d.json) | 公共课程 | 200 题 | 自测 | 起立 |
 | [书法鉴赏](../hfut-quiz_cf/public/community-907b817b0d9e9aa903ed79d8006624b0.json) | 公共课程 | 305 题 | 自测 | 加勒比水稻 |
+| [舌尖上的植物学](../hfut-quiz_cf/public/community-538f00090bbd1b1402e034d8f5ed0121.json) | 公共课程 | 429 题 | 学习通自测 · 舌尖上的植物学 | SaltGardenia |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 ### 宋崇导演教你拍摄微电影：来源与整理说明
 

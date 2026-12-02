@@ -83,7 +83,11 @@ jobs:
         run: |
           set -euo pipefail
           export PWA_TEST_SCRIPT="$RUNNER_TEMP/qbank-pwa-upgrade.mjs"
-          (cd hfut-quiz_cf && npm install --no-save --package-lock=false @playwright/test@1.56.1 && npx playwright install --with-deps chromium)
+          pw="$RUNNER_TEMP/qbank-playwright"
+          mkdir -p "$pw" hfut-quiz_cf/node_modules/@playwright
+          npm install --prefix "$pw" --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.56.1
+          ln -s "$pw/node_modules/@playwright/test" hfut-quiz_cf/node_modules/@playwright/test
+          node "$pw/node_modules/@playwright/test/cli.js" install --with-deps chromium
           bash "$RUNNER_TEMP/qbank-check-pwa-upgrade.sh"
       - name: Upload PWA upgrade diagnostics
         if: failure()

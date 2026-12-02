@@ -214,6 +214,20 @@ test('waiting for first recall offers explicit early reinforcement or more new c
  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
 });
 
+test('one-day sprint opens the remaining new-card queue without changing the exam plan',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});await open(page);
+  await page.getByLabel('考试日期').fill('2026-12-15');
+  await button(page,'保存学习计划').click();
+  const sprint=page.getByRole('button',{name:/一天突击/});
+  await expect(sprint).toBeVisible();
+  await sprint.click();
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+  await button(page,'已记忆，继续').click();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+  await button(page,'返回计划').click();
+  await expect(page.getByText('2026-12-15')).toBeVisible();
+});
+
 test('legacy one-success card is demoted and shows remaining reinforcement',async({page})=>{
  await page.setViewportSize({width:1280,height:800});await open(page);await plan(page);
  const old=t.getTime()-86400000;

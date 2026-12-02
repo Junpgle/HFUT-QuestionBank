@@ -184,7 +184,9 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
     draftRef.current=null;setDraft(null);writeDraft(user,subject,null);
     setHistoryIndex(null);setInspectId(null);setTask(null);setNow(Date.now());
   }
-  const preview=exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:Math.max(0,Number(reserve)||0)},now):null;
+  const previewReserve=Math.max(0,Number(reserve)||0);
+  const previewStartDay=state.plan&&state.plan.exam===exam&&state.plan.reserve===previewReserve&&state.plan.scope===scope?state.plan.startDay:localDay(now);
+  const preview=exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:previewReserve,startDay:previewStartDay},now):null;
   const probabilities=ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
   const coveragePct=Math.round((100*covered)/Math.max(1,ids.length));
@@ -367,7 +369,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
             </div>
             {preview&&(
               <p className="text-sm font-medium text-indigo-600 dark:text-indigo-300">
-                范围 {previewIds.length} 题 · 每日新题约 {preview.quota} 题 · 预留 {preview.reserve} 天{preview.days===0?' · 考试冲刺':''}
+                范围 {previewIds.length} 题 · 今日新题目标 {preview.quota} 题（基础日均 {preview.baseQuota} 题） · 预留 {preview.reserve} 天{preview.days===0?' · 考试冲刺':''}
               </p>
             )}
           </div>
@@ -438,7 +440,11 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
               type="button"
               className={btnPrimary+' w-full'}
               disabled={locked||!exam||exam<localDay(now)||!Number.isInteger(reserve)||reserve<0||reserve>30}
-              onClick={async()=>{if(await commit(event('plan',{plan:{exam,reserve,scope,target}})))setEditingPlan(false);}}
+              onClick={async()=>{
+                const sameSchedule=Boolean(state.plan&&state.plan.exam===exam&&state.plan.reserve===reserve&&state.plan.scope===scope);
+                const startDay=sameSchedule?state.plan.startDay:localDay(now);
+                if(await commit(event('plan',{plan:{exam,reserve,scope,target,startDay}})))setEditingPlan(false);
+              }}
             >
               {plan?'保存修改':'保存学习计划'}
             </button>
@@ -546,6 +552,8 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                           ['新题巩固完成',todayStrengthened+' / '+plan.todayNew],
                           ['今日复习',completedReviews+' / '+(completedReviews+due)],
                           ['今日待巩固',shortToday+' 题'],
+                          ['此前欠账',plan.backlog+' 题'],
+                          ['待后续分摊',plan.backlogRemaining+' 题'],
                         ].map(([label,value])=>(
                           <article key={label} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40 min-w-0">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
@@ -553,6 +561,15 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                           </article>
                         ))}
                       </div>
+
+                      {plan.backlog>0&&(
+                        <div role="status" className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-300">
+                          此前有 {plan.backlog} 道计划新题未完成，已自动结转 {plan.carryover} 道到今天
+                          {plan.backlogRemaining>0?'，另有 '+plan.backlogRemaining+' 道会按每日上限分摊到后续日期。':'。'}
+                        </div>
+                      )}
+
+                      <p className="text-xs text-slate-500 dark:text-slate-400">一天突击只在本次学习中放开新题配额，不会修改考试计划；短时强化与到期复习仍会按记忆规则穿插。</p>
 
                       <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -598,7 +615,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                       onClick={()=>start(true)}
                     >
                       <PlusCircle size={18} aria-hidden="true"/>
-                      <span>额外学习新题{plan.unseen.length?`（余 ${plan.unseen.length} 题）`:''}</span>
+                      <span>一天突击{plan.unseen.length?`（剩余 ${plan.unseen.length} 道新题）`:''}</span>
                     </button>
                   </div>
 
@@ -651,12 +668,17 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                 <aside className="lg:col-span-5 xl:col-span-4 flex flex-col gap-5 min-w-0">
                   <section className={surface+' hidden lg:block space-y-3.5'}>
                     <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">今日学习任务</h2>
+                    {plan.backlog>0&&(
+                      <p className="text-sm text-amber-700 dark:text-amber-300 [text-wrap:pretty]">
+                        此前未完成 {plan.backlog} 道新题，今天自动结转 {plan.carryover} 道{plan.backlogRemaining>0?'，另有 '+plan.backlogRemaining+' 道后续分摊':''}。
+                      </p>
+                    )}
                     <p className="text-sm text-slate-500 dark:text-slate-400 [text-wrap:pretty]">
                       {due>0||pending>0
                         ?`当前有 ${due} 道到期复习与 ${shortToday} 道今日待巩固题目`
                         :plan.remainingNew>0
                           ?`今日还需学习 ${plan.remainingNew} 道新题`
-                          :'今日计划已达标，可继续额外学习新题'}
+                          :'今日计划已达标，可继续一天突击'}
                     </p>
                     <button
                       type="button"
@@ -674,7 +696,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                       onClick={()=>start(true)}
                     >
                       <PlusCircle size={17} aria-hidden="true"/>
-                      <span>额外学习新题{plan.unseen.length?`（余 ${plan.unseen.length} 题）`:''}</span>
+                      <span>一天突击{plan.unseen.length?`（剩余 ${plan.unseen.length} 道新题）`:''}</span>
                     </button>
                   </section>
 
@@ -798,6 +820,7 @@ function SmartLearningSession({
                   ['新题巩固完成',`${todayStrengthened} / ${plan.todayNew}`],
                   ['今日复习',`${completedReviews} / ${completedReviews+due}`],
                   ['今日待巩固',`${shortToday} 题`],
+                  ...(plan.backlog>0?[['此前欠账 / 待顺延',`${plan.backlog} / ${plan.backlogRemaining} 题`]]:[]),
                 ].map(([label,val])=>(
                   <div key={label} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/50">
                     <span className="text-slate-500 dark:text-slate-400 font-medium">{label}</span>
@@ -888,7 +911,7 @@ function SmartLearningSession({
                   {canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 leading-relaxed [text-wrap:pretty]">
-                  {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
+                  {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':plan?.backlogRemaining>0?'还有 '+plan.backlogRemaining+' 道未完成新题已按每日上限分摊到后续日期。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
                 </p>
                 {roundComplete&&<div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
                   <AnimatedMetric label="今日已巩固新题" value={todayStrengthened}/>
@@ -896,7 +919,7 @@ function SmartLearningSession({
                 </div>}
                 <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                   {canEarlyRecall&&<button type="button" className={btnPrimary} disabled={busy} onClick={onEarlyRecall}>立即巩固</button>}
-                  {canExtraNew&&<button type="button" className={canEarlyRecall?btnSecondary:btnPrimary} disabled={busy} onClick={onExtraNew}>继续学习新题</button>}
+                  {canExtraNew&&<button type="button" className={canEarlyRecall?btnSecondary:btnPrimary} disabled={busy} onClick={onExtraNew}>继续突击新题</button>}
                   <button type="button" className={btnSecondary} disabled={busy} onClick={onExit}>返回学习计划</button>
                 </div>
               </div>

@@ -62,8 +62,37 @@ export function dailyPlan(ids,cards,plan,now) {
   const days=daysUntil(plan.exam,now);
   const reserve=Math.min(plan.reserve,Math.max(0,days-1));
   const remainingDays=Math.max(1,days-reserve);
-  const quota=Math.ceil((unseen.length+todayNew)/remainingDays);
-  return {days,reserve,quota,todayNew,unseen,remainingNew:Math.min(unseen.length,Math.max(0,quota-todayNew))};
+
+  // 兼容旧版计划：没有 startDay 的计划仍沿用动态配额。
+  if(!plan.startDay){
+    const quota=Math.ceil((unseen.length+todayNew)/remainingDays);
+    return {days,reserve,quota,todayNew,unseen,remainingNew:Math.min(unseen.length,Math.max(0,quota-todayNew)),backlog:0,carryover:0,backlogRemaining:0,baseQuota:quota};
+  }
+
+  // 从计划建立日开始累计应完成的新题量。已完成超前任务会抵扣后续配额；
+  // 漏学任务自动结转，但普通日最多按基础配额的 2 倍补课，避免欠账无限挤压今天。
+  const startDay=plan.startDay;
+  const planDays=Math.max(0,daysUntil(plan.exam,dayStart(startDay)));
+  const plannedReserve=Math.min(Math.max(0,Number(plan.reserve)||0),Math.max(0,planDays-1));
+  const studyDays=Math.max(1,planDays-plannedReserve);
+  const elapsed=Math.max(0,dayNumber(day)-dayNumber(startDay));
+  const introducedBeforeToday=ids.filter(id=>{
+    const introduced=cards[id]?.introducedDay;
+    return introduced&&introduced>=startDay&&introduced<day;
+  }).length;
+  const totalNew=introducedBeforeToday+todayNew+unseen.length;
+  const baseQuota=totalNew?Math.ceil(totalNew/studyDays):0;
+  const plannedBeforeToday=Math.min(totalNew,elapsed*baseQuota);
+  const plannedThroughToday=Math.min(totalNew,(elapsed+1)*baseQuota);
+  const backlog=Math.max(0,plannedBeforeToday-introducedBeforeToday);
+  const dueByToday=Math.max(0,plannedThroughToday-introducedBeforeToday);
+  const finalCatchup=day>=plan.exam;
+  const dailyCap=finalCatchup?dueByToday:baseQuota+Math.min(backlog,baseQuota);
+  const quota=Math.max(todayNew,Math.min(dueByToday,dailyCap));
+  const remainingNew=Math.min(unseen.length,Math.max(0,quota-todayNew));
+  const carryover=Math.min(backlog,Math.max(0,quota-Math.min(baseQuota,dueByToday)));
+  const backlogRemaining=Math.max(0,dueByToday-quota);
+  return {days,reserve,quota,todayNew,unseen,remainingNew,backlog,carryover,backlogRemaining,baseQuota,totalNew};
 }
 export function replayEvents(events) {
   const cards=Object.create(null);
@@ -75,7 +104,7 @@ export function replayEvents(events) {
   for(const e of [...events].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))) {
     if(seen.has(e.id))continue;
     seen.add(e.id);
-    if(e.kind==='plan'){plan=e.plan;continue;}
+    if(e.kind==='plan'){plan={...e.plan,startDay:e.plan?.startDay||localDay(e.at)};continue;}
     const id=e.questionId;
     if(e.kind==='intro'){
       if(e.relearnOf){

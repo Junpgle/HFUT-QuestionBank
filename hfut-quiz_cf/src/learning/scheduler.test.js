@@ -25,6 +25,39 @@ test('daily quota stays stable after introducing a card',()=>{
   const cards={'0':{introducedDay:localDay(t)}};
   assert.equal(dailyPlan(ids,cards,p,t).remainingNew,18);
 });
+test('legacy plan events gain a stable start day for carryover scheduling',()=>{
+  const state=replayEvents([ev('p','plan',{plan:p})]);
+  assert.equal(state.plan.startDay,localDay(t));
+});
+test('missed new-card quotas roll forward and are spread with a two-quota daily cap',()=>{
+  const ids=Array.from({length:100},(_,i)=>'q'+i);
+  const plan={exam:localDay(t+5*DAY),reserve:0,scope:'all',startDay:localDay(t)};
+  const first=dailyPlan(ids,{},plan,t);
+  assert.equal(first.baseQuota,20);
+  assert.equal(first.quota,20);
+  const next=dailyPlan(ids,{},plan,t+DAY);
+  assert.equal(next.backlog,20);
+  assert.equal(next.carryover,20);
+  assert.equal(next.quota,40);
+  assert.equal(next.remainingNew,40);
+  const third=dailyPlan(ids,{},plan,t+2*DAY);
+  assert.equal(third.backlog,40);
+  assert.equal(third.quota,40);
+  assert.equal(third.backlogRemaining,20);
+  const examDay=dailyPlan(ids,{},plan,dayStart(plan.exam));
+  assert.equal(examDay.remainingNew,100);
+  const state=replayEvents([ev('p','plan',{plan})]);
+  assert.equal(todayQuestionIds({ids,state,now:t+DAY}).length,40);
+});
+test('new cards completed ahead of schedule reduce the next daily target',()=>{
+  const ids=Array.from({length:100},(_,i)=>'q'+i);
+  const plan={exam:localDay(t+5*DAY),reserve:0,scope:'all',startDay:localDay(t)};
+  const events=[ev('p','plan',{plan}),...ids.slice(0,25).map((id,i)=>ev('i'+i,'intro',{questionId:id},t+1000+i*1000))];
+  const state=replayEvents(events);
+  const next=dailyPlan(ids,state.cards,plan,t+DAY);
+  assert.equal(next.backlog,0);
+  assert.equal(next.quota,15);
+});
 test('introduction does not rate memory; dedup and interleave',()=>{
   const intro=ev('b','intro',{questionId:'a'});
   const state=replayEvents([ev('a','plan',{plan:p}),intro,intro]);

@@ -13,6 +13,12 @@
 
 * **banks:** 补充书法鉴赏题库AI解析 ([98e735e](https://github.com/Junpgle/HFUT-QuestionBank/commit/98e735e9648cd9ffc8e523741359b2a883c38a72))
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- 加勒比水稻
+
 ## [5.27.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.26.0...v5.27.0) (2026-12-01)
 
 
@@ -149,7 +155,7 @@
 
 感谢以下贡献者为本次版本的题库建设提供支持：
 
-- 条小条
+- 盛夏
 - Chordilyyy
 
 ## [5.20.0](https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.19.1...v5.20.0) (2026-12-01)

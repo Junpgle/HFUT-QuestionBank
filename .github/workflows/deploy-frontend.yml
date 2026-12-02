@@ -62,11 +62,11 @@ jobs:
           node --test src/learning/*.test.js src/utils/*.test.js src/config/*.test.js
           npm run build
           test -f dist/index.html
-      - name: Gate production deploy on same-origin PWA upgrade
+      - name: Resolve current production PWA baseline
+        id: pwa_baseline
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          VITE_QBANK_PREVIEW: 'false'
         run: |
           set -euo pipefail
           # Compare with the deployment users actually have cached, not a PR preview.
@@ -74,7 +74,13 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/question-bank")
           PWA_BASE_SHA=$(jq -er '.result.canonical_deployment | select(.environment == "production" and .latest_stage.status == "success") | .deployment_trigger.metadata.commit_hash | select(test("^[0-9a-f]{40}$"))' <<< "$response")
-          export PWA_BASE_SHA
+          echo "sha=$PWA_BASE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Gate production deploy on same-origin PWA upgrade
+        env:
+          PWA_BASE_SHA: ${{ steps.pwa_baseline.outputs.sha }}
+          VITE_QBANK_PREVIEW: 'false'
+        run: |
+          set -euo pipefail
           export PWA_TEST_SCRIPT="$RUNNER_TEMP/qbank-pwa-upgrade.mjs"
           (cd hfut-quiz_cf && npm install --no-save --package-lock=false @playwright/test@1.56.1 && npx playwright install --with-deps chromium)
           bash "$RUNNER_TEMP/qbank-check-pwa-upgrade.sh"

@@ -1,6 +1,39 @@
 export const DEFAULT_MASTER_THRESHOLD = 2;
 export const MIN_MASTER_THRESHOLD = 1;
 export const MAX_MASTER_THRESHOLD = 99;
+
+// Source-answer conflicts in the Hanzi culture bank are excluded from mastery metrics.
+export const NON_MASTERY_QUESTION_IDS = new Set([
+  'CQL-HANZI-2',
+  'CQL-HANZI-16',
+  'CQL-HANZI-22',
+  'CQL-HANZI-32',
+  'CQL-HANZI-84',
+  'CQL-HANZI-87',
+  'CQL-HANZI-91',
+  'CQL-HANZI-97',
+  'CQL-HANZI-101',
+  'CQL-HANZI-104',
+  'CQL-HANZI-111',
+  'CQL-HANZI-125',
+  'CQL-HANZI-129',
+  'CQL-HANZI-136',
+  'CQL-HANZI-142',
+  'CQL-HANZI-144',
+  'CQL-HANZI-145',
+  'CQL-HANZI-147',
+  'CQL-HANZI-150',
+  'CQL-HANZI-153',
+  'CQL-HANZI-157',
+  'CQL-HANZI-174',
+  'CQL-HANZI-190',
+  'CQL-HANZI-194',
+  'CQL-HANZI-197',
+  'CQL-HANZI-212',
+  'CQL-HANZI-235',
+  'CQL-HANZI-248',
+  'CQL-HANZI-249',
+]);
 const MASTER_THRESHOLD_KEY = 'app_masterThreshold';
 const AUTO_MASTER_NOTICE_KEY = 'app_autoMasterNotified';
 const AUTO_UNMASTER_NOTICE_KEY = 'app_autoUnmasterNotified';

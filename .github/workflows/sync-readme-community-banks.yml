@@ -47,4 +47,5 @@ jobs:
       - name: 创建题库清单更新 PR
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
-        run: bash scripts/open-generated-docs-pr.sh readme-banks 'docs: 自动同步全部题库清单' README.md docs/question-banks.md
+        run: |
+          bash scripts/open-generated-docs-pr.sh readme-banks 'docs: 自动同步全部题库清单' README.md docs/question-banks.md

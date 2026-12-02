@@ -4,7 +4,7 @@ export const BROWSE_SORTS=[
   ['wrong-desc','错题次数最多'],
   ['wrong-asc','错题次数最少'],
   ['last-desc','最近刷过'],
-  ['last-asc','最久未刷'],
+  ['last-asc','最久未刷（未刷优先）'],
   ['accuracy-asc','正确率最低'],
   ['accuracy-desc','正确率最高'],
   ['attempt-desc','刷题次数最多'],
@@ -47,7 +47,7 @@ export function browseComparator(sort,stats,{masteredIds=new Set(),favoriteIds=n
       case 'wrong-desc':cmp=y.wrong-x.wrong;break;
       case 'wrong-asc':cmp=x.wrong-y.wrong;break;
       case 'last-desc':cmp=nullable(x.last,y.last,-1);break;
-      case 'last-asc':cmp=nullable(x.last,y.last,1);break;
+      case 'last-asc':cmp=x.last===null?(y.last===null?0:-1):y.last===null?1:x.last-y.last;break;
       case 'accuracy-asc':cmp=nullable(accuracy(x),accuracy(y),1);break;
       case 'accuracy-desc':cmp=nullable(accuracy(x),accuracy(y),-1);break;
       case 'attempt-desc':cmp=y.attempts-x.attempts;break;
@@ -55,7 +55,7 @@ export function browseComparator(sort,stats,{masteredIds=new Set(),favoriteIds=n
       case 'last-wrong':cmp=nullable(x.lastWrong,y.lastWrong,-1);break;
       case 'unmastered':cmp=Number(masteredIds.has(a.q.id))-Number(masteredIds.has(b.q.id));break;
       case 'favorite':cmp=Number(favoriteIds.has(b.q.id))-Number(favoriteIds.has(a.q.id));break;
-      case 'type':cmp=(TYPES.indexOf(a.q.type)+TYPES.length)%TYPES.length-(TYPES.indexOf(b.q.type)+TYPES.length)%TYPES.length;break;
+      case 'type':{const rank=t=>TYPES.includes(t)?TYPES.indexOf(t):TYPES.length;cmp=rank(a.q.type)-rank(b.q.type);break;}
     }
     return cmp||a.number-b.number;
   };

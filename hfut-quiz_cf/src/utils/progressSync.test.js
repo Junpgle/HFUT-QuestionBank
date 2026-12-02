@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite} from './progressSync.js';
+import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress} from './progressSync.js';
 const h=(id,q='MG-1')=>({id,questionId:q,timestamp:'2026-11-28T00:00:00Z'});
 test('first migration adds local records, never infers deletion of unseen cloud rows',()=>{
  const j=makeJournal({brushedIds:['MG-1','custom_x-Q1']});
@@ -32,4 +32,20 @@ test('journal writes from different tabs retain unsent operations; acknowledgeme
  const after={...a,pending:[],view:{...a.view}};
  const merged=mergeJournalWrite(stored,a,after,'remote',{brushedIds:['MG-1']},a.pending.map(o=>o.id));
  assert.deepEqual(merged.view.brushedIds,['MG-1','MG-2']);assert.equal(merged.pending.length,1);
+});
+
+test('empty local progress requires a cloud read even if journal had a recent lastPull',()=>{
+ assert.equal(needsInitialProgressRead({lastPull:Date.now()},false),true);
+ assert.equal(needsInitialProgressRead({},true),false);
+ assert.equal(needsInitialProgressRead({brushedIds:['MG-1']},false),false);
+});
+test('read-only recovery validates cloud shape and preserves explicit pending operations',()=>{
+ const cloud=normalizeProgress({brushedIds:['MG-1','MG-2'],history:[h('cloud')]});
+ const read=parseProgressRead({found:true,progress:cloud});
+ const view=reconcileProgress(read,{},[{id:'remove-1',field:'brushedIds',key:'MG-1',value:null},{id:'add-3',field:'brushedIds',key:'MG-3',value:'MG-3'}]);
+ assert.deepEqual(view.brushedIds,['MG-2','MG-3']);
+ assert.equal(view.history.length,1);
+ assert.deepEqual(parseProgressRead({found:false}),normalizeProgress({}));
+ assert.throws(()=>parseProgressRead({found:true,progress:{}}));
+ assert.throws(()=>parseProgressRead({}));
 });

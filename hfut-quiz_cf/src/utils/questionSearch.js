@@ -121,3 +121,57 @@ export function recommendRelatedQuestions(current,questions,limit=5,{selectedInd
     return {question:q,score,reason,matched,historicalCount,previouslyAnswered:evidence&&brushedIds.has(q.id),valid:evidence||cross||sameAnswer||sharedKeywords.length>0||(common.length>=2&&similarity>=0.12)};
   }).filter(x=>x.valid).sort((a,b)=>Number(b.matched)-Number(a.matched)||Number(b.historicalCount>0)-Number(a.historicalCount>0)||b.historicalCount-a.historicalCount||Number(b.previouslyAnswered)-Number(a.previouslyAnswered)||b.score-a.score||String(a.question.id).localeCompare(String(b.question.id))).slice(0,limit);
 }
+
+// Conservative, deterministic browse groups. Reuse the lexical features of
+// related-question search, building an inverted index once per bank.
+export function groupSimilarQuestions(questions){
+  const docs=questions.map((q,index)=>{
+    const stem=terms(q.question),features=new Set([...stem,...core(q)]);
+    const exact=norm(q.question).replace(/[\s\p{P}]/gu,'');
+    return {index,stem,features,exact,answers:new Set(answerTexts(q).map(norm).filter(specific)),wrong:new Set(distractors(q))};
+  });
+  const postings=new Map(),exactPostings=new Map();
+  for(const d of docs){
+    for(const t of d.features){if(!postings.has(t))postings.set(t,[]);postings.get(t).push(d.index);}
+    if(d.exact){if(!exactPostings.has(d.exact))exactPostings.set(d.exact,[]);exactPostings.get(d.exact).push(d.index);}
+  }
+  const weight=t=>1+Math.log((docs.length+1)/((postings.get(t)?.length||0)+1));
+  const sum=set=>[...set].reduce((n,t)=>n+weight(t),0);
+  for(const d of docs)d.mass=sum(d.features)||1;
+  const compare=(a,b)=>{
+    if(a.exact&&a.exact===b.exact)return 10;
+    let overlap=0,stemShared=0,stemMass=0;
+    for(const t of a.features)if(b.features.has(t))overlap+=weight(t);
+    for(const t of a.stem)if(b.stem.has(t)){stemShared++;stemMass+=weight(t);}
+    const cosine=overlap/Math.sqrt(a.mass*b.mass);
+    const sameAnswer=[...a.answers].some(t=>b.answers.has(t));
+    const cross=[...a.answers].some(t=>b.wrong.has(t))||[...b.answers].some(t=>a.wrong.has(t));
+    if(stemShared<2||stemMass<3)return 0;
+    if(cosine>=0.46)return cosine+(sameAnswer||cross?0.08:0);
+    if(cosine>=0.30&&(sameAnswer||cross))return cosine+0.08;
+    return 0;
+  };
+  const used=new Set(),groups=[],singles=[];
+  for(const a of docs){
+    if(used.has(a.index))continue;
+    const candidates=new Set(exactPostings.get(a.exact)||[]);
+    const rare=[...a.features].sort((x,y)=>postings.get(x).length-postings.get(y).length);
+    // Bound common-term fanout; exact duplicates are never capped.
+    for(const t of rare.slice(0,24)){
+      const list=postings.get(t);
+      if(list.length>Math.max(80,Math.ceil(docs.length*0.18)))continue;
+      for(const i of list)candidates.add(i);
+    }
+    const ranked=[...candidates].filter(i=>i!==a.index&&!used.has(i)).map(i=>({i,score:compare(a,docs[i])})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score||x.i-y.i);
+    const members=[a.index];
+    for(const {i,score} of ranked){
+      // Prevent a chain of weak matches from growing into an unrelated group.
+      if(score<10&&(members.length>=12||members.some(j=>!compare(docs[j],docs[i]))))continue;
+      members.push(i);used.add(i);
+    }
+    used.add(a.index);
+    if(members.length>1)groups.push(members.sort((x,y)=>x-y));
+    else singles.push(a.index);
+  }
+  return [...groups,...singles.map(i=>[i])];
+}

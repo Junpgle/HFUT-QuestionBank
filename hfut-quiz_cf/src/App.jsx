@@ -42,6 +42,7 @@ import {QuizNavControls} from './components/QuizNavControls';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
+import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {recordPractice} from './learning/store';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
@@ -3260,19 +3261,17 @@ function App() {
                                         </div>
                                     </div>
                                 </div>
-                                <button type="button" disabled={bankStatus !== 'ready'} onClick={() => setCurrentMode('smart-learning')} className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white py-3.5 px-4 font-bold shadow-lg shadow-indigo-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex justify-center items-center gap-2 text-sm md:text-base"><Brain size={20}/> 智能学习 · 考试计划</button>
-                                <div className="grid grid-cols-2 gap-4 pt-2">
-                                    <button onClick={() => generateAndStartQuiz('quiz')}
-                                            disabled={bankStatus !== 'ready'}
-                                            className="py-3 md:py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base inline-flex items-center justify-center gap-2 dark:shadow-indigo-900/10">
-                                        {bankStatus === 'ready' ? <><Brain size={20}/> 开始刷题</> : <><Loader2
-                                            size={20} className="animate-spin"/> {bankProgress}</>}
-                                    </button>
-                                    <button onClick={() => generateAndStartQuiz('memorize')}
-                                            disabled={bankStatus !== 'ready'}
-                                            className="py-3 md:py-4 bg-white border-2 border-slate-100 hover:border-indigo-200 text-slate-600 hover:text-indigo-600 rounded-2xl font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-sm md:text-base dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:border-indigo-900">
-                                        <BookOpen size={20}/> 背题模式
-                                    </button>
+                                <div className="grid grid-cols-2 gap-3 md:gap-4 pt-2">
+                                    {[
+                                        {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-indigo-500/20',action:()=>setCurrentMode('smart-learning')},
+                                        {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'bg-white border-2 border-teal-100 text-teal-700 hover:border-teal-300 dark:bg-slate-900 dark:border-teal-900/60 dark:text-teal-300',action:()=>setCurrentMode('browse')},
+                                        {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,style:'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200 dark:shadow-indigo-900/10',action:()=>generateAndStartQuiz('quiz')},
+                                        {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,style:'bg-white border-2 border-slate-100 text-slate-600 hover:border-indigo-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:border-indigo-900',action:()=>generateAndStartQuiz('memorize')}
+                                    ].map(({id,title,subtitle,icon:ModeIcon,style,action})=><button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
+                                        className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 md:py-4 font-bold transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${style}`}>
+                                        <ModeIcon size={22}/><span className="text-sm md:text-base">{title}</span>
+                                        <span className="text-[10px] md:text-xs font-medium opacity-80">{subtitle}</span>
+                                    </button>)}
                                 </div>
                                 {bankStatus === 'loading' && (
                                     <div className="mt-3">
@@ -3717,6 +3716,7 @@ function App() {
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'browse' && selectedSubject && <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

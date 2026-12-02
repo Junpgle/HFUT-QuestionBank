@@ -3100,6 +3100,29 @@ function App() {
             }
         >
             <DashboardMainContentShell>
+                    {selectedSubject === 'cql-hanzi' && (
+                        <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
+                            <div className="flex items-start gap-3">
+                                <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"/>
+                                <div className="min-w-0 space-y-2">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <h2 id="hanzi-bank-notice-title" className="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-200">题库公告 · 学习通原始答案存在争议</h2>
+                                        <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-02</span>
+                                    </div>
+                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+                                        经交叉核对两份学习通自测结果页（835 条记录），发现 28 组同题答案不一致，涉及本题库 254 道题中的 <strong>29 道争议题</strong>。部分相同题目在学习通中显示不同答案，也存在选项版本差异。
+                                    </p>
+                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+                                        Qbank 保留原题库答案，并在争议题解析中列出原始答案对照、联网考证建议、可信程度及资料来源。考证建议不代表课程官方评分标准，请结合课程内容参考，尤其注意低可信度结论。
+                                    </p>
+                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
+                                        争议题不计入掌握度统计；智能学习采用记忆自评，不依据争议答案自动判定掌握。其他题目仍按正常规则练习。
+                                    </p>
+                                    <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/cql-hanzi-audit-2026-12-02.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-amber-800 underline underline-offset-4 hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100">查看题库核对记录 <ChevronRight size={14} aria-hidden="true"/></a>
+                                </div>
+                            </div>
+                        </section>
+                    )}
                     {/* 左侧主内容 */}
                     <div className="lg:col-span-8 space-y-6">
                         <div

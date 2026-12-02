@@ -75,3 +75,15 @@ export function mergeJournalWrite(stored,previous,next,mode='local',cloud=null,a
   const pending=coalesceOps(stored.pending,newOps);
   return {...stored,...next,pending,view:applyOps(stored.view,newOps)};
 }
+
+// An empty local journal is not proof that the account has no cloud progress.
+export function needsInitialProgressRead(view,checked){
+  if(checked)return false;
+  const p=normalizeProgress(view);
+  return [...FIELDS,'history'].every(k=>p[k].length===0);
+}
+export function parseProgressRead(response){
+  if(response?.found===false)return normalizeProgress({});
+  if(response?.found!==true||!response.progress||![...FIELDS,'history'].every(k=>Array.isArray(response.progress[k])))throw Error('云端进度响应不完整，保留本地数据');
+  return normalizeProgress(response.progress);
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.32.3 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* fix: 本地学习记录读取失败时保护原始数据 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/105
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.32.2...v5.32.3
+
 ## 5.32.2 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.32.2 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* fix(ci): 修复正式发布 Playwright 运行环境不兼容 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/100
+* fix(ci): 修复 PWA 初次安装后的受控页面等待 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/101
+* fix(ci): 隔离 Playwright 安装，避免 Babel 依赖解析失败 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/102
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.32.1...v5.32.2
+
 ## 5.32.1 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.31.0 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 新增题库速览、相似题聚合与四宫格学习入口 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/91
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.30.1...v5.31.0
+
 ## 5.30.1 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

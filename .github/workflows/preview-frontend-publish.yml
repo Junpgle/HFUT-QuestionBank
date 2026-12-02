@@ -3,42 +3,200 @@ on:
   workflow_run:
     workflows: ['Frontend PR preview build']
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number (open or merged)'
+        required: true
+        type: number
+      head_sha:
+        description: 'Exact PR head SHA'
+        required: true
+        type: string
+      approve_external_code:
+        description: 'Maintainer approves external code at this exact SHA'
+        default: false
+        type: boolean
 permissions:
-  actions: read
   contents: read
-  pull-requests: write
 concurrency:
-  group: qbank-preview-publish-${{ github.event.workflow_run.pull_requests[0].number || format('{0}-{1}', github.event.workflow_run.head_repository.id, github.event.workflow_run.head_branch) }}
+  group: qbank-preview-publish-${{ github.event_name == 'workflow_dispatch' && inputs.pr_number || github.event.workflow_run.pull_requests[0].number || format('{0}-{1}', github.event.workflow_run.head_repository.id, github.event.workflow_run.head_branch) }}
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_PREVIEW_DEPLOY_ENABLED == 'true' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+  identify:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: frontend-preview
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      sha: ${{ steps.pr.outputs.sha }}
+      base: ${{ steps.pr.outputs.base }}
+      replay: ${{ steps.pr.outputs.replay }}
+      eligible: ${{ steps.pr.outputs.eligible }}
+      mode: ${{ steps.pr.outputs.mode }}
+      reason: ${{ steps.pr.outputs.reason }}
     steps:
-      - name: Identify an open PR at the exact build SHA
+      - name: Resolve exact PR and commit
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.head_sha || github.event.workflow_run.head_sha }}
+          REQUESTED_PR: ${{ inputs.pr_number }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_RESULT: ${{ github.event.workflow_run.conclusion }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          APPROVE_CODE: ${{ inputs.approve_external_code }}
+          ENABLED: ${{ vars.QBANK_PREVIEW_DEPLOY_ENABLED }}
         run: |
           set -euo pipefail
-          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefOid,headRefName,isCrossRepository --jq ".[] | select(.headRefOid == \"$HEAD_SHA\" and (.isCrossRepository | not) and (.headRefName | startswith(\"release-please--\") | not)) | .number")
-          if [[ "$pr" =~ ^[0-9]+$ ]]; then
-            echo "number=$pr" >> "$GITHUB_OUTPUT"
+          [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [[ "$REQUESTED_PR" =~ ^[1-9][0-9]*$ ]] || exit 1
+            number="$REQUESTED_PR"
           else
-            echo "No unique open same-repository PR for this commit; skip stale or external build."
+            [ "$RUN_EVENT" = pull_request ] || exit 0
+            number=$(gh api --paginate --slurp -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD_OWNER:$HEAD_BRANCH" -f per_page=100 |
+              jq -r --arg sha "$HEAD_SHA" --arg repo "$HEAD_REPO_ID" '[.[][] | select(.head.sha==$sha and (.head.repo.id|tostring)==$repo and .base.ref=="main")] | if length==1 then .[0].number else empty end')
+            [[ "$number" =~ ^[1-9][0-9]*$ ]] || { echo "No unique PR at this SHA"; exit 0; }
           fi
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
+          [ "$(jq -r .head.sha <<< "$pr")" = "$HEAD_SHA" ] || exit 0
+          [ "$(jq -r .base.ref <<< "$pr")" = main ] || exit 0
+          base=$(jq -r .base.sha <<< "$pr")
+          state=$(jq -r .state <<< "$pr")
+          merged=$(jq -r .merged_at <<< "$pr")
+          head_ref=$(jq -r .head.ref <<< "$pr")
+          external=$(jq -r --arg repo "$GITHUB_REPOSITORY" '.head.repo.full_name != $repo' <<< "$pr")
+          replay=false
+          eligible=true
+          mode=artifact
+          reason=''
+          if [ "$state" != open ]; then
+            if [ "$merged" != null ] && { [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "${RUN_ATTEMPT:-1}" -gt 1 ]; }; then replay=true
+            else eligible=false; reason='PR 已关闭或合并，普通自动任务不再部署。'; fi
+          fi
+          if [[ "$head_ref" == release-please--* ]]; then eligible=false; reason='版本发布 PR 不构建预览。'; fi
+          if [ "$ENABLED" != true ]; then eligible=false; reason='预览部署当前已停用。'; fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$RUN_RESULT" != success ]; then eligible=false; reason='前端构建未成功，请检查 Actions。'; fi
+          if [ "$external" = true ]; then
+            mode=bank
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$APPROVE_CODE" = true ]; then mode=approved; fi
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then mode=approved; fi
+          {
+            echo "number=$number"
+            echo "sha=$HEAD_SHA"
+            echo "base=$base"
+            echo "replay=$replay"
+            echo "eligible=$eligible"
+            echo "mode=$mode"
+            echo "reason=$reason"
+          } >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: identify
+    if: needs.identify.outputs.eligible == 'true' && needs.identify.outputs.mode != 'artifact'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.build.outputs.ready }}
+      reason: ${{ steps.stage.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch PR objects without executing external code
+        env:
+          PR_NUMBER: ${{ needs.identify.outputs.number }}
+          HEAD_SHA: ${{ needs.identify.outputs.sha }}
+          BASE_SHA: ${{ needs.identify.outputs.base }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ && "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git cat-file -e "$BASE_SHA^{commit}" || git fetch --no-tags origin "$BASE_SHA"
+          git cat-file -e "$HEAD_SHA^{commit}" || git fetch --no-tags origin "refs/pull/$PR_NUMBER/head" || git fetch --no-tags origin "$HEAD_SHA"
+          git cat-file -e "$HEAD_SHA^{commit}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage validated data or explicitly approved code
+        id: stage
+        env:
+          MODE: ${{ needs.identify.outputs.mode }}
+          BASE_SHA: ${{ needs.identify.outputs.base }}
+          HEAD_SHA: ${{ needs.identify.outputs.sha }}
+          REPLAY: ${{ needs.identify.outputs.replay }}
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = bank ]; then
+            node --test scripts/prepare-fork-bank-preview.test.mjs
+            set +e
+            node scripts/prepare-fork-bank-preview.mjs "$BASE_SHA" "$HEAD_SHA" "$REPLAY"
+            status=$?
+            set -e
+            if [ "$status" = 3 ]; then
+              echo 'reason=外部 PR 包含非标准题库数据或程序改动，需维护者审核指定 SHA 后手动预览。' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ "$status" = 0 ]
+          else
+            git checkout --detach "$HEAD_SHA"
+          fi
+          echo 'staged=true' >> "$GITHUB_OUTPUT"
+      - name: Build isolated preview
+        id: build
+        if: steps.stage.outputs.staged == 'true'
+        working-directory: hfut-quiz_cf
+        env:
+          VITE_QBANK_PREVIEW: 'true'
+          VITE_QBANK_PREVIEW_API_BASE: ${{ vars.QBANK_PREVIEW_API_BASE }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f dist/index.html
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.ready == 'true'
+        with:
+          name: qbank-prepared-preview
+          path: hfut-quiz_cf/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [identify, prepare]
+    if: always() && needs.identify.outputs.eligible == 'true' && (needs.identify.outputs.mode == 'artifact' || (needs.prepare.result == 'success' && needs.prepare.outputs.ready == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: frontend-preview
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      published: ${{ steps.deploy.outputs.published }}
+    steps:
       - uses: actions/download-artifact@v4
-        if: steps.pr.outputs.number != ''
+        if: needs.identify.outputs.mode == 'artifact'
         with:
           name: qbank-frontend-preview
           path: ${{ runner.temp }}/qbank-preview
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-      - name: Validate static preview (never run PR code)
-        if: steps.pr.outputs.number != ''
+      - uses: actions/download-artifact@v4
+        if: needs.identify.outputs.mode != 'artifact'
+        with:
+          name: qbank-prepared-preview
+          path: ${{ runner.temp }}/qbank-preview
+      - name: Validate static preview (never execute artifact code)
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/qbank-preview"
@@ -46,38 +204,59 @@ jobs:
           test -z "$(find . -type l -o -name _worker.js -o -name _routes.json -o -name functions)"
           printf '/*\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: frame-ancestors '\''none'\''\n' > _headers
       - uses: actions/setup-node@v4
-        if: steps.pr.outputs.number != ''
         with:
           node-version: '22'
       - name: Publish to a non-production branch
-        if: steps.pr.outputs.number != ''
         id: deploy
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PR_NUMBER: ${{ steps.pr.outputs.number }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ needs.identify.outputs.number }}
+          HEAD_SHA: ${{ needs.identify.outputs.sha }}
+          REPLAY: ${{ needs.identify.outputs.replay }}
         run: |
           set -euo pipefail
-          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
-          if [ "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid,isCrossRepository --jq 'select(.state=="OPEN" and (.isCrossRepository | not)) | .headRefOid')" != "$HEAD_SHA" ]; then exit 0; fi
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          [ "$(jq -r .head.sha <<< "$pr")" = "$HEAD_SHA" ] || exit 0
+          if [ "$(jq -r .state <<< "$pr")" != open ]; then
+            [ "$REPLAY" = true ] && [ "$(jq -r .merged_at <<< "$pr")" != null ] || exit 0
+          fi
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           cd "$RUNNER_TEMP"
           npx --yes wrangler@4.59.2 pages deploy qbank-preview --project-name=question-bank --branch="pr-$PR_NUMBER" --commit-hash="$HEAD_SHA"
           echo "published=true" >> "$GITHUB_OUTPUT"
-      - name: Update PR preview link
-        if: steps.deploy.outputs.published == 'true'
-        uses: actions/github-script@v7
+
+  comment:
+    needs: [identify, prepare, publish]
+    if: always() && needs.identify.outputs.number != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
         env:
-          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_NUMBER: ${{ needs.identify.outputs.number }}
+          HEAD_SHA: ${{ needs.identify.outputs.sha }}
+          MODE: ${{ needs.identify.outputs.mode }}
+          REASON: ${{ needs.identify.outputs.reason || needs.prepare.outputs.reason }}
+          PUBLISHED: ${{ needs.publish.outputs.published }}
+          REPLAY: ${{ needs.identify.outputs.replay }}
         with:
           script: |
             const {owner,repo}=context.repo;
             const issue_number=Number(process.env.PR_NUMBER);
+            const {data:pr}=await github.rest.pulls.get({owner,repo,pull_number:issue_number});
+            if(pr.head.sha!==process.env.HEAD_SHA) return;
             const marker='<!-- qbank-preview -->';
-            const body=marker+'\n前端预览：https://pr-'+issue_number+'.question-bank-456.pages.dev/\n\n预览默认连接正式后端，登录、同步及统计操作可能实际写入；建议使用测试账号。外部 Fork PR 仅构建，不自动发布。';
+            const published=process.env.PUBLISHED==='true';
+            const url='https://pr-'+issue_number+'.question-bank-456.pages.dev/';
+            const note=process.env.MODE==='bank'?'外部投稿：仅使用可信主分支代码及校验后的 JSON，不执行投稿测试或脚本。':'';
+            const status=published?'✅ **前端预览已部署**\n\n[打开 PR 预览]('+url+')':'⚠️ **前端预览未部署**\n\n'+(process.env.REASON||'构建、部署失败，或 PR 在部署前关闭。请检查 Actions。');
+            const body=marker+'\n'+status+'\n\n提交：'+process.env.HEAD_SHA.slice(0,12)+(process.env.REPLAY==='true'?'（已合并 PR 补跑）':'')+(note?'\n\n'+note:'')+(published?'\n\n预览可能连接正式后端，操作可能实际写入；建议使用测试账号。':'');
             const comments=await github.paginate(github.rest.issues.listComments,{owner,repo,issue_number});
-            const previous=comments.find(c=>c.user?.login==='github-actions[bot]' && c.body?.startsWith(marker));
+            const previous=comments.find(c=>c.user?.login==='github-actions[bot]'&&c.body?.startsWith(marker));
             if(previous) await github.rest.issues.updateComment({owner,repo,comment_id:previous.id,body});
             else await github.rest.issues.createComment({owner,repo,issue_number,body});

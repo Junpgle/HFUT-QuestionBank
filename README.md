@@ -2,7 +2,7 @@
 
 面向合肥工业大学课程的在线刷题与智能记忆学习工具，也支持自行导入题库。电脑和手机浏览器均可使用，无需安装客户端。
 
-**[在线使用](https://qbank.junpgle.me/) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
+**[在线使用](https://qbank.junpgle.me/) · [题库导入教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
 
 ## 核心功能
 
@@ -14,6 +14,16 @@
 - **学习体验**：移动端适配、深色模式、全屏、PWA 离线缓存、键盘快捷键；英语国家社会与文化支持离线划词翻译。
 
 游客可使用本地学习功能。自定义题库与跳过设置目前仅保存在本机，不参与云同步。
+
+## 自定义题库导入
+
+第一次导入题库，建议先阅读[《Qbank 题库导入指南》](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX)，按照图文步骤准备文件并完成导入。Qbank 支持 JSON、Excel（`.xlsx` / `.xls`）和 Word（`.docx` / `.doc`），文件在浏览器本地解析，自定义题库保存在当前设备。
+
+- **操作流程：** [腾讯文档图文教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX)，适合第一次导入时跟着步骤操作。
+- **格式规范：** [题库导入格式与 JSON Schema](docs/import-schema.md)，说明字段、答案编码、题型及 Excel / Word 的兼容规则。
+- **示例文件：** [五种题型 JSON 示例](docs/examples/question-bank.json)，可下载后按需修改。
+
+导入时先点击「预览解析」，重点核对题量、章节、题干、选项和答案。文件成功解析不代表题目内容一定正确，确认无误后再正式导入。
 
 **学习平台题库导入：** 配套浏览器扩展 [Qbank Collector 题库采集助手](https://github.com/Junpgle/Qbank-Collector) 支持学习通和雨课堂已完成的个人自测结果回顾页。检查题量、题目与答案后，可直接导入个人自定义题库，无需下载 JSON；也可生成公开投稿草稿，仍需登录、确认分享授权、核对并主动提交审核。
 

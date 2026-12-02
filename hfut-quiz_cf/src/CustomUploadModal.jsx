@@ -277,11 +277,16 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                 <span>导入指南</span>
               </p>
               <p className="text-[11px] text-amber-700 dark:text-amber-500 leading-relaxed">
-                Excel 须含&quot;题型&quot;、&quot;题干&quot;、&quot;答案&quot;等列名。JSON 支持章节键值或平面数组。Word(.docx/.doc) 支持“题干 + A/B/C/D 选项 + 答案行（答案: X）/括号答案”等常见格式。
+                首次导入建议先看图文教程。支持 JSON、Excel（.xlsx / .xls）和 Word（.docx / .doc）；预览后请核对题量、章节、题干、选项与答案，确认无误再导入。
               </p>
-              <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/import-schema.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
-                查看完整导入格式与 JSON Schema <ExternalLink size={11} aria-hidden="true" />
-              </a>
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                <a href="https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
+                  查看图文导入教程 <ExternalLink size={11} aria-hidden="true" />
+                </a>
+                <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/import-schema.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
+                  查看格式规范与 JSON Schema <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2">

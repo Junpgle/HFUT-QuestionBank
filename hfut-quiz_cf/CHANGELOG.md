@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.32.1 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* fix: 修复版本更新后页面加载失败的恢复流程 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/97
+* fix: 错误页强制刷新并增加 PWA 跨版本发布检查 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/99
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.32.0...v5.32.1
+
 ## 5.32.0 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

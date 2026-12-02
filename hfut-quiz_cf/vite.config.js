@@ -82,6 +82,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // injectRegister:false disables the plugin's implicit autoUpdate defaults.
+        // Explicitly activate the new worker and let it control existing clients.
+        skipWaiting: true,
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: ['**/recovery.html'],

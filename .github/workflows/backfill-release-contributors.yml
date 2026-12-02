@@ -12,12 +12,15 @@ on:
       - 'hfut-quiz_cf/src/config/community-banks.json'
       - 'hfut-quiz_cf/src/config/bank-supplements.json'
       - '.github/workflows/backfill-release-contributors.yml'
+      - 'scripts/open-generated-docs-pr.sh'
+      - 'hfut-quiz_cf/CHANGELOG.md'
   release:
     types: [published]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: qbank-release-contributor-backfill
@@ -32,6 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -75,18 +79,11 @@ jobs:
             echo "Updated $tag"
           done < <(jq -c '.updates[]' "$updates")
 
-      - name: Persist historical source credits in CHANGELOG
+      - name: 创建历史题库署名更新 PR
+        env:
+          GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
         run: |
           set -euo pipefail
           updates="$RUNNER_TEMP/qbank-release-contributor-updates.json"
-          jq -r '.changelog' "$updates" > "$RUNNER_TEMP/qbank-updated-changelog.md"
-          if cmp -s "$RUNNER_TEMP/qbank-updated-changelog.md" hfut-quiz_cf/CHANGELOG.md; then
-            echo "CHANGELOG already contains all source credits."
-            exit 0
-          fi
-          cp "$RUNNER_TEMP/qbank-updated-changelog.md" hfut-quiz_cf/CHANGELOG.md
-          git config user.name 'qbank-docs[bot]'
-          git config user.email 'qbank-docs[bot]@users.noreply.github.com'
-          git add hfut-quiz_cf/CHANGELOG.md
-          git commit -m "docs: backfill historical question-bank source credits"
-          git push origin HEAD:main
+          jq -j '.changelog' "$updates" > hfut-quiz_cf/CHANGELOG.md
+          bash scripts/open-generated-docs-pr.sh release-credits 'docs: 补充历史题库来源与贡献者署名' hfut-quiz_cf/CHANGELOG.md

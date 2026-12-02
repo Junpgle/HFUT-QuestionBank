@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "8961f86c3f75e88d9c04956e9d1e042b387a4714",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "packages": {
+    "hfut-quiz_cf": {
+      "release-type": "node",
+      "package-name": "hfut-quiz",
+      "changelog-path": "CHANGELOG.md"
+    }
+  },
+  "changelog-type": "default",
+  "include-commit-authors": true,
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "新功能",
+      "hidden": false
+    },
+    {
+      "type": "fix",
+      "section": "问题修复",
+      "hidden": false
+    },
+    {
+      "type": "perf",
+      "section": "性能优化",
+      "hidden": false
+    },
+    {
+      "type": "revert",
+      "section": "回滚",
+      "hidden": false
+    },
+    {
+      "type": "docs",
+      "section": "文档更新",
+      "hidden": false
+    },
+    {
+      "type": "style",
+      "section": "界面与交互",
+      "hidden": false
+    },
+    {
+      "type": "refactor",
+      "section": "功能优化",
+      "hidden": false
+    },
+    {
+      "type": "ci",
+      "section": "持续集成",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "构建",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "测试",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "维护",
+      "hidden": true
+    }
+  ]
+}

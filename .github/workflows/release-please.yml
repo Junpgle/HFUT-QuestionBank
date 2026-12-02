@@ -19,12 +19,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # 5.29.0 仍有旧流程的直接提交，先保留完整提交日志。
+      - name: Select release notes format
+        id: config
+        run: |
+          version=$(node -p 'require("./.release-please-manifest.json")["hfut-quiz_cf"]')
+          if [ "$version" = "5.28.0" ]; then
+            echo "file=release-please-transition.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=release-please-config.json" >> "$GITHUB_OUTPUT"
+          fi
       - uses: googleapis/release-please-action@v5
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           target-branch: main
-          config-file: release-please-config.json
+          config-file: ${{ steps.config.outputs.file }}
           manifest-file: .release-please-manifest.json
       - name: Add community contributors to release notes and changelog
         if: steps.release.outputs.releases_created == 'true'

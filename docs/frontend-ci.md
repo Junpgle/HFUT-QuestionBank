@@ -44,3 +44,11 @@ Release Please 调用可复用部署工作流时显式传递 Pages 凭据及可�
 4. 合并发版 PR 后，正式 Pages 部署及验证成功才执行同步；也可手动运行 Deploy frontend release 补发当前最新正式版本。缺少凭据、日志为空、发现更高版本或 D1 校验失败均报错，不静默成功。
 
 仅操作 hfut-db 的 `SystemConfig` 表中 `key=app_version` 的一行：`value` 为正式 Release tag 去除 v 的版本号，`changelog` 为本次 GitHub Release 正文整理后的纯文本（去除提交链接，保留条目，常见标题中文化，不自动翻译正文），`updated_at` 为数据库实际修改时的 UTC 时间。同版本同日志重复执行不刷新时间。使用参数绑定、写前重新检查最新 Release 和当前 D1 版本、写后回读校验。不会部署 Worker、迁移 D1 或写入其他题库和用户记录。D1 Token 仍拥有目标账号 D1 写权限，务必作为 Secret 保管。公开版本接口可能有 300 秒缓存。
+
+## 中文发布日志与 PR 合并流程
+
+- 功能、题库或修复先创建独立分支及中文 Conventional Commits PR，同一功能的连续修订留在同一个 PR。CI 通过后 Squash merge，发布日志以 PR 为单位，保留作者、PR 链接及完整比较链接。
+- 5.29.0 是迁移版本：5.28.0 之后的旧直接提交仍使用 `release-please-transition.json` 生成完整提交日志（中文分类）；不删除尚未发布的记录。manifest 更新后切换到 `release-please-config.json` 的 GitHub 原生日志。
+- `.github/release.yml` 与 `.github/workflows/pr-label.yml` 控制题库更新、AI 解析、新功能、修复、性能、UI 等分类；社区公开署名与上游作者继续由题库注册表生成，不以 PR 作者替代。
+- README 和历史贡献者同步创建文档 PR，不直接推 main；待审核 PR 不被自动覆盖。启用分支保护前需确认机器人可创建 PR、必需检查实际触发、发布 PR 能正常合并；Settings → Rules → Rulesets 可要求所有 main 更新经 PR。
+- 正式 Release 仍由 Release Please 从合并的发布 PR 生成；Cloudflare 部署和 D1 版本通知继续使用正式 Release 内容，不重写已发布版本的更新正文。

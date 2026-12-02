@@ -166,11 +166,11 @@ node --check hfut-backend/src/learning-sync.js
 
 使用简明的提交标题，例如：
 
-- `feat(banks): add computer networks question bank`
-- `fix(banks): correct a transport-layer answer`
-- `docs: improve import examples`
+- `feat(banks): 新增计算机网络题库`
+- `fix(banks): 修正传输层题目答案`
+- `docs: 完善题库导入示例`
 
-一次 PR 聚焦一个主题，不夹带无关重构、构建产物、依赖或版本号改动。PR 描述写明科目、改动题数、数据来源及授权情况、已知问题、测试结果；UI 改动附截图。由维护者审查、合并并决定版本发布。
+维护者和 Agent 同样从最新 main 创建分支，不直接推送 main；CI 通过后默认采用 Squash merge。一次 PR 聚焦一个主题，不夹带无关重构、构建产物、依赖或版本号改动。PR 描述写明科目、改动题数、数据来源及授权情况、已知问题、测试结果；UI 改动附截图。由维护者审查、合并并决定版本发布。
 
 ### 提交前检查
 

@@ -34,25 +34,25 @@ const features = [
   {
     icon: Brain,
     title: '智能记忆学习',
-    description: '结合考试日期、主动回忆与间隔复习安排学习节奏，让新题学习、失败巩固和阶段复习形成连续流程。',
+    description: '考试计划、主动回忆与间隔复习。',
     tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
   },
   {
     icon: BookOpen,
     title: '多模式题目练习',
-    description: '支持刷题、背题、错题与收藏等学习方式，覆盖选择、判断、填空和简答等常见题型。',
+    description: '刷题、背题、错题与收藏。',
     tone: 'bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
   },
   {
     icon: Layers3,
     title: '开放题库与自定义导入',
-    description: '提供课程题库广场，也支持导入个人题库；通过 Qbank Collector 可整理学习通与雨课堂自测题目。',
+    description: '题库广场、个人题库及 Qbank Collector。',
     tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
   },
   {
     icon: ShieldCheck,
     title: '本地优先与可选同步',
-    description: '支持本地学习；登录后可按需启用云同步，在不同设备间延续学习进度。',
+    description: '本地学习与跨设备进度同步。',
     tone: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
   },
 ];
@@ -71,7 +71,7 @@ const upstreamSourceAuthors = [
     displayName: 'gforoosge',
     profileUrl: 'https://github.com/gforoosge',
     role: '刷题小站上游题库作者',
-    description: '《走进汉字文化》《社会学与中国社会》的基础题库来自刷题小站。后续增量资料与整理、解析维护另行署名。',
+    description: '提供《走进汉字文化》《社会学与中国社会》基础题库。',
     sources: [
       { label: 'banks-hfut', href: 'https://github.com/course-quiz-lab/banks-hfut' },
       { label: 'banks-universe', href: 'https://github.com/course-quiz-lab/banks-universe' },
@@ -81,14 +81,14 @@ const upstreamSourceAuthors = [
     displayName: 'lurunfan',
     profileUrl: 'https://github.com/lurunfan',
     role: '走进汉字文化题库资料贡献者',
-    description: '提供 277 道章节与自测整理题及 435 条去年自测记录，帮助补充题库及核对争议答案。',
+    description: '提供 277 道整理题与 435 条去年自测记录，用于增量补充与争议答案核对。',
     sources: [{ label: '题库增量合并 PR #90', href: 'https://github.com/Junpgle/HFUT-QuestionBank/pull/90' }],
   },
   {
     displayName: 'SaltGardenia',
     profileUrl: 'https://github.com/SaltGardenia',
     role: 'HFUT-CS-Online 上游题库作者与维护者',
-    description: '提供六门智慧马院题库，共 2,931 题。Qbank 保留来源署名，并独立负责格式转换、AI 辅助解析与后续维护。',
+    description: '提供六门智慧马院题库，共 2,931 题。',
     sources: [
       { label: 'HFUT-CS-Online 题库源文件', href: 'https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks' },
     ],
@@ -142,19 +142,16 @@ const RESOURCE_METRICS = [
   {
     key: 'workersRequests',
     label: 'Workers 请求',
-    description: 'Cloudflare 账户当日请求次数',
     unit: '次',
   },
   {
     key: 'd1RowsRead',
     label: 'D1 行读取',
-    description: '数据库查询读取的行数',
     unit: '行',
   },
   {
     key: 'd1RowsWritten',
     label: 'D1 行写入',
-    description: '数据库写入的行数',
     unit: '行',
   },
 ];
@@ -188,12 +185,10 @@ function formatBeijingTime(value) {
   }).format(date);
 }
 
-function SectionHeading({ eyebrow, title, description, id }) {
+function SectionHeading({ title, id }) {
   return (
     <div className="mb-6 sm:mb-8">
-      <p className="text-[11px] font-bold tracking-[0.18em] text-blue-600 dark:text-blue-400">{eyebrow}</p>
-      <h2 id={id} className="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">{title}</h2>
-      {description && <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500 dark:text-slate-400">{description}</p>}
+      <h2 id={id} className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">{title}</h2>
     </div>
   );
 }
@@ -242,9 +237,7 @@ function ResourceStatusSection() {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading
           id="resource-status-heading"
-          eyebrow="BACKEND HEALTH"
           title="后端资源状态"
-          description="展示 Cloudflare 账户当日资源用量、当前保护等级，以及触发不同等级后会暂停哪些服务。"
         />
         <button
           type="button"
@@ -261,7 +254,7 @@ function ResourceStatusSection() {
         <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold tracking-[0.16em] text-slate-400 dark:text-slate-500">CURRENT PROTECTION LEVEL</span>
+              <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">当前保护等级</span>
               {resourceLoading && <span className="text-xs text-slate-400">读取中</span>}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -279,25 +272,25 @@ function ResourceStatusSection() {
 
             {resourceError && !resourceStatus ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                暂时无法读取后端监控状态。这里不会把监控不可用误显示成 0% 或正常运行。
+                暂时无法读取后端监控状态。
               </p>
             ) : resourceError ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                本次重新读取失败，以下显示的是上一次成功读取的监控快照。
+                读取失败，显示上次监控快照。
               </p>
             ) : !monitorReady ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                监控数据暂不可用，当前等级按后端保守保护状态展示；恢复可信监控后才会显示具体用量。
+                监控暂不可用，按保守保护等级展示。
               </p>
             ) : resourceStatus?.stale ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                最近一次监测已超过允许间隔。为避免监控失联时继续消耗资源，后端至少按 L2「云同步暂停」保护。
+                监控数据已过期，至少按 L2（云同步暂停）保护。
               </p>
             ) : (
               <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {level === 0
-                  ? '当前处于 L0，尚未触发任何资源保护措施，云同步、题库投稿和其他服务均按正常策略运行。'
-                  : '当前已进入 L' + level + '「' + currentLevel.label + '」。' + currentLevel.effect}
+                  ? '所有服务正常运行。'
+                  : currentLevel.effect}
               </p>
             )}
 
@@ -326,7 +319,7 @@ function ResourceStatusSection() {
               {nextLevel && hasMetrics && (
                 <p className="flex items-center gap-2">
                   <Activity size={14} aria-hidden="true" />
-                  下一档保护：L{nextLevel.level} · {nextLevel.threshold}；当前风险值 {formatPercent(riskPercent)}
+                  下一档保护：L{nextLevel.level} · {nextLevel.threshold}
                 </p>
               )}
             </div>
@@ -350,7 +343,6 @@ function ResourceStatusSection() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{item.label}</p>
-                          <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{item.description}</p>
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{formatPercent(percent)}</p>
@@ -368,18 +360,20 @@ function ResourceStatusSection() {
               <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 text-center dark:border-slate-700">
                 <Database size={24} className="text-slate-300 dark:text-slate-600" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">暂无可信用量数据</p>
-                <p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">监控恢复后会在下一个定时采样周期更新，不会用估算的 0% 冒充真实用量。</p>
               </div>
             )}
           </div>
         </div>
 
-        <div className="border-t border-slate-100 bg-slate-50/80 px-5 py-4 text-xs leading-6 text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:px-7">
+        <details className="border-t border-slate-100 bg-slate-50/80 px-5 py-4 text-sm leading-6 text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:px-7">
+          <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-300">监控说明</summary>
+          <div className="mt-3 space-y-2">
           <p>监控范围：Cloudflare 账户级当日 Workers 请求、D1 行读取和 D1 行写入；同一账户下其他 Worker / D1 资源也可能计入。保护等级取三项资源中最高的实际占用或按当前速度预测的风险值。</p>
           <p>各项分母是 Qbank 自动保护策略设定的日预算，不是 Cloudflare 全产品账单总览；KV 存储与读写等指标尚未纳入当前分级计算。</p>
           <p>监控频率：北京时间 08:00–24:00 每 15 分钟一次，00:00–08:00 每小时一次。手动「重新读取」只读取最近一次监测快照，不会额外触发 Analytics 统计。</p>
           <p>保护等级按当日已达到的最高等级保持，不会因短时用量回落立即解除；新统计周期开始后重新评估。</p>
-        </div>
+          </div>
+        </details>
       </div>
 
       <div className="mt-5">
@@ -421,7 +415,7 @@ export default function AboutPage() {
             <ArrowLeft size={17} aria-hidden="true" />
             返回 Qbank
           </a>
-          <span className="text-[11px] font-bold tracking-[0.2em] text-slate-400 dark:text-slate-500">ABOUT QBANK</span>
+          <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">关于</span>
         </div>
       </header>
 
@@ -437,7 +431,7 @@ export default function AboutPage() {
             </div>
             <h1 className="text-3xl font-black tracking-tight sm:text-5xl">关于 Qbank</h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-blue-50/90 sm:text-base sm:leading-8">
-              Qbank 是面向合肥工业大学课程学习场景的在线刷题与智能记忆学习工具，帮助同学整理题库、安排复习，并把每一次练习沉淀为可持续的学习记录。
+              面向合工大课程的在线刷题与智能记忆学习工具。
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-700 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-700">
@@ -460,9 +454,7 @@ export default function AboutPage() {
         <section aria-labelledby="about-project-heading">
           <SectionHeading
             id="about-project-heading"
-            eyebrow="THE PROJECT"
-            title="一个围绕真实复习过程构建的工具"
-            description="从题目整理、主动回忆到间隔复习，Qbank 希望让复习流程更清楚，也让个人学习数据始终由使用者掌握。"
+            title="主要功能"
           />
           <div className="grid gap-4 sm:grid-cols-2">
             {features.map(({ icon: Icon, title, description, tone }) => (
@@ -483,17 +475,16 @@ export default function AboutPage() {
               <ShieldCheck size={22} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-[11px] font-bold tracking-[0.18em] text-blue-700 dark:text-blue-300">OUR PRINCIPLE</p>
               <h2 id="answer-principle-heading" className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">尊重原题库答案，解析服务于考试复习</h2>
               <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                题库的首要用途是帮助同学准备对应课程和试卷的考试。AI 解析围绕原题库答案展开，不擅自重判或替换原答案；如需知识辨析，再单独核查与说明。
+                AI 解析以原题库答案为准，不擅自替换；争议答案另行核查与说明。
               </p>
             </div>
           </div>
         </section>
 
         <section aria-labelledby="maintainer-heading">
-          <SectionHeading id="maintainer-heading" eyebrow="MAINTAINER" title="项目维护" description="Qbank 的应用开发、功能集成与持续维护由项目维护者负责。" />
+          <SectionHeading id="maintainer-heading" title="项目维护" />
           <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="flex min-w-0 items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white dark:bg-slate-700">
@@ -502,10 +493,10 @@ export default function AboutPage() {
               <div className="min-w-0">
                 <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">Junpgle</h3>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">项目发起者 · 开发者 · 维护者</p>
-                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">个人非官方开源学习工具，与合肥工业大学无隶属关系</p>
+                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">非官方项目，与学校无隶属关系</p>
                 {maintainerCommunityContribution && (
                   <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">
-                    同时以公开署名贡献社区题库 {maintainerCommunityContribution.banks.length} 套 · {formatCount(maintainerCommunityContribution.questionCount)} 题
+                    贡献社区题库 {maintainerCommunityContribution.banks.length} 套 · {formatCount(maintainerCommunityContribution.questionCount)} 题
                   </p>
                 )}
               </div>
@@ -521,9 +512,7 @@ export default function AboutPage() {
         <section id="contributors" className="scroll-mt-24" aria-labelledby="contributors-heading">
           <SectionHeading
             id="contributors-heading"
-            eyebrow="COMMUNITY"
             title="社区题库贡献者"
-            description="以下署名来自已审核收录的社区题库注册表。相同署名的多套题库合并展示；自定义昵称不会被擅自当作 GitHub 用户名。"
           />
           <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
             <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
@@ -536,7 +525,7 @@ export default function AboutPage() {
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
               <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{communityContributors.length}</p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">位其他公开署名者</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">位社区贡献者（不含维护者）</p>
             </div>
           </div>
 
@@ -555,9 +544,7 @@ export default function AboutPage() {
                         <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
                           GitHub 主页 <ExternalLink size={11} aria-hidden="true" />
                         </a>
-                      ) : (
-                        <span className="text-xs text-slate-400 dark:text-slate-500">社区公开署名</span>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -581,9 +568,7 @@ export default function AboutPage() {
         <section aria-labelledby="upstream-heading">
           <SectionHeading
             id="upstream-heading"
-            eyebrow="UPSTREAM SOURCES"
             title="上游题库来源作者"
-            description="感谢上游作者开放或分享原始题库内容。这里记录的是原始内容来源，不代表其参与 Qbank 的后续开发、格式转换或 AI 解析。"
           />
           <div className="grid gap-3 md:grid-cols-2">
             {upstreamSourceAuthors.map(author => (
@@ -628,7 +613,7 @@ export default function AboutPage() {
             <div className="min-w-0 flex-1">
               <h2 className="font-bold text-slate-900 dark:text-slate-100">也感谢每一位参与者</h2>
               <p className="mt-1 text-sm leading-7 text-slate-500 dark:text-slate-400">
-                感谢所有社区题库投稿者、校对者、问题反馈者，以及认真使用 Qbank 的同学。每一次分享和反馈，都在帮助这个项目变得更好。
+                感谢所有投稿、校对、反馈与使用 Qbank 的同学。
               </p>
             </div>
           </div>
@@ -638,7 +623,7 @@ export default function AboutPage() {
           <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
             <div>
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Qbank · 合工大综合刷题系统</p>
-              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">独立维护的非官方开源学习工具 · v{CURRENT_APP_VERSION}</p>
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">非官方开源项目</p>
             </div>
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
               {projectLinks.map(link => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-blue-600 hover:underline dark:hover:text-blue-400">{link.label}<ExternalLink size={11} aria-hidden="true" /></a>)}

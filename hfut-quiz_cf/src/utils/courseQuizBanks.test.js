@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {COURSE_QUIZ_BANKS,parseCourseQuizBank} from './courseQuizBanks.js';
 import {getQuestionSubjectId} from './questionId.js';
 import {correctionIds} from '../../../hfut-backend/src/question-corrections.js';
+import {NON_MASTERY_QUESTION_IDS} from './mastery.js';
 import {locate} from '../../../scripts/correction-bank.mjs';
 
 test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
@@ -17,6 +18,7 @@ test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
     if(subject.id==='cql-hanzi'){
       const disputed=bank[1].filter(q=>q.masteryEligible===false);
       assert.equal(disputed.length,29);
+      assert.deepEqual(disputed.map(q=>q.id).sort(),[...NON_MASTERY_QUESTION_IDS].sort());
       assert.ok(disputed.every(q=>q.explanation.includes('【学习通重复题答案对照｜不计掌握度】')));
     }
     assert.equal(bank[1].length,subject.questionCount);

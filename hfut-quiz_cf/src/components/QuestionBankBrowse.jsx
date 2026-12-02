@@ -3,7 +3,6 @@ import {ArrowLeft,ArrowUp,Bookmark,Check,ListOrdered,Search} from 'lucide-react'
 import {FullscreenButton} from './FullscreenButton';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
-import {QuestionCorrection} from './QuestionCorrection';
 import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionType';
 import {answerTexts} from '../utils/questionSearch';
 import {parseFillAnswer} from '../utils/fillAnswer';
@@ -28,10 +27,10 @@ const BrowseCard=memo(function BrowseCard({row,showAnswers,showOptions,showAnaly
   const visible=showAnswers||revealed;
   const objective=q.type!=='fill'&&q.type!=='big';
   const options=Array.isArray(q.options)?q.options:[];
-  const indices=Array.isArray(q.rawAnswer)?q.rawAnswer:[];
+  const indices=Array.isArray(q.rawAnswer)?q.rawAnswer.filter(i=>Number.isInteger(i)&&i>=0&&i<options.length):[];
   const answers=q.type==='fill'
     ? parseFillAnswer(options[0],q.question).map(a=>a.join(' / ')).filter(Boolean)
-    : answerTexts(q);
+    : objective&&indices.length?indices.map(i=>options[i]):answerTexts(q).filter(Boolean);
   const keywords=visible?q.memoryKeywords:undefined;
   return <article id={'browse-question-'+number} data-browse-number={number} data-browse-id={q.id}
     className="rounded-2xl border border-slate-200 bg-white p-4 md:p-6 dark:border-slate-800 dark:bg-slate-900"
@@ -59,7 +58,7 @@ const BrowseCard=memo(function BrowseCard({row,showAnswers,showOptions,showAnaly
     {visible&&(showAnalysis||q.masteryEligible===false)&&<div className="mt-3 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
       <div className="mb-1 font-semibold text-indigo-700 dark:text-indigo-300">答案解析</div>
       <Markdown content={q.explanation||'暂无解析'} memoryKeywords={keywords}/>
-      <QuestionCorrection question={q}/>
+      {q.explanationCorrection?.contributor&&<p className="mt-2 text-xs text-slate-500">感谢 {q.explanationCorrection.contributor} 帮助勘误</p>}
     </div>}
   </article>;
 });
@@ -89,7 +88,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   },[rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
   const goTo=number=>{
     const el=listRef.current?.querySelector('[data-browse-number="'+number+'"]');
-    if(el){el.scrollIntoView({block:'start',behavior:'instant'});setCurrent(number);}
+    if(el){el.scrollIntoView({block:'start',behavior:'instant'});setCurrent(number);if(unfiltered&&el.dataset.browseId){const value={id:el.dataset.browseId,number};positionRef.current=value;writePosition(storageKey,value);setSavedPosition(value);}}
   };
   useLayoutEffect(()=>{
     if(scrollRef.current)scrollRef.current.scrollTop=0;

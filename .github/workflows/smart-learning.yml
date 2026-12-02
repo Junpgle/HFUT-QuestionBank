@@ -97,13 +97,18 @@ jobs:
           node --check hfut-backend/src/learning-sync.js
       - name: Install isolated browser test dependency
         working-directory: hfut-quiz_cf
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+        run: |
+          set -euo pipefail
+          pw="$RUNNER_TEMP/qbank-playwright"
+          mkdir -p "$pw" node_modules/@playwright
+          npm install --prefix "$pw" --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.56.1
+          ln -s "$pw/node_modules/@playwright/test" node_modules/@playwright/test
       - name: Install Chromium
         working-directory: hfut-quiz_cf
-        run: npx playwright install --with-deps chromium
+        run: node "$RUNNER_TEMP/qbank-playwright/node_modules/@playwright/test/cli.js" install --with-deps chromium
       - name: Verify smart-learning browser interactions
         working-directory: hfut-quiz_cf
-        run: npx playwright test --config playwright.learning.config.mjs
+        run: node "$RUNNER_TEMP/qbank-playwright/node_modules/@playwright/test/cli.js" test --config playwright.learning.config.mjs
       - name: Verify same-origin PWA upgrade and preserve local data
         run: bash scripts/check-pwa-upgrade.sh
       - name: Upload browser diagnostics

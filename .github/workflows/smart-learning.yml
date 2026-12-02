@@ -20,6 +20,8 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
+      - '.github/workflows/deploy-frontend.yml'
+      - 'scripts/check-pwa-upgrade.sh'
   pull_request:
     paths:
       - 'questions/**'
@@ -39,6 +41,8 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/question-corrections.yml'
       - '.github/workflows/smart-learning.yml'
+      - '.github/workflows/deploy-frontend.yml'
+      - 'scripts/check-pwa-upgrade.sh'
   workflow_dispatch:
 concurrency:
   group: smart-learning-${{ github.event.pull_request.number || github.ref }}
@@ -50,6 +54,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -98,6 +104,8 @@ jobs:
       - name: Verify smart-learning browser interactions
         working-directory: hfut-quiz_cf
         run: npx playwright test --config playwright.learning.config.mjs
+      - name: Verify same-origin PWA upgrade and preserve local data
+        run: bash scripts/check-pwa-upgrade.sh
       - name: Upload browser diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

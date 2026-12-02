@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.30.1 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* fix(bank): 完整去重合并走进汉字文化题库 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/89
+### 文档更新
+* docs: 补充历史题库来源与贡献者署名 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/87
+### 其他改动
+* fix(ci): 支持外部题库投稿预览与已合并 PR 补跑 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/86
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.30.0...v5.30.1
+
 ## 5.30.0 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

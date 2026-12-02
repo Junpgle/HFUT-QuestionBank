@@ -60,6 +60,7 @@ import {
 } from './config/quizConfig';
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
+import {readStudySnapshot} from './utils/studyHydration.js';
 import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite} from './utils/progressSync';
 import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {
@@ -239,6 +240,8 @@ function App() {
         }
     };
     const [hydrated, setHydrated] = useState(false);
+    const [hydrationError, setHydrationError] = useState(false);
+    const [hydrationAttempt, setHydrationAttempt] = useState(0);
 
     // 新增：根据当前选中学科加载的题库，实现对已掌握、已背诵、已刷过题目以及历史记录的 100% 精准学科隔离
     const currentSubjectQids = useMemo(() => {
@@ -860,23 +863,29 @@ function App() {
     }, [apiLimitReached]);
     // --- Hooks (本地数据加载) ---
     useEffect(() => {
+        let cancelled=false;
+        setHydrationError(false);
         const loadLocal = async () => {
             try {
-                const getSet = async (k) => {
-                    const val = await safeGet(k);
-                    return Array.isArray(val) ? new Set(val) : (val instanceof Set ? val : new Set());
-                }
-                setBrushedIds(normalizeSet(await getSet('app_brushedIds')));
-                setMemorizedIds(normalizeSet(await getSet('app_memorizedIds')));
-                setMasteredIds(normalizeSet(await getSet('app_masteredIds')));
-                setCorrectStreaks(normalizeCorrectStreaks(await safeGet('app_correctStreaks', {})));
-                setWrongIds(normalizeSet(await getSet('app_wrongIds')));
-                setFavoriteIds(normalizeSet(await getSet('app_favoriteIds')));
-                const hist = await safeGet('app_history');
-                if (hist) setHistory(hist);
-                const notes = await safeGet('app_custom_notes', {});
-                if (notes && typeof notes === 'object') setCustomNotes(notes);
+                const snapshot = await readStudySnapshot({
+                    app_brushedIds: [], app_memorizedIds: [], app_masteredIds: [],
+                    app_correctStreaks: {}, app_wrongIds: [], app_favoriteIds: [],
+                    app_history: [], app_custom_notes: {}, custom_subjects_list: [],
+                }, {
+                    readIndexed: key => localforage.getItem(key),
+                    readLegacy: key => localStorage.getItem(key),
+                });
+                if(cancelled)return;
+                setBrushedIds(normalizeSet(snapshot.app_brushedIds));
+                setMemorizedIds(normalizeSet(snapshot.app_memorizedIds));
+                setMasteredIds(normalizeSet(snapshot.app_masteredIds));
+                setCorrectStreaks(normalizeCorrectStreaks(snapshot.app_correctStreaks));
+                setWrongIds(normalizeSet(snapshot.app_wrongIds));
+                setFavoriteIds(normalizeSet(snapshot.app_favoriteIds));
+                setHistory(snapshot.app_history);
+                setCustomNotes(snapshot.app_custom_notes);
                 const migratedSess = await migrateLegacyLastSession();
+                if(cancelled)return;
                 if (migratedSess?.subjectId) {
                     loadedSessionSubjectsRef.current.add(migratedSess.subjectId);
                     setLastSessions(prev => (
@@ -885,7 +894,7 @@ function App() {
                             : { ...prev, [migratedSess.subjectId]: migratedSess }
                     ));
                 }
-                const customSubs = normalizeCustomSubjects(await safeGet('custom_subjects_list', []));
+                const customSubs = normalizeCustomSubjects(snapshot.custom_subjects_list);
                 setCustomSubjects(customSubs);
 
                 // 异步补全遗留自定义学科的总题数 questionCount 并缓存
@@ -910,20 +919,22 @@ function App() {
                         }
                     }
                 }
+                if(cancelled)return;
                 setCustomSubjectCounts(counts);
                 if (hasChanges) {
                     await safeSet('custom_subjects_list', customSubs);
                     setCustomSubjects([...customSubs]);
                 }
 
-                setHydrated(true);
+                if(!cancelled)setHydrated(true);
             } catch (e) {
-                console.error(e);
-                setHydrated(true);
+                console.error('本地学习记录读取失败，已停止写入和同步',e);
+                if(!cancelled)setHydrationError(true);
             }
         };
         loadLocal();
-    }, []);
+        return ()=>{cancelled=true;};
+    }, [hydrationAttempt]);
 
     const handleDeleteCustomSubject = async (e, subjectId) => {
         e.stopPropagation();
@@ -3710,6 +3721,17 @@ function App() {
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
     useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&questions[currentIndex]&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
+    if(!hydrated)return (
+        <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+            <section className="max-w-md text-center space-y-4" role="status">
+                <h1 className="text-xl font-bold">{hydrationError?'本地学习记录暂时无法读取':'正在读取本地学习记录…'}</h1>
+                {hydrationError&&<>
+                    <p>为防止空记录覆盖原有数据，已暂停答题记录写入和云同步。请勿清除网站数据。</p>
+                    <button type="button" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold" onClick={()=>setHydrationAttempt(v=>v+1)}>重新读取本地记录</button>
+                </>}
+            </section>
+        </main>
+    );
     return (
         <>
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (

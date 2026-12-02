@@ -39,9 +39,17 @@ test('invalid input rejects entire batch and unauthenticated access',async()=>{
   assert.equal((await f.post(1,'maogai',[event(1),event(2,{questionId:'RELICS-2'})])).status,400);
   assert.equal((await f.get(1,'maogai')).body.events.length,0);
   assert.equal((await f.post(1,'maogai',[event(3,{kind:'plan',plan:{exam:'2026-02-31',scope:'all',reserve:3}})])).status,400);
-  const plan=event(4,{kind:'plan',plan:{exam:'2026-12-10',scope:'all',reserve:3,target:.95}});
+  const plan=event(4,{kind:'plan',at:stamp+2*86400000,day:'2026-01-03',plan:{exam:'2026-12-10',scope:'all',reserve:3,target:.95,startDay:'2026-01-01'}});
   assert.equal((await f.post(1,'maogai',[plan])).status,200);
-  assert.equal((await f.get(1,'maogai')).body.events[0].plan.target,.95);
+  const saved=(await f.get(1,'maogai')).body.events[0];
+  assert.equal(saved.plan.target,.95);
+  assert.equal(saved.plan.startDay,'2026-01-01');
+  const legacy=event(5,{kind:'plan',at:stamp+3*86400000,day:'2026-01-04',plan:{exam:'2026-12-10',scope:'all',reserve:3}});
+  assert.equal((await f.post(1,'maogai',[legacy])).status,200);
+  const legacySaved=(await f.get(1,'maogai')).body.events.find(e=>e.id===legacy.id);
+  assert.equal(legacySaved.plan.startDay,'2026-01-04');
+  const invalidStart=event(6,{kind:'plan',plan:{exam:'2026-12-10',scope:'all',reserve:3,startDay:'2026-02-31'}});
+  assert.equal((await f.post(1,'maogai',[invalidStart])).status,400);
   f.sqlite.close();
 });
 test('pagination returns every event without duplication',async()=>{

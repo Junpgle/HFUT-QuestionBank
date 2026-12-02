@@ -29,6 +29,7 @@ export function QuizQuestionPanel({
   onToggleMastered,
   correctStreak = 0,
   masterThreshold = 2,
+  suppressAnswerFeedback = false,
   onOptionClick,
   onSubmit,
   onFillInputChange,
@@ -117,6 +118,7 @@ export function QuizQuestionPanel({
             {`${getQuestionTypeLabel(currentQ.type)}题`}
           </span>
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
+          {currentQ.masteryEligible === false && <span className="rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">答案有争议 · 不计掌握度</span>}
           {currentQ.source==='智慧马院'&&<span title="题源：学习通·学生自测，HFUT-CS-Online 整理" className="text-xs text-slate-500 dark:text-slate-400 shrink-0">智慧马院</span>}
         </div>
         <div data-question-toolbar-actions className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
@@ -390,6 +392,8 @@ export function QuizQuestionPanel({
                 } else if (selectedIndices.includes(idx)) {
                   status = 'selected';
                 }
+              } else if (suppressAnswerFeedback) {
+                if (selectedIndices.includes(idx)) status = 'selected';
               } else if (currentQ.rawAnswer?.includes(idx)) {
                 status = 'correct';
               }

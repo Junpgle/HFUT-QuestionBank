@@ -20,3 +20,11 @@ test('independent wrong recall persists wrong option content in original option 
  assert.equal(learningAttempt(question,task,{result:'correct',selected:[0]},1,e).wrongOptionTexts,undefined);
  assert.equal(learningAttempt(question,task,{result:'forgot'},1,e).wrongOptionTexts,undefined);
 });
+
+test('source-conflict questions are self-rated and never count toward mastery',()=>{
+ const disputed=learningAttempt({...q,masteryEligible:false},task,{result:'self',selected:[1]},4,e);
+ assert.equal(disputed.objective,false);
+ assert.equal(disputed.personalCorrect,true);
+ assert.equal(disputed.countMastered,false);
+ assert.equal(disputed.userAnswer,'B');
+});

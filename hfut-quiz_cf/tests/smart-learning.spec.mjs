@@ -207,7 +207,7 @@ test('waiting for first recall offers explicit early reinforcement or more new c
  await button(page,'开始今日学习').click();
  await button(page,'已记忆，继续').click();
  await expect(page.getByRole('heading',{name:'继续巩固'})).toBeVisible();
- await expect(button(page,'继续学习新题')).toBeVisible();
+ await expect(button(page,'继续突击新题')).toBeVisible();
  await button(page,'立即巩固').click();
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);

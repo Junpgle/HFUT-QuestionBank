@@ -18,6 +18,11 @@ test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
     if(subject.id==='cql-hanzi'){
       const disputed=bank[1].filter(q=>q.masteryEligible===false);
       assert.equal(disputed.length,29);
+      assert.equal(bank[1].length,252);
+      assert.ok([62,91,103,108].every(id=>!bank[1].some(q=>q.id==='CQL-HANZI-'+id)));
+      assert.ok([99,255,256].every(id=>bank[1].some(q=>q.id==='CQL-HANZI-'+id)));
+      assert.equal(bank[1].find(q=>q.id==='CQL-HANZI-99').masteryEligible,false);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-256').rawAnswer,[0,1,3,4]);
       assert.deepEqual(disputed.map(q=>q.id).sort(),[...NON_MASTERY_QUESTION_IDS].sort());
       assert.ok(disputed.every(q=>q.explanation.includes('【学习通重复题答案对照｜不计掌握度】')));
     }

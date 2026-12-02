@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Qbank · 页面恢复</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+@media(prefers-color-scheme:dark){:root{background:#020617;color:#e2e8f0}}
+body{min-height:100dvh;margin:0;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+main{max-width:440px;width:100%;line-height:1.7}
+h1{font-size:1.5rem}p{opacity:.8}
+button,a{display:inline-block;padding:10px 18px;border-radius:12px;font:inherit;font-weight:600}
+button{border:0;background:#2563eb;color:white;cursor:pointer}button:disabled{opacity:.6}a{color:inherit}
+#status{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>恢复 Qbank 页面</h1>
+<p>如果更新后打不开，可以重新加载应用资源。此操作不会清除账号、学习进度、自定义题库或本地数据库。</p>
+<button id="recover" type="button">清理应用缓存并重试</button>
+<a href="./#/">返回首页</a>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript>请启用 JavaScript 后重试。</noscript>
+</main>
+<script>
+(function(){
+  const button=document.getElementById('recover'),status=document.getElementById('status');
+  const root=new URL('./',location.href);
+  button.addEventListener('click',async()=>{
+    button.disabled=true;status.textContent='正在检查网络并更新应用资源…';
+    try{
+      const next=new URL(root);next.searchParams.set('__qbank_refresh',String(Date.now()));
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+      try{
+        const response=await fetch(next.href,{cache:'no-store',signal:controller.signal});
+        if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))throw Error('无法获取首页');
+      }finally{clearTimeout(timer)}
+      let scope=root.href;
+      if('serviceWorker' in navigator){
+        const registration=await navigator.serviceWorker.getRegistration(root.href);
+        if(registration){scope=registration.scope;await registration.unregister();}
+      }
+      if('caches' in window){
+        const names=await caches.keys();
+        const appNames=names.filter(name=>(name.startsWith('workbox-precache-')&&name.endsWith(scope))||['github-raw-cache','jsdelivr-cache','api-cache'].includes(name));
+        await Promise.all(appNames.map(name=>caches.delete(name)));
+      }
+      next.hash='/';
+      status.textContent='正在重新打开首页…';
+      location.replace(next.href);
+    }catch(error){
+      status.textContent='恢复失败，请检查网络或在普通浏览器中打开本页后重试。';
+      console.error('Qbank recovery failed',error);
+      button.disabled=false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

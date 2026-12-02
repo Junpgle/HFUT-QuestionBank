@@ -19,3 +19,6 @@
 
 /*.json
   Cache-Control: no-cache, must-revalidate
+
+/recovery.html
+  Cache-Control: no-cache, no-store, must-revalidate

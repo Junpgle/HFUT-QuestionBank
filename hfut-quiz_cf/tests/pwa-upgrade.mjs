@@ -121,18 +121,21 @@ try{
   }
   // If the entry changed, require the new SW precache to contain it before reload.
   if(oldEntry!==newEntry){
-    await page.waitForFunction(async entry=>{
-      const url=new URL(entry,location.href).pathname;
+    await page.waitForFunction(async ([previous,current])=>{
+      const oldPath=new URL(previous,location.href).pathname;
+      const newPath=new URL(current,location.href).pathname;
+      const paths=[];
       for(const name of await caches.keys()){
         if(!name.startsWith('workbox-precache-'))continue;
-        if((await (await caches.open(name)).keys()).some(r=>new URL(r.url).pathname===url))return true;
+        paths.push(...(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname));
       }
-      return false;
-    },newEntry,{timeout:30000});
+      return paths.includes(newPath)&&!paths.includes(oldPath);
+    },[oldEntry,newEntry],{timeout:30000});
   }
   // The new page must load without clearing site data or switching browser context.
   await page.reload({waitUntil:'domcontentloaded',timeout:15000});
   await home(newVersion);
+  assert.ok(await page.evaluate(entry=>[...document.scripts].some(s=>s.src===new URL(entry,location.href).href),newEntry),'New entry was not loaded');
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:30000});
   await checkStorage();
   await report();

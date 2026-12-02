@@ -3110,7 +3110,7 @@ function App() {
                                         <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-02</span>
                                     </div>
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        经交叉核对两份学习通自测结果页（835 条记录），发现 28 组同题答案不一致，涉及本题库 254 道题中的 <strong>29 道争议题</strong>。部分相同题目在学习通中显示不同答案，也存在选项版本差异。
+                                        交叉核对两份学习通自测结果页（835 条记录）并完整去重合并后，本题库共 252 道题（含 <strong>29 道争议题</strong>）。部分相同题目在学习通中显示不同答案，也存在选项版本差异；有实质差异的有效版本分别保留。
                                     </p>
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
                                         Qbank 保留原题库答案，并在争议题解析中列出原始答案对照、联网考证建议、可信程度及资料来源。考证建议不代表课程官方评分标准，请结合课程内容参考，尤其注意低可信度结论。

@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.34.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* feat(banks): 新增《新中国史》题库（689 题） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/112
+* docs: 自动同步全部题库清单 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/113
+* feat(banks): 新增《红色旅游与文化传承》题库（327 题） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/115
+* docs: 自动同步全部题库清单 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/116
+* fix(banks): 补充《新中国史》AI解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/117
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.33.0...v5.34.0
+
 ## 5.33.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

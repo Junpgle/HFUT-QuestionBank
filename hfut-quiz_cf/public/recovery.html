@@ -18,8 +18,8 @@ button{border:0;background:#2563eb;color:white;cursor:pointer}button:disabled{op
 </head>
 <body><main>
 <h1>恢复 Qbank 页面</h1>
-<p>如果更新后打不开，可以重新加载应用资源。此操作不会清除账号、学习进度、自定义题库或本地数据库。</p>
-<button id="recover" type="button">清理应用缓存并重试</button>
+<p>如果更新后打不开，安全启动将使用独立资源路径，不重新注册 Service Worker。此操作不会清除账号、学习进度、自定义题库或本地数据库。</p>
+<button id="recover" type="button">安全启动（保留学习数据）</button>
 <a href="./#/">返回首页</a>
 <p id="status" role="status" aria-live="polite"></p>
 <noscript>请启用 JavaScript 后重试。</noscript>
@@ -31,11 +31,11 @@ button{border:0;background:#2563eb;color:white;cursor:pointer}button:disabled{op
   button.addEventListener('click',async()=>{
     button.disabled=true;status.textContent='正在检查网络并更新应用资源…';
     try{
-      const next=new URL(root);next.searchParams.set('__qbank_refresh',String(Date.now()));
+      const next=new URL('safe.html',root);next.searchParams.set('__qbank_refresh',String(Date.now()));
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
       try{
         const response=await fetch(next.href,{cache:'no-store',signal:controller.signal});
-        if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))throw Error('无法获取首页');
+        if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html')||!(await response.text()).includes('data-qbank-safe'))throw Error('无法获取独立安全入口');
       }finally{clearTimeout(timer)}
       let scope=root.href;
       if('serviceWorker' in navigator){
@@ -48,10 +48,10 @@ button{border:0;background:#2563eb;color:white;cursor:pointer}button:disabled{op
         await Promise.all(appNames.map(name=>caches.delete(name)));
       }
       next.hash='/';
-      status.textContent='正在重新打开首页…';
+      status.textContent='正在通过独立资源重新打开首页…';
       location.replace(next.href);
     }catch(error){
-      status.textContent='恢复失败，请检查网络或在普通浏览器中打开本页后重试。';
+      status.textContent='安全启动失败：'+(error?.message||String(error))+'。请保留本地数据，并将错误详情反馈给维护者。';
       console.error('Qbank recovery failed',error);
       button.disabled=false;
     }

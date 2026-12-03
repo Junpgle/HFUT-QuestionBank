@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DAY,rateCard,recallProbability,intervalDays,dailyPlan,replayEvents,chooseNext,localDay,isReviewDue,memoryLevel,dayStart,nextShortTime,FIRST_RECALL_DELAY,questionMemoryStage,todayQuestionIds,learningGridStatus,chooseEarlyRecall} from './scheduler.js';
+import {DAY,rateCard,recallProbability,intervalDays,dailyPlan,replayEvents,chooseNext,localDay,isReviewDue,reviewForecast,memoryLevel,dayStart,nextShortTime,FIRST_RECALL_DELAY,questionMemoryStage,todayQuestionIds,learningGridStatus,chooseEarlyRecall} from './scheduler.js';
 const t=new Date(2026,10,28,10).getTime();
 const p={exam:'2026-12-15',reserve:3,scope:'all'};
 const ev=(id,kind,fields={},at=t)=>({id,kind,at,day:localDay(at),...fields});
@@ -124,6 +124,26 @@ test('review queue alternates with new cards and includes overdue cards',()=>{
 test('calendar day is deterministic across device time zones',()=>{
   assert.equal(localDay(Date.parse('2026-11-28T16:00:00Z')),'2026-11-29');
   assert.equal(dayStart('2026-11-29'),Date.parse('2026-11-28T16:00:00Z'));
+});
+test('exam date caps the review forecast and stops overdue reviews afterwards',()=>{
+  const plan={exam:'2026-12-05',reserve:0,scope:'all'};
+  const now=dayStart('2026-12-03')+12*3600000;
+  const previousReview=dayStart('2026-12-02')+12*3600000;
+  const cards={
+    today:{phase:'review',lastReview:previousReview,due:dayStart('2026-12-03')+8*3600000},
+    tomorrow:{phase:'review',lastReview:previousReview,due:dayStart('2026-12-04')+8*3600000},
+    exam:{phase:'review',lastReview:previousReview,due:dayStart('2026-12-05')+8*3600000},
+    after:{phase:'review',lastReview:previousReview,due:dayStart('2026-12-06')+8*3600000}
+  };
+  const ids=Object.keys(cards);
+  const forecast=reviewForecast(ids,cards,plan,now);
+  assert.deepEqual(forecast.days.map(({day,count})=>[day,count]),[
+    ['2026-12-03',1],['2026-12-04',1],['2026-12-05',1]
+  ]);
+  assert.equal(isReviewDue(cards.after,plan,dayStart('2026-12-06')+12*3600000),false);
+  assert.equal(chooseNext({ids:['after'],state:{cards,plan,step:0,lastId:null,todayCounts:{}},now:dayStart('2026-12-06')+12*3600000}),null);
+  assert.deepEqual(reviewForecast(ids,cards,plan,dayStart('2026-12-06')+12*3600000).days,[]);
+  assert.equal(reviewForecast(ids,cards,{...plan,exam:'2026-12-20'},now).days.length,7);
 });
 test('same-day successful repeat does not extend the real review',()=>{
   const initial=[ev('a','plan',{plan:p}),ev('b','intro',{questionId:'x'}),ev('c','rate',{questionId:'x',rating:3},t+180000),ev('c2','rate',{questionId:'x',rating:3},t+240000),ev('c3','rate',{questionId:'x',rating:3},t+360000)];

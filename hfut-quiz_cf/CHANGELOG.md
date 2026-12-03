@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.37.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* feat(banks): 新增《中国道路的经济解释》题库（337 题） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/127
+* feat(banks): 补齐《中国道路的经济解释》337题 AI 解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/129
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.36.0...v5.37.0
+
 ## 5.36.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -470,3 +470,21 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 /* 原生对话框关闭时背景与面板同步淡出，不额外叠加透明度。 */
 .qbank-native-dialog::backdrop,.qbank-completion-dialog::backdrop { transition: background-color 180ms ease-in; }
 .qbank-native-dialog[data-qbank-closing="true"]::backdrop,.qbank-completion-dialog[data-qbank-closing="true"]::backdrop { background-color: transparent; animation: none; }
+
+
+/* 首屏与题库加载：无可测量子进度时使用横向流动条，避免伪造百分比。 */
+@keyframes qbank-loading-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+.qbank-loading-sweep {
+  width: 36%;
+  animation: qbank-loading-sweep 1.35s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qbank-loading-sweep {
+    width: 100%;
+    animation: none;
+    opacity: .45;
+  }
+}

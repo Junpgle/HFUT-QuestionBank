@@ -10,7 +10,16 @@ export async function readStudyValue(key, fallback, {readIndexed, readLegacy}) {
   if(!valid)throw new Error('Invalid local study data: '+key);
   return value;
 }
-export async function readStudySnapshot(defaults, readers) {
-  const entries=await Promise.all(Object.entries(defaults).map(async ([key,fallback])=>[key,await readStudyValue(key,fallback,readers)]));
+export async function readStudySnapshot(defaults, readers, onProgress) {
+  let completed=0;
+  const total=Object.keys(defaults).length;
+  const entries=await Promise.all(Object.entries(defaults).map(async ([key,fallback])=>{
+    try {
+      return [key,await readStudyValue(key,fallback,readers)];
+    } finally {
+      completed++;
+      onProgress?.({key,completed,total});
+    }
+  }));
   return Object.fromEntries(entries);
 }

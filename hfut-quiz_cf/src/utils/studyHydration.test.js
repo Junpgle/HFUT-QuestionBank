@@ -20,3 +20,15 @@ test('malformed legacy or persisted data is not replaced with empty progress',as
   await assert.rejects(readStudySnapshot(defaults,{readIndexed:async()=>null,readLegacy:()=>'{broken'}));
   await assert.rejects(readStudySnapshot(defaults,{readIndexed:async()=>42,readLegacy:()=>null}),/Invalid local/);
 });
+
+test('reports progress as local records finish loading',async()=>{
+  const events=[];
+  await readStudySnapshot(defaults,{
+    readIndexed:async()=>null,
+    readLegacy:()=>null
+  },event=>events.push(event));
+  assert.equal(events.length,Object.keys(defaults).length);
+  assert.deepEqual(new Set(events.map(event=>event.key)),new Set(Object.keys(defaults)));
+  assert.equal(events.at(-1).completed,Object.keys(defaults).length);
+  assert.ok(events.every(event=>event.total===Object.keys(defaults).length));
+});

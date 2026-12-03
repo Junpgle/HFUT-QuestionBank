@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.38.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(pwa): 独立安全启动与资源加载失败恢复 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/131
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.37.0...v5.38.0
+
 ## 5.37.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

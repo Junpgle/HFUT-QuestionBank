@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.35.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* feat(banks): 新增《名侦探柯南与科学探秘》题库（247 题） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/121
+* docs: 自动同步全部题库清单 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/122
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.34.1...v5.35.0
+
 ## 5.34.1 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

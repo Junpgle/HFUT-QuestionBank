@@ -65,6 +65,14 @@ export function inspectQuestions(rows){
  });
  return {questions,duplicates,conflicts,chapters:new Set(questions.map(q=>q.category)).size,missingExplanation:questions.filter(q=>!q.explanation||q.explanation==='暂无解析').length};
 }
+// 接受规范的 GitHub 个人主页，不允许仓库路径、查询、凭据或其他域名。
+export function normalizeGitHubProfile(value=''){
+ check(typeof value==='string'&&value.length<=100,'GitHub 主页格式不合法');
+ const raw=value.trim();if(!raw)return '';
+ const m=/^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\/?$/i.exec(raw);
+ check(m&&!m[1].includes('--'),'请输入 https://github.com/用户名 格式的 GitHub 主页');
+ return 'https://github.com/'+m[1].toLowerCase();
+}
 export function validateSubmission(b){
  check(b&&b.publishConsent===true&&b.hasRights===true,'须确认分享权利及公开投稿同意');
  const name=plain(b.name,100),source=plain(b.source,500),license=plain(b.license,300);
@@ -72,11 +80,13 @@ export function validateSubmission(b){
  check(CATEGORIES.includes(b.category)&&SOURCES.includes(b.sourceType),'请选择有效分类和来源');
  const contributor=plain(b.contributor??'',24,false);
  check(!contributor||/^[\p{L}\p{N}_ -]{1,24}$/u.test(contributor)&&!/\d{8,}/.test(contributor),'署名不合法，请修改或匿名投稿');
+ const githubProfile=normalizeGitHubProfile(b.githubProfile??'');
+ check(!githubProfile||(contributor&&!/^(匿名|匿名用户|anonymous|anonymous user)$/i.test(contributor)&&b.githubCoauthorConsent===true),'GitHub 共同作者须公开署名并确认本人账号及授权');
  const report=inspectQuestions(b.questions);
  check(!report.conflicts.length,'存在同题不同答案，请先核对第 '+report.conflicts[0]?.join('、')+' 题');
  const targetSubject=b.targetSubject??'';
  check(targetSubject===''||isContributionTarget(targetSubject),'增量投稿目标科目不合法');
- const submission={name,category:b.category,sourceType:b.sourceType,source,license,contributor,hasRights:true,publishConsent:true,questions:report.questions,...(targetSubject?{targetSubject}:{})};
+ const submission={name,category:b.category,sourceType:b.sourceType,source,license,contributor,hasRights:true,publishConsent:true,questions:report.questions,...(githubProfile?{githubProfile,githubCoauthorConsent:true}:{}),...(targetSubject?{targetSubject}:{})};
  check(new TextEncoder().encode(JSON.stringify(submission)).length<=MAX_BANK_BYTES,'题库超过 750 KB，暂请联系维护者');
  return {submission,report};
 }

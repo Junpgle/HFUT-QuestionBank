@@ -42,3 +42,7 @@ Worker 使用 Cloudflare 原生 Rate Limiting bindings，在 `wrangler.toml` 配
 本仓库 `contribution/bank-*` 审核 PR 合并后由 main 的 push 事件自动触发同一工作流；仅关闭未合并时由定时或手动检查同步。不再依赖公开仓库受限的 pull_request_target 事件，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub Actions 每 10 分钟（UTC）直接检查已有鉴权队列接口，不依赖 Worker 的 Actions PAT；空队列不 checkout、不安装依赖、不执行审核脚本。存在 pending/processing/review 时复用原有串行工作流，恢复未完成任务并同步已关闭 PR。每次 main 推送（包括 PR 合并和配置变更）均执行轻量队列检查。GitHub 定时执行可能延迟，且仍依赖机器人审核密钥、启用变量及 D1 可用性；不可用时可手动恢复。GitHub Issue 投稿与解析勘误工作流不变。
 
 网页、扩展和 Issue 投稿机器人统一使用包含课程名称与本次新增题量的 Conventional Commits 标题，例如 `feat(banks): 新增《思想道德与法治》题库（988 题）`、`feat(banks): 补充《计算机网络》题库（新增 12 题）`；新分支的提交信息与 PR 标题一致，便于自动生成发布日志。审核流程不变。
+
+## GitHub 共同作者（网页及扩展投稿）
+
+公开署名时可选填 `https://github.com/用户名`，并单独确认本人账号及公开署名授权；匿名投稿不能填写。后端将主页与授权保存在既有 D1 投稿 JSON，无新增迁移。审核机器人通过固定 GitHub API 核对个人账号存在性，使用公开数字 ID 和 login 构造 `ID+LOGIN@users.noreply.github.com`，为新题库及增量投稿的 Git 提交和 PR 正文末尾附加 `Co-authored-by`。不获取私人邮箱，不自动合并，也不验证账号实际控制权。无效账号会提示重新投稿；GitHub API 暂时失败保留队列重试。维护者 squash 合并时应保留共同作者尾注（尤其 PR 有多个提交时），避免丢失主分支贡献记录。旧投稿、匿名和未填写主页的投稿保持原署名方式。

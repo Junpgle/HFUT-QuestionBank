@@ -90,3 +90,15 @@ test('仅成功入队触发审核；通知失败时返回成功且不丢失投�
  f.sqlite.close();
  const g=fixture();assert.equal((await g.call('POST',base,form)).data.reviewTrigger,'requested');g.sqlite.close();
 });
+
+test('可选 GitHub 主页与共同作者授权通过 D1 队列保留，拒绝未授权或恶意地址',async()=>{
+ const f=fixture();
+ const input={...form,githubProfile:'https://github.com/Example-User/',githubCoauthorConsent:true};
+ assert.equal((await f.call('POST',base,{...input,githubCoauthorConsent:false})).status,400);
+ assert.equal((await f.call('POST',base,{...input,githubProfile:'https://example.com/user'})).status,400);
+ const r=await f.call('POST',base,input);assert.equal(r.status,201);
+ const claim=await f.machine('POST',{id:r.data.id,action:'claim'});
+ assert.equal(claim.data.submission.githubProfile,'https://github.com/example-user');
+ assert.equal(claim.data.submission.githubCoauthorConsent,true);
+ f.sqlite.close();
+});

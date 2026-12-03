@@ -4,7 +4,7 @@ import {UploadCloud,ChevronDown,ChevronRight,ChevronLeft,Check,CheckCircle2,File
 import {api} from '../api';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
-import {CATEGORIES,SOURCES,MAX_BANK_BYTES,inspectQuestions,validateSubmission} from '../utils/communityBankContract.js';
+import {CATEGORIES,SOURCES,MAX_BANK_BYTES,inspectQuestions,validateSubmission,normalizeGitHubProfile} from '../utils/communityBankContract.js';
 import {correctionAttribution,defaultCorrectionName} from '../utils/correctionAttribution.js';
 const field='w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 const panel='rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4 shadow-sm';
@@ -28,6 +28,8 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
  const [extension]=useState(()=>fromExtension?readExtensionDraft():null);
  const [hasExtension,setHasExtension]=useState(!!extension?.report);
  const [open,setOpen]=useState(!!initialSubject||fromExtension),[local,setLocal]=useState(initialSubject),[file,setFile]=useState(null),[name,setName]=useState(()=>extension?.draft?.name||customSubjects.find(s=>s.id===initialSubject)?.name||''),[category,setCategory]=useState('公共课程'),[sourceType,setSourceType]=useState(fromExtension?inferExtensionSourceType(extension?.draft?.source):'个人整理'),[source,setSource]=useState(extension?.draft?.source||''),[license,setLicense]=useState(''),[alias,setAlias]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[rights,setRights]=useState(false),[consent,setConsent]=useState(false),[report,setReport]=useState(extension?.report||null),[busy,setBusy]=useState(false),[message,setMessage]=useState(extension?.error||''),[sent,setSent]=useState(false);
+ const [githubProfile,setGithubProfile]=useState(''),[githubCoauthorConsent,setGithubCoauthorConsent]=useState(false);
+ let githubError='';try{if(!anonymous)normalizeGitHubProfile(githubProfile);}catch(e){githubError=e.message;}
  const [targetSubject,setTargetSubject]=useState(''),[mode,setMode]=useState('new'),[step,setStep]=useState(1),[expanded,setExpanded]=useState(false);
  const dialog=useRef(null),scrollBody=useRef(null),titleId=useId(),closeButton=useRef(null);
  useLayoutEffect(()=>{if(!open)return;const el=dialog.current;if(!el)return;el.showModal();return()=>{if(el.open)el.close();};},[open]);
@@ -59,7 +61,7 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
   e.preventDefault();if(step!==2||!report||busy||!rights||!consent||attribution.error||sent||(mode==='append'&&!target))return;
   setBusy(true);setMessage('');
   try{
-   const {submission}=validateSubmission({name:target?.name||name,category:target?.category||category,targetSubject,sourceType,source,license,contributor:attribution.contributor,hasRights:rights,publishConsent:consent,questions:report.questions});
+   const {submission}=validateSubmission({name:target?.name||name,category:target?.category||category,targetSubject,sourceType,source,license,contributor:attribution.contributor,githubProfile:anonymous?'':githubProfile,githubCoauthorConsent:!anonymous&&githubCoauthorConsent,hasRights:rights,publishConsent:consent,questions:report.questions});
    const r=await api.request(targetSubject?'/bank-contributions/append':'/bank-contributions','POST',submission);
    if(!r?.success||(targetSubject&&r.targetSubject!==targetSubject))throw Error('未确认投稿成功，请重试');
    if(fromExtension)clearExtensionDraft();setHasExtension(false);setSent(true);setMessage(r.reviewTrigger==='manual'?'投稿已保存，自动审核暂未启动。系统将定期检查积压投稿，维护者也可手动处理，请在账号与数据中查看状态。':'投稿已提交。请在账号与数据中查看审核状态。');
@@ -67,7 +69,7 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
   finally{setBusy(false);}
  };
  const next=()=>{if(!report||report.conflicts.length||busy||(mode==='append'&&!target))return;setMessage('');setStep(2);};
- const restart=()=>{setLocal('');setFile(null);setTargetSubject('');setMode('new');setName('');setSource('');setLicense('');setRights(false);setStep(1);clear();};
+ const restart=()=>{setLocal('');setFile(null);setTargetSubject('');setMode('new');setName('');setSource('');setLicense('');setGithubProfile('');setGithubCoauthorConsent(false);setRights(false);setStep(1);clear();};
  const canNext=!!report&&!report.conflicts.length&&!busy&&(mode==='new'||!!target);
  return <>
   <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(!user){onRequireLogin?.();return;}setOpen(true);}} className="group flex w-full items-center gap-3 sm:gap-4 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900">
@@ -118,10 +120,10 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
         <label className={label}>分享授权或许可说明<input required maxLength={300} className={field} disabled={busy} placeholder="例如：本人原创并允许公开分享" value={license} onChange={e=>{setLicense(e.target.value);setConsent(false);}}/></label>
        </section>
        <div className="space-y-4">
-        <section className={subPanel+' space-y-3'}><h3 className="text-sm font-bold">公开署名</h3><div className="flex items-center gap-2"><input aria-label="公开署名" className={field} disabled={anonymous||busy} maxLength={24} value={alias} onChange={e=>{setAlias(e.target.value);setConsent(false);}}/><label className="flex shrink-0 items-center gap-1.5 text-xs font-semibold"><input type="checkbox" className="accent-blue-600" checked={anonymous} disabled={busy} onChange={e=>{setAnonymous(e.target.checked);setConsent(false);}}/>匿名投稿</label></div>{attribution.error&&<p className="text-xs text-red-600 dark:text-red-400">{attribution.error}</p>}<p className={hint}>审核通过后，署名会随题库或 PR 公开展示。</p></section>
-        <section className={subPanel+' space-y-3'}><div className="flex items-center gap-2"><ShieldCheck size={18} className="text-blue-600 dark:text-blue-400"/><h3 className="text-sm font-bold">分享确认</h3></div><p className={hint}>题目、来源、许可及署名将进入公开 GitHub PR（可能在境外处理），未审核前不会成为正式题库。不得包含姓名、学号、手机号、邮箱、未公开试卷或无权分享的资料；公开记录可能无法彻底删除。题库不附带学习记录。</p>
+        <section className={subPanel+' space-y-3'}><h3 className="text-sm font-bold">公开署名</h3><div className="flex items-center gap-2"><input aria-label="公开署名" className={field} disabled={anonymous||busy} maxLength={24} value={alias} onChange={e=>{setAlias(e.target.value);setConsent(false);}}/><label className="flex shrink-0 items-center gap-1.5 text-xs font-semibold"><input type="checkbox" className="accent-blue-600" checked={anonymous} disabled={busy} onChange={e=>{setAnonymous(e.target.checked);if(e.target.checked){setGithubProfile('');setGithubCoauthorConsent(false);}setConsent(false);}}/>匿名投稿</label></div>{attribution.error&&<p className="text-xs text-red-600 dark:text-red-400">{attribution.error}</p>}<p className={hint}>审核通过后，署名会随题库或 PR 公开展示。</p><label className={label}>GitHub 主页 <span className={hint}>（选填）</span><input aria-label="GitHub 主页" type="url" inputMode="url" autoComplete="off" maxLength={100} className={field} disabled={anonymous||busy} value={githubProfile} onChange={e=>{setGithubProfile(e.target.value);setGithubCoauthorConsent(false);setConsent(false);}} placeholder="https://github.com/Junpgle"/></label>{githubError&&<p role="alert" className="text-xs text-red-600 dark:text-red-400">{githubError}</p>}<p className={hint}>填写后，审核机器人将核对 GitHub 账号并使用 GitHub noreply 邮箱添加共同作者，无需提供私人邮箱。匿名投稿不可填写。</p>{!anonymous&&githubProfile.trim()&&<label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" required checked={githubCoauthorConsent} disabled={busy} onChange={e=>{setGithubCoauthorConsent(e.target.checked);setConsent(false);}} className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"/>我确认这是本人 GitHub 账号，并同意公开主页及将 GitHub 共同作者署名写入永久提交历史。</label>}</section>
+        <section className={subPanel+' space-y-3'}><div className="flex items-center gap-2"><ShieldCheck size={18} className="text-blue-600 dark:text-blue-400"/><h3 className="text-sm font-bold">分享确认</h3></div><p className={hint}>题目、来源、许可及署名（含选填的 GitHub 主页）将进入公开 GitHub PR（可能在境外处理），未审核前不会成为正式题库。不得包含姓名、学号、手机号、邮箱、未公开试卷或无权分享的资料；公开记录可能无法彻底删除。题库不附带学习记录。</p>
          <label className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs leading-relaxed dark:border-slate-700 dark:bg-slate-800/60"><input type="checkbox" checked={rights} disabled={busy} onChange={e=>setRights(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"/>我确认有权公开分享这些题目，已核对答案及个人信息。</label>
-         <label className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs leading-relaxed dark:border-slate-700 dark:bg-slate-800/60"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"/>我单独同意本次题库、来源、许可及所选署名提交给 GitHub 并公开展示（可能在境外处理）。</label>
+         <label className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs leading-relaxed dark:border-slate-700 dark:bg-slate-800/60"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"/>我单独同意本次题库、来源、许可及所选署名（含选填的 GitHub 主页）提交给 GitHub 并公开展示（可能在境外处理）。</label>
         </section>
        </div>
       </div>

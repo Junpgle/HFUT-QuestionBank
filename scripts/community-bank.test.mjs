@@ -39,3 +39,32 @@ test('审核通过的每个通用题库都可解析且注册表无重复',()=>{
   assert.equal(Object.values(parseCommunityBank(rows,meta)).flat().length,meta.questionCount);
  }
 });
+
+test('GitHub 共同作者可选、只允许本人授权的规范主页',()=>{
+ const profile='https://github.com/Example-User/';
+ assert.equal(validateSubmission(form).submission.githubProfile,undefined);
+ const input={...form,contributor:'贡献者',githubProfile:profile,githubCoauthorConsent:true};
+ assert.equal(validateSubmission(input).submission.githubProfile,'https://github.com/example-user');
+ for(const githubProfile of ['https://evil.example/example','https://github.com/a/b','https://github.com/a?x=1','https://github.com/a#x','https://github.com/a\nCo-authored-by: fake','https://github.com/a--b','http://github.com/example','https://github.com@evil.example/user']){
+  assert.throws(()=>validateSubmission({...input,githubProfile}),/GitHub/);
+ }
+ assert.throws(()=>validateSubmission({...input,githubCoauthorConsent:false}),/授权/);
+ assert.throws(()=>validateSubmission({...input,contributor:''}),/公开署名/);
+ assert.throws(()=>validateSubmission({...input,contributor:'匿名用户'}),/公开署名/);
+});
+test('使用 GitHub 公开 ID 构造共同作者提交和 PR 尾注，不使用私人邮箱',async()=>{
+ const {resolveContributionCoauthor,contributionCommitArgs,contributionPRBody}=await import('./github-contribution-coauthor.mjs');
+ const input={githubProfile:'https://github.com/example-user',githubCoauthorConsent:true};
+ const coauthor=await resolveContributionCoauthor(input,async(url,options)=>{
+  assert.equal(url,'https://api.github.com/users/example-user');assert.equal(options.redirect,'error');
+  return {ok:true,json:async()=>({login:'Example-User',id:12345,type:'User',email:'private@example.test'})};
+ },'test');
+ assert.equal(coauthor.trailer,'Co-authored-by: Example-User <12345+Example-User@users.noreply.github.com>');
+ assert.deepEqual(contributionCommitArgs('feat: test',coauthor),['commit','-m','feat: test','-m',coauthor.trailer]);
+ assert.ok(contributionPRBody('审核说明',coauthor).endsWith('\n\n'+coauthor.trailer));
+ assert.deepEqual(contributionCommitArgs('feat: test',null),['commit','-m','feat: test']);
+ assert.equal(await resolveContributionCoauthor({},()=>assert.fail()),null);
+ assert.equal(await resolveContributionCoauthor(input,async()=>({status:404,ok:false})),null);
+ assert.equal(await resolveContributionCoauthor(input,async()=>({ok:true,json:async()=>({login:'Example-User',id:12345,type:'Organization'})})),null);
+ await assert.rejects(()=>resolveContributionCoauthor(input,async()=>({status:503,ok:false})),/503/);
+});

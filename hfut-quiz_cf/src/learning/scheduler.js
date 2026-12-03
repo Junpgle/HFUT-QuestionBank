@@ -179,10 +179,23 @@ export function replayEvents(events) {
   return {cards,plan,step,lastId,todayCounts,activity,byQuestion};
 }
 export function isReviewDue(card,plan,now){
-  if(card?.phase!=='review'||localDay(card.lastReview)===localDay(now))return false;
+  if(!plan?.exam||localDay(now)>plan.exam||card?.phase!=='review'||localDay(card.lastReview)===localDay(now))return false;
   if(localDay(card.due)<=localDay(now))return true;
   const days=daysUntil(plan.exam,now);
-  return days<=plan.reserve&&localDay(now)<=plan.exam&&recallProbability(card,dayStart(plan.exam)+DAY/2)<(plan.target??.9);
+  return days<=plan.reserve&&recallProbability(card,dayStart(plan.exam)+DAY/2)<(plan.target??.9);
+}
+export function reviewForecast(ids,cards,plan,now){
+  if(!plan?.exam||localDay(now)>plan.exam)return {days:[],max:1};
+  const horizon=Math.min(7,daysUntil(plan.exam,now)+1);
+  const days=Array.from({length:horizon},(_,i)=>{
+    const day=localDay(now+i*DAY);
+    const count=ids.filter(id=>{
+      const card=cards[id];
+      return card?.phase==='review'&&(i===0?isReviewDue(card,plan,now):localDay(card.due)===day);
+    }).length;
+    return {day,count,isToday:i===0};
+  });
+  return {days,max:Math.max(1,...days.map(x=>x.count))};
 }
 export function memoryLevel(card,now){
   if(!card)return 'new';

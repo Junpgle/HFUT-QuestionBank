@@ -1,5 +1,4 @@
 name: Bank contribution PRs
-# 2026-12-03: 手动触发一次队列补偿检查。
 on:
   workflow_dispatch:
   # Worker 即时触发失败时，独立补偿检查；空队列仅执行一次轻量 D1 查询。

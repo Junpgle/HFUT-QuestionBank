@@ -35,7 +35,7 @@
 以下列表由 `hfut-quiz_cf/src/config/community-banks.json` 自动生成。题库 PR 合并到 `main` 后，GitHub Actions 会同步更新本表及项目首页。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 18 套已审核收录的社区题库。**
+**共 19 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -57,6 +57,7 @@
 | [新中国史](../hfut-quiz_cf/public/community-716b885920a24ff7bbb9957255ab83fb.json) | 专业课程 | 689 题 | 学习通自测 | 明知 |
 | [红色旅游与文化传承](../hfut-quiz_cf/public/community-b4277e8542be5cef850cc9cf939a28d5.json) | 公共课程 | 327 题 | 自测 | W |
 | [名侦探柯南与科学探秘](../hfut-quiz_cf/public/community-18ce976f4ac4c74170852a4dacab6550.json) | 公共课程 | 247 题 | 自测 | 早点睡觉 |
+| [中国道路的经济解释](../hfut-quiz_cf/public/community-561b4326195c4886864216cb2961efb9.json) | 公共课程 | 337 题 | 学习通 2026秋 | kreouu |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 ### 宋崇导演教你拍摄微电影：来源与整理说明
 

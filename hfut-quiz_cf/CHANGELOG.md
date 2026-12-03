@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.32.4 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 本地进度为空时自动只读恢复云端学习记录 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/107
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.32.3...v5.32.4
+
 ## 5.32.3 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -12,7 +12,7 @@ function classify(r){
  return {reason:'request_rejected',retryable:false};
 }
 function retryDelay(failure,attempt,now){
- const fallback=attempt*500;
+ const fallback=Math.min(500*2**(attempt-1),3000);
  if(failure.retryAfter!=null){
   const numeric=Number(failure.retryAfter);
   const delay=Number.isFinite(numeric)?numeric*1000:Date.parse(failure.retryAfter)-now;
@@ -25,13 +25,13 @@ function retryDelay(failure,attempt,now){
 export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,now=Date.now,logger=console}={}){
  const token=env?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
  // 仅记录受控枚举、次数、HTTP 状态，不记录响应正文、异常原文、请求头、投稿内容或密钥。
- const log=(reason,attempt,status=null)=>logger.warn('[bank-contributions] workflow dispatch',{reason,attempt,status});
+ const log=(reason,attempt,status=null,details={})=>logger.warn('[bank-contributions] workflow dispatch',{reason,attempt,status,...details});
  if(typeof token!=='string'||!token.trim()){log('missing_token',0);return 'manual';}
  const deadline=now()+12000;
- for(let attempt=1;attempt<=3;attempt++){
+ for(let attempt=1;attempt<=5;attempt++){
   const remaining=deadline-now();
   if(remaining<=0)break;
-  let failure,status=null;
+  let failure,status=null,details={};
   try{
    const r=await fetcher(endpoint,{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(Math.max(1,Math.min(5000,Math.floor(remaining)))),
@@ -41,10 +41,13 @@ export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,no
    if(r.ok)return 'requested';
    status=r.status;failure=classify(r);
   }catch(error){
-   failure={reason:error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'network_error',retryable:true};
+   const errorName=typeof error?.name==='string'&&/^[A-Za-z][A-Za-z0-9]{0,31}$/.test(error.name)?error.name:'Error';
+   const causeCode=typeof error?.cause?.code==='string'&&/^[A-Z0-9_]{1,32}$/.test(error.cause.code)?error.cause.code:null;
+   failure={reason:errorName==='TimeoutError'||errorName==='AbortError'?'timeout':'network_error',retryable:true};
+   details={errorName,...(causeCode?{causeCode}:{})};
   }
-  log(failure.reason,attempt,status);
-  if(!failure.retryable||attempt===3)break;
+  log(failure.reason,attempt,status,details);
+  if(!failure.retryable||attempt===5)break;
   const delay=retryDelay(failure,attempt,now());
   if(!Number.isFinite(delay)||delay>2000||now()+delay>=deadline)break;
   await sleep(delay);

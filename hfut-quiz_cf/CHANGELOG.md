@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.36.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* docs: 补充历史题库来源与贡献者署名 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/124
+* feat(ui): 首页提示未开启云同步 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/126
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.35.0...v5.36.0
+
 ## 5.35.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

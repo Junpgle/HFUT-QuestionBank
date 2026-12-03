@@ -60,7 +60,7 @@
 以下列表由社区题库注册表自动生成。新题库经审核合并到 `main` 后，会自动同步到此处。
 
 <!-- QBANK_COMMUNITY_BANKS:START -->
-**共 15 套已审核收录的社区题库。**
+**共 16 套已审核收录的社区题库。**
 
 | 题库 | 分类 | 题量 | 来源 | 贡献者 |
 | --- | --- | ---: | --- | --- |
@@ -79,6 +79,7 @@
 | [大国兵器](hfut-quiz_cf/public/community-8b2e132409d98872a5680b9104e7d99d.json) | 公共课程 | 200 题 | 自测 | 起立 |
 | [书法鉴赏](hfut-quiz_cf/public/community-907b817b0d9e9aa903ed79d8006624b0.json) | 公共课程 | 305 题 | 自测 | 加勒比水稻 |
 | [舌尖上的植物学](hfut-quiz_cf/public/community-538f00090bbd1b1402e034d8f5ed0121.json) | 公共课程 | 429 题 | 学习通自测 · 舌尖上的植物学 | SaltGardenia |
+| [新中国史](hfut-quiz_cf/public/community-716b885920a24ff7bbb9957255ab83fb.json) | 专业课程 | 689 题 | 学习通自测 | 明知 |
 <!-- QBANK_COMMUNITY_BANKS:END -->
 
 [完整题库清单、数据文件及来源说明](docs/question-banks.md)

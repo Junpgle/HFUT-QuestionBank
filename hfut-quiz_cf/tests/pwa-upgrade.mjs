@@ -10,11 +10,15 @@ const oldDir=resolve(oldArg), newDir=resolve(newArg);
 const output=resolve('test-results/pwa-upgrade');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 let activeDir=oldDir;
+let blockNormalAssets=false;
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(pathname==='/__pwa_fixture'){
       res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><title>PWA fixture</title>');return;
+    }
+    if(blockNormalAssets && pathname.startsWith('/assets/')){
+      res.writeHead(503,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end('Simulated normal asset failure');return;
     }
     const file=resolve(activeDir,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(activeDir+sep)||!(await stat(file)).isFile())throw Error('not found');
@@ -185,6 +189,20 @@ try{
   await page.goto(base+'#/');
   await home(newVersion);
   await checkStorage();
+  }
+  // Exercise the independent recovery page with the normal asset URLs broken.
+  // Old releases did not include the generated safe entry.
+  if(await stat(resolve(newDir,'safe.html')).then(()=>true,()=>false)){
+    await page.goto(base+'recovery.html?__qbank_refresh='+Date.now());
+    await expect(page.getByRole('button',{name:'安全启动（保留学习数据）'})).toBeVisible();
+    blockNormalAssets=true;
+    await page.getByRole('button',{name:'安全启动（保留学习数据）'}).click();
+    await page.waitForURL(/\/safe\.html/);
+    await home(newVersion);
+    await expect(page.getByText(/安全启动模式/)).toBeVisible();
+    await checkStorage();
+    assert.ok(await page.evaluate(()=>[...document.scripts].some(s=>s.src.includes('/recovery-assets/'))),'Independent module graph was not loaded');
+    await expect.poll(()=>page.evaluate(async()=>Boolean(await navigator.serviceWorker.getRegistration())),{timeout:15000}).toBe(false);
   }
   assert.deepEqual(errors,[],'Unexpected uncaught browser errors');
   console.log('PWA upgrade passed: '+oldVersion+' -> '+newVersion+'; same-origin SW, home, report, forced refresh, local data');

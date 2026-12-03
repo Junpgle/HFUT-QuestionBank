@@ -88,8 +88,8 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['**/recovery.html'],
-        navigateFallbackDenylist: [/^\/api\//, /\/recovery\.html(?:\?|$)/, /[?&]__qbank_refresh=/],
+        globIgnores: ['**/recovery.html', '**/safe.html', '**/recovery-assets/**'],
+        navigateFallbackDenylist: [/^\/api\//, /\/(?:recovery|safe)(?:\.html)?(?:\?|$)/, /[?&]__qbank_refresh=/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/raw\.githubusercontent\.com\/.*/i,

@@ -22,3 +22,15 @@
 
 /recovery.html
   Cache-Control: no-cache, no-store, must-revalidate
+
+/safe
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/safe.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/recovery
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/recovery-assets/*
+  Cache-Control: no-cache, no-store, must-revalidate

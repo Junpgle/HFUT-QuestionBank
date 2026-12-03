@@ -17,6 +17,8 @@ installPointerGuard();
 
 // 只用于本次完整网络导航，启动后移除参数，避免污染分享链接与历史记录。
 const startupUrl = new URL(window.location.href);
+// Recovery uses a separate asset graph on the same origin, without installing a worker.
+const safeMode = /\/safe(?:\.html)?\/?$/.test(startupUrl.pathname);
 if (startupUrl.searchParams.has(REFRESH_PARAM)) {
   startupUrl.searchParams.delete(REFRESH_PARAM);
   window.history.replaceState(window.history.state, '', startupUrl.href);
@@ -30,7 +32,7 @@ try {
 } catch {}
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
-if (!preview) registerSW({
+if (!preview && !safeMode) registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
@@ -71,6 +73,7 @@ const router = createHashRouter([
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     {preview && <div role="status" style={{position:'relative',zIndex:10000,textAlign:'center',background:'#fef3c7',color:'#78350f',padding:'6px',fontSize:'13px'}}>PR 测试预览 · {resolveApiBase(true, import.meta.env.VITE_QBANK_PREVIEW_API_BASE) === 'https://worker.junpgle.me/api' ? '连接正式后端，操作可能实际写入云端；建议使用测试账号' : '独立测试 API 或配置无效'}</div>}
+    {safeMode && <div role="status" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs text-center p-2">安全启动模式 · 学习数据保留 · 暂不启用离线缓存 <a className="underline" href="./#/">返回普通模式</a></div>}
     <RouterProvider router={router} />
     <FullscreenButton fallback />
   </React.StrictMode>

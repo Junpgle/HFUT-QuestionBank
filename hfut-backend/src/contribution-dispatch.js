@@ -4,6 +4,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const header=(r,name)=>r.headers?.get?.(name)??null;
 function classify(r){
  const status=r.status,retryAfter=header(r,'retry-after');
+ if(status>=300&&status<400)return {reason:'redirect_rejected',retryable:false};
  if(status===429||(status===403&&(retryAfter!==null||header(r,'x-ratelimit-remaining')==='0')))return {reason:'rate_limited',retryable:true,retryAfter,reset:header(r,'x-ratelimit-reset')};
  if(status===401)return {reason:'invalid_credentials',retryable:false};
  if(status===403)return {reason:'forbidden',retryable:false};
@@ -22,7 +23,7 @@ function retryDelay(failure,attempt,now){
  // 未给出重试时间的限流由独立定时补偿接管。
  return failure.reason==='rate_limited'?Infinity:fallback;
 }
-export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,now=Date.now,logger=console}={}){
+export async function dispatchBankContribution(env,fetcher=(url,options)=>globalThis.fetch(url,options),{sleep=pause,now=Date.now,logger=console}={}){
  const token=env?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
  // 仅记录受控枚举、次数、HTTP 状态，不记录响应正文、异常原文、请求头、投稿内容或密钥。
  const log=(reason,attempt,status=null,details={})=>logger.warn('[bank-contributions] workflow dispatch',{reason,attempt,status,...details});
@@ -34,7 +35,8 @@ export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,no
   let failure,status=null,details={};
   try{
    const r=await fetcher(endpoint,{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(Math.max(1,Math.min(5000,Math.floor(remaining)))),
+    // Older Workers reject redirect:'error' before sending any request. Never follow a redirect carrying the PAT.
+    method:'POST',redirect:'manual',signal:AbortSignal.timeout(Math.max(1,Math.min(5000,Math.floor(remaining)))),
     headers:{Authorization:'Bearer '+token.trim(),Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Qbank-contribution-dispatch'},
     body:JSON.stringify({ref:'main'})
    });

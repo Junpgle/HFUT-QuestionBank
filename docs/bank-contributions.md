@@ -7,7 +7,7 @@
 1. 备份 D1，先执行：
    `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0008_bank_contributions.sql`
 2. Worker 复用现有 QBANK_CORRECTION_SECRET，确认密钥已配置后手动部署 Worker。
-3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后尝试自动启动 Bank contribution PRs；GitHub 每小时独立检查积压，手动 Run workflow 仍可立即恢复。
+3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后尝试自动启动 Bank contribution PRs；GitHub 每 10 分钟独立检查积压，手动 Run workflow 仍可立即恢复。
 4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。关闭 PR 后确认工作流自动运行、状态同步。
 5. 审核者必须核对来源、许可、正确答案、与已有题库重叠；不自动合并。通过正常 Release Please 发布前端，构建内容指纹自动更新缓存。
 
@@ -37,7 +37,7 @@ Worker 使用 Cloudflare 原生 Rate Limiting bindings，在 `wrangler.toml` 配
 
 ## 事件驱动审核与低频定时补偿
 
-网站和扩展投稿在 D1 成功入队后，由 Worker 调用固定的 GitHub workflow_dispatch API（main 分支），不传题目、用户 ID 或其他凭据。仅成功入队才触发，未授权、格式错误、限流或重复投稿均不会启动工作流。Worker 对网络异常、超时及 GitHub 5xx 等暂时性错误最多尝试 3 次（总预算 12 秒），401、普通 403、404 等错误不盲目重试；限流遵循 Retry-After/重置时间，较长等待交给定时补偿。失败不撤销已保存投稿。Workers Logs 记录受控错误类别、次数与 HTTP 状态，不记录密钥、响应正文、题目或用户信息。维护者仍可手动运行 main 工作流立即恢复。
+网站和扩展投稿在 D1 成功入队后，由 Worker 调用固定的 GitHub workflow_dispatch API（main 分支），不传题目、用户 ID 或其他凭据。仅成功入队才触发，未授权、格式错误、限流或重复投稿均不会启动工作流。Worker 对网络异常、超时及 GitHub 5xx 等暂时性错误最多尝试 5 次（总预算 12 秒），请求使用兼容旧 Workers 的 redirect: manual，显式拒绝 3xx 且不转发令牌；401、普通 403、404 等错误不盲目重试；限流遵循 Retry-After/重置时间，较长等待交给定时补偿。失败不撤销已保存投稿。Workers Logs 记录受控错误类别、次数与 HTTP 状态，不记录密钥、响应正文、题目或用户信息。维护者仍可手动运行 main 工作流立即恢复。
 
 本仓库 `contribution/bank-*` 审核 PR 合并或关闭后自动触发同一工作流，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub Actions 每 10 分钟（UTC）直接检查已有鉴权队列接口，不依赖 Worker 的 Actions PAT；空队列不 checkout、不安装依赖、不执行审核脚本。存在 pending/processing/review 时复用原有串行工作流，恢复未完成任务并同步已关闭 PR。工作流文件推送 main 时也检查一次。GitHub 定时执行可能延迟，且仍依赖机器人审核密钥、启用变量及 D1 可用性；不可用时可手动恢复。GitHub Issue 投稿与解析勘误工作流不变。
 

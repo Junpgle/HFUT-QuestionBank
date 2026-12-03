@@ -36,7 +36,7 @@ import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuf
 import {learningAttempt} from '../learning/attempt';
 import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
-import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,DAY,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday} from '../learning/scheduler';
+import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,DAY,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
 import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEvents,scheduleLearningSync,subscribeLearning,importLearning} from '../learning/store';
 
 const surface='rounded-[1.5rem] md:rounded-[2rem] border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900';
@@ -242,15 +242,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
 
   const locked=busy;
-  const forecast=useMemo(()=>{
-    const days=Array.from({length:7},(_,i)=>{
-      const day=localDay(now+i*DAY);
-      const count=ids.filter(id=>state.cards[id]?.phase==='review'&&(i===0?isReviewDue(state.cards[id],state.plan,now):localDay(state.cards[id].due)===day)).length;
-      return {day,count,isToday:i===0};
-    });
-    const max=Math.max(1,...days.map(x=>x.count));
-    return {days,max};
-  },[ids,now,state.cards,state.plan]);
+  const forecast=useMemo(()=>reviewForecast(ids,state.cards,state.plan,now),[ids,now,state.cards,state.plan]);
 
   if(active){
     const inspectedQ=inspectId&&ids.includes(inspectId)&&state.cards[inspectId]?map.get(inspectId):null;
@@ -647,49 +639,48 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                     </button>
                   </div>
 
-                  <section className={surface}>
+                  <section className={surface} data-testid="review-forecast">
                     <div className="flex items-center justify-between gap-2 mb-4">
-                      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">未来 7 天到期复习</h2>
-                      <span className="text-sm text-slate-400 dark:text-slate-500">每日待复习题数</span>
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">考前到期复习</h2>
+                      <span className="text-sm text-slate-400 dark:text-slate-500">
+                        {forecast.days.length?'剩余 '+forecast.days.length+' 天 · 截止 '+state.plan.exam.slice(5):'考试已结束'}
+                      </span>
                     </div>
-                    <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
-                      {forecast.days.map(({day,count,isToday})=>{
-                        const barHeight=count===0?6:Math.max(18,Math.round((count/forecast.max)*100));
-                        return (
-                          <div
-                            key={day}
-                            className={`min-w-0 flex flex-col items-center rounded-xl sm:rounded-2xl px-1 py-2.5 sm:p-3 border transition-colors ${
-                              isToday
+                    {forecast.days.length?(
+                      <div className="grid gap-1.5 sm:gap-3" style={{gridTemplateColumns:'repeat('+forecast.days.length+',minmax(0,1fr))'}}>
+                        {forecast.days.map(({day,count,isToday})=>{
+                          const barHeight=count===0?6:Math.max(18,Math.round((count/forecast.max)*100));
+                          return (
+                            <div
+                              key={day}
+                              data-review-forecast-day={day}
+                              className={'min-w-0 flex flex-col items-center rounded-xl sm:rounded-2xl px-1 py-2.5 sm:p-3 border transition-colors '+(isToday
                                 ?'border-indigo-200 bg-indigo-50/70 dark:border-indigo-800/70 dark:bg-indigo-950/30'
-                                :'border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40'
-                            }`}
-                          >
-                            <span className={`text-sm sm:text-lg font-bold tabular-nums ${
-                              isToday?'text-indigo-700 dark:text-indigo-300':'text-slate-800 dark:text-slate-200'
-                            }`}>
-                              {count}
-                            </span>
-                            <div className="my-2 flex h-12 sm:h-16 w-2.5 sm:w-4 items-end rounded-full bg-slate-200/70 dark:bg-slate-700/60 overflow-hidden">
-                              <div
-                                className={`w-full rounded-full transition-all duration-300 ${
-                                  count===0
+                                :'border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40')}
+                            >
+                              <span className={'text-sm sm:text-lg font-bold tabular-nums '+(isToday?'text-indigo-700 dark:text-indigo-300':'text-slate-800 dark:text-slate-200')}>
+                                {count}
+                              </span>
+                              <div className="my-2 flex h-12 sm:h-16 w-2.5 sm:w-4 items-end rounded-full bg-slate-200/70 dark:bg-slate-700/60 overflow-hidden">
+                                <div
+                                  className={'w-full rounded-full transition-all duration-300 '+(count===0
                                     ?'bg-slate-300/60 dark:bg-slate-600/50'
                                     :isToday
                                       ?'bg-indigo-600 dark:bg-indigo-400'
-                                      :'bg-blue-500/80 dark:bg-blue-400/80'
-                                }`}
-                                style={{height:barHeight+'%'}}
-                              />
+                                      :'bg-blue-500/80 dark:bg-blue-400/80')}
+                                  style={{height:barHeight+'%'}}
+                                />
+                              </div>
+                              <span className={'text-xs sm:text-sm font-semibold tabular-nums '+(isToday?'text-indigo-600 dark:text-indigo-400':'text-slate-500 dark:text-slate-400')}>
+                                {isToday?'今天':day.slice(5)}
+                              </span>
                             </div>
-                            <span className={`text-xs sm:text-sm font-semibold tabular-nums ${
-                              isToday?'text-indigo-600 dark:text-indigo-400':'text-slate-500 dark:text-slate-400'
-                            }`}>
-                              {isToday?'今天':day.slice(5)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    ):(
+                      <p className="py-5 text-center text-sm text-slate-500 dark:text-slate-400">考试日期已过，本次计划不再安排后续复习。</p>
+                    )}
                   </section>
                 </div>
 

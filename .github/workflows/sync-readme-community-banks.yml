@@ -17,12 +17,10 @@ on:
       - 'README.md'
       - 'docs/question-banks.md'
       - '.github/workflows/sync-readme-community-banks.yml'
-      - 'scripts/open-generated-docs-pr.sh'
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: sync-readme-community-banks
@@ -44,8 +42,15 @@ jobs:
         run: node --test scripts/readme-community-banks.test.mjs
       - name: 从前端题库注册表同步 README 与题库文档
         run: node scripts/sync-readme-community-banks.mjs
-      - name: 创建题库清单更新 PR
-        env:
-          GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
+      - name: 直接提交题库清单到 main
         run: |
-          bash scripts/open-generated-docs-pr.sh readme-banks 'docs: 自动同步全部题库清单' README.md docs/question-banks.md
+          git add -- README.md docs/question-banks.md
+          if git diff --cached --quiet; then
+            echo '文档已是最新。'
+            exit 0
+          fi
+
+          git config user.name 'qbank-docs[bot]'
+          git config user.email 'qbank-docs[bot]@users.noreply.github.com'
+          git commit -m 'docs: 自动同步全部题库清单'
+          git push origin HEAD:main

@@ -1889,5 +1889,29 @@
     "source": "自测",
     "license": "允许",
     "schemaVersion": 1
+  },
+  {
+    "id": "community-18ce976f4ac4c74170852a4dacab6550",
+    "name": "名侦探柯南与科学探秘",
+    "shortName": "名侦探柯南与科学探秘",
+    "category": "公共课程",
+    "tags": [
+      "学习通自测",
+      "社区贡献"
+    ],
+    "icon": "📚",
+    "description": "学习通自测 · 247 道题",
+    "file": "community-18ce976f4ac4c74170852a4dacab6550.json",
+    "questionCount": 247,
+    "lectures": [
+      {
+        "id": 1,
+        "name": "全部题目"
+      }
+    ],
+    "contributor": "早点睡觉",
+    "source": "自测",
+    "license": "允许",
+    "schemaVersion": 1
   }
 ]

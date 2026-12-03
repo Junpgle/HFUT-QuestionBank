@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.33.0 (2026-12-03)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* feat(loading): 优化首次加载进度反馈 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/109
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.32.4...v5.33.0
+
 ## 5.32.4 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

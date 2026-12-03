@@ -14,6 +14,14 @@ async function plan(page){
 }
 async function returnPlan(page){await button(page,'返回计划').click();await expect(page.getByRole('heading',{name:'考试计划'})).toBeVisible();}
 async function openReport(page){const toggle=button(page,'记忆分析与热力图');if(await toggle.isVisible())await toggle.click();await expect(page.getByRole('heading',{name:'全题库记忆热力图'})).toBeVisible();}
+test('review forecast stops on the exam day',async({page})=>{
+  await open(page);await plan(page);
+  const forecast=page.getByTestId('review-forecast');
+  await expect(forecast.getByRole('heading',{name:'考前到期复习'})).toBeVisible();
+  const days=forecast.locator('[data-review-forecast-day]');
+  expect(await days.evaluateAll(nodes=>nodes.map(node=>node.dataset.reviewForecastDay))).toEqual(['2026-11-28','2026-11-29']);
+  await expect(forecast).toContainText('截止 11-29');
+});
 async function selectCard(page,n){await openReport(page);await page.getByRole('button',{name:new RegExp('^第'+n+'题 ')}).click();await button(page,'立即强化').click();}
 test('first exposure, mixed queue, multi-select and uncommitted draft survive reload',async({page})=>{
   await page.setViewportSize({width:390,height:844});

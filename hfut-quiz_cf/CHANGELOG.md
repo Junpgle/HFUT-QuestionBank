@@ -23,6 +23,12 @@
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.36.0...v5.37.0
 
+### 社区贡献者
+
+感谢以下贡献者为本次版本的题库建设提供支持：
+
+- kreouu
+
 ## 5.36.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

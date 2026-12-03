@@ -61,7 +61,7 @@ import {
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
-import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite} from './utils/progressSync';
+import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite,needsInitialProgressRead,parseProgressRead} from './utils/progressSync';
 import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {
     normalizeLastSession,
@@ -517,6 +517,7 @@ function App() {
     const syncTimerRef=useRef(null);
     const syncRetryRef=useRef(0);
     const lastPullRef=useRef(0);
+    const initialReadUidRef=useRef(null);
     const journalKey=uid=>'app_progress_journal_v2:'+uid;
     const currentView=()=>normalizeProgress(latestSyncDataRef.current||{});
     const withJournalLock=(uid,fn)=>navigator.locks?navigator.locks.request('qbank-progress-journal:'+uid,fn):fn();
@@ -598,7 +599,7 @@ function App() {
         return p;
     };
     const runGlobalSync = async ({
-        includeProgress=false,includeStats=false,pullProgress=false,checkVersion=false,heartbeat=true,keepalive=false,manual=false
+        includeProgress=false,includeStats=false,pullProgress=false,checkVersion=false,heartbeat=true,keepalive=false,manual=false,readOnly=false
     }={})=>{
         const snapshot=latestSyncDataRef.current;
         let j=captureProgress();
@@ -606,7 +607,7 @@ function App() {
         if(!manual&&Date.now()<syncRetryRef.current)return null;
         const uid=snapshot.currentUser.id;
         const privacy=api.getCurrentUser()?.privacy;
-        if(!privacy?.accepted)return null;
+        if(!privacy?.accepted||api.isCloudSyncPaused())return null;
         const guardState=await api.getResourceStatus();
         if(guardState?.level>=1){includeStats=false;heartbeat=false;checkVersion=false;}
         if(!privacy.cloudSync){includeProgress=false;pullProgress=false;heartbeat=false;}
@@ -620,6 +621,38 @@ function App() {
             const pending=coalesceOps(disk.pending,local.pending.filter(o=>!j.pending.some(x=>x.id===o.id)));
             j={...disk,view:applyOps(disk.view,pending),pending};
             journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
+        }
+        if(readOnly||(privacy.cloudSync&&needsInitialProgressRead(j.view,initialReadUidRef.current===String(uid)))){
+            if(!privacy.cloudSync)return null;
+            try{
+                setSyncStatus('uploading');setSyncMsg('正在读取云端学习记录…');
+                const cloud=parseProgressRead(await api.getUserProgress());
+                if(String(api.getCurrentUser()?.id)!==String(uid)||String(journalRef.current?.userId)!==String(uid))return null;
+                const latest=captureProgress();
+                const next={...latest,view:reconcileProgress(cloud,latest.view,latest.pending),lastPull:Date.now()};
+                applyView(next.view);
+                const saved=await persistJournal(next,'remote',cloud,[]);
+                if(!saved)throw Error('本地进度保存失败，未完成恢复');
+                if(String(api.getCurrentUser()?.id)!==String(uid)||String(journalRef.current?.userId)!==String(uid))return null;
+                // Keep edits observed while the read request was in flight.
+                const current=journalRef.current;
+                const pending=coalesceOps(saved.pending,current.pending);
+                const restored={...saved,pending,view:applyOps(saved.view,pending)};
+                journalRef.current=restored;
+                progressDirtyRef.current=!!pending.length;
+                applyView(restored.view);
+                lastPullRef.current=restored.lastPull;
+                initialReadUidRef.current=String(uid);
+                syncRetryRef.current=0;
+                invalidateReportBundleCache();
+                setSyncStatus('success');setSyncMsg('已读取云端学习记录');
+                return {success:true,progress:cloud};
+            }catch(e){
+                syncRetryRef.current=Date.now()+60000;
+                checkApiLimitError(e);
+                setSyncStatus('error');setSyncMsg('云端记录读取失败，本地数据保留');
+                return null;
+            }
         }
         const ops=includeProgress?j.pending.slice(0,keepalive?100:1500):[];
         if(includeStats){
@@ -741,12 +774,19 @@ function App() {
     useEffect(()=>{
         if(!currentUser||!hydrated||!journalReady||String(journalRef.current?.userId)!==String(currentUser.id))return;
         const refresh=()=>{
-            if(document.hidden||navigator.onLine===false)return;
+            if(document.hidden||navigator.onLine===false||api.isCloudSyncPaused())return;
+            const uid=String(currentUser.id);
+            if(api.getCurrentUser()?.privacy?.cloudSync&&needsInitialProgressRead(journalRef.current?.view,initialReadUidRef.current===uid)){
+                performGlobalSync({readOnly:true,heartbeat:false});return;
+            }
             const dirty=(currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length>0);
             const due=Date.now()-lastPullRef.current>=INITIAL_SYNC_COOLDOWN;
             if(dirty||due)performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true,checkVersion:needsVersionCheck()});
         };
-        if(progressDirtyRef.current||Date.now()-lastPullRef.current>=INITIAL_SYNC_COOLDOWN)refresh();
+        refresh();
+        const recoveryTimer=setInterval(()=>{
+            if(needsInitialProgressRead(journalRef.current?.view,initialReadUidRef.current===String(currentUser.id)))refresh();
+        },60000);
         const markActive=()=>{lastActiveAtRef.current=Date.now();};
         const timer=setInterval(()=>{
             if(document.hidden)return;
@@ -759,13 +799,15 @@ function App() {
         window.addEventListener('keydown',markActive,{passive:true});
         window.addEventListener('focus',refresh);
         window.addEventListener('online',refresh);
+        window.addEventListener('qbank:cloud-sync-ready',refresh);
         window.addEventListener('pagehide',flushOnLeave);
         document.addEventListener('visibilitychange',visibility);
         scheduleProgressSync();
         return ()=>{
-            clearInterval(timer);clearTimeout(syncTimerRef.current);
+            clearInterval(timer);clearInterval(recoveryTimer);clearTimeout(syncTimerRef.current);
             window.removeEventListener('pointerdown',markActive);window.removeEventListener('keydown',markActive);
             window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);
+            window.removeEventListener('qbank:cloud-sync-ready',refresh);
             window.removeEventListener('pagehide',flushOnLeave);document.removeEventListener('visibilitychange',visibility);
         };
     },[currentUser?.id,hydrated,journalReady]);

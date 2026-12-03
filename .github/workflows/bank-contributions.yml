@@ -6,30 +6,22 @@ on:
     - cron: '*/10 * * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/bank-contributions.yml']
-  pull_request_target:
-    types: [closed]
-    branches: [main]
 permissions:
   contents: read
 jobs:
   process:
-    # 仅运行可信 main；关闭事件只处理本仓库机器人的投稿 PR。
+    # main 推送（包括合并）及定时/手动检查均仅执行可信 main。
     if: >-
       github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_CONTRIBUTIONS_ENABLED == 'true' &&
-      (((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
-       (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        startsWith(github.event.pull_request.head.ref, 'contribution/bank-')))
+      github.ref == 'refs/heads/main'
     concurrency:
       group: bank-contributions
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: 检查待处理投稿（定时或配置变更）
+      - name: 检查待处理投稿
         id: queue
-        if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
         shell: bash

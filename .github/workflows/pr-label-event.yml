@@ -1,0 +1,13 @@
+name: PR label event
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [main]
+permissions: {}
+jobs:
+  notify:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo 'PR metadata changed; trusted main will reconcile labels.'

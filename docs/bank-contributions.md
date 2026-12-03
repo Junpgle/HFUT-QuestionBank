@@ -8,7 +8,7 @@
    `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0008_bank_contributions.sql`
 2. Worker 复用现有 QBANK_CORRECTION_SECRET，确认密钥已配置后手动部署 Worker。
 3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后尝试自动启动 Bank contribution PRs；GitHub 每 10 分钟独立检查积压，手动 Run workflow 仍可立即恢复。
-4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。关闭 PR 后确认工作流自动运行、状态同步。
+4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。合并 PR 后确认 main 推送触发工作流、状态同步；仅关闭而未合并的 PR 由定时或手动检查同步。
 5. 审核者必须核对来源、许可、正确答案、与已有题库重叠；不自动合并。通过正常 Release Please 发布前端，构建内容指纹自动更新缓存。
 
 注册表 hfut-quiz_cf/src/config/community-banks.json 和 public/community-<投稿编号>.json 共同构成正式数据。新题库稳定 ID 为 COMM-<投稿编号>-Q<序号>；追加题目时不得重新编号，章节 ID 也必须保持稳定。旧题库没有迁移；社区题库支持原有解析勘误流程。Worker 对新增社区科目从固定可信 GitHub main 注册表读取、缓存 5 分钟，已部署清单兜底，未知科目失败关闭；因此新题库合并后不必逐门重新部署 Worker。网络失败时未缓存的新科目暂不能云同步。队列每次只处理一份待审投稿，避免注册表冲突。GitHub PR 是公开的，包括审核前资料。账号撤回会取消未进入审核的记录，注销删除关联队列；已经公开的内容需要人工处理，无法保证删除所有副本。
@@ -39,6 +39,6 @@ Worker 使用 Cloudflare 原生 Rate Limiting bindings，在 `wrangler.toml` 配
 
 网站和扩展投稿在 D1 成功入队后，由 Worker 调用固定的 GitHub workflow_dispatch API（main 分支），不传题目、用户 ID 或其他凭据。仅成功入队才触发，未授权、格式错误、限流或重复投稿均不会启动工作流。Worker 对网络异常、超时及 GitHub 5xx 等暂时性错误最多尝试 5 次（总预算 12 秒），请求使用兼容旧 Workers 的 redirect: manual，显式拒绝 3xx 且不转发令牌；401、普通 403、404 等错误不盲目重试；限流遵循 Retry-After/重置时间，较长等待交给定时补偿。失败不撤销已保存投稿。Workers Logs 记录受控错误类别、次数与 HTTP 状态，不记录密钥、响应正文、题目或用户信息。维护者仍可手动运行 main 工作流立即恢复。
 
-本仓库 `contribution/bank-*` 审核 PR 合并或关闭后自动触发同一工作流，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub Actions 每 10 分钟（UTC）直接检查已有鉴权队列接口，不依赖 Worker 的 Actions PAT；空队列不 checkout、不安装依赖、不执行审核脚本。存在 pending/processing/review 时复用原有串行工作流，恢复未完成任务并同步已关闭 PR。工作流文件推送 main 时也检查一次。GitHub 定时执行可能延迟，且仍依赖机器人审核密钥、启用变量及 D1 可用性；不可用时可手动恢复。GitHub Issue 投稿与解析勘误工作流不变。
+本仓库 `contribution/bank-*` 审核 PR 合并后由 main 的 push 事件自动触发同一工作流；仅关闭未合并时由定时或手动检查同步。不再依赖公开仓库受限的 pull_request_target 事件，仅检查并执行可信 main 中的脚本，不 checkout PR 代码。工作流并发串行、队列始终从 D1 重新读取；已有待审 PR 时不创建下一份，自动拒绝无新增题目后继续处理直到队列空或出现下一份待审 PR。GitHub Actions 每 10 分钟（UTC）直接检查已有鉴权队列接口，不依赖 Worker 的 Actions PAT；空队列不 checkout、不安装依赖、不执行审核脚本。存在 pending/processing/review 时复用原有串行工作流，恢复未完成任务并同步已关闭 PR。每次 main 推送（包括 PR 合并和配置变更）均执行轻量队列检查。GitHub 定时执行可能延迟，且仍依赖机器人审核密钥、启用变量及 D1 可用性；不可用时可手动恢复。GitHub Issue 投稿与解析勘误工作流不变。
 
 网页、扩展和 Issue 投稿机器人统一使用包含课程名称与本次新增题量的 Conventional Commits 标题，例如 `feat(banks): 新增《思想道德与法治》题库（988 题）`、`feat(banks): 补充《计算机网络》题库（新增 12 题）`；新分支的提交信息与 PR 标题一致，便于自动生成发布日志。审核流程不变。

@@ -31,7 +31,9 @@ jobs:
           node --check src/resource-guard.js
           node --check src/site-sync.js
           node --check src/password-reset.js
-          node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs src/account-privacy.test.mjs src/anonymous-attempts.test.mjs src/resource-guard.test.mjs
+          node --check src/contribution-dispatch.js
+          node --check src/bank-contributions.js
+          node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs src/account-privacy.test.mjs src/anonymous-attempts.test.mjs src/resource-guard.test.mjs src/contribution-dispatch.test.mjs src/bank-contributions.test.mjs
       - name: Install Question-Bank frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci --no-audit --no-fund

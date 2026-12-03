@@ -36,10 +36,20 @@ test('网络异常与5xx有限重试，恢复后返回已请求',async()=>{
  assert.deepEqual(h.logs.map(x=>x[1].reason),['network_error','upstream_unavailable']);
  assert.ok(!JSON.stringify(h.logs).includes('private details'));
 });
-test('持续失败最多3次，超时受总预算限制',async()=>{
+test('持续失败最多5次并按退避重试；诊断只记录安全错误码',async()=>{
  const h=harness();let calls=0;
- assert.equal(await dispatchBankContribution(env,async()=>{calls++;return response(502);},h.options),'manual');
- assert.equal(calls,3);
+ assert.equal(await dispatchBankContribution(env,async()=>{
+  calls++;
+  throw Object.assign(new TypeError('private details'),{cause:{code:'ECONNRESET',message:'private cause'}});
+ },h.options),'manual');
+ assert.equal(calls,5);
+ assert.deepEqual(h.delays,[500,1000,2000,3000]);
+ assert.ok(h.logs.every(x=>x[1].reason==='network_error'));
+ assert.equal(h.logs[0][1].errorName,'TypeError');
+ assert.equal(h.logs[0][1].causeCode,'ECONNRESET');
+ assert.ok(!JSON.stringify(h.logs).includes('private details'));
+ assert.ok(!JSON.stringify(h.logs).includes('private cause'));
+
  const t=harness();calls=0;
  assert.equal(await dispatchBankContribution(env,async()=>{calls++;t.advance(5000);throw Object.assign(Error('timeout'),{name:'TimeoutError'});},t.options),'manual');
  assert.ok(calls<=3);assert.ok(t.logs.every(x=>x[1].reason==='timeout'));

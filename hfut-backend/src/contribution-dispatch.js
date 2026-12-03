@@ -49,7 +49,7 @@ export async function dispatchBankContribution(env,fetcher=fetch,{sleep=pause,no
   log(failure.reason,attempt,status,details);
   if(!failure.retryable||attempt===5)break;
   const delay=retryDelay(failure,attempt,now());
-  if(!Number.isFinite(delay)||delay>2000||now()+delay>=deadline)break;
+  if(!Number.isFinite(delay)||delay>3000||now()+delay>=deadline)break;
   await sleep(delay);
  }
  // D1 已持久化；通知失败不撤销投稿。独立定时工作流负责恢复积压。

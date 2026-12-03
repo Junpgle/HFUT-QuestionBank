@@ -37,6 +37,7 @@ import {QuestionCompare} from './components/QuestionCompare';
 import {searchQuestionBank,wrongSelectionTexts} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
+import {CloudSyncNotice} from './components/CloudSyncNotice';
 import {QuizSidebar} from './components/QuizSidebar';
 import {QuizMobileTopBar} from './components/QuizMobileTopBar';
 import {QuizNavControls} from './components/QuizNavControls';
@@ -3200,6 +3201,7 @@ function App() {
             }
         >
             <DashboardMainContentShell>
+                    <CloudSyncNotice user={currentUser} />
                     {selectedSubject === 'cql-hanzi' && (
                         <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
                             <div className="flex items-start gap-3">

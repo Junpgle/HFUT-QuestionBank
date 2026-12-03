@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: 检查待处理投稿（定时或配置变更）
         id: queue
-        if: github.event_name == 'schedule' || github.event_name == 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
         shell: bash

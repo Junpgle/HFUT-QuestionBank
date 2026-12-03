@@ -1,11 +1,14 @@
 import {useEffect,useState} from 'react';
 import {forceAppReload} from '../utils/appUpdate.js';
 import {isRouteErrorResponse,useRouteError} from 'react-router-dom';
+import {LoadingProgress} from './LoadingProgress.jsx';
 
 export const RouteLoading = () => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-  </div>
+  <LoadingProgress
+    title="正在加载应用资源"
+    detail="正在加载页面组件与必要资源，完成后会自动进入 Qbank。"
+    indeterminate
+  />
 );
 
 export function RouteError(){

@@ -1,36 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CloudOff, X } from 'lucide-react';
 
-const dismissedKey = userId => `qbank_cloud_sync_notice_dismissed_v1:${String(userId)}`;
+const seenKey = userId => `qbank_cloud_sync_notice_seen_v1:${String(userId)}`;
 
 export function CloudSyncNotice({ user }) {
   const userId = user?.id;
   const shouldOffer = !!userId && user?.privacy?.accepted === true && user?.privacy?.cloudSync !== true;
-  const [dismissed, setDismissed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const initializedKeyRef = useRef('');
 
   useEffect(() => {
     if (!shouldOffer || !userId) {
-      setDismissed(false);
+      setVisible(false);
       return;
     }
 
+    const key = seenKey(userId);
+    // React StrictMode may replay effects; only process each account once per mount.
+    if (initializedKeyRef.current === key) return;
+    initializedKeyRef.current = key;
+
+    let alreadySeen = false;
     try {
-      setDismissed(window.localStorage.getItem(dismissedKey(userId)) === '1');
+      alreadySeen = window.localStorage.getItem(key) === '1';
     } catch {
-      setDismissed(false);
+      // If storage is unavailable, show the notice for this visit.
+    }
+
+    setVisible(!alreadySeen);
+    if (!alreadySeen) {
+      try {
+        window.localStorage.setItem(key, '1');
+      } catch {
+        // The notice remains dismissible for the current view.
+      }
     }
   }, [userId, shouldOffer]);
 
-  const dismiss = () => {
-    setDismissed(true);
-    try {
-      window.localStorage.setItem(dismissedKey(userId), '1');
-    } catch {
-      // The notice can still be dismissed for the current view if storage is unavailable.
-    }
-  };
-
-  if (!shouldOffer || dismissed) return null;
+  if (!shouldOffer || !visible) return null;
 
   return (
     <section
@@ -56,7 +63,6 @@ export function CloudSyncNotice({ user }) {
           </p>
           <a
             href="#/account"
-            onClick={dismiss}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500"
           >
             前往开启云同步
@@ -65,7 +71,7 @@ export function CloudSyncNotice({ user }) {
         </div>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={() => setVisible(false)}
           aria-label="关闭云同步提示"
           title="关闭提示"
           className="shrink-0 rounded-lg p-2 text-sky-800/70 transition-colors hover:bg-sky-100 hover:text-sky-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:text-sky-200/70 dark:hover:bg-sky-900/60 dark:hover:text-white"

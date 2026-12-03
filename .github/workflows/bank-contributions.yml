@@ -1,4 +1,5 @@
 name: Bank contribution PRs
+# 2026-12-03: 手动触发一次队列补偿检查。
 on:
   workflow_dispatch:
   # 独立于 Worker 的触发凭据，每小时检查持久化队列。

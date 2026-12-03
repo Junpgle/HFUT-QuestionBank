@@ -9,7 +9,7 @@ import {useStarNotice} from './utils/useStarNotice';
 import localforage from 'localforage';
 import {
     BookOpen, CheckCircle, Brain, Settings,
-    ChevronRight, Layers, Loader2,
+    ChevronRight, Layers,
     AlertTriangle, PieChart, BarChart3, Zap,
     Bookmark, Eye, TrendingUp, ThumbsUp, X, Star
 } from 'lucide-react';
@@ -22,6 +22,7 @@ import {
     parseOldFormatData
 } from './maogaiParser';
 import {Markdown} from './components/Markdown';
+import {LoadingProgress} from './components/LoadingProgress.jsx';
 import {LoginScreen} from './components/LoginScreen';
 import {QuestionDetailModal} from './components/QuestionDetailModal';
 import {RankingPage} from './components/RankingPage';
@@ -183,6 +184,7 @@ function App() {
     const [bankStatus, setBankStatus] = useState('idle');
     const [bankProgress, setBankProgress] = useState("");
     const [bankPercent, setBankPercent] = useState(0);
+    const [bankProgressIndeterminate, setBankProgressIndeterminate] = useState(true);
     const [errorMsg, setErrorMsg] = useState(null);
     const nonMasteryQuestionIds = useMemo(() => new Set([
         ...NON_MASTERY_QUESTION_IDS,
@@ -242,6 +244,7 @@ function App() {
     const [hydrated, setHydrated] = useState(false);
     const [hydrationError, setHydrationError] = useState(false);
     const [hydrationAttempt, setHydrationAttempt] = useState(0);
+    const [hydrationProgress, setHydrationProgress] = useState({percent:0,detail:'正在连接本地数据库…'});
 
     // 新增：根据当前选中学科加载的题库，实现对已掌握、已背诵、已刷过题目以及历史记录的 100% 精准学科隔离
     const currentSubjectQids = useMemo(() => {
@@ -907,8 +910,20 @@ function App() {
     useEffect(() => {
         let cancelled=false;
         setHydrationError(false);
+        setHydrationProgress({percent:0,detail:'正在连接本地数据库…'});
         const loadLocal = async () => {
             try {
+                const recordLabels={
+                    app_brushedIds:'已刷题记录',
+                    app_memorizedIds:'已背诵记录',
+                    app_masteredIds:'已掌握记录',
+                    app_correctStreaks:'连续答对次数',
+                    app_wrongIds:'错题记录',
+                    app_favoriteIds:'收藏记录',
+                    app_history:'答题历史',
+                    app_custom_notes:'个人笔记',
+                    custom_subjects_list:'自定义题库列表'
+                };
                 const snapshot = await readStudySnapshot({
                     app_brushedIds: [], app_memorizedIds: [], app_masteredIds: [],
                     app_correctStreaks: {}, app_wrongIds: [], app_favoriteIds: [],
@@ -916,8 +931,15 @@ function App() {
                 }, {
                     readIndexed: key => localforage.getItem(key),
                     readLegacy: key => localStorage.getItem(key),
+                }, ({key,completed,total}) => {
+                    if(cancelled)return;
+                    setHydrationProgress({
+                        percent:Math.round((completed/Math.max(total,1))*68),
+                        detail:`正在读取${recordLabels[key]||'学习数据'}（${completed}/${total}）`
+                    });
                 });
                 if(cancelled)return;
+                setHydrationProgress({percent:70,detail:'正在恢复答题记录、错题与收藏状态…'});
                 setBrushedIds(normalizeSet(snapshot.app_brushedIds));
                 setMemorizedIds(normalizeSet(snapshot.app_memorizedIds));
                 setMasteredIds(normalizeSet(snapshot.app_masteredIds));
@@ -926,6 +948,7 @@ function App() {
                 setFavoriteIds(normalizeSet(snapshot.app_favoriteIds));
                 setHistory(snapshot.app_history);
                 setCustomNotes(snapshot.app_custom_notes);
+                setHydrationProgress({percent:76,detail:'正在恢复上次答题位置…'});
                 const migratedSess = await migrateLegacyLastSession();
                 if(cancelled)return;
                 if (migratedSess?.subjectId) {
@@ -939,10 +962,19 @@ function App() {
                 const customSubs = normalizeCustomSubjects(snapshot.custom_subjects_list);
                 setCustomSubjects(customSubs);
 
-                // 异步补全遗留自定义学科的总题数 questionCount 并缓存
+                // 补全遗留自定义题库的题量，并逐项反馈实际读取进度。
                 const counts = {};
                 let hasChanges = false;
-                for (const s of customSubs) {
+                if(customSubs.length===0){
+                    setHydrationProgress({percent:94,detail:'正在准备题库列表…'});
+                }
+                for (let index=0;index<customSubs.length;index++) {
+                    const s=customSubs[index];
+                    if(cancelled)return;
+                    setHydrationProgress({
+                        percent:82+Math.round(((index+1)/customSubs.length)*12),
+                        detail:`正在检查自定义题库：${s.name||s.shortName||s.id}（${index+1}/${customSubs.length}）`
+                    });
                     if (s && s.id) {
                         if (s.questionCount) {
                             counts[s.id] = s.questionCount;
@@ -964,11 +996,15 @@ function App() {
                 if(cancelled)return;
                 setCustomSubjectCounts(counts);
                 if (hasChanges) {
+                    setHydrationProgress({percent:97,detail:'正在保存自定义题库信息…'});
                     await safeSet('custom_subjects_list', customSubs);
                     setCustomSubjects([...customSubs]);
                 }
 
-                if(!cancelled)setHydrated(true);
+                if(!cancelled){
+                    setHydrationProgress({percent:100,detail:'本地学习数据已恢复'});
+                    setHydrated(true);
+                }
             } catch (e) {
                 console.error('本地学习记录读取失败，已停止写入和同步',e);
                 if(!cancelled)setHydrationError(true);
@@ -977,7 +1013,6 @@ function App() {
         loadLocal();
         return ()=>{cancelled=true;};
     }, [hydrationAttempt]);
-
     const handleDeleteCustomSubject = async (e, subjectId) => {
         e.stopPropagation();
         if (!confirm("确定要删除该自定义学科吗？此操作不可恢复，且该学科的本地刷题进度也会被清除。")) return;
@@ -1162,12 +1197,25 @@ function App() {
                 return null;
             }
         };
+        const setBankStep=(percent,message)=>{
+            setBankPercent(percent);
+            setBankProgress(message);
+            setBankProgressIndeterminate(true);
+        };
+        const fetchBankJson=async(url,label)=>{
+            setBankStep(12,`正在下载${label}文件…`);
+            const response=await fetch(url,{cache:'no-cache'});
+            if(!response.ok)throw new Error(`HTTP ${response.status}`);
+            setBankStep(58,`文件已下载，正在解析${label}…`);
+            return response.json();
+        };
         const loadBankData = async () => {
             await new Promise(r => setTimeout(r, 100));
             setBankStatus('loading');
-            setBankPercent(0);
+            setBankPercent(3);
+            setBankProgressIndeterminate(true);
             try {
-                setBankProgress("检查本地缓存...");
+                setBankStep(4,'正在检查本地题库缓存…');
                 const cachedBank = await safeGet(cacheKey);
                 const cachedVer = await safeGet(cacheVerKey);
                 
@@ -1194,16 +1242,22 @@ function App() {
                 }
                 
                 if (subject.id === 'innovation') {
-                    setBankProgress('正在加载创新创业题库...');
                     try {
-                        const parsed = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(stripSupplementRows(cachedBank)) && completeSupplements(cachedBank,subject)
-                            ? cachedBank : await loadBankSupplements(await loadInnovationBank({cache:'no-cache'}),subject,BANK_CACHE_VERSION);
+                        const hasCurrentCache=Number(cachedVer)===BANK_CACHE_VERSION&&isInnovationBank(stripSupplementRows(cachedBank))&&completeSupplements(cachedBank,subject);
+                        let parsed=cachedBank;
+                        if(!hasCurrentCache){
+                            setBankStep(12,'正在下载并解析创新创业题库文件…');
+                            const base=await loadInnovationBank({cache:'no-cache'});
+                            setBankStep(76,'正在合并增量题目与记忆关键词…');
+                            parsed=await loadBankSupplements(base,subject,BANK_CACHE_VERSION);
+                        }
+                        setBankStep(94,'正在保存题库到本地缓存…');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey, parsed);
                         await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);
+                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                     } catch (error) {
-                        setBankStatus('error');setErrorMsg('创新创业题库加载失败: '+error.message);setBankPercent(0);
+                        setBankStatus('error');setErrorMsg('创新创业题库加载失败: '+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
@@ -1228,36 +1282,32 @@ function App() {
                     }
                 }
                 if (subject.communityBank || subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
-                    setBankProgress('正在加载题库...');
                     try {
-                        const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'no-cache'});
-                        if(!res.ok)throw new Error(`HTTP ${res.status}`);
-                        const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject),subject,BANK_CACHE_VERSION);
+                        const rawJson=await fetchBankJson('/'+subject.file+'?revision='+BANK_CACHE_VERSION,'题库');
+                        setBankStep(72,'正在整理题目、章节与记忆关键词…');
+                        const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(rawJson,subject),subject,BANK_CACHE_VERSION);
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
+                        setBankStep(94,'正在保存题库到本地缓存…');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
                         await safeSet(cacheVerKey,BANK_CACHE_VERSION);
-                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);
+                        setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                     } catch(error) {
-                        setBankStatus('error');setErrorMsg('题库加载失败: '+error.message);setBankPercent(0);
+                        setBankStatus('error');setErrorMsg('题库加载失败: '+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
                 if (subject.id === 'maogai') {
-                    setBankProgress('正在加载毛概题库...');
                     try {
-                        const url = '/maogai_full.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url, {cache:'no-cache'});
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const rawJson = await res.json();
-                        const parsed = await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const rawJson=await fetchBankJson('/maogai_full.json?revision='+BANK_CACHE_VERSION,'毛概题库');
+                        setBankStep(72,'正在整理题目与记忆关键词…');
+                        const parsed=await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
+                            setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
-                            setBankStatus('ready');
                             await safeSet(cacheKey, parsed);
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                            setBankProgress('题库已就绪');
-                            setBankPercent(100);
+                            setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
@@ -1265,25 +1315,21 @@ function App() {
                         console.warn('毛概题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("毛概题库加载失败: " + error.message);
-                        setBankPercent(0);
+                        setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
                 if (subject.id === 'hgdmy-maogai') {
-                    setBankProgress('正在加载马院毛概题库...');
                     try {
-                        const url = '/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url, {cache:'no-cache'});
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const rawJson = await res.json();
-                        const parsed = await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const rawJson=await fetchBankJson('/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION,'马院毛概题库');
+                        setBankStep(72,'正在整理题目与记忆关键词…');
+                        const parsed=await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
+                            setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
-                            setBankStatus('ready');
                             await safeSet(cacheKey, parsed);
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                            setBankProgress('题库已就绪');
-                            setBankPercent(100);
+                            setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
@@ -1291,25 +1337,21 @@ function App() {
                         console.warn('马院毛概题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("马院毛概题库加载失败: " + error.message);
-                        setBankPercent(0);
+                        setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
                 if (subject.id === 'english-culture') {
-                    setBankProgress('正在加载英语国家社会与文化题库...');
                     try {
-                        const url = '/english-culture.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url, {cache:'no-cache'});
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const rawJson = await res.json();
-                        const parsed = await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const rawJson=await fetchBankJson('/english-culture.json?revision='+BANK_CACHE_VERSION,'英语国家社会与文化题库');
+                        setBankStep(72,'正在整理题目与记忆关键词…');
+                        const parsed=await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
+                            setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
-                            setBankStatus('ready');
                             await safeSet(cacheKey, parsed);
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                            setBankProgress('题库已就绪');
-                            setBankPercent(100);
+                            setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
@@ -1317,25 +1359,21 @@ function App() {
                         console.warn('英语国家社会与文化题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("英语国家社会与文化题库加载失败: " + error.message);
-                        setBankPercent(0);
+                        setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
                 if (subject.id === RELICS_SUBJECT_ID) {
-                    setBankProgress('正在加载文物精品与中华文明题库...');
                     try {
-                        const url = '/cultural-relics.json?revision='+BANK_CACHE_VERSION;
-                        const res = await fetch(url, {cache:'no-cache'});
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const rawJson = await res.json();
-                        const parsed = await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const rawJson=await fetchBankJson('/cultural-relics.json?revision='+BANK_CACHE_VERSION,'文物精品与中华文明题库');
+                        setBankStep(72,'正在整理题目与记忆关键词…');
+                        const parsed=await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
                         if (Object.keys(parsed).length > 0) {
+                            setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
-                            setBankStatus('ready');
                             await safeSet(cacheKey, parsed);
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                            setBankProgress('题库已就绪');
-                            setBankPercent(100);
+                            setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
@@ -1343,7 +1381,7 @@ function App() {
                         console.warn('文物精品与中华文明题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("文物精品与中华文明题库加载失败: " + error.message);
-                        setBankPercent(0);
+                        setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
@@ -1351,6 +1389,8 @@ function App() {
                 const total = lectures.length;
                 const newBank = {};
                 let loaded = 0;
+                setBankPercent(0);
+                setBankProgressIndeterminate(false);
                 const loadPromises = lectures.map(async (lecture) => {
                     try {
                         const data = await fetchLectureArrayBuffer(lecture);
@@ -1368,29 +1408,34 @@ function App() {
                         console.warn(`Load failed: ${lecture.file}`, error);
                     } finally {
                         loaded++;
-                        setBankPercent(Math.round((loaded / total) * 100));
-                        setBankProgress(`正在加载题库 (${loaded}/${total})...`);
+                        setBankPercent(Math.round((loaded / Math.max(total,1)) * 78));
+                        setBankProgress(`正在读取章节文件 (${loaded}/${total})…`);
                     }
                 });
-                setBankProgress(`正在加载题库 (0/${total})...`);
+                setBankProgress(`正在读取章节文件 (0/${total})…`);
                 await Promise.all(loadPromises);
                 if (Object.keys(newBank).length > 0) {
+                    setBankStep(84,'章节文件已读取，正在合并增量题目与记忆关键词…');
                     const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
+                    setBankStep(95,'正在保存题库到本地缓存…');
                     setAllQuestionBank(combined);
-                    setBankStatus('ready');
                     await safeSet(cacheKey, combined);
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                    setBankProgress('题库已更新');
+                    setBankStatus('ready');
+                    setBankProgress('题库已就绪');
                     setBankPercent(100);
+                    setBankProgressIndeterminate(false);
                 } else {
                     setBankStatus('error');
                     setErrorMsg("无法加载任何题库，请检查网络连接");
                     setBankPercent(0);
+                    setBankProgressIndeterminate(false);
                 }
             } catch (error) {
                 setBankStatus('error');
                 setErrorMsg("题库初始化失败: " + error.message);
                 setBankPercent(0);
+                setBankProgressIndeterminate(false);
             }
         };
         loadBankData();
@@ -1413,8 +1458,9 @@ function App() {
         if (!subject) return;
         if (subject.isCustom) return; // 自定义学科纯离线，不需要强制从网络更新
         setBankStatus('loading');
-        setBankProgress('正在强制更新题库... (0%)');
+        setBankProgress('正在强制更新题库文件…');
         setBankPercent(0);
+        setBankProgressIndeterminate(true);
         if (subject.id === 'innovation') {
             try {
                 const parsed = await loadBankSupplements(await loadInnovationBank({cache:'reload'}),subject,BANK_CACHE_VERSION,'reload');
@@ -3330,12 +3376,12 @@ function App() {
                                     <div className="mt-3">
                                         <div className="flex items-center justify-between mb-1.5">
                                             <span className="text-xs text-slate-500 dark:text-slate-400">{bankProgress}</span>
-                                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400">{bankPercent}%</span>
+                                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400">{bankProgressIndeterminate?'处理中':`${bankPercent}%`}</span>
                                         </div>
                                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden dark:bg-slate-800">
                                             <div
-                                                className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-300 ease-out"
-                                                style={{ width: `${bankPercent}%` }}
+                                                className={`h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full ${bankProgressIndeterminate?'qbank-loading-sweep':'transition-all duration-300 ease-out'}`}
+                                                style={bankProgressIndeterminate?undefined:{width:`${bankPercent}%`}}
                                             />
                                         </div>
                                     </div>
@@ -3763,16 +3809,16 @@ function App() {
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
     useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&questions[currentIndex]&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
-    if(!hydrated)return (
+    if(!hydrated)return hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
-            <section className="max-w-md text-center space-y-4" role="status">
-                <h1 className="text-xl font-bold">{hydrationError?'本地学习记录暂时无法读取':'正在读取本地学习记录…'}</h1>
-                {hydrationError&&<>
-                    <p>为防止空记录覆盖原有数据，已暂停答题记录写入和云同步。请勿清除网站数据。</p>
-                    <button type="button" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold" onClick={()=>setHydrationAttempt(v=>v+1)}>重新读取本地记录</button>
-                </>}
+            <section className="max-w-md text-center space-y-4" role="alert">
+                <h1 className="text-xl font-bold">本地学习记录暂时无法读取</h1>
+                <p>为防止空记录覆盖原有数据，已暂停答题记录写入和云同步。请勿清除网站数据。</p>
+                <button type="button" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold" onClick={()=>setHydrationAttempt(v=>v+1)}>重新读取本地记录</button>
             </section>
         </main>
+    ) : (
+        <LoadingProgress title="正在恢复本地学习数据" detail={hydrationProgress.detail} progress={hydrationProgress.percent}/>
     );
     return (
         <>

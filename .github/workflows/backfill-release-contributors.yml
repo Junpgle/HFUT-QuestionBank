@@ -12,7 +12,6 @@ on:
       - 'hfut-quiz_cf/src/config/community-banks.json'
       - 'hfut-quiz_cf/src/config/bank-supplements.json'
       - '.github/workflows/backfill-release-contributors.yml'
-      - 'scripts/open-generated-docs-pr.sh'
       - 'hfut-quiz_cf/CHANGELOG.md'
   release:
     types: [published]
@@ -20,7 +19,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: qbank-release-contributor-backfill
@@ -79,11 +77,18 @@ jobs:
             echo "Updated $tag"
           done < <(jq -c '.updates[]' "$updates")
 
-      - name: 创建历史题库署名更新 PR
-        env:
-          GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN || github.token }}
+      - name: 直接提交历史题库署名更新到 main
         run: |
           set -euo pipefail
           updates="$RUNNER_TEMP/qbank-release-contributor-updates.json"
           jq -j '.changelog' "$updates" > hfut-quiz_cf/CHANGELOG.md
-          bash scripts/open-generated-docs-pr.sh release-credits 'docs: 补充历史题库来源与贡献者署名' hfut-quiz_cf/CHANGELOG.md
+          git add -- hfut-quiz_cf/CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo 'CHANGELOG.md 已是最新。'
+            exit 0
+          fi
+
+          git config user.name 'qbank-docs[bot]'
+          git config user.email 'qbank-docs[bot]@users.noreply.github.com'
+          git commit -m 'docs: 补充历史题库来源与贡献者署名'
+          git push origin HEAD:main

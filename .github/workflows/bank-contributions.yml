@@ -2,9 +2,9 @@ name: Bank contribution PRs
 # 2026-12-03: 手动触发一次队列补偿检查。
 on:
   workflow_dispatch:
-  # 独立于 Worker 的触发凭据，每小时检查持久化队列。
+  # Worker 即时触发失败时，独立补偿检查；空队列仅执行一次轻量 D1 查询。
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/10 * * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/bank-contributions.yml']

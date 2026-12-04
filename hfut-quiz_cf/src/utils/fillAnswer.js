@@ -1,31 +1,35 @@
 export const parseFillAnswer = (answerStr, questionText = '') => {
   const s = String(answerStr || '').trim();
   const labelPattern = /填空\s*\d+\s*[：:]/;
+  const blankMatches = String(questionText || '').match(/\[\s*填空\s*\d+\s*\]|[（(]\s*[)）]|_{3,}/g);
+  const blankCount = blankMatches ? blankMatches.length : 0;
+  const hasLabels = labelPattern.test(s);
   let rawParts;
-
-  if (labelPattern.test(s)) {
+  // Explicit labels identify the blanks; semicolons inside a label are alternatives.
+  // Without labels, preserve the existing positional interpretation when the
+  // number of semicolon-separated parts matches the number of visible blanks.
+  if (hasLabels) {
     rawParts = s
       .split(labelPattern)
       .map((part) => part.replace(/[；;]+$/g, '').trim())
       .filter(Boolean);
   } else {
-    const blankMatches = String(questionText || '').match(/\[填空\d+\]|[（(]\s*[)）]|_{3,}/g);
-    const blankCount = blankMatches ? blankMatches.length : 0;
     const semiParts = s
       .split(/[；;]/)
       .map((part) => part.trim())
       .filter(Boolean);
-    if (blankCount > 1 && semiParts.length === blankCount) {
-      rawParts = semiParts;
-    } else {
-      rawParts = [s];
-    }
+    rawParts = blankCount > 1 && semiParts.length === blankCount ? semiParts : [s];
   }
 
+  // Unlabelled multi-blank answers with mismatched counts are ambiguous:
+  // keep their previous interpretation rather than accepting partial answers.
+  const alternativePattern = hasLabels || blankCount <= 1
+    ? /\s*[\/|；;]\s*/
+    : /\s*[\/|]\s*/;
   const blanks = rawParts
     .map((part) =>
       part
-        .split(/\s*\/\s*|\s*\|\s*/)
+        .split(alternativePattern)
         .map((ans) => ans.trim())
         .filter(Boolean)
     )

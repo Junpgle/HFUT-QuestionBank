@@ -11,6 +11,13 @@
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.0...v5.44.1
 
+### 题库来源作者
+
+本版本所涉及的上游题库来源作者（不代表其参与 Qbank 后续代码或解析维护）：
+
+- 加勒比水稻
+- gforoosge
+
 ## 5.44.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

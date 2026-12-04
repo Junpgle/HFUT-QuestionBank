@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {publicExamWindow,examAttempts,nextCramQuestion,summarizeCram} from './examCram.js';
+import {eligibleLearningQuestions} from './session.js';
 
 const time=s=>Date.parse(s+'+08:00');
 test('public availability uses Beijing calendar boundaries and subject scopes',()=>{
@@ -44,4 +45,22 @@ test('history isolates exam sessions and deduplicates across devices, including 
   const base={id:'1',source:'exam-cram',exam:'2026-12-05',questionId:'q',timestamp:'2026-12-04T00:00:00+08:00',isCorrect:true};
   const history=[base,{...base},{...base,id:'2',source:'quiz'},{...base,id:'3',exam:'2026-12-06'},{...base,id:'4',timestamp:'2026-12-06T00:01:00+08:00'}];
   assert.deepEqual(examAttempts(history,'2026-12-05',new Set(['q'])).map(x=>x.id),['1','4']);
+});
+
+test('infinite cram shares learning scope and skipped types and IDs',()=>{
+  const bank=[{id:'a',type:'single',category:'one'},{id:'b',type:'multiple',category:'one'},{id:'c',type:'single',category:'one'},{id:'d',type:'single',category:'two'},{id:'e',type:'judgment',category:'one'}];
+  const exclusions={types:['multiple'],ids:['c']};
+  const eligible=eligibleLearningQuestions(bank,'one',exclusions).map(q=>q.id);
+  assert.deepEqual(eligible,['a','e']);
+  assert.deepEqual(eligibleLearningQuestions(bank,'all',exclusions).map(q=>q.id),['a','d','e']);
+  const attempts=[];
+  for(let i=0;i<30;i++){
+    const id=nextCramQuestion(eligible,attempts);
+    assert.ok(eligible.includes(id));
+    attempts.push({questionId:id,isCorrect:i%2===0});
+  }
+  const afterSkip=eligibleLearningQuestions(bank,'one',{...exclusions,ids:[...exclusions.ids,'a']}).map(q=>q.id);
+  assert.deepEqual(afterSkip,['e']);
+  assert.equal(nextCramQuestion(afterSkip,attempts.filter(a=>afterSkip.includes(a.questionId))),'e');
+  assert.equal(nextCramQuestion([],[]),null);
 });

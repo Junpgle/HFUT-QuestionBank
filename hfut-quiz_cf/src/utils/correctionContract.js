@@ -16,7 +16,7 @@ export function correctionSnapshot(q){
  return {type:q.type,options:Array.isArray(q.options)?q.options.map(x=>String(x)):[],answer:Array.isArray(q.rawAnswer)?sort(q.rawAnswer):[]};
 }
 export function validateTypedCorrection(input,stem,original){
- if(!object(input)||!Object.hasOwn(CORRECTION_TYPES,input.kind)||!object(input.baseline)||!object(input.changes))return null;
+ if(!object(input)||typeof input.kind!=='string'||!Object.hasOwn(CORRECTION_TYPES,input.kind)||!object(input.baseline)||!object(input.changes))return null;
  const {kind,baseline:b,changes:c}=input;
  if(!['single','multiple','judgment','fill','big'].includes(b.type)||!Array.isArray(b.options)||!b.options.length||b.options.length>32||b.options.some(x=>typeof x!=='string'||x.length>12000)||!validIndices(b.answer,b.type,b.options.length))return null;
  if(!isObjective(b.type)&&(b.options.length!==1||b.answer[0]!==0))return null;

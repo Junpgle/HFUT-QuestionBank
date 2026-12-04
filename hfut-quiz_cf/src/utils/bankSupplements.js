@@ -31,7 +31,7 @@ export function mergeSupplementRows(base,raw,subject){
   if(!chapter||chapter.name!==q.category)throw Error('增量章节无效');
   ids.add(q.id);
   const clean=normalizeQuestion(q,i);
-  (result[chapter.id]??=[]).push(withMemoryKeywords({...clean,id:q.id,lectureId:chapter.id,explanation:clean.explanation||'暂无解析',contribution:q.contribution,...(q.explanationCorrection?{explanationCorrection:q.explanationCorrection}:{})},subject.id,q.memoryKeywords));
+  (result[chapter.id]??=[]).push(withMemoryKeywords({...clean,id:q.id,lectureId:chapter.id,explanation:clean.explanation||'暂无解析',contribution:q.contribution,...(q.explanationCorrection?{explanationCorrection:q.explanationCorrection}:{})},subject.id,q.explanationCorrection ? undefined : q.memoryKeywords));
  }
  return result;
 }

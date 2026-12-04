@@ -1,4 +1,4 @@
-import {CORRECTION_TYPES,correctionSnapshot,isObjective,validateTypedCorrection} from '../utils/correctionContract.js';
+import {CORRECTION_TYPES,correctionSnapshot,isObjective,validateTypedCorrection,publicCorrectionText} from '../utils/correctionContract.js';
 import {supplementSubject} from '../utils/supplementIds.js';
 import {useEffect,useState} from 'react';
 import {Flag,CheckCircle2} from 'lucide-react';
@@ -20,12 +20,13 @@ function CorrectionForm({question,user}){
  const original=(question.explanation||'暂无解析').trim();
  const changes=kind==='question'?{...(stem.trim()!==question.question.trim()?{stem}:{}),...(canEditOptions&&JSON.stringify(options)!==JSON.stringify(baseline.options)?{options}:{})}:{...(showAnswer?{answer:objective?answer:answerText}:{}),...(showExplanation?{explanation:proposed}: {})};
  const correction=validateTypedCorrection({kind,baseline,changes},question.question.trim(),original);
+ const validProposal=kind==='explanation'?!!proposed.trim()&&proposed.trim()!==original&&publicCorrectionText(proposed.trim()):!!correction;
  const attribution=correctionAttribution(name,anonymous);
  const submit=async e=>{
-  e.preventDefault();if(busy||!consent||!user||attribution.error||!correction)return;
+  e.preventDefault();if(busy||!consent||!user||attribution.error||!validProposal)return;
   setBusy(true);setMessage('');
   try{
-   const result=await api.request('/question-corrections','POST',{subject:getQuestionSubjectId(question.id),questionId:question.id,stem:question.question,original,correction,reason:reason.trim(),contributor:attribution.contributor,publishConsent:consent});
+   const result=await api.request('/question-corrections','POST',{subject:getQuestionSubjectId(question.id),questionId:question.id,stem:question.question,original,...(kind==='explanation'?{proposed:proposed.trim()}:{correction}),reason:reason.trim(),contributor:attribution.contributor,publishConsent:consent});
    if(!result?.success)throw Error('未确认提交成功，请重试');
    setOpen(false);setSent(true);setMessage('已提交，等待维护者审核 PR。');
   }catch(e){setMessage(e.message||'提交失败，请重试');}finally{setBusy(false);}
@@ -45,6 +46,7 @@ function CorrectionForm({question,user}){
     </fieldset>}
     {showExplanation&&<label className="block space-y-1"><span>建议的完整解析</span><textarea className={field} rows={5} required maxLength={5000} value={proposed} onChange={e=>setProposed(e.target.value)} placeholder="请填写可直接替换原解析的内容"/></label>}
     {kind==='question'&&<div className="space-y-2"><label className="block space-y-1"><span>题干（按需修改）</span><textarea className={field} rows={4} maxLength={8000} value={stem} onChange={e=>setStem(e.target.value)}/></label>{canEditOptions&&options.map((o,i)=><label key={i} className="block space-y-1"><span>选项 {String.fromCharCode(65+i)}</span><textarea className={field} rows={2} maxLength={4000} value={o} onChange={e=>setOptions(v=>v.map((x,j)=>i===j?e.target.value:x))}/></label>)}<p className="text-slate-500">仅修正文字，不增删或交换选项；如答案也需修改，请在理由中说明，交由维护者核对。</p></div>}
+    {!validProposal&&<p className="text-xs text-slate-500 dark:text-slate-400" role="status">请填写与原内容不同的有效建议；答案数量须符合题型，不得增删、调换或重复选项，不得包含个人信息、链接或 HTML。</p>}
     <label className="block space-y-1"><span>勘误理由与依据（如教材、课件页码）</span><textarea className={field} rows={3} required maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="说明错误之处，并尽量提供学习通原始判分、教材或课件依据"/></label>
     <div className="space-y-2">
      <label className="block space-y-1"><span>公开署名</span><input className={field+' disabled:opacity-50 disabled:cursor-not-allowed'} maxLength={24} value={name} disabled={anonymous||busy} required={!anonymous} onChange={e=>{setName(e.target.value);setConsent(false);}} placeholder="默认使用注册昵称，可自行修改" aria-invalid={!anonymous&&!!attribution.error} aria-describedby="correction-attribution-help"/></label>
@@ -53,7 +55,7 @@ function CorrectionForm({question,user}){
     </div>
     <p className="text-slate-500 dark:text-slate-400 leading-relaxed">审核通过前不会修改正式题库。建议、理由和所选署名方式会自动提交到公开的 GitHub PR，审核通过后会在答案解析旁显示贡献者。请勿填写真实姓名、邮箱、学号、电话、他人信息、链接或无权公开的资料。公开记录可能被第三方复制，无法保证彻底删除。</p>
     <label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/>{anonymous?'我单独同意将本次勘误内容以匿名方式提交给 GitHub 并公开展示（可能在境外处理）。':'我单独同意将本次勘误内容及当前署名提交给 GitHub 并公开展示（可能在境外处理）。'}</label>
-    <button disabled={busy||!consent||!correction||!reason.trim()||!!attribution.error} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
+    <button disabled={busy||!consent||!validProposal||!reason.trim()||!!attribution.error} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
   </form>)}
   {message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
  </div>;

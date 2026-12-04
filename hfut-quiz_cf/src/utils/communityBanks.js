@@ -21,7 +21,7 @@ export function parseCommunityBank(raw,subject){
   if(!chapter||chapter.name!==q.category)throw Error('题目章节不匹配');
   ids.add(q.id);
   const clean=normalizeQuestion(q,i);
-  (bank[chapter.id]??=[]).push(withMemoryKeywords({...clean,id:q.id,lectureId:chapter.id,explanation:clean.explanation||'暂无解析',...(q.explanationCorrection?{explanationCorrection:q.explanationCorrection}:{})},subject.id,q.memoryKeywords));
+  (bank[chapter.id]??=[]).push(withMemoryKeywords({...clean,id:q.id,lectureId:chapter.id,explanation:clean.explanation||'暂无解析',...(q.explanationCorrection?{explanationCorrection:q.explanationCorrection}:{})},subject.id,q.explanationCorrection ? undefined : q.memoryKeywords));
  }
  return bank;
 }

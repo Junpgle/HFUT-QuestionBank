@@ -1031,7 +1031,7 @@ test('responsive similar-question guide stays inside phone, tablet and desktop v
     await page.setViewportSize({width:viewport.width,height:viewport.height});
     await page.evaluate(()=>localStorage.clear());
     await page.reload();
-    const guide=page.locator('[data-testid="guide-browse-similar"]');
+    const guide=page.locator('[data-testid="guide-browse-similar"]:visible');
     await expectGuideInsideViewport(page,guide,'similar-question guide at '+viewport.name);
   }
 });

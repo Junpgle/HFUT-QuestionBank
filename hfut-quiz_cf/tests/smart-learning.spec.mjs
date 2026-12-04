@@ -1084,3 +1084,35 @@ test('mobile infinite cram keeps stem and toolbar geometry stable through reveal
   expect(await measure()).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('mobile infinite cram correction dialog keeps submit reachable above ratings',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.addInitScript(()=>localStorage.setItem('user_info',JSON.stringify({id:'correction-test',username:'TestUser'})));
+  await page.goto(url);
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  await page.getByRole('button',{name:/正确选项甲/}).click();
+  await button(page,'反馈勘误').click();
+  const dialog=page.getByRole('dialog',{name:'提交题目勘误'});
+  await expect(dialog).toBeVisible();
+  const submit=dialog.getByRole('button',{name:'提交勘误',exact:true});
+  const scroller=dialog.getByTestId('correction-form-scroll');
+  await expect(submit).toBeDisabled();
+  await dialog.getByPlaceholder('请填写可直接替换原解析的内容').fill('测试更正后的完整解析');
+  await dialog.getByPlaceholder('说明错误之处，并尽量提供学习通原始判分、教材或课件依据').fill('测试教材依据');
+  await dialog.getByRole('checkbox',{name:/我单独同意/}).check();
+  await expect(submit).toBeEnabled();
+  for(const viewport of [{width:375,height:667},{width:390,height:844},{width:430,height:932}]){
+    await page.setViewportSize(viewport);
+    await scroller.evaluate(el=>el.scrollTop=el.scrollHeight);
+    await expect.poll(()=>submit.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+    })).toBeTruthy();
+    await submit.click({trial:true});
+  }
+  await dialog.getByRole('button',{name:'关闭勘误'}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+  await expect(button(page,'记得')).toBeVisible();
+});

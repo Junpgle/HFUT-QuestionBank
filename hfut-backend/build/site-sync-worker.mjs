@@ -1837,16 +1837,3165 @@ var require_dist = __commonJS({
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 
+// src/contribution-rate-limit.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+import { isIP } from "node:net";
+var userPaths = /* @__PURE__ */ new Set(["/api/bank-contributions", "/api/bank-contributions/append", "/api/bank-contributions/cancel"]);
+function contributionRateScope(path, method) {
+  if (method === "OPTIONS") return null;
+  if (userPaths.has(path)) return "user";
+  if (path === "/api/bank-contribution-jobs") return "jobs";
+  return null;
+}
+__name(contributionRateScope, "contributionRateScope");
+async function checkLimit(c, binding2, key) {
+  try {
+    const limiter = c.env?.[binding2];
+    if (typeof limiter?.limit !== "function") throw Error("missing rate limit binding");
+    const result = await limiter.limit({ key });
+    if (typeof result?.success !== "boolean") throw Error("invalid rate limit response");
+    if (result.success) return null;
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", "60");
+    return c.json({ error: "\u9898\u5E93\u6295\u7A3F\u8BF7\u6C42\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7EA6 1 \u5206\u949F\u540E\u91CD\u8BD5\u3002", code: "CONTRIBUTION_RATE_LIMITED", retryAfter: 60 }, 429);
+  } catch {
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", "60");
+    return c.json({ error: "\u9898\u5E93\u6295\u7A3F\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", code: "CONTRIBUTION_RATE_LIMIT_UNAVAILABLE", retryAfter: 60 }, 503);
+  }
+}
+__name(checkLimit, "checkLimit");
+async function checkContributionIp(c, scope) {
+  if (!scope) return null;
+  const ip = String(c.req.header("CF-Connecting-IP") || "").trim();
+  return checkLimit(c, "QBANK_CONTRIBUTION_IP_LIMIT", "qbank:" + scope + ":" + (isIP(ip) ? ip.toLowerCase() : "unknown"));
+}
+__name(checkContributionIp, "checkContributionIp");
+async function checkContributionUser(c, scope, userId2) {
+  if (scope !== "user") return null;
+  if (!Number.isSafeInteger(userId2) || userId2 <= 0) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "\u767B\u5F55\u72B6\u6001\u65E0\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+  }
+  return checkLimit(c, "QBANK_CONTRIBUTION_USER_LIMIT", "qbank:user:" + userId2);
+}
+__name(checkContributionUser, "checkContributionUser");
+
+// ../hfut-quiz_cf/src/utils/supplementIds.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var LEGACY_TARGETS = ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics", "microfilm", "hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti", "cql-hanzi", "cql-career", "cql-sociology"];
+var isContributionTarget = /* @__PURE__ */ __name((s) => typeof s === "string" && (LEGACY_TARGETS.includes(s) || /^community-[a-f0-9]{32}$/.test(s)), "isContributionTarget");
+var supplementSubject = /* @__PURE__ */ __name((id) => {
+  const m = typeof id === "string" && id.match(/^SUP-([a-z0-9-]+)-([a-f0-9]{32})-Q([1-9]\d*)$/);
+  return m && isContributionTarget(m[1]) ? m[1] : null;
+}, "supplementSubject");
+var supplementBelongs = /* @__PURE__ */ __name((subject, id) => !!subject && supplementSubject(id) === subject, "supplementBelongs");
+
+// src/bank-contributions.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// src/contribution-dispatch.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var endpoint = "https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/bank-contributions.yml/dispatches";
+var pause = /* @__PURE__ */ __name((ms) => new Promise((resolve) => setTimeout(resolve, ms)), "pause");
+var header = /* @__PURE__ */ __name((r, name) => r.headers?.get?.(name) ?? null, "header");
+function classify(r) {
+  const status = r.status, retryAfter = header(r, "retry-after");
+  if (status >= 300 && status < 400) return { reason: "redirect_rejected", retryable: false };
+  if (status === 429 || status === 403 && (retryAfter !== null || header(r, "x-ratelimit-remaining") === "0")) return { reason: "rate_limited", retryable: true, retryAfter, reset: header(r, "x-ratelimit-reset") };
+  if (status === 401) return { reason: "invalid_credentials", retryable: false };
+  if (status === 403) return { reason: "forbidden", retryable: false };
+  if (status === 404) return { reason: "workflow_or_access_not_found", retryable: false };
+  if (status === 408 || status >= 500) return { reason: "upstream_unavailable", retryable: true };
+  return { reason: "request_rejected", retryable: false };
+}
+__name(classify, "classify");
+function retryDelay(failure, attempt, now) {
+  const fallback = Math.min(500 * 2 ** (attempt - 1), 3e3);
+  if (failure.retryAfter != null) {
+    const numeric = Number(failure.retryAfter);
+    const delay = Number.isFinite(numeric) ? numeric * 1e3 : Date.parse(failure.retryAfter) - now;
+    return Number.isFinite(delay) ? Math.max(fallback, delay) : Infinity;
+  }
+  if (failure.reset && Number.isFinite(Number(failure.reset))) return Math.max(fallback, Number(failure.reset) * 1e3 - now);
+  return failure.reason === "rate_limited" ? Infinity : fallback;
+}
+__name(retryDelay, "retryDelay");
+async function dispatchBankContribution(env2, fetcher = (url2, options) => globalThis.fetch(url2, options), { sleep = pause, now = Date.now, logger = console } = {}) {
+  const token = env2?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
+  const log = /* @__PURE__ */ __name((reason, attempt, status = null, details = {}) => logger.warn("[bank-contributions] workflow dispatch", { reason, attempt, status, ...details }), "log");
+  if (typeof token !== "string" || !token.trim()) {
+    log("missing_token", 0);
+    return "manual";
+  }
+  const deadline = now() + 12e3;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const remaining = deadline - now();
+    if (remaining <= 0) break;
+    let failure, status = null, details = {};
+    try {
+      const r = await fetcher(endpoint, {
+        // Older Workers reject redirect:'error' before sending any request. Never follow a redirect carrying the PAT.
+        method: "POST",
+        redirect: "manual",
+        signal: AbortSignal.timeout(Math.max(1, Math.min(5e3, Math.floor(remaining)))),
+        headers: { Authorization: "Bearer " + token.trim(), Accept: "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Qbank-contribution-dispatch" },
+        body: JSON.stringify({ ref: "main" })
+      });
+      if (r.ok) return "requested";
+      status = r.status;
+      failure = classify(r);
+    } catch (error) {
+      const errorName = typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,31}$/.test(error.name) ? error.name : "Error";
+      const causeCode = typeof error?.cause?.code === "string" && /^[A-Z0-9_]{1,32}$/.test(error.cause.code) ? error.cause.code : null;
+      failure = { reason: errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "network_error", retryable: true };
+      details = { errorName, ...causeCode ? { causeCode } : {} };
+    }
+    log(failure.reason, attempt, status, details);
+    if (!failure.retryable || attempt === 5) break;
+    const delay = retryDelay(failure, attempt, now());
+    if (!Number.isFinite(delay) || delay > 3e3 || now() + delay >= deadline) break;
+    await sleep(delay);
+  }
+  return "manual";
+}
+__name(dispatchBankContribution, "dispatchBankContribution");
+
+// src/community-registry.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/config/community-banks.json
+var community_banks_default = [
+  {
+    id: "community-255440ba8b6249f6b30c9bd1c885b5bc",
+    name: "\u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB",
+    shortName: "\u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB",
+    category: "\u601D\u60F3\u653F\u6CBB",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 988 \u9053\u9898",
+    file: "community-255440ba8b6249f6b30c9bd1c885b5bc.json",
+    questionCount: 988,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "Junpgle",
+    source: "\u5B66\u4E60\u901A\u9898\u5E93 \xB7 \u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB 2024\u81EA\u6D4B",
+    license: "\u540C\u610F",
+    schemaVersion: 1
+  },
+  {
+    id: "community-e4bcc98ec80a40379c52b4620faa08df",
+    name: "\u5F62\u52BF\u4E0E\u653F\u7B56 5",
+    shortName: "\u5F62\u52BF\u4E0E\u653F\u7B56 5",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 798 \u9053\u9898",
+    file: "community-e4bcc98ec80a40379c52b4620faa08df.json",
+    questionCount: 798,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "Junpgle",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u5F62\u52BF\u4E0E\u653F\u7B56 \xB7 2026\u79CB",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-77c180942b2e45c29e217715a133685e",
+    name: "\u62BD\u8C61\u827A\u672F\u5B66",
+    shortName: "\u62BD\u8C61\u827A\u672F\u5B66",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 447 \u9053\u9898",
+    file: "community-77c180942b2e45c29e217715a133685e.json",
+    questionCount: 447,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "newma",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u62BD\u8C61\u827A\u672F\u5B66",
+    license: "\u65E0\u8BF4\u660E",
+    schemaVersion: 1
+  },
+  {
+    id: "community-155b151edb752fe7c9824a8ee154d89b",
+    name: "\u6570\u5B57\u5F71\u89C6\u7F16\u5BFC\u4E0E\u5236\u4F5C",
+    shortName: "\u6570\u5B57\u5F71\u89C6\u7F16\u5BFC\u4E0E\u5236\u4F5C",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 495 \u9053\u9898",
+    file: "community-155b151edb752fe7c9824a8ee154d89b.json",
+    questionCount: 495,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "suiwint",
+    source: "\u5B66\u4E60\u901A",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-7b3b964324dc482994d854e41bba094d",
+    name: "\u6F2B\u753B\u827A\u672F\u6B23\u8D4F\u4E0E\u521B\u4F5C",
+    shortName: "\u6F2B\u753B\u827A\u672F\u6B23\u8D4F\u4E0E\u521B\u4F5C",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 344 \u9053\u9898",
+    file: "community-7b3b964324dc482994d854e41bba094d.json",
+    questionCount: 344,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u8F7B\u7FBD",
+    source: "\u5B66\u4E60\u901A\u6155\u8BFE",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-987df2f3acbf3f0aa306c396847533ec",
+    name: "\u5730\u5B66\u666F\u89C2\u63A2\u79D8\xB7\u5BA1\u7F8E\xB7\u6587\u5316",
+    shortName: "\u5730\u5B66\u666F\u89C2\u63A2\u79D8",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 338 \u9053\u9898",
+    file: "community-987df2f3acbf3f0aa306c396847533ec.json",
+    questionCount: 338,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5730\u5B66\u666F\u89C2\u53CA\u5176\u7C7B\u578B"
+      },
+      {
+        id: 3,
+        name: "\u5CA9\u6EB6\u6D1E\u7A74\u7F8E\u4E4B\u81EA\u7136\u521B\u610F"
+      },
+      {
+        id: 4,
+        name: "\u8D64\u58C1\u4E39\u5D16\u7684\u79D8\u5BC6"
+      },
+      {
+        id: 5,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u98DE\u817E\u7011\u5E03"
+      },
+      {
+        id: 6,
+        name: "\u5730\u9707\u4E0E\u706B\u5C71\u7684\u9988\u8D60"
+      },
+      {
+        id: 7,
+        name: "\u795E\u97F5\u6E56\u6CCA"
+      },
+      {
+        id: 8,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u6C69\u6C69\u6CC9\u6C34"
+      },
+      {
+        id: 9,
+        name: "\u5CF0\u5CE6\u4E09\u7F8E"
+      },
+      {
+        id: 10,
+        name: "\u4EBA\u5C71\u5171\u751F\u7684\u6587\u5316\u4F20\u627F"
+      },
+      {
+        id: 11,
+        name: "\u5730\u5B66\u666F\u89C2\u8D4F\u6790\u4E4B\u5929\u65F6\u5730\u5229\u4EBA\u548C"
+      },
+      {
+        id: 12,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u60A0\u60A0\u6E56\u6C34"
+      },
+      {
+        id: 13,
+        name: "\u7011\u5E03\u4EBA\u6587\u610F\u8C61"
+      },
+      {
+        id: 14,
+        name: "\u96C5\u4E39\u4EBA\u6587\u6DB5\u4E7E\u5764"
+      },
+      {
+        id: 15,
+        name: "\u4F55\u4E3A3N\u65C5\u6E38\uFF1F"
+      },
+      {
+        id: 16,
+        name: "\u7011\u5E03\u7EC4\u666F\u4E0E\u89C2\u666F"
+      },
+      {
+        id: 17,
+        name: "\u60A0\u7136\u6CC9\u6C34"
+      },
+      {
+        id: 18,
+        name: "\u5730\u9707\u53CA\u706B\u5C71\u6587\u5316\u6F2B\u8C08"
+      },
+      {
+        id: 19,
+        name: "3N\u65C5\u884C\u4E4B\u957F\u767D\u5C71\u5929\u6C60"
+      },
+      {
+        id: 20,
+        name: "\u5DCD\u5DCD\u7109\u5C71\u4F55\u5904\u6765"
+      },
+      {
+        id: 21,
+        name: "\u6BC1\u706D\u8FD8\u662F\u91CD\u751F\uFF1F"
+      },
+      {
+        id: 22,
+        name: "\u795E\u79D8\u96C5\u4E39"
+      },
+      {
+        id: 23,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u9B54\u5E7B\u96C5\u4E39"
+      },
+      {
+        id: 24,
+        name: "\u63ED\u79D8\u98CE\u666F\u77F3\u7684\u5F62\u6210"
+      },
+      {
+        id: 25,
+        name: "\u795E\u5947\u7011\u5E03"
+      },
+      {
+        id: 26,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u81EA\u7136\u4E0E\u4EBA\u6587\u5185\u6DB5"
+      },
+      {
+        id: 27,
+        name: "\u4E39\u971E\u4EBA\u6587\u6F2B\u8C08"
+      },
+      {
+        id: 28,
+        name: "\u4EBA\u5C71\u878D\u5408\u7684\u6587\u5316\u8F89\u714C"
+      },
+      {
+        id: 29,
+        name: "\u6DF1\u9083\u5CE1\u8C37\u4E4B\u79D8"
+      },
+      {
+        id: 30,
+        name: "\u6E56\u6CCA\u4EBA\u6587\u8DA3\u8C08"
+      },
+      {
+        id: 31,
+        name: "\u5CA9\u6EB6\u4E0E\u6D1E\u7A74\u63A2\u79D8"
+      },
+      {
+        id: 32,
+        name: "\u8D4F\u77F3\u6587\u5316\u5947\u8C08"
+      },
+      {
+        id: 33,
+        name: "\u5CE1\u8C37\u8D4F\u6790\u6587\u5316\u5947\u8C08"
+      },
+      {
+        id: 34,
+        name: "\u6CC9\u6C34\u4EBA\u6587"
+      },
+      {
+        id: 35,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u5929\u7136\u96D5\u7422"
+      },
+      {
+        id: 36,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u5929\u7136\u8BBE\u8BA1"
+      },
+      {
+        id: 37,
+        name: "\u4E39\u971E\u4E4B\u7F8E\u96BE\u5E38\u6001"
+      },
+      {
+        id: 38,
+        name: "\u6CC9\u6C34\u8DA3\u8C08"
+      },
+      {
+        id: 39,
+        name: "\u9759\u611F\u5CE1\u8C37\u4E4B\u9B45"
+      },
+      {
+        id: 40,
+        name: "\u5CA9\u6D1E\u7684\u4EBA\u6587\u6F14\u7ECE"
+      },
+      {
+        id: 41,
+        name: "\u4EC1\u8005\u4E50\u5C71"
+      },
+      {
+        id: 42,
+        name: "\u5CA9\u6D1E\u7684\u8BB0\u5FC6"
+      },
+      {
+        id: 43,
+        name: "\u5BFC\u5B66"
+      },
+      {
+        id: 44,
+        name: "\u77F3\u6587\u96C5\u97F5\u77E5\u591A\u5C11"
+      },
+      {
+        id: 45,
+        name: "\u98CE\u666F\u77F3\u4EF7\u503C\u9274\u8D4F\u56DB\u5B57\u8BC0"
+      }
+    ],
+    contributor: "\u7696\u5C81\u7237",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B",
+    license: "\u5141\u8BB8\u975E\u5546\u4E1A\u516C\u5F00\u5206\u4EAB",
+    schemaVersion: 1
+  },
+  {
+    id: "community-b34ff4c767024c56841825ef53046ac6",
+    name: "\u6C49\u8BED\u7EFC\u5408\u80FD\u529B\u5B9E\u8BAD",
+    shortName: "\u6C49\u8BED\u7EFC\u5408\u80FD\u529B\u5B9E\u8BAD",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 219 \u9053\u9898",
+    file: "community-b34ff4c767024c56841825ef53046ac6.json",
+    questionCount: 219,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u516D\u5341\u5143",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-98bb8896f4f400b0f2858590e97f6140",
+    name: "\u5927\u5B66\u7F8E\u80B2\uFF08\u540C\u6D4E\u5927\u5B66\u7248\uFF09",
+    shortName: "\u5927\u5B66\u7F8E\u80B2\uFF08\u540C\u6D4E\u5927\u5B66\u7248\uFF09",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 172 \u9053\u9898",
+    file: "community-98bb8896f4f400b0f2858590e97f6140.json",
+    questionCount: 172,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "leisure",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9",
+    name: "\u5B8B\u5D07\u5BFC\u6F14\u6559\u4F60\u62CD\u6444\u5FAE\u7535\u5F71",
+    shortName: "\u5FAE\u7535\u5F71",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u6155\u8BFE",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F3AC}",
+    description: "\u5B66\u4E60\u901A \xB7 \u5B66\u751F\u81EA\u6D4B \xB7 364 \u9053\u9898\uFF0C\u5305\u542B\u4E94\u79CD\u9898\u578B",
+    file: "community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json",
+    questionCount: 364,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u6761\u5C0F\u6761",
+    source: "\u5B66\u4E60\u901A\xB7\u5B66\u751F\u81EA\u6D4B",
+    license: "\u516C\u5F00\u8F6C\u8F7D\u8BB8\u53EF\u672A\u72EC\u7ACB\u6838\u5B9E",
+    schemaVersion: 1,
+    microfilmBank: true,
+    legacySubjectId: "microfilm"
+  },
+  {
+    id: "community-8b26474390b446aaeaa89abade301fd5",
+    name: "\u4E2D\u534E\u4F20\u7EDF\u6587\u5316\u4E4B\u620F\u66F2\u7470\u5B9D",
+    shortName: "\u4E2D\u534E\u4F20\u7EDF\u6587\u5316\u4E4B\u620F\u66F2\u7470\u5B9D",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 249 \u9053\u9898",
+    file: "community-8b26474390b446aaeaa89abade301fd5.json",
+    questionCount: 249,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5C1A\u957F\u8363\u8BF4\u4EAC\u5267\u53D1\u5C55\uFF1A \u4F20\u627F\u4E0D\u79BB\u8C31\uFF0C\u521B\u65B0\u4E0D\u79BB\u5B97"
+      },
+      {
+        id: 3,
+        name: "\u620F\u66F2\u97F3\u4E50\u7684\u521B\u65B0\uFF1A \u5D2D\u65B0\u89C1\u89E3\u7684\u5F00\u62D3\u4E4B\u4E3E"
+      },
+      {
+        id: 4,
+        name: "\u620F\u66F2\u97F3\u4E50\u7684\u4EF7\u503C\uFF1A \u6C11\u65CF\u4F20\u627F\u7684\u7A7A\u7075\u4E4B\u7F8E"
+      },
+      {
+        id: 5,
+        name: "\u620F\u66F2\u4E4B\u4E0A\u7684\u601D\u8003\uFF1A \u7E41\u8363\u5E02\u573A\u4E0B\u5E94\u8BE5\u8FFD\u6C42\u4EC0\u4E48\u6837\u7684\u827A\u672F\uFF1F"
+      },
+      {
+        id: 6,
+        name: "\u620F\u66F2\u58F0\u8154\u7684\u56F0\u5883\uFF1A \u90FD\u5E02\u8FDB\u7A0B\u7684\u4E61\u97F3\u9690\u6CA1"
+      },
+      {
+        id: 7,
+        name: "\u674E\u6811\u5EFA\u8C08\u8C6B\u5267\u53D1\u5C55\uFF1A \u5FC3\u9178\u5B66\u827A\u59CB\uFF0C\u670D\u52A1\u767E\u59D3\u7EC8"
+      },
+      {
+        id: 8,
+        name: "\u620F\u66F2\u6D41\u6D3E\u7684\u675F\u7F1A\uFF1A \u72ED\u9698\u8BA4\u8BC6\u7684\u53D1\u5C55\u5C40\u4FC3"
+      },
+      {
+        id: 9,
+        name: "\u6C88\u94C1\u6885\u8BB2\u5DDD\u5267\u58F0\u8154\uFF1A \u7531\u6068\u8F6C\u4E3A\u7231\uFF0C\u832B\u832B\u58F0\u8154\u8DEF"
+      }
+    ],
+    contributor: "Chordilyyy",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-22a7eb221e8f0efa341a26f7b996065e",
+    name: "\u4E2D\u56FD\u540D\u753B\u4E0E\u4E2D\u534E\u6587\u5316",
+    shortName: "\u4E2D\u56FD\u540D\u753B\u4E0E\u4E2D\u534E\u6587\u5316",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 161 \u9053\u9898",
+    file: "community-22a7eb221e8f0efa341a26f7b996065e.json",
+    questionCount: 161,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5F20\u62E9\u7AEF\u4E3A\u4EC0\u4E48\u753B\u4E86\u5F88\u591A\u9A74\uFF1F"
+      },
+      {
+        id: 3,
+        name: "\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u662F\u600E\u4E48\u6D41\u4F20\u7684\u5462\uFF1F"
+      },
+      {
+        id: 4,
+        name: "\u4EC7\u82F1\u662F\u5982\u4F55\u8D70\u5411\u827A\u672F\u5DC5\u5CF0\u7684\uFF1F"
+      },
+      {
+        id: 5,
+        name: "\u201C\u8D6B\u7136\u957F\u5377\u201D\u662F\u5982\u4F55\u4F5C\u6210\u7684\uFF1F"
+      },
+      {
+        id: 6,
+        name: "\u4E7E\u9686\u7687\u5E1D\u662F\u600E\u4E48\u793C\u9047\u90CE\u4E16\u5B81\u7684\uFF1F"
+      },
+      {
+        id: 7,
+        name: "\u9EC4\u516C\u671B\u662F\u600E\u4E48\u88AB\u7275\u8FDE\u4E0B\u72F1\u7684\uFF1F"
+      },
+      {
+        id: 8,
+        name: "\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u6709\u54EA\u4E9B\u7591\u70B9\u5462\uFF1F"
+      },
+      {
+        id: 9,
+        name: "\u90CE\u4E16\u5B81\u662F\u600E\u4E48\u63CF\u7ED8\u5EB7\u4E7E\u76DB\u4E16\u7684\uFF1F"
+      },
+      {
+        id: 10,
+        name: "\u5B8B\u5FBD\u5B97\u6709\u600E\u6837\u7684\u56FD\u571F\u60C5\u6000\uFF1F"
+      },
+      {
+        id: 11,
+        name: "\u201C\u660E\u56DB\u5BB6\u201D\u6709\u7740\u600E\u6837\u7684\u7CBE\u5F69\u4EBA\u751F\uFF1F"
+      },
+      {
+        id: 12,
+        name: "\u9EC4\u516C\u671B\u4E3A\u4EC0\u4E48\u4F1A\u9009\u62E9\u201C\u5165\u9053\u201D\uFF1F"
+      },
+      {
+        id: 13,
+        name: "\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u63CF\u7ED8\u7684\u4EC5\u4EC5\u662F\u6C49\u4EE3\u5BAB\u5EF7\u5417\uFF1F"
+      },
+      {
+        id: 14,
+        name: "\u5F20\u62E9\u7AEF\u4E3A\u4EC0\u4E48\u4F1A\u753B\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u5462\uFF1F"
+      },
+      {
+        id: 15,
+        name: "\u6C74\u6881\u7684\u5E02\u4E95\u751F\u6D3B\u662F\u600E\u6837\u7684\uFF1F"
+      },
+      {
+        id: 16,
+        name: "\u5B8B\u5FBD\u5B97\u662F\u600E\u6837\u4E00\u4E2A\u7687\u5E1D\uFF1F"
+      },
+      {
+        id: 17,
+        name: "\u4E2D\u56FD\u4EBA\u5BF9\u9A6C\u6709\u7740\u600E\u6837\u7684\u611F\u60C5\uFF1F"
+      },
+      {
+        id: 18,
+        name: "\u4EC7\u82F1\u5728\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u91CC\u753B\u4E86\u4E9B\u4EC0\u4E48\uFF1F"
+      },
+      {
+        id: 19,
+        name: "\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u7684\u80CC\u540E\u6709\u54EA\u4E9B\u6545\u4E8B\u5462\uFF1F"
+      },
+      {
+        id: 20,
+        name: "\u90CE\u4E16\u5B81\u662F\u600E\u4E48\u8FDB\u5165\u6E05\u5EF7\u7684\uFF1F"
+      },
+      {
+        id: 21,
+        name: "\u300A\u5BCC\u6625\u5C71\u5C45\u56FE\u300B\u80FD\u5426\u5408\u800C\u4E3A\u4E00\uFF1F"
+      },
+      {
+        id: 22,
+        name: "\u738B\u5E0C\u5B5F\u7A76\u7ADF\u600E\u6837\u4E00\u4E2A\u4EBA\uFF1F"
+      },
+      {
+        id: 23,
+        name: "\u6E05\u4EBA\u4E3A\u4F55\u8BEF\u5224\u4E86\u300A\u5BCC\u6625\u5C71\u5C45\u56FE\u300B\u771F\u8FF9\uFF1F"
+      },
+      {
+        id: 24,
+        name: "\u300A\u5343\u91CC\u6C5F\u5C71\u56FE\u300B\u4E3A\u4EC0\u4E48\u80FD\u540D\u5782\u5343\u53E4\uFF1F"
+      },
+      {
+        id: 25,
+        name: "\u300A\u5343\u91CC\u6C5F\u5C71\u56FE\u300B\u662F\u600E\u4E48\u6D41\u4F20\u7684\uFF1F"
+      },
+      {
+        id: 26,
+        name: "\u4EC7\u82F1\u548C\u9F50\u767D\u77F3\u6709\u7740\u600E\u6837\u7684\u5F02\u540C\uFF1F"
+      }
+    ],
+    contributor: "Chordilyyy",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-fe2099edcb0e7fe97b9b60070e4c5c9a",
+    name: "\u7ED8\u753B\u91CC\u7684\u4E2D\u56FD\uFF1A\u8D70\u8FDB\u5927\u5E08\u4E0E\u7ECF\u5178",
+    shortName: "\u7ED8\u753B\u91CC\u7684\u4E2D\u56FD\uFF1A\u8D70\u8FDB\u5927\u5E08\u4E0E\u7ECF\u5178",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 206 \u9053\u9898",
+    file: "community-fe2099edcb0e7fe97b9b60070e4c5c9a.json",
+    questionCount: 206,
+    lectures: [
+      {
+        id: 1,
+        name: "\u878D\u4E60\u897F\u753B"
+      },
+      {
+        id: 2,
+        name: "\u6728\u523B\u793E\u56E2"
+      },
+      {
+        id: 3,
+        name: "\u793E\u56E2"
+      },
+      {
+        id: 4,
+        name: "\u9F50\u767D\u77F3"
+      },
+      {
+        id: 5,
+        name: "\u989C\u6587\u6A11\u3001\u6F58\u7389\u826F\u53CA\u7559\u65E5\u753B\u5BB6"
+      },
+      {
+        id: 6,
+        name: "\u73B0\u4EE3\u4E3B\u4E49\u7684\u8870\u5FAE"
+      },
+      {
+        id: 7,
+        name: "\u6D77\u6D3E\u5F62\u6210"
+      },
+      {
+        id: 8,
+        name: "\u9EC4\u5BBE\u8679"
+      },
+      {
+        id: 9,
+        name: "\u4F20\u7EDF\u4E3B\u4E49\u8005"
+      },
+      {
+        id: 10,
+        name: "\u5DE6\u7FFC\u7F8E\u672F\u5BB6\u8054\u76DF"
+      },
+      {
+        id: 11,
+        name: "\u79D1\u5B66\u4E0E\u6C11\u4E3B"
+      },
+      {
+        id: 12,
+        name: "\u80CC\u666F"
+      },
+      {
+        id: 13,
+        name: "\u5728\u6C11\u65CF\u5316\u5B9E\u8DF5\u4E2D\u7684\u753B\u5BB6\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 14,
+        name: "\u4E2D\u56FD\u827A\u672F\u5BB6\u7684\u5199\u5B9E\u4E3B\u4E49"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u534E\u72EC\u7ACB\u7F8E\u672F\u534F\u4F1A\u3001\u6797\u98CE\u7720"
+      },
+      {
+        id: 16,
+        name: "\u5B66\u6821\u53CA\u80CC\u666F"
+      },
+      {
+        id: 17,
+        name: "\u6F2B\u753B\u4E0E\u6F2B\u753B\u5BB6"
+      },
+      {
+        id: 18,
+        name: "\u4E89\u8BBA"
+      },
+      {
+        id: 19,
+        name: "\u7248\u753B\u7684\u53D8\u5316"
+      },
+      {
+        id: 20,
+        name: "\u300A\u5728\u5EF6\u5B89\u6587\u827A\u5EA7\u8C08\u4F1A\u4E0A\u7684\u8BB2\u8BDD\u300B"
+      },
+      {
+        id: 21,
+        name: "\u5B66\u6821\u53CA\u8FC1\u5F99"
+      },
+      {
+        id: 22,
+        name: "\u9C81\u8FC5\u827A\u672F\u5B66\u9662"
+      },
+      {
+        id: 23,
+        name: "\u65B0\u56FD\u753B\uFF1A\u9AD8\u5251\u7236"
+      },
+      {
+        id: 24,
+        name: "\u5168\u56FD\u7F8E\u5C55\u53CA\u5F90\u60B2\u9E3F"
+      },
+      {
+        id: 25,
+        name: "\u201C\u4E2D\u56FD\u753B\u201D\u4E00\u8BCD\u7684\u4EA7\u751F"
+      },
+      {
+        id: 26,
+        name: "\u7F8E\u672F\u601D\u60F3\u7684\u5C55\u5F00"
+      },
+      {
+        id: 27,
+        name: "\u4F20\u7EDF\u4E3B\u4E49\u601D\u60F3\u4E0E\u610F\u8BC6\u5F62\u6001"
+      },
+      {
+        id: 28,
+        name: "\u9648\u5E08\u66FE"
+      },
+      {
+        id: 29,
+        name: "\u8521\u5143\u57F9\u7684\u7F8E\u672F\u601D\u60F3"
+      },
+      {
+        id: 30,
+        name: "\u6D77\u6D3E\u753B\u5BB6"
+      },
+      {
+        id: 31,
+        name: "\u5E9E\u85B0\u7439\u4E0E\u51B3\u6F9C\u793E"
+      },
+      {
+        id: 32,
+        name: "\u9C81\u8FC5\u7684\u5DE5\u4F5C"
+      },
+      {
+        id: 33,
+        name: "\u5218\u6D77\u7C9F"
+      },
+      {
+        id: 34,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 35,
+        name: "\u56FD\u5B66\u7814\u7A76"
+      },
+      {
+        id: 36,
+        name: "\u5728\u6C11\u65CF\u5316\u5B9E\u8DF5\u4E2D\u7684\u753B\u5BB6\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 37,
+        name: "\u5F20\u5927\u5343\u53CA\u5176\u4ED6\u4F20\u7EDF\u4E3B\u4E49\u753B\u5BB6"
+      },
+      {
+        id: 38,
+        name: "\u7B2C\u4E09\u5385\u548C\u65B0\u7684\u6728\u523B\u7EC4\u7EC7"
+      },
+      {
+        id: 39,
+        name: "\u897F\u65B9\u6587\u660E\u7684\u5F71\u54CD\u4E0E\u4F20\u7EDF\u601D\u60F3\u7684\u8C03\u9002 \u56FD\u7EDF\u533A\u7684\u827A\u672F"
+      }
+    ],
+    contributor: "\u6765\u8D22",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-8b2e132409d98872a5680b9104e7d99d",
+    name: "\u5927\u56FD\u5175\u5668",
+    shortName: "\u5927\u56FD\u5175\u5668",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 200 \u9053\u9898",
+    file: "community-8b2e132409d98872a5680b9104e7d99d.json",
+    questionCount: 200,
+    lectures: [
+      {
+        id: 1,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9AD8\u5C04\u70AE\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 2,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u69B4\u5F39\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 3,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u6731\u5FB7\u5143\u5E05\u4E0E\u201C\u4E2D\u56FD\u9769\u547D\u7B2C\u4E00\u67AA\u201D"
+      },
+      {
+        id: 4,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u5C1A\u5408\u9662\u58EB\u8C08\u5E38\u89C4\u5F39\u836F\u9632\u9759\u7535\u5B89\u5168"
+      },
+      {
+        id: 5,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u4EAB\u8A89\u4E16\u754C\u7684\u56FD\u4EA763\u5F0F\u706B\u7BAD\u70AE"
+      },
+      {
+        id: 6,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6218\u7565\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 7,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u9AD8\u5C04\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 8,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA754\u5F0F\u624B\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 9,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA7125\u6BEB\u7C73\u7834\u7532\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 10,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u8BA9\u4E2D\u534E\u6C11\u65CF\u4E3A\u4E4B\u9A84\u50B2\u7684\u201C\u4E24\u5F39\u4E00\u661F\u201D"
+      },
+      {
+        id: 11,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u6A2A\u7A7A\u51FA\u4E16\u7684\u4E2D\u56FD\u201C\u672B\u654F\u5F39\u201D"
+      },
+      {
+        id: 12,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u51B2\u950B\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 13,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u738B\u54F2\u8363\u9662\u58EB\u8C08\u88C5\u7532\u9632\u62A4\u4E0E\u53CD\u88C5\u7532\u5F39\u836F\u7684\u53D1\u5C55"
+      },
+      {
+        id: 14,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u5B64\u80C6\u82F1\u96C4\u5218\u5149\u5B50\u4E0E50\u5F0F\u51B2\u950B\u67AA"
+      },
+      {
+        id: 15,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u82F1\u96C4\u673A\u67AA\u624B\u5F90\u6CFD\u8D35\u4E0E56\u5F0F\u8F7B\u673A\u67AA"
+      },
+      {
+        id: 16,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u6B65\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 17,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u672B\u654F\u5F39\u7684\u4F5C\u7528\u539F\u7406\u548C\u7ED3\u6784"
+      },
+      {
+        id: 18,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6218\u7565\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 19,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u8230\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 20,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7834\u7532\u5F39\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 21,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u8FEB\u51FB\u70AE\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 22,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA756\u5F0F\u8F7B\u673A\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 23,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9632\u7A7A\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 24,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u6C38\u624D\u9662\u58EB\u8C08\u5BFC\u5F39\u6B66\u5668\u7684\u4F5C\u6218\u539F\u7406"
+      },
+      {
+        id: 25,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u624B\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 26,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u8FEB\u51FB\u70AE\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 27,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6B65\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 28,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7A7F\u7532\u5F39\u7684\u4F5C\u7528\u539F\u7406\u548C\u7ED3\u6784"
+      },
+      {
+        id: 29,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u624B\u67AA\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 30,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u6211\u519B\u7528\u5BFC\u5F39\u6E38\u51FB\u6218\u51FB\u843D\u7F8E\u5236U-2\u9AD8\u7A7A\u4FA6\u5BDF\u673A"
+      },
+      {
+        id: 31,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u673A\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 32,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA771\u5F0F100\u6BEB\u7C73\u8131\u58F3\u7A7F\u7532\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 33,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u51B2\u950B\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 34,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6B65\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 35,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u519B\u5DE5\u6CF0\u6597\u5218\u9F0E\u7684\u8FEB\u51FB\u70AE\u60C5\u7F18"
+      },
+      {
+        id: 36,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9632\u7A7A\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 37,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u611F\u52A8\u4E2D\u56FD\u7684\u6392\u96F7\u82F1\u96C4\u675C\u5BCC\u56FD"
+      },
+      {
+        id: 38,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9AD8\u5C04\u70AE\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 39,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA7\u7EA2\u7BAD73\u53CD\u5766\u514B\u5BFC\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 40,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7A7F\u7532\u5F39\u7684\u6982\u5FF5\u548C\u53D1\u5C55\u53F2"
+      },
+      {
+        id: 41,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u69B4\u5F39\u70AE\u7684\u6982\u5FF5\u548C\u7ED3\u6784"
+      },
+      {
+        id: 42,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u9886\u5148\u4E16\u754C\u7684\u56FD\u4EA7\u7EA2\u7BAD\u7CFB\u5217\u53CD\u5766\u514B\u5BFC\u5F39"
+      },
+      {
+        id: 43,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u6D77\u4E0A\u60CA\u96F7\u56FD\u4EA7\u201C\u9E70\u51FB\u201D\u7CFB\u5217\u53CD\u8230\u5BFC\u5F39"
+      },
+      {
+        id: 44,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u89E3\u653E\u519B\u70AE\u51FB\u82F1\u56FD\u201C\u7D2B\u77F3\u82F1\u201D\u53F7\u519B\u8230"
+      },
+      {
+        id: 45,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A1974\u5E74\u897F\u6C99\u6D77\u6218\u4E2D\u201C\u5C0F\u8247\u6253\u5927\u8230\u201D"
+      },
+      {
+        id: 46,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u6C38\u624D\u9662\u58EB\u8C08\u5BFC\u5F39\u6B66\u5668\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 47,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u5766\u514B\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 48,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA756\u5F0F\u81EA\u52A8\u6B65\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 49,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u7BAD\u70AE\u7684\u7ED3\u6784\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 50,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u5730\u96F7\u7684\u6982\u5FF5\u548C\u7ED3\u6784"
+      },
+      {
+        id: 51,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u9C9C\u4E3A\u4EBA\u77E5\u7684\u4E2D\u56FD\u667A\u9020\u201C\u516B\u4E00\u5F0F\u201D\u9A6C\u6B65\u67AA"
+      },
+      {
+        id: 52,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u7BAD\u70AE\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 53,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7834\u7532\u5F39\u7684\u7ED3\u6784\u7C7B\u578B\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 54,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u8FEB\u51FB\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 55,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u673A\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 56,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u738B\u6CFD\u5C71\u9662\u58EB\u8C08\u706B\u70B8\u836F\u5728\u73B0\u4EE3\u6218\u4E89\u4E2D\u7684\u4F5C\u7528"
+      },
+      {
+        id: 57,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u624B\u67AA\u7684\u5206\u7C7B\u3001\u7ED3\u6784\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 58,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5F20\u9521\u7965\u9662\u58EB\u8C08\u7535\u5B50\u5BF9\u6297\u6280\u672F\u7684\u8FD0\u7528\u4E0E\u53D1\u5C55"
+      },
+      {
+        id: 59,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u82CF\u54F2\u5B50\u9662\u58EB\u8C08\u69B4\u5F39\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 60,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u673A\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 61,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u70AE\u6B66\u5668\u7684\u5206\u7C7B\u548C\u7279\u70B9"
+      },
+      {
+        id: 62,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA765\u5F0F\u53CC37\u6BEB\u7C73\u9AD8\u5C04\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 63,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u51B2\u950B\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 64,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u8230\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 65,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6768\u6811\u5174\u9662\u58EB\u8C08\u706B\u7BAD\u5F39\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 66,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA783\u5F0F122\u6BEB\u7C73\u69B4\u5F39\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 67,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6768\u7ECD\u537F\u9662\u58EB\u8C08\u672B\u654F\u5F39\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 68,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u5730\u96F7\u7684\u5206\u7C7B\u548C\u5E03\u96F7\u626B\u96F7\u6280\u672F"
+      },
+      {
+        id: 69,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u4E0E\u56FD\u4EA74-25\u81EA\u884C\u9AD8\u70AE"
+      },
+      {
+        id: 70,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 71,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA785\u5F0F\u51B2\u950B\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 72,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA772\u5F0F\u53CD\u5766\u514B\u5730\u96F7\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 73,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u672B\u654F\u5F39\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 74,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u5766\u514B\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u548C\u4F5C\u7528\u539F\u7406"
+      },
+      {
+        id: 75,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u5BF9\u5370\u81EA\u536B\u53CD\u51FB\u6218\u4E2D\u7684\u56FD\u4EA756\u5F0F\u706B\u7BAD\u7B52"
+      },
+      {
+        id: 76,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5F20\u9521\u7965\u9662\u58EB\u8C08\u5BF9...\u9632\u7A7A\u5BFC\u5F39\u6B66\u5668\u7CFB\u7EDF\u4E2D\u7684\u5E94\u7528"
+      },
+      {
+        id: 77,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA782\u5F0F130\u6BEB\u7C73\u706B\u7BAD\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 78,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA782\u6BEB\u7C73\u8FEB\u51FB\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      }
+    ],
+    contributor: "\u8D77\u7ACB",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-907b817b0d9e9aa903ed79d8006624b0",
+    name: "\u4E66\u6CD5\u9274\u8D4F",
+    shortName: "\u4E66\u6CD5\u9274\u8D4F",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 305 \u9053\u9898",
+    file: "community-907b817b0d9e9aa903ed79d8006624b0.json",
+    questionCount: 305,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u52A0\u52D2\u6BD4\u6C34\u7A3B",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-538f00090bbd1b1402e034d8f5ed0121",
+    name: "\u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    shortName: "\u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 429 \u9053\u9898",
+    file: "community-538f00090bbd1b1402e034d8f5ed0121.json",
+    questionCount: 429,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "SaltGardenia",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    license: "\u7528\u6237\u6295\u7A3F\u5E76\u540C\u610F\u516C\u5F00\u5171\u4EAB\uFF08\u9898\u5E93\u6765\u6E90\u672A\u58F0\u660E\u5F00\u653E\u8BB8\u53EF\uFF09",
+    schemaVersion: 1
+  },
+  {
+    id: "community-716b885920a24ff7bbb9957255ab83fb",
+    name: "\u65B0\u4E2D\u56FD\u53F2",
+    shortName: "\u65B0\u4E2D\u56FD\u53F2",
+    category: "\u4E13\u4E1A\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 689 \u9053\u9898",
+    file: "community-716b885920a24ff7bbb9957255ab83fb.json",
+    questionCount: 689,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u534F\u5546\u6C11\u4E3B"
+      },
+      {
+        id: 3,
+        name: "\u6C11\u65CF\u81EA\u8C6A\u611F\u548C\u7231\u56FD\u4E3B\u4E49\u60C5\u6000\u6210\u4E3A\u65B0\u793E\u4F1A\u6F6E\u6D41"
+      },
+      {
+        id: 4,
+        name: "\u5B8F\u89C2\u8C03\u63A7\u7B49\u6539\u9769\u4E3E\u63AA\u4E0E\u5B9E\u884C\u5206\u7A0E\u5236"
+      },
+      {
+        id: 5,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u521D\u7EA7\u9636\u6BB5\u7406\u8BBA\u548C\u515A\u7684\u57FA\u672C\u8DEF\u7EBF\u7684\u5236\u5B9A"
+      },
+      {
+        id: 6,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u65F6\u4EE3\u80CC\u666F"
+      },
+      {
+        id: 7,
+        name: "\u56FD\u6C11\u7ECF\u6D4E\u548C\u653F\u6CBB\u5173\u7CFB\u7684\u8C03\u6574"
+      },
+      {
+        id: 8,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u5B9E\u73B0\u91CD\u5927\u8FDB\u5C55 \u6269\u5927\u4E2D\u7B49\u6536\u5165\u7FA4\u4F53"
+      },
+      {
+        id: 9,
+        name: "\u5728\u4E25\u5CFB\u8003\u9A8C\u4E2D\u6DF1\u5316\u6539\u9769\u5F00\u653E \u4E2D\u5171\u5341\u4E09\u5C4A\u56DB\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 10,
+        name: "\u5168\u9762\u603B\u7ED3\u515A\u7684\u767E\u5E74\u594B\u6597\u91CD\u5927\u6210\u5C31\u548C\u5386\u53F2\u7ECF\u9A8C"
+      },
+      {
+        id: 11,
+        name: "\u540C\u5468\u8FB9\u56FD\u5BB6\u53CB\u597D\u5173\u7CFB\u4E0D\u65AD\u6DF1\u5316"
+      },
+      {
+        id: 12,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u7684\u63D0\u51FA"
+      },
+      {
+        id: 13,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u5B9E\u73B0\u91CD\u5927\u8FDB\u5C55"
+      },
+      {
+        id: 14,
+        name: "\u7F14\u7ED3\u300A\u4E2D\u82CF\u53CB\u597D\u540C\u76DF\u4E92\u52A9\u6761\u7EA6\u300B"
+      },
+      {
+        id: 15,
+        name: "\u6210\u529F\u4E3E\u529E\u5317\u4EAC\u5965\u8FD0\u4F1A\u3001\u6B8B\u5965\u4F1A\u548C\u4E0A\u6D77\u4E16\u535A\u4F1A"
+      },
+      {
+        id: 16,
+        name: "\u897F\u90E8\u5927\u5F00\u53D1\u6218\u7565"
+      },
+      {
+        id: 17,
+        name: "\u300A\u8BBA\u5341\u5927\u5173\u7CFB\u300B\u7684\u53D1\u8868"
+      },
+      {
+        id: 18,
+        name: "\u6539\u9769\u5F00\u653E\u7684\u521D\u6B65\u5C55\u5F00"
+      },
+      {
+        id: 19,
+        name: "\u521D\u6B65\u5EFA\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236"
+      },
+      {
+        id: 20,
+        name: "\u201C\u5927\u8DC3\u8FDB\u201D\u4E0E\u56FD\u6C11\u7ECF\u6D4E\u7684\u8C03\u6574"
+      },
+      {
+        id: 21,
+        name: "\u62E8\u4E71\u53CD\u6B63\u4EFB\u52A1\u7684\u80DC\u5229\u5B8C\u6210"
+      },
+      {
+        id: 22,
+        name: "\u4E2D\u56FD\u7279\u8272\u54F2\u5B66\u793E\u4F1A\u79D1\u5B66"
+      },
+      {
+        id: 23,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u53D6\u5F97\u4F1F\u5927\u5386\u53F2\u6027\u6210\u5C31"
+      },
+      {
+        id: 24,
+        name: "\u4E2D\u56FD\u68A6"
+      },
+      {
+        id: 25,
+        name: "\u5F00\u5C55\u7766\u90BB\u5916\u4EA4"
+      },
+      {
+        id: 26,
+        name: "\u4E2D\u5171\u5341\u4E5D\u5927"
+      },
+      {
+        id: 27,
+        name: "\u8131\u8D2B\u653B\u575A\u6218"
+      },
+      {
+        id: 28,
+        name: "\u79EF\u6781\u5F00\u5C55\u591A\u8FB9\u5916\u4EA4\u6D3B\u52A8"
+      },
+      {
+        id: 29,
+        name: "\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u4E0E\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55 \u65B0\u53D1\u5C55\u7406\u5FF5"
+      },
+      {
+        id: 30,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 31,
+        name: "\u6C11\u65CF\u533A\u57DF\u81EA\u6CBB\u5236\u5EA6\u7684\u63A8\u884C"
+      },
+      {
+        id: 32,
+        name: "\u593A\u53D6\u65B0\u65F6\u4EE3\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u4F1F\u5927\u80DC\u5229 \u4E2D\u5171\u5341\u4E5D\u5927"
+      },
+      {
+        id: 33,
+        name: "\u73B0\u4EE3\u5316\u7ECF\u6D4E\u4F53\u7CFB"
+      },
+      {
+        id: 34,
+        name: "\u300A\u5173\u4E8E\u7ECF\u6D4E\u4F53\u5236\u6539\u9769\u7684\u51B3\u5B9A\u300B"
+      },
+      {
+        id: 35,
+        name: "\u5168\u65B9\u4F4D\u5916\u4EA4\u683C\u5C40\u7684\u5F62\u6210"
+      },
+      {
+        id: 36,
+        name: "\u6B63\u786E\u5904\u7406\u4EBA\u6C11\u5185\u90E8\u77DB\u76FE\u7406\u8BBA\u7684\u63D0\u51FA"
+      },
+      {
+        id: 37,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u6838\u5FC3\u4EF7\u503C\u89C2"
+      },
+      {
+        id: 38,
+        name: "\u65B0\u4E2D\u56FD70\u591A\u5E74\u7684\u8F89\u714C\u6210\u5C31\u4E0E\u5B9D\u8D35\u7ECF\u9A8C"
+      },
+      {
+        id: 39,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u653F\u6CBB\u5236\u5EA6\u7684\u786E\u7ACB"
+      },
+      {
+        id: 40,
+        name: "\u65B0\u65F6\u4EE3\u7684\u594B\u6597\u76EE\u6807\u4E0E\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u7684\u6218\u7565\u90E8\u7F72"
+      },
+      {
+        id: 41,
+        name: "\u6CBB\u7406\u6574\u987F"
+      },
+      {
+        id: 42,
+        name: "\u79D1\u6559\u5174\u56FD\u6218\u7565"
+      },
+      {
+        id: 43,
+        name: "\u73AF\u4FDD\u7763\u5BDF"
+      },
+      {
+        id: 44,
+        name: "\u7956\u56FD\u7EDF\u4E00\u5927\u4E1A\u7684\u65B0\u8FDB\u5C55"
+      },
+      {
+        id: 45,
+        name: "\u52A0\u5927\u73AF\u5883\u4FDD\u62A4\u529B\u5EA6"
+      },
+      {
+        id: 46,
+        name: "\u53EF\u6301\u7EED\u53D1\u5C55\u6218\u7565"
+      },
+      {
+        id: 47,
+        name: "\u6CA1\u6536\u5B98\u50DA\u8D44\u672C\uFF0C\u5EFA\u7ACB\u56FD\u8425\u7ECF\u6D4E"
+      },
+      {
+        id: 48,
+        name: "\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u5236\u5EA6\u4F18\u52BF"
+      },
+      {
+        id: 49,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u6539\u9020\u7684\u80DC\u5229\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 50,
+        name: "\u5168\u9762\u4ECE\u4E25\u6CBB\u515A\u6210\u6548\u5353\u8457 \u4E2D\u5171\u5341\u516B\u5C4A\u516D\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 51,
+        name: "\u515A\u7684\u4E8C\u5341\u5927\u7684\u53EC\u5F00\u548C\u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174 \u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174"
+      },
+      {
+        id: 52,
+        name: "\u7EDF\u4E00\u5927\u9646\u4E0E\u5EFA\u7ACB\u5404\u7EA7\u4EBA\u6C11\u653F\u6743"
+      },
+      {
+        id: 53,
+        name: "\u6297\u7F8E\u63F4\u671D\uFF0C\u4FDD\u5BB6\u536B\u56FD"
+      },
+      {
+        id: 54,
+        name: "\u63D0\u51FA\u6784\u5EFA\u793E\u4F1A\u4E3B\u4E49\u548C\u8C10\u793E\u4F1A\u6218\u7565\u76EE\u6807"
+      },
+      {
+        id: 55,
+        name: "\u53CD\u53F3\u6597\u4E89\u53CA\u5176\u6269\u5927\u5316"
+      },
+      {
+        id: 56,
+        name: "\u7EFF\u6C34\u9752\u5C71\u5C31\u662F\u91D1\u5C71\u94F6\u5C71"
+      },
+      {
+        id: 57,
+        name: "\u5F62\u6210\u4E86\u5168\u65B9\u4F4D\u3001\u591A\u5C42\u4F19\u3001\u89C1\u9886\u57DF\u7684\u5BF9\u5916\u5F00\u653E\u683C\u5C40"
+      },
+      {
+        id: 58,
+        name: "\u81EA\u4E3B\u521B\u65B0\u80FD\u529B\u5F97\u5230\u52A0\u5F3A"
+      },
+      {
+        id: 59,
+        name: "\u593A\u53D6\u5168\u9762\u5EFA\u6210\u793E\u4F1A\u4E3B\u4E49\u73B0\u4EE3\u5316\u5F3A\u56FD\u65B0\u80DC\u5229"
+      },
+      {
+        id: 60,
+        name: "1982\u5E74\u5BAA\u6CD5"
+      },
+      {
+        id: 61,
+        name: "\u5168\u9762\u6DF1\u5316\u6539\u9769\u53D6\u5F97\u91CD\u5927\u7A81\u7834 \u4E2D\u5171\u5341\u516B\u5C4A\u4E09\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 62,
+        name: "\u63A8\u52A8\u793E\u4F1A\u4E3B\u4E49\u6587\u5316\u5927\u53D1\u5C55\u5927\u7E41\u8363"
+      },
+      {
+        id: 63,
+        name: "\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u5B8F\u4F1F\u76EE\u6807\u548C\u65B0\u8981\u6C42"
+      },
+      {
+        id: 64,
+        name: "\u79EF\u6781\u5F00\u5C55\u591A\u8FB9\u5916\u4EA4"
+      },
+      {
+        id: 65,
+        name: "\u8131\u8D2B\u653B\u575A\u53D6\u5F97\u5168\u9762\u80DC\u5229"
+      },
+      {
+        id: 66,
+        name: "\u52A0\u5FEB\u8F6C\u53D8\u7ECF\u6D4E\u53D1\u5C55\u65B9\u5F0F"
+      },
+      {
+        id: 67,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u76EE\u6807\u5982\u671F\u5B9E\u73B0"
+      },
+      {
+        id: 68,
+        name: "\u65B0\u4E2D\u56FD70\u591A\u5E74\u7684\u594B\u6597\u5386\u7A0B\u53CA\u5176\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 69,
+        name: "\u4E2D\u5171\u516B\u5927\u8DEF\u7EBF\u7684\u5236\u5B9A"
+      },
+      {
+        id: 70,
+        name: "\u901A\u8FC7\u300A\u5173\u4E8E\u515A\u7684\u767E\u5E74\u594B\u6597\u91CD\u5927\u6210\u5C31\u548C\u5386\u53F2\u7ECF\u9A8C\u7684\u51B3\u8BAE\u300B"
+      },
+      {
+        id: 71,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u57FA\u672C\u7ECF\u6D4E\u5236\u5EA6\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 72,
+        name: "\u8131\u79BB\u5B9E\u9645\u7684\u201C\u5927\u8DC3\u8FDB\u201D"
+      },
+      {
+        id: 73,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u5EFA\u8BBE\u9053\u8DEF\u63A2\u7D22\u7684\u826F\u597D\u5F00\u7AEF"
+      },
+      {
+        id: 74,
+        name: "\u5168\u9762\u4F9D\u6CD5\u6CBB\u56FD\u8FC8\u51FA\u91CD\u5927\u6B65\u4F10 \u4E2D\u5171\u5341\u516B\u5C4A\u56DB\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 75,
+        name: "\u6E2F\u73E0\u6FB3\u5927\u6865"
+      },
+      {
+        id: 76,
+        name: "\u5B9E\u884C\u4EBA\u6C11\u4EE3\u8868\u5927\u4F1A\u5236\u5EA6"
+      },
+      {
+        id: 77,
+        name: "\u5168\u9762\u6DF1\u5316\u6539\u9769\u53D6\u5F97\u91CD\u5927\u7A81\u7834"
+      },
+      {
+        id: 78,
+        name: "\u51FA\u5E2D\u65E5\u5185\u74E6\u4F1A\u8BAE\u548C\u4E07\u9686\u4F1A\u8BAE"
+      },
+      {
+        id: 79,
+        name: "\u7ECF\u6D4E\u53D1\u5C55\u5B9E\u73B0\u8DE8\u8D8A"
+      },
+      {
+        id: 80,
+        name: "\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u8FDB\u5165\u65B0\u65F6\u4EE3"
+      },
+      {
+        id: 81,
+        name: "\u79EF\u6781\u5E94\u5BF92008\u5E74\u56FD\u9645\u91D1\u878D\u5371\u673A\u51B2\u51FB"
+      },
+      {
+        id: 82,
+        name: "\u52A0\u5FEB\u63A8\u8FDB\u4EE5\u6539\u5584\u6C11\u751F\u4E3A\u91CD\u70B9\u7684\u793E\u4F1A\u5EFA\u8BBE"
+      },
+      {
+        id: 83,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u4E3B\u8981\u5185\u5BB9"
+      },
+      {
+        id: 84,
+        name: "\u52A0\u5FEB\u5EFA\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236"
+      },
+      {
+        id: 85,
+        name: "\u6C11\u751F\u4E8B\u4E1A\u84EC\u52C3\u53D1\u5C55"
+      },
+      {
+        id: 86,
+        name: "\u591A\u515A\u5408\u4F5C\u548C\u653F\u6CBB\u534F\u5546\u5236\u5EA6\u7684\u65B0\u53D1\u5C55"
+      },
+      {
+        id: 87,
+        name: "\u59CB\u7EC8\u4E0D\u6E1D\u8D70\u548C\u5E73\u53D1\u5C55\u9053\u8DEF"
+      },
+      {
+        id: 88,
+        name: "\u65B0\u4E2D\u56FD\u7684\u6210\u7ACB"
+      },
+      {
+        id: 89,
+        name: "\u6539\u9769\u5F00\u653E\u548C\u73B0\u4EE3\u5316\u5EFA\u8BBE\u7684\u65B0\u5C40\u9762\uFF08\u4E0A\uFF09 \u4E2D\u5171\u5341\u4E8C\u5927"
+      },
+      {
+        id: 90,
+        name: "\u7F51\u7EDC\u7EFC\u5408\u6CBB\u7406\u4F53\u7CFB"
+      },
+      {
+        id: 91,
+        name: "\u5F00\u53D1\u5F00\u653E\u6D66\u4E1C"
+      },
+      {
+        id: 92,
+        name: "\u65B0\u65F6\u4EE3\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u7684\u6218\u7565\u5B89\u6392"
+      },
+      {
+        id: 93,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u4E3B\u8981\u5185\u5BB9 \u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 94,
+        name: "\u201C\u5F15\u8FDB\u6765\u201D\u548C\u201C\u8D70\u51FA\u53BB\u201D\u6218\u7565"
+      },
+      {
+        id: 95,
+        name: "\u201C\u4E00\u4E94\u201D\u8BA1\u5212\u7684\u5236\u5B9A\u4E0E\u5B9E\u65BD"
+      },
+      {
+        id: 96,
+        name: "\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u65B0\u8981\u6C42"
+      },
+      {
+        id: 97,
+        name: "\u786E\u7ACB\u65B0\u4E2D\u56FD\u7684\u5916\u4EA4\u65B9\u9488"
+      },
+      {
+        id: 98,
+        name: "\u4E24\u5CB8\u9886\u5BFC\u4EBA\u5386\u53F2\u6027\u4F1A\u6664"
+      },
+      {
+        id: 99,
+        name: "\u8DE8\u4E16\u7EAA\u53D1\u5C55\u6218\u7565\u7684\u5236\u5B9A\u4E0E\u5B9E\u65BD"
+      },
+      {
+        id: 100,
+        name: "\u515A\u7684\u4E8C\u5341\u5927\u7684\u53EC\u5F00\u548C\u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174"
+      },
+      {
+        id: 101,
+        name: "\u56FD\u5BB6\u5BAA\u6CD5\u65E5"
+      },
+      {
+        id: 102,
+        name: "\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u4E0E\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55"
+      },
+      {
+        id: 103,
+        name: "\u65B0\u65F6\u4EE3\u7684\u594B\u6597\u76EE\u6807\u4E0E\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u7684\u6218\u7565\u90E8\u7F72 \u4E2D\u5171\u5341\u516B\u5927"
+      },
+      {
+        id: 104,
+        name: "\u628A\u63E1\u65B0\u53D1\u5C55\u9636\u6BB5\u3001\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u3001\u6784\u5EFA\u65B0\u53D1\u5C55\u683C\u5C40\u3001\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55"
+      },
+      {
+        id: 105,
+        name: "\u515A\u548C\u56FD\u5BB6\u5DE5\u4F5C\u91CD\u70B9\u8F6C\u79FB\u4E0E\u6539\u9769\u5F00\u653E\u8D77\u6B65 \u4E2D\u5171\u5341\u4E00\u5C4A\u4E09\u4E2D\u5168\u4F1A\u5F00\u542F\u6539\u9769\u5F00\u653E\u5386\u53F2\u65B0\u65F6\u671F"
+      },
+      {
+        id: 106,
+        name: "\u4F9B\u7ED9\u4FA7\u7ED3\u6784\u6027\u6539\u9769"
+      },
+      {
+        id: 107,
+        name: "\u4FC3\u8FDB\u533A\u57DF\u3001\u57CE\u4E61\u534F\u8C03\u53D1\u5C55"
+      },
+      {
+        id: 108,
+        name: "\u4E2D\u5171\u5341\u516B\u5927"
+      },
+      {
+        id: 109,
+        name: "\u53D1\u5C55\u7A33\u5B9A\u7684\u5927\u56FD\u5173\u7CFB"
+      },
+      {
+        id: 110,
+        name: "\u4FDD\u6301\u6E2F\u6FB3\u7E41\u8363\u7A33\u5B9A\u4E0E\u7956\u56FD\u7EDF\u4E00\u8FDB\u7A0B\u7684\u63A8\u8FDB \u201C\u4E09\u4E2A\u4E0D\u53D8"
+      },
+      {
+        id: 111,
+        name: "\u8FDB\u884C\u571F\u5730\u6539\u9769\uFF0C\u5E9F\u9664\u5C01\u5EFA\u571F\u5730\u5236\u5EA6"
+      },
+      {
+        id: 112,
+        name: "\u6062\u590D\u5BF9\u6FB3\u95E8\u884C\u4F7F\u4E3B\u6743"
+      },
+      {
+        id: 113,
+        name: "\u8FDB\u884C\u6C11\u4E3B\u6539\u9769\uFF0C\u6E05\u9664\u65E7\u793E\u4F1A\u9057\u6BD2"
+      },
+      {
+        id: 114,
+        name: "\u7A33\u5B9A\u7269\u4EF7\u4E0E\u7EDF\u4E00\u8D22\u7ECF\u5DE5\u4F5C"
+      },
+      {
+        id: 115,
+        name: "\u8131\u8D2B\u653B\u575A \u6D88\u9664\u7EDD\u5BF9\u8D2B\u56F0"
+      },
+      {
+        id: 116,
+        name: "\u603B\u4F53\u56FD\u5BB6\u5B89\u5168\u89C2"
+      },
+      {
+        id: 117,
+        name: "\u65B0\u751F\u4EBA\u6C11\u653F\u6743\u7684\u5DE9\u56FA"
+      },
+      {
+        id: 118,
+        name: "\u63D0\u51FA\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u7EB2\u9886"
+      },
+      {
+        id: 119,
+        name: "\u6062\u590D\u5BF9\u9999\u6E2F\u884C\u4F7F\u4E3B\u6743"
+      },
+      {
+        id: 120,
+        name: "\u8FDB\u4E00\u6B65\u5168\u9762\u6DF1\u5316\u6539\u9769\u7684\u603B\u76EE\u6807"
+      },
+      {
+        id: 121,
+        name: "\u8FDB\u4E00\u6B65\u5168\u9762\u6DF1\u5316\u6539\u9769\u3001\u63A8\u8FDB\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 122,
+        name: "\u4F17\u5FD7\u6210\u57CE\u6218\u80DC\u4E25\u91CD\u81EA\u7136\u707E\u5BB3"
+      },
+      {
+        id: 123,
+        name: "\u79EF\u6781\u7A33\u59A5\u63A8\u8FDB\u6C11\u4E3B\u6CD5\u6CBB\u5EFA\u8BBE"
+      },
+      {
+        id: 124,
+        name: "\u4E2D\u5171\u5341\u4E09\u5927\u5BF9\u515A\u7684\u5EFA\u8BBE\u5168\u9762\u90E8\u7F72 \u63A8\u8FDB\u9886\u5BFC\u5236\u5EA6\u548C\u4F53\u5236\u7684\u6539\u9769"
+      },
+      {
+        id: 125,
+        name: "\u575A\u6301\u5728\u53D1\u5C55\u4E2D\u4FDD\u969C\u548C\u6539\u5584\u6C11\u751F"
+      },
+      {
+        id: 126,
+        name: "\u751F\u6001\u6587\u660E\u5236\u5EA6\u4F53\u7CFB"
+      },
+      {
+        id: 127,
+        name: "\u6CD5\u6CBB\u4E2D\u56FD"
+      },
+      {
+        id: 128,
+        name: "\u786E\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236\u6539\u9769\u76EE\u6807"
+      }
+    ],
+    contributor: "\u660E\u77E5",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-b4277e8542be5cef850cc9cf939a28d5",
+    name: "\u7EA2\u8272\u65C5\u6E38\u4E0E\u6587\u5316\u4F20\u627F",
+    shortName: "\u7EA2\u8272\u65C5\u6E38\u4E0E\u6587\u5316\u4F20\u627F",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 327 \u9053\u9898",
+    file: "community-b4277e8542be5cef850cc9cf939a28d5.json",
+    questionCount: 327,
+    lectures: [
+      {
+        id: 1,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 2,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 3,
+        name: "\u65E5\u672C\u5BF9\u4E2D\u56FD\u7684\u4FB5\u7565\u53CA\u5728\u534E\u66B4\u884C\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 4,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 5,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7206\u53D1\u7684\u539F\u56E0\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 6,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 7,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E03\uFF09"
+      },
+      {
+        id: 8,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 9,
+        name: "\u65E9\u671F\u63A2\u7D22\u7684\u79EF\u6781\u8FDB\u5C55\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 10,
+        name: "\u7EDF\u4E00\u8D27\u5E01 \u5EFA\u8BBE\u57FA\u7840 \u4E3A\u6218\u4E89\u505A\u51C6\u5907"
+      },
+      {
+        id: 11,
+        name: "\u5DE5\u4E1A\u5316\u7684\u4EFB\u52A1\u548C\u53D1\u5C55\u9053\u8DEF\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 12,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u53CD\u6620\u4E86\u5386\u53F2\u7684\u5FC5\u7136\u6027(\u4E00)"
+      },
+      {
+        id: 13,
+        name: "\u6C34\u4E73\u4EA4\u878D \u8C31\u5199\u67A3\u56ED\u60C5 \u4E0A"
+      },
+      {
+        id: 14,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u56FD\u5DE5\u519C\u7EA2\u519B\u5F00\u59CB\u957F\u5F81"
+      },
+      {
+        id: 16,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 17,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u81EA\u8EAB\u5EFA\u8BBE"
+      },
+      {
+        id: 18,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 19,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7684\u53D1\u5C55\u8FC7\u7A0B\u4E0E\u53D1\u626C\u4E94\u56DB\u7CBE\u795E"
+      },
+      {
+        id: 20,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 21,
+        name: "\u56FD\u6C11\u9769\u547D\u4E0E\u56FD\u5171\u5408\u4F5C\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 22,
+        name: "\u6562\u4E8E\u6597\u4E89 \u6562\u4E8E\u80DC\u5229 \u628A\u9769\u547D\u8FDB\u884C\u5230\u5E95\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 23,
+        name: "\u820D\u5C0F\u535A\u5927 \u8BA1\u51FA\u738B\u5BB6\u576A"
+      },
+      {
+        id: 24,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u5728\u5168\u56FD\u7EDF\u6CBB\u7684\u786E\u7ACB\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 25,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 26,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 27,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u5728\u5168\u56FD\u7EDF\u6CBB\u7684\u786E\u7ACB\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 28,
+        name: "\u5927\u9769\u547D\u4E2D\u7684\u4E2D\u56FD\u5171\u4EA7\u515A"
+      },
+      {
+        id: 29,
+        name: "\u201C\u7B2C\u4E8C\u6B21\u7ED3\u5408\u201D\u601D\u60F3\u7684\u63D0\u51FA\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 30,
+        name: "\u9075\u4E49\u4F1A\u8BAE"
+      },
+      {
+        id: 31,
+        name: "\u7EA2\u519B\u957F\u5F81\u7684\u80DC\u5229"
+      },
+      {
+        id: 32,
+        name: "\u65E5\u672C\u5BF9\u4E2D\u56FD\u7684\u4FB5\u7565\u53CA\u5728\u534E\u66B4\u884C\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 33,
+        name: "\u519B\u6C11\u56E2\u7ED3\u4E00\u5BB6\u4EB2"
+      },
+      {
+        id: 34,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 35,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7206\u53D1\u7684\u539F\u56E0\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 36,
+        name: "\u72F1\u4E2D\u4E4B\u96BE \u4E0A"
+      },
+      {
+        id: 37,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u53CD\u6620\u4E86\u5386\u53F2\u7684\u5FC5\u7136\u6027(\u4E8C)"
+      },
+      {
+        id: 38,
+        name: "\u5175\u9A6C\u672A\u52A8 \u7CAE\u8349\u5148\u884C \u57FA\u7840\u5148\u5174"
+      },
+      {
+        id: 39,
+        name: "\u5728\u70C8\u706B\u4E2D\u6C38\u751F \u4E0A"
+      },
+      {
+        id: 40,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 41,
+        name: "\u5DE5\u4E1A\u5316\u7684\u4EFB\u52A1\u548C\u53D1\u5C55\u9053\u8DEF\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u5173\u4E8E\u6297\u65E5\u6218\u4E89\u7684\u9886\u5BFC\u6743\u95EE\u9898"
+      },
+      {
+        id: 43,
+        name: "\u6562\u4E8E\u6597\u4E89 \u6562\u4E8E\u80DC\u5229 \u628A\u9769\u547D\u8FDB\u884C\u5230\u5E95\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 44,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u516D\uFF09"
+      },
+      {
+        id: 45,
+        name: "\u6C34\u4E73\u4EA4\u878D \u8C31\u5199\u67A3\u56ED\u60C5 \u4E0B"
+      },
+      {
+        id: 46,
+        name: "\u897F\u67CF\u5761\u7CBE\u795E"
+      },
+      {
+        id: 47,
+        name: "\u8D70\u8FDB\u5FC3\u4E2D\u7684\u5723\u5730\u2014\u2014\u897F\u67CF\u5761"
+      },
+      {
+        id: 48,
+        name: "\u7EA2\u5CA9\u7CBE\u795E \u6C38\u653E\u5149\u8292"
+      },
+      {
+        id: 49,
+        name: "\u8D76\u8003\u6C38\u8FDC\u5728\u8DEF\u4E0A"
+      },
+      {
+        id: 50,
+        name: "\u5EF6\u5B89\u7CBE\u795E \u5386\u4E45\u5F25\u65B0"
+      },
+      {
+        id: 51,
+        name: "\u5728\u70C8\u706B\u4E2D\u6C38\u751F \u4E0B"
+      },
+      {
+        id: 52,
+        name: "\u72F1\u4E2D\u4E4B\u96BE \u4E0B"
+      }
+    ],
+    contributor: "W",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-18ce976f4ac4c74170852a4dacab6550",
+    name: "\u540D\u4FA6\u63A2\u67EF\u5357\u4E0E\u79D1\u5B66\u63A2\u79D8",
+    shortName: "\u540D\u4FA6\u63A2\u67EF\u5357\u4E0E\u79D1\u5B66\u63A2\u79D8",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 247 \u9053\u9898",
+    file: "community-18ce976f4ac4c74170852a4dacab6550.json",
+    questionCount: 247,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u65E9\u70B9\u7761\u89C9",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-561b4326195c4886864216cb2961efb9",
+    name: "\u4E2D\u56FD\u9053\u8DEF\u7684\u7ECF\u6D4E\u89E3\u91CA",
+    shortName: "\u4E2D\u56FD\u9053\u8DEF\u7684\u7ECF\u6D4E\u89E3\u91CA",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 337 \u9053\u9898",
+    file: "community-561b4326195c4886864216cb2961efb9.json",
+    questionCount: 337,
+    lectures: [
+      {
+        id: 1,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u6709\u6548\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 2,
+        name: "\u9A6C\u514B\u601D\u7684\u542F\u793A"
+      },
+      {
+        id: 3,
+        name: "\u5F52\u7EB3\u4E0E\u5C0F\u7ED3\uFF08\u4E0A\uFF09\uFF1A\u754C\u5206\u4EA7\u6743\u7684\u610F\u4E49"
+      },
+      {
+        id: 4,
+        name: "\u5982\u4F55\u8BC4\u4EF7\u7279\u533A"
+      },
+      {
+        id: 5,
+        name: "\u524D\u4E24\u4E2A\u8F6C\u578B\u80CC\u666F\u56DE\u987E"
+      },
+      {
+        id: 6,
+        name: "\u80CC\u666F\uFF08\u4E0A\uFF09\uFF1A\u4E16\u754C\u7ECF\u6D4E\u548C\u8D38\u6613"
+      },
+      {
+        id: 7,
+        name: "\u673A\u5236\u7684\u6709\u6548\u8BBE\u8BA1"
+      },
+      {
+        id: 8,
+        name: "\u6D41\u52A8\u6027\u7684\u201C\u519C\u6C11\u5DE5\u793E\u4F1A\u201D\u53CA\u4EBA\u53E3\u7EA2\u5229\u5012U\u578B\u66F2\u7EBF"
+      },
+      {
+        id: 9,
+        name: "\u4EBA\u6C11\u516C\u793E\u5236\u4E0B\u7684\u519C\u4E1A\u7EC4\u7EC7\u5F62\u5F0F"
+      },
+      {
+        id: 10,
+        name: "\u4E3A\u4F55\u4F1A\u6709\u201C\u5173\u53E3\u201D"
+      },
+      {
+        id: 11,
+        name: "\u653E\u677E\u8BA1\u5212\u7EA6\u675F\uFF0C\u4E2D\u592E\u4E0E\u5730\u65B9\u5206\u6743"
+      },
+      {
+        id: 12,
+        name: "\u7ED3\u6784"
+      },
+      {
+        id: 13,
+        name: "\u4EBA\u53E3\u7EA2\u5229\u3001\u6539\u9769\u548C\u5168\u7403\u5316"
+      },
+      {
+        id: 14,
+        name: "\u5173\u4E8E\u81EA\u5229"
+      },
+      {
+        id: 15,
+        name: "\u57CE\u5E02\u4E0E\u4F01\u4E1A"
+      },
+      {
+        id: 16,
+        name: "\u4EA4\u6613\u6548\u7387\u4E0E\u4EA4\u6613\u8D39\u7528"
+      },
+      {
+        id: 17,
+        name: "\u5982\u4F55\u7528\u7ECF\u6D4E\u5B66\u601D\u8003\u95EE\u9898"
+      },
+      {
+        id: 18,
+        name: "\u4ECE\u571F\u5730\u79C1\u6709\u5316\u5230\u516C\u793E\u5236"
+      },
+      {
+        id: 19,
+        name: "\u4EA7\u4E1A\u7ED3\u6784\u7684\u5206\u7C7B"
+      },
+      {
+        id: 20,
+        name: "\u501F\u52A9\u6539\u9769\u7684\u7ED3\u6784\u8C03\u6574"
+      },
+      {
+        id: 21,
+        name: "\u793E\u4F1A\u6210\u672C\u95EE\u9898\u7684\u7ECF\u6D4E\u5B66\u5206\u6790"
+      },
+      {
+        id: 22,
+        name: "\u4E94\u4E2A\u95EE\u9898\u7684\u63D0\u51FA"
+      },
+      {
+        id: 23,
+        name: "\u201C\u5077\u61D2\u201D\u7684\u7ECF\u6D4E\u5B66\u91CA\u4E49"
+      },
+      {
+        id: 24,
+        name: "\u65B0\u578B\u5065\u5EB7\u4EA7\u4E1A"
+      },
+      {
+        id: 25,
+        name: "\u5168\u9762\u4F9D\u6CD5\u6CBB\u56FD"
+      },
+      {
+        id: 26,
+        name: "\u7ECF\u6D4E\u5B66\u89E3\u8BFB\u4E2D\u56FD\u7684\u5B8F\u89C2\u884C\u4E3A"
+      },
+      {
+        id: 27,
+        name: "\u793E\u4F1A\u57FA\u672C\u4EF7\u503C\u504F\u79FB"
+      },
+      {
+        id: 28,
+        name: "\u4E2D\u592E\u96C6\u6743\u4F53\u5236\u7684\u4E24\u5927\u5F0A\u7AEF"
+      },
+      {
+        id: 29,
+        name: "\u6848\u4F8B\uFF08\u4E0B\uFF09\uFF1A\u517B\u725B\u8005\u4E0E\u9EA6\u519C"
+      },
+      {
+        id: 30,
+        name: "\u8981\u7D20\u6D41\u52A8\u4E0E\u4E00\u4F53\u5316\u7684\u51B2\u7A81"
+      },
+      {
+        id: 31,
+        name: "\u81EA\u7136\u914D\u7F6E"
+      },
+      {
+        id: 32,
+        name: "\u73B0\u4EE3\u7EFC\u5408\u670D\u52A1\u4E1A"
+      },
+      {
+        id: 33,
+        name: "\u56DE\u987E\u4E0E\u5F15\u8A00\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 34,
+        name: "\u4ECE\u9AD8\u589E\u957F\u5230\u9AD8\u8D28\u91CF\u7684\u201C\u5173\u53E3\u201D"
+      },
+      {
+        id: 35,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u4E0B\u7684\u8D44\u6E90\u914D\u7F6E"
+      },
+      {
+        id: 36,
+        name: "\u7406\u89E3\u201C\u4EBA\u7C7B\u547D\u8FD0\u5171\u540C\u4F53\u201D"
+      },
+      {
+        id: 37,
+        name: "\u5BF9\u4EA7\u4E1A\u5212\u5206\u7684\u8FDB\u4E00\u6B65\u8865\u5145"
+      },
+      {
+        id: 38,
+        name: "\u7ECF\u6D4E\u5B66\u89C6\u89D2\u4E0B\u7684\u4E2D\u56FD\u653F\u7B56\u95EE\u9898"
+      },
+      {
+        id: 39,
+        name: "\u5730\u65B9\u4E3B\u4E49\u4E0E\u793E\u4F1A\u5E73\u8861\u7684\u51B2\u7A81"
+      },
+      {
+        id: 40,
+        name: "\u4E3A\u4F55\u9881\u5E03\u79C1\u6709\u5316\u7684\u300A\u571F\u5730\u6539\u9769\u6CD5\u5927\u7EB2\u300B"
+      },
+      {
+        id: 41,
+        name: "\u8FDB\u4E00\u6B65\u7684\u89E3\u91CA\u548C\u5B9E\u8DF5\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u79C1\u4EBA\u54C1\u4E0E\u57FA\u672C\u516C\u5171\u54C1\u7684\u4F9B\u7ED9\u4E0D\u5E73\u8861"
+      },
+      {
+        id: 43,
+        name: "\u77ED\u7F3A\u7684\u4FE1\u53F7\uFF1A\u914D\u989D\u5236"
+      },
+      {
+        id: 44,
+        name: "\u5185\u751F\u4EA4\u6613\u8D39\u7528\u4E0E\u4EA7\u6743\u4FDD\u62A4"
+      },
+      {
+        id: 45,
+        name: "\u516C\u793E\u5236\u4E3A\u4F55\u89E3\u4F53\u548C\u5B66\u754C\u4E89\u8BAE"
+      },
+      {
+        id: 46,
+        name: "\u7CAE\u98DF\u5B89\u5168\u3001\u51CF\u8D1F\u8FD8\u662F\u589E\u6536"
+      },
+      {
+        id: 47,
+        name: "\u4EA7\u4E1A\u7ED3\u6784\u5931\u8861\u4E0E\u521D\u6B65\u7684\u8C03\u6574"
+      },
+      {
+        id: 48,
+        name: "\u6848\u4F8B\uFF08\u4E0A\uFF09\uFF1A\u767E\u4EBA\u9010\u5154"
+      },
+      {
+        id: 49,
+        name: "\u4F9B\u7ED9\u4FA7\u6539\u9769\u3001\u57F9\u80B2\u57CE\u5E02\u7FA4\u3001\u5F3A\u5316\u5FAE\u89C2\u4E3B\u4F53"
+      },
+      {
+        id: 50,
+        name: "\u521D\u7EA7\u793E\u6548\u7387\u5206\u6790"
+      },
+      {
+        id: 51,
+        name: "\u8FDB\u4E00\u6B65\u7684\u89E3\u91CA\u548C\u5B9E\u8DF5\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 52,
+        name: "\u5E02\u573A\u914D\u7F6E\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 53,
+        name: "\u5236\u5EA6\u7684\u7ECF\u6D4E\u5B66\u4F5C\u7528\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 54,
+        name: "\u529F\u5229\u4E3B\u4E49\u80CC\u666F\u4E0B\u7684\u591A\u5143\u793E\u4F1A\u4EF7\u503C"
+      },
+      {
+        id: 55,
+        name: "\u4E0D\u5E73\u8861\u53D1\u5C55\u6A21\u5F0F\u7684\u9009\u62E9"
+      },
+      {
+        id: 56,
+        name: "\u5931\u4FE1\u7684\u6210\u672C"
+      },
+      {
+        id: 57,
+        name: "\u519C\u6751\u4E0E\u519C\u4E1A"
+      },
+      {
+        id: 58,
+        name: "\u6C11\u56FD\u540E\u671F\u91CD\u5DE5\u4E1A\u9053\u8DEF\u5931\u8D25"
+      },
+      {
+        id: 59,
+        name: "\u8BA1\u5212\u914D\u7F6E"
+      },
+      {
+        id: 60,
+        name: "\u91CD\u5DE5\u4E1A\u5316\u4E0E\u4E2D\u592E\u96C6\u6743\u4F53\u5236\u7684\u5B9E\u9A8C"
+      },
+      {
+        id: 61,
+        name: "\u6848\u4F8B\uFF08\u4E0B\uFF09\uFF1A\u533B\u60A3\u5173\u7CFB"
+      },
+      {
+        id: 62,
+        name: "\u201C\u4E09\u519C\u95EE\u9898\u201D\u5BF9\u7406\u89E3\u6211\u56FD\u7ECF\u6D4E\u7684\u91CD\u8981\u6027"
+      },
+      {
+        id: 63,
+        name: "\u5E02\u573A\u914D\u7F6E\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 64,
+        name: "\u8D44\u6E90\u6709\u6548\u914D\u7F6E\u7684\u5FC5\u8981\u6027"
+      },
+      {
+        id: 65,
+        name: "\u5F52\u7EB3\u4E0E\u5C0F\u7ED3\uFF08\u4E0B\uFF09\uFF1A\u4F01\u4E1A\u751F\u547D\u66F2\u7EBF"
+      },
+      {
+        id: 66,
+        name: "\u56DE\u987E\u4E0E\u5F15\u8A00\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 67,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u7EC8\u6781\u4F7F\u547D\uFF1A\u6700\u4F18\u5B89\u6392"
+      },
+      {
+        id: 68,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u6709\u6548\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 69,
+        name: "\u73AF\u5883\u4EA7\u4E1A"
+      },
+      {
+        id: 70,
+        name: "\u519C\u5730\u7684\u201C\u4E09\u6743\u5206\u7F6E\u201D"
+      },
+      {
+        id: 71,
+        name: "\u5236\u5EA6\u7684\u7ECF\u6D4E\u5B66\u4F5C\u7528\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 72,
+        name: "\u5730\u4EA7\u7ECF\u6D4E\u3001\u653F\u5E9C\u4E3B\u5BFC"
+      },
+      {
+        id: 73,
+        name: "\u5F15\u8A00\uFF1A\u6211\u56FD\u6539\u9769\u548C\u53D1\u5C55\u7684\u903B\u8F91"
+      },
+      {
+        id: 74,
+        name: "\u4FE1\u7528\u3001\u5112\u5B66\u4F26\u7406\u4E0E\u5546\u4E1A\u4F26\u7406"
+      },
+      {
+        id: 75,
+        name: "\u6069\u683C\u65AF\u7684\u8D21\u732E"
+      },
+      {
+        id: 76,
+        name: "\u6551\u4EA1\u591A\u4E8E\u542F\u8499"
+      },
+      {
+        id: 77,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u5E26\u6765\u7684\u51B2\u51FB\uFF1A\u6848\u4F8B\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 78,
+        name: "\u6848\u4F8B\uFF08\u4E0A\uFF09\uFF1A\u201C\u4E09\u9E7F\u5976\u7C89\u201D\u4E8B\u4EF6"
+      },
+      {
+        id: 79,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u7559\u4E0D\u4F4F\u519C\u6C11"
+      },
+      {
+        id: 80,
+        name: "\u8270\u96BE\u75DB\u82E6\u7684\u9009\u62E9\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 81,
+        name: "\u5FAE\u89C2\u4E0E\u5236\u5EA6"
+      },
+      {
+        id: 82,
+        name: "\u91CF\u5B50\u901A\u4FE1"
+      },
+      {
+        id: 83,
+        name: "\u4EBA\u6C11\u516C\u793E\u6548\u7387\u5206\u6790"
+      },
+      {
+        id: 84,
+        name: "\u603B\u91CF"
+      },
+      {
+        id: 85,
+        name: "\u4F55\u4E3A\u7279\u533A"
+      },
+      {
+        id: 86,
+        name: "\u65B0\u578B\u88C5\u5907\u5236\u9020\u4E0E\u667A\u80FD\u5316\u5236\u9020"
+      },
+      {
+        id: 87,
+        name: "\u7528\u201C\u5927\u5386\u53F2\u89C2\u201D\u770B\u5F53\u4EE3\u4E2D\u56FD\u793E\u4F1A\u8F6C\u578B"
+      },
+      {
+        id: 88,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u4E09\u4E2A\u57FA\u672C\u7EF4\u5EA6\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 89,
+        name: "\u62D3\u5C55\u601D\u8003\u7684\u65B9\u5411"
+      },
+      {
+        id: 90,
+        name: "\u571F\u5730\u7684\u91CD\u8981\u6027"
+      },
+      {
+        id: 91,
+        name: "\u516C\u6743\u529B\u5BFC\u81F4\u7684\u793E\u4F1A\u8FD0\u884C\u6210\u672C\u95EE\u9898"
+      },
+      {
+        id: 92,
+        name: "\u201C\u65B0\u7ECF\u6D4E\u201D\u7684\u7531\u6765\u548C\u98A0\u8986\u6027\u521B\u65B0"
+      },
+      {
+        id: 93,
+        name: "\u8270\u96BE\u75DB\u82E6\u7684\u9009\u62E9\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 94,
+        name: "\u56FD\u6C11\u6559\u80B2\u4E2D\u7684\u6709\u6548\u914D\u7F6E"
+      },
+      {
+        id: 95,
+        name: "\u80CC\u666F\uFF08\u4E0B\uFF09\uFF1A\u56FD\u5185\u53D1\u5C55\u4E0D\u5E73\u8861\u56E0\u7D20"
+      },
+      {
+        id: 96,
+        name: "\u793E\u4F1A\u6CBB\u7406\u4F53\u7CFB\u6539\u9769\u7684\u6EDE\u540E"
+      },
+      {
+        id: 97,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u4E09\u4E2A\u57FA\u672C\u7EF4\u5EA6\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 98,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 99,
+        name: "\u65B0\u52A8\u529B\u8F66\u4EE5\u53CA\u914D\u5957\u4F53\u7CFB"
+      },
+      {
+        id: 100,
+        name: "\u5DE5\u519C\u4E1A\u5728\u79EF\u7D2F\u4E0A\u7684\u53D6\u820D"
+      },
+      {
+        id: 101,
+        name: "\u65B0\u6750\u6599\u4E0E\u73AF\u5883\u4EA7\u4E1A"
+      },
+      {
+        id: 102,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u5E26\u6765\u7684\u51B2\u51FB\uFF1A\u6848\u4F8B\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 103,
+        name: "\u5148\u8FDB\u519C\u4E1A"
+      }
+    ],
+    contributor: "kreouu",
+    source: "\u5B66\u4E60\u901A 2026\u79CB",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-1ea90bc7b399b8f3c2a348a680e6feba",
+    name: "\u65B0\u9752\u5E74\xB7\u4E60\u515A\u53F2",
+    shortName: "\u65B0\u9752\u5E74\xB7\u4E60\u515A\u53F2",
+    category: "\u4E13\u4E1A\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 332 \u9053\u9898",
+    file: "community-1ea90bc7b399b8f3c2a348a680e6feba.json",
+    questionCount: 332,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 3,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 4,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 5,
+        name: "\u4E2D\u56FD\u5DE5\u519C\u7EA2\u519B\u5F00\u59CB\u957F\u5F81"
+      },
+      {
+        id: 6,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u6210\u7ACB\u7684\u5386\u53F2\u7279\u70B9\u548C\u5386\u53F2\u610F\u4E49"
+      },
+      {
+        id: 7,
+        name: "\u9A6C\u514B\u601D\u4E3B\u4E49\u5728\u4E2D\u56FD\u7684\u521D\u6B65\u4F20\u64AD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 8,
+        name: "\u4E2D\u56FD\u6C11\u4E3B\u9769\u547D\u7EB2\u9886\u7684\u5236\u5B9A"
+      },
+      {
+        id: 9,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 10,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 11,
+        name: "\u4E2D\u56FD\u65E9\u671F\u9A6C\u514B\u601D\u4E3B\u4E49\u8005\u961F\u4F0D\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 12,
+        name: "\u4E2D\u56FD\u65E9\u671F\u9A6C\u514B\u601D\u4E3B\u4E49\u8005\u961F\u4F0D\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 13,
+        name: "\u56FD\u6C11\u9769\u547D\u4E0E\u56FD\u5171\u5408\u4F5C\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 14,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u4E89\u53D6\u548C\u5E73\u6C11\u4E3B\u7684\u6597\u4E89\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E03\uFF09"
+      },
+      {
+        id: 16,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u516D\uFF09"
+      },
+      {
+        id: 17,
+        name: "\u571F\u5730\u6539\u9769\u4E0E\u519C\u6C11\u7684\u5E7F\u6CDB\u53D1\u52A8"
+      },
+      {
+        id: 18,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u5EFA\u7ACB\u7684\u9636\u7EA7\u57FA\u7840\u548C\u601D\u60F3\u57FA\u7840"
+      },
+      {
+        id: 19,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 20,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 21,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 22,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 23,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 24,
+        name: "\u5168\u56FD\u89E3\u653E\u6218\u4E89\u7684\u80DC\u5229\u53D1\u5C55"
+      },
+      {
+        id: 25,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u65E9\u671F\u7EC4\u7EC7\u548C\u4E2D\u5171\u4E00\u5927\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 26,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E94\uFF09"
+      },
+      {
+        id: 27,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 28,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 29,
+        name: "\u56FD\u6C11\u515A\u53D1\u52A8\u5185\u6218\u548C\u89E3\u653E\u533A\u519B\u6C11\u7684\u81EA\u536B\u6218\u4E89"
+      },
+      {
+        id: 30,
+        name: "\u6297\u65E5\u6218\u4E89\u80DC\u5229\u7684\u539F\u56E0\u548C\u57FA\u672C\u7ECF\u9A8C"
+      },
+      {
+        id: 31,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 32,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 33,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u81EA\u8EAB\u5EFA\u8BBE"
+      },
+      {
+        id: 34,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u4E89\u53D6\u548C\u5E73\u6C11\u4E3B\u7684\u6597\u4E89\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 35,
+        name: "\u4E2D\u5171\u4E00\u5927\u4EE3\u8868\u7684\u4EBA\u751F\u8F68\u8FF9"
+      },
+      {
+        id: 36,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 37,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7684\u53D1\u5C55\u8FC7\u7A0B\u4E0E\u53D1\u626C\u4E94\u56DB\u7CBE\u795E"
+      },
+      {
+        id: 38,
+        name: "\u9075\u4E49\u4F1A\u8BAE"
+      },
+      {
+        id: 39,
+        name: "\u7EA2\u519B\u957F\u5F81\u7684\u80DC\u5229"
+      },
+      {
+        id: 40,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 41,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u5173\u4E8E\u6297\u65E5\u6218\u4E89\u7684\u9886\u5BFC\u6743\u95EE\u9898"
+      },
+      {
+        id: 43,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 44,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u65E9\u671F\u7EC4\u7EC7\u548C\u4E2D\u5171\u4E00\u5927\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 45,
+        name: "\u5927\u9769\u547D\u4E2D\u7684\u4E2D\u56FD\u5171\u4EA7\u515A"
+      },
+      {
+        id: 46,
+        name: "\u4E2D\u56FD\u653F\u5E9C\u4E3A\u4EC0\u4E48\u9AD8\u8C03\u7EAA\u5FF5\u6297\u6218\u80DC\u522970\u5468\u5E74\uFF1F\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 47,
+        name: "\u4E2D\u56FD\u653F\u5E9C\u4E3A\u4EC0\u4E48\u9AD8\u8C03\u7EAA\u5FF5\u6297\u6218\u80DC\u522970\u5468\u5E74\uFF1F\uFF08\u4E00\uFF09"
+      }
+    ],
+    contributor: "\u6843",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  }
+];
+
+// ../hfut-quiz_cf/src/utils/communityBankContract.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var MAX_BANK_BYTES = 75e4;
+var MAX_BANK_QUESTIONS = 1500;
+var COMMUNITY_SUBJECT = /^community-[a-f0-9]{32}$/;
+var COMMUNITY_QUESTION = /^COMM-([a-f0-9]{32})-Q([1-9]\d*)$/;
+var CATEGORIES = ["\u4E13\u4E1A\u8BFE\u7A0B", "\u516C\u5171\u8BFE\u7A0B", "\u601D\u60F3\u653F\u6CBB", "\u5176\u4ED6"];
+var SOURCES = ["\u5B66\u4E60\u901A\u81EA\u6D4B", "\u96E8\u8BFE\u5802\u81EA\u6D4B", "\u8BFE\u7A0B\u4E60\u9898", "\u6155\u8BFE", "\u4E2A\u4EBA\u6574\u7406", "\u5176\u4ED6"];
+var TYPES = ["single", "multiple", "judgment", "fill", "big"];
+var check = /* @__PURE__ */ __name((ok, msg) => {
+  if (!ok) throw Error(msg);
+}, "check");
+var plain = /* @__PURE__ */ __name((x, max, required = true) => {
+  check(typeof x === "string" && x.length <= max, "\u6587\u672C\u7C7B\u578B\u6216\u957F\u5EA6\u4E0D\u5408\u6CD5");
+  const s = x.trim();
+  check(!required || s.length > 0, "\u5FC5\u586B\u5185\u5BB9\u4E3A\u7A7A");
+  check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s), "\u6587\u672C\u542B\u63A7\u5236\u5B57\u7B26");
+  check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b/i.test(s), "\u7591\u4F3C\u5305\u542B\u90AE\u7BB1\u6216\u624B\u673A\u53F7\uFF0C\u8BF7\u79FB\u9664\u4E2A\u4EBA\u4FE1\u606F");
+  check(!/<\/?(?:script|iframe|object|embed|img|svg|style)\b|!\[|data:image\//i.test(s), "\u6682\u4E0D\u652F\u6301\u56FE\u7247\u6216\u5D4C\u5165\u5F0F\u5185\u5BB9");
+  return s;
+}, "plain");
+var normalize = /* @__PURE__ */ __name((s) => s.normalize("NFKC").replace(/\s+/g, "").toLowerCase(), "normalize");
+function normalizeQuestion(q, index = 0) {
+  const fail = /* @__PURE__ */ __name((msg) => {
+    throw Error("\u7B2C " + (index + 1) + " \u9898\uFF1A" + msg);
+  }, "fail");
+  try {
+    check(q && typeof q === "object" && !Array.isArray(q), "\u9898\u76EE\u5FC5\u987B\u662F\u5BF9\u8C61");
+    check(!["image", "images", "questionImage", "imageUrl", "attachments"].some((k) => q[k]), "\u6682\u4E0D\u652F\u6301\u56FE\u7247\u9644\u4EF6\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005");
+    const type = q.type;
+    check(TYPES.includes(type), "\u4E0D\u652F\u6301\u7684\u9898\u578B");
+    const question = plain(q.question, 8e3), category = plain(q.category ?? "\u5168\u90E8\u9898\u76EE", 120);
+    const explanation = plain(q.explanation ?? "", 2e4, false);
+    let options, rawAnswer;
+    const internal = q.rawAnswer !== void 0;
+    if (type === "judgment") {
+      options = ["\u6B63\u786E", "\u9519\u8BEF"];
+      if (internal) {
+        check(Array.isArray(q.options) && q.options.length === 2 && q.options[0] === "\u6B63\u786E" && q.options[1] === "\u9519\u8BEF", "\u5224\u65AD\u9898\u9009\u9879\u987B\u4E3A\u6B63\u786E\u3001\u9519\u8BEF");
+        rawAnswer = q.rawAnswer;
+      } else {
+        check(typeof q.answer === "boolean", "\u5224\u65AD\u9898\u7B54\u6848\u987B\u4E3A true \u6216 false");
+        rawAnswer = [q.answer ? 0 : 1];
+      }
+    } else if (type === "fill" || type === "big") {
+      const answer = internal ? Array.isArray(q.options) && q.options.length === 1 ? q.options[0] : null : q.answer;
+      options = [plain(answer, 12e3)];
+      check(options[0] !== "\u70B9\u51FB\u67E5\u770B\u89E3\u6790" && options[0] !== "\u6682\u65E0\u7B54\u6848", "\u7F3A\u5C11\u660E\u786E\u53C2\u8003\u7B54\u6848");
+      rawAnswer = internal ? q.rawAnswer : [0];
+    } else {
+      check(Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 8, "\u9009\u62E9\u9898\u987B\u6709 2\u20138 \u4E2A\u9009\u9879");
+      options = q.options.map((x) => plain(x, 4e3));
+      check(new Set(options.map(normalize)).size === options.length, "\u9009\u9879\u5185\u5BB9\u91CD\u590D");
+      if (internal) rawAnswer = q.rawAnswer;
+      else if (typeof q.answer === "string" && /^[A-H]+$/i.test(q.answer.trim())) rawAnswer = [...q.answer.trim().toUpperCase()].map((x) => x.charCodeAt(0) - 65);
+      else if (Number.isInteger(q.answer)) rawAnswer = [q.answer];
+      else rawAnswer = q.answer;
+    }
+    check(Array.isArray(rawAnswer) && rawAnswer.length > 0 && rawAnswer.every((a) => Number.isInteger(a) && a >= 0 && a < options.length), "\u7B54\u6848\u7F3A\u5931\u6216\u9009\u9879\u4E0B\u6807\u8D8A\u754C");
+    check(new Set(rawAnswer).size === rawAnswer.length && (type === "multiple" || rawAnswer.length === 1), "\u7B54\u6848\u6570\u91CF\u4E0D\u7B26\u5408\u9898\u578B");
+    return { type, question, options, rawAnswer: [...rawAnswer].sort((a, b) => a - b), category, explanation };
+  } catch (e) {
+    fail(e.message);
+  }
+}
+__name(normalizeQuestion, "normalizeQuestion");
+function inspectQuestions(rows) {
+  check(Array.isArray(rows) && rows.length > 0 && rows.length <= MAX_BANK_QUESTIONS, "\u9898\u91CF\u987B\u4E3A 1\u2013" + MAX_BANK_QUESTIONS + " \u9053");
+  const questions = rows.map(normalizeQuestion), seen = /* @__PURE__ */ new Map(), duplicates = [], conflicts = [];
+  questions.forEach((q, i) => {
+    const key = JSON.stringify([q.type, normalize(q.question), q.options.map(normalize).sort()]);
+    const answer = JSON.stringify(q.rawAnswer.map((a) => normalize(q.options[a])).sort());
+    if (seen.has(key)) {
+      const old = seen.get(key);
+      (old.answer === answer ? duplicates : conflicts).push([old.index + 1, i + 1]);
+    } else seen.set(key, { index: i, answer });
+  });
+  return { questions, duplicates, conflicts, chapters: new Set(questions.map((q) => q.category)).size, missingExplanation: questions.filter((q) => !q.explanation || q.explanation === "\u6682\u65E0\u89E3\u6790").length };
+}
+__name(inspectQuestions, "inspectQuestions");
+function normalizeGitHubProfile(value = "") {
+  check(typeof value === "string" && value.length <= 100, "GitHub \u4E3B\u9875\u683C\u5F0F\u4E0D\u5408\u6CD5");
+  const raw2 = value.trim();
+  if (!raw2) return "";
+  const m = /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\/?$/i.exec(raw2);
+  check(m && !m[1].includes("--"), "\u8BF7\u8F93\u5165 https://github.com/\u7528\u6237\u540D \u683C\u5F0F\u7684 GitHub \u4E3B\u9875");
+  return "https://github.com/" + m[1].toLowerCase();
+}
+__name(normalizeGitHubProfile, "normalizeGitHubProfile");
+function validateSubmission(b) {
+  check(b && b.publishConsent === true && b.hasRights === true, "\u987B\u786E\u8BA4\u5206\u4EAB\u6743\u5229\u53CA\u516C\u5F00\u6295\u7A3F\u540C\u610F");
+  const name = plain(b.name, 100), source = plain(b.source, 500), license = plain(b.license, 300);
+  check(!/[\r\n\t]/.test(name), "\u8BFE\u7A0B\u540D\u79F0\u987B\u4E3A\u5355\u884C\u6587\u672C");
+  check(CATEGORIES.includes(b.category) && SOURCES.includes(b.sourceType), "\u8BF7\u9009\u62E9\u6709\u6548\u5206\u7C7B\u548C\u6765\u6E90");
+  const contributor = plain(b.contributor ?? "", 24, false);
+  check(!contributor || /^[\p{L}\p{N}_ -]{1,24}$/u.test(contributor) && !/\d{8,}/.test(contributor), "\u7F72\u540D\u4E0D\u5408\u6CD5\uFF0C\u8BF7\u4FEE\u6539\u6216\u533F\u540D\u6295\u7A3F");
+  const githubProfile = normalizeGitHubProfile(b.githubProfile ?? "");
+  check(!githubProfile || contributor && !/^(匿名|匿名用户|anonymous|anonymous user)$/i.test(contributor) && b.githubCoauthorConsent === true, "GitHub \u5171\u540C\u4F5C\u8005\u987B\u516C\u5F00\u7F72\u540D\u5E76\u786E\u8BA4\u672C\u4EBA\u8D26\u53F7\u53CA\u6388\u6743");
+  const report2 = inspectQuestions(b.questions);
+  check(!report2.conflicts.length, "\u5B58\u5728\u540C\u9898\u4E0D\u540C\u7B54\u6848\uFF0C\u8BF7\u5148\u6838\u5BF9\u7B2C " + report2.conflicts[0]?.join("\u3001") + " \u9898");
+  const targetSubject = b.targetSubject ?? "";
+  check(targetSubject === "" || isContributionTarget(targetSubject), "\u589E\u91CF\u6295\u7A3F\u76EE\u6807\u79D1\u76EE\u4E0D\u5408\u6CD5");
+  const submission = { name, category: b.category, sourceType: b.sourceType, source, license, contributor, hasRights: true, publishConsent: true, questions: report2.questions, ...githubProfile ? { githubProfile, githubCoauthorConsent: true } : {}, ...targetSubject ? { targetSubject } : {} };
+  check(new TextEncoder().encode(JSON.stringify(submission)).length <= MAX_BANK_BYTES, "\u9898\u5E93\u8D85\u8FC7 750 KB\uFF0C\u6682\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005");
+  return { submission, report: report2 };
+}
+__name(validateSubmission, "validateSubmission");
+function communityQuestionBelongs(subject, id) {
+  if (subject === "microfilm") return typeof id === "string" && /^MICROFILM-[1-9]\d*$/.test(id);
+  const m = typeof id === "string" && id.match(COMMUNITY_QUESTION);
+  return !!m && subject === "community-" + m[1];
+}
+__name(communityQuestionBelongs, "communityQuestionBelongs");
+
+// src/community-registry.js
+var url = "https://raw.githubusercontent.com/Junpgle/HFUT-QuestionBank/main/hfut-quiz_cf/src/config/community-banks.json";
+var remoteIds = /* @__PURE__ */ new Set();
+var expires = 0;
+var pending = null;
+var builtIn = new Set(community_banks_default.map((x) => x.id));
+var validRegistryEntry = /* @__PURE__ */ __name((x) => !!x && (COMMUNITY_SUBJECT.test(x.id) && x.file === x.id + ".json" || x.id === "microfilm" && x.file === "microfilm.json" && x.microfilmBank === true), "validRegistryEntry");
+async function registeredCommunitySubject(subject) {
+  if (typeof subject !== "string") return false;
+  if (builtIn.has(subject)) return true;
+  if (!COMMUNITY_SUBJECT.test(subject)) return false;
+  if (Date.now() >= expires) {
+    if (!pending) pending = (async () => {
+      try {
+        const r = await fetch(url, { redirect: "error", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(4e3) });
+        if (!r.ok) throw Error("registry unavailable");
+        const data = await r.text();
+        if (data.length > 1e6) throw Error("registry too large");
+        const list = JSON.parse(data);
+        if (!Array.isArray(list) || list.some((x) => !validRegistryEntry(x))) throw Error("invalid registry");
+        remoteIds = new Set(list.map((x) => x.id));
+        expires = Date.now() + 3e5;
+      } catch {
+        expires = Date.now() + 3e4;
+      } finally {
+        pending = null;
+      }
+    })();
+    await pending;
+  }
+  return remoteIds.has(subject);
+}
+__name(registeredCommunitySubject, "registeredCommunitySubject");
+
+// src/bank-contributions.js
+var idPattern = /^[a-f0-9]{32}$/;
+var send2 = /* @__PURE__ */ __name((c, data, status = 200) => {
+  c.header("Cache-Control", "no-store");
+  return c.json(data, status);
+}, "send");
+async function body(c, max = MAX_BANK_BYTES + 1e4) {
+  const length = Number(c.req.header("Content-Length") || 0);
+  if (length > max) throw Error("\u8BF7\u6C42\u8FC7\u5927");
+  const raw2 = await c.req.text();
+  if (new TextEncoder().encode(raw2).length > max) throw Error("\u8BF7\u6C42\u8FC7\u5927");
+  return JSON.parse(raw2);
+}
+__name(body, "body");
+async function authorized(c) {
+  const secret = c.env.QBANK_CORRECTION_SECRET, header2 = c.req.header("Authorization") || "";
+  if (typeof secret !== "string" || secret.length < 32 || !header2.startsWith("Bearer ") || header2.length > 4096) return false;
+  const digest = /* @__PURE__ */ __name(async (x) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x))), "digest");
+  const [a, b] = await Promise.all([digest(secret), digest(header2.slice(7))]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+__name(authorized, "authorized");
+var ownerFields = "id,name,contributor,question_count,status,pr_number,created_at,json_extract(payload,'$.targetSubject') AS target_subject,json_extract(payload,'$.reviewNote') AS review_note";
+function registerBankContributionRoutes(app2, { dispatch = dispatchBankContribution } = {}) {
+  const submit = /* @__PURE__ */ __name(async (c, append) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    let s;
+    try {
+      s = validateSubmission(await body(c)).submission;
+      if (Boolean(s.targetSubject) !== append) throw Error("\u6295\u7A3F\u65B9\u5F0F\u4E0E\u8BF7\u6C42\u8DEF\u5F84\u4E0D\u5339\u914D");
+      if (s.targetSubject && !LEGACY_TARGETS.includes(s.targetSubject) && !await registeredCommunitySubject(s.targetSubject)) throw Error("\u76EE\u6807\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u6682\u4E0D\u53EF\u7528");
+    } catch (e) {
+      return send2(c, { error: e.message || "\u9898\u5E93\u683C\u5F0F\u4E0D\u5408\u6CD5" }, 400);
+    }
+    try {
+      const id = crypto.randomUUID().replaceAll("-", "");
+      const result = await c.env.DB.prepare("INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM BankContributions WHERE user_id=? AND created_at>datetime('now','-1 day'))<3 AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE user_id=? AND name=? AND status IN ('pending','processing','review'))").bind(id, uid, s.name, s.contributor || "\u533F\u540D\u7528\u6237", s.questions.length, JSON.stringify(s), uid, uid, s.name).run();
+      if (result.meta.changes !== 1) return send2(c, { error: "\u540C\u4E00\u8BFE\u7A0B\u5DF2\u6709\u5F85\u5BA1\u6838\u6295\u7A3F\uFF0C\u6216\u4ECA\u65E5\u6295\u7A3F\u6B21\u6570\u5DF2\u8FBE 3 \u6B21" }, 409);
+      let reviewTrigger = "manual";
+      try {
+        reviewTrigger = await dispatch(c.env);
+      } catch {
+      }
+      return send2(c, { success: true, id, reviewTrigger, ...s.targetSubject ? { targetSubject: s.targetSubject } : {} }, 201);
+    } catch {
+      return send2(c, { error: "\u6295\u7A3F\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  }, "submit");
+  app2.post("/api/bank-contributions", (c) => submit(c, false));
+  app2.post("/api/bank-contributions/append", (c) => submit(c, true));
+  app2.get("/api/bank-contributions", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    try {
+      const r = await c.env.DB.prepare("SELECT " + ownerFields + " FROM BankContributions WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
+      return send2(c, { items: r.results || [] });
+    } catch {
+      return send2(c, { error: "\u6295\u7A3F\u8BB0\u5F55\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.post("/api/bank-contributions/cancel", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    try {
+      const b = await body(c, 1e3);
+      if (!idPattern.test(b?.id || "")) return send2(c, { error: "\u65E0\u6548\u7F16\u53F7" }, 400);
+      const r = await c.env.DB.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").bind(b.id, uid).run();
+      return r.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "\u5DF2\u8FDB\u5165\u5904\u7406\u6216\u8BB0\u5F55\u4E0D\u5B58\u5728" }, 409);
+    } catch {
+      return send2(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4" }, 503);
+    }
+  });
+  app2.get("/api/bank-contribution-jobs", async (c) => {
+    if (!await authorized(c)) return send2(c, { error: "Unauthorized" }, 401);
+    try {
+      const active = await c.env.DB.prepare("SELECT id,status,pr_number FROM BankContributions WHERE status IN ('processing','review') ORDER BY created_at LIMIT 100").all();
+      const pending2 = await c.env.DB.prepare("SELECT id,status FROM BankContributions WHERE status='pending' ORDER BY created_at LIMIT 1").all();
+      return send2(c, { items: [...active.results || [], ...pending2.results || []] });
+    } catch {
+      return send2(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+  app2.post("/api/bank-contribution-jobs", async (c) => {
+    if (!await authorized(c)) return send2(c, { error: "Unauthorized" }, 401);
+    try {
+      const b = await body(c, 2e3);
+      if (!idPattern.test(b?.id || "")) return send2(c, { error: "Invalid ID" }, 400);
+      const db = c.env.DB;
+      if (b.action === "check") {
+        const row = await db.prepare("SELECT id FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
+        return row ? send2(c, { success: true }) : send2(c, { error: "Contribution no longer active" }, 409);
+      }
+      if (b.action === "claim") {
+        await db.prepare("UPDATE BankContributions SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE status IN ('processing','review'))").bind(b.id).run();
+        const row = await db.prepare("SELECT payload FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
+        return row ? send2(c, { success: true, submission: JSON.parse(row.payload) }) : send2(c, { error: "Not claimable" }, 409);
+      }
+      if (b.action === "reject") {
+        if (typeof b.note !== "string" || b.note.length > 300) return send2(c, { error: "Invalid review note" }, 400);
+        const r2 = await db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind(b.note, b.id).run();
+        return r2.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "No active contribution" }, 409);
+      }
+      if (!["review", "merged", "closed"].includes(b.action) || !Number.isSafeInteger(b.pr) || b.pr <= 0) return send2(c, { error: "Invalid transition" }, 400);
+      const r = await db.prepare("UPDATE BankContributions SET status=?,pr_number=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review') AND (pr_number IS NULL OR pr_number=?)").bind(b.action, b.pr, b.id, b.pr).run();
+      return r.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "No active contribution" }, 409);
+    } catch {
+      return send2(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+}
+__name(registerBankContributionRoutes, "registerBankContributionRoutes");
+
+// src/question-corrections.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/utils/correctionContract.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var CORRECTION_PREFIX = "<qbank-correction-v2>";
+var CORRECTION_TYPES = { answer: "\u7B54\u6848\u52D8\u8BEF", explanation: "\u89E3\u6790\u52D8\u8BEF", both: "\u7B54\u6848\u53CA\u89E3\u6790\u52D8\u8BEF", question: "\u9898\u5E72\u53CA\u9009\u9879\u52D8\u8BEF" };
+var isObjective = /* @__PURE__ */ __name((type) => ["single", "multiple", "judgment"].includes(type), "isObjective");
+var same = /* @__PURE__ */ __name((a, b) => JSON.stringify(a) === JSON.stringify(b), "same");
+var object = /* @__PURE__ */ __name((x) => x && typeof x === "object" && !Array.isArray(x), "object");
+var validText = /* @__PURE__ */ __name((x, max) => typeof x === "string" && x.length <= max && !!x.trim(), "validText");
+var publicCorrectionText = /* @__PURE__ */ __name((s) => !/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s) && !/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s), "publicCorrectionText");
+var changedText = /* @__PURE__ */ __name((x, max) => validText(x, max) && publicCorrectionText(x), "changedText");
+var sort = /* @__PURE__ */ __name((a) => [...a].sort((a2, b) => a2 - b), "sort");
+function validIndices(a, type, n) {
+  return Array.isArray(a) && a.length > 0 && a.length <= n && a.every((i) => Number.isInteger(i) && i >= 0 && i < n) && new Set(a).size === a.length && (type === "multiple" || a.length === 1);
+}
+__name(validIndices, "validIndices");
+function validateTypedCorrection(input, stem, original) {
+  if (!object(input) || typeof input.kind !== "string" || !Object.hasOwn(CORRECTION_TYPES, input.kind) || !object(input.baseline) || !object(input.changes)) return null;
+  const { kind, baseline: b, changes: c } = input;
+  if (!["single", "multiple", "judgment", "fill", "big"].includes(b.type) || !Array.isArray(b.options) || !b.options.length || b.options.length > 32 || b.options.some((x) => typeof x !== "string" || x.length > 12e3) || !validIndices(b.answer, b.type, b.options.length)) return null;
+  if (!isObjective(b.type) && (b.options.length !== 1 || b.answer[0] !== 0)) return null;
+  const baseline = { type: b.type, options: b.options, answer: sort(b.answer) }, changes = {};
+  const allowed = kind === "answer" ? ["answer"] : kind === "explanation" ? ["explanation"] : kind === "both" ? ["answer", "explanation"] : ["stem", "options"];
+  if (Object.keys(c).some((k) => !allowed.includes(k))) return null;
+  if (kind === "answer" || kind === "both") {
+    if (isObjective(b.type)) {
+      if (!validIndices(c.answer, b.type, b.options.length) || same(sort(c.answer), baseline.answer)) return null;
+      changes.answer = sort(c.answer);
+    } else {
+      if (!changedText(c.answer, 12e3) || c.answer.trim() === b.options[0].trim()) return null;
+      changes.answer = c.answer.trim();
+    }
+  }
+  if (kind === "explanation" || kind === "both") {
+    if (!changedText(c.explanation, 5e3) || c.explanation.trim() === original) return null;
+    changes.explanation = c.explanation.trim();
+  }
+  if (kind === "question") {
+    if (Object.hasOwn(c, "stem")) {
+      if (!changedText(c.stem, 8e3) || c.stem.trim() === stem) return null;
+      changes.stem = c.stem.trim();
+    }
+    if (Object.hasOwn(c, "options")) {
+      if (!["single", "multiple"].includes(b.type) || !Array.isArray(c.options) || c.options.length !== b.options.length || same(c.options, b.options)) return null;
+      if (c.options.some((x, i) => x !== b.options[i] && !changedText(x, 4e3))) return null;
+      const options = c.options.map((x, i) => x === b.options[i] ? x : x.trim());
+      if (same(options, b.options) || new Set(options.map((x) => x.normalize("NFKC").replace(/\s+/g, "").toLowerCase())).size !== options.length) return null;
+      if (options.some((x, i) => x !== b.options[i] && b.options.includes(x))) return null;
+      changes.options = options;
+    }
+    if (!Object.keys(changes).length) return null;
+  }
+  return { kind, baseline, changes };
+}
+__name(validateTypedCorrection, "validateTypedCorrection");
+var encodeCorrection = /* @__PURE__ */ __name((x) => CORRECTION_PREFIX + JSON.stringify(x), "encodeCorrection");
+function decodeCorrection(s) {
+  if (typeof s !== "string" || !s.startsWith(CORRECTION_PREFIX)) return null;
+  return JSON.parse(s.slice(CORRECTION_PREFIX.length));
+}
+__name(decodeCorrection, "decodeCorrection");
+function correctionKind(s) {
+  try {
+    return decodeCorrection(s)?.kind || "explanation";
+  } catch {
+    return "explanation";
+  }
+}
+__name(correctionKind, "correctionKind");
+
+// src/question-corrections.js
+var correctionIds = {
+  ...Object.fromEntries(["cql-hanzi", "cql-career", "cql-sociology"].map((id) => [id, new RegExp("^CQL-" + id.slice(4).toUpperCase() + "-\\d+$")])),
+  innovation: /^(L[1-7]-\d+|OLD-99-\d+)$/,
+  maogai: /^MG-\d+$/,
+  "hgdmy-maogai": /^HGD-MG-\d+$/,
+  "english-culture": /^ENG-CUL-\d+$/,
+  "cultural-relics": /^RELICS-\d+$/,
+  microfilm: /^MICROFILM-[1-9]\d*$/,
+  ...Object.fromEntries(["sizheng", "mayuan", "jingang", "xigai", "xingce", "gongtongti"].map((s) => ["hgdmy-" + s, new RegExp("^HGD-" + s.toUpperCase() + "-Q\\d+$")]))
+};
+var uuid = /^[a-f0-9-]{36}$/;
+var send3 = /* @__PURE__ */ __name((c, data, status = 200) => {
+  c.header("Cache-Control", "no-store");
+  return c.json(data, status);
+}, "send");
+var clean = /* @__PURE__ */ __name((value, max) => typeof value === "string" && value.length <= max ? value.trim() : null, "clean");
+var publicText = /* @__PURE__ */ __name((s) => !/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s) && !/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s), "publicText");
+function validateCorrection(b, communityRegistered = false) {
+  if (!b || typeof b.questionId !== "string" || b.publishConsent !== true) return null;
+  if (!(Object.hasOwn(correctionIds, b.subject) && (correctionIds[b.subject].test(b.questionId) || supplementBelongs(b.subject, b.questionId))) && !(communityRegistered && (communityQuestionBelongs(b.subject, b.questionId) || supplementBelongs(b.subject, b.questionId)))) return null;
+  const stem = clean(b.stem, 8e3), original = clean(b.original, 2e4), proposed = clean(b.proposed, 5e3), reason = clean(b.reason, 1e3), alias = clean(b.contributor, 24);
+  if (!stem || original === null || !reason || alias === null || !publicText(reason)) return null;
+  let saved = proposed;
+  if (b.correction !== void 0) {
+    const typed = validateTypedCorrection(b.correction, stem, original);
+    if (!typed) return null;
+    saved = encodeCorrection(typed);
+    if (saved.length > 125e3) return null;
+  } else if (!proposed || proposed === original || !publicText(proposed) || proposed.startsWith(CORRECTION_PREFIX)) return null;
+  if (alias && (!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias) || /\d{8,}/.test(alias))) return null;
+  return { stem, original, proposed: saved, reason, contributor: alias || "\u533F\u540D\u7528\u6237" };
+}
+__name(validateCorrection, "validateCorrection");
+async function readBody(c) {
+  const body2 = await c.req.text();
+  if (body2.length > 16e4) throw Error("body too large");
+  return JSON.parse(body2);
+}
+__name(readBody, "readBody");
+async function isJob(c) {
+  const secret = c.env.QBANK_CORRECTION_SECRET, provided = c.req.header("Authorization") || "";
+  if (typeof secret !== "string" || secret.length < 32 || !provided.startsWith("Bearer ") || provided.length > 4096) return false;
+  const digest = /* @__PURE__ */ __name(async (x) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x))), "digest");
+  const [a, b] = await Promise.all([digest(secret), digest(provided.slice(7))]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+__name(isJob, "isJob");
+var fields = "id,subject,question_id,stem,original,proposed,reason,contributor,status,batch_key,pr_number,created_at";
+function registerCorrectionRoutes(app2) {
+  app2.post("/api/question-corrections", async (c) => {
+    const uid = c.get("user")?.id;
+    try {
+      const b = await readBody(c), v = validateCorrection(b, await registeredCommunitySubject(b?.subject));
+      if (!v) return send3(c, { error: "\u8BF7\u586B\u5199\u6709\u6548\u52D8\u8BEF\u3001\u7406\u7531\u53CA\u516C\u5F00\u786E\u8BA4\uFF1B\u4E0D\u5F97\u5305\u542B\u4E2A\u4EBA\u4FE1\u606F\u3001\u94FE\u63A5\u6216 HTML" }, 400);
+      const id = crypto.randomUUID();
+      const r = await c.env.DB.prepare("INSERT OR IGNORE INTO QuestionCorrections(id,user_id,subject,question_id,stem,original,proposed,reason,contributor) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM QuestionCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<10").bind(id, uid, b.subject, b.questionId, v.stem, v.original, v.proposed, v.reason, v.contributor, uid).run();
+      if (r.meta.changes !== 1) return send3(c, { error: "\u540C\u4E00\u9898\u5DF2\u6709\u5F85\u5904\u7406\u52D8\u8BEF\uFF0C\u6216\u4ECA\u65E5\u63D0\u4EA4\u6B21\u6570\u5DF2\u8FBE\u4E0A\u9650\uFF0810\u6761\uFF09" }, 409);
+      return send3(c, { success: true, id }, 201);
+    } catch {
+      return send3(c, { error: "\u6682\u65F6\u65E0\u6CD5\u63D0\u4EA4\u52D8\u8BEF\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/question-corrections", async (c) => {
+    try {
+      const r = await c.env.DB.prepare("SELECT id,subject,question_id,stem,contributor,status,pr_number,created_at,proposed FROM QuestionCorrections WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(c.get("user")?.id).all();
+      return send3(c, { items: (r.results || []).map(({ proposed, ...row }) => ({ ...row, kind: correctionKind(proposed) })) });
+    } catch {
+      return send3(c, { error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u52D8\u8BEF" }, 503);
+    }
+  });
+  app2.post("/api/question-corrections/cancel", async (c) => {
+    try {
+      const b = await readBody(c);
+      if (!uuid.test(b?.id)) return send3(c, { error: "\u65E0\u6548\u8BB0\u5F55" }, 400);
+      const r = await c.env.DB.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").bind(b.id, c.get("user")?.id).run();
+      return r.meta.changes === 1 ? send3(c, { success: true }) : send3(c, { error: "\u5DF2\u8FDB\u5165\u5904\u7406\u6216\u4E0D\u5C5E\u4E8E\u5F53\u524D\u8D26\u53F7\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005" }, 409);
+    } catch {
+      return send3(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4" }, 503);
+    }
+  });
+  app2.get("/api/correction-jobs", async (c) => {
+    if (!await isJob(c)) return send3(c, { error: "Unauthorized" }, 401);
+    try {
+      const active = await c.env.DB.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE status IN ('processing','review') ORDER BY created_at LIMIT 500").all();
+      const pending2 = await c.env.DB.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE status='pending' ORDER BY created_at LIMIT 100").all();
+      return send3(c, { items: [...active.results || [], ...pending2.results || []] });
+    } catch {
+      return send3(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+  app2.post("/api/correction-jobs", async (c) => {
+    if (!await isJob(c)) return send3(c, { error: "Unauthorized" }, 401);
+    try {
+      const b = await readBody(c), ids = b?.ids;
+      if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((id) => !uuid.test(id))) return send3(c, { error: "Invalid IDs" }, 400);
+      const db = c.env.DB;
+      if (b.action === "claim" && uuid.test(b.batch)) {
+        await db.batch(ids.map((id) => db.prepare("UPDATE QuestionCorrections SET status='processing',batch_key=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch, id)));
+        const r = await db.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE batch_key=? AND status='processing' ORDER BY created_at").bind(b.batch).all();
+        return send3(c, { items: r.results || [] });
+      }
+      if (b.action === "check" && uuid.test(b.batch)) {
+        const r = await db.prepare("SELECT id FROM QuestionCorrections WHERE batch_key=? AND status='processing' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch).all();
+        return send3(c, { active: (r.results || []).map((x) => x.id) });
+      }
+      if (b.action === "status" && ["review", "merged", "closed", "conflict"].includes(b.status) && (b.status === "conflict" || Number.isSafeInteger(b.pr) && b.pr > 0)) {
+        await db.batch(ids.map((id) => db.prepare("UPDATE QuestionCorrections SET status=?,pr_number=COALESCE(?,pr_number),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review')").bind(b.status, b.pr || null, id)));
+        return send3(c, { success: true });
+      }
+      return send3(c, { error: "Invalid action" }, 400);
+    } catch {
+      return send3(c, { error: "Queue update failed" }, 503);
+    }
+  });
+}
+__name(registerCorrectionRoutes, "registerCorrectionRoutes");
+
 // src/site-metrics.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var allowedOrigins = /* @__PURE__ */ new Set(["https://qbank.junpgle.me", "https://cxcy.junpgle.me"]);
-var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var uuid2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var chinaDay = /* @__PURE__ */ __name((now = Date.now()) => new Date(now + 8 * 36e5).toISOString().slice(0, 10), "chinaDay");
 function isLocalMetricsOrigin(origin) {
   try {
-    const url = new URL(origin);
-    return ["http:", "https:"].includes(url.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) && url.origin === origin;
+    const url2 = new URL(origin);
+    return ["http:", "https:"].includes(url2.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(url2.hostname) && url2.origin === origin;
   } catch {
     return false;
   }
@@ -1875,7 +5024,7 @@ async function collectMetrics(db, now, visitId = null) {
 }
 __name(collectMetrics, "collectMetrics");
 function recordSiteVisit(db, id, now = Date.now()) {
-  if (typeof id !== "string" || !uuid.test(id)) return Promise.reject(Error("invalid visit id"));
+  if (typeof id !== "string" || !uuid2.test(id)) return Promise.reject(Error("invalid visit id"));
   return collectMetrics(db, now, id);
 }
 __name(recordSiteVisit, "recordSiteVisit");
@@ -1912,7 +5061,7 @@ function registerSiteMetricsRoutes(app2) {
     const len = Number(c.req.header("Content-Length") || 0);
     if (len > 64) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
     const id = (await c.req.text()).trim();
-    if (!uuid.test(id)) return c.json({ error: "\u65E0\u6548\u8BBF\u95EE\u6807\u8BC6" }, 400);
+    if (!uuid2.test(id)) return c.json({ error: "\u65E0\u6548\u8BBF\u95EE\u6807\u8BC6" }, 400);
     try {
       return c.json({ success: true, ...await recordSiteVisit(c.env.DB, id) });
     } catch (e) {
@@ -1923,56 +5072,184 @@ function registerSiteMetricsRoutes(app2) {
 }
 __name(registerSiteMetricsRoutes, "registerSiteMetricsRoutes");
 
+// src/anonymous-attempts.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
 // src/attempt-stats.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var validAttemptId = /* @__PURE__ */ __name((id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id), "validAttemptId");
-var toAttemptKey = /* @__PURE__ */ __name((raw2) => String(raw2 ?? "").replace(/["\\]/g, "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "Unknown", "toAttemptKey");
-function prepareAttemptStats(db, uid, results) {
-  const list = Array.isArray(results) ? results.slice(0, 100) : [];
-  const seen = /* @__PURE__ */ new Set(), ack = [], rows = [], legacy = [];
-  for (const x of list) {
+
+// src/anonymous-attempts.js
+var anonymousAnswerKey = /* @__PURE__ */ __name((value) => value === "\u5FD8\u8BB0\u4E86" ? "\u5FD8\u8BB0\u4E86" : typeof value === "string" && /^[A-Z]{1,26}$/.test(value) ? [...new Set(value)].sort().join("") : "Unknown", "anonymousAnswerKey");
+function prepareAnonymousStats(db, results, enabled = true, epoch = null) {
+  const ack = [], rows = [], seen = /* @__PURE__ */ new Set();
+  for (const x of Array.isArray(results) ? results.slice(0, 100) : []) {
     if (!x || typeof x.questionId !== "string" || !x.questionId || x.questionId.length > 160 || x.questionId.startsWith("custom_")) continue;
-    if (x.attemptId === void 0) {
-      legacy.push(x);
-      continue;
-    }
-    if (!validAttemptId(x.attemptId) || typeof x.isCorrect !== "boolean") throw Error("\u65E0\u6548\u7B54\u9898\u7EDF\u8BA1\u4E8B\u4EF6");
+    if (!validAttemptId(x.attemptId) || typeof x.isCorrect !== "boolean") continue;
     if (seen.has(x.attemptId)) continue;
     seen.add(x.attemptId);
     ack.push(x.attemptId);
-    rows.push([uid, x.attemptId, x.questionId, String(x.questionTitle || "").slice(0, 4e3), String(x.category || "").slice(0, 300), x.isCorrect ? 1 : 0, toAttemptKey(x.userAnswer)]);
+    if (enabled && epoch && x.statsEpoch === epoch) rows.push([x.attemptId, x.questionId, String(x.questionTitle || "").slice(0, 4e3), String(x.category || "").slice(0, 300), x.isCorrect ? 1 : 0, anonymousAnswerKey(x.userAnswer)]);
   }
   const statements = [];
-  for (let i = 0; i < rows.length; i += 14) {
-    const chunk = rows.slice(i, i + 14);
-    statements.push(db.prepare("INSERT INTO QuestionAttemptReceipts(user_id,attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES " + chunk.map(() => "(?,?,?,?,?,?,?)").join(",") + " ON CONFLICT(user_id,attempt_id) DO NOTHING").bind(...chunk.flat()));
+  for (let i = 0; i < rows.length; i += 15) {
+    const chunk = rows.slice(i, i + 15);
+    statements.push(db.prepare("INSERT INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES " + chunk.map(() => "(?,?,?,?,?,?)").join(",") + " ON CONFLICT(attempt_id) DO NOTHING").bind(...chunk.flat()));
   }
-  return { statements, ack, legacy };
+  return { statements, ack };
 }
-__name(prepareAttemptStats, "prepareAttemptStats");
+__name(prepareAnonymousStats, "prepareAnonymousStats");
 
 // src/progress-merge.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+
+// ../hfut-quiz_cf/src/utils/hanziRevision.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var HANZI_ALIASES = Object.freeze({
+  "CQL-HANZI-253": "CQL-HANZI-251",
+  "CQL-HANZI-9": "CQL-HANZI-255",
+  "CQL-HANZI-265": "CQL-HANZI-102",
+  "CQL-HANZI-257": "CQL-HANZI-252",
+  "CQL-HANZI-262": "CQL-HANZI-123",
+  "CQL-HANZI-256": "CQL-HANZI-144",
+  // Verified by 12/02 audit: historical merges predating the immediate old bank.
+  "CQL-HANZI-62": "CQL-HANZI-99",
+  "CQL-HANZI-91": "CQL-HANZI-97",
+  "CQL-HANZI-103": "CQL-HANZI-254"
+});
+var canonicalHanziId = /* @__PURE__ */ __name((id) => typeof id === "string" && Object.hasOwn(HANZI_ALIASES, id) ? HANZI_ALIASES[id] : id, "canonicalHanziId");
+var HANZI_CHANGES = Object.freeze([
+  {
+    "questionId": "CQL-HANZI-46",
+    "question": "\u53E4\u4EE3\u6587\u732E\u7684\u8BB0\u8F7D\u548C\u5546\u4EE3\u7532\u9AA8\u6587\u7684\u5B57\u5F62\u53CD\u6620\u51FA\u7684\u4E8B\u5B9E\u8868\u660E\uFF0C\u65E9\u5728\uFF08\uFF09\u6211\u4EEC\u7684\u5148\u6C11\u5DF2\u62E5\u6709\u4E86\u521D\u6B65\u7684\u6587\u5B57\u4F53\u7CFB\u3002",
+    "oldAnswer": "A\uFF08\u590F\u4EE3\u521D\u5E74\uFF09",
+    "newAnswer": "B\uFF08\u5546\u4EE3\u521D\u5E74\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-16",
+    "question": "\u201C\u53CD\u8BAD\u201D\uFF0C\u662F\u6307\u4E00\u4E2A\u5B57\u5177\u6709\u76F8\u53CD\u76F8\u5BF9\u7684\u4E24\u4E2A\u4E49\u9879\u3002\u300A\u4E66\xB7\u6CF0\u8A93\u300B\uFF1A\u201C\u4E88\u6709\u4E71\u81E3\u5341\u4EBA\u3002\u201D\u8BE5\u53E5\u4E2D\u7684\u201C\u4E71\u201D\u7684\u610F\u601D\u662F",
+    "oldAnswer": "A\uFF08\u52A8\u4E71\uFF09",
+    "newAnswer": "D\uFF08\u6CBB\u7406\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-99",
+    "question": "\u201C\u6709\u9A6C\u80FD\u884C\u5343\u91CC,\u6709\u6C34\u80FD\u517B\u9C7C\u867E,\u6709\u4EBA\u4E0D\u662F\u4F60\u6211,\u6709\u571F\u80FD\u79CD\u5E84\u7A3C\u3002\u201D(\u5B57\u8C1C,\u6253\u4E00\u6C49\u5B57)\u8BF7\u95EE\u5728\u8BE5\u6BB5\u6587\u5B57\u4E2D,\u6240\u8FD0\u7528\u7684\u6700\u5178\u578B\u7684\u4E00\u79CD\u5F62\u8C8C\u4FEE\u8F9E\u65B9\u6CD5\u662F\n\u8FD9\u6BB5\u6587\u5B57\u6240\u7528\u7684\u4FEE\u8F9E\u65B9\u6CD5\u4E3B\u8981\u662F",
+    "oldAnswer": "A\uFF08\u5408\u5F62\uFF09",
+    "newAnswer": "B\uFF08\u589E\u7B14\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-252",
+    "question": "\u4E16\u754C\u4E0A\u6700\u53E4\u8001\u7684\u56DB\u5927\u81EA\u6E90\u6587\u5B57\u4E2D\uFF0C\u552F\u4E00\u6CBF\u7528\u81F3\u4ECA\u7684\u6587\u5B57\u662F",
+    "oldAnswer": "C\uFF08\u7532\u9AA8\u6587\uFF09",
+    "newAnswer": "C\uFF08\u6C49\u5B57\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-257"
+  },
+  {
+    "questionId": "CQL-HANZI-142",
+    "question": "\u6C49\u5B57\u7684\u4F5C\u7528\u4E3B\u8981\u6709",
+    "oldAnswer": "ABE\uFF08\u8BB0\u5F55\u8BED\u8A00\uFF0C\u4F7F\u6211\u4EEC\u7684\u8BED\u8A00\u5177\u6709\u4E86\u8D85\u8D8A\u65F6\u7A7A\u7684\u4F5C\u7528\uFF1B\u4F7F\u6211\u4EEC\u601D\u7EF4\u66F4\u52A0\u53D1\u8FBE\uFF0C\u53D8\u5F97\u66F4\u52A0\u806A\u660E\uFF1B\u5229\u4E8E\u7EF4\u62A4\u6211\u4EEC\u56FD\u5BB6\u7684\u7EDF\u4E00\uFF09",
+    "newAnswer": "ABCDE\uFF08\u8BB0\u5F55\u8BED\u8A00\uFF0C\u4F7F\u6211\u4EEC\u7684\u8BED\u8A00\u5177\u6709\u4E86\u8D85\u8D8A\u65F6\u7A7A\u7684\u4F5C\u7528\uFF1B\u4F7F\u6211\u4EEC\u601D\u7EF4\u66F4\u52A0\u53D1\u8FBE\uFF0C\u53D8\u5F97\u66F4\u52A0\u806A\u660E\uFF1B\u4F7F\u6211\u4EEC\u80FD\u591F\u4ECE\u5BB9\u5730\u5BA1\u89C6\u548C\u6574\u7406\u8BED\u8A00\u7684\u89C4\u5219\uFF0C\u4F7F\u6C49\u8BED\u8A00\u66F4\u52A0\u5B8C\u5584\uFF1B\u4E3A\u6211\u56FD\u79D1\u5B66\u6587\u5316\u7684\u5EFA\u7ACB\u548C\u53D1\u5C55\u51C6\u5907\u4E86\u5FC5\u8981\u6761\u4EF6\uFF1B\u6709\u5229\u4E8E\u7EF4\u62A4\u6211\u4EEC\u56FD\u5BB6\u7684\u7EDF\u4E00\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-140",
+    "question": "\u4E0B\u5217\u5404\u9879\u5BF9\u5E94\u6B63\u786E\u7684\u6709",
+    "oldAnswer": "ACDE\uFF08\u65E5\u3001\u6708\u3001\u6C34\u3001\u706B \u8C61\u5F62\uFF1B\u6B66\u3001\u4FE1\u3001\u4ECE\u3001\u6797 \u4F1A\u610F\uFF1B\u6C5F\u3001\u6CB3\u3001\u56FA\u3001\u9600 \u5F62\u58F0\uFF1B\u5317\u3001\u4EE4\u3001\u8003\u3001\u8001 \u5047\u501F\uFF09",
+    "newAnswer": "ACD\uFF08\u65E5\u3001\u6708\u3001\u6C34\u3001\u706B\xA0 \xA0 \u8C61\u5F62\uFF1B\u6B66\u3001\u4FE1\u3001\u4ECE\u3001\u6797\xA0 \xA0 \u4F1A\u610F\uFF1B\u6C5F\u3001\u6CB3\u3001\u56FA\u3001\u9600\xA0 \xA0 \u5F62\u58F0\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-144",
+    "question": "\u8054\u8FB9\u7684\u4F5C\u7528\u4E3B\u8981\u6709",
+    "oldAnswer": "ABDE\uFF08\u5177\u6709\u4EE5\u5F62\u793A\u610F\u529F\u80FD\uFF1B\u5177\u6709\u60C5\u666F\u518D\u73B0\u529F\u80FD\uFF1B\u80FD\u6FC0\u53D1\u8054\u60F3\uFF0C\u6709\u5229\u4E8E\u4F5C\u54C1\u7684\u6709\u6548\u4F20\u64AD\uFF1B\u6709\u5229\u4E8E\u5F3A\u5316\u8BC9\u6C42\uFF0C\u8425\u9020\u6C1B\u56F4\uFF09",
+    "newAnswer": "ABCDE\uFF08\u8054\u8FB9\u5177\u6709\u4EE5\u5F62\u793A\u610F\u7684\u4F5C\u7528\uFF1B\u8054\u8FB9\u5177\u6709\u60C5\u666F\u518D\u73B0\u7684\u529F\u80FD\uFF1B\u8054\u8FB9\u80FD\u6FC0\u53D1\u4EBA\u4EEC\u7684\u8054\u60F3\uFF0C\uFF1B\u6709\u5229\u4E8E\u8425\u9020\u6C1B\u56F4\uFF1B\u6709\u5229\u4E8E\u5F3A\u5316\u8BC9\u6C42\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-256"
+  },
+  {
+    "questionId": "CQL-HANZI-212",
+    "question": "\u6C49\u5B57\u4E2D\u7684\u8C61\u601D\u7EF4\u5C31\u662F\u5F62\u8C61\u601D\u7EF4\u3002",
+    "oldAnswer": "\u9519\u8BEF",
+    "newAnswer": "\u6B63\u786E",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  }
+]);
+var HANZI_CHANGE_BY_ID = Object.freeze(Object.fromEntries(HANZI_CHANGES.map((x) => [x.questionId, x])));
+var HANZI_REVISION_AT = Date.parse("2026-12-04T16:36:00+08:00");
+function migrateHanziHistoryEntry(h) {
+  if (!h?.questionId) return h;
+  const id = canonicalHanziId(h.questionId);
+  return { ...h, questionId: id, ...id !== h.questionId ? { hanziLegacyQuestionId: h.hanziLegacyQuestionId || h.questionId } : {} };
+}
+__name(migrateHanziHistoryEntry, "migrateHanziHistoryEntry");
+
+// src/progress-merge.js
 var FIELDS = ["brushedIds", "memorizedIds", "masteredIds", "wrongIds", "favoriteIds"];
 var isOfficial = /* @__PURE__ */ __name((id) => typeof id === "string" && id.length > 0 && id.length <= 160 && !id.startsWith("custom_"), "isOfficial");
-var historyKey = /* @__PURE__ */ __name((h) => JSON.stringify([String(h?.id ?? ""), String(h?.questionId ?? ""), String(h?.timestamp ?? "")]), "historyKey");
+var historyKey = /* @__PURE__ */ __name((h) => JSON.stringify([String(h?.id ?? ""), String(canonicalHanziId(h?.questionId) ?? ""), String(h?.timestamp ?? "")]), "historyKey");
 var validHistory = /* @__PURE__ */ __name((h) => h && isOfficial(h.questionId) && typeof h.timestamp === "string" && Number.isFinite(Date.parse(h.timestamp)), "validHistory");
 function normalizeProgress(input = {}, limit = Infinity) {
   input = input || {};
   const out = {};
-  for (const k of FIELDS) out[k] = [...new Set(Array.from(Array.isArray(input[k]) || input[k] instanceof Set ? input[k] : []).filter(isOfficial))].sort();
+  for (const k of FIELDS) out[k] = [...new Set(Array.from(Array.isArray(input[k]) || input[k] instanceof Set ? input[k] : []).filter(isOfficial).map(canonicalHanziId))].sort();
   const map = /* @__PURE__ */ new Map();
-  for (const h of Array.isArray(input.history) ? input.history : []) if (validHistory(h) && !map.has(historyKey(h))) map.set(historyKey(h), h);
+  for (const raw2 of Array.isArray(input.history) ? input.history : []) {
+    const h = migrateHanziHistoryEntry(raw2);
+    if (validHistory(h) && (!map.has(historyKey(h)) || !map.get(historyKey(h)).hanziLegacyQuestionId && h.hanziLegacyQuestionId)) map.set(historyKey(h), h);
+  }
   out.history = [...map.values()].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp) || historyKey(a).localeCompare(historyKey(b))).slice(0, limit);
   return out;
 }
 __name(normalizeProgress, "normalizeProgress");
+function canonicalOp(o) {
+  if (FIELDS.includes(o.field)) {
+    const key = canonicalHanziId(o.key);
+    return { ...o, key, value: o.value === null ? null : key };
+  }
+  if (o.field === "history") {
+    if (o.value !== null) {
+      const value = migrateHanziHistoryEntry(o.value);
+      return { ...o, value, key: historyKey(value) };
+    }
+    try {
+      const [id, questionId, timestamp] = JSON.parse(o.key);
+      return { ...o, key: historyKey({ id, questionId, timestamp }) };
+    } catch {
+      return o;
+    }
+  }
+  return o;
+}
+__name(canonicalOp, "canonicalOp");
 function applyOps(input, ops, limit = Infinity) {
   const out = normalizeProgress(input);
   const maps = Object.fromEntries([...FIELDS, "history"].map((k) => [k, new Map(out[k].map((v) => [k === "history" ? historyKey(v) : v, v]))]));
-  for (const o of ops) {
+  for (const raw2 of ops) {
+    const o = canonicalOp(raw2);
     const m = maps[o.field];
     if (!m) continue;
     if (o.value === null) m.delete(o.key);
@@ -2003,7 +5280,7 @@ function validateOps(ops) {
     if (!o || typeof o.id !== "string" || !/^[a-f0-9-]{36}$/i.test(o.id) || ids.has(o.id) || typeof o.key !== "string" || o.key.length > 500 || ![...FIELDS, "history"].includes(o.field)) throw Error("\u65E0\u6548\u8FDB\u5EA6\u4E8B\u4EF6");
     ids.add(o.id);
     if (o.field === "history") {
-      if (o.value !== null && (!validHistory(o.value) || historyKey(o.value) !== o.key || JSON.stringify(o.value).length > 16e3)) throw Error("\u65E0\u6548\u5386\u53F2\u8BB0\u5F55");
+      if (o.value !== null && (!validHistory(o.value) || historyKey(o.value) !== o.key && JSON.stringify([String(o.value.id ?? ""), String(o.value.questionId ?? ""), String(o.value.timestamp ?? "")]) !== o.key || JSON.stringify(o.value).length > 16e3)) throw Error("\u65E0\u6548\u5386\u53F2\u8BB0\u5F55");
     } else if (!isOfficial(o.key) || o.value !== null && o.value !== o.key) throw Error("\u65E0\u6548\u9898\u76EE\u72B6\u6001");
     return { id: o.id, field: o.field, key: o.key, value: o.value };
   });
@@ -2244,20 +5521,20 @@ var tryDecode = /* @__PURE__ */ __name((str, decoder) => {
 }, "tryDecode");
 var tryDecodeURI = /* @__PURE__ */ __name((str) => tryDecode(str, decodeURI), "tryDecodeURI");
 var getPath = /* @__PURE__ */ __name((request) => {
-  const url = request.url;
-  const start = url.indexOf("/", url.indexOf(":") + 4);
+  const url2 = request.url;
+  const start = url2.indexOf("/", url2.indexOf(":") + 4);
   let i = start;
-  for (; i < url.length; i++) {
-    const charCode = url.charCodeAt(i);
+  for (; i < url2.length; i++) {
+    const charCode = url2.charCodeAt(i);
     if (charCode === 37) {
-      const queryIndex = url.indexOf("?", i);
-      const path = url.slice(start, queryIndex === -1 ? void 0 : queryIndex);
+      const queryIndex = url2.indexOf("?", i);
+      const path = url2.slice(start, queryIndex === -1 ? void 0 : queryIndex);
       return tryDecodeURI(path.includes("%25") ? path.replace(/%25/g, "%2525") : path);
     } else if (charCode === 63) {
       break;
     }
   }
-  return url.slice(start, i);
+  return url2.slice(start, i);
 }, "getPath");
 var getPathNoStrict = /* @__PURE__ */ __name((request) => {
   const result = getPath(request);
@@ -2305,42 +5582,42 @@ var _decodeURI = /* @__PURE__ */ __name((value) => {
   }
   return value.indexOf("%") !== -1 ? tryDecode(value, decodeURIComponent_) : value;
 }, "_decodeURI");
-var _getQueryParam = /* @__PURE__ */ __name((url, key, multiple) => {
+var _getQueryParam = /* @__PURE__ */ __name((url2, key, multiple) => {
   let encoded;
   if (!multiple && key && !/[%+]/.test(key)) {
-    let keyIndex2 = url.indexOf("?", 8);
+    let keyIndex2 = url2.indexOf("?", 8);
     if (keyIndex2 === -1) {
       return void 0;
     }
-    if (!url.startsWith(key, keyIndex2 + 1)) {
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
+    if (!url2.startsWith(key, keyIndex2 + 1)) {
+      keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
     }
     while (keyIndex2 !== -1) {
-      const trailingKeyCode = url.charCodeAt(keyIndex2 + key.length + 1);
+      const trailingKeyCode = url2.charCodeAt(keyIndex2 + key.length + 1);
       if (trailingKeyCode === 61) {
         const valueIndex = keyIndex2 + key.length + 2;
-        const endIndex = url.indexOf("&", valueIndex);
-        return _decodeURI(url.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
+        const endIndex = url2.indexOf("&", valueIndex);
+        return _decodeURI(url2.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
       } else if (trailingKeyCode == 38 || isNaN(trailingKeyCode)) {
         return "";
       }
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
+      keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
     }
-    encoded = /[%+]/.test(url);
+    encoded = /[%+]/.test(url2);
     if (!encoded) {
       return void 0;
     }
   }
   const results = {};
-  encoded ??= /[%+]/.test(url);
-  let keyIndex = url.indexOf("?", 8);
+  encoded ??= /[%+]/.test(url2);
+  let keyIndex = url2.indexOf("?", 8);
   while (keyIndex !== -1) {
-    const nextKeyIndex = url.indexOf("&", keyIndex + 1);
-    let valueIndex = url.indexOf("=", keyIndex);
+    const nextKeyIndex = url2.indexOf("&", keyIndex + 1);
+    let valueIndex = url2.indexOf("=", keyIndex);
     if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) {
       valueIndex = -1;
     }
-    let name = url.slice(
+    let name = url2.slice(
       keyIndex + 1,
       valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex
     );
@@ -2355,7 +5632,7 @@ var _getQueryParam = /* @__PURE__ */ __name((url, key, multiple) => {
     if (valueIndex === -1) {
       value = "";
     } else {
-      value = url.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
+      value = url2.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
       if (encoded) {
         value = _decodeURI(value);
       }
@@ -2373,8 +5650,8 @@ var _getQueryParam = /* @__PURE__ */ __name((url, key, multiple) => {
   return key ? results[key] : results;
 }, "_getQueryParam");
 var getQueryParam = _getQueryParam;
-var getQueryParams = /* @__PURE__ */ __name((url, key) => {
-  return _getQueryParam(url, key, true);
+var getQueryParams = /* @__PURE__ */ __name((url2, key) => {
+  return _getQueryParam(url2, key, true);
 }, "getQueryParams");
 var decodeURIComponent_ = decodeURIComponent;
 
@@ -2472,11 +5749,11 @@ var HonoRequest = class {
     }
     const anyCachedKey = Object.keys(bodyCache)[0];
     if (anyCachedKey) {
-      return bodyCache[anyCachedKey].then((body) => {
+      return bodyCache[anyCachedKey].then((body2) => {
         if (anyCachedKey === "json") {
-          body = JSON.stringify(body);
+          body2 = JSON.stringify(body2);
         }
-        return new Response(body)[key]();
+        return new Response(body2)[key]();
       });
     }
     return bodyCache[key] = raw2[key]();
@@ -3048,9 +6325,9 @@ var Context = class {
    * })
    * ```
    */
-  json = /* @__PURE__ */ __name((object, arg, headers) => {
+  json = /* @__PURE__ */ __name((object2, arg, headers) => {
     return this.#newResponse(
-      JSON.stringify(object),
+      JSON.stringify(object2),
       arg,
       setDefaultContentType("application/json", headers)
     );
@@ -3361,9 +6638,9 @@ var Hono = class _Hono {
       const mergedPath = mergePath(this._basePath, path);
       const pathPrefixLength = mergedPath === "/" ? 0 : mergedPath.length;
       return (request) => {
-        const url = new URL(request.url);
-        url.pathname = url.pathname.slice(pathPrefixLength) || "/";
-        return new Request(url, request);
+        const url2 = new URL(request.url);
+        url2.pathname = url2.pathname.slice(pathPrefixLength) || "/";
+        return new Request(url2, request);
       };
     })();
     const handler = /* @__PURE__ */ __name(async (c, next) => {
@@ -4257,6 +7534,14 @@ var cors = /* @__PURE__ */ __name((options) => {
   }, "cors2");
 }, "cors");
 
+// src/preview-origin.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+function isQbankPrPreviewOrigin(origin) {
+  return typeof origin === "string" && /^https:\/\/pr-[1-9]\d*\.question-bank-456\.pages\.dev$/.test(origin);
+}
+__name(isQbankPrPreviewOrigin, "isQbankPrPreviewOrigin");
+
 // node_modules/hono/dist/middleware/jwt/index.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
@@ -4447,8 +7732,8 @@ var JwtHeaderInvalid = class extends Error {
   static {
     __name(this, "JwtHeaderInvalid");
   }
-  constructor(header) {
-    super(`jwt header is invalid: ${JSON.stringify(header)}`);
+  constructor(header2) {
+    super(`jwt header is invalid: ${JSON.stringify(header2)}`);
     this.name = "JwtHeaderInvalid";
   }
 };
@@ -4456,8 +7741,8 @@ var JwtHeaderRequiresKid = class extends Error {
   static {
     __name(this, "JwtHeaderRequiresKid");
   }
-  constructor(header) {
-    super(`required "kid" in jwt header: ${JSON.stringify(header)}`);
+  constructor(header2) {
+    super(`required "kid" in jwt header: ${JSON.stringify(header2)}`);
     this.name = "JwtHeaderRequiresKid";
   }
 };
@@ -4764,12 +8049,12 @@ var verify = /* @__PURE__ */ __name(async (token, publicKey, algOrOptions) => {
   if (tokenParts.length !== 3) {
     throw new JwtTokenInvalid(token);
   }
-  const { header, payload } = decode(token);
-  if (!isTokenHeader(header)) {
-    throw new JwtHeaderInvalid(header);
+  const { header: header2, payload } = decode(token);
+  if (!isTokenHeader(header2)) {
+    throw new JwtHeaderInvalid(header2);
   }
-  if (header.alg !== alg) {
-    throw new JwtAlgorithmMismatch(alg, header.alg);
+  if (header2.alg !== alg) {
+    throw new JwtAlgorithmMismatch(alg, header2.alg);
   }
   const now = Date.now() / 1e3 | 0;
   if (nbf && payload.nbf && payload.nbf > now) {
@@ -4823,18 +8108,18 @@ var symmetricAlgorithms = [
 ];
 var verifyWithJwks = /* @__PURE__ */ __name(async (token, options, init) => {
   const verifyOpts = options.verification || {};
-  const header = decodeHeader(token);
-  if (!isTokenHeader(header)) {
-    throw new JwtHeaderInvalid(header);
+  const header2 = decodeHeader(token);
+  if (!isTokenHeader(header2)) {
+    throw new JwtHeaderInvalid(header2);
   }
-  if (!header.kid) {
-    throw new JwtHeaderRequiresKid(header);
+  if (!header2.kid) {
+    throw new JwtHeaderRequiresKid(header2);
   }
-  if (symmetricAlgorithms.includes(header.alg)) {
-    throw new JwtSymmetricAlgorithmNotAllowed(header.alg);
+  if (symmetricAlgorithms.includes(header2.alg)) {
+    throw new JwtSymmetricAlgorithmNotAllowed(header2.alg);
   }
-  if (!options.allowedAlgorithms.includes(header.alg)) {
-    throw new JwtAlgorithmNotAllowed(header.alg, options.allowedAlgorithms);
+  if (!options.allowedAlgorithms.includes(header2.alg)) {
+    throw new JwtAlgorithmNotAllowed(header2.alg, options.allowedAlgorithms);
   }
   if (options.jwks_uri) {
     const response = await fetch(options.jwks_uri, init);
@@ -4856,25 +8141,25 @@ var verifyWithJwks = /* @__PURE__ */ __name(async (token, options, init) => {
   } else if (!options.keys) {
     throw new Error('verifyWithJwks requires options for either "keys" or "jwks_uri" or both');
   }
-  const matchingKey = options.keys.find((key) => key.kid === header.kid);
+  const matchingKey = options.keys.find((key) => key.kid === header2.kid);
   if (!matchingKey) {
     throw new JwtTokenInvalid(token);
   }
-  if (matchingKey.alg && matchingKey.alg !== header.alg) {
-    throw new JwtAlgorithmMismatch(matchingKey.alg, header.alg);
+  if (matchingKey.alg && matchingKey.alg !== header2.alg) {
+    throw new JwtAlgorithmMismatch(matchingKey.alg, header2.alg);
   }
   return await verify(token, matchingKey, {
-    alg: header.alg,
+    alg: header2.alg,
     ...verifyOpts
   });
 }, "verifyWithJwks");
 var decode = /* @__PURE__ */ __name((token) => {
   try {
     const [h, p] = token.split(".");
-    const header = decodeJwtPart(h);
+    const header2 = decodeJwtPart(h);
     const payload = decodeJwtPart(p);
     return {
-      header,
+      header: header2,
       payload
     };
   } catch {
@@ -6656,6 +9941,10 @@ var bcryptjs_default = {
 // src/index.js
 import { createHash } from "node:crypto";
 
+// src/email-service.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
 // node_modules/resend/dist/index.mjs
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
@@ -6846,9 +10135,9 @@ function decodeURIComponentWithCharset(encodedStr, charset) {
   return getDecoder(charset).decode(byteStr);
 }
 __name(decodeURIComponentWithCharset, "decodeURIComponentWithCharset");
-function decodeParameterValueContinuations(header) {
+function decodeParameterValueContinuations(header2) {
   let paramKeys = /* @__PURE__ */ new Map();
-  Object.keys(header.params).forEach((key) => {
+  Object.keys(header2.params).forEach((key) => {
     let match2 = key.match(/\*((\d+)\*?)?$/);
     if (!match2) {
       return;
@@ -6865,16 +10154,16 @@ function decodeParameterValueContinuations(header) {
     } else {
       paramVal = paramKeys.get(actualKey);
     }
-    let value = header.params[key];
+    let value = header2.params[key];
     if (nr === 0 && match2[0].charAt(match2[0].length - 1) === "*" && (match2 = value.match(/^([^']*)'[^']*'(.*)$/))) {
       paramVal.charset = match2[1] || "utf-8";
       value = match2[2];
     }
     paramVal.values.push({ nr, value });
-    delete header.params[key];
+    delete header2.params[key];
   });
   paramKeys.forEach((paramVal, key) => {
-    header.params[key] = decodeURIComponentWithCharset(
+    header2.params[key] = decodeURIComponentWithCharset(
       paramVal.values.sort((a, b) => a.nr - b.nr).map((a) => a.value).join(""),
       paramVal.charset
     );
@@ -10546,10 +13835,10 @@ var PostalMime = class _PostalMime {
       }
     }
     for (const key of ["subject", "message-id", "in-reply-to", "references"]) {
-      const header = this.root.headers.find((line) => line.key === key);
-      if (header && header.value) {
+      const header2 = this.root.headers.find((line) => line.key === key);
+      if (header2 && header2.value) {
         const camelKey = toCamelCase(key);
-        message[camelKey] = decodeWords(header.value);
+        message[camelKey] = decodeWords(header2.value);
       }
     }
     let dateHeader = this.root.headers.find((line) => line.key === "date");
@@ -10624,8 +13913,8 @@ var ApiKeys = class {
     return await this.resend.post("/api-keys", payload, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/api-keys", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/api-keys", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(id, payload, requestOptions = {}) {
     return await this.resend.patch(`/api-keys/${id}`, payload, requestOptions);
@@ -10652,8 +13941,8 @@ var AutomationRuns = class {
       searchParams.set("status", statusValue);
     }
     const qs = searchParams.toString();
-    const url = qs ? `/automations/${options.automationId}/runs?${qs}` : `/automations/${options.automationId}/runs`;
-    return await this.resend.get(url, requestOptions);
+    const url2 = qs ? `/automations/${options.automationId}/runs?${qs}` : `/automations/${options.automationId}/runs`;
+    return await this.resend.get(url2, requestOptions);
   }
   async cancel(options, requestOptions = {}) {
     return await this.resend.post(`/automations/${options.automationId}/runs/${options.runId}/cancel`, void 0, requestOptions);
@@ -10679,9 +13968,9 @@ var CONTACT_UPDATE_FIELDS = {
   properties: "properties"
 };
 var ADD_TO_SEGMENT_FIELDS = { segmentId: "segment_id" };
-function renameFields(config2, fields) {
+function renameFields(config2, fields2) {
   const result = {};
-  for (const sdkField of Object.keys(fields)) result[fields[sdkField]] = config2[sdkField];
+  for (const sdkField of Object.keys(fields2)) result[fields2[sdkField]] = config2[sdkField];
   return result;
 }
 __name(renameFields, "renameFields");
@@ -10779,8 +14068,8 @@ var Automations = class {
     const params = [buildPaginationQuery(options)];
     if (options.status) params.push(`status=${encodeURIComponent(options.status)}`);
     const qs = params.filter(Boolean).join("&");
-    const url = qs ? `/automations?${qs}` : "/automations";
-    return await this.resend.get(url, requestOptions);
+    const url2 = qs ? `/automations?${qs}` : "/automations";
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/automations/${id}`, requestOptions);
@@ -10871,12 +14160,12 @@ var Batch$1 = class {
   async create(payload, requestOptions) {
     const emails = [];
     for (const email of payload) {
-      const body = { ...email };
-      if (body.react) {
-        body.html = await render(body.react);
-        body.react = void 0;
+      const body2 = { ...email };
+      if (body2.react) {
+        body2.html = await render(body2.react);
+        body2.react = void 0;
       }
-      emails.push(parseEmailToApiOptions(body));
+      emails.push(parseEmailToApiOptions(body2));
     }
     const headers = new Headers({ "x-batch-validation": requestOptions?.batchValidation ?? "strict" });
     for (const [key, value] of new Headers(requestOptions?.headers || void 0)) headers.set(key, value);
@@ -10914,19 +14203,19 @@ var Broadcasts = class {
     return await this.resend.post(`/broadcasts/${id}/send`, { scheduled_at: payload?.scheduledAt }, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/broadcasts", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/broadcasts", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/broadcasts/${id}`, requestOptions);
   }
   async recipients(id, options, requestOptions = {}) {
-    const url = `/broadcasts/${id}/recipients?${buildRecipientsQuery(options)}`;
-    return await this.resend.get(url, requestOptions);
+    const url2 = `/broadcasts/${id}/recipients?${buildRecipientsQuery(options)}`;
+    return await this.resend.get(url2, requestOptions);
   }
   async clickedLinks(id, options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl(`/broadcasts/${id}/clicked-links`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/broadcasts/${id}/clicked-links`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async remove(id, requestOptions = {}) {
     return await this.resend.delete(`/broadcasts/${id}`, void 0, requestOptions);
@@ -11005,8 +14294,8 @@ var ContactProperties = class {
     return await this.resend.post("/contact-properties", apiOptions, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/contact-properties", options);
-    const response = await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/contact-properties", options);
+    const response = await this.resend.get(url2, requestOptions);
     if (response.data) return {
       data: {
         ...response.data,
@@ -11079,8 +14368,8 @@ var ContactImports = class {
     const searchParams = new URLSearchParams(buildPaginationQuery(options));
     if (options.status !== void 0) searchParams.set("status", options.status);
     const queryString = searchParams.toString();
-    const url = queryString ? `/contacts/imports?${queryString}` : "/contacts/imports";
-    return this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/contacts/imports?${queryString}` : "/contacts/imports";
+    return this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return this.resend.get(`/contacts/imports/${id}`, requestOptions);
@@ -11126,8 +14415,8 @@ var ContactSegments = class {
         name: "missing_required_field"
       }
     };
-    const url = buildPaginationUrl(`/contacts/${options.email ? options.email : options.contactId}/segments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/contacts/${options.email ? options.email : options.contactId}/segments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async add(options, requestOptions = {}) {
     if (!options.contactId && !options.email) return {
@@ -11186,8 +14475,8 @@ var ContactTopics = class {
         name: "missing_required_field"
       }
     };
-    const url = buildPaginationUrl(`/contacts/${options.email ? options.email : options.id}/topics`, options);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/contacts/${options.email ? options.email : options.id}/topics`, options);
+    return this.resend.get(url2, requestOptions);
   }
 };
 function isLegacyCreateContactOptions(payload) {
@@ -11236,11 +14525,11 @@ var Contacts = class {
   async list(options = {}, requestOptions = {}) {
     const segmentId = options.segmentId ?? options.audienceId;
     if (!segmentId) {
-      const url2 = buildPaginationUrl("/contacts", options);
-      return await this.resend.get(url2, requestOptions);
+      const url3 = buildPaginationUrl("/contacts", options);
+      return await this.resend.get(url3, requestOptions);
     }
-    const url = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     if (typeof options === "string") return this.resend.get(`/contacts/${options}`, requestOptions);
@@ -11355,8 +14644,8 @@ var Domains = class {
     return await this.resend.post("/domains", parseDomainToApiOptions(payload), requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/domains", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/domains", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/domains/${id}`, requestOptions);
@@ -11391,8 +14680,8 @@ var Attachments$1 = class {
   }
   async list(options, requestOptions = {}) {
     const { emailId } = options;
-    const url = buildPaginationUrl(`/emails/${emailId}/attachments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/emails/${emailId}/attachments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
 var Attachments = class {
@@ -11408,8 +14697,8 @@ var Attachments = class {
   }
   async list(options, requestOptions = {}) {
     const { emailId } = options;
-    const url = buildPaginationUrl(`/emails/receiving/${emailId}/attachments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/emails/receiving/${emailId}/attachments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
 var Receiving = class {
@@ -11428,8 +14717,8 @@ var Receiving = class {
     return await this.resend.get(path, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/emails/receiving", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/emails/receiving", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async forward(options, requestOptions = {}) {
     const { emailId, to, from } = options;
@@ -11522,9 +14811,9 @@ var Receiving = class {
       }]
     }, requestOptions);
   }
-  async downloadRaw(url, signal) {
+  async downloadRaw(url2, signal) {
     try {
-      const response = await fetch(url, { signal });
+      const response = await fetch(url2, { signal });
       if (!response.ok) return {
         content: null,
         error: {
@@ -11562,16 +14851,16 @@ var Emails = class {
     return this.create(payload, requestOptions);
   }
   async create(payload, requestOptions = {}) {
-    const body = { ...payload };
-    if (payload.react) body.html = await render(payload.react);
-    return await this.resend.post("/emails", parseEmailToApiOptions(body), requestOptions);
+    const body2 = { ...payload };
+    if (payload.react) body2.html = await render(payload.react);
+    return await this.resend.post("/emails", parseEmailToApiOptions(body2), requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/emails/${id}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/emails", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/emails", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(payload, requestOptions = {}) {
     return await this.resend.patch(`/emails/${payload.id}`, { scheduled_at: payload.scheduledAt }, requestOptions);
@@ -11584,8 +14873,8 @@ var Emails = class {
   }
   async metrics(options = {}, requestOptions = {}) {
     const queryString = buildMetricsQuery(options);
-    const url = queryString ? `/emails/metrics?${queryString}` : "/emails/metrics";
-    return await this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/emails/metrics?${queryString}` : "/emails/metrics";
+    return await this.resend.get(url2, requestOptions);
   }
 };
 function buildMetricsQuery(options) {
@@ -11622,8 +14911,8 @@ var Events$1 = class {
     return await this.resend.get(`/events/${encodeURIComponent(identifier)}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/events", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/events", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(identifier, payload, requestOptions = {}) {
     return await this.resend.patch(`/events/${encodeURIComponent(identifier)}`, payload, requestOptions);
@@ -11690,12 +14979,12 @@ var InboxDrafts = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/drafts`, {
+    const url2 = buildInboxCursorUrl(`${inboxPath}/drafts`, {
       limit,
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async create(payload, options = {}) {
     const inboxPath = buildInboxPath(payload);
@@ -11781,8 +15070,8 @@ var InboxThreadEmails = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { inboxId, emailAddress, threadId, ...pagination } = options;
-    const url = buildPaginationUrl(`${inboxPath}/threads/${threadId}/emails`, pagination);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`${inboxPath}/threads/${threadId}/emails`, pagination);
+    return this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
@@ -11860,7 +15149,7 @@ var InboxThreads = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { folders, labels, read, limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/threads`, {
+    const url2 = buildInboxCursorUrl(`${inboxPath}/threads`, {
       folders,
       labels,
       read,
@@ -11868,13 +15157,13 @@ var InboxThreads = class {
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async search(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { folders, labels, read, query, from, to, cc, bcc, hasAttachment, startDate, endDate, limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/threads/search`, {
+    const url2 = buildInboxCursorUrl(`${inboxPath}/threads/search`, {
       folders,
       labels,
       read,
@@ -11890,7 +15179,7 @@ var InboxThreads = class {
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
@@ -11932,8 +15221,8 @@ var Inboxes = class {
     }, options);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/inboxes", options);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/inboxes", options);
+    return this.resend.get(url2, requestOptions);
   }
   async get(idOrEmail, requestOptions = {}) {
     return this.resend.get(`/inboxes/${encodeURIComponent(idOrEmail)}`, requestOptions);
@@ -11956,8 +15245,8 @@ var Logs = class {
     this.resend = resend;
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/logs", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/logs", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/logs/${id}`, requestOptions);
@@ -11971,8 +15260,8 @@ var OAuthGrants = class {
     this.resend = resend;
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/oauth/grants", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/oauth/grants", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async revoke(id, requestOptions = {}) {
     return await this.resend.delete(`/oauth/grants/${id}`, void 0, requestOptions);
@@ -11989,8 +15278,8 @@ var Segments = class {
     return await this.resend.post("/segments", payload, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/segments", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/segments", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/segments/${id}`, requestOptions);
@@ -12038,8 +15327,8 @@ var Suppressions = class {
   }
   async list(options = {}, requestOptions = {}) {
     const queryString = buildSuppressionsQuery(options);
-    const url = queryString ? `/suppressions?${queryString}` : "/suppressions";
-    return this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/suppressions?${queryString}` : "/suppressions";
+    return this.resend.get(url2, requestOptions);
   }
   async get(idOrEmail, requestOptions = {}) {
     if (!idOrEmail) return missingIdentifierError();
@@ -12118,9 +15407,9 @@ var Templates = class {
     return new ChainableTemplateResult(this.performCreate(payload, requestOptions), this.publish.bind(this));
   }
   async performCreate(payload, requestOptions) {
-    const body = { ...payload };
-    if (payload.react) body.html = await render(payload.react);
-    return this.resend.post("/templates", parseTemplateToApiOptions(body), requestOptions);
+    const body2 = { ...payload };
+    if (payload.react) body2.html = await render(payload.react);
+    return this.resend.post("/templates", parseTemplateToApiOptions(body2), requestOptions);
   }
   async remove(identifier, requestOptions = {}) {
     return await this.resend.delete(`/templates/${identifier}`, void 0, requestOptions);
@@ -12149,9 +15438,9 @@ var Topics = class {
     this.resend = resend;
   }
   async create(payload, requestOptions = {}) {
-    const { defaultSubscription, ...body } = payload;
+    const { defaultSubscription, ...body2 } = payload;
     return await this.resend.post("/topics", {
-      ...body,
+      ...body2,
       default_subscription: defaultSubscription
     }, requestOptions);
   }
@@ -12215,8 +15504,8 @@ var Attempts = class {
   }
   async list(options, requestOptions = {}) {
     const { webhookId, eventId } = options;
-    const url = buildPaginationUrl(`/webhooks/${webhookId}/events/${eventId}/attempts`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/webhooks/${webhookId}/events/${eventId}/attempts`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
 var Events = class {
@@ -12229,8 +15518,8 @@ var Events = class {
   }
   async list(options, requestOptions = {}) {
     const { webhookId } = options;
-    const url = buildPaginationUrl(`/webhooks/${webhookId}/events`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/webhooks/${webhookId}/events`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const { webhookId, eventId } = options;
@@ -12256,8 +15545,8 @@ var Webhooks = class {
     return await this.resend.get(`/webhooks/${id}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/webhooks", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/webhooks", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(id, payload, requestOptions = {}) {
     return await this.resend.patch(`/webhooks/${id}`, payload, requestOptions);
@@ -12475,27 +15764,42 @@ var Resend = class {
   }
 };
 
+// src/email-service.js
+function verificationMailFrom(env2) {
+  return env2.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
+}
+__name(verificationMailFrom, "verificationMailFrom");
+async function sendVerificationMail(env2, mail) {
+  const key = env2.RESEND_API_KEY?.trim();
+  if (!key?.startsWith("re_")) throw new Error("\u90AE\u4EF6\u670D\u52A1\u5BC6\u94A5\u672A\u914D\u7F6E\u6216\u683C\u5F0F\u4E0D\u6B63\u786E");
+  return new Resend(key).emails.send({ ...mail, from: verificationMailFrom(env2) });
+}
+__name(sendVerificationMail, "sendVerificationMail");
+
 // src/learning-sync.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var validSubject = /* @__PURE__ */ __name((s) => typeof s === "string" && ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics"].includes(s), "validSubject");
-var prefixes = { innovation: /^(OLD-|L\d+-)/, maogai: /^MG-/, "hgdmy-maogai": /^HGD-MG-/, "english-culture": /^ENG-CUL-/, "cultural-relics": /^RELICS-/ };
+var courseQuizSubjects = ["cql-xingce-2026-spring", "cql-hanzi", "cql-career", "cql-sociology"];
+var legacySubject = /* @__PURE__ */ __name((s) => typeof s === "string" && ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics", "microfilm", "hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti", ...courseQuizSubjects].includes(s), "legacySubject");
+var validSubject = /* @__PURE__ */ __name(async (s) => legacySubject(s) || await registeredCommunitySubject(s), "validSubject");
+var prefixes = { ...Object.fromEntries(courseQuizSubjects.map((id) => [id, new RegExp("^CQL-" + id.slice(4).toUpperCase() + "-\\d+$")])), innovation: /^(OLD-|L\d+-)/, maogai: /^MG-/, "hgdmy-maogai": /^HGD-MG-/, "english-culture": /^ENG-CUL-/, "cultural-relics": /^RELICS-/, microfilm: /^MICROFILM-[1-9]\d*$/, "hgdmy-sizheng": /^HGD-SIZHENG-Q\d+$/, "hgdmy-mayuan": /^HGD-MAYUAN-Q\d+$/, "hgdmy-jingang": /^HGD-JINGANG-Q\d+$/, "hgdmy-xigai": /^HGD-XIGAI-Q\d+$/, "hgdmy-xingce": /^HGD-XINGCE-Q\d+$/, "hgdmy-gongtongti": /^HGD-GONGTONGTI-Q\d+$/ };
 var day = /* @__PURE__ */ __name((s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "day");
-function clean(e, subject) {
+function clean2(e, subject) {
   if (!e || typeof e.id !== "string" || !/^[a-f0-9-]{36}$/i.test(e.id) || !Number.isSafeInteger(e.at) || e.at < 15778368e5 || e.at > Date.now() + 864e5 || !day(e.day)) throw Error("\u65E0\u6548\u5B66\u4E60\u4E8B\u4EF6");
   const base = { id: e.id, kind: e.kind, at: e.at, day: e.day };
   if (e.kind === "plan") {
     const p = e.plan;
     if (!p || !day(p.exam) || !Number.isInteger(p.reserve) || p.reserve < 0 || p.reserve > 30 || typeof p.scope !== "string" || p.scope.length > 200) throw Error("\u65E0\u6548\u8003\u8BD5\u8BA1\u5212");
     if (p.target !== void 0 && ![0.85, 0.9, 0.95].includes(p.target)) throw Error("\u65E0\u6548\u76EE\u6807\u8BB0\u5FC6\u7387");
-    return { ...base, plan: { exam: p.exam, reserve: p.reserve, scope: p.scope, target: p.target ?? 0.9 } };
+    if (p.startDay !== void 0 && (!day(p.startDay) || p.startDay > e.day)) throw Error("\u65E0\u6548\u8BA1\u5212\u8D77\u59CB\u65E5\u671F");
+    return { ...base, plan: { exam: p.exam, reserve: p.reserve, scope: p.scope, target: p.target ?? 0.9, ...p.startDay ? { startDay: p.startDay } : {} } };
   }
-  if (typeof e.questionId !== "string" || e.questionId.length > 100 || !prefixes[subject].test(e.questionId)) throw Error("\u65E0\u6548\u9898\u76EE ID");
-  if (e.kind === "intro") return { ...base, questionId: e.questionId, ...e.difficult === true ? { difficult: true } : {} };
-  if (e.kind === "rate" && [1, 2, 3, 4].includes(e.rating)) return { ...base, questionId: e.questionId, rating: e.rating, ...e.source === "practice" ? { source: "practice" } : {} };
+  if (typeof e.questionId !== "string" || e.questionId.length > 100 || !(prefixes[subject]?.test(e.questionId) || communityQuestionBelongs(subject, e.questionId) || supplementBelongs(subject, e.questionId))) throw Error("\u65E0\u6548\u9898\u76EE ID");
+  if (e.kind === "intro") return { ...base, questionId: e.questionId, ...e.difficult === true ? { difficult: true } : {}, ...typeof e.relearnOf === "string" && /^[a-f0-9-]{36}$/i.test(e.relearnOf) ? { relearnOf: e.relearnOf } : {} };
+  if (e.kind === "rate" && [1, 2, 3, 4].includes(e.rating)) return { ...base, questionId: e.questionId, rating: e.rating, ...e.source === "practice" ? { source: "practice" } : {}, ...e.rating === 1 && e.relearned === true ? { relearned: true } : {} };
   throw Error("\u65E0\u6548\u4E8B\u4EF6\u7C7B\u578B");
 }
-__name(clean, "clean");
+__name(clean2, "clean");
 function insertStatements(db, uid, subject, items) {
   const statements = [];
   for (let i = 0; i < items.length; i += 20) {
@@ -12520,11 +15824,11 @@ function registerLearningRoutes(app2) {
     try {
       const raw2 = await c.req.text();
       if (raw2.length > 8e4) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
-      const body = JSON.parse(raw2);
-      subject = body.subject;
-      after = body.after ?? 0;
-      if (!validSubject(subject) || !Number.isSafeInteger(after) || after < 0 || !Array.isArray(body.events) || body.events.length > 50) throw Error("\u65E0\u6548\u540C\u6B65\u8BF7\u6C42");
-      items = body.events.map((e) => clean(e, subject));
+      const body2 = JSON.parse(raw2);
+      subject = body2.subject;
+      after = body2.after ?? 0;
+      if (!await validSubject(subject) || !Number.isSafeInteger(after) || after < 0 || !Array.isArray(body2.events) || body2.events.length > 50) throw Error("\u65E0\u6548\u540C\u6B65\u8BF7\u6C42");
+      items = body2.events.map((e) => clean2(e, subject));
     } catch {
       return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u6216\u6E38\u6807\u65E0\u6548" }, 400);
     }
@@ -12545,8 +15849,8 @@ function registerLearningRoutes(app2) {
       const raw2 = await c.req.text();
       if (raw2.length > 8e4) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
       const { subject, events } = JSON.parse(raw2);
-      if (!validSubject(subject) || !Array.isArray(events) || events.length > 50) throw Error("\u65E0\u6548\u79D1\u76EE\u6216\u4E8B\u4EF6\u6570");
-      const items = events.map((e) => clean(e, subject));
+      if (!await validSubject(subject) || !Array.isArray(events) || events.length > 50) throw Error("\u65E0\u6548\u79D1\u76EE\u6216\u4E8B\u4EF6\u6570");
+      const items = events.map((e) => clean2(e, subject));
       if (items.length) await c.env.DB.batch(insertStatements(c.env.DB, uid, subject, items));
       c.header("Cache-Control", "no-store");
       return c.json({ success: true, userId: uid });
@@ -12558,7 +15862,7 @@ function registerLearningRoutes(app2) {
   app2.get("/api/learning/events", async (c) => {
     const uid = c.get("user")?.id, subject = c.req.query("subject"), after = Number(c.req.query("after") || 0);
     if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
-    if (!validSubject(subject) || !Number.isSafeInteger(after) || after < 0) return c.json({ error: "\u65E0\u6548\u79D1\u76EE\u6216\u6E38\u6807" }, 400);
+    if (!await validSubject(subject) || !Number.isSafeInteger(after) || after < 0) return c.json({ error: "\u65E0\u6548\u79D1\u76EE\u6216\u6E38\u6807" }, 400);
     try {
       const res = await c.env.DB.prepare("SELECT seq,payload FROM LearningEvents WHERE user_id=? AND subject=? AND seq>? ORDER BY seq LIMIT 201").bind(uid, subject, after).all();
       const rows = res.results || [], page = rows.slice(0, 200);
@@ -12571,6 +15875,459 @@ function registerLearningRoutes(app2) {
   });
 }
 __name(registerLearningRoutes, "registerLearningRoutes");
+
+// src/study-time.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/utils/studyTimeIntervals.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var DAY_SECONDS = 86400;
+var MODES = ["quiz", "memorize", "smart-learning", "mistakes", "favorites"];
+var utcDay = /* @__PURE__ */ __name((s) => Math.floor(s / DAY_SECONDS), "utcDay");
+var isSubject = /* @__PURE__ */ __name((s) => typeof s === "string" && s.length > 0 && s.length <= 160 && /^[a-zA-Z0-9_-]+$/.test(s), "isSubject");
+function validSpan(x, day2) {
+  return Array.isArray(x) && x.length === 4 && Number.isSafeInteger(x[0]) && Number.isSafeInteger(x[1]) && x[0] >= 0 && x[1] > x[0] && x[1] - x[0] <= DAY_SECONDS && isSubject(x[2]) && MODES.includes(x[3]) && (day2 === void 0 || utcDay(x[0]) === day2 && utcDay(x[1] - 1) === day2);
+}
+__name(validSpan, "validSpan");
+function mergeSpans(...lists) {
+  const events = [];
+  for (const list of lists) for (const x of list || []) if (validSpan(x)) {
+    const key = x[2] + ":" + x[3];
+    events.push([x[0], key, 1], [x[1], key, -1]);
+  }
+  events.sort((a, b) => a[0] - b[0]);
+  const active = /* @__PURE__ */ new Map(), out = [];
+  let previous = null;
+  for (let i = 0; i < events.length; ) {
+    const at = events[i][0];
+    if (previous !== null && at > previous && active.size) {
+      const key = [...active.keys()].sort()[0], [subject, mode] = key.split(":");
+      const last = out.at(-1);
+      if (last && last[1] === previous && last[2] === subject && last[3] === mode) last[1] = at;
+      else out.push([previous, at, subject, mode]);
+    }
+    while (i < events.length && events[i][0] === at) {
+      const [, key, delta] = events[i++], n = (active.get(key) || 0) + delta;
+      if (n) active.set(key, n);
+      else active.delete(key);
+    }
+    previous = at;
+  }
+  return out;
+}
+__name(mergeSpans, "mergeSpans");
+
+// src/study-time.js
+var PAGE = 30;
+var MAX_SPANS = 4096;
+function validateStudyDays(body2, now = Date.now()) {
+  if (!body2 || !Array.isArray(body2.days) || body2.days.length > 10 || !(body2.before === null || body2.before === void 0 || Number.isSafeInteger(body2.before))) throw Error("\u65E0\u6548\u5B66\u4E60\u65F6\u957F\u8BF7\u6C42");
+  const seen = /* @__PURE__ */ new Set(), end = Math.floor(now / 1e3) + 60;
+  return body2.days.map((row) => {
+    if (!row || !Number.isSafeInteger(row.day) || row.day < 0 || row.day > utcDay(end) || seen.has(row.day) || !Array.isArray(row.spans) || row.spans.length > MAX_SPANS || row.spans.some((x) => !validSpan(x, row.day) || x[1] > end || x[2].startsWith("custom_"))) throw Error("\u65E0\u6548\u5B66\u4E60\u65F6\u957F\u533A\u95F4");
+    seen.add(row.day);
+    return { day: row.day, spans: mergeSpans(row.spans) };
+  });
+}
+__name(validateStudyDays, "validateStudyDays");
+async function mergeStudyDay(db, uid, day2, spans) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const row = await db.prepare("SELECT payload,version FROM StudyTimeDays WHERE user_id=? AND day=?").bind(uid, day2).first();
+    const old = row ? JSON.parse(row.payload) : [], merged = mergeSpans(old, spans), payload = JSON.stringify(merged);
+    if (merged.length > MAX_SPANS || payload.length > 2e5) throw Error("\u6BCF\u65E5\u5B66\u4E60\u533A\u95F4\u8D85\u51FA\u989D\u5EA6");
+    if (row && payload === row.payload) return { day: day2, spans: merged };
+    const res = row ? await db.prepare("UPDATE StudyTimeDays SET payload=?,version=version+1 WHERE user_id=? AND day=? AND version=?").bind(payload, uid, day2, row.version).run() : await db.prepare("INSERT INTO StudyTimeDays(user_id,day,payload) VALUES(?,?,?) ON CONFLICT(user_id,day) DO NOTHING").bind(uid, day2, payload).run();
+    if (res.meta?.changes === 1) return { day: day2, spans: merged };
+  }
+  throw Error("\u5B66\u4E60\u65F6\u957F\u5E76\u53D1\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+}
+__name(mergeStudyDay, "mergeStudyDay");
+function registerStudyTimeRoutes(app2) {
+  app2.post("/api/study-time/exchange", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    if (!c.get("privacy")?.cloudSync) return c.json({ error: "\u4E91\u540C\u6B65\u5DF2\u5173\u95ED" }, 403);
+    let body2, days;
+    try {
+      if (Number(c.req.header("content-length") || 0) > 3e5) return c.json({ error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      const raw2 = await c.req.text();
+      if (raw2.length > 3e5) return c.json({ error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      body2 = JSON.parse(raw2);
+      days = validateStudyDays(body2);
+    } catch (e) {
+      return c.json({ error: "\u5B66\u4E60\u65F6\u957F\u8BF7\u6C42\u65E0\u6548" }, 400);
+    }
+    try {
+      const db = c.env.DB, updated = [];
+      for (const { day: day2, spans } of days) updated.push(await mergeStudyDay(db, uid, day2, spans));
+      const before = body2.before ?? utcDay(Math.floor(Date.now() / 1e3)) + 2;
+      const res = await db.prepare("SELECT day,payload FROM StudyTimeDays WHERE user_id=? AND day<? ORDER BY day DESC LIMIT ?").bind(uid, before, PAGE + 1).all();
+      const data = res.results || [], rows = data.slice(0, PAGE).map((row) => ({ day: row.day, spans: JSON.parse(row.payload) }));
+      return c.json({ success: true, userId: uid, updated, rows, nextBefore: data.length > PAGE ? rows.at(-1).day : null });
+    } catch (e) {
+      console.warn("[Study time] sync failed", e.message);
+      return c.json({ error: "\u5B66\u4E60\u65F6\u957F\u4E91\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+}
+__name(registerStudyTimeRoutes, "registerStudyTimeRoutes");
+
+// src/resource-guard.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var STATE_KEY = "qbank-resource-guard:v1";
+var CACHE_MS = 3e4;
+var DAYTIME_STALE_MS = 40 * 6e4;
+var NIGHTTIME_STALE_MS = 2 * 60 * 6e4;
+var DAYTIME_HANDOVER_STALE_MS = 75 * 6e4;
+var DAY_MS = 24 * 60 * 6e4;
+var EDGE_CACHE_URL = "https://qbank-resource-guard.internal/state";
+var RESOURCE_LIMITS = Object.freeze({
+  workersRequests: 1e5,
+  d1RowsRead: 5e6,
+  d1RowsWritten: 1e5
+});
+var LEVELS = [
+  { level: 0, mode: "normal", label: "\u6B63\u5E38\u8FD0\u884C" },
+  { level: 1, mode: "warning", label: "\u8D44\u6E90\u9884\u8B66" },
+  { level: 2, mode: "sync-paused", label: "\u4E91\u540C\u6B65\u6682\u505C" },
+  { level: 3, mode: "restricted", label: "\u975E\u6838\u5FC3\u670D\u52A1\u6682\u505C" },
+  { level: 4, mode: "critical", label: "\u6838\u5FC3\u4FDD\u62A4\u6A21\u5F0F" }
+];
+var cachedState = null;
+var cachedUntil = 0;
+var pendingRead = null;
+var utcDay2 = /* @__PURE__ */ __name((now) => new Date(now).toISOString().slice(0, 10), "utcDay");
+var nextUtcMidnight = /* @__PURE__ */ __name((now) => new Date(Date.UTC(
+  new Date(now).getUTCFullYear(),
+  new Date(now).getUTCMonth(),
+  new Date(now).getUTCDate() + 1
+)).toISOString(), "nextUtcMidnight");
+function beijingHour(timestamp) {
+  return (new Date(timestamp).getUTCHours() + 8) % 24;
+}
+__name(beijingHour, "beijingHour");
+function resourceMonitorStaleAfterMs(lastCheckedAt, now = Date.now()) {
+  const checkedAt = typeof lastCheckedAt === "number" ? lastCheckedAt : Date.parse(lastCheckedAt);
+  if (!Number.isFinite(checkedAt)) return NIGHTTIME_STALE_MS;
+  const currentIsDaytime = beijingHour(now) >= 8;
+  const lastCheckWasDaytime = beijingHour(checkedAt) >= 8;
+  if (!currentIsDaytime) return NIGHTTIME_STALE_MS;
+  return lastCheckWasDaytime ? DAYTIME_STALE_MS : DAYTIME_HANDOVER_STALE_MS;
+}
+__name(resourceMonitorStaleAfterMs, "resourceMonitorStaleAfterMs");
+function defaultState(now = Date.now()) {
+  return {
+    day: utcDay2(now),
+    level: 0,
+    mode: "normal",
+    label: "\u6B63\u5E38\u8FD0\u884C",
+    monitorReady: false,
+    metrics: null,
+    lastCheckedAt: null,
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+}
+__name(defaultState, "defaultState");
+function levelForRatio(ratio) {
+  if (ratio >= 0.95) return 4;
+  if (ratio >= 0.9) return 3;
+  if (ratio >= 0.85) return 2;
+  if (ratio >= 0.8) return 1;
+  return 0;
+}
+__name(levelForRatio, "levelForRatio");
+function modeForLevel(level) {
+  return LEVELS[Math.max(0, Math.min(4, Number(level) || 0))];
+}
+__name(modeForLevel, "modeForLevel");
+async function readEdgeCache(now) {
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return null;
+    const response = await cache.match(new Request(EDGE_CACHE_URL));
+    if (!response) return null;
+    return normalizeStoredState(await response.json(), now);
+  } catch {
+    return null;
+  }
+}
+__name(readEdgeCache, "readEdgeCache");
+async function writeEdgeCache(state) {
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return;
+    await cache.put(new Request(EDGE_CACHE_URL), new Response(JSON.stringify(state), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" }
+    }));
+  } catch {
+  }
+}
+__name(writeEdgeCache, "writeEdgeCache");
+async function clearEdgeCache() {
+  try {
+    const cache = globalThis.caches?.default;
+    if (cache) await cache.delete(new Request(EDGE_CACHE_URL));
+  } catch {
+  }
+}
+__name(clearEdgeCache, "clearEdgeCache");
+function normalizeStoredState(value, now = Date.now()) {
+  const fallback = defaultState(now);
+  if (!value || typeof value !== "object" || value.day !== fallback.day) return fallback;
+  const level = Math.max(0, Math.min(4, Number(value.level) || 0));
+  const mode = modeForLevel(level);
+  return {
+    ...fallback,
+    ...value,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: value.monitorReady === true,
+    stale: false,
+    resetAt: fallback.resetAt
+  };
+}
+__name(normalizeStoredState, "normalizeStoredState");
+function clearResourceGuardCache() {
+  cachedState = null;
+  cachedUntil = 0;
+  pendingRead = null;
+}
+__name(clearResourceGuardCache, "clearResourceGuardCache");
+async function readResourceGuardState(env2, now = Date.now()) {
+  if (cachedState && now < cachedUntil) {
+    if (cachedState.monitorReady && cachedState.lastCheckedAt && now - Date.parse(cachedState.lastCheckedAt) > resourceMonitorStaleAfterMs(cachedState.lastCheckedAt, now)) {
+      const level = Math.max(2, cachedState.level);
+      const mode = modeForLevel(level);
+      return { ...cachedState, level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" };
+    }
+    return cachedState;
+  }
+  if (!env2?.RESOURCE_GUARD) {
+    const state = defaultState(now);
+    cachedState = state;
+    cachedUntil = now + CACHE_MS;
+    return state;
+  }
+  const edgeState = await readEdgeCache(now);
+  if (edgeState) {
+    cachedState = edgeState;
+    cachedUntil = now + CACHE_MS;
+    if (edgeState.monitorReady && edgeState.lastCheckedAt && now - Date.parse(edgeState.lastCheckedAt) > resourceMonitorStaleAfterMs(edgeState.lastCheckedAt, now)) {
+      const level = Math.max(2, edgeState.level), mode = modeForLevel(level);
+      return { ...edgeState, level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" };
+    }
+    return edgeState;
+  }
+  if (pendingRead) return pendingRead;
+  pendingRead = (async () => {
+    try {
+      const stored = await env2.RESOURCE_GUARD.get(STATE_KEY, "json");
+      const state = normalizeStoredState(stored, now);
+      if (state.monitorReady && state.lastCheckedAt && now - Date.parse(state.lastCheckedAt) > resourceMonitorStaleAfterMs(state.lastCheckedAt, now)) {
+        const level = Math.max(2, state.level);
+        const mode = modeForLevel(level);
+        Object.assign(state, { level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" });
+      }
+      cachedState = state;
+      cachedUntil = now + CACHE_MS;
+      await writeEdgeCache(state);
+      return state;
+    } catch {
+      const fallback = cachedState || {
+        ...defaultState(now),
+        level: 2,
+        mode: "sync-paused",
+        label: "\u4E91\u540C\u6B65\u6682\u505C",
+        reason: "guard_state_unavailable"
+      };
+      cachedUntil = now + 5e3;
+      return fallback;
+    } finally {
+      pendingRead = null;
+    }
+  })();
+  return pendingRead;
+}
+__name(readResourceGuardState, "readResourceGuardState");
+function resourceGuardDecision(path, method, state) {
+  const level = Number(state?.level) || 0;
+  const essentialAccountPaths = /* @__PURE__ */ new Set(["/api/register", "/api/verify-email"]);
+  if (method === "OPTIONS" || path === "/api/login" || path === "/api/resource-status" || essentialAccountPaths.has(path)) return null;
+  const warningPaths = /* @__PURE__ */ new Set([
+    "/api/site-metrics",
+    "/api/site-metrics/visit",
+    "/api/onlineCount",
+    "/api/getWrongQuestionRanking",
+    "/api/SystemConfig",
+    "/api/heartbeat",
+    "/api/batchRecord"
+  ]);
+  if (level >= 1 && warningPaths.has(path)) return { blocked: true, level, reason: "optional_service" };
+  const syncPaths = /* @__PURE__ */ new Set([
+    "/api/sync-all",
+    "/api/secureSync",
+    "/api/userProgress",
+    "/api/user/report-bundle",
+    "/api/learning/exchange",
+    "/api/learning/events",
+    "/api/study-time/exchange",
+    "/api/site-sync",
+    "/api/site-sync/exchange",
+    "/api/site-sync/course"
+  ]);
+  if (level >= 2 && (syncPaths.has(path) || path.startsWith("/api/site-sync/"))) {
+    return { blocked: true, level, reason: "cloud_sync" };
+  }
+  const restrictedPaths = [
+    "/api/bank-contributions",
+    "/api/question-corrections",
+    "/api/correction-jobs",
+    "/api/bank-contribution-jobs"
+  ];
+  const restricted = restrictedPaths.some((prefix) => path === prefix || path.startsWith(prefix + "/"));
+  if (level >= 3 && restricted) return { blocked: true, level, reason: "non_core_service" };
+  if (level >= 4) {
+    const securityPaths = /* @__PURE__ */ new Set([
+      "/api/password-reset/request",
+      "/api/password-reset/confirm",
+      "/api/account/privacy",
+      "/api/account/privacy/withdraw",
+      "/api/account/delete"
+    ]);
+    if (!securityPaths.has(path)) return { blocked: true, level, reason: "critical_protection" };
+  }
+  return null;
+}
+__name(resourceGuardDecision, "resourceGuardDecision");
+function resourceProtectionResponse(state) {
+  const resetAt = state?.resetAt || nextUtcMidnight(Date.now());
+  const seconds = Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1e3));
+  return {
+    status: 503,
+    retryAfter: seconds,
+    body: {
+      error: "\u670D\u52A1\u5668\u6B63\u5728\u8FDB\u884C\u8D44\u6E90\u4FDD\u62A4\uFF0C\u4E91\u7AEF\u529F\u80FD\u6682\u65F6\u6682\u505C\uFF1B\u672C\u5730\u9898\u5E93\u548C\u5B66\u4E60\u8BB0\u5F55\u4E0D\u53D7\u5F71\u54CD\u3002",
+      code: "RESOURCE_PROTECTION_ACTIVE",
+      resourceStatus: state
+    }
+  };
+}
+__name(resourceProtectionResponse, "resourceProtectionResponse");
+function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWritten }, now = Date.now()) {
+  const actualRatios = {
+    workersRequests: Math.max(0, Number(workersRequests) || 0) / RESOURCE_LIMITS.workersRequests,
+    d1RowsRead: Math.max(0, Number(d1RowsRead) || 0) / RESOURCE_LIMITS.d1RowsRead,
+    d1RowsWritten: Math.max(0, Number(d1RowsWritten) || 0) / RESOURCE_LIMITS.d1RowsWritten
+  };
+  const actualRatio = Math.max(...Object.values(actualRatios));
+  const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+  const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
+  const projectedRatio = elapsedRatio >= 1 / 48 ? actualRatio / elapsedRatio : actualRatio;
+  const riskRatio = Math.max(actualRatio, projectedRatio);
+  return {
+    level: levelForRatio(riskRatio),
+    actualRatio,
+    projectedRatio,
+    riskRatio,
+    elapsedRatio,
+    actualRatios
+  };
+}
+__name(calculateResourceLevel, "calculateResourceLevel");
+async function refreshResourceGuard(env2, { now = Date.now(), fetcher = fetch } = {}) {
+  if (!env2?.RESOURCE_GUARD) return { ...defaultState(now), reason: "kv_binding_missing" };
+  const token = env2.QBANK_CF_ANALYTICS_TOKEN;
+  const accountTag = env2.QBANK_CF_ACCOUNT_ID;
+  if (typeof token !== "string" || !token.trim() || typeof accountTag !== "string" || !accountTag.trim()) {
+    const previous2 = await env2.RESOURCE_GUARD.get(STATE_KEY, "json").catch(() => null);
+    const state2 = { ...normalizeStoredState(previous2, now), monitorReady: false, reason: "analytics_token_missing" };
+    if (previous2?.day === utcDay2(now) && previous2?.monitorReady === true) {
+      state2.level = Math.max(2, state2.level);
+      const mode2 = modeForLevel(state2.level);
+      state2.mode = mode2.mode;
+      state2.label = mode2.label;
+      await env2.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state2), { expirationTtl: 172800 }).catch(() => {
+      });
+    }
+    clearResourceGuardCache();
+    cachedState = state2;
+    cachedUntil = now + CACHE_MS;
+    return state2;
+  }
+  const day2 = utcDay2(now);
+  const start = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate())).toISOString();
+  const end = new Date(now).toISOString();
+  const query = `query QbankResourceGuard($accountTag:String!, $startTime:DateTime!, $endTime:DateTime!, $day:Date!) {
+    viewer { accounts(filter:{accountTag:$accountTag}) {
+      workersInvocationsAdaptive(limit:10000,filter:{datetime_geq:$startTime,datetime_lt:$endTime}) { sum { requests } }
+      d1AnalyticsAdaptiveGroups(limit:10000,filter:{date_geq:$day,date_leq:$day}) { sum { rowsRead rowsWritten } }
+    }}
+  }`;
+  const response = await fetcher("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ query, variables: { accountTag, startTime: start, endTime: end, day: day2 } })
+  });
+  if (!response?.ok) throw new Error("Cloudflare Analytics API request failed");
+  const payload = await response.json();
+  if (Array.isArray(payload?.errors) && payload.errors.length) throw new Error("Cloudflare Analytics API returned GraphQL errors");
+  const account = payload?.data?.viewer?.accounts?.[0];
+  if (!account) throw new Error("Cloudflare Analytics account metrics unavailable");
+  const workerRows = account.workersInvocationsAdaptive;
+  const d1Rows = account.d1AnalyticsAdaptiveGroups;
+  if (!Array.isArray(workerRows) || !Array.isArray(d1Rows) || workerRows.length >= 1e4 || d1Rows.length >= 1e4) {
+    throw new Error("Cloudflare Analytics metrics were incomplete");
+  }
+  const metrics = {
+    workersRequests: workerRows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.requests) || 0), 0),
+    d1RowsRead: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsRead) || 0), 0),
+    d1RowsWritten: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsWritten) || 0), 0)
+  };
+  const calculated = calculateResourceLevel(metrics, now);
+  const previousRaw = await env2.RESOURCE_GUARD.get(STATE_KEY, "json").catch(() => null);
+  const previous = normalizeStoredState(previousRaw, now);
+  const level = previous.day === day2 ? Math.max(previous.level, calculated.level) : calculated.level;
+  const mode = modeForLevel(level);
+  const state = {
+    day: day2,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: true,
+    metrics: {
+      ...metrics,
+      limits: RESOURCE_LIMITS,
+      actualRatio: calculated.actualRatio,
+      projectedRatio: calculated.projectedRatio,
+      riskRatio: calculated.riskRatio,
+      percentages: {
+        workersRequests: Math.round(metrics.workersRequests / RESOURCE_LIMITS.workersRequests * 1e3) / 10,
+        d1RowsRead: Math.round(metrics.d1RowsRead / RESOURCE_LIMITS.d1RowsRead * 1e3) / 10,
+        d1RowsWritten: Math.round(metrics.d1RowsWritten / RESOURCE_LIMITS.d1RowsWritten * 1e3) / 10
+      }
+    },
+    lastCheckedAt: new Date(now).toISOString(),
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+  await env2.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state), { expirationTtl: 172800 });
+  await clearEdgeCache();
+  clearResourceGuardCache();
+  cachedState = state;
+  cachedUntil = now + CACHE_MS;
+  return state;
+}
+__name(refreshResourceGuard, "refreshResourceGuard");
 
 // src/site-sync.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -12690,28 +16447,28 @@ function userId(c) {
   return id;
 }
 __name(userId, "userId");
-function send2(c, p, status = 200) {
+function send4(c, p, status = 200) {
   c.header("Cache-Control", "no-store");
   return c.json(p, status);
 }
-__name(send2, "send");
+__name(send4, "send");
 function registerSiteSyncRoutes(app2) {
   app2.post("/api/site-sync/exchange", async (c) => {
     let id;
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send4(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
     const length = Number(c.req.header("content-length") || 0);
-    if (length > 22e4) return send2(c, { error: "\u540C\u6B65\u6570\u636E\u8D85\u8FC7 220 KB \u4E0A\u9650" }, 413);
+    if (length > 22e4) return send4(c, { error: "\u540C\u6B65\u6570\u636E\u8D85\u8FC7 220 KB \u4E0A\u9650" }, 413);
     let input;
     try {
       const text = await c.req.text();
-      if (text.length > 22e4) return send2(c, { error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      if (text.length > 22e4) return send4(c, { error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
       input = parseSnapshot(JSON.parse(text));
     } catch {
-      return send2(c, { error: "\u8BF7\u6C42 JSON \u65E0\u6548" }, 400);
+      return send4(c, { error: "\u8BF7\u6C42 JSON \u65E0\u6548" }, 400);
     }
     try {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -12719,26 +16476,26 @@ function registerSiteSyncRoutes(app2) {
         const old = prior ? parseSnapshot(JSON.parse(prior.payload)) : empty();
         const merged = mergeSnapshots(old, input);
         const payload = JSON.stringify(merged);
-        if (payload.length > 19e4) return send2(c, { error: "\u4E91\u7AEF\u8BB0\u5F55\u8D85\u8FC7\u5355\u7528\u6237 190 KB \u4E0A\u9650\uFF0C\u8BF7\u6E05\u7406\u8BB0\u5F55\u6216\u5148\u5BFC\u51FA\u5907\u4EFD" }, 413);
+        if (payload.length > 19e4) return send4(c, { error: "\u4E91\u7AEF\u8BB0\u5F55\u8D85\u8FC7\u5355\u7528\u6237 190 KB \u4E0A\u9650\uFF0C\u8BF7\u6E05\u7406\u8BB0\u5F55\u6216\u5148\u5BFC\u51FA\u5907\u4EFD" }, 413);
         if (prior && payload === JSON.stringify(old))
-          return send2(c, { success: true, version: prior.version, ...merged });
+          return send4(c, { success: true, version: prior.version, ...merged });
         if (!prior) {
           const created = await c.env.DB.prepare(
             "INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES (?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING"
           ).bind(id, payload).run();
-          if (created.meta?.changes === 1) return send2(c, { success: true, version: 1, ...merged });
+          if (created.meta?.changes === 1) return send4(c, { success: true, version: 1, ...merged });
         } else {
           const changed = await c.env.DB.prepare(
             "UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?"
           ).bind(payload, id, prior.version).run();
-          if (changed.meta?.changes === 1) return send2(c, { success: true, version: prior.version + 1, ...merged });
+          if (changed.meta?.changes === 1) return send4(c, { success: true, version: prior.version + 1, ...merged });
         }
       }
-      return send2(c, { error: "\u540C\u65F6\u5B58\u5728\u591A\u4E2A\u540C\u6B65\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 409);
+      return send4(c, { error: "\u540C\u65F6\u5B58\u5728\u591A\u4E2A\u540C\u6B65\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 409);
     } catch (err) {
-      if (String(err?.message || err).includes("\u989D\u5EA6")) return send2(c, { error: err.message }, 413);
+      if (String(err?.message || err).includes("\u989D\u5EA6")) return send4(c, { error: err.message }, 413);
       console.error("[Site Sync]", err);
-      return send2(c, { error: "\u4E91\u7AEF\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 500);
+      return send4(c, { error: "\u4E91\u7AEF\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 500);
     }
   });
   app2.post("/api/site-sync/course", async (c) => {
@@ -12746,29 +16503,29 @@ function registerSiteSyncRoutes(app2) {
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send4(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
     let input;
     try {
       input = await c.req.json();
     } catch {
-      return send2(c, { error: "\u65E0\u6548 JSON" }, 400);
+      return send4(c, { error: "\u65E0\u6548 JSON" }, 400);
     }
     if (!validCourse(input?.course) || typeof input?.disabled !== "boolean" || !validTime(input?.t) || !validDevice(input?.d))
-      return send2(c, { error: "\u65E0\u6548\u7684\u8BFE\u7A0B\u8BBE\u7F6E" }, 400);
+      return send4(c, { error: "\u65E0\u6548\u7684\u8BFE\u7A0B\u8BBE\u7F6E" }, 400);
     const patch = { records: {}, reading: {}, controls: { [input.course]: { disabled: input.disabled, t: input.t, d: input.d } } };
     try {
       for (let attempt = 0; attempt < 5; attempt++) {
         const prev = await c.env.DB.prepare("SELECT payload,version FROM SiteSyncState WHERE user_id=?").bind(id).first();
         const merged = mergeSnapshots(prev ? parseSnapshot(JSON.parse(prev.payload)) : empty(), patch);
-        const body = JSON.stringify(merged);
-        const result = prev ? await c.env.DB.prepare("UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?").bind(body, id, prev.version).run() : await c.env.DB.prepare("INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES(?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING").bind(id, body).run();
-        if (result.meta?.changes === 1) return send2(c, { success: true, control: merged.controls[input.course] });
+        const body2 = JSON.stringify(merged);
+        const result = prev ? await c.env.DB.prepare("UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?").bind(body2, id, prev.version).run() : await c.env.DB.prepare("INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES(?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING").bind(id, body2).run();
+        if (result.meta?.changes === 1) return send4(c, { success: true, control: merged.controls[input.course] });
       }
-      return send2(c, { error: "\u5E76\u53D1\u4FEE\u6539\u51B2\u7A81\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
+      return send4(c, { error: "\u5E76\u53D1\u4FEE\u6539\u51B2\u7A81\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
     } catch (err) {
       console.error("[Site Sync control]", err);
-      return send2(c, { error: "\u8BFE\u7A0B\u8BBE\u7F6E\u66F4\u65B0\u5931\u8D25" }, 500);
+      return send4(c, { error: "\u8BFE\u7A0B\u8BBE\u7F6E\u66F4\u65B0\u5931\u8D25" }, 500);
     }
   });
   app2.delete("/api/site-sync", async (c) => {
@@ -12776,10 +16533,10 @@ function registerSiteSyncRoutes(app2) {
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send4(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
     await c.env.DB.prepare("DELETE FROM SiteSyncState WHERE user_id=?").bind(id).run();
-    return send2(c, { success: true });
+    return send4(c, { success: true });
   });
 }
 __name(registerSiteSyncRoutes, "registerSiteSyncRoutes");
@@ -12787,16 +16544,16 @@ __name(registerSiteSyncRoutes, "registerSiteSyncRoutes");
 // src/password-reset.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var GENERIC = "\u5982\u679C\u90AE\u7BB1\u5BF9\u5E94\u5DF2\u9A8C\u8BC1\u7684\u8D26\u53F7\uFF0C\u9A8C\u8BC1\u7801\u5C06\u53D1\u9001\u5230\u8BE5\u90AE\u7BB1\uFF0C\u8BF7\u6CE8\u610F\u67E5\u6536\u3002";
+var GENERIC = "\u5982\u679C\u90AE\u7BB1\u5BF9\u5E94\u5DF2\u6CE8\u518C\u7684\u8D26\u53F7\uFF0C\u9A8C\u8BC1\u7801\u5C06\u53D1\u9001\u5230\u8BE5\u90AE\u7BB1\uFF0C\u8BF7\u6CE8\u610F\u67E5\u6536\uFF08\u5305\u62EC\u5783\u573E\u90AE\u4EF6\uFF09\u3002";
 var CODE_LIFE_MS = 10 * 60 * 1e3;
 var RESEND_MS = 60 * 1e3;
 var WINDOW_MS = 60 * 60 * 1e3;
 var MAX_EMAILS_PER_USER = 3;
 var MAX_REQUESTS_PER_IP = 10;
 var MAX_GUESSES = 5;
-var noStore = /* @__PURE__ */ __name((c, body, status = 200) => {
+var noStore = /* @__PURE__ */ __name((c, body2, status = 200) => {
   c.header("Cache-Control", "no-store");
-  return c.json(body, status);
+  return c.json(body2, status);
 }, "noStore");
 var generic = /* @__PURE__ */ __name((c) => noStore(c, { success: true, message: GENERIC }), "generic");
 var validEmail = /* @__PURE__ */ __name((value) => typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "validEmail");
@@ -12835,12 +16592,13 @@ function resetReplyError(c) {
   return noStore(c, { error: "\u9A8C\u8BC1\u7801\u9519\u8BEF\u3001\u5DF2\u8FC7\u671F\u6216\u5C1D\u8BD5\u6B21\u6570\u8FC7\u591A\uFF0C\u8BF7\u91CD\u65B0\u7533\u8BF7" }, 400);
 }
 __name(resetReplyError, "resetReplyError");
-function registerPasswordResetRoutes(app2, { sendMail } = {}) {
+function registerPasswordResetRoutes(app2, { sendMail, invalidateRegisteredCount: invalidateRegisteredCount2 = /* @__PURE__ */ __name(() => {
+}, "invalidateRegisteredCount") } = {}) {
   app2.post("/api/password-reset/request", async (c) => {
     let email;
     try {
-      const body = await c.req.json();
-      email = typeof body?.email === "string" ? body.email.trim() : "";
+      const body2 = await c.req.json();
+      email = typeof body2?.email === "string" ? body2.email.trim() : "";
     } catch {
       return noStore(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
     }
@@ -12859,43 +16617,59 @@ function registerPasswordResetRoutes(app2, { sendMail } = {}) {
       const rate = await c.env.DB.prepare(
         "SELECT requests FROM PasswordResetIpRate WHERE ip_hash=?"
       ).bind(ipKey).first();
-      if ((rate?.requests || 0) > MAX_REQUESTS_PER_IP) return generic(c);
+      if ((rate?.requests || 0) > MAX_REQUESTS_PER_IP) {
+        console.info("[Password reset] IP rate limited");
+        return generic(c);
+      }
       const users = await c.env.DB.prepare(
-        "SELECT id,email FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2"
+        "SELECT id,email,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2"
       ).bind(email).all();
-      if (users.results.length !== 1) return generic(c);
+      if (users.results.length !== 1) {
+        console.info("[Password reset] No unique account match");
+        return generic(c);
+      }
       const user = users.results[0];
-      const existing = await c.env.DB.prepare(
-        "SELECT last_sent_at,window_start,window_count FROM PasswordResetRequests WHERE user_id=?"
-      ).bind(user.id).first();
-      if (existing && now - existing.last_sent_at < RESEND_MS) return generic(c);
-      const count = existing && existing.window_start === start ? existing.window_count : 0;
-      if (count >= MAX_EMAILS_PER_USER) return generic(c);
       const code = secureCode();
       const codeHash = await hmac(c.env.JWT_SECRET, "password-reset-code:" + user.id + ":" + code);
-      await c.env.DB.prepare(`
+      const reservation = await c.env.DB.prepare(`
         INSERT INTO PasswordResetRequests
           (user_id,code_hash,expires_at,attempts,last_sent_at,window_start,window_count)
-        VALUES(?,?,?,0,?,?,?)
+        VALUES(?,?,?,0,?,?,1)
         ON CONFLICT(user_id) DO UPDATE SET
           code_hash=excluded.code_hash,expires_at=excluded.expires_at,
           attempts=0,last_sent_at=excluded.last_sent_at,
-          window_start=excluded.window_start,window_count=excluded.window_count
-      `).bind(user.id, codeHash, now + CODE_LIFE_MS, now, start, count + 1).run();
-      const from = c.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-      const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;line-height:1.7"><h2>Question-Bank \u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801</h2><p>\u60A8\u6B63\u5728\u4E3A Question-Bank\uFF08J's \u901A\u884C\u8BC1\uFF09\u8D26\u53F7\u91CD\u7F6E\u5BC6\u7801\uFF0C\u9A8C\u8BC1\u7801\u5982\u4E0B\uFF1A</p><p style="font-size:28px;letter-spacing:6px;font-weight:bold">` + code + "</p><p>\u9A8C\u8BC1\u7801\u6709\u6548\u671F\u4E3A 10 \u5206\u949F\uFF0C\u8BF7\u52FF\u8F6C\u53D1\u3002\u5982\u975E\u672C\u4EBA\u64CD\u4F5C\uFF0C\u8BF7\u5FFD\u7565\u6B64\u90AE\u4EF6\u3002</p></div>";
-      const result = await (sendMail ? sendMail({ from, to: user.email, subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801", html }) : new Resend(c.env.RESEND_API_KEY).emails.send({
-        from,
-        to: user.email,
-        subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801",
-        html
-      }));
-      if (result?.error) {
-        console.error("[Password reset] Email provider error:", result.error.message);
+          window_count=CASE WHEN PasswordResetRequests.window_start=excluded.window_start
+            THEN PasswordResetRequests.window_count+1 ELSE 1 END,
+          window_start=excluded.window_start
+        WHERE PasswordResetRequests.last_sent_at<=?
+          AND (PasswordResetRequests.window_start<excluded.window_start
+            OR (PasswordResetRequests.window_start=excluded.window_start AND PasswordResetRequests.window_count<?))
+      `).bind(user.id, codeHash, now + CODE_LIFE_MS, now, start, now - RESEND_MS, MAX_EMAILS_PER_USER).run();
+      if (reservation.meta.changes !== 1) {
+        console.info("[Password reset] Account rate limited");
+        return generic(c);
       }
+      const from = verificationMailFrom(c.env);
+      const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;line-height:1.7"><h2>Question-Bank \u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801</h2><p>\u60A8\u6B63\u5728\u4E3A Question-Bank\uFF08J's \u901A\u884C\u8BC1\uFF09\u8D26\u53F7\u627E\u56DE\u5BC6\u7801\u3002\u5C1A\u672A\u9A8C\u8BC1\u7684\u8D26\u53F7\u4E5F\u53EF\u4F7F\u7528\u6B64\u9A8C\u8BC1\u7801\u5B8C\u6210\u90AE\u7BB1\u9A8C\u8BC1\u3002\u9A8C\u8BC1\u7801\u5982\u4E0B\uFF1A</p><p style="font-size:28px;letter-spacing:6px;font-weight:bold">` + code + "</p><p>\u9A8C\u8BC1\u7801\u6709\u6548\u671F\u4E3A 10 \u5206\u949F\uFF0C\u8BF7\u52FF\u8F6C\u53D1\u3002\u5982\u975E\u672C\u4EBA\u64CD\u4F5C\uFF0C\u8BF7\u5FFD\u7565\u6B64\u90AE\u4EF6\u3002</p></div>";
+      const mail = { from, to: user.email, subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801", html };
+      let accepted = false;
+      try {
+        const result = await (sendMail ? sendMail(mail) : sendVerificationMail(c.env, mail));
+        accepted = !result?.error && !!result?.data?.id;
+      } catch {
+        console.error("[Password reset] Email transport exception");
+      }
+      if (!accepted) {
+        console.error("[Password reset] Email not accepted");
+        await c.env.DB.prepare(`
+          UPDATE PasswordResetRequests SET expires_at=0,last_sent_at=0,
+            window_count=MAX(window_count-1,0)
+          WHERE user_id=? AND code_hash=?
+        `).bind(user.id, codeHash).run();
+      } else console.info("[Password reset] Email accepted");
       return generic(c);
     } catch (err) {
-      console.error("[Password reset] Request failed:", err?.message || err);
+      console.error("[Password reset] Request failed");
       return noStore(c, { error: "\u90AE\u4EF6\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5" }, 503);
     }
   });
@@ -12914,7 +16688,7 @@ function registerPasswordResetRoutes(app2, { sendMail } = {}) {
       return noStore(c, { error: "\u65B0\u5BC6\u7801\u5FC5\u987B\u4E3A 8 \u81F3 128 \u4E2A\u5B57\u7B26" }, 400);
     try {
       const users = await c.env.DB.prepare(
-        "SELECT id FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2"
+        "SELECT id,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2"
       ).bind(email).all();
       if (users.results.length !== 1) return resetReplyError(c);
       const id = users.results[0].id, now = Date.now();
@@ -12925,36 +16699,268 @@ function registerPasswordResetRoutes(app2, { sendMail } = {}) {
       const expected = await hmac(c.env.JWT_SECRET, "password-reset-code:" + id + ":" + code);
       if (!sameHash(row.code_hash, expected)) {
         await c.env.DB.prepare(
-          "UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND attempts<?"
-        ).bind(id, MAX_GUESSES).run();
+          "UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND code_hash=? AND attempts<?"
+        ).bind(id, row.code_hash, MAX_GUESSES).run();
         return resetReplyError(c);
       }
       const hash2 = await bcryptjs_default.hash(password, 10);
+      const confirmedAt = Date.now();
+      const proof = `EXISTS (SELECT 1 FROM PasswordResetRequests
+        WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?)`;
       const result = await c.env.DB.batch([
         c.env.DB.prepare(`
+          DELETE FROM AccountConsents WHERE user_id=?
+          AND EXISTS (SELECT 1 FROM Users WHERE id=? AND lower(email)=lower(?)
+            AND COALESCE(email_verified,0)=0)
+          AND ${proof}
+        `).bind(id, id, email, id, expected, confirmedAt, MAX_GUESSES),
+        c.env.DB.prepare(`
           UPDATE Users SET password_hash=?,salt=NULL,is_legacy=0,
+              email_verified=1,verification_code=NULL,code_expires_at=NULL,
               token_version=COALESCE(token_version,0)+1
-          WHERE id=? AND EXISTS (
-            SELECT 1 FROM PasswordResetRequests
-            WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?
-          )
-        `).bind(hash2, id, id, expected, now, MAX_GUESSES),
+          WHERE id=? AND lower(email)=lower(?) AND ${proof}
+        `).bind(hash2, id, email, id, expected, confirmedAt, MAX_GUESSES),
         c.env.DB.prepare(
           "DELETE FROM PasswordResetRequests WHERE user_id=? AND code_hash=?"
         ).bind(id, expected)
       ]);
-      if (result[0]?.meta?.changes !== 1) return resetReplyError(c);
-      return noStore(c, { success: true, message: "\u5BC6\u7801\u5DF2\u4FEE\u6539\u6210\u529F\uFF0C\u8BF7\u5728\u6240\u6709\u8BBE\u5907\u91CD\u65B0\u767B\u5F55\u3002" });
+      if (result[1]?.meta?.changes !== 1) return resetReplyError(c);
+      if (Number(users.results[0].email_verified || 0) === 0) invalidateRegisteredCount2(c.env.DB);
+      return noStore(c, { success: true, message: "\u90AE\u7BB1\u5DF2\u9A8C\u8BC1\uFF0C\u5BC6\u7801\u5DF2\u4FEE\u6539\u6210\u529F\uFF0C\u8BF7\u4F7F\u7528\u65B0\u5BC6\u7801\u91CD\u65B0\u767B\u5F55\uFF1B\u5982\u5C1A\u672A\u5B8C\u6210\u9690\u79C1\u6388\u6743\uFF0C\u8BF7\u5728\u767B\u5F55\u540E\u786E\u8BA4\u3002" });
     } catch (err) {
-      console.error("[Password reset] Confirm failed:", err?.message || err);
+      console.error("[Password reset] Confirm failed");
       return noStore(c, { error: "\u5BC6\u7801\u91CD\u7F6E\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
     }
   });
 }
 __name(registerPasswordResetRoutes, "registerPasswordResetRoutes");
 
+// src/login-identifier.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+async function authenticateLoginIdentifier(db, identifier, password, verifyPassword) {
+  if (typeof identifier !== "string" || typeof password !== "string" || !password) return null;
+  const account = identifier.trim();
+  if (!account) return null;
+  const candidates = [];
+  const byUsername = await db.prepare("SELECT * FROM Users WHERE username = ?").bind(account).first();
+  if (byUsername) candidates.push(byUsername);
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)) {
+    const { results } = await db.prepare("SELECT * FROM Users WHERE lower(email) = lower(?) LIMIT 2").bind(account).all();
+    if (results.length === 1 && Number(results[0].email_verified) === 1 && !candidates.some((user) => user.id === results[0].id)) {
+      candidates.push(results[0]);
+    }
+  }
+  const matched = [];
+  for (const user of candidates) {
+    if (await verifyPassword(user, password)) matched.push(user);
+  }
+  return matched.length === 1 ? matched[0] : null;
+}
+__name(authenticateLoginIdentifier, "authenticateLoginIdentifier");
+
+// src/public-interaction.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+function publicInteractionRetired(path) {
+  let decoded = String(path);
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+  }
+  return /^\/api\/(?:comments|explanations|thread|batch-threads)(?:\/|$)/i.test(decoded);
+}
+__name(publicInteractionRetired, "publicInteractionRetired");
+
+// src/account-privacy.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var POLICY_VERSION = "2026-11-29-v3";
+var rightsPaths = /* @__PURE__ */ new Set(["/api/account/privacy", "/api/account/privacy/withdraw", "/api/account/export", "/api/account/delete"]);
+var isAccountRightsPath = /* @__PURE__ */ __name((path) => rightsPaths.has(path), "isAccountRightsPath");
+function privacyStatus(row) {
+  const withdrawn = !!row?.withdrawn_at && !row?.resumed_at;
+  const accountAccepted = !withdrawn && row?.policy_version === POLICY_VERSION && !!row?.terms_accepted_at && !!row?.transfer_accepted_at;
+  const mode = accountAccepted && ["local", "cloud"].includes(row?.mode) ? row.mode : null;
+  const accepted = !!mode;
+  return { version: POLICY_VERSION, accountAccepted, accepted, mode, cloudSync: mode === "cloud", shareStats: accepted && Number(row?.share_stats) === 1, statsEpoch: accepted && Number(row?.share_stats) === 1 ? row.stats_epoch : null, state: withdrawn ? "withdrawn" : accepted ? "accepted" : accountAccepted ? "pending" : row?.policy_version ? "outdated" : "pending", consent: row?.policy_version ? { policy_version: row.policy_version, terms_accepted_at: row.terms_accepted_at, transfer_accepted_at: row.transfer_accepted_at } : null, withdrawal: row?.withdrawn_at ? { scope: row.scope, withdrawn_at: row.withdrawn_at, resumed_at: row.resumed_at || null } : null };
+}
+__name(privacyStatus, "privacyStatus");
+async function readPrivacyStatus(db, uid) {
+  const row = await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at,p.mode,p.share_stats,p.stats_epoch
+ FROM Users u LEFT JOIN AccountConsents a ON a.user_id=u.id
+ LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id LEFT JOIN AccountLearningPreferences p ON p.user_id=u.id WHERE u.id=?`).bind(uid).first();
+  return privacyStatus(row);
+}
+__name(readPrivacyStatus, "readPrivacyStatus");
+var exportSections = {
+  profile: ["Users", "id,username,email,email_verified,created_at", "id"],
+  consent: ["AccountConsents", "policy_version,terms_accepted_at,transfer_accepted_at", "user_id"],
+  withdrawal: ["AccountPrivacyWithdrawals", "scope,withdrawn_at,resumed_at", "user_id"],
+  progress: ["UserProgress", "brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history,updated_at", "user_id"],
+  learning: ["LearningEvents", "subject,event_id,payload", "user_id"],
+  studyTime: ["StudyTimeDays", "day,payload", "user_id"],
+  siteSync: ["SiteSyncState", "payload,version,updated_at", "user_id"],
+  attempts: ["QuestionAttemptReceipts", "attempt_id,question_id,question_title,category,is_correct,answer_key", "user_id"],
+  comments: ["Comments", "id,question_id,content,created_at", "user_id"],
+  explanations: ["Explanations", "id,question_id,content,created_at", "user_id"],
+  commentLikes: ["CommentLikes", "comment_id,created_at", "user_id"],
+  explanationLikes: ["ExplanationLikes", "explanation_id,created_at", "user_id"],
+  preferences: ["AccountLearningPreferences", "mode,share_stats,updated_at", "user_id"],
+  presence: ["UserPresence", "last_seen", "user_id"],
+  bankContributions: ["BankContributions", "id,name,contributor,question_count,payload,status,pr_number,created_at,updated_at", "user_id"],
+  corrections: ["QuestionCorrections", "id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at", "user_id"]
+};
+var accountExportSections = Object.keys(exportSections);
+var validConsent = /* @__PURE__ */ __name((b) => b?.policyVersion === POLICY_VERSION && b.consent === true && b.transferConsent === true, "validConsent");
+function consentStatement(db, username, email, code) {
+  return db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+    SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users
+    WHERE username=? AND lower(email)=lower(?) AND email_verified=0 AND verification_code=?
+    ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
+      terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION, username, email, code);
+}
+__name(consentStatement, "consentStatement");
+function registerAccountPrivacyRoutes(app2, { bcrypt, verifyLegacyPassword: verifyLegacyPassword2, invalidateRegisteredCount: invalidateRegisteredCount2 = /* @__PURE__ */ __name(() => {
+}, "invalidateRegisteredCount") }) {
+  const send5 = /* @__PURE__ */ __name((c, body2, status = 200) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(body2, status);
+  }, "send");
+  const id = /* @__PURE__ */ __name((c) => c.get("user")?.id, "id");
+  const validId = /* @__PURE__ */ __name((uid) => Number.isSafeInteger(uid) && uid > 0, "validId");
+  app2.get("/api/account/privacy", async (c) => {
+    if (!validId(id(c))) return send5(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    try {
+      return send5(c, await readPrivacyStatus(c.env.DB, id(c)));
+    } catch {
+      return send5(c, { error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u534F\u8BAE\u72B6\u6001" }, 503);
+    }
+  });
+  app2.post("/api/account/privacy", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send5(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send5(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.policyVersion !== POLICY_VERSION || !["local", "cloud"].includes(body2.mode) || typeof body2.shareStats !== "boolean") return send5(c, { error: "\u8BF7\u9009\u62E9\u5B66\u4E60\u6570\u636E\u4FDD\u5B58\u65B9\u5F0F\u53CA\u7EDF\u8BA1\u8D21\u732E\u8BBE\u7F6E" }, 400);
+    try {
+      const db = c.env.DB;
+      const previous = await readPrivacyStatus(db, uid);
+      if (!previous.accountAccepted && !validConsent(body2)) return send5(c, { error: "\u8BF7\u5148\u786E\u8BA4\u8D26\u53F7\u5FC5\u8981\u5904\u7406\u53CA\u5355\u72EC\u7684\u5883\u5916\u5904\u7406\u8BF4\u660E" }, 400);
+      const statements = [];
+      if (!previous.accountAccepted) statements.push(
+        db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+        SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1
+        ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
+        terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION, uid),
+        db.prepare("UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL").bind(uid)
+      );
+      statements.push(db.prepare(`INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,stats_epoch,updated_at) SELECT id,?,?,?,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1 ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,share_stats=excluded.share_stats,stats_epoch=CASE WHEN AccountLearningPreferences.share_stats=1 AND excluded.share_stats=1 THEN AccountLearningPreferences.stats_epoch ELSE excluded.stats_epoch END,updated_at=excluded.updated_at`).bind(body2.mode, body2.shareStats ? 1 : 0, body2.shareStats ? crypto.randomUUID() : null, uid));
+      const index = statements.length - 1;
+      if (body2.mode === "local") statements.push(db.prepare("DELETE FROM UserPresence WHERE user_id=?").bind(uid));
+      const results = await db.batch(statements);
+      if (results[index].meta.changes !== 1) return send5(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728" }, 401);
+      return send5(c, { success: true, ...await readPrivacyStatus(db, uid) });
+    } catch {
+      return send5(c, { error: "\u4FDD\u5B58\u534F\u8BAE\u72B6\u6001\u5931\u8D25" }, 503);
+    }
+  });
+  app2.post("/api/account/privacy/withdraw", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send5(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send5(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.confirm !== true || !["all", "transfer"].includes(body2.scope)) return send5(c, { error: "\u8BF7\u786E\u8BA4\u64A4\u56DE\u8303\u56F4" }, 400);
+    try {
+      const db = c.env.DB;
+      const [result] = await db.batch([
+        db.prepare(`INSERT INTO AccountPrivacyWithdrawals(user_id,scope,withdrawn_at,resumed_at)
+          SELECT id,?,CURRENT_TIMESTAMP,NULL FROM Users WHERE id=? AND email_verified=1
+          ON CONFLICT(user_id) DO UPDATE SET
+            scope=CASE WHEN resumed_at IS NULL AND scope='all' THEN 'all' ELSE excluded.scope END,
+            withdrawn_at=CASE WHEN resumed_at IS NULL THEN withdrawn_at ELSE excluded.withdrawn_at END,resumed_at=NULL`).bind(body2.scope, uid),
+        db.prepare("DELETE FROM UserPresence WHERE user_id=?").bind(uid),
+        db.prepare("DELETE FROM AccountLearningPreferences WHERE user_id=?").bind(uid),
+        db.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid),
+        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
+      ]);
+      if (result.meta.changes !== 1) return send5(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728" }, 401);
+      return send5(c, { success: true, ...await readPrivacyStatus(db, uid) });
+    } catch {
+      return send5(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4\u6210\u529F\uFF0C\u8BF7\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/account/export", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send5(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const section = c.req.query("section");
+    if (!section) return send5(c, { sections: accountExportSections });
+    if (!Object.hasOwn(exportSections, section)) return send5(c, { error: "\u65E0\u6548\u5BFC\u51FA\u7C7B\u522B" }, 400);
+    const cursor = Number(c.req.query("cursor") || 0);
+    if (!Number.isSafeInteger(cursor) || cursor < 0) return send5(c, { error: "\u65E0\u6548\u6E38\u6807" }, 400);
+    const [table, cols, owner] = exportSections[section];
+    const pageSize = section === "bankContributions" ? 2 : 25;
+    try {
+      const result = await c.env.DB.prepare("SELECT rowid AS export_cursor," + cols + " FROM " + table + " WHERE " + owner + "=? AND rowid>? ORDER BY rowid LIMIT ?").bind(uid, cursor, pageSize).all();
+      const rows = result.results || [];
+      return send5(c, { section, items: rows.map(({ export_cursor, ...row }) => row), nextCursor: rows.length === pageSize ? rows.at(-1).export_cursor : null });
+    } catch {
+      return send5(c, { error: "\u6570\u636E\u5BFC\u51FA\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.post("/api/account/delete", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send5(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send5(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.confirm !== true || typeof body2.password !== "string" || !body2.password || body2.password.length > 4096) return send5(c, { error: "\u8BF7\u786E\u8BA4\u6CE8\u9500\u5E76\u8F93\u5165\u5F53\u524D\u5BC6\u7801" }, 400);
+    const db = c.env.DB;
+    try {
+      const now = Date.now(), window = Math.floor(now / 9e5) * 9e5;
+      const rate = await db.prepare(`INSERT INTO AccountDeleteRate(user_id,window_start,attempts)
+        SELECT id,?,1 FROM Users WHERE id=? AND email_verified=1
+        ON CONFLICT(user_id) DO UPDATE SET attempts=CASE WHEN window_start<excluded.window_start THEN 1 ELSE attempts+1 END,
+          window_start=MAX(window_start,excluded.window_start) RETURNING attempts`).bind(window, uid).first();
+      if (!rate) return send5(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728\u6216\u767B\u5F55\u5931\u6548" }, 401);
+      if (rate.attempts > 5) return send5(c, { error: "\u5C1D\u8BD5\u6B21\u6570\u8FC7\u591A\uFF0C\u8BF715\u5206\u949F\u540E\u91CD\u8BD5" }, 429);
+      const user = await db.prepare("SELECT id,password_hash,salt,is_legacy,token_version FROM Users WHERE id=? AND email_verified=1").bind(uid).first();
+      if (!user || Number(user.token_version || 0) !== Number(c.get("user")?.token_version || 0)) return send5(c, { error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548" }, 401);
+      const valid = user.is_legacy == 1 || user.salt && user.salt.length > 5 ? verifyLegacyPassword2(body2.password, user.salt, user.password_hash) : await bcrypt.compare(body2.password, user.password_hash);
+      if (!valid) return send5(c, { error: "\u5F53\u524D\u5BC6\u7801\u4E0D\u6B63\u786E" }, 403);
+      const result = await db.prepare("DELETE FROM Users WHERE id=? AND email_verified=1 AND password_hash=? AND token_version=?").bind(uid, user.password_hash, user.token_version || 0).run();
+      if (result.meta.changes !== 1) return send5(c, { error: "\u8D26\u53F7\u72B6\u6001\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u540E\u91CD\u8BD5" }, 409);
+      invalidateRegisteredCount2(db);
+      return send5(c, { success: true });
+    } catch (e) {
+      console.error("[Account deletion] operation failed");
+      return send5(c, { error: "\u6CE8\u9500\u672A\u786E\u8BA4\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8BD5\u6216\u8054\u7CFB\u7EF4\u62A4\u8005" }, 503);
+    }
+  });
+}
+__name(registerAccountPrivacyRoutes, "registerAccountPrivacyRoutes");
+
 // src/index.js
 var app = new Hono2();
+var authStateCache = /* @__PURE__ */ new Map();
+var AUTH_STATE_CACHE_MS = 2e4;
+var AUTH_STATE_STALE_MS = 15 * 6e4;
+function cacheAuthState(uid, value) {
+  authStateCache.set(String(uid), value);
+  if (authStateCache.size > 2e3) authStateCache.delete(authStateCache.keys().next().value);
+}
+__name(cacheAuthState, "cacheAuthState");
 var getJwtSecret = /* @__PURE__ */ __name((env2) => {
   if (!env2?.JWT_SECRET) {
     throw new Error("\u672A\u914D\u7F6E JWT_SECRET \u73AF\u5883\u53D8\u91CF");
@@ -12968,8 +16974,8 @@ var allowedOrigins2 = /* @__PURE__ */ new Set([
 ]);
 function isLocalOrigin(origin) {
   try {
-    const url = new URL(origin);
-    return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    const url2 = new URL(origin);
+    return url2.hostname === "localhost" || url2.hostname === "127.0.0.1" || url2.hostname === "[::1]";
   } catch {
     return false;
   }
@@ -12981,37 +16987,56 @@ app.use("*", cors({
     if (allowedOrigins2.has(origin)) {
       return origin;
     }
-    if (isLocalOrigin(origin)) {
+    if (isLocalOrigin(origin) || isQbankPrPreviewOrigin(origin)) {
       return origin;
     }
     return "";
   }, "origin"),
   allowHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  exposeHeaders: ["Content-Length"],
+  exposeHeaders: ["Content-Length", "Retry-After"],
   maxAge: 86400,
   credentials: true
 }));
 app.use("/api/*", async (c, next) => {
-  const url = new URL(c.req.url);
-  const path = url.pathname;
+  const url2 = new URL(c.req.url);
+  const path = url2.pathname;
   const method = c.req.method;
   if (method === "OPTIONS") return c.text("", 204);
+  if (publicInteractionRetired(path)) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "\u516C\u5F00\u8BC4\u8BBA\u548C\u7528\u6237\u8D21\u732E\u89E3\u6790\u5DF2\u505C\u6B62" }, 410);
+  }
+  const guardState = await readResourceGuardState(c.env);
+  const guardDecision = resourceGuardDecision(path, method, guardState);
+  if (guardDecision?.blocked) {
+    const protectedResponse = resourceProtectionResponse(guardState);
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", String(protectedResponse.retryAfter));
+    return c.json(protectedResponse.body, protectedResponse.status);
+  }
+  const rateScope = contributionRateScope(path, method);
+  if (rateScope) {
+    const limited = await checkContributionIp(c, rateScope);
+    if (limited) return limited;
+  }
   const publicPaths = [
     "/api/login",
     "/api/register",
     "/api/onlineCount",
     "/api/site-metrics/visit",
     "/api/site-metrics",
+    "/api/resource-status",
     "/api/verify-email",
     "/api/password-reset/request",
     "/api/password-reset/confirm",
     "/api/getWrongQuestionRanking",
     "/api/recoverOutageStats",
-    "/api/SystemConfig"
+    "/api/SystemConfig",
+    "/api/correction-jobs",
+    "/api/bank-contribution-jobs"
   ];
-  const isPublicGet = method === "GET" && (path === "/api/comments" || path === "/api/explanations" || path.startsWith("/api/comments/") || path.startsWith("/api/explanations/") || path.startsWith("/api/thread/"));
-  if (publicPaths.includes(path) || isPublicGet) {
+  if (publicPaths.includes(path)) {
     return await next();
   }
   const authHeader = c.req.header("Authorization");
@@ -13026,18 +17051,55 @@ app.use("/api/*", async (c, next) => {
     return c.json({ error: "\u670D\u52A1\u7AEF\u8BA4\u8BC1\u914D\u7F6E\u5F02\u5E38" }, 500);
   }
   const token = authHeader.split(" ")[1];
+  let payload;
   try {
-    const payload = await verify2(token, jwtSecret, "HS256");
-    const account = await c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(payload.id).first();
-    if (!account || Number(account.token_version || 0) !== Number(payload.token_version || 0)) {
-      return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
-    }
-    c.set("user", payload);
-    await next();
-  } catch (e) {
-    console.error(`[Auth Error] ${path}: ${e.message}`);
+    payload = await verify2(token, jwtSecret, "HS256");
+  } catch {
     return c.json({ error: "\u8EAB\u4EFD\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
   }
+  if (rateScope) {
+    const limited = await checkContributionUser(c, rateScope, payload.id);
+    if (limited) return limited;
+  }
+  const uid = payload.id, now = Date.now();
+  let authState = authStateCache.get(String(uid));
+  if (!authState || now - (authState.retryAt || authState.cachedAt) >= AUTH_STATE_CACHE_MS) {
+    try {
+      const [account, privacy] = await Promise.all([
+        c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(uid).first(),
+        readPrivacyStatus(c.env.DB, uid)
+      ]);
+      if (!account || Number(account.token_version || 0) !== Number(payload.token_version || 0)) {
+        authStateCache.delete(String(uid));
+        return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      }
+      authState = { tokenVersion: Number(account.token_version || 0), privacy, cachedAt: now, retryAt: now };
+      cacheAuthState(uid, authState);
+    } catch {
+      if (!authState || now - authState.cachedAt >= AUTH_STATE_STALE_MS) {
+        return c.json({ error: "\u8EAB\u4EFD\u9A8C\u8BC1\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", code: "AUTH_BACKEND_UNAVAILABLE" }, 503);
+      }
+      authState = { ...authState, retryAt: now };
+      cacheAuthState(uid, authState);
+    }
+  }
+  if (!authState || Number(authState.tokenVersion) !== Number(payload.token_version || 0)) {
+    return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+  }
+  c.set("user", payload);
+  if (!isAccountRightsPath(path)) {
+    const privacy = authState.privacy;
+    if (!privacy.accepted) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ error: "\u8BF7\u5148\u786E\u8BA4\u8D26\u53F7\u534F\u8BAE\u5E76\u9009\u62E9\u5B66\u4E60\u65B9\u5F0F", code: "PRIVACY_CONSENT_REQUIRED", privacy }, 403);
+    }
+    c.set("privacy", privacy);
+    if (!privacy.cloudSync && !["/api/sync-all", "/api/batchRecord", "/api/question-corrections", "/api/question-corrections/cancel", "/api/bank-contributions", "/api/bank-contributions/append", "/api/bank-contributions/cancel"].includes(path)) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ error: "\u5F53\u524D\u4E3A\u672C\u5730\u5B66\u4E60\u6A21\u5F0F\uFF0C\u4E91\u540C\u6B65\u5DF2\u5173\u95ED", code: "CLOUD_SYNC_DISABLED", privacy }, 403);
+    }
+  }
+  await next();
 });
 function verifyLegacyPassword(plainPassword, salt, targetHash) {
   try {
@@ -13060,18 +17122,6 @@ function generateCode() {
   return Math.floor(1e5 + Math.random() * 9e5).toString();
 }
 __name(generateCode, "generateCode");
-async function getOptionalUserId(c) {
-  const authHeader = c.req.header("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  try {
-    const payload = await verify2(authHeader.split(" ")[1], getJwtSecret(c.env), "HS256");
-    const account = await c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(payload.id).first();
-    return account && Number(account.token_version || 0) === Number(payload.token_version || 0) ? payload.id : null;
-  } catch {
-    return null;
-  }
-}
-__name(getOptionalUserId, "getOptionalUserId");
 function safeParseJsonArray(raw2) {
   try {
     const parsed = JSON.parse(raw2 || "[]");
@@ -13093,43 +17143,10 @@ function formatProgressRow(row) {
   };
 }
 __name(formatProgressRow, "formatProgressRow");
-var toStatsKey = /* @__PURE__ */ __name((raw2) => {
-  const s = String(raw2 ?? "").replace(/["\\]/g, "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
-  return s || "Unknown";
-}, "toStatsKey");
-function buildStatsStatements(db, results) {
-  if (!Array.isArray(results) || results.length === 0) return [];
-  const stmt = db.prepare(`
-    INSERT INTO QuestionStats (question_id, question_title, category, error_count, total_attempts, option_stats)
-    VALUES (?, ?, ?, ?, 1, json_object(?, 1))
-      ON CONFLICT(question_id) DO UPDATE SET
-      error_count = error_count + excluded.error_count,
-      total_attempts = total_attempts + 1,
-      option_stats = CASE
-        WHEN excluded.error_count > 0 AND ? IS NOT NULL THEN
-          json_set(COALESCE(option_stats, '{}'), '$."' || ? || '"', COALESCE(json_extract(option_stats, '$."' || ? || '"'), 0) + 1)
-        ELSE option_stats END
-  `);
-  return results.filter((item) => item && item.questionId).slice(0, 100).map((item) => {
-    const isErr = item.isCorrect ? 0 : 1;
-    const key = toStatsKey(item.userAnswer);
-    return stmt.bind(
-      item.questionId,
-      item.questionTitle || "",
-      item.category || "",
-      isErr,
-      key,
-      key,
-      key,
-      key
-    );
-  });
-}
-__name(buildStatsStatements, "buildStatsStatements");
 app.post("/api/sync-all", async (c) => {
   try {
     const user = c.get("user");
-    const {
+    let {
       progress = null,
       progressOps = null,
       heartbeat = true,
@@ -13137,6 +17154,14 @@ app.post("/api/sync-all", async (c) => {
       pullProgress = false,
       checkVersion = false
     } = await c.req.json();
+    const privacy = c.get("privacy");
+    const guardState = await readResourceGuardState(c.env);
+    if (guardState.level >= 1) {
+      heartbeat = false;
+      stats = null;
+      checkVersion = false;
+    }
+    if (!privacy.cloudSync && (progress !== null || progressOps !== null || pullProgress || heartbeat !== false)) return c.json({ error: "\u4E91\u540C\u6B65\u5DF2\u5173\u95ED\uFF0C\u8BF7\u66F4\u65B0\u5BA2\u6237\u7AEF", code: "CLOUD_SYNC_DISABLED", privacy }, 403);
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const writeTasks = [];
     let mergedProgress = null, validatedOps = null;
@@ -13150,8 +17175,8 @@ app.post("/api/sync-all", async (c) => {
     } else if (progress) {
       mergedProgress = await mergeUserProgress(c.env.DB, user.id, { legacy: progress });
     }
-    const attemptStats = prepareAttemptStats(c.env.DB, user.id, stats);
-    const statsStatements = [...attemptStats.statements, ...buildStatsStatements(c.env.DB, attemptStats.legacy)];
+    const attemptStats = prepareAnonymousStats(c.env.DB, stats, privacy.shareStats, privacy.statsEpoch);
+    const statsStatements = attemptStats.statements;
     if (statsStatements.length > 0) {
       writeTasks.push(...statsStatements);
     }
@@ -13162,23 +17187,22 @@ app.post("/api/sync-all", async (c) => {
     }
     if (writeTasks.length > 0) await c.env.DB.batch(writeTasks);
     const threshold = new Date(Date.now() - 180 * 1e3).toISOString();
-    const readTasks = [
-      c.env.DB.prepare("SELECT count(*) as count FROM UserPresence WHERE last_seen > ?").bind(threshold)
-    ];
+    const readTasks = [];
+    if (guardState.level < 1) readTasks.push(c.env.DB.prepare("SELECT count(*) as count FROM UserPresence WHERE last_seen > ?").bind(threshold));
     if (pullProgress && mergedProgress === null) {
       readTasks.push(c.env.DB.prepare("SELECT * FROM UserProgress WHERE user_id = ?").bind(user.id));
     }
     if (checkVersion) {
       readTasks.push(c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'"));
     }
-    const readResults = await c.env.DB.batch(readTasks);
+    const readResults = readTasks.length ? await c.env.DB.batch(readTasks) : [];
     let idx = 0;
-    const onlineRow = readResults[idx++]?.results?.[0];
-    const responsePayload = {
-      success: true,
-      onlineCount: onlineRow?.count || 0,
-      statsAck: attemptStats.ack
-    };
+    const responsePayload = { success: true, statsAck: attemptStats.ack };
+    responsePayload.resourceStatus = guardState;
+    if (guardState.level < 1) {
+      const onlineRow = readResults[idx++]?.results?.[0];
+      responsePayload.onlineCount = onlineRow?.count || 0;
+    }
     if (mergedProgress !== null) responsePayload.progress = mergedProgress;
     if (validatedOps !== null) {
       responsePayload.progressProtocol = 2;
@@ -13198,35 +17222,10 @@ app.post("/api/sync-all", async (c) => {
     return c.json({ error: e.message }, 500);
   }
 });
-app.get("/api/thread/:questionId", async (c) => {
-  const questionId = c.req.param("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  try {
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-      `).bind(currentUserId, questionId),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id = ? ORDER BY e.votes DESC
-      `).bind(currentUserId, questionId)
-    ]);
-    return c.json({
-      comments: commentsRes.results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })),
-      explanations: explanationsRes.results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id }))
-    });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
+app.get("/api/resource-status", async (c) => {
+  const state = await readResourceGuardState(c.env);
+  c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=30");
+  return c.json({ success: true, ...state });
 });
 app.get("/api/SystemConfig", async (c) => {
   const key = c.req.query("key");
@@ -13237,8 +17236,8 @@ app.get("/api/SystemConfig", async (c) => {
 app.post("/api/batchRecord", async (c) => {
   try {
     const { results } = await c.req.json();
-    const attemptStats = prepareAttemptStats(c.env.DB, c.get("user").id, results);
-    const batch = [...attemptStats.statements, ...buildStatsStatements(c.env.DB, attemptStats.legacy)];
+    const attemptStats = prepareAnonymousStats(c.env.DB, results, c.get("privacy").shareStats, c.get("privacy").statsEpoch);
+    const batch = attemptStats.statements;
     if (batch.length) await c.env.DB.batch(batch);
     return c.json({ success: true, statsAck: attemptStats.ack });
   } catch (e) {
@@ -13248,7 +17247,8 @@ app.post("/api/batchRecord", async (c) => {
 });
 app.post("/api/register", async (c) => {
   try {
-    const { username, password, email } = await c.req.json();
+    const { username, password, email, policyVersion, consent, transferConsent } = await c.req.json();
+    if (!validConsent({ policyVersion, consent, transferConsent })) return c.json({ error: "\u8BF7\u9605\u8BFB\u5E76\u540C\u610F\u5F53\u524D\u9690\u79C1\u653F\u7B56\u3001\u670D\u52A1\u6761\u6B3E\u53CA\u5355\u72EC\u7684\u5883\u5916\u5904\u7406\u8BF4\u660E" }, 400);
     const cleanUsername = String(username || "").trim();
     const cleanEmail = String(email || "").trim();
     const rawPassword = String(password || "");
@@ -13261,35 +17261,31 @@ app.post("/api/register", async (c) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return c.json({ error: "\u8BF7\u8F93\u5165\u6709\u6548\u7684\u7535\u5B50\u90AE\u7BB1" }, 400);
     }
-    const exist = await c.env.DB.prepare("SELECT id, email_verified, code_expires_at FROM Users WHERE username = ? OR email = ?").bind(cleanUsername, cleanEmail).first();
+    const matches = await c.env.DB.prepare("SELECT id, username, email, email_verified, code_expires_at FROM Users WHERE username = ? OR lower(email) = lower(?)").bind(cleanUsername, cleanEmail).all();
+    if (matches.results.length > 1) return c.json({ error: "\u7528\u6237\u540D\u6216\u90AE\u7BB1\u5DF2\u88AB\u4F7F\u7528" }, 400);
+    const exist = matches.results[0];
     const code = generateCode();
     const expiresAt = Date.now() + 15 * 60 * 1e3;
     const passwordHash = await bcryptjs_default.hash(rawPassword, 10);
     if (exist) {
-      if (exist.email_verified === 1) return c.json({ error: "\u8BE5\u7528\u6237\u5DF2\u6FC0\u6D3B" }, 400);
+      if (exist.email_verified === 1 || exist.username !== cleanUsername || String(exist.email).toLowerCase() !== cleanEmail.toLowerCase()) return c.json({ error: "\u7528\u6237\u540D\u6216\u90AE\u7BB1\u5DF2\u88AB\u4F7F\u7528" }, 400);
       if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1e3) {
         return c.json({ error: "\u9A8C\u8BC1\u7801\u53D1\u9001\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7 1 \u5206\u949F\u540E\u518D\u8BD5" }, 429);
       }
-      await c.env.DB.prepare("UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ?").bind(passwordHash, code, expiresAt, exist.id).run();
+      const saved = await c.env.DB.batch([
+        c.env.DB.prepare("UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0").bind(passwordHash, code, expiresAt, exist.id),
+        consentStatement(c.env.DB, cleanUsername, cleanEmail, code)
+      ]);
+      if (saved[0]?.meta?.changes !== 1) return c.json({ error: "\u8D26\u53F7\u72B6\u6001\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 409);
     } else {
-      await c.env.DB.prepare("INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)").bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt).run();
+      await c.env.DB.batch([
+        c.env.DB.prepare("INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)").bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt),
+        consentStatement(c.env.DB, cleanUsername, cleanEmail, code)
+      ]);
     }
-    const rawApiKey = c.env.RESEND_API_KEY;
-    if (!rawApiKey) {
-      console.error("[Email Error] \u7F3A\u5931 RESEND_API_KEY \u73AF\u5883\u53D8\u91CF");
-      return c.json({ error: "\u540E\u7AEF\u672A\u914D\u7F6E\u90AE\u4EF6\u670D\u52A1\u5BC6\u94A5" }, 500);
-    }
-    const apiKey = rawApiKey.trim();
-    if (!apiKey.startsWith("re_")) {
-      console.error(`[Email Error] API Key \u683C\u5F0F\u4E0D\u6B63\u786E\u3002\u5F53\u524D Key \u524D\u7F00: ${apiKey.substring(0, 3)}...`);
-      return c.json({ error: "\u90AE\u4EF6\u670D\u52A1\u914D\u7F6E\u9519\u8BEF (Invalid Key Format)" }, 500);
-    }
-    const resend = new Resend(apiKey);
-    const fromEmail = c.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-    console.log(`[Email Debug] \u5C1D\u8BD5\u53D1\u9001\u9A8C\u8BC1\u7801\u81F3: ${cleanEmail} (\u4F7F\u7528 Key: ${apiKey.substring(0, 7)}***)`);
+    console.log("[Email] Registration verification requested");
     try {
-      const result = await resend.emails.send({
-        from: fromEmail,
+      const result = await sendVerificationMail(c.env, {
         to: cleanEmail,
         subject: "\u3010J's \u901A\u884C\u8BC1\u3011\u6CE8\u518C\u9A8C\u8BC1\u7801",
         html: `
@@ -13300,14 +17296,14 @@ app.post("/api/register", async (c) => {
           </div>
         `
       });
-      if (result.error) {
-        console.error("[Resend API Error]", result.error);
-        return c.json({ error: `\u90AE\u4EF6\u670D\u52A1\u8FD4\u56DE\u9519\u8BEF: ${result.error.message}` }, 500);
+      if (result?.error || !result?.data?.id) {
+        console.error("[Resend] Registration delivery failed");
+        return c.json({ error: "\u90AE\u4EF6\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 500);
       }
       console.log("[Resend Success] \u90AE\u4EF6\u5DF2\u5165\u961F:", result.data.id);
     } catch (mailErr) {
-      console.error("[Resend Runtime Exception]", mailErr.message);
-      return c.json({ error: "\u65E0\u6CD5\u8FDE\u63A5\u90AE\u4EF6\u670D\u52A1: " + mailErr.message }, 500);
+      console.error("[Resend] Registration delivery exception");
+      return c.json({ error: "\u65E0\u6CD5\u8FDE\u63A5\u90AE\u4EF6\u670D\u52A1\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 500);
     }
     return c.json({ success: true, message: "\u9A8C\u8BC1\u7801\u5DF2\u53D1\u9001" });
   } catch (e) {
@@ -13318,13 +17314,18 @@ app.post("/api/register", async (c) => {
 app.post("/api/verify-email", async (c) => {
   try {
     const { email, code } = await c.req.json();
-    const user = await c.env.DB.prepare("SELECT * FROM Users WHERE email = ?").bind(email).first();
+    if (typeof email !== "string" || typeof code !== "string" || !/^\d{6}$/.test(code)) return c.json({ error: "\u8BF7\u8F93\u5165\u6709\u6548\u90AE\u7BB1\u548C\u516D\u4F4D\u9A8C\u8BC1\u7801" }, 400);
+    const users = await c.env.DB.prepare("SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2").bind(email.trim()).all();
+    const user = users.results.length === 1 ? users.results[0] : null;
     if (!user) return c.json({ error: "\u7528\u6237\u4E0D\u5B58\u5728" }, 404);
     if (user.verification_code !== code) return c.json({ error: "\u9A8C\u8BC1\u7801\u9519\u8BEF" }, 400);
     if (Date.now() > user.code_expires_at) return c.json({ error: "\u9A8C\u8BC1\u7801\u5DF2\u8FC7\u671F" }, 400);
-    await c.env.DB.prepare(
-      "UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ?"
-    ).bind(user.id).run();
+    const agreed = await c.env.DB.prepare("SELECT policy_version FROM AccountConsents WHERE user_id=?").bind(user.id).first();
+    if (agreed?.policy_version !== POLICY_VERSION) return c.json({ error: "\u8BF7\u8FD4\u56DE\u6CE8\u518C\u9875\u540C\u610F\u6700\u65B0\u534F\u8BAE\u5E76\u91CD\u65B0\u53D1\u9001\u9A8C\u8BC1\u7801" }, 400);
+    const verified = await c.env.DB.prepare(
+      "UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ? AND email_verified=0 AND verification_code=? AND code_expires_at>?"
+    ).bind(user.id, code, Date.now()).run();
+    if (verified.meta.changes !== 1) return c.json({ error: "\u9A8C\u8BC1\u7801\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u7533\u8BF7" }, 400);
     invalidateRegisteredCount(c.env.DB);
     return c.json({ success: true, message: "\u8D26\u53F7\u5DF2\u6FC0\u6D3B" });
   } catch (e) {
@@ -13334,27 +17335,30 @@ app.post("/api/verify-email", async (c) => {
 app.post("/api/login", async (c) => {
   try {
     const { username, password } = await c.req.json();
-    const user = await c.env.DB.prepare("SELECT * FROM Users WHERE username = ?").bind(username).first();
-    if (!user) return c.json({ error: "\u7528\u6237\u4E0D\u5B58\u5728" }, 401);
-    const dbPassword = user.password_hash || user.password;
-    let isValid = false;
-    if (user.is_legacy == 1 || user.salt && user.salt.length > 5) {
-      isValid = verifyLegacyPassword(password, user.salt, dbPassword);
-      if (isValid) {
-        const newHash = await bcryptjs_default.hash(password, 10);
-        await c.env.DB.prepare("UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?").bind(newHash, user.id).run();
-      }
-    } else {
-      isValid = await bcryptjs_default.compare(password, dbPassword);
-    }
-    if (!isValid) return c.json({ error: "\u5BC6\u7801\u9519\u8BEF" }, 401);
+    const isLegacy = /* @__PURE__ */ __name((user2) => user2.is_legacy == 1 || user2.salt && user2.salt.length > 5, "isLegacy");
+    const user = await authenticateLoginIdentifier(c.env.DB, username, password, async (candidate, secret) => {
+      const hash2 = candidate.password_hash || candidate.password;
+      if (!hash2) return false;
+      return isLegacy(candidate) ? verifyLegacyPassword(secret, candidate.salt, hash2) : bcryptjs_default.compare(secret, hash2);
+    });
+    if (!user) return c.json({ error: "\u7528\u6237\u540D\u3001\u90AE\u7BB1\u6216\u5BC6\u7801\u9519\u8BEF" }, 401);
     if (user.email_verified === 0) return c.json({ error: "\u8BF7\u5148\u5B8C\u6210\u90AE\u7BB1\u9A8C\u8BC1", needVerify: true }, 403);
+    const guardState = await readResourceGuardState(c.env);
+    if (isLegacy(user) && guardState.level < 1) {
+      const newHash = await bcryptjs_default.hash(password, 10);
+      await c.env.DB.prepare("UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?").bind(newHash, user.id).run();
+    }
     const token = await sign2({
       id: user.id,
       username: user.username,
       token_version: Number(user.token_version || 0),
       exp: Math.floor(Date.now() / 1e3) + 60 * 60 * 24 * 30
     }, getJwtSecret(c.env), "HS256");
+    const privacy = await readPrivacyStatus(c.env.DB, user.id);
+    if (guardState.level >= 1 || !privacy.accepted || !privacy.cloudSync) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ success: true, token, user: { id: user.id, username: user.username, email: user.email }, privacy, initialProgress: null, resourceStatus: guardState });
+    }
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const threshold = new Date(Date.now() - 180 * 1e3).toISOString();
     const [, progressRes, onlineRes, versionRes] = await c.env.DB.batch([
@@ -13370,166 +17374,18 @@ app.post("/api/login", async (c) => {
       success: true,
       token,
       user: { id: user.id, username: user.username, email: user.email },
+      privacy,
       initialProgress: formatProgressRow(progress),
       onlineCount: onlineRow?.count || 0,
-      appVersion: versionRow ? { success: true, ...versionRow } : null
+      appVersion: versionRow ? { success: true, ...versionRow } : null,
+      resourceStatus: guardState
     });
-  } catch (e) {
-    return c.json({ error: "\u767B\u5F55\u5F02\u5E38: " + e.message }, 500);
+  } catch {
+    return c.json({ error: "\u767B\u5F55\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", code: "AUTH_BACKEND_UNAVAILABLE" }, 503);
   }
-});
-app.get("/api/comments", async (c) => {
-  const questionId = c.req.query("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  const { results } = await c.env.DB.prepare(`
-    SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-           (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Comments c
-           LEFT JOIN Users u ON c.user_id = u.id
-           LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-    WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-  `).bind(currentUserId, questionId).all();
-  return c.json(results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-app.post("/api/comments", async (c) => {
-  const user = c.get("user");
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: "\u7F3A\u5C11\u9898\u76EE ID" }, 400);
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const inserted = await c.env.DB.prepare(
-    "INSERT INTO Comments (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, likes, created_at"
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    comment: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-app.put("/api/comments/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const res = await c.env.DB.prepare("UPDATE Comments SET content = ? WHERE id = ? AND user_id = ?").bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u66F4\u65B0\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u8BC4\u8BBA\u4E0D\u5B58\u5728" }, 403);
-});
-app.post("/api/comments/:id/like", async (c) => {
-  try {
-    const user = c.get("user");
-    const commentId = c.req.param("id");
-    const liked = await c.env.DB.prepare("SELECT 1 FROM CommentLikes WHERE user_id = ? AND comment_id = ?").bind(user.id, commentId).first();
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare("DELETE FROM CommentLikes WHERE user_id = ? AND comment_id = ?").bind(user.id, commentId),
-        c.env.DB.prepare("UPDATE Comments SET likes = MAX(0, likes - 1) WHERE id = ?").bind(commentId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare("INSERT INTO CommentLikes (user_id, comment_id) VALUES (?, ?)").bind(user.id, commentId),
-        c.env.DB.prepare("UPDATE Comments SET likes = likes + 1 WHERE id = ?").bind(commentId)
-      ]);
-    }
-    const updated = await c.env.DB.prepare("SELECT likes FROM Comments WHERE id = ?").bind(commentId).first();
-    return c.json({ liked: !liked, likes: updated?.likes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-app.delete("/api/comments/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare("DELETE FROM Comments WHERE id = ? AND user_id = ?").bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u5220\u9664\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u8BC4\u8BBA\u4E0D\u5B58\u5728" }, 403);
-});
-app.get("/api/explanations", async (c) => {
-  const questionId = c.req.query("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  const { results } = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-           (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-           LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-    WHERE e.question_id = ? ORDER BY e.votes DESC
-  `).bind(currentUserId, questionId).all();
-  return c.json(results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-app.get("/api/explanations/:id", async (c) => {
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '\u533F\u540D\u7528\u6237') as author
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-    WHERE e.id = ?
-  `).bind(id).first();
-  if (!res) return c.json({ error: "\u89E3\u6790\u4E0D\u5B58\u5728" }, 404);
-  return c.json({ ...res, authorId: res.user_id });
-});
-app.post("/api/explanations", async (c) => {
-  const user = c.get("user");
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: "\u7F3A\u5C11\u9898\u76EE ID" }, 400);
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const inserted = await c.env.DB.prepare(
-    "INSERT INTO Explanations (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, votes, created_at"
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    explanation: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-app.put("/api/explanations/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const res = await c.env.DB.prepare("UPDATE Explanations SET content = ? WHERE id = ? AND user_id = ?").bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u66F4\u65B0\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u89E3\u6790\u4E0D\u5B58\u5728" }, 403);
-});
-app.post("/api/explanations/:id/vote", async (c) => {
-  try {
-    const user = c.get("user");
-    const expId = c.req.param("id");
-    const liked = await c.env.DB.prepare("SELECT 1 FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?").bind(user.id, expId).first();
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare("DELETE FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?").bind(user.id, expId),
-        c.env.DB.prepare("UPDATE Explanations SET votes = MAX(0, votes - 1) WHERE id = ?").bind(expId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare("INSERT INTO ExplanationLikes (user_id, explanation_id) VALUES (?, ?)").bind(user.id, expId),
-        c.env.DB.prepare("UPDATE Explanations SET votes = votes + 1 WHERE id = ?").bind(expId)
-      ]);
-    }
-    const updated = await c.env.DB.prepare("SELECT votes FROM Explanations WHERE id = ?").bind(expId).first();
-    return c.json({ liked: !liked, votes: updated?.votes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-app.delete("/api/explanations/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare("DELETE FROM Explanations WHERE id = ? AND user_id = ?").bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u5220\u9664\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u89E3\u6790\u4E0D\u5B58\u5728" }, 403);
 });
 app.get("/api/user/comments", async (c) => {
+  c.header("Cache-Control", "no-store");
   const user = c.get("user");
   const { results } = await c.env.DB.prepare(`
     SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
@@ -13543,6 +17399,7 @@ app.get("/api/user/comments", async (c) => {
   })));
 });
 app.get("/api/user/explanations", async (c) => {
+  c.header("Cache-Control", "no-store");
   const user = c.get("user");
   const { results } = await c.env.DB.prepare(`
     SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
@@ -13556,6 +17413,7 @@ app.get("/api/user/explanations", async (c) => {
   })));
 });
 app.get("/api/user/report-bundle", async (c) => {
+  c.header("Cache-Control", "no-store");
   try {
     const user = c.get("user");
     const [progressRes, commentsRes, explanationsRes] = await c.env.DB.batch([
@@ -13589,7 +17447,7 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
   try {
     const limit = parseInt(c.req.query("limit") || "20");
     const subject = c.req.query("subject");
-    let querySql = "SELECT * FROM QuestionStats WHERE error_count > 0";
+    let querySql = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
     let params = [];
     if (subject === "maogai") {
       querySql += " AND question_id LIKE 'MG-%'";
@@ -13597,29 +17455,34 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
       querySql += " AND question_id LIKE 'HGD-MG-%'";
     } else if (subject === "english-culture") {
       querySql += " AND question_id LIKE 'ENG-CUL-%'";
+    } else if (subject === "microfilm") {
+      querySql += " AND question_id LIKE 'MICROFILM-%'";
     } else if (subject === "cultural-relics") {
       querySql += " AND question_id LIKE 'RELICS-%'";
+    } else if (["hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti"].includes(subject)) {
+      querySql += " AND question_id LIKE ?";
+      params.push("HGD-" + subject.slice(6).toUpperCase() + "-%");
+    } else if (["cql-xingce-2026-spring", "cql-hanzi", "cql-career", "cql-sociology"].includes(subject)) {
+      querySql += " AND question_id LIKE ?";
+      params.push("CQL-" + subject.slice(4).toUpperCase() + "-%");
+    } else if (typeof subject === "string" && subject.startsWith("community-")) {
+      if (!await registeredCommunitySubject(subject)) return c.json({ success: true, ranking: [] });
+      querySql += " AND question_id LIKE ?";
+      params.push("COMM-" + subject.slice(10) + "-Q%");
     } else if (subject === "innovation") {
-      querySql += " AND question_id NOT LIKE 'MG-%' AND question_id NOT LIKE 'HGD-MG-%' AND question_id NOT LIKE 'ENG-CUL-%' AND question_id NOT LIKE 'RELICS-%'";
+      querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
+    }
+    if (isContributionTarget(subject)) {
+      const base = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
+      const filter = querySql.slice(base.length).replace(/^ AND /, "");
+      if (filter) {
+        querySql = base + " AND ((" + filter + ") OR question_id GLOB ?)";
+        params.push("SUP-" + subject + "-*-Q[0-9]*");
+      }
     }
     querySql += " ORDER BY error_count DESC LIMIT ?";
     params.push(limit);
     const { results } = await c.env.DB.prepare(querySql).bind(...params).all();
-    const counts = /* @__PURE__ */ new Map();
-    let countsAvailable = true;
-    if (results.length) {
-      const ids = results.map((x) => x.question_id);
-      try {
-        for (let i = 0; i < ids.length; i += 90) {
-          const chunk = ids.slice(i, i + 90);
-          const res = await c.env.DB.prepare("SELECT question_id,COUNT(DISTINCT user_id) AS wrong_users FROM QuestionAttemptReceipts WHERE is_correct=0 AND question_id IN (" + chunk.map(() => "?").join(",") + ") GROUP BY question_id").bind(...chunk).all();
-          for (const row of res.results || []) counts.set(row.question_id, row.wrong_users);
-        }
-      } catch (e) {
-        countsAvailable = false;
-        console.warn("\u65B0\u7248\u51FA\u9519\u4EBA\u6570\u5C1A\u4E0D\u53EF\u7528", e);
-      }
-    }
     c.header("Cache-Control", "public, max-age=300");
     return c.json({
       success: true,
@@ -13629,7 +17492,6 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
         questionTitle: item.question_title,
         category: item.category,
         errorCount: item.error_count,
-        ...countsAvailable ? { trackedWrongUsers: counts.get(item.question_id) ?? 0 } : {},
         totalAttempts: item.total_attempts,
         errorRate: item.total_attempts > 0 ? Math.round(item.error_count / item.total_attempts * 100) : 0,
         optionStats: item.option_stats ? JSON.parse(item.option_stats) : {}
@@ -13637,54 +17499,6 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
     });
   } catch (e) {
     return c.json({ success: false, error: e.message }, 500);
-  }
-});
-app.post("/api/batch-threads", async (c) => {
-  try {
-    const { questionIds } = await c.req.json();
-    const uniqueIds = Array.from(
-      new Set((Array.isArray(questionIds) ? questionIds : []).map((id) => String(id || "").trim()).filter(Boolean))
-    ).slice(0, 50);
-    if (uniqueIds.length === 0) return c.json({ threads: {} });
-    const currentUserId = await getOptionalUserId(c);
-    const placeholders = uniqueIds.map(() => "?").join(",");
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id IN (${placeholders}) ORDER BY c.created_at DESC
-      `).bind(currentUserId, ...uniqueIds),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id IN (${placeholders}) ORDER BY e.votes DESC
-      `).bind(currentUserId, ...uniqueIds)
-    ]);
-    const threads = {};
-    for (const qid of uniqueIds) {
-      threads[qid] = { comments: [], explanations: [] };
-    }
-    for (const r of commentsRes.results) {
-      const t = threads[r.question_id];
-      if (t && t.comments.length < 50) {
-        t.comments.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-    for (const r of explanationsRes.results) {
-      const t = threads[r.question_id];
-      if (t) {
-        t.explanations.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-    return c.json({ threads });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
   }
 });
 app.post("/api/heartbeat", async (c) => {
@@ -13723,9 +17537,24 @@ app.post("/api/secureSync", async (c) => {
 app.post("/api/recoverOutageStats", async (c) => c.json({ success: true }));
 registerSiteSyncRoutes(app);
 registerLearningRoutes(app);
+registerStudyTimeRoutes(app);
 registerSiteMetricsRoutes(app);
-registerPasswordResetRoutes(app);
-var index_default = app;
+registerPasswordResetRoutes(app, { invalidateRegisteredCount });
+registerAccountPrivacyRoutes(app, { bcrypt: bcryptjs_default, verifyLegacyPassword, invalidateRegisteredCount });
+registerCorrectionRoutes(app);
+registerBankContributionRoutes(app);
+var index_default = {
+  fetch(request, env2, ctx) {
+    return app.fetch(request, env2, ctx);
+  },
+  async scheduled(controller, env2, ctx) {
+    const job = refreshResourceGuard(env2).catch(() => {
+      console.warn("[Resource guard] Analytics refresh failed; retaining the last known protection state");
+    });
+    if (ctx?.waitUntil) ctx.waitUntil(job);
+    else await job;
+  }
+};
 export {
   index_default as default
 };

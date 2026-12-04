@@ -1220,3 +1220,56 @@ test('mobile bottom question layout is shared, persistent and keeps tall content
   await page.setViewportSize({width:1280,height:800});
   await expect(up).toBeHidden();
 });
+
+
+test('mobile quick answer card shares shuffled learning options, multi selection and rating without covering content',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url);
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  const quick=page.getByTestId('mobile-quick-answers');
+  const scroll=page.getByTestId('learning-content-scroll'),footer=page.getByTestId('learning-mobile-footer');
+  const choose=async(text)=>{
+    const letter=(await page.getByRole('button',{name:new RegExp(text)}).locator('div').first().textContent()).trim();
+    await quick.getByRole('button',{name:'快捷选择 '+letter,exact:true}).click();
+  };
+  await expect(quick).toBeVisible();
+  await expect.poll(async()=>{const [a,b]=await Promise.all([scroll.boundingBox(),footer.boundingBox()]);return a.y+a.height<=b.y+1;}).toBeTruthy();
+  await choose('正确选项甲');
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="correct"]')).toHaveCount(1);
+  await expect(quick.locator('button:enabled')).toHaveCount(0);
+  await button(page,'记得').click();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+  const submit=quick.getByRole('button',{name:'快捷提交答案'});
+  await expect(submit).toBeDisabled();
+  await choose('正确选项丙');
+  await expect(page.getByRole('button',{name:/正确选项丙/})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:/正确选项丁/}).click();
+  await expect(quick.getByRole('button',{pressed:true})).toHaveCount(2);
+  await submit.click();
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="correct"]')).toHaveCount(2);
+  await expect(quick.locator('button:enabled')).toHaveCount(0);
+  await button(page,'记得').click();
+  expect(await page.evaluate(()=>window.__learningAttempts.map(a=>a.personalCorrect))).toEqual([true,true]);
+});
+
+test('ordinary mobile quiz quick card synchronizes choices and is hidden in memorize and desktop layouts',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'?wide-quiz=1&mobile-layout=1');
+  const quick=page.getByTestId('mobile-quick-answers');
+  await quick.getByRole('button',{name:'快捷选择 A',exact:true}).click();
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="correct"]')).toHaveCount(1);
+  await expect(quick.locator('button:enabled')).toHaveCount(0);
+  await button(page,'下一题').click();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+  await quick.getByRole('button',{name:'快捷选择 A',exact:true}).click();
+  await page.getByRole('button',{name:/正确选项丁/}).click();
+  await expect(quick.getByRole('button',{pressed:true})).toHaveCount(2);
+  await quick.getByRole('button',{name:'快捷提交答案'}).click();
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="correct"]')).toHaveCount(2);
+  await page.setViewportSize({width:1280,height:800});
+  await expect(quick).toBeHidden();
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'?wide-quiz=memorize&mobile-layout=1');
+  await expect(quick).toHaveCount(0);
+});

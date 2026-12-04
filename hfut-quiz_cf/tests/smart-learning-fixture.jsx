@@ -60,29 +60,34 @@ function Fixture(){
 function WideQuizFixture(){
   const [index,setIndex]=useState(0);
   const [selection,setSelection]=useState([]);
+  const [mobileFooter,setMobileFooter]=useState(null),[mobileAnswered,setMobileAnswered]=useState(false);
   const actualPanel=new URLSearchParams(location.search).has('motion-demo');
   const longPanel=new URLSearchParams(location.search).has('long-panel');
   const mobileLayout=new URLSearchParams(location.search).has('mobile-layout');
   const scrollRef=useQuestionScrollReset(index);
   const preserveAnswers=new URLSearchParams(location.search).has('preserve-answers');
   const [storedSelections,setStoredSelections]=useState({});
-  const go=i=>{setSelection(preserveAnswers?(storedSelections[i]||[]):[]);setIndex(i);};
+  const go=i=>{setSelection(preserveAnswers?(storedSelections[i]||[]):[]);setMobileAnswered(false);setIndex(i);};
   const choose=i=>{setSelection([i]);if(preserveAnswers)setStoredSelections(prev=>({...prev,[index]:[i]}));};
   const isQuiz=new URLSearchParams(location.search).get('wide-quiz')!=='memorize';
   const next=()=>go(Math.min(bank[1].length-1,index+1));
+  const mobileQ=bank[1][index];
+  const chooseMobile=i=>{if(!isQuiz||mobileAnswered)return;if(mobileQ.type==='multiple')setSelection(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);else{setSelection([i]);setMobileAnswered(true);}};
+  const submitMobile=()=>{if(selection.length)setMobileAnswered(true);};
   if(mobileLayout)return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">
     <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode={isQuiz?'quiz':'memorize'} isQuiz={isQuiz} onExit={()=>{}} onChangeQuestion={go}/>
     <div className="flex-1 flex flex-col h-full min-h-0 relative">
       <QuizMobileTopBar currentIndex={index} total={bank[1].length} onExit={()=>{}}/>
-      <div ref={scrollRef} data-testid="quiz-question-scroll" data-mobile-question-scroll className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-20">
+      <div ref={scrollRef} data-testid="quiz-question-scroll" data-mobile-question-scroll className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
           <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-            <QuizQuestionPanel currentQ={bank[1][index]} motionIndex={index} isQuiz={isQuiz} isAnswered={selection.length>0} selectedIndices={selection} onOptionClick={choose}/>
-            <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next}/>
+            <QuizQuestionPanel currentQ={mobileQ} motionIndex={index} isQuiz={isQuiz} isAnswered={mobileAnswered} selectedIndices={selection} onOptionClick={chooseMobile} onSubmit={submitMobile}/>
+            <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next} mobileFooter={mobileFooter} questionType={mobileQ.type} optionCount={mobileQ.options?.length||0} selectedIndices={selection} isAnswered={mobileAnswered} onOptionClick={chooseMobile} onSubmit={submitMobile}/>
           </div>
           {longPanel&&<div style={{height:1600}} data-testid="long-question-tail"/>}
         </div>
       </div>
+      <div ref={setMobileFooter} data-testid="quiz-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>
     </div>
   </div>;
   return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">

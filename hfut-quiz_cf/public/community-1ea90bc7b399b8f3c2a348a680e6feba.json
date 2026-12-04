@@ -1,0 +1,5510 @@
+[
+  {
+    "type": "single",
+    "question": "“世界潮流，浩浩荡荡，顺之则昌，逆之则亡。”出自哪位革命家？（）",
+    "options": [
+      "毛泽东",
+      "吴玉章",
+      "周恩来",
+      "孙中山"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q1",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）标志着国民革命高潮的到来。",
+    "options": [
+      "国共合作",
+      "五卅运动",
+      "省港大罢工",
+      "上海总工会的成立"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国国民党一大与国民革命的高潮（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q2",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "下面不是中国共产党第三次左倾错误代表人物的是（）。",
+    "options": [
+      "王明",
+      "博古",
+      "向忠发",
+      "李德"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "农村包围城市，武装夺取政权（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q3",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "最先将马克思主义经典作家革命理论付诸实践的是（）。",
+    "options": [
+      "恩格斯",
+      "列宁",
+      "毛泽东",
+      "伯恩施坦"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q4",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "国民革命失败后，工农运动走向低潮的表现不包括（）。",
+    "options": [
+      "由政治斗争转向经济斗争",
+      "民族资产阶级脱离革命阵营",
+      "农民群众对红军反应冷淡",
+      "没有人再愿意加入中国共产党"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "土地革命战争的兴起（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q5",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "五四运动标志着中国（）革命的伟大开端。",
+    "options": [
+      "新民主主义",
+      "三民主义",
+      "社会主义",
+      "共产主义"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q6",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "红军进行长征的最主要原因是（）。",
+    "options": [
+      "王明的命令",
+      "国民党占据了中心城市",
+      "南北方政治经济发展不平等",
+      "中国共产党在第五次反“围剿”中失败"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国工农红军开始长征",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q7",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "中共二大确定的民主革命纲领概括起来就是（）。",
+    "options": [
+      "全盘西化",
+      "尊孔复古",
+      "驱除鞑虏，恢复中华",
+      "反帝反封建"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党成立的历史特点和历史意义",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q8",
+    "lectureId": 6
+  },
+  {
+    "type": "single",
+    "question": "（）是中国第一个马克思主义的积极传播者。",
+    "options": [
+      "梁启超",
+      "李大钊",
+      "蔡元培",
+      "毛泽东"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "马克思主义在中国的初步传播（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q9",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "开国大典是在什么时候举行的？",
+    "options": [
+      "1949年10月1日上午9时",
+      "1949年10月1日上午10时",
+      "1949年10月1日下午2时",
+      "1949年10月1日下午3时"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，开国大典前夕，华北军区兼平津卫戍区司令员聂荣臻深入分析敌机空袭的特点，提议将时间安排在下午3时，毛泽东等表示同意。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q10",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国共产党在哪一年陷入被瓦解和消灭的严重危险之中？（）",
+    "options": [
+      "1922年",
+      "1924年",
+      "1927年",
+      "1931年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q11",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国共产党不仅是（）的先锋队，还是中国人民和中华民族的先锋队。",
+    "options": [
+      "农民阶级",
+      "工人阶级",
+      "资产阶级",
+      "贵族阶层"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国民主革命纲领的制定",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q12",
+    "lectureId": 8
+  },
+  {
+    "type": "single",
+    "question": "孙中山通过（）最早公开提出联俄政策。",
+    "options": [
+      "《中国国民党宣言》",
+      "《孙文越飞宣言》",
+      "《中国国民党第一次全国代表大会宣言》",
+      "“新三民主义”"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国国民党一大与国民革命的高潮（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q13",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "关于蒋介石担任黄埔军校校长的原因，以下论述不正确的是（）。",
+    "options": [
+      "蒋介石是国民党中少数学过军事的人",
+      "蒋介石在陈炯明叛变时救过孙中山",
+      "蒋介石对孙中山比较忠诚",
+      "蒋介石的军事指挥能力非常卓越"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国国民党一大与国民革命的高潮（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q14",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "红旗渠是林县人民在极其艰难的条件下完成的伟大水利工程，共历时近（）。",
+    "options": [
+      "五年",
+      "十年",
+      "十五年",
+      "二十年"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B。红旗渠工程于1960年2月动工，于1969年7月全面完成，历时近十年。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q15",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "许多五四爱国运动的左翼骨干后来成为了中国早期信仰马克思主义的人，以下不属于这种人物的是（）。",
+    "options": [
+      "朱德",
+      "周恩来",
+      "邓中夏",
+      "恽代英"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国早期马克思主义者队伍（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q16",
+    "lectureId": 11
+  },
+  {
+    "type": "single",
+    "question": "蔡和森于（）经陈独秀介绍加入中国共产党。",
+    "options": [
+      "1921年",
+      "1923年",
+      "1925年",
+      "1927年"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国早期马克思主义者队伍（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q17",
+    "lectureId": 12
+  },
+  {
+    "type": "single",
+    "question": "以下不属于毛泽东关于国民革命的论著的是（）。",
+    "options": [
+      "《中国社会各阶级的分析》",
+      "《国民革命与农民运动》",
+      "《湖南农民运动考察报告》",
+      "《造国论》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "国民革命与国共合作的建立",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q18",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "五四运动期间，天津影响最广泛、作用最突出的青年团体是下列哪一项？（）",
+    "options": [
+      "国民社",
+      "新潮社",
+      "觉悟社",
+      "新民学会"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "国民社是上海地区，新民学会是湖南地区",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q19",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "新中国第一部宪法颁布的时间是（）。",
+    "options": [
+      "1949年",
+      "1951年",
+      "1954年",
+      "1956年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q20",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "焦裕禄同志最后工作的地方是（）。",
+    "options": [
+      "山东淄博",
+      "河南兰考",
+      "河南许昌",
+      "山东临沂"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "“要求组织上把我运回兰考，埋在沙堆上，活着我没有治好沙丘，死了也要看着你们把沙丘治好！”这是焦裕禄同志唯一的遗愿。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q21",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1946年1月召开的政治协商会议决定成立（）为国家最高国务机关。",
+    "options": [
+      "立法院",
+      "行政院",
+      "政府委员会",
+      "国民大会"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党争取和平民主的斗争（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q22",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "下列关于历史潮流发展中的“悲剧性人物”的描述正确的是哪一项？（）",
+    "options": [
+      "能够感知时代发展大势",
+      "做出顺应时代发展的选择",
+      "积极推动历史进步",
+      "主观愿望是好的，但做法脱离实际"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q23",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《我的马克思主义观》是（）的作品。",
+    "options": [
+      "陈独秀",
+      "蔡和森",
+      "李大钊",
+      "毛泽东"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国早期马克思主义者队伍（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q24",
+    "lectureId": 11
+  },
+  {
+    "type": "single",
+    "question": "在抗日战争中涌现出一大批抗战英雄与事迹，其中不是发生在东北的是（）。",
+    "options": [
+      "八女投江",
+      "杨靖宇只身一人战斗到最后",
+      "赵一曼舍身就义",
+      "狼牙山五壮士舍身跳崖"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（七）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q25",
+    "lectureId": 15
+  },
+  {
+    "type": "single",
+    "question": "青年时期正处于人生中的积累阶段，以下说法不正确的是（）。",
+    "options": [
+      "要抓学习、多读书",
+      "突出主干，择其精要",
+      "要惜时如金，尽可能在短时间内取得成就",
+      "又博又专、愈博愈专"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q26",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）年春天，中国共产党的抗日根据地达到19个。",
+    "options": [
+      "1932",
+      "1937",
+      "1941",
+      "1945"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（六）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q27",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "中共三大的中心议题是（）。",
+    "options": [
+      "确定民主革命纲领",
+      "讨论党的中心任务",
+      "讨论共产党员加入国民党的问题",
+      "讨论成立国民革命军的问题"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "国民革命与国共合作的建立",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q28",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "《中国土地法大纲》规定乡村中一切地主的土地及公地由（）接收。",
+    "options": [
+      "乡村农会",
+      "农民大会",
+      "农民大会委员会",
+      "人民法庭"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "土地改革与农民的广泛发动",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q29",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "1946年，中共中央发出的（）决定在农村实行耕者有其田的土地政策。",
+    "options": [
+      "《八一宣言》",
+      "《井冈山边区施政纲要》",
+      "《对日寇的最后一战》",
+      "《五四指示》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "土地改革与农民的广泛发动",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q30",
+    "lectureId": 17
+  },
+  {
+    "type": "single",
+    "question": "1949年10月1日，开国大典在天安门广场隆重举行，三十万人参加庆典，（）向世界庄严宣布“中华人民共和国中央人民政府今天成立了！”",
+    "options": [
+      "毛泽东",
+      "周恩来",
+      "刘少奇",
+      "朱德"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，1949年10月1日，开国大典在天安门广场隆重举行，毛泽东向世界庄严宣布“中华人民共和国中央人民政府今天成立了！”",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q31",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国共产党在下列哪次会议中确立抗日民族统一战线政策？（）",
+    "options": [
+      "洛川会议",
+      "遵义会议",
+      "瓦窑堡会议",
+      "八七会议"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q32",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1949年以前，中国共产党在领导新民主主义革命的同时，在陕北建立了一些高等教育科研机构。下列选项中，不属于该时期建立的机构是（）。",
+    "options": [
+      "延安自然科学院",
+      "中国医科大学",
+      "陕北公学",
+      "中国科学院"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D。1949年3月下旬，中共中央进驻北平，开始酝酿中国科学院;1949年9月27日，中国科学院成立，行使管理全国科学研究事业的政府行政职能。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q33",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "以下不属于我国五十年代院系调整的背景的是（）。",
+    "options": [
+      "国家发展需要大批专业人才",
+      "新中国成立初期百废待兴",
+      "新中国建设过程中所需要的专业人才供大于求",
+      "国家面临着巩固新政权和进行大规模经济建设的任务"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，1949年新中国成立伊始，百废待兴，各种制度尚未完备。就整个国家政治和国民经济状况而言，中国共产党面对的是一个“满目疮痍的破烂摊子”，面临的主要任务是巩固新政权和进行大规模的经济建设，这就需要大批的专业人才，尤其是工业专门人才。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q34",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "历史唯物主义认为“历史的创造者”是谁？（）",
+    "options": [
+      "知识分子",
+      "时代英雄",
+      "人民群众",
+      "帝王诸侯"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q35",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1945年日本宣布无条件投降的日期是哪一天？（）",
+    "options": [
+      "3月15日",
+      "6月15日",
+      "7月15日",
+      "8月15日"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q36",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1951年初，（）西南郊被选为中型卡车制造厂的厂址。",
+    "options": [
+      "长春",
+      "沈阳",
+      "哈尔滨",
+      "天津"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "早在1949年12月毛泽东访问苏联时，即与苏联政府商定，由苏联全面援助我国建设一个中型卡车制造厂。1951年初，在周恩来的指示下，长春西南郊被选为厂址。1953年，第一汽车制造厂奠基。1956年一汽建成投产。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q37",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1944年春节前夕，陕甘宁边区政府新年墙报上发表了谁的个人生产节约计划？（）",
+    "options": [
+      "毛泽东",
+      "周恩来",
+      "任弼时",
+      "林伯渠"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q38",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1947年国民党统治区内中央大学的公费生将面临什么问题？（）",
+    "options": [
+      "学费贵",
+      "毕业困难",
+      "副食费用低",
+      "日本侵略"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "公费生不交学费",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q39",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项是丁香与阿乐进行地下工作的秘密联络形式？（）",
+    "options": [
+      "音乐",
+      "飞鸽",
+      "鸟叫",
+      "灯光"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q40",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国共产党产生的阶级条件是（）。",
+    "options": [
+      "马克思主义在中国的传播",
+      "中国民族资本主义的发展",
+      "中国工人阶级的成长和工人运动的发展",
+      "共产主义小组的建立"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党建立的阶级基础和思想基础",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q41",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "（）标志着毛泽东思想的初步形成。",
+    "options": [
+      "《新民主主义论》的发表",
+      "农村包围城市，武装夺取政权理论的提出",
+      "社会主义三大改造的完成",
+      "《论十大关系》的发表"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "农村包围城市，武装夺取政权（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q42",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "人民解放军发动昌都战役的时间是（）。",
+    "options": [
+      "1950年",
+      "1951年",
+      "1952年",
+      "1953年"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，为“以打促和”，推动西藏地方政府抛弃幻想、认清现实，1950年10月，人民解放军发动昌都战役并取得胜利。昌都战役的胜利，为和平解放西藏打下了基础。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q43",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国从第一颗原子弹成功爆炸起，到成功地进行氢弹试验，用了多久的时间？",
+    "options": [
+      "两年零八个月",
+      "四年",
+      "四年零七个月",
+      "七年零四个月"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A。我国从1964年10月成功地爆炸了第一颗原子弹起，到1967年6月成功地进行氢弹试验，只用了两年零八个月的时间。而美国用了七年零四个月，苏联用了四年，英国用了四年零七个月。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q44",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "毛泽东对中日战争将经历三个阶段做了预言，这三个阶段不包括（）。",
+    "options": [
+      "战略防御",
+      "战略相持",
+      "战略反攻",
+      "战略追击"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q45",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "马本斋领导的（）民支队开展了大量敌后游击战争。",
+    "options": [
+      "满",
+      "苗",
+      "壮",
+      "回"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q46",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "国民党一大召开的时间和地点是（）。",
+    "options": [
+      "1923年1月，广州",
+      "1923年1月，上海",
+      "1924年1月，广州",
+      "1924年1月，上海"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国国民党一大与国民革命的高潮（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q47",
+    "lectureId": 9
+  },
+  {
+    "type": "single",
+    "question": "下列哪个文艺作品是延安文艺座谈会后的秧歌剧？（）",
+    "options": [
+      "《白毛女》",
+      "《王贵与李香香》",
+      "《小二黑结婚》",
+      "《兄妹开荒》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q48",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "巴黎和会上中国外交失败后，《晨报》于1919年（）刊载了林长民的《外交警报敬告国人》。",
+    "options": [
+      "1月18日",
+      "4月24日",
+      "5月2日",
+      "5月4日"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "马克思主义在中国的初步传播（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q49",
+    "lectureId": 7
+  },
+  {
+    "type": "single",
+    "question": "察哈尔抗日同盟军的组织者和领导者是（）。",
+    "options": [
+      "吉鸿昌",
+      "冯玉祥",
+      "方振武",
+      "李济深"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q50",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "卢沟桥事变后，蒋介石的（）最先确定了国民政府的抗战方针。",
+    "options": [
+      "庐山讲话",
+      "《中国共产党为公布国共合作宣言》",
+      "《对中国共产党宣言的谈话》",
+      "承认共产党的合法地位"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q51",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "中国共产党第一次左倾错误的代表人物是（）。",
+    "options": [
+      "陈独秀",
+      "罗米那兹",
+      "瞿秋白",
+      "李立三"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "农村包围城市，武装夺取政权（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q52",
+    "lectureId": 3
+  },
+  {
+    "type": "single",
+    "question": "下列哪一位不是“一二·一”惨案中的遇难者？（）",
+    "options": [
+      "李鲁连",
+      "潘琰",
+      "张华昌",
+      "闻一多"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q53",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“向雷锋同志学习”是由（）提出的。",
+    "options": [
+      "周恩来",
+      "彭德怀",
+      "毛泽东",
+      "董必武"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，1963年3月，毛泽东题词：“向雷锋同志学习”。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q54",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "革命烈士顾衡于哪一年加入中国共产党？（）",
+    "options": [
+      "1928",
+      "1929",
+      "1930",
+      "1934"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q55",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "雷锋参军入伍前的职业是（）。",
+    "options": [
+      "石油工人",
+      "矿山工人",
+      "驾驶员",
+      "炼钢工人"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，1958年11月，雷锋从湖南望县一路北上，来到鞍山钢铁厂参加社会主义建设，从一个孤苦伶仃的孩子，成长为了一名淬火成钢的工人。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q56",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "2020年，我们隆重纪念抗美援朝出国作战（）周年。",
+    "options": [
+      "60年",
+      "70年",
+      "80年",
+      "90年"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B，1950年10月19日，中国人民志愿军在彭德怀司令员兼政治委员率领下进入朝鲜战场。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q57",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1947年6月，中共中央部署了三路军队实施战略进攻，这三路军队不包括（）。",
+    "options": [
+      "晋冀鲁豫野战军主力",
+      "华东野战军主力",
+      "西北野战军",
+      "晋冀鲁豫野战军一部"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全国解放战争的胜利发展",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q58",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "中国早期共产党组织最早在（）成立的。",
+    "options": [
+      "上海",
+      "北京",
+      "武汉",
+      "长沙"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党的早期组织和中共一大（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q59",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "“十四五”规划自（）起开始实施。",
+    "options": [
+      "2019年",
+      "2020年",
+      "2021年",
+      "2022年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "《中华人民共和国国民经济和社会发展第十四个五年规划和2035年远景目标纲要》(简称“十四五”规划)，“十四五”时期经济社会发展主要目标：经济发展取得新成效;改革开放迈出新步伐;社会文明程度得到新提高;生态文明建设实现新进步;民生福祉达到新水平;国家治理效能得到新提升。2021年3月11日，十三届全国人大四次会议表决通过了关于国民经济和社会发展第十四个五年规划和2035年远景目标纲要的决议。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q60",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1940年8月至12月初，八路军总部调集100多个团共20万人，对华北日军发动了一场大规模的以破袭敌人交通线为重要目标的进攻战役。这就是（）。",
+    "options": [
+      "平型关战役",
+      "淞沪会战",
+      "台儿庄会战",
+      "百团大战"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（五）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q61",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "毛泽东指出（）应该是抗日民族统一战线的领导者。",
+    "options": [
+      "蒋介石政府",
+      "共产国际",
+      "共产党和红军",
+      "张学良、杨虎城为首的国民党军队"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q62",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "我国50年代的院系调整将全国高等院校院系设置调整为何种式样？",
+    "options": [
+      "效仿英式",
+      "效仿法式",
+      "效仿美式",
+      "效仿苏联式"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，在1952年的6月至9月，中国政府大规模调整了全国高等院校的院系设置，将中华民国时期效仿英式、美式构建的高校体系改造成效仿苏联式的高校体系。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q63",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“国民革命”一词最早由（）提出。",
+    "options": [
+      "陈独秀",
+      "孙中山",
+      "梁启超",
+      "李大钊"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "国民革命与国共合作的建立",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q64",
+    "lectureId": 13
+  },
+  {
+    "type": "single",
+    "question": "中国共产党为巩固抗日民族统一战线，对顽固势力采取（）政策。",
+    "options": [
+      "发展",
+      "争取",
+      "消灭",
+      "孤立"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q65",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "1949年3月23日，中共中央从（）起程前往北平建立新政权。",
+    "options": [
+      "西柏坡",
+      "延安",
+      "淮海",
+      "南京"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q66",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "新中国成立之初，全国人口中文盲率高达（），成为新中国发展建设的拦路虎。",
+    "options": [
+      "80%",
+      "70%",
+      "95%",
+      "75%"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，在新中国成立之初，全国人口中80%是文盲，有的农村文盲率高达95%，极大阻碍了新中国的发展建设。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q67",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "西藏自治区第一届人民代表大会召开的时间是（）。",
+    "options": [
+      "1965年",
+      "1966年",
+      "1967年",
+      "1968年"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，1965年9月，西藏自治区第一届人民代表大会成功召开，西藏自治区正式宣告成立，开启了西藏社会主义建设的新时期。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q68",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "西安事变发生的时间是（）。",
+    "options": [
+      "1935年12月12日",
+      "1936年12月12日",
+      "1936年12月18日",
+      "1936年12月19日"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q69",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "《最后的演讲》是闻一多先生在谁的殉难报告会上的演讲？（）",
+    "options": [
+      "李大钊",
+      "李公朴",
+      "于再",
+      "宋教仁"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q70",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "周恩来总理曾自豪地告诉国际友人：“新中国有两大奇迹，一个是南京长江大桥，一个是（）。”",
+    "options": [
+      "武汉长江大桥",
+      "佛子岭大坝",
+      "林县红旗渠",
+      "成渝铁路"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C。周总理曾十分关心支持林县的工作，他对红旗渠的建设倾注了很多心血。他曾自豪地告诉国际友人：“新中国有两大奇迹，一个是南京长江大桥，一个是林县红旗渠。”",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q71",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国第一部关于抗美援朝的故事片是（）。",
+    "options": [
+      "《上甘岭》",
+      "《英雄儿女》",
+      "《董存瑞》",
+      "《歌唱祖国》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，1956年12月1日，我国第一部关于抗美援朝的故事片《上甘岭》全国公映，词作家乔羽和曲作家刘炽创作的主题曲《我的祖国》随之传遍全国。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q72",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "全面内战爆发的标志是（）。",
+    "options": [
+      "国民党政府撕毁政协协议",
+      "国民党对中原解放区发动进攻",
+      "周恩来结束和平谈判返回延安",
+      "国民党责令中国驻南京、上海、重庆代表撤退"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "国民党发动内战和解放区军民的自卫战争",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q73",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "下面关于1946年1月政治协商会议的说法不正确的是（）。",
+    "options": [
+      "国民党、共产党、民主党派、无党派人士均有代表参加",
+      "通过了《宪法草案》",
+      "通过了《和平建国纲领》",
+      "达成的协议得到了国共两党的共同维护"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党争取和平民主的斗争（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q74",
+    "lectureId": 14
+  },
+  {
+    "type": "single",
+    "question": "“一二·九”运动是一场（）的运动。",
+    "options": [
+      "反对封建思想",
+      "反对尊孔复古",
+      "抗日爱国",
+      "庆祝革命胜利"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q75",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1926年，日本联合其他帝国主义国家提出的“八国通牒”中，要求拆除哪个地方的国防设施？（）",
+    "options": [
+      "旅顺",
+      "大连",
+      "秦皇岛",
+      "大沽口"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q76",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项是革命英雄夏明翰就义前说的话？（）",
+    "options": [
+      "“砍头不要紧，只要主义真”",
+      "“为苏维埃新中国流尽最后一滴血”",
+      "“努力到死，奋斗到死”",
+      "“共产党员是杀不绝的，革命烈火是扑不灭的”"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q77",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列关于红军长征的描述错误的是（）。",
+    "options": [
+      "第五次反围剿失败后开始长征",
+      "长征纵横11个省",
+      "长征历时约3年",
+      "长征行程约两万五千里"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q78",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国最早举起抗日救国大旗的是（）。",
+    "options": [
+      "国民党",
+      "民主党派",
+      "中国共产党",
+      "青年学生"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q79",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国人民在抗日战争中表现出来的民族精神的核心是（）。",
+    "options": [
+      "改革创新",
+      "淡泊名利",
+      "爱国主义",
+      "修身养性"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "抗日战争胜利的原因和基本经验",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q80",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "（）最早论述了中国共产党是抗日战争的中流砥柱。",
+    "options": [
+      "1941年5月毛泽东发给彭德怀的电报",
+      "《揭破远东慕尼黑的阴谋》",
+      "《论联合政府》",
+      "《论解放区战场》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q81",
+    "lectureId": 31
+  },
+  {
+    "type": "single",
+    "question": "在修建红旗渠过程中涌现出很多英雄人物，其中被誉为“小愚公”的是（）。",
+    "options": [
+      "张买江",
+      "吴祖太",
+      "李茂德",
+      "郭秋英"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确答案为A。1961年，张买江继承父亲遗志参加红旗渠工程建设，成为工地上年龄最小的建设者，当时只有11岁，被赞誉为“小愚公”。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q82",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "鲁迅先生笔下，“民国以来最黑暗的一天”指的是什么事件？（）",
+    "options": [
+      "“七七事变”",
+      "“卢沟桥事变”",
+      "“三·一八惨案”",
+      "“五卅惨案”"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q83",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国首个国家宪法日是（）。",
+    "options": [
+      "2011年12月4日",
+      "2012年12月4日",
+      "2013年12月4日",
+      "2014年12月4日"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，2014年11月1日十二届全国人大常委会第十一次会议表决通过决定，将12月4日设立为国家宪法日。设定国家宪法日是为了增强全社会的宪法意识，弘扬宪法精神，加强宪法实施，全面推进依法治国;每年12月4日，国家通过多种形式开展宪法宣传教育活动。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q84",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中共一大会议遭受侵扰时，代表们将会议地点转移到（）。",
+    "options": [
+      "嘉兴",
+      "宁波",
+      "上海",
+      "苏州"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q85",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《七律二首·送瘟神》是毛主席诗词中唯一以民生、医疗为主题的作品，这首诗的创作背景源自江西省余江县消灭了（）这一危害中华民族千百年的疾病。",
+    "options": [
+      "血吸虫病",
+      "疟疾",
+      "丝虫病",
+      "黑热病"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，1958年6月30日，《人民日报》向全世界宣告，我国血吸虫病重点流行区域之一的江西省余江县消灭了血吸虫病。闻此喜讯，毛泽东竟“夜不能寐”，“遥望南天，欣然命笔”赋两首七律《送瘟神》：“天连五岭银锄落，地动三河铁臂摇。借问瘟君欲何往，纸船明烛照天烧。”",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q86",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "被称为“农民运动大王”的是（）。",
+    "options": [
+      "刘少奇",
+      "阮啸仙",
+      "毛泽东",
+      "彭湃"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国国民党一大与国民革命的高潮（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q87",
+    "lectureId": 2
+  },
+  {
+    "type": "single",
+    "question": "1938年，毛泽东同志撰写了（）一文，以抨击国内速胜论和亡国论的观点。",
+    "options": [
+      "《反对日本进攻的方针、办法和前途》",
+      "《实践论》",
+      "《论持久战》",
+      "《论联合政府》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q88",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列对中国共产党在国民革命中的表现概述不正确的是（）。",
+    "options": [
+      "缺乏足够的理论准备",
+      "有出色的组织才能",
+      "有强有力的领导核心",
+      "有大批优秀的革命骨干"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "国民革命意义、失败原因与经验教训（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q89",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "1919年，27个战胜国参加的（）召开，在此会议上中国外交失败消息传到国内后促使五四运动的爆发。",
+    "options": [
+      "华盛顿会议",
+      "慕尼黑会议",
+      "万隆会议",
+      "巴黎和会"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q90",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“五四宪法”确立的我国根本政治制度是（）。",
+    "options": [
+      "人民代表大会制度",
+      "社会主义制度",
+      "政治协商制度",
+      "民族区域自治制度"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，“五四宪法”确立的我国根本政治制度是人民代表大会制度。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q91",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列关于《中国共产党第一个纲领》内容描述错误的是（）。",
+    "options": [
+      "革命军队必须与无产阶级一起推翻资本家阶级的政权",
+      "革命军队要承认无产阶级专政",
+      "革命军队必须援助工人阶级",
+      "革命军队要承认农民阶级专政"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q92",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1919年至1921年期间，马克思主义者与反马克思主义者的论战主题不包括（）。",
+    "options": [
+      "“问题与主义”",
+      "社会主义",
+      "尊孔复古",
+      "无政府主义"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党建立的阶级基础和思想基础",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q93",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "抗日战争中，远赴中国救死扶伤的外国医务人员是（）。",
+    "options": [
+      "库里申科",
+      "柯棣华",
+      "陈纳德",
+      "埃德加·斯诺"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "抗日战争胜利的原因和基本经验",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q94",
+    "lectureId": 30
+  },
+  {
+    "type": "single",
+    "question": "下列对吴玉章的介绍中不正确的是（）。",
+    "options": [
+      "辛亥革命中第一个建立了县级政权",
+      "中国人民大学的创始者和校长",
+      "“延安五老”之一",
+      "1922年加入中国共产党"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国早期马克思主义者队伍（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q95",
+    "lectureId": 12
+  },
+  {
+    "type": "single",
+    "question": "以下不属于我国五十年代院系调整的阶段的是（）。",
+    "options": [
+      "局部试点",
+      "塑造典型",
+      "整体调整",
+      "补充完善"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B，我国五十年代院系调整经历了局部试点、整体调整和补充完善三个阶段。早在1949年底，高等学校已经开始在小范围内进行院系调整;1952年秋季，在全国范围内进行了高等学校的院系调整;1953年对1952年的调整进行完善补充，此后1955年至1957年的调整则是对前期工作的补充和完善。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q96",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项不是抗战时期被广泛传唱的电影插曲？（）",
+    "options": [
+      "《义勇军进行曲》",
+      "《开路先锋》",
+      "《黄河大合唱》",
+      "《毕业歌》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q97",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国共产党最早提出持久战战略方针是在（）。",
+    "options": [
+      "1935年12月党的活动分子会议",
+      "1935年12月瓦窑堡会议",
+      "1937年8月洛川会议",
+      "1938年5月毛泽东著《论持久战》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q98",
+    "lectureId": 20
+  },
+  {
+    "type": "single",
+    "question": "留法勤工俭学运动兴起于（）。",
+    "options": [
+      "辛亥革命后",
+      "镇南关起义之后",
+      "七七事变后",
+      "新中国成立后"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q99",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "我国第一颗原子弹爆炸成功的时间是（）。",
+    "options": [
+      "1970年4月24日",
+      "1967年6月17日",
+      "1964年10月16日",
+      "2003年10月15日"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C。1964年10月16日，我国第一颗原子弹爆炸成功;1967年6月17日，我国第一颗氢弹爆炸成功;1970年4月24日，我国第一颗人造地球卫星“东方红一号”发射升空;2003年10月15日，我国首个载人航天飞船“神舟五号”升空。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q100",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）系统阐述了中共在新民主主义革命阶段的基本纲领。",
+    "options": [
+      "邓小平",
+      "毛泽东",
+      "王明",
+      "邓稼先"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党的自身建设",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q101",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "1919年，毛泽东在湖南主编（），推动了马克思主义的传播。",
+    "options": [
+      "《新报》",
+      "《人民日报》",
+      "《湘江评论》",
+      "《新青年》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q102",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "西安事变发生后，多方势力希望和平解决此事，其中不包括（）。",
+    "options": [
+      "中国共产党",
+      "英、美和苏联",
+      "以何应钦为代表的国民党派别",
+      "以宋美龄为代表的国民党派别"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q103",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "中国从（）起具备了自主批量生产汽车的能力。",
+    "options": [
+      "1949年",
+      "1953年",
+      "1956年",
+      "1957年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "1956年7月13日，在长春第一汽车制造厂崭新的总装线上，国产第一辆4吨载货汽车解放牌诞生，首批12辆解放牌汽车驶下装配线，标志着中国不能批量制造汽车的状况已成为历史。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q104",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）制定了全面抗战路线的方针纲领。",
+    "options": [
+      "《反对日本进攻的方针、办法和前途》",
+      "瓦窑堡会议",
+      "洛川会议",
+      "《论持久战》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q105",
+    "lectureId": 21
+  },
+  {
+    "type": "single",
+    "question": "1945年8月，（）赴陪都代表中国共产党参加了国共谈判。",
+    "options": [
+      "周恩来、王若飞、林伯渠",
+      "毛泽东、林伯渠、王若飞",
+      "周恩来、林伯渠、任弼时",
+      "毛泽东、周恩来、王若飞"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党争取和平民主的斗争（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q106",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "国际上衡量一个国家居民健康水平的主要指标不包括（）。",
+    "options": [
+      "人均预期寿命",
+      "婴儿死亡率",
+      "婴儿出生率",
+      "孕产妇死亡率"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，国际上衡量一个国家居民健康水平的指标主要是人均预期寿命、婴儿死亡率和孕产妇死亡率。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q107",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "在革命时期英勇牺牲的中共一大参会代表不包括（）。",
+    "options": [
+      "何叔衡",
+      "邓恩铭",
+      "李达",
+      "陈潭秋"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中共一大代表的人生轨迹",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q108",
+    "lectureId": 35
+  },
+  {
+    "type": "single",
+    "question": "歌曲《我的祖国》是社会主义建设时期的电影（）的主题曲。",
+    "options": [
+      "《白毛女》",
+      "《上甘岭》",
+      "《董存瑞》",
+      "《铁道游击队》"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B，“一条大河波浪宽，风吹稻花香两岸”，歌曲《我的祖国》是社会主义建设时期的战争故事片《上甘岭》的主题曲。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q109",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "一二·九爱国运动最先在（）爆发。",
+    "options": [
+      "北平",
+      "杭州",
+      "上海",
+      "武汉"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q110",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "在二十世纪初期，（）给中国送来了马克思列宁主义。",
+    "options": [
+      "法国大革命",
+      "英国光荣革命",
+      "俄国十月革命",
+      "俄国二月革命"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q111",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "蒋介石敢于发动内战的原因是（）。",
+    "options": [
+      "国民党军队装备占有绝对优势",
+      "国民党控制了交通据点和工矿资源",
+      "得到美国的支持",
+      "以上都是"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "国民党发动内战和解放区军民的自卫战争",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q112",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "1947年夏，（）率领的东北民主联军发动进攻，从根本上改变了东北的战局。",
+    "options": [
+      "刘伯承、邓小平",
+      "林彪、罗荣桓",
+      "谭震林、许世友",
+      "聂荣臻、徐向前"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全国解放战争的胜利发展",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q113",
+    "lectureId": 24
+  },
+  {
+    "type": "single",
+    "question": "新中国成立前，全国仅有各类卫生机构（）。",
+    "options": [
+      "1440个",
+      "2460个",
+      "3670个",
+      "4420个"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，1949年新中国成立时，经济社会发展水平相对落后，医疗卫生体系十分薄弱，全国仅有医疗卫生机构3670个。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q114",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中共一大是在（）上的一艘游船中胜利闭幕的。",
+    "options": [
+      "北京颐和园",
+      "浙江杭州西湖",
+      "浙江嘉兴南湖",
+      "上海黄浦江"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中共一大代表的人生轨迹",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q115",
+    "lectureId": 35
+  },
+  {
+    "type": "single",
+    "question": "1927年，（）评论指出，国民革命需要一个大的农村变动，辛亥革命没有这个变动，所以失败了。",
+    "options": [
+      "李大钊",
+      "周恩来",
+      "陈独秀",
+      "毛泽东"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q116",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "“如果你是一颗最小的螺丝钉，你是否永远坚守在你生活的岗位上？”节选自（）。",
+    "options": [
+      "《共产党宣言》",
+      "《红岩》",
+      "《闪闪的红星》",
+      "《雷锋日记》"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，以上经典选段节选自《雷锋日记·1958年6月7日》。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q117",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "五四运动的直接斗争目标是（）。",
+    "options": [
+      "推广新文学，反对旧文学",
+      "改革专制独裁的政治体制",
+      "外争国权，内惩国贼",
+      "宣传马克思主义学说"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "五四运动的发展过程与发扬五四精神",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q118",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "《长征组歌》是为纪念中国工农红军长征胜利（）周年而创作的。",
+    "options": [
+      "15",
+      "20",
+      "25",
+      "30"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为D，《长征组歌》是为纪念中国工农红军长征胜利30周年创作的大型声乐套曲，由萧华结合在长征中的真实经历作词，由晨耕、生茂、唐轲、遇秋谱曲。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q119",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "遵义会议召开于（）年。",
+    "options": [
+      "1933",
+      "1934",
+      "1935",
+      "1936"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "遵义会议",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q120",
+    "lectureId": 38
+  },
+  {
+    "type": "single",
+    "question": "《共同纲领》是何时颁布的？",
+    "options": [
+      "1949年",
+      "1950年",
+      "1951年",
+      "1952年"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，《共同纲领》指《中国人民政治协商会议共同纲领》，中国人民政治协商会议第一届全体会议1949年9月29日通过。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q121",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "作家石评梅的哪篇散文诉说了对刘和珍等爱国青年深重的怀念？（）",
+    "options": [
+      "《深夜絮语》",
+      "《墓畔哀歌》",
+      "《红鬃马》",
+      "《模糊的余影》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q122",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "国民党军队攻打解放区由全面进攻转为重点进攻的时间点是（）。",
+    "options": [
+      "1946年1月",
+      "1946年6月",
+      "1947年3月",
+      "1947年10月"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "国民党发动内战和解放区军民的自卫战争",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q123",
+    "lectureId": 29
+  },
+  {
+    "type": "single",
+    "question": "长征初期，负责红军战略转移的三人团成员中不包括（）。",
+    "options": [
+      "博古",
+      "李德",
+      "毛泽东",
+      "周恩来"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国工农红军开始长征",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q124",
+    "lectureId": 5
+  },
+  {
+    "type": "single",
+    "question": "1952年10月，在上甘岭战役中，为了战斗的胜利，（）舍身堵枪眼。",
+    "options": [
+      "黄继光",
+      "邱少云",
+      "杨根思",
+      "董存瑞"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，1952年10月，在上甘岭战役中，为了战斗的胜利，黄继光顽强地向火力点爬去，靠近地堡射孔时，奋力扑上去，用自己的胸膛，死死地堵住了敌人正在喷射火舌的枪眼，壮烈捐躯。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q125",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "2017年五四青年节前夕，习近平总书记在（）考察期间，曾提及焦裕禄同志的事迹。",
+    "options": [
+      "北京大学",
+      "清华大学",
+      "中国政法大学",
+      "南京大学"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "2017年五四青年节前夕，习近平总书记在中国政法大学考察期间，曾语重心长地说：“焦裕禄同志的事迹归结到一点，就是坚定跟党走，他一生都在为党分忧、为党添彩。焦裕禄精神跨越时空，永远不会过时，我们要结合时代特点不断发扬光大。希望大家矢志不渝，用一生来践行跟党走的理想追求。共青团是党的助手和后备军，要始终保持先进性，广大团员青年坚定跟党走，就是初心。不忘这个初心，是我国广大青年的政治选择，也是我国广大青年的人生航向。”",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q126",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "西安事变后中共派出代表到西安谈判，不包括（）。",
+    "options": [
+      "周恩来",
+      "博古",
+      "叶剑英",
+      "毛泽东"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q127",
+    "lectureId": 28
+  },
+  {
+    "type": "single",
+    "question": "（）最早确定了解放区的军事任务是从各个方面进行大反攻。",
+    "options": [
+      "开罗会议",
+      "朱德发布的7道进军命令",
+      "中共七大",
+      "《对日最后一战的声明》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（六）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q128",
+    "lectureId": 16
+  },
+  {
+    "type": "single",
+    "question": "（）宣告了国民革命的失败。",
+    "options": [
+      "四一二反革命政变",
+      "夏斗寅叛变",
+      "徐克强叛变",
+      "七一五反革命政变"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "国民革命意义、失败原因与经验教训（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q129",
+    "lectureId": 32
+  },
+  {
+    "type": "single",
+    "question": "毛泽东等人于1945年8月28日赴（）与国民党当局进行谈判。",
+    "options": [
+      "北京",
+      "重庆",
+      "上海",
+      "天津"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党争取和平民主的斗争（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q130",
+    "lectureId": 34
+  },
+  {
+    "type": "single",
+    "question": "《东方红》是新中国成立后第一部全面反映革命历史的音乐舞蹈史诗，总导演是（）。",
+    "options": [
+      "周恩来",
+      "毛泽东",
+      "陈毅",
+      "刘少奇"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为A，《东方红》为庆祝新中国成立15周年而创作，由周恩来总理亲自担任总导演。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q131",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "从下列哪次会议的召开，开始确立以毛泽东同志为代表的马克思主义正确路线在中共中央的领导地位，挽救了党，挽救了红军，挽救了革命？（）",
+    "options": [
+      "泸定会议",
+      "遵义会议",
+      "黎平会议",
+      "两河口会议"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q132",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国特色社会主义的（），通过设立纪念日、重温入党誓词和给党员过政治生日等仪式直观地呈现、传递和晕染。",
+    "options": [
+      "文化自信",
+      "理论自信",
+      "制度自信",
+      "道路自信"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q133",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "长征精神是以（）为核心的民族精神的最高体现。",
+    "options": [
+      "利他主义",
+      "爱国主义",
+      "共产主义",
+      "社会主义"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "红军长征的胜利",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q134",
+    "lectureId": 39
+  },
+  {
+    "type": "single",
+    "question": "下列哪一项不是有志青年们选择到法国去求学的原因？（）",
+    "options": [
+      "法国的思想文化繁荣",
+      "法国留学费用低",
+      "法国科学技术先进",
+      "去法国路程最近"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "劳动力短缺不是选择法国的原因",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q135",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "革命纪念圣地“雨花台”位于哪座城市？（）",
+    "options": [
+      "杭州",
+      "苏州",
+      "北京",
+      "南京"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q136",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "马克思在下列哪份资料中提出无产阶级专政的思想？（）",
+    "options": [
+      "《共产党宣言》",
+      "《马克思恩格斯文集》（第三卷）",
+      "《苦难辉煌》",
+      "致魏德迈的信"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q137",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "华北事变发生后，蒋介石集团的对日态度发生了变化。在1935年11月的（），蒋介石有了“当听命党国，下最后之决心”的表示；并在次年发表演说“假如有人强迫我们签订承认伪国等损害领土主权的时候，就是我们不能容忍的时候”。",
+    "options": [
+      "国民党第五次全国代表大会",
+      "《对卢沟桥事件之严正声明》",
+      "《告抗战全军将士书》",
+      "对张学良、杨虎城的训词"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q138",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "下列对于抗战歌曲共同的特征描述中错误的是（）。",
+    "options": [
+      "语言通俗",
+      "均为当时的电影插曲",
+      "口吻亲切",
+      "与社会现实密切相关"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q139",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中共中央通过（）第一次向国民党提出合作抗日的谈判条件。",
+    "options": [
+      "周小舟",
+      "张子华",
+      "董健吾",
+      "潘汉年"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q140",
+    "lectureId": 36
+  },
+  {
+    "type": "single",
+    "question": "关于五四运动的特点，以下说法中错误的是（）。",
+    "options": [
+      "是一次彻底的反帝反封建运动",
+      "是一次真正的群众运动",
+      "促进了马克思主义与中国工人运动的结合",
+      "没有取得任何积极成果"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "五四运动的发展过程与发扬五四精神",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q141",
+    "lectureId": 37
+  },
+  {
+    "type": "single",
+    "question": "毛泽东在（）中指出，党的领导、武装斗争、统一战线是中国共产党在中国革命中战胜敌人的三个法宝。",
+    "options": [
+      "《实践论》",
+      "《新民主主义论》",
+      "《 发刊词》",
+      "《矛盾论》"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党的自身建设",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q142",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "以下革命中，不是以城市为中心爆发的是（）。",
+    "options": [
+      "俄国十月革命",
+      "巴黎公社革命",
+      "中国的辛亥革命",
+      "中国的土地革命战争"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "农村包围城市，武装夺取政权（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q143",
+    "lectureId": 40
+  },
+  {
+    "type": "single",
+    "question": "（）基本上清除了王明的右倾错误，进一步确立了毛泽东在全党的领导地位。",
+    "options": [
+      "遵义会议",
+      "中共六届六中全会",
+      "七届二中全会",
+      "洛川会议"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党的自身建设",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q144",
+    "lectureId": 33
+  },
+  {
+    "type": "single",
+    "question": "1924年年底，孙中山北上的原因是（）。",
+    "options": [
+      "领导北京政变",
+      "宣传反帝反军阀的主张",
+      "冯玉祥邀请他共商国是",
+      "掀起全国范围的大革命高潮"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "国民革命意义、失败原因与经验教训（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q145",
+    "lectureId": 41
+  },
+  {
+    "type": "single",
+    "question": "黄埔军校建成后，（）担任党代表。",
+    "options": [
+      "孙中山",
+      "叶剑英",
+      "廖仲恺",
+      "周恩来"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国国民党一大与国民革命的高潮（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q146",
+    "lectureId": 10
+  },
+  {
+    "type": "single",
+    "question": "抗日战争全面爆发后，全国出现了知识青年奔赴（）的热潮。",
+    "options": [
+      "北平",
+      "延安",
+      "南京",
+      "西安"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q147",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "下列关于八七会议的说法不正确的是（）。",
+    "options": [
+      "清算了陈独秀的右倾机会主义错误",
+      "确定了土地革命和武装起义的方针",
+      "选举了以毛泽东为首的中央领导",
+      "提出了“枪杆子里面出政权”的教训"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "土地革命战争的兴起（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q148",
+    "lectureId": 4
+  },
+  {
+    "type": "single",
+    "question": "十八军进藏“政治重于军事”的原则的提出者是（）。",
+    "options": [
+      "毛泽东",
+      "邓小平",
+      "周恩来",
+      "朱德"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B，1950年，在张国华接受进军西藏命令时，邓小平就有过指示，第18军进藏原则是“政治要重于军事”，进藏途中要努力消除和藏族同胞之间的隔阂，宣传好民族政策。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q149",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "（）确立了抗日民族统一战线的策略方针。",
+    "options": [
+      "瓦窑堡会议",
+      "八一宣言",
+      "《论反对日本帝国主义策略》",
+      "《停战议和一致抗日》的通电"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q150",
+    "lectureId": 27
+  },
+  {
+    "type": "single",
+    "question": "夜袭阳明堡机场的主攻队伍是由（）带领指挥的。",
+    "options": [
+      "杨德千",
+      "陈锡联",
+      "赵崇德",
+      "张顺才"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（五）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q151",
+    "lectureId": 26
+  },
+  {
+    "type": "single",
+    "question": "之所以说“中国共产党是抗日战争的中流砥柱”，原因不包括（）。",
+    "options": [
+      "中国共产党发起了抗日民族统一战线",
+      "中国共产党提出了一整套正确的军事策略",
+      "敌后抗日根据地抗击了大部分日军",
+      "中国共产党领导的军队是抗日正面战场的主力军"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "关于抗日战争的领导权问题",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q152",
+    "lectureId": 42
+  },
+  {
+    "type": "single",
+    "question": "井冈山革命根据地是（）开创的。",
+    "options": [
+      "袁文才",
+      "王佐",
+      "毛泽东",
+      "朱德"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "土地革命战争的兴起（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q153",
+    "lectureId": 43
+  },
+  {
+    "type": "single",
+    "question": "下列哪一位不是留法勤工俭学运动的倡导者和发起者？（）",
+    "options": [
+      "蔡元培",
+      "章士钊",
+      "吴玉章",
+      "李石曾"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q154",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中共一大召开时，长沙的共产党代表是（）。",
+    "options": [
+      "王尽美、邓恩铭",
+      "李汉俊、李达",
+      "董必武、陈潭秋",
+      "毛泽东、何叔衡"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党的早期组织和中共一大（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q155",
+    "lectureId": 44
+  },
+  {
+    "type": "single",
+    "question": "中国共产党和国民党正式对日宣战的时间分别是（）。",
+    "options": [
+      "1931年9月、1937年8月",
+      "1932年4月、1937年8月",
+      "1932年4月、1941年12月",
+      "1931年11月、1941年12月"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q156",
+    "lectureId": 22
+  },
+  {
+    "type": "single",
+    "question": "西南军区的文化干事祁建华发明的（）以注音字母为辅助教常用字，极大提高了扫盲效率。",
+    "options": [
+      "三五教法",
+      "速成识字法",
+      "象形符号法",
+      "劳动学习法"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为B，早期“三五教法”识字效率低，西南军区的文化干事祁建华研究出了“速成识字法”，先教注音字母，再教拼读规律，用注音字母来辅助，教战士们常用字。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q157",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "中国革命必须走武装斗争的道路，原因不包括（）。",
+    "options": [
+      "中国共产党的军事力量强于中国国民党",
+      "共产党当时是非法组织，没有权利进行和平变革",
+      "只有武装斗争才能集结革命力量",
+      "敌强我弱，政治环境严峻"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q158",
+    "lectureId": 40
+  },
+  {
+    "type": "single",
+    "question": "杨观复导演的沪剧《鸡毛飞上天》是根据（）艰苦办学的事迹改编而成。",
+    "options": [
+      "申纪兰",
+      "丁是娥",
+      "吴佩芳",
+      "陈江河"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，沪剧《鸡毛飞上天》是根据建襄民办小学教师吴佩芳的先进事迹所编写的。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q159",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "广州起义的时间是（）。",
+    "options": [
+      "1927年9月11日",
+      "1927年11月26日",
+      "1927年12月12日",
+      "1927年12月11日"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "土地革命战争的兴起（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q160",
+    "lectureId": 43
+  },
+  {
+    "type": "single",
+    "question": "大革命“反对帝国主义、反对军阀”的政治口号是（）提出的。",
+    "options": [
+      "中国国民党",
+      "中国共产党",
+      "民盟",
+      "民主党派"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "大革命中的中国共产党",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q161",
+    "lectureId": 45
+  },
+  {
+    "type": "single",
+    "question": "焦裕禄同志出生于（）。",
+    "options": [
+      "山东淄博",
+      "河南兰考",
+      "河南许昌",
+      "山东临沂"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "1922年8月16日，焦裕禄出生于山东省淄博市博山区北崮(gu)山村一户贫苦农民家庭。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q162",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "新中国成立前夕，毛泽东同志把前往北平建立新政权比喻为什么？（）",
+    "options": [
+      "上战场",
+      "赶集",
+      "赶考",
+      "授勋"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q163",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "《2018年中国共产党党内统计公报》显示，全国9000多万党员中，35岁以下的党员占比为多少？（）",
+    "options": [
+      "二分之一",
+      "三分之一",
+      "四分之一",
+      "五分之一"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q164",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "1930年1月，毛泽东在《星星之火，可以燎原》一文中指出：红军、游击队和红色区域的建立和发展，是半殖民地中国在无产阶级领导之下的（）的最高形式。",
+    "options": [
+      "城市斗争",
+      "思想斗争",
+      "农民斗争",
+      "资产阶级斗争"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "农村包围城市，武装夺取政权（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q165",
+    "lectureId": 19
+  },
+  {
+    "type": "single",
+    "question": "以下各项中，不是中国工人阶级所独有的特殊优点的是（）。",
+    "options": [
+      "受到帝国主义、封建主义、官僚主义的三重压迫",
+      "集中在沿海大城市，便于组织力量",
+      "与农民阶级有着天然的联系",
+      "普遍掌握了马克思主义的基本原理"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党建立的阶级基础和思想基础",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q166",
+    "lectureId": 18
+  },
+  {
+    "type": "single",
+    "question": "中国共产党一大召开的时间是（）。",
+    "options": [
+      "1921年6月1日",
+      "1921年7月1日",
+      "1921年7月2日",
+      "1921年7月23日"
+    ],
+    "rawAnswer": [
+      3
+    ],
+    "category": "中国共产党的早期组织和中共一大（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q167",
+    "lectureId": 25
+  },
+  {
+    "type": "single",
+    "question": "下列哪位革命家在井冈山建立革命根据地，为中国革命保存了“星星之火”，做出了卓越的理论和实践贡献。（）",
+    "options": [
+      "毛泽东",
+      "陈毅",
+      "朱德",
+      "刘伯承"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q168",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "五星红旗的设计者是下列哪一所大学的校友？",
+    "options": [
+      "北京大学",
+      "清华大学",
+      "南京大学",
+      "浙江大学"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为C，五星红旗的设计者是南京大学校友曾联松。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q169",
+    "lectureId": 1
+  },
+  {
+    "type": "single",
+    "question": "红军主力改编为国民革命军第八路军后，（）任军长。",
+    "options": [
+      "叶剑英",
+      "朱德",
+      "任弼时",
+      "叶挺"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q170",
+    "lectureId": 23
+  },
+  {
+    "type": "single",
+    "question": "周恩来的入党介绍人是（）。",
+    "options": [
+      "夏之栩、张申府",
+      "张申府、赵光宸",
+      "刘清扬、张申府",
+      "刘清扬、赵光宸"
+    ],
+    "rawAnswer": [
+      2
+    ],
+    "category": "中国共产党的早期组织和中共一大（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q171",
+    "lectureId": 44
+  },
+  {
+    "type": "single",
+    "question": "（）的工人罢工、商业罢市标志着五四运动进入了新的阶段。",
+    "options": [
+      "北京",
+      "上海",
+      "广州",
+      "巴黎"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "五四运动的发展过程与发扬五四精神",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q172",
+    "lectureId": 37
+  },
+  {
+    "type": "multiple",
+    "question": "整理焦裕禄的遗物时，在他的枕头下面发现了两本书，分别是（）。",
+    "options": [
+      "《毛泽东选集》",
+      "《共产党宣言》",
+      "《论共产党员的修养》",
+      "《资本论》"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q173",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "先进青年们在救亡图存的运动中清醒认识到，（）是解救民族危亡的良方。",
+    "options": [
+      "以农民阶级为基础",
+      "以工人阶级为基础",
+      "以马克思列宁主义武装自己",
+      "要对人民无私奉献"
+    ],
+    "rawAnswer": [
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q174",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于革命烈士邓恩铭的表述，正确的有（）。",
+    "options": [
+      "在中学时期就参与发起了济南共产党早期组织",
+      "参加了中共一大",
+      "大革命时期领导了胶济铁路大罢工",
+      "中共一大后领导了山海关铁路工人大罢工"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q175",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "1919年4月29-30日，（）三国会议秘密决定，将德国之前在中国山东的权利全部让给了日本。",
+    "options": [
+      "英",
+      "法",
+      "美",
+      "意"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q176",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "1954年，（）全线通车。",
+    "options": [
+      "川藏公路",
+      "川藏铁路",
+      "青藏公路",
+      "青藏铁路"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为AC，1954年12月25日，全长2255公里的川藏公路和全长2100公里的青藏公路全线通车。数十万军民凭着双手和简单的劳动工具，在平均海拔4000米的高原，战胜千难万险，用四年时间修成川藏公路，每一公里路都有一至两名官兵付出热血和生命。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q177",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "抗日战争胜利的原因有（）。",
+    "options": [
+      "以爱国主义为核心的伟大民族精神",
+      "中国共产党的中流砥柱作用",
+      "苏联、美国、英国等反法西斯盟国为中国人民提供了宝贵的人力物力支持",
+      "全民族抗战是中国人民抗日战争胜利的重要法宝"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "抗日战争胜利的原因和基本经验",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q178",
+    "lectureId": 30
+  },
+  {
+    "type": "multiple",
+    "question": "参与赴法勤工俭学浪潮中的学生群体有以下哪些特点？（）",
+    "options": [
+      "规模大",
+      "来源广",
+      "学历高",
+      "年龄跨度大"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q179",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "建立新中国时期，中国共产党主要面临着哪些挑战？（）",
+    "options": [
+      "资产阶级的糖衣炮弹",
+      "民主革命时期遗留的历史任务",
+      "帝国主义的压迫",
+      "中国社会千疮百孔，民生困苦，百废待兴"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q180",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "从新中国成立到改革开放前，我国在科技战线上取得了一系列重大成就。下列选项中属于该时期我国科技成就的是（）。",
+    "options": [
+      "南京长江大桥的设计和建造",
+      "籼型杂交水稻的育成",
+      "人工合成牛胰岛素结晶",
+      "“天宫一号”空间实验室的升空"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABC。“天宫一号”是我国第一个空间实验室，于2011年9月29日发射升空。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q181",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "习近平总书记强调我国宪法是（）的好宪法。",
+    "options": [
+      "符合国情",
+      "符合实际",
+      "符合时代发展要求",
+      "无需实践检验的"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "习近平总书记强调“我国宪法是符合国情，符合实际，符合时代发展要求的好宪法，是我们国家和人民经受住各种困难和风险考验、始终沿着中国特色社会主义道路前进的根本法制保证。”",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q182",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "焦裕禄将治理“三害”作为自己毕生的事业，“三害”包括（）。",
+    "options": [
+      "泥石流",
+      "风沙",
+      "洪水",
+      "盐碱化"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "担任兰考县委书记的焦裕禄将治理风沙、洪水和盐碱化等“三害”作为自己毕生的事业。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q183",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“长征”给我们留下了哪些宝贵的精神财富？（）",
+    "options": [
+      "崇高理想、坚定信念的长征精神",
+      "独立自主、实事求是的长征精神",
+      "不怕艰难险阻，不怕流血牺牲的长征精神",
+      "顾全大局、紧密团结的长征精神"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q184",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“老西藏精神”包括（）。",
+    "options": [
+      "特别能吃苦",
+      "特别能忍耐",
+      "特别能战斗",
+      "特别能团结"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，十八军克服高寒缺氧等困难，“背着公路”进藏，扎根雪域高原无私奉献，形成了“特别能吃苦、特别能战斗、特别能忍耐、特别能团结、特别能奉献”的“老西藏精神”。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q185",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "20世纪30年代，音乐创作和抗日歌咏迅速发展的主要原因有哪些？（）",
+    "options": [
+      "左翼电影、戏剧发展的迫切需要",
+      "日本侵略带来了新的发展机会",
+      "涌现了一批艺术才子",
+      "民众急需一种大众化、通俗化的表现形式来抒发心中愤懑压抑的情绪"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q186",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "红色经典小说“三红一创”指的是小说（）。",
+    "options": [
+      "《红岩》",
+      "《红日》",
+      "《红旗谱》",
+      "《创业史》"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，“三红一创”指的是《红岩》《红日》《红旗谱》《创业史》这四部小说。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q187",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "参与五四运动的主要是青年中部分先进的知识分子，而在大革命的洪流中，是什么原因使得更多的青年行动起来，投身革命？（）",
+    "options": [
+      "参与革命可以提升自己的知识和能力",
+      "爱国主义精神已经深深融入青年的血脉和骨髓之中",
+      "青年力量的集体觉醒，革命的火种已经深深植入到青年的思想和灵魂之中",
+      "中国共产党非常重视青年工作"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q188",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "（）都是新时代雷锋精神的践行者。",
+    "options": [
+      "成功完成五万多例手术的庄仕华",
+      "坚守山区支教的南大人袁辉",
+      "战斗在新冠一线的几十万青年志愿者",
+      "带动爱心队伍的普通矿工郭明义"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，雷锋精神在新时代中焕发出更强大的生机和活力，各行各业中都涌现出一批甘做“螺丝钉”的“活雷锋”，他们都是我们身边的普通人，但也都是最伟大、最可爱的人儿。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q189",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "新中国成立伊始高等教育领域面临的问题有（）。",
+    "options": [
+      "沿海以及接近沿海地区的高校和内地边远地区的高校分布严重失衡",
+      "偏重理、工而轻文、法",
+      "工程、师范、医药、农林等系科的办学数量和质量难以满足发展需求",
+      "难以发挥办学集中优势和规模效益"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ACD，在地区布局上，高校在沿海以及接近沿海地区的城市分布和在内地边远地区的分布严重失衡;工程、师范、医药、农林等系科的办学数量和质量，难以满足经济建设的大量需求。同时，由于师资力量和办学设施分布分散，也难以发挥集中优势规模效益。在系科设置上，当时人文科学所占比例高达60%以上，偏重文、法而轻理、工。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q190",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "开国大典的历史意义包括以下哪些内容？",
+    "options": [
+      "作为新中国成立的象征，宣告了人民当家作主的时代到来了",
+      "从根本上结束了100多年来中华民族遭受帝国主义侵略压迫的历史，使中国改变了半殖民地半封建的社会性质",
+      "中国成为真正具有独立主权的国家，广大人民在政治上翻了身，成为国家的新主人",
+      "在国际上壮大了世界和平、民主和社会主义的力量，鼓舞了世界被压迫民族和被压迫人民争取解放的斗争"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q191",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "中国共产党在东北组织了下列哪些部队进行抗日斗争，成为东北人民抗日斗争的中坚力量？（）",
+    "options": [
+      "东北抗日野战军",
+      "东北反日游击队",
+      "东北抗日联军",
+      "东北人民革命军"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q192",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "五四运动具有哪些性质？（）",
+    "options": [
+      "广泛性",
+      "进步性",
+      "革命性",
+      "彻底性"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q193",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪些是雷锋的事迹？",
+    "options": [
+      "为洪水受灾群众捐出几乎全部积蓄",
+      "用自己的身体制伏井喷",
+      "出差一千里，好事做了一火车",
+      "带领群众治理盐碱地"
+    ],
+    "rawAnswer": [
+      0,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为AC，用自己的身体制伏井喷的是“铁人”王进喜。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q194",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下哪几种机型属于开国大典时17架飞机中的机型呢？",
+    "options": [
+      "P-40型战斗机",
+      "P-51型战斗机",
+      "“蚊式”轰炸机",
+      "C-46运输机"
+    ],
+    "rawAnswer": [
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为BCD，1949年8月，受阅飞行员和飞机陆续从各军区及东北老航校抽调入京，当时训练时间紧，装备又“杂”又“旧”，17架受阅飞机中，有P-51型战斗机、“蚊式”轰炸机，还有C-46运输机以及教练机。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q195",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "我国始终以人民健康为中心，必须始终把人民生命安全和身体健康摆在首要位置的重要原因包括（）。",
+    "options": [
+      "健康是促进人的全面发展的必然要求",
+      "健康是经济社会发展的基础条件",
+      "健康是广大人民群众的共同追求",
+      "健康是是民族昌盛和国家富强的重要标志"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，习近平总书记指出：“健康是促进人的全面发展的必然要求，是经济社会发展的基础条件，是民族昌盛和国家富强的重要标志，也是广大人民群众的共同追求。”习总书记的这一重要指示，要求我们必须始终以人民健康为中心，必须始终把人民生命安全和身体健康摆在首要位置。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q196",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "红旗渠精神包括（）。",
+    "options": [
+      "自力更生",
+      "艰苦创业",
+      "团结协作",
+      "无私奉献"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q197",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "扫盲运动时期，为缓解识字师资短缺，提倡（）学习形式。",
+    "options": [
+      "以民教民，能者为师",
+      "识字就能教文盲",
+      "“十字先生”“百字先生”",
+      "“亲教亲，邻教邻”"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，扫盲运动时期师资短缺，发动识字的人教不识字的人，使一切识字的人都加入到教师队伍中。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q198",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "为了同心共筑中国梦，青年同学应该怎么做？（）",
+    "options": [
+      "树立远大理想",
+      "坚定对马克思主义的信仰",
+      "认真学习党史、国史、世界史",
+      "最重要的是学好书本上的知识"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q199",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“两弹一星”指的是（）。",
+    "options": [
+      "核弹",
+      "导弹",
+      "人造卫星",
+      "火箭弹"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABC。“两弹一星”是指核弹、导弹和人造卫星。“两弹”中的一弹最初是指原子弹，后来演变为原子弹和氢弹的合称;另一弹是导弹。“一星”则是人造地球卫星。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q200",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "红色经典电影（）描写的是抗日战争时期的故事。",
+    "options": [
+      "《地道战》",
+      "《上甘岭》",
+      "《洪湖赤卫队》",
+      "《铁道游击队》"
+    ],
+    "rawAnswer": [
+      0,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为AD，《地道战》讲述了抗日战争时期河北省冀中人民在中国共产党的领导下，创新地利用地道战的斗争方式打击日本侵略者的故事;《铁道游击队》讲述了抗日战争时期山东临城枣庄的一支铁道游击队活跃在铁路线上，与日本侵略者展开斗争的故事。《上甘岭》讲述的是抗美援朝战争时期的故事，《洪湖赤卫队》讲述的是土地革命时期的故事。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q201",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "抗战后，全国各地的知识青年是通过哪些途径来到延安的？（）",
+    "options": [
+      "由八路军办事处介绍而来",
+      "通过中国共产党直接邀请而来",
+      "看到报刊上根据地学校的招生简章而来",
+      "由进步的社会名人介绍而来"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q202",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "1949年10月10日，毛泽东亲自批准成立“中国文字改革协会”，推出（）举措，开始了扫除文盲的艰巨任务。",
+    "options": [
+      "简化汉字",
+      "推广普通话",
+      "制定和推广汉语拼音",
+      "教习常用字"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABC，在吴玉章(曾任中国文字改革委员会主任)等人的提议下，1949年10月10日，新中国成立第10天，毛泽东亲自批准成立“中国文字改革协会”，推出简化汉字、推广普通话、制定和推广汉语拼音三大举措，开始了扫除文盲的艰巨任务。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q203",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下属于“赤脚医生”队伍中涌现出来的优秀典型的有（）。",
+    "options": [
+      "王桂珍",
+      "覃祥官",
+      "陈竺",
+      "李兰娟"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，70年代热门电影《春苗》原型、在第27届世界卫生大会作报告的王桂珍，“农村合作医疗之父”、毅然辞去副厅长回乡当“赤脚医生”的覃祥官，中科院当年最年轻的院士、后来担任卫生部长的陈竺院士以及放弃教师工作自学成医，并在抗击SARS、禽流感和新冠疫情中持续发光发热的李兰娟院士，都是从“赤脚医生”队伍中涌现出来的优秀典型。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q204",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "（）是抗美援朝精神的重要组成部分。",
+    "options": [
+      "爱国主义精神",
+      "革命乐观主义精神",
+      "革命忠诚精神",
+      "革命英雄主义精神"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，习近平总书记在纪念中国人民志愿军抗美援朝出国作战70周年大会上的讲话中指出：在抗美援朝战争期间，党中央统揽全局，实施有力的战争动员和正确的战争指导，采取边打、边稳、边建的方针，开展了波澜壮阔的抗美援朝运动，全国各族人民举国同心支撑起这场事关国家和民族前途命运的伟大抗争，最终用伟大胜利向世界宣告“西方侵略者几百年来只要在东方一个海岸上架起几尊大炮就可霸占一个国家的时代是一去不复返了”！",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q205",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列对于当代中国青年的描述正确的是（）。",
+    "options": [
+      "中国青年始终是实现中华民族伟大复兴的先锋力量",
+      "中国青年要做追求高远、求真务实的时代新人",
+      "中国青年应坚定理想信念，勇担时代赋予的历史使命",
+      "中国青年是有深厚家国情怀的青年"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q206",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "参加中共一大的代表们平均年龄只有28岁，他们都有着（）。",
+    "options": [
+      "先进的政治主张",
+      "先进的经济思想",
+      "先进的理论指引",
+      "先进的革命实践"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q207",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "南京大学的源头可追溯至（）。",
+    "options": [
+      "京师大学堂",
+      "国立中央大学",
+      "清华学堂",
+      "金陵大学"
+    ],
+    "rawAnswer": [
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q208",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "20世纪初赴法勤工俭学的学生主要收获有哪些？（）",
+    "options": [
+      "确立了马克思主义信仰",
+      "对资本主义制度有了较为全面的认识",
+      "积蓄革命力量",
+      "实践了革命运动"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q209",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "五四运动的主要参与群体有哪些？（）",
+    "options": [
+      "学生",
+      "农民",
+      "工人",
+      "商界人士"
+    ],
+    "rawAnswer": [
+      0,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q210",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "20世纪初赴法勤工俭学的学生日常生活主要包括以下哪些事？（）",
+    "options": [
+      "工厂做工",
+      "奋力斗争",
+      "读书学习",
+      "考察社会"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q211",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“一五”计划的主要任务是（）。",
+    "options": [
+      "加速推进三线建设",
+      "加速推进社会主义市场经济建设",
+      "集中力量进行工业化建设",
+      "加快推进各经济领域的社会主义改造"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "根据党在过渡时期的总路线的要求，“一五”计划所确定的基本任务是：集中主要力量进行以苏联帮助我国设计的156个建设项目为中心、由694个大中型建设项目组成的工业建设，建立我国的社会主义工业化的初步基础，发展部分集体所有制的农业生产合作社，以建立对农业和手工业社会主义改造的基础，基本上把资本主义工商业分别纳入各种形式的国家资本主义的轨道，以建立对私营工商业社会主义改造的基础。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q212",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "红旗渠是全国重点文物保护单位，被称为（）。",
+    "options": [
+      "英雄渠",
+      "生命之渠",
+      "人工天河",
+      "世界第八大奇迹"
+    ],
+    "rawAnswer": [
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确答案为CD。红旗渠被誉为人工天河、世界第八大奇迹。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q213",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "国民党是以哪些方式逼迫或劝诱被捕的中国共产党员投降的？（）",
+    "options": [
+      "利用亲情诱降",
+      "严刑拷打的摧残",
+      "挑拨党内关系",
+      "恶劣的监狱环境"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q214",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列描述来到延安的知识青年的出身正确的有哪些？（）",
+    "options": [
+      "华侨",
+      "旧式官僚家庭",
+      "农民、地主",
+      "知识分子家庭"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q215",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "以下关于抗美援朝战争历史背景的说法，正确的有（）。",
+    "options": [
+      "我国正面临着巩固政权、恢复经济的紧要任务",
+      "朝鲜内战突然爆发",
+      "美国政府派遣第七舰队侵入台湾海峡",
+      "联合国军越过三八线，直逼鸭绿江"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "正确选项为ABCD，以上说法均正确。1950年6月，中华大地上的硝烟尚未完全散去，朝鲜内战突然爆发。美国政府纠集“联合国军”进行武装干涉，并派遣第七舰队侵入台湾海峡。此后，联合国军越过三八线，直逼鸭绿江，并出动飞机轰炸我国东北边境，直接威胁到新中国的国家安全。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q216",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "下列关于“解放区”和“国统区”的描述，正确的有哪些？（）",
+    "options": [
+      "解放区经济不断发展，军民生活得到改善",
+      "国统区通货膨胀，物价飞涨",
+      "解放区政治民主，政府廉洁",
+      "国统区政治专制，吏治腐败"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q217",
+    "lectureId": 1
+  },
+  {
+    "type": "multiple",
+    "question": "“三大改造”具体指（）。",
+    "options": [
+      "农业",
+      "手工业",
+      "重工业",
+      "资本主义工商业"
+    ],
+    "rawAnswer": [
+      0,
+      1,
+      3
+    ],
+    "category": "全部题目",
+    "explanation": "中国的社会主义改造，即社会主义三大改造，是指中华人民共和国建立初期，中国共产党在全国范围内组织的对于农业、手工业和资本主义工商业进行的社会主义改造。中国的社会主义改造实现了把生产资料私有制转变为社会主义公有制的任务，丰富和发展了马克思列宁主义的科学社会主义理论。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q218",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "标志着中国共产党独立领导革命战争、创建人民军队和武装夺取政权的是（）起义。",
+    "options": [
+      "填空1：南昌"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q219",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "在长征途中，堪称是最惊魂动魄的一幕是“飞夺泸定桥，强渡（）。”",
+    "options": [
+      "填空1：大渡河"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q220",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "如今，歌唱爱国歌曲是为了传承红色基因，凝聚民族复兴的精神力量，永远提醒着人们要不忘（），继续前进。",
+    "options": [
+      "填空1：初心"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q221",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "中共一大后，（）主办起农民运动讲习所。",
+    "options": [
+      "填空1：毛泽东"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q222",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "马克思主义（）史观强调“时势造英雄”，任何伟大人物都是时代的产物。",
+    "options": [
+      "填空1：唯物"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q223",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "《毕业歌》是电影《（）》的主题曲。",
+    "options": [
+      "填空1：《桃李劫》;桃李劫;“桃李劫”"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q224",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "北洋政府投靠帝国主义、大量出卖国家权益，其倒行逆施的顶峰，就是在1915年签订了丧权辱国的“（）”。",
+    "options": [
+      "填空1：二十一条;“二十一条”;《二十一条》"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q225",
+    "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "1915年，蔡元培、（）组建勤工俭学会，以俭以求学，勤于做工，以进劳动者之智识为宗旨。",
+    "options": [
+      "填空1：吴玉章"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q226",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "国民党统治区通货膨胀，物价飞涨，货币贬值的主要原因是当时国际社会的金融危机造成的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "国民党无限制印钞",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q227",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "北伐战争时期，帝国主义和封建势力是反革命力量的主要组成部分。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q228",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1946年6月底，国民党军以进攻东北解放区为起点，挑起了全国性的内战。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全国解放战争的胜利发展",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q229",
+    "lectureId": 24
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党立志于中华民族千秋伟业，必须始终代表广大青年、赢得广大青年、依靠广大青年，用极大力量做好青年工作，确保党的事业薪火相传，确保中华民族永续发展。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q230",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "陈独秀提出无产阶级与资产阶级联合起来进行国民革命的第一步是成立国民军。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国民革命与国共合作的建立",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q231",
+    "lectureId": 13
+  },
+  {
+    "type": "judgment",
+    "question": "共产党与国民党的第一次合作属于党外合作。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "国民革命与国共合作的建立",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q232",
+    "lectureId": 13
+  },
+  {
+    "type": "judgment",
+    "question": "毛泽东在抗日战争中始终坚持游击战为红军的作战原则。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q233",
+    "lectureId": 20
+  },
+  {
+    "type": "judgment",
+    "question": "面对复杂的政治环境以及革命成果毁于一旦的危机，处于幼年时期的中国共产党已经能够很好地将马克思列宁主义的基本原理和中国革命的实践结合起来。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q234",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "毛泽东在《蒋介石政府已处在全民的包围中》一文中评价“五二〇”运动为继军事战线之后，中国境内对国民党反动派进行斗争的“第三条战线”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q235",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国抗日战争的伟大胜利在全世界人民面前树立了一个以弱胜强的范例，中国国际地位显著提高。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日战争胜利的原因和基本经验",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q236",
+    "lectureId": 30
+  },
+  {
+    "type": "judgment",
+    "question": "五四运动成为了中国革命的新阶段即旧民主主义的开端。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "五四运动的发展过程与发扬五四精神",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q237",
+    "lectureId": 37
+  },
+  {
+    "type": "judgment",
+    "question": "1920年5月，李大钊、陈独秀、毛泽东组织了“马克思主义研究会”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党建立的阶级基础和思想基础",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q238",
+    "lectureId": 18
+  },
+  {
+    "type": "judgment",
+    "question": "“五四宪法”是我国第一部社会主义类型的宪法。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "1954年9月15日至28日，一届全国人大一次会议通过了新中国第一部宪法，史称“五四宪法”。“五四宪法”规定，国家的一切权力属于人民，人民行使权力的机关是全国人民代表大会和地方各级人民代表大会。“五四宪法”的制定开启了我国社会主义民主法制建设的新纪元。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q239",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党之所以能够从小到大，从弱到强，根本在于始终高度重视加强自身建设，始终坚持党要管党、从严治党。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q240",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1937年11月太原失陷后，按照中共中央的部署，八路军在敌后实施战略展开，发动独立自主的敌后游击战争。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q241",
+    "lectureId": 20
+  },
+  {
+    "type": "judgment",
+    "question": "南昌起义是共产党第一次独立领导的武装起义，得到了共产国际的支持。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "土地革命战争的兴起（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q242",
+    "lectureId": 43
+  },
+  {
+    "type": "judgment",
+    "question": "长征初期，国民党设置的四道封锁线都被红军突破了。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国工农红军开始长征",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q243",
+    "lectureId": 5
+  },
+  {
+    "type": "judgment",
+    "question": "南京是原国民政府的首都，所谓“最危险的地方就是最安全的地方”，因此南京的中共党组织处境比一般地区更加安全。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "更危险",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q244",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1934年4月中共中央正式决定红军主力撤离根据地。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国工农红军开始长征",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q245",
+    "lectureId": 5
+  },
+  {
+    "type": "judgment",
+    "question": "电影《大浪淘沙》的四位青年中，最终加入中国共产党的是靳恭绶和顾达明。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q246",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "歌曲《解放区的天》的原名叫做《十二月》。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q247",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "为了安置来到延安的知识青年，陕甘宁边区政府先后创办了抗日军政大学、陕北公学、泽东青年干部学校、中国女子大学、鲁迅艺术学院。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q248",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "抗日根据地在抵挡了大部分日军进攻的同时，自身也在不断成长壮大。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（六）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q249",
+    "lectureId": 16
+  },
+  {
+    "type": "judgment",
+    "question": "1922年5月，中国社会主义青年团第一次全国代表大会于浙江召开。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q250",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大革命是近代中国历史上空前广泛而深刻的群众运动。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国国民党一大与国民革命的高潮（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q251",
+    "lectureId": 2
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党领导开辟的敌后战场和国民党指挥的正面战场协力合作，形成了共同抗击日本侵略者的战略局面。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q252",
+    "lectureId": 31
+  },
+  {
+    "type": "judgment",
+    "question": "中国抗战在1931年九一八事变后即已开始。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国政府为什么高调纪念抗战胜利70周年？（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q253",
+    "lectureId": 46
+  },
+  {
+    "type": "judgment",
+    "question": "中山舰事件和整理党务案事件都是蒋介石发动的排挤共产党的事件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国民革命意义、失败原因与经验教训（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q254",
+    "lectureId": 41
+  },
+  {
+    "type": "judgment",
+    "question": "共产党在重庆谈判、政协会议、南京谈判等活动中赢得了极大的政治优势。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党争取和平民主的斗争（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q255",
+    "lectureId": 14
+  },
+  {
+    "type": "judgment",
+    "question": "习近平总书记指出：“雷锋是时代的楷模，雷锋精神是永恒的。它是五千年优秀中华文化和红色革命文化的结合”“雷锋精神永远值得弘扬”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "习近平总书记2018年9月28日在辽宁抚顺考察时的讲话内容。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q256",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "没有把马克思主义理论与中国实践相结合是党的领导人犯下“左”倾错误的主要原因。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q257",
+    "lectureId": 3
+  },
+  {
+    "type": "judgment",
+    "question": "湘赣边界秋收起义的起义军公开打出了“工农革命军”的旗帜。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "土地革命战争的兴起（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q258",
+    "lectureId": 43
+  },
+  {
+    "type": "judgment",
+    "question": "在1978年阿拉木图会议上，世界卫生组织把中国的卫生发展模式作为初级卫生保健的典范向世界推荐。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "1978年，在阿拉木图会议上，世界卫生组织把中国的卫生发展模式作为初级卫生保健的典范向全世界推荐。其中，主要功劳在于公共卫生事业的建设。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q259",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "领导机关和领导干部带头冲在前、干在先，是我们党走向成功的关键。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "这是习近平总书记2020年1月8日在“不忘初心、牢记使命”主题教育总结大会上的讲话内容。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q260",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "延安精神和东北抗联精神等都是共产党在抗日战争中培养的可贵的抗战精神。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（七）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q261",
+    "lectureId": 15
+  },
+  {
+    "type": "judgment",
+    "question": "为了争取和平民主，毛泽东不顾个人安危，于8月28日赴陪都与国民党当局进行谈判。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党争取和平民主的斗争（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q262",
+    "lectureId": 34
+  },
+  {
+    "type": "judgment",
+    "question": "新时代文化建设要响应组织号召，体现最新精神，助力文化强国。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "党的十九届五中全会会议公报中指出，要繁荣发展文化事业和文化产业，提高国家文化软实力。新时代文化建设要响应组织号召，致力于坚定文化自信、讲好中国故事、促进精神文明，担当“举旗帜、聚民心、育新人、兴文化、展形象”的使命任务，助力文化强国。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q263",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1947年，“五二〇”血案之后，学生运动的口号进一步发展为“反饥饿、反内战、反迫害”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q264",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "国民党统治区的城市知识青年前往延安主要是为了赶时髦。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q265",
+    "lectureId": 21
+  },
+  {
+    "type": "judgment",
+    "question": "“一五”计划完成后，我国工业产值超过了农业产值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "“一五计划”完成后，我国工业在工农业总产值中的比重由41.5%提高到56.5%。\n、",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q266",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "《解放区的天》这首歌被广泛传唱的时期是新中国建立初期。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q267",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "新中国成立后，中国共产党肩负的历史重任较之革命斗争时期要更为复杂，更为繁重。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q268",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "大革命是在以国共合作为基础的统一战线的组织形式下进行的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "大革命中的中国共产党",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q269",
+    "lectureId": 45
+  },
+  {
+    "type": "judgment",
+    "question": "毛泽东在新文化运动开始时已经成为了马克思主义者。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国早期马克思主义者队伍（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q270",
+    "lectureId": 11
+  },
+  {
+    "type": "judgment",
+    "question": "1935年两河口会议后，中共中央作出南下的战略决定。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q271",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中央红军主力开始长征后，项英、陈毅等率领中央根据地留下的部分红军在南方坚持进行艰苦的游击战争。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q272",
+    "lectureId": 3
+  },
+  {
+    "type": "judgment",
+    "question": "李石曾等人在北京发起留法俭学会，以“自强”和“求富”为口号，并在北京成立了留法预备学校，标志着留法勤工俭学运动的开始。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "口号是洋务运动的",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q273",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "国民党一大宣言的核心可以概括为联俄、联共、扶助农工的三大政策。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国国民党一大与国民革命的高潮（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q274",
+    "lectureId": 9
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党自抗日民族统一战线中取得了合法地位。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（四）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q275",
+    "lectureId": 23
+  },
+  {
+    "type": "judgment",
+    "question": "以农村为工作重点，到农村去发动农民，进行土地革命，开展武装斗争，建设根据地，这是1927年以后中国革命发展的客观规律所要求的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q276",
+    "lectureId": 40
+  },
+  {
+    "type": "judgment",
+    "question": "《义勇军进行曲》是由田汉作词，冼星海作曲。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q277",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中共六届二中全会明确了中国革命必须依靠红军和苏维埃的思想。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q278",
+    "lectureId": 40
+  },
+  {
+    "type": "judgment",
+    "question": "1924年，在国共合作推动下的“大革命”的宗旨是“打倒列强除军阀”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q279",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "世界反法西斯战争的东方主战场中国人民抗日战争从一开始就具有拯救人类文明、保卫世界和平的重大意义。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国政府为什么高调纪念抗战胜利70周年？（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q280",
+    "lectureId": 47
+  },
+  {
+    "type": "judgment",
+    "question": "中共民主革命纲领的制定，有力推动了工农运动的开展。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党成立的历史特点和历史意义",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q281",
+    "lectureId": 6
+  },
+  {
+    "type": "judgment",
+    "question": "新文化运动时，资产阶级改良派、革命派、无政府主义者都接受并开始向大众介绍了马克思主义。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "马克思主义在中国的初步传播（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q282",
+    "lectureId": 7
+  },
+  {
+    "type": "judgment",
+    "question": "在维金斯基的要求下，中国共产党的名称得到确定。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国共产党的早期组织和中共一大（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q283",
+    "lectureId": 25
+  },
+  {
+    "type": "judgment",
+    "question": "五星红旗在第一届全国人民代表大会上被确定为国旗。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "五星红旗在第一届中国人民政治协商会议上被确定为国旗。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q284",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "唯物史观认为时代英雄和杰出人物能够影响、加速和推动历史进程，是历史的创造者。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q285",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "解放战争时期的土地改革政策是解放战争取得胜利的有力保障。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "土地改革与农民的广泛发动",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q286",
+    "lectureId": 17
+  },
+  {
+    "type": "judgment",
+    "question": "蒋介石政府在抗战时期宣布实行法币政策是对日本经济侵华的反抗。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q287",
+    "lectureId": 36
+  },
+  {
+    "type": "judgment",
+    "question": "不可抗拒的历史趋势让电影《大浪淘沙》中的四位不同出身的主人公汇聚在一起，共同投身革命。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q288",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“三反双减”指的是“反叛乱、反乌拉、反奴役和减租减息运动”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "“三反双减”是西藏农区实行的一项民主改革政策，1959年7月由中共西藏工委和西藏自治区筹备委员会制定。其主要内容是“反叛乱、反乌拉、反奴役和减租减息运动”。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q289",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "周恩来在担任黄埔军校政治部主任期间，奠定了军队开展政治工作的基础。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国国民党一大与国民革命的高潮（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q290",
+    "lectureId": 10
+  },
+  {
+    "type": "judgment",
+    "question": "1922年6月18日，周恩来等在巴黎组织成立旅欧中国少年共产党，次年改名为旅欧中国共产主义青年团。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q291",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "周恩来在法国留学期间就加入了中国共产党。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党的早期组织和中共一大（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q292",
+    "lectureId": 44
+  },
+  {
+    "type": "judgment",
+    "question": "遵义会议事实上确定了毛泽东的领导地位问题。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "遵义会议",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q293",
+    "lectureId": 38
+  },
+  {
+    "type": "judgment",
+    "question": "日本多家出版社否定南京大屠杀、慰安妇等问题的行为得到了日本政府的授意。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国政府为什么高调纪念抗战胜利70周年？（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q294",
+    "lectureId": 47
+  },
+  {
+    "type": "judgment",
+    "question": "遵义会议集中解决了当时具有决定意义的军事问题和组织问题。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "遵义会议",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q295",
+    "lectureId": 38
+  },
+  {
+    "type": "judgment",
+    "question": "“千古奇冤，江南一叶”指的是新四军领导人叶挺。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q296",
+    "lectureId": 22
+  },
+  {
+    "type": "judgment",
+    "question": "国民革命培养了中国革命的群众基础和组织基础。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国民革命意义、失败原因与经验教训（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q297",
+    "lectureId": 32
+  },
+  {
+    "type": "judgment",
+    "question": "大革命失败的原因，从客观方面来讲，是由于反革命力量的强大，是由于资产阶级发生严重的动摇、统一战线出现剧烈的分化。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国民革命意义、失败原因与经验教训（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q298",
+    "lectureId": 32
+  },
+  {
+    "type": "judgment",
+    "question": "习近平总书记指出：五四运动，孕育了以爱国、进步、民主、科学为主要内容的伟大五四精神，其核心是爱国主义精神。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q299",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "在抗日战争后期，中国共产党组织的游击战在战争中发挥了有效的作用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q300",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "抗美援朝的胜利，使新中国站稳了脚跟。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "中国共产党领导中国人民打赢了抗美援朝战争，赢得了国际威望，站稳了脚跟。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q301",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“一二·一”运动的基本口号是“停止内战，一致抗日”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q302",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "1932年中华苏维埃共和国临时中央政府发布《对日战争宣言》，正式对日宣战。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q303",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国革命之所以能走上胜利的发展道路，最根本的原因是中国共产党的领导。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q304",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "戏剧家谢纬棨不是共产党员，但却坚信共产主义。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q305",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "秋收起义后，毛泽东就已经将眼光投向了农村地区。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "农村包围城市，武装夺取政权（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q306",
+    "lectureId": 19
+  },
+  {
+    "type": "judgment",
+    "question": "武汉长江大桥是长江上第一座由我国自行设计和建造的公铁两用桥梁。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "武汉长江大桥是在苏联专家指导下建造的公铁两用长江大桥;南京长江大桥是长江上第一座由我国自行设计和建造的公铁两用桥梁。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q307",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "西安事变是张杨二人在蒋介石抵达西安时就已经策划好的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（三）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q308",
+    "lectureId": 28
+  },
+  {
+    "type": "judgment",
+    "question": "中国工农红军的长征是一部伟大的革命英雄主义的史诗。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "红军长征的胜利",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q309",
+    "lectureId": 39
+  },
+  {
+    "type": "judgment",
+    "question": "周恩来在法国留学期间的主要生活来源是稿费。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国早期马克思主义者队伍（二）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q310",
+    "lectureId": 12
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党不仅积极参加和推动各地的抗日救亡运动，而且直接领导了东北人民的抗日武装斗争。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "抗日民族统一战线方针的建立与特点（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q311",
+    "lectureId": 27
+  },
+  {
+    "type": "judgment",
+    "question": "习近平总书记在总结延安精神时指出：自力更生、艰苦奋斗是我们共产党人的品质，是我们立党立国的根本，也是党员、干部立身立业的根本。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q312",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "抗日根据地不断扩大，对日军形成反包围，是促成抗战相持阶段到来的主要原因。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党是抗日战争的中流砥柱（五）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q313",
+    "lectureId": 26
+  },
+  {
+    "type": "judgment",
+    "question": "邓恩铭和王尽美在中共一大后积极组织起山西的工会。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q314",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "客观条件和社会需要等时代因素，不断制约、引导和激励人民群众，使先进人物脱颖而出。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q315",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "我国五十年代院系调整发生并完成于1952年，所以通常称为“1952年院系大调整”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "院系调整属1952年的规模最大、时间最为一致，历史的评价也相对统一，实则前前后后贯穿了20世纪50年代，经历了从局部试点到整体调整的渐进式发展和全面深化。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q316",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党人面对严刑拷打绝不屈服的根本原因就是具有坚定的共产主义信仰。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "土地革命战争的兴起（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q317",
+    "lectureId": 4
+  },
+  {
+    "type": "judgment",
+    "question": "歌咏之所以能够迅速发展，最重要的是因为电影、戏剧发展的带动。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q318",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "经过国民党一大的讨论，只有中国共产党党员被允许以个人身份加入国民党。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "中国国民党一大与国民革命的高潮（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q319",
+    "lectureId": 9
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党在延安时，推行“三三制”，厉行精兵简政和廉洁从政。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q320",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "八七会议彻底清算了大革命后期的陈独秀右倾机会主义错误，确定了土地革命和武装反抗国民党反动统治的总方针。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "土地革命战争的兴起（一）",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q321",
+    "lectureId": 4
+  },
+  {
+    "type": "judgment",
+    "question": "中国共产党的成立使中国革命有了坚强的领导中心。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国民主革命纲领的制定",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q322",
+    "lectureId": 8
+  },
+  {
+    "type": "judgment",
+    "question": "共产主义不仅是中国共产党人的信仰，更是中国人民共同奋斗的力量之源。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q323",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "“国民党是抗日战争取得胜利的关键”的说法严重脱离了历史事实。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "关于抗日战争的领导权问题",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q324",
+    "lectureId": 42
+  },
+  {
+    "type": "judgment",
+    "question": "20世纪50年代，毛泽东指出，“恢复和发展人民教育是当前重要任务之一”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "1950年，毛泽东在《人民教育》创刊号上题词：“恢复和发展人民教育是当前重要任务之一”。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q325",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "毛泽东为张思德同志题字：“生的伟大，死的光荣”。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      1
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q326",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "中国革命是无产阶级的社会主义世界革命的一部分。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "中国共产党的自身建设",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q327",
+    "lectureId": 33
+  },
+  {
+    "type": "judgment",
+    "question": "“劈开太行山，漳河穿山来”描述的是红旗渠工程。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "“劈开太行山，漳河穿山来。林县人民多壮志，誓把河山重安排。”出自电视纪录片《红旗渠》插曲《定叫山河换新装》，描述的正是红旗渠工程。",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q328",
+    "lectureId": 1
+  },
+  {
+    "type": "judgment",
+    "question": "毛泽东提出“一切反动派都是纸老虎”的依据是人民才是真正强大的力量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "国民党发动内战和解放区军民的自卫战争",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q329",
+    "lectureId": 29
+  },
+  {
+    "type": "big",
+    "question": "请简述大革命失败的原因。（）",
+    "options": [
+      "1、客观方面：帝国主义和封建残余势力联合，反革命力量过于强大。2、主观方面：幼年时期的中国共产党缺乏对中国社会和中国革命基本问题的深刻认识，还不善于将马克思列宁主义的基本原理和中国革命的实践结合起来。犯了以陈独秀为代表的右倾机会主义错误。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "从客观和主观两个方面描述原因",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q330",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请简述导致第五次反“围剿“失败，迫使红军长征的原因。（）",
+    "options": [
+      "以王明为代表的“左”倾教条主义错误；剥夺毛泽东对红军的指挥权，并将指挥权交给李德，李德不了解中国实际情况，依靠地图瞎指挥。蒋介石集中兵力围剿中央根据地，并采取了新战略。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q331",
+    "lectureId": 1
+  },
+  {
+    "type": "big",
+    "question": "请列举我国在社会主义革命和建设时期取得的重要科技成就。",
+    "options": [
+      "1、“两弹一星”是指原子弹氢弹、导弹和人造卫星，是中华民族创建的辉煌伟业。1964年10月16日下午3时，中国第一颗原子弹爆炸成功。1966年10月27日，中国第一枚导弹核武器发射成功，实现了原子弹、导弹“两弹结合”；12月26日，中国第一枚中程地地导弹发射成功；1967年6月17日，中国第一颗氢弹爆炸成功，使中国成为世界上第四个掌握氢弹制造技术的国家，标志着中国核武器发展有了质的飞跃。1970年4月24日，中国第一颗人造地球卫星“东方红一号”在酒泉基地发射成功，这是中国航天空间技术的一个重要里程碑。1975年11月，中国第一颗返回式卫星在酒泉成功发射，卫星绕地球运行47圈后，安全降落在四川预定地区。中国卫星发射技术实现了第二次飞跃。2、上海科学院生化研究所等单位协作，1965年首次人工合成牛胰岛素结晶。中国的此项技术在当时处于世界领先地位，为人类揭开生命奥秘迈出了一大步。3、中国中医研究院接受抗疟药研究任务，屠呦呦任科技组组长，1972年成功提取出一种新型抗疟药青蒿素。为此，2015年屠呦呦获得诺贝尔生理学或医学奖。4、1972年由中国农科院和湖南省农科院牵头，袁隆平开创了杂交水稻研究；1973年育成籼型杂交水稻优良品种；1976年在全国进行大面积推广应用，大幅度提高了水稻产量。这些重大突破，为国家安全和现代化建设提供了重要保障。"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "全部题目",
+    "explanation": "暂无解析",
+    "id": "COMM-1ea90bc7b399b8f3c2a348a680e6feba-Q332",
+    "lectureId": 1
+  }
+]

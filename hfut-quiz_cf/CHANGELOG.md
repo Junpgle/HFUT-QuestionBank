@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.43.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 修复无限突击改版后的浏览器回归测试 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/143
+### 界面与交互
+* test(ui): verify feature guide responsive layouts by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/145
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.42.0...v5.43.0
+
 ## 5.42.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

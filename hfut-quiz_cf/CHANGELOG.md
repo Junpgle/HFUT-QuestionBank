@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.44.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* feat(banks): 新增《新青年·习党史》题库并补齐 AI 解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/147
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.43.0...v5.44.0
+
 ## 5.43.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

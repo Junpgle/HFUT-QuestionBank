@@ -44,6 +44,8 @@ import {QuizNavControls} from './components/QuizNavControls';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
+import {ExamCram} from './components/ExamCram';
+import {publicExamWindow} from './learning/examCram';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {recordPractice} from './learning/store';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
@@ -373,6 +375,10 @@ function App() {
     const [showResetModal, setShowResetModal] = useState(false);
     const [studyCompletion,setStudyCompletion]=useState(null);
     const [currentMode, setCurrentMode] = useState('dashboard');
+    const [examClock,setExamClock]=useState(Date.now());
+    const [activeCramExam,setActiveCramExam]=useState(null);
+    useEffect(()=>{const tick=()=>setExamClock(Date.now());const timer=setInterval(tick,15000);window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(timer);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};},[]);
+    const publicExam=publicExamWindow(selectedSubject,examClock);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
@@ -2179,10 +2185,12 @@ function App() {
     };
     const handleLearningAttempt=async attempt=>{
         if(!attempt)return;
-        applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source:'smart-learning'});
+        const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
+        applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
         setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
             id:attempt.attemptId,questionId:attempt.questionId,questionTitle:attempt.questionTitle,
-            action:'answer',source:'smart-learning',isCorrect:attempt.personalCorrect,
+            action:'answer',source,isCorrect:attempt.personalCorrect,
+            ...(source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp,
             ...(Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
         },...prev]);
@@ -2826,7 +2834,7 @@ function App() {
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
         // Source-conflict questions do not feed automatic memory/mastery evidence.
-        if (masteryEligible && selectedSubject&&source!=='smart-learning') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
+        if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));
         setBrushedIds(prev => new Set(prev).add(questionId));
         if (isCorrect) {
@@ -3362,6 +3370,7 @@ function App() {
                                         </div>
                                     </div>
                                 </div>
+                                {publicExam&&<button type="button" disabled={bankStatus!=='ready'} onClick={()=>{const exam=publicExamWindow(selectedSubject);if(exam){setActiveCramExam(exam.date);setCurrentMode('exam-cram');}}} className="mt-2 w-full flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-left text-white shadow-lg shadow-orange-500/15 disabled:opacity-50"><Zap size={26} className="shrink-0"/><span className="flex-1 min-w-0"><span className="block font-bold text-base">考前无限突击</span><span className="block text-xs opacity-90">{publicExam.date.slice(5)} 考试 · 全员开放 · 无限刷题</span></span><ChevronRight size={20}/></button>}
                                 <div className="grid grid-cols-2 gap-3 md:gap-4 pt-2">
                                     {[
                                         {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-indigo-500/20',action:()=>setCurrentMode('smart-learning')},
@@ -3828,6 +3837,7 @@ function App() {
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'exam-cram' && selectedSubject && activeCramExam && <ExamCram key={String(currentUser?.id ?? 'guest')+':'+selectedSubject+':'+activeCramExam} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} exam={activeCramExam} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onAttempt={handleLearningAttempt} onBack={()=>{setActiveCramExam(null);setCurrentMode('dashboard');}} />}
             {currentMode === 'browse' && selectedSubject && <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}

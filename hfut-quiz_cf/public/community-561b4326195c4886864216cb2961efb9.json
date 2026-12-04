@@ -3481,7 +3481,7 @@
     "type": "fill",
     "question": "农村土地承包制从（）年开始陆续实施。",
     "options": [
-      "填空1：1978;一九七八"
+      "填空1：1978"
     ],
     "rawAnswer": [
       0
@@ -3489,7 +3489,12 @@
     "category": "全部题目",
     "explanation": "1978年小岗村等地实践成为家庭承包逐步推广的重要起点。",
     "id": "COMM-561b4326195c4886864216cb2961efb9-Q195",
-    "lectureId": 98
+    "lectureId": 98,
+    "explanationCorrection": {
+      "id": "e02fae79-8c10-45ee-b38e-4382d23d4e14",
+      "contributor": "Mickey",
+      "kind": "answer"
+    }
   },
   {
     "type": "fill",

@@ -17,8 +17,8 @@ const card='rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:bord
 const answerIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='number'?[q.rawAnswer]:String(q.rawAnswer??'').match(/[A-H]/gi)?.map(x=>x.toUpperCase().charCodeAt(0)-65)||[];
 const validQuestion=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAnswer:q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).length>0:['single','multiple','judgment'].includes(q.type)&&Array.isArray(q.options)&&answerIndices(q).length>0&&answerIndices(q).every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));
 
-export function ExamCram({subject,subjectName,exam,bank,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onBack}){
-  const questions=useMemo(()=>new Map(Object.values(bank||{}).flat().filter(validQuestion).map(q=>[q.id,q])),[bank]);
+export function ExamCram({subject,subjectName,exam,questionsInScope,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onSkip,onBack}){
+  const questions=useMemo(()=>new Map((questionsInScope||[]).filter(validQuestion).map(q=>[q.id,q])),[questionsInScope]);
   const ids=useMemo(()=>[...questions.keys()],[questions]);
   const idSet=useMemo(()=>new Set(ids),[ids]);
   const [pending,setPending]=useState([]);
@@ -32,8 +32,8 @@ export function ExamCram({subject,subjectName,exam,bank,user,wrongIds,masteredId
   const q=questions.get(qid);
   const metrics=useMemo(()=>summarizeCram(ids,attempts),[ids,attempts]);
   const scrollRef=useQuestionScrollReset(qid+':'+attempts.length);
-  // Count this visit only; shared study time is tracked as ordinary practice.
-  useStudyTimeTracker({user,subject,mode:'quiz',enabled:!!q});
+  // Infinite cram is a mode of smart learning, not a separate practice entry.
+  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!!q});
   useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&document.hasFocus())setElapsed(n=>n+1);},1000);return()=>clearInterval(timer);},[]);
   useEffect(()=>{if(!questions.has(qid)){setQid(nextCramQuestion(ids,attempts,{wrongIds,masteredIds,brushedIds}));setSelected([]);setFill([]);setRevealed(false);setResult(null);}},[questions,qid,ids,attempts,wrongIds,masteredIds,brushedIds]);
   useEffect(()=>{const saved=new Set(attemptHistory.map(h=>h.id));setPending(prev=>prev.some(h=>saved.has(h.id))?prev.filter(h=>!saved.has(h.id)):prev);},[attemptHistory]);
@@ -71,6 +71,12 @@ export function ExamCram({subject,subjectName,exam,bank,user,wrongIds,masteredId
     const inputs=blanks.map((_,i)=>fill[i]||'');
     finish(gradeFill(inputs,blanks).isCorrect,{inputs,assisted:usedHint});
   }
+  function skip(){
+    if(!q||busy||guard.current||result)return;
+    const remaining=ids.filter(id=>id!==q.id);
+    onSkip(q.id);
+    setQid(nextCramQuestion(remaining,attempts.filter(a=>a.questionId!==q.id),priority));setSelected([]);setFill([]);setRevealed(false);setResult(null);setError('');
+  }
   function next(){
     if(!result||busy||guard.current)return;
     setQid(nextCramQuestion(ids,attempts,priority));setSelected([]);setFill([]);setRevealed(false);setResult(null);setError('');
@@ -95,7 +101,7 @@ export function ExamCram({subject,subjectName,exam,bank,user,wrongIds,masteredId
   return <div className="h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-950">
     <header className="shrink-0 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="max-w-5xl mx-auto flex items-center gap-3 p-3 sm:px-6">
-        <button type="button" onClick={onBack} className={secondary} aria-label="退出突击"><ArrowLeft size={19}/><span className="hidden sm:inline">返回题库</span></button>
+        <button type="button" onClick={onBack} className={secondary} aria-label="退出突击"><ArrowLeft size={19}/><span className="hidden sm:inline">返回智能学习</span></button>
         <div className="min-w-0 flex-1"><h1 className="flex items-center gap-2 text-lg font-bold text-amber-600 dark:text-amber-400"><Zap size={19}/>考前无限突击</h1><p className="truncate text-xs text-slate-500">{subjectName} · 考试 {exam}</p></div>
         <FullscreenButton/>
       </div>
@@ -109,16 +115,17 @@ export function ExamCram({subject,subjectName,exam,bank,user,wrongIds,masteredId
           </div>
           <div className="flex justify-between text-sm"><span>题库覆盖率</span><strong>{metrics.covered}/{ids.length}</strong></div>
           <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div className="h-full bg-amber-500 transition-all" style={{width:coverage+'%'}}/></div>
-          <p className="text-xs text-slate-500">覆盖全部题目后继续循环，答错优先强化。退出不影响个人考试计划。</p>
+          <p className="text-xs text-slate-500">按智能学习的范围和跳过设置循环，答错优先强化。退出不影响个人考试计划。</p>
         </aside>
         <main className="min-w-0 space-y-3 lg:order-1">
-          {!q?<div className={card}>当前题库没有可突击的有效题目。</div>:<>
+          {!q?<div className={card}>当前范围没有可突击的有效题目，请返回智能学习调整跳过设置。</div>:<>
             <div className={card}>
               {q.type==='big'?<div className="space-y-4">
                 <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-slate-500">简答题 · 自评</span><button type="button" className={secondary} onClick={()=>onToggleFavorite(q.id)}>{favoriteIds.has(q.id)?'取消收藏':'收藏'}</button></div>
                 <Markdown content={q.question||''}/>
                 {revealed?<><div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-4"><Markdown content={q.options?.filter(Boolean).join('\n\n')||String(q.rawAnswer||'')}/></div>{!result&&<div className="flex gap-2"><button type="button" className={secondary+' flex-1'} onClick={()=>finish(false,{self:true})}>没记住</button><button type="button" className={primary+' flex-1'} onClick={()=>finish(true,{self:true})}>记住了</button></div>}</>:<button type="button" className={primary+' w-full'} onClick={()=>setRevealed(true)}>查看参考答案</button>}
               </div>:<QuizQuestionPanel key={q.id+':'+(metrics.total-(result?1:0))} currentQ={q.type==='fill'?q:{...q,rawAnswer:answerIndices(q)}} isQuiz isAnswered={!!result} selectedIndices={selected} fillInputs={fill} isFavorited={favoriteIds.has(q.id)} onToggleFavorite={()=>onToggleFavorite(q.id)} isMastered={masteredIds.has(q.id)} onOptionClick={option} onSubmit={()=>submit()} onFillInputChange={(i,value)=>setFill(prev=>{const next=[...prev];next[i]=value;return next;})} onFillSubmit={fillSubmit}/>}
+              {!result&&<div className="mt-4 flex justify-end"><button type="button" disabled={busy} onClick={skip} className="text-xs font-semibold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">跳过此题（同步到智能学习设置）</button></div>}
               {q.masteryEligible===false&&<p className="mt-3 text-xs text-amber-600">原题答案有争议，不计掌握度及客观正确率统计。</p>}
             </div>
             {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}

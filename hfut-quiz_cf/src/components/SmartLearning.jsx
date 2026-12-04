@@ -1239,7 +1239,7 @@ function SmartLearningQuestion({
 
   return (
     <>
-      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-indigo-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
+      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-indigo-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums" data-testid="cram-question-streak">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
 
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(

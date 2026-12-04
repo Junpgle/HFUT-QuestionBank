@@ -1,6 +1,7 @@
 import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,Bookmark,Check,ChevronRight,Eye,Layers,ListOrdered,Search,SlidersHorizontal,X} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
+import {FeatureGuide,useFeatureGuide} from './FeatureGuide.jsx';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionType';
@@ -70,6 +71,7 @@ const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOption
 
 export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
   const storageKey='qbank-browse-position:'+encodeURIComponent(String(user?.id??'guest'))+':'+encodeURIComponent(subject);
+  const similarGuide=useFeatureGuide('browse-similar',user?.id,{autoShow:true});
   const [saved]=useState(()=>readPosition(storageKey));
   const [keyword,setKeyword]=useState('');
   const [order,setOrder]=useState('original');
@@ -151,8 +153,20 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   },[drawer]);
   const resetFilters=()=>{setKeyword('');setType('all');setChapter('all');setStatus('all');};
   const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});if(display[0])setCurrent(display[0].row.number);};
-  const orderSwitch=<div role="group" aria-label="题目排列方式" className="flex min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-    {[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={order===value} onClick={()=>setOrder(value)} className={'flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-3 sm:text-sm '+(order===value?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={15} className="shrink-0"/>{label}</button>)}
+  const orderSwitch=<div className="relative">
+    <div role="group" aria-label="题目排列方式" className="flex min-w-0 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+      {[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={order===value} onClick={()=>{setOrder(value);if(value==='similar')similarGuide.dismiss();}} className={'flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-3 sm:text-sm '+(order===value?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={15} className="shrink-0"/>{label}</button>)}
+    </div>
+    <FeatureGuide
+      visible={similarGuide.visible}
+      placement="bottom-start"
+      title="相似题可以放在一起看"
+      description="开启「相似题聚合」，把相近考点集中浏览，便于对比归纳；未归组的题目也不会遗漏。"
+      actionLabel="试试聚合"
+      onAction={()=>{setOrder('similar');similarGuide.dismiss();}}
+      onDismiss={similarGuide.dismiss}
+      testId="guide-browse-similar"
+    />
   </div>;
   const sortLabel=BROWSE_SORTS.find(([value])=>value===sort)?.[1]||'原始题号';
   const toggleRows=[[showAnswers,setShowAnswers,'显示答案'],[showOptions,setShowOptions,'显示选项'],[showAnalysis,setShowAnalysis,'显示解析']];

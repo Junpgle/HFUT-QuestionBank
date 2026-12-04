@@ -982,3 +982,73 @@ test('wrong-answer and favorite guides are contextual, independent and one-time'
   await expect(page.getByTestId('guide-wrong')).toHaveCount(0);
   await expect(page.getByTestId('guide-favorite')).toHaveCount(0);
 });
+
+
+const responsiveGuideViewports=[
+  {name:'phone 375px',width:375,height:812},
+  {name:'phone 390px',width:390,height:844},
+  {name:'phone 430px',width:430,height:932},
+  {name:'tablet 768px',width:768,height:1024},
+  {name:'desktop 1280px',width:1280,height:800},
+  {name:'wide desktop 1920px',width:1920,height:1080},
+  {name:'phone landscape 844px',width:844,height:390},
+  {name:'phone landscape 932px',width:932,height:430},
+];
+
+async function expectGuideInsideViewport(page,locator,label){
+  await expect(locator).toBeVisible();
+  const rect=await locator.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};
+  });
+  const viewport=await page.evaluate(()=>({
+    width:window.innerWidth,
+    height:window.innerHeight,
+    documentWidth:document.documentElement.scrollWidth,
+  }));
+  expect(rect.left, label+' left edge').toBeGreaterThanOrEqual(0);
+  expect(rect.top, label+' top edge').toBeGreaterThanOrEqual(0);
+  expect(rect.right, label+' right edge').toBeLessThanOrEqual(viewport.width+1);
+  expect(rect.bottom, label+' bottom edge').toBeLessThanOrEqual(viewport.height+1);
+  expect(viewport.documentWidth, label+' document horizontal overflow').toBeLessThanOrEqual(viewport.width+1);
+}
+
+test('responsive search guide stays inside phone, tablet and desktop viewports',async({page})=>{
+  await page.goto(url+'?dashboard');
+  for(const viewport of responsiveGuideViewports){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await page.evaluate(()=>localStorage.clear());
+    await page.reload();
+    const guide=page.locator('[data-testid="guide-search"]');
+    await expectGuideInsideViewport(page,guide,'search guide at '+viewport.name);
+    await expect(page.getByTitle('搜索题目')).toBeVisible();
+  }
+});
+
+test('responsive similar-question guide stays inside phone, tablet and desktop viewports',async({page})=>{
+  await page.goto(url+'?browse=1');
+  for(const viewport of responsiveGuideViewports){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await page.evaluate(()=>localStorage.clear());
+    await page.reload();
+    const guide=page.locator('[data-testid="guide-browse-similar"]:visible');
+    await expectGuideInsideViewport(page,guide,'similar-question guide at '+viewport.name);
+  }
+});
+
+test('wrong-answer and favorite toasts stay inside every viewport without overlapping',async({page})=>{
+  await page.goto(url+'?guide-actions=1');
+  for(const viewport of responsiveGuideViewports){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await page.evaluate(()=>localStorage.clear());
+    await page.reload();
+    await button(page,'模拟答错').click();
+    await button(page,'模拟收藏').click();
+    const wrong=page.getByTestId('guide-wrong');
+    const favorite=page.getByTestId('guide-favorite');
+    await expectGuideInsideViewport(page,wrong,'wrong-answer toast at '+viewport.name);
+    await expectGuideInsideViewport(page,favorite,'favorite toast at '+viewport.name);
+    const [wrongBox,favoriteBox]=await Promise.all([wrong.boundingBox(),favorite.boundingBox()]);
+    expect(wrongBox.y+wrongBox.height, 'toasts should not overlap at '+viewport.name).toBeLessThanOrEqual(favoriteBox.y+1);
+  }
+});

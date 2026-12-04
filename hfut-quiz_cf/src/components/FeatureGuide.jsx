@@ -111,7 +111,8 @@ export function FeatureGuide({
   }
 
   const alignClass=placement==='bottom-start'?'left-0':'right-0';
-  const arrowAlign=placement==='bottom-start'?'left-5':'right-5';
+  const arrowAlign=placement==='bottom-start'?'left-5':placement==='bottom-search'?'':'right-5';
+  const arrowStyle=placement==='bottom-search'?{left:'calc(100% - 7rem)',right:'auto'}:undefined;
   return (
     <div
       role="status"
@@ -119,7 +120,7 @@ export function FeatureGuide({
       data-testid={testId}
       className={'absolute '+alignClass+' top-full z-[80] mt-3 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-blue-100 bg-white p-4 text-left shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 '+className}
     >
-      <span aria-hidden="true" className={'absolute -top-1.5 '+arrowAlign+' h-3 w-3 rotate-45 border-l border-t border-blue-100 bg-white dark:border-slate-700 dark:bg-slate-900'}/>
+      <span aria-hidden="true" style={arrowStyle} className={'absolute -top-1.5 '+arrowAlign+' h-3 w-3 rotate-45 border-l border-t border-blue-100 bg-white dark:border-slate-700 dark:bg-slate-900'}/>
       <div className="relative flex items-start gap-3">
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
           <Sparkles size={16} aria-hidden="true"/>

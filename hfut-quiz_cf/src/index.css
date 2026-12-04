@@ -511,3 +511,26 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     opacity: .45;
   }
 }
+
+/* Correction form uses the native top layer, independent of the fixed study rating bar. */
+.qbank-correction-dialog:modal {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  box-sizing: border-box;
+  margin: auto;
+  inset: 0;
+  width: min(36rem, calc(100% - var(--qbank-safe-left) - var(--qbank-safe-right) - 1.5rem));
+  max-width: none;
+  height: min(48rem, calc(var(--correction-viewport-height, var(--qbank-safe-height)) - 1.5rem - var(--qbank-safe-top) - var(--qbank-safe-bottom)));
+  max-height: none;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .qbank-correction-dialog:modal {
+    top: calc(var(--correction-viewport-top, 0px) + var(--qbank-safe-top) + .5rem);
+    bottom: auto;
+    margin-block: 0;
+    height: calc(var(--correction-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
+  }
+}

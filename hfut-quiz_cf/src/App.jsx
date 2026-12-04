@@ -45,7 +45,7 @@ import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
-import {recordPractice} from './learning/store';
+import {recordPractice,loadLearning,subscribeLearning} from './learning/store';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
@@ -321,7 +321,24 @@ function App() {
         setCustomThresholdInput(String(nextThreshold));
     };
 
-    const hanziRevisionSeen = id=>hanziSeen(id,brushedIds,history,memorizedIds,masteredIds);
+    const hanziAccountKey=String(currentUser?.id??'guest');
+    const [hanziLearningSnapshot,setHanziLearningSnapshot]=useState(null);
+    useEffect(()=>{
+        if(selectedSubject!=='cql-hanzi')return;
+        let active=true,request=0;
+        const refresh=async()=>{
+            const n=++request;
+            try{
+                const data=await loadLearning(currentUser,'cql-hanzi');
+                if(active&&n===request)setHanziLearningSnapshot({account:hanziAccountKey,events:data.events||[]});
+            }catch{if(active&&n===request)setHanziLearningSnapshot({account:hanziAccountKey,events:[]});}
+        };
+        const unsubscribe=subscribeLearning(currentUser,'cql-hanzi',refresh);
+        refresh();
+        return ()=>{active=false;unsubscribe();};
+    },[selectedSubject,hanziAccountKey]);
+    const hanziRevisionSeen = id=>hanziSeen(id,brushedIds,history,memorizedIds,masteredIds,hanziLearningSnapshot?.account===hanziAccountKey?hanziLearningSnapshot.events:[]);
+    const hanziNoticeChanges=selectedSubject==='cql-hanzi'?HANZI_CHANGES.filter(c=>c.primary||hanziRevisionSeen(c.questionId)):[];
     const currentHistory = useMemo(() => {
         return history.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
     }, [history, currentSubjectQids]);
@@ -3238,11 +3255,12 @@ function App() {
                                     <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">已同步老师 12 月 4 日下午 16:36 的最终题库，234 条记录归并为 228 道题。原有学习进度自动迁移，无需重刷；旧版不再收录的题不计入当前题量。答案以老师最新题库为准。</p>
                                     <p className="text-xs text-amber-800 dark:text-amber-200">感谢加勒比水稻与 <a href="https://github.com/gforoosge" target="_blank" rel="noopener noreferrer" className="underline">gforoosge</a> 共同提供此次修正版。</p>
                                     <details className="rounded-xl border border-amber-200 p-3 dark:border-amber-900/60">
-                                        <summary className="cursor-pointer text-sm font-bold text-amber-900 dark:text-amber-200">答案 / 选项调整 · 已学过 {HANZI_CHANGES.filter(c=>hanziRevisionSeen(c.questionId)).length} 道，请重点复核</summary>
+                                        <summary className="cursor-pointer text-sm font-bold text-amber-900 dark:text-amber-200">答案变更 · {hanziNoticeChanges.length} 道（已学过 {hanziNoticeChanges.filter(c=>hanziRevisionSeen(c.questionId)).length} 道）</summary>
+                                        <p className="mt-2 text-xs text-amber-800 dark:text-amber-200">仅列出正确答案实际变化的题目；旧版冲突题仅在有学习记录证明曾接触该版本时显示。</p>
                                         <div className="mt-3 space-y-2">
-                                          {[...HANZI_CHANGES].sort((a,b)=>Number(hanziRevisionSeen(b.questionId))-Number(hanziRevisionSeen(a.questionId))).map(c=><article key={c.questionId} className="rounded-lg border border-amber-200/60 p-3 text-xs leading-6 text-amber-900 dark:border-amber-900/50 dark:text-amber-100">
+                                          {[...hanziNoticeChanges].sort((a,b)=>Number(hanziRevisionSeen(b.questionId))-Number(hanziRevisionSeen(a.questionId))).map(c=><article key={c.questionId} className="rounded-lg border border-amber-200/60 p-3 text-xs leading-6 text-amber-900 dark:border-amber-900/50 dark:text-amber-100">
                                             {hanziRevisionSeen(c.questionId)&&<p className="font-bold text-rose-700 dark:text-rose-300">此前已学习 · 请重点复核</p>}
-                                            <p className="font-semibold">{c.question}</p><p>旧版：{c.oldAnswer}</p><p>新版：<strong>{c.newAnswer}</strong>{c.optionChanged?'（选项有变化）':''}</p>
+                                            <p className="font-semibold">{c.question}</p><p>旧版：{c.oldAnswer}</p><p>新版：<strong>{c.newAnswer}</strong>{c.legacyQuestionId?'（旧版冲突答案）':''}</p>
                                           </article>)}
                                         </div>
                                     </details>

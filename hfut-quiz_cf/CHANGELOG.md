@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.40.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 考前无限突击全员开放与循环强化 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/137
+### 其他改动
+* fix(ci): 修复 PWA 升级测试历史版本选择 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/136
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.39.0...v5.40.0
+
 ## 5.39.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

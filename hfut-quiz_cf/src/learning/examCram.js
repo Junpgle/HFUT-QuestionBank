@@ -11,11 +11,11 @@ export function publicExamWindow(subject,now=Date.now(),exams=PUBLIC_EXAMS){
   })||null;
 }
 export function examAttempts(history,exam,ids){
-  const start=Date.parse(exam+'T00:00:00+08:00')-DAY,end=start+2*DAY;
+  const start=Date.parse(exam+'T00:00:00+08:00')-DAY;
   const seen=new Set();
   return [...(history||[])].filter(h=>{
     const t=Date.parse(h.timestamp);
-    if(h.source!=='exam-cram'||h.exam!==exam||!ids.has(h.questionId)||!h.id||seen.has(h.id)||!(t>=start&&t<end))return false;
+    if(h.source!=='exam-cram'||h.exam!==exam||!ids.has(h.questionId)||!h.id||seen.has(h.id)||!(t>=start))return false;
     seen.add(h.id);return true;
   }).sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)||String(a.id).localeCompare(String(b.id)));
 }
@@ -48,6 +48,6 @@ export function nextCramQuestion(ids,attempts,{wrongIds=new Set(),masteredIds=ne
   const pool=candidates.length?candidates:ids;
   const due=pool.filter(id=>{const s=stats.get(id);return s&&!s.correct&&n-s.last>=5;});
   if(due.length&&n%2===0)return due.sort((a,b)=>stats.get(a).last-stats.get(b).last)[0];
-  const priority=id=>{const s=stats.get(id);return (s&&!s.correct?8:0)+(wrongIds.has(id)?4:0)+(!brushedIds.has(id)?2:0)+(!masteredIds.has(id)?1:0);};
+  const priority=id=>{const s=stats.get(id);return (s&&!s.correct?8:0)+(wrongIds.has(id)?4:0)+(!brushedIds.has(id)?2:0)+(!masteredIds.has(id)?1:0)-Math.min(s?.streak||0,3);};
   return [...pool].sort((a,b)=>(stats.get(a)?.count||0)-(stats.get(b)?.count||0)||priority(b)-priority(a)||(stats.get(a)?.last??-1)-(stats.get(b)?.last??-1)||String(a).localeCompare(String(b)))[0];
 }

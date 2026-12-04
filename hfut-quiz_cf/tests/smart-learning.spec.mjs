@@ -498,7 +498,9 @@ test('favorite can be toggled during learning and recall without advancing the q
  for(let i=0;i<3;i++)await button(page,'已记忆，继续').click();
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect(remove).toBeVisible();
- await expect(button(page,'题库搜索 / 易混题')).toHaveCount(0);
+ // The compact toolbar keeps search visible to prevent layout shifts, but recall must not reveal answers.
+ await expect(button(page,'题库搜索 / 易混题')).toBeVisible();
+ await expect(button(page,'题库搜索 / 易混题')).toBeDisabled();
  await remove.focus();await page.keyboard.press('Space');
  await expect(add).toHaveAttribute('aria-pressed','false');
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();

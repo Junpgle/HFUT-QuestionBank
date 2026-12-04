@@ -22,6 +22,7 @@ on:
       - '.github/workflows/smart-learning.yml'
       - '.github/workflows/deploy-frontend.yml'
       - 'scripts/check-pwa-upgrade.sh'
+      - 'scripts/check-pwa-baseline.test.mjs'
   pull_request:
     paths:
       - 'questions/**'
@@ -43,6 +44,7 @@ on:
       - '.github/workflows/smart-learning.yml'
       - '.github/workflows/deploy-frontend.yml'
       - 'scripts/check-pwa-upgrade.sh'
+      - 'scripts/check-pwa-baseline.test.mjs'
   workflow_dispatch:
 concurrency:
   group: smart-learning-${{ github.event.pull_request.number || github.ref }}
@@ -109,6 +111,8 @@ jobs:
       - name: Verify smart-learning browser interactions
         working-directory: hfut-quiz_cf
         run: node "$RUNNER_TEMP/qbank-playwright/node_modules/@playwright/test/cli.js" test --config playwright.learning.config.mjs
+      - name: Verify PWA baseline selection
+        run: node --test scripts/check-pwa-baseline.test.mjs
       - name: Verify same-origin PWA upgrade and preserve local data
         run: bash scripts/check-pwa-upgrade.sh
       - name: Upload browser diagnostics

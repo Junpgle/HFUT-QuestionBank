@@ -1102,6 +1102,13 @@ test('mobile infinite cram correction dialog keeps submit reachable without rati
   await page.goto(url);
   await page.getByRole('button',{name:/^无限突击/}).click();
   await page.getByRole('button',{name:/正确选项甲/}).click();
+  const scroll=page.getByTestId('learning-content-scroll');
+  const footer=page.getByTestId('learning-mobile-footer');
+  await expect(footer).toBeVisible();
+  await expect.poll(async()=>{
+    const [content,bar]=await Promise.all([scroll.boundingBox(),footer.boundingBox()]);
+    return !!(content&&bar&&bar.height>0&&content.y+content.height<=bar.y+1);
+  }).toBeTruthy();
   await button(page,'反馈勘误').click();
   const dialog=page.getByRole('dialog',{name:'提交题目勘误'});
   await expect(dialog).toBeVisible();

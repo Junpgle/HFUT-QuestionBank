@@ -5,6 +5,7 @@ import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -810,6 +811,7 @@ function SmartLearningSession({
   const questionMotionKey=q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id+':'+sessionKey):'waiting';
   const questionMotionRef=useQuestionMotion(q?questionMotionKey:null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
   const questionScrollRef=useQuestionScrollReset(questionMotionKey);
+  const [mobileFooter,setMobileFooter]=useState(null);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
   const roundComplete=!cram&&!canEarlyRecall&&!waitingToday&&!shortToday;
@@ -889,8 +891,8 @@ function SmartLearningSession({
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
-        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 min-h-0 overflow-y-auto px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
-          <div ref={questionMotionRef} className="w-full max-w-5xl min-w-0 shrink-0 self-start space-y-2 pb-28 md:space-y-3 md:pb-8">
+        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
+          <div ref={questionMotionRef} className="w-full max-w-5xl min-w-0 shrink-0 self-start space-y-2 pb-4 md:space-y-3 md:pb-8">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
                 <AlertCircle size={15} className="shrink-0" aria-hidden="true"/>
@@ -907,6 +909,7 @@ function SmartLearningSession({
             {q?(
               <SmartLearningQuestion
                 key={questionMotionKey}
+                mobileFooter={mobileFooter}
                 q={q}
                 compareBank={compareBank}
                 attemptHistory={attemptHistory}
@@ -956,6 +959,8 @@ function SmartLearningSession({
             )}
           </div>
         </div>
+        {/* Keep the mobile rating controls outside the animated question scroll area. */}
+        <div ref={setMobileFooter} data-testid="learning-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>
       </div>
     </div>
   );
@@ -1045,7 +1050,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 }
 
 function SmartLearningQuestion({
-  compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
+  mobileFooter,compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,onSkip,
@@ -1284,11 +1289,11 @@ function SmartLearningQuestion({
           />
         )}
 
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40">
+        {mobileFooter&&createPortal(
           <div className="flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-3 w-full">
             {mobileControls}
-          </div>
-        </div>
+          </div>,mobileFooter
+        )}
 
         <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 gap-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">

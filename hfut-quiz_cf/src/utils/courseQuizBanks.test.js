@@ -16,19 +16,16 @@ test('刷题小站三份在架题库结构、题量、ID 和勘误定位',()=>{
     const raw=JSON.parse(readFileSync(new URL('../../public/'+subject.file,import.meta.url),'utf8'));
     const bank=parseCourseQuizBank(raw,subject);
     if(subject.id==='cql-hanzi'){
-      const disputed=bank[1].filter(q=>q.masteryEligible===false);
-      assert.equal(disputed.length,34);
-      assert.equal(bank[1].length,262);
-      assert.ok([119,122,140,167,266].every(id=>disputed.some(q=>q.id==='CQL-HANZI-'+id)));
-      assert.ok(Array.from({length:10},(_,i)=>257+i).every(id=>bank[1].some(q=>q.id==='CQL-HANZI-'+id)));
-      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-16').rawAnswer,[0]);
-      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-266').rawAnswer,[0,1,3,4]);
-      assert.ok([62,91,103,108].every(id=>!bank[1].some(q=>q.id==='CQL-HANZI-'+id)));
-      assert.ok([99,255,256].every(id=>bank[1].some(q=>q.id==='CQL-HANZI-'+id)));
-      assert.equal(bank[1].find(q=>q.id==='CQL-HANZI-99').masteryEligible,false);
-      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-256').rawAnswer,[0,1,3,4]);
-      assert.deepEqual(disputed.map(q=>q.id).sort(),[...NON_MASTERY_QUESTION_IDS].sort());
-      assert.ok(disputed.every(q=>q.explanation.includes('【学习通重复题答案对照｜不计掌握度】')));
+      assert.equal(bank[1].length,228);
+      assert.equal(new Set(bank[1].map(q=>q.id)).size,228);
+      assert.equal(bank[1].filter(q=>q.masteryEligible===false).length,0);
+      assert.equal(NON_MASTERY_QUESTION_IDS.size,0);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-46').rawAnswer,[1]);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-16').rawAnswer,[3]);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-99').rawAnswer,[1]);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-142').rawAnswer,[0,1,2,3,4]);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-140').rawAnswer,[0,2,3]);
+      assert.deepEqual(bank[1].find(q=>q.id==='CQL-HANZI-212').rawAnswer,[0]);
     }
     assert.equal(bank[1].length,subject.questionCount);
     total+=bank[1].length;

@@ -1,3 +1,4 @@
+import {HANZI_CHANGE_BY_ID,hanziSeen} from '../utils/hanziRevision.js';
 import {useStudyTimeTracker} from '../utils/studyTime';
 import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestionScrollReset} from '../utils/studyMotion';
 import {CompletionRing,AnimatedMetric} from './StudyCompletion';
@@ -1267,6 +1268,7 @@ function SmartLearningQuestion({
             motionManaged
             onSwipeQuestion={isHistory?navigateHistory:undefined}
             currentQ={shuffledQ}
+            revisionNotice={(hanziSeen(q.id,brushedIds,attemptHistory)||card?.firstSeen<Date.parse('2026-12-04T16:36:00+08:00'))?HANZI_CHANGE_BY_ID[q.id]:null}
             isQuiz={!isInspection&&!intro&&!relearning&&!(result==='forgot')&&!(q.masteryEligible===false&&result==='self')}
             suppressAnswerFeedback={q.masteryEligible===false&&result==='self'}
             isAnswered={show}

@@ -67,11 +67,12 @@ const communityProfileUrls = {
 };
 
 const upstreamSourceAuthors = [
+  { displayName: '加勒比水稻', role: '《走进汉字文化》修正版共同提供者', description: '与 gforoosge 共同提供老师 2026-12-04 16:36 的最终题库。', sources: [{label:'修正版题库',href:'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/public/cql-hanzi.json'}] },
   {
     displayName: 'gforoosge',
     profileUrl: 'https://github.com/gforoosge',
     role: '刷题小站上游题库作者',
-    description: '提供《走进汉字文化》《社会学与中国社会》基础题库。',
+    description: '提供《走进汉字文化》《社会学与中国社会》基础题库，并与加勒比水稻共同提供老师 12 月 4 日 16:36 最终修正版。',
     sources: [
       { label: 'banks-hfut', href: 'https://github.com/course-quiz-lab/banks-hfut' },
       { label: 'banks-universe', href: 'https://github.com/course-quiz-lab/banks-universe' },
@@ -579,9 +580,7 @@ export default function AboutPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{author.displayName}</h3>
-                    <a href={author.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
-                      {author.role} <ExternalLink size={11} aria-hidden="true" />
-                    </a>
+                    {author.profileUrl?<a href={author.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">{author.role} <ExternalLink size={11} aria-hidden="true"/></a>:<span className="text-xs text-slate-500 dark:text-slate-400">{author.role}</span>}
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-7 text-slate-500 dark:text-slate-400">{author.description}</p>

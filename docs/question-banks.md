@@ -24,7 +24,7 @@
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 254 题 · 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
 
-| 走进汉字文化 | 262 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
+| 走进汉字文化 | 228 题 · 教师 12/4 16:36 修正版 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
 
@@ -71,7 +71,7 @@
 
 2026-12-02，[lurunfan](https://github.com/lurunfan) 提供章节整理题库（277 题）与去年自测（435 条记录），经 PR #90 合并去重后，《走进汉字文化》共 262 题、34 道争议题。详见[核对记录](cql-hanzi-audit-2026-12-02.md)。
 
-当前三份在架题库共 1309 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，其中《走进汉字文化》《社会学与中国社会》的上游作者署名为 [gforoosge](https://github.com/gforoosge)；《就业指导》为 Excel 导入资料，不归属该账号。上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化另增 4 题，来自用户提供的超星学习通练习页，未声明开放许可，不继承上游 CC0-1.0。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化现有 262 题均附解析（其中 34 道争议题不计掌握度），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
+当前三份在架题库共 1275 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，其中《走进汉字文化》《社会学与中国社会》的上游作者署名为 [gforoosge](https://github.com/gforoosge)；《就业指导》为 Excel 导入资料，不归属该账号。上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化现已改用老师最终修正版（未声明开放许可，不继承上游 CC0-1.0）。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化现有 228 题均附解析或教师答案说明，另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
 
 ### 已下架题库
 
@@ -91,3 +91,6 @@
 - 六门新增智慧马院题库整理来源：[SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测；相关内容按 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md) 使用，详见[来源声明](../hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。该许可仅覆盖上游有权授权的内容。
 
 创新创业题库已迁移至 JSON：保留原始 ID、题型、题干、选项及答案，补充原空白解析，并保留原始工作簿作为校验依据。新增解析依据原题与标准答案编写，未逐题对照课件；存在疑问的答案标为待复核，不擅自变更。
+
+
+2026-12-04：加勒比水稻与 [gforoosge](https://github.com/gforoosge) 共同提供教师最终修正版，234 条记录归并为 228 题；旧版核对记录仅供历史参考。归并 6 个旧题号，28 道不再收录的旧题不进入当前题库。具体变更见 [修订映射](../hfut-quiz_cf/src/utils/hanziRevision.js)。

@@ -1,13 +1,14 @@
+import {canonicalHanziId} from './hanziRevision.js';
 export const FIELDS=['brushedIds','memorizedIds','masteredIds','wrongIds','favoriteIds'];
 export const isOfficial=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!id.startsWith('custom_');
-export const historyKey=h=>JSON.stringify([String(h?.id??''),String(h?.questionId??''),String(h?.timestamp??'')]);
+export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHanziId(h?.questionId)??''),String(h?.timestamp??'')]);
 const validHistory=h=>h&&isOfficial(h.questionId)&&typeof h.timestamp==='string'&&Number.isFinite(Date.parse(h.timestamp));
 export function normalizeProgress(input={},limit=Infinity){
   input=input||{};
   const out={};
-  for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial))].sort();
+  for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
   const map=new Map();
-  for(const h of Array.isArray(input.history)?input.history:[])if(validHistory(h)&&!map.has(historyKey(h)))map.set(historyKey(h),h);
+  for(const raw of Array.isArray(input.history)?input.history:[]){const h=raw?.questionId?{...raw,questionId:canonicalHanziId(raw.questionId)}:raw;if(validHistory(h)&&!map.has(historyKey(h)))map.set(historyKey(h),h);}
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
   return out;
 }
@@ -21,16 +22,21 @@ export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
   }
   return ops;
 }
+function canonicalOp(o){
+ if(FIELDS.includes(o.field)){const key=canonicalHanziId(o.key);return {...o,key,value:o.value===null?null:key};}
+ if(o.field==='history'){if(o.value!==null){const value={...o.value,questionId:canonicalHanziId(o.value.questionId)};return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
+ return o;
+}
 export function applyOps(input,ops,limit=Infinity){
   const out=normalizeProgress(input);
   const maps=Object.fromEntries([...FIELDS,'history'].map(k=>[k,new Map(out[k].map(v=>[k==='history'?historyKey(v):v,v]))]));
-  for(const o of ops){const m=maps[o.field];if(!m)continue;if(o.value===null)m.delete(o.key);else m.set(o.key,o.value);}
+  for(const raw of ops){const o=canonicalOp(raw);const m=maps[o.field];if(!m)continue;if(o.value===null)m.delete(o.key);else m.set(o.key,o.value);}
   for(const k of [...FIELDS,'history'])out[k]=[...maps[k].values()];
   return normalizeProgress(out,limit);
 }
 export function coalesceOps(...lists){
   const m=new Map();
-  for(const list of lists)for(const o of list||[])m.set(JSON.stringify([o.field,o.key]),o);
+  for(const list of lists)for(const raw of list||[]){const o=canonicalOp(raw);m.set(JSON.stringify([o.field,o.key]),o);}
   return [...m.values()];
 }
 export function acknowledgeOps(pending,ids){const ack=new Set(ids);return pending.filter(o=>!ack.has(o.id));}

@@ -31,6 +31,10 @@
 | [SaltGardenia](https://github.com/SaltGardenia) | 六门智慧马院题库的来源作者及上游项目维护者 | [HFUT-CS-Online 题库源文件](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)：思想道德与法治、马克思主义基本原理、中国近现代史纲要、习近平新时代中国特色社会主义思想概论、形势与政策、中华民族共同体概论。 |
 | [lurunfan](https://github.com/lurunfan) | 《走进汉字文化》章节题库整理版及去年自测资料提供者 | [PR #90](https://github.com/Junpgle/HFUT-QuestionBank/pull/90)：提供 277 道整理题、435 条去年自测记录，用于增量合并及争议答案核对。 |
 
+## 2026-12-04 教师最终修正版
+
+《走进汉字文化》16:36 修正版由 **加勒比水稻** 与 [gforoosge](https://github.com/gforoosge) 共同提供。
+
 ## 署名范围说明
 
 - 社区题库的公开署名以注册表中的 `contributor` 字段为准；自定义署名不自动推断为 GitHub 用户名。

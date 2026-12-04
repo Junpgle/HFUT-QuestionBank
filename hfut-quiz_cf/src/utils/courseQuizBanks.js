@@ -8,10 +8,12 @@ export const COURSE_QUIZ_BANKS=[
     "shortName": "走进汉字文化",
     "category": "公共课程",
     "icon": "✍️",
-    "questionCount": 262,
+    "questionCount": 228,
     "file": "cql-hanzi.json",
     "sourceUrl": "https://github.com/course-quiz-lab/banks-hfut/blob/main/src/走进汉字文化.json",
-    "sourceAuthor": "gforoosge"
+    "sourceAuthor": "加勒比水稻、gforoosge",
+    "sourceAuthors": ["加勒比水稻", "gforoosge"],
+    "revisionSource": "2026-12-04 16:36"
   },
   {
     "id": "cql-career",
@@ -37,7 +39,7 @@ export const COURSE_QUIZ_BANKS=[
   }
 ].map(course=>({
   ...course, courseQuizBank:true, lectures:[{id:1,name:'全部题目'}],
-  description:'刷题小站 · '+course.questionCount+' 道题 · 来源题库未划分章节',
+  description:course.id==='cql-hanzi'?'老师 12/4 16:36 修正版 · '+course.questionCount+' 道题':'刷题小站 · '+course.questionCount+' 道题 · 来源题库未划分章节',
   getChapters:bank=>bank[1]?.length?[{id:1,name:'全部题目'}]:[],
   getChapterName:()=> '全部题目',
 }));

@@ -24,3 +24,5 @@ test('reject unknown fields and custom IDs before write',()=>{
  assert.throws(()=>validateOps([{id:crypto.randomUUID(),field:'bad',key:'MG-1',value:null}]));
  assert.equal(validateOps(diffProgress({}, {wrongIds:['MG-1']})).length,1);
 });
+
+test('Hanzi alias canonicalization on backend avoids resurrecting removed favorite',async()=>{const {normalizeProgress,applyOps}=await import('./progress-merge.js');assert.deepEqual(normalizeProgress({brushedIds:['CQL-HANZI-62','CQL-HANZI-99']}).brushedIds,['CQL-HANZI-99']);assert.deepEqual(applyOps({favoriteIds:['CQL-HANZI-9']},[{field:'favoriteIds',key:'CQL-HANZI-255',value:null}]).favoriteIds,[]);});

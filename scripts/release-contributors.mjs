@@ -100,14 +100,17 @@ export function collectReleaseSourceAuthors({
 }={}){
  const names=[],seen=new Set();
  const appendNewBanks=(previous,current,defaultAuthor='')=>{
-  const oldIds=new Set(previous.filter(x=>x?.id).map(x=>x.id));
+  const oldBanks=new Map(previous.filter(x=>x?.id).map(x=>[x.id,x]));
   for(const bank of current){
-   if(!bank?.id||oldIds.has(bank.id)||Number(bank.questionCount)<=0)continue;
-   const author=sourceAuthorName(bank.sourceAuthor||defaultAuthor);
-   if(!author)continue;
-   const key=author.normalize('NFKC').toLocaleLowerCase();
-   if(seen.has(key))continue;
-   seen.add(key);names.push(author);
+   if(!bank?.id||Number(bank.questionCount)<=0)continue;
+   const prior=oldBanks.get(bank.id);
+   if(prior&&(!bank.revisionSource||prior.revisionSource===bank.revisionSource))continue;
+   const authors=Array.isArray(bank.sourceAuthors)?bank.sourceAuthors:[bank.sourceAuthor||defaultAuthor];
+   for(const raw of authors){
+    const author=sourceAuthorName(raw);if(!author)continue;
+    const key=author.normalize('NFKC').toLocaleLowerCase();if(seen.has(key))continue;
+    seen.add(key);names.push(author);
+   }
   }
  };
  appendNewBanks(previousCourseBanks,currentCourseBanks);

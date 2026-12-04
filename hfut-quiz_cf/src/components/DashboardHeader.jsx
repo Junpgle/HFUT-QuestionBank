@@ -1,4 +1,5 @@
 import {FullscreenButton} from './FullscreenButton';
+import {FeatureGuide,useFeatureGuide} from './FeatureGuide.jsx';
 import {
   AlertCircle,
   CheckCircle,
@@ -50,6 +51,7 @@ export function DashboardHeader(props) {
     }
   };
 
+  const searchGuide=useFeatureGuide('search',currentUser?.id,{autoShow:true});
   const displayName = currentUser?.username || '游客';
 
   return (
@@ -72,7 +74,18 @@ export function DashboardHeader(props) {
       </div>
       <div className="flex gap-2 md:gap-3 items-center">
         {syncMsg && <div className="px-3 py-2 rounded-xl border text-xs md:text-sm font-semibold flex items-center gap-2 bg-white shadow-sm dark:bg-slate-900 dark:border-slate-800" aria-live="polite">{syncStatus === 'success' && <CheckCircle size={14} className="text-green-600" />}{syncStatus === 'error' && <AlertCircle size={14} className="text-red-500" />}{syncStatus === 'uploading' && <Loader2 size={14} className="animate-spin text-blue-500" />}{syncStatus === 'downloading' && <DownloadCloud size={14} className="text-blue-500" />}<span className="text-slate-600 dark:text-slate-300">{syncMsg}</span></div>}
-        <button onClick={onToggleSearch} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title="搜索题目"><Search size={18} className="md:w-5 md:h-5" /></button>
+        <div className="relative">
+          <button type="button" aria-label="搜索题目" onClick={()=>{searchGuide.dismiss();onToggleSearch?.();}} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title="搜索题目"><Search size={18} className="md:w-5 md:h-5" /></button>
+          <FeatureGuide
+            visible={searchGuide.visible}
+            title="找题不用翻，试试搜索！"
+            description="支持搜索题干、选项和解析，也可按章节、题型、作答状态和收藏筛选。"
+            actionLabel="立即试试"
+            onAction={()=>{searchGuide.dismiss();onToggleSearch?.();}}
+            onDismiss={searchGuide.dismiss}
+            testId="guide-search"
+          />
+        </div>
         <FullscreenButton className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md hover:text-blue-600 transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" />
         {/* 🌗 日夜模式切换按钮 */}
         <button onClick={() => setThemeMode(nextModeMap[themeMode])} className="p-2 md:p-3 bg-white text-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all border border-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-blue-400" title={getThemeTitle()}>

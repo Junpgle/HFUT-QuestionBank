@@ -48,6 +48,6 @@ export function parseCourseQuizBank(raw,subject){
     const prefix='CQL-'+subject.id.slice(4).toUpperCase()+'-';
     if(!q?.id?.startsWith(prefix)||q.id!==prefix+q.sourceId||ids.has(q.id)||typeof q.question!=='string'||!q.question.trim()||!['single','multiple','judgment'].includes(q.type)||!Array.isArray(q.options)||!q.options.length||q.options.some(o=>typeof o!=='string'||!o.trim())||!Array.isArray(q.rawAnswer)||!q.rawAnswer.length||q.rawAnswer.some(a=>!Number.isInteger(a)||a<0||a>=q.options.length)||new Set(q.rawAnswer).size!==q.rawAnswer.length||(q.type!=='multiple'&&q.rawAnswer.length!==1)||q.lectureId!==1)throw Error('题目结构无效：'+q?.id);
     ids.add(q.id);
-    return withMemoryKeywords({...q,explanation:q.explanation||'暂无解析',sourceUrl:q.sourceUrl??subject.sourceUrl,sourceAuthor:q.sourceAuthor??subject.sourceAuthor,sourceLicense:q.sourceLicense??'CC0-1.0'},subject.id,q.memoryKeywords);
+    return withMemoryKeywords({...q,explanation:q.explanation||'暂无解析',sourceUrl:q.sourceUrl??subject.sourceUrl,sourceAuthor:q.sourceAuthor??subject.sourceAuthor,sourceLicense:q.sourceLicense??'CC0-1.0'},subject.id,q.explanationCorrection ? undefined : q.memoryKeywords);
   })};
 }

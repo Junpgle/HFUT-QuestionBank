@@ -60,7 +60,7 @@ export const parseEnglishCultureJson = (data) => {
       explanationCorrection: q.explanationCorrection,
       category: categoryName,
       lectureId: chId,
-    },'english-culture',q.memoryKeywords));
+    },'english-culture',q.explanationCorrection ? undefined : q.memoryKeywords));
   }
 
   return chapters;
@@ -110,7 +110,7 @@ export const parseHgdmyMaogaiJson = (data) => {
       explanationCorrection: q.explanationCorrection,
       category: '全部题目',
       lectureId: 1,
-    },'hgdmy-maogai',q.memoryKeywords));
+    },'hgdmy-maogai',q.explanationCorrection ? undefined : q.memoryKeywords));
   }
 
   return { '1': list };
@@ -215,7 +215,7 @@ export const parseMaogaiJson = (data) => {
       explanationCorrection: q.explanationCorrection,
       category: chapterMap[chKey] || `第${chKey}章`,
       lectureId: chId,
-    },'maogai',q.memoryKeywords));
+    },'maogai',q.explanationCorrection ? undefined : q.memoryKeywords));
   }
 
   return chapters;

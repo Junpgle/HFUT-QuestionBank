@@ -1,3 +1,4 @@
+import {decodeCorrection,CORRECTION_TYPES} from '../hfut-quiz_cf/src/utils/correctionContract.js';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -29,7 +30,14 @@ function readPR(branch){
 function publicSection(r,old){
  // Indent all user text to render it as plain code rather than executable links or mentions.
  const block=s=>String(s).split(/\r?\n/).map(l=>'    '+l).join('\n');
- return '### '+r.question_id+'\n\n贡献者：'+r.contributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n原解析：\n\n'+block(old)+'\n\n建议解析：\n\n'+block(r.proposed)+'\n';
+ const typed=decodeCorrection(r.proposed);
+ if(typed){
+  const labels={answer:'答案',explanation:'解析',stem:'题干',options:'选项'};
+  const display=(key,value)=>key==='answer'&&Array.isArray(value)?value.map(i=>String.fromCharCode(65+i)+'（'+old.options[i]+'）').join('、'):key==='options'?value.map((x,i)=>String.fromCharCode(65+i)+'. '+x).join('\n'):String(value);
+  const sections=Object.entries(typed.changes).map(([k,v])=>'原'+labels[k]+'：\n\n'+block(display(k,old[k]))+'\n\n建议'+labels[k]+'：\n\n'+block(display(k,v)));
+  return '### '+r.question_id+' · '+CORRECTION_TYPES[typed.kind]+'\n\n贡献者：'+r.contributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n'+sections.join('\n\n')+'\n'+(typed.kind==='answer'||typed.kind==='question'?'\n请人工核对保留的解析与答案、题面是否一致，必要时同步修改；不能仅凭投稿覆盖考试来源答案。\n':'');
+ }
+ return '### '+r.question_id+' · 解析勘误\n\n贡献者：'+r.contributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n原解析：\n\n'+block(old)+'\n\n建议解析：\n\n'+block(r.proposed)+'\n';
 }
 async function reconcile(rows,pr){
  if(pr.state==='MERGED'){
@@ -67,16 +75,16 @@ async function processBatch(rows){
   git(['switch','-c',branch]);
   writeFileSync(path,serializeBank(data,before));
   git(['add','--',path]);
-  git(['commit','-m','fix(banks): review '+subject+' explanation corrections']);
+  git(['commit','-m','fix(banks): review '+subject+' question corrections']);
   await check();
   git(['push','origin','HEAD:refs/heads/'+branch]);
  }
  const dir=mkdtempSync(join(tmpdir(),'qbank-corrections-'));
  try{
   const body=join(dir,'body.md');
-  writeFileSync(body,'## 用户勘误（待人工审核）\n\n本 PR 由工作流生成，未自动核实知识正确性。仅修改解析与公开署名，不修改答案、题干、ID 或其他文件。请核对教材及依据，必要时编辑或关闭 PR；不要自动合并。\n\n'+sections.join('\n'));
+  writeFileSync(body,'## 用户勘误（待人工审核）\n\n本 PR 由工作流生成，未自动核实知识正确性。根据勘误类型修改对应字段与公开署名；不修改 ID、题型、章节、来源、掌握度或其他文件。答案及题面勘误必须核对课程原始评分依据和解析一致性。请核对教材及依据，必要时编辑或关闭 PR；不要自动合并。\n\n'+sections.join('\n'));
   await check();
-  gh(['pr','create','--base','main','--head',branch,'--title','fix(banks): '+subject+' 解析勘误（'+valid.length+'题）','--body-file',body]);
+  gh(['pr','create','--base','main','--head',branch,'--title','fix(banks): '+subject+' '+(new Set(valid.map(r=>decodeCorrection(r.proposed)?.kind||'explanation')).size===1?CORRECTION_TYPES[decodeCorrection(valid[0].proposed)?.kind||'explanation']:'综合勘误')+'（'+valid.length+'题）','--body-file',body]);
   const pr=readPR(branch);if(!pr)throw Error('PR not found after creation');
   await reconcile(valid,pr);
  }finally{rmSync(dir,{recursive:true,force:true});}

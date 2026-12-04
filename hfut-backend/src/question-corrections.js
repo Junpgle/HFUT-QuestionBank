@@ -1,3 +1,4 @@
+import {validateTypedCorrection,encodeCorrection,correctionKind,CORRECTION_PREFIX} from '../../hfut-quiz_cf/src/utils/correctionContract.js';
 import {supplementBelongs} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
 // Corrections are private until an explicitly authorized public PR is opened.
@@ -17,12 +18,17 @@ export function validateCorrection(b,communityRegistered=false){
  if(!b||typeof b.questionId!=='string'||b.publishConsent!==true)return null;
  if(!(Object.hasOwn(correctionIds,b.subject)&&(correctionIds[b.subject].test(b.questionId)||supplementBelongs(b.subject,b.questionId)))&&!(communityRegistered&&(communityQuestionBelongs(b.subject,b.questionId)||supplementBelongs(b.subject,b.questionId))))return null;
  const stem=clean(b.stem,8000),original=clean(b.original,20000),proposed=clean(b.proposed,5000),reason=clean(b.reason,1000),alias=clean(b.contributor,24);
- if(!stem||original===null||!proposed||!reason||alias===null||proposed===original||!publicText(proposed)||!publicText(reason))return null;
+ if(!stem||original===null||!reason||alias===null||!publicText(reason))return null;
+ let saved=proposed;
+ if(b.correction!==undefined){
+  const typed=validateTypedCorrection(b.correction,stem,original);if(!typed)return null;
+  saved=encodeCorrection(typed);if(saved.length>125000)return null;
+ }else if(!proposed||proposed===original||!publicText(proposed)||proposed.startsWith(CORRECTION_PREFIX))return null;
  if(alias&&(!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias)||/\d{8,}/.test(alias)))return null;
- return {stem,original,proposed,reason,contributor:alias||'匿名用户'};
+ return {stem,original,proposed:saved,reason,contributor:alias||'匿名用户'};
 }
 async function readBody(c){
- const body=await c.req.text();if(body.length>64000)throw Error('body too large');return JSON.parse(body);
+ const body=await c.req.text();if(body.length>160000)throw Error('body too large');return JSON.parse(body);
 }
 async function isJob(c){
  const secret=c.env.QBANK_CORRECTION_SECRET,provided=c.req.header('Authorization')||'';
@@ -46,7 +52,7 @@ export function registerCorrectionRoutes(app){
   }catch{return send(c,{error:'暂时无法提交勘误，请稍后重试'},503);}
  });
  app.get('/api/question-corrections',async c=>{
-  try{const r=await c.env.DB.prepare('SELECT id,subject,question_id,stem,contributor,status,pr_number,created_at FROM QuestionCorrections WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(c.get('user')?.id).all();return send(c,{items:r.results||[]});}
+  try{const r=await c.env.DB.prepare('SELECT id,subject,question_id,stem,contributor,status,pr_number,created_at,proposed FROM QuestionCorrections WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(c.get('user')?.id).all();return send(c,{items:(r.results||[]).map(({proposed,...row})=>({...row,kind:correctionKind(proposed)}))});}
   catch{return send(c,{error:'暂时无法读取勘误'},503);}
  });
  app.post('/api/question-corrections/cancel',async c=>{

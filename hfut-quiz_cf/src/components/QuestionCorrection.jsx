@@ -1,7 +1,7 @@
 import {CORRECTION_TYPES,correctionSnapshot,isObjective,validateTypedCorrection,publicCorrectionText} from '../utils/correctionContract.js';
 import {supplementSubject} from '../utils/supplementIds.js';
-import {useEffect,useRef,useState} from 'react';
-import {Flag,CheckCircle2} from 'lucide-react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {Flag,CheckCircle2,X} from 'lucide-react';
 import {api} from '../api';
 import {getQuestionSubjectId} from '../utils/questionId.js';
 import {defaultCorrectionName,correctionAttribution} from '../utils/correctionAttribution.js';
@@ -15,6 +15,17 @@ export function QuestionCorrection({question}){
 function CorrectionForm({question,user}){
  const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
  const [kind,setKind]=useState('explanation'),[answer,setAnswer]=useState(()=>[...(question.rawAnswer||[])]),[answerText,setAnswerText]=useState(()=>String(question.options?.[0]||'')),[stem,setStem]=useState(question.question),[options,setOptions]=useState(()=>[...(question.options||[])]);
+ const dialogRef=useRef(null);
+ useLayoutEffect(()=>{
+  if(!open||!user)return;
+  const dialog=dialogRef.current;
+  if(!dialog)return;
+  if(!dialog.open)dialog.showModal();
+  const viewport=window.visualViewport;
+  const resize=()=>{if(viewport){dialog.style.setProperty('--correction-viewport-height',viewport.height+'px');dialog.style.setProperty('--correction-viewport-top',viewport.offsetTop+'px');}};
+  resize();viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);
+  return ()=>{viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);if(dialog.open)dialog.close();};
+ },[open,!!user]);
  const baseline=correctionSnapshot(question),objective=isObjective(question.type),canEditOptions=['single','multiple'].includes(question.type);
  const showAnswer=kind==='answer'||kind==='both',showExplanation=kind==='explanation'||kind==='both';
  const original=(question.explanation||'暂无解析').trim();
@@ -23,7 +34,7 @@ function CorrectionForm({question,user}){
  const validProposal=kind==='explanation'?!!proposed.trim()&&proposed.trim()!==original&&publicCorrectionText(proposed.trim()):!!correction;
  const attribution=correctionAttribution(name,anonymous);
  const submit=async e=>{
-  e.preventDefault();if(busy||!consent||!user||attribution.error||!validProposal)return;
+  e.preventDefault();if(busy||!consent||!user||attribution.error||!validProposal||!reason.trim())return;
   setBusy(true);setMessage('');
   try{
    const result=await api.request('/question-corrections','POST',{subject:getQuestionSubjectId(question.id),questionId:question.id,stem:question.question,original,...(kind==='explanation'?{proposed:proposed.trim()}:{correction}),reason:reason.trim(),contributor:attribution.contributor,publishConsent:consent});
@@ -37,8 +48,13 @@ function CorrectionForm({question,user}){
    {question.explanationCorrection?.contributor?<span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><CheckCircle2 size={14}/> 感谢 {question.explanationCorrection.contributor} 帮助勘误</span>:<span className="text-slate-500 dark:text-slate-400">答案、题面及解析均可反馈勘误。</span>}
    <button type="button" className={action+' inline-flex items-center gap-1'} onClick={()=>setOpen(v=>!v)} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>
   </div>
-  {open&&(!user?<p>请先登录后提交勘误。</p>:<form onSubmit={submit} onKeyDown={e=>e.stopPropagation()} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 sm:p-4 space-y-3">
-    <p className="font-semibold text-sm">提交题目勘误</p>
+  {open&&(!user?<p>请先登录后提交勘误。</p>:<dialog ref={dialogRef} aria-label="提交题目勘误" className="qbank-correction-dialog qbank-native-dialog rounded-2xl bg-white text-slate-800 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();if(!busy)setOpen(false);}} onKeyDown={e=>e.stopPropagation()}>
+    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+    <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+      <h2 className="font-semibold text-base">提交题目勘误</h2>
+      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+    </header>
+    <div data-testid="correction-form-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-3 px-4 py-3 text-sm">
     <fieldset className="space-y-2"><legend className="font-medium">勘误类型</legend><div className="grid grid-cols-2 gap-2">{Object.entries(CORRECTION_TYPES).map(([k,label])=><label key={k} className={'flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer '+(kind===k?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input type="radio" name="correction-kind" checked={kind===k} onChange={()=>{setKind(k);setConsent(false);}} disabled={busy}/>{label}</label>)}</div></fieldset>
     {showAnswer&&<fieldset className="space-y-2"><legend className="font-medium">建议正确答案</legend>
      {objective?<><p className="text-slate-500 dark:text-slate-400">原答案：{baseline.answer.map(i=>String.fromCharCode(65+i)+' · '+baseline.options[i]).join('；')}</p>{baseline.options.map((o,i)=><label key={i} className={'flex items-start gap-2 rounded-lg border p-2 '+(answer.includes(i)?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input className="mt-0.5" type={question.type==='multiple'?'checkbox':'radio'} name={question.type==='multiple'?undefined:'correction-answer'} checked={answer.includes(i)} onChange={()=>setAnswer(v=>question.type==='multiple'?(v.includes(i)?v.filter(x=>x!==i):[...v,i]):[i])}/><span className="min-w-0 break-words">{String.fromCharCode(65+i)}. {o}</span></label>)}</>:<textarea className={field} rows={4} required maxLength={12000} value={answerText} onChange={e=>setAnswerText(e.target.value)} placeholder="填写完整参考答案"/>}
@@ -55,9 +71,13 @@ function CorrectionForm({question,user}){
     </div>
     <p className="text-slate-500 dark:text-slate-400 leading-relaxed">审核通过前不会修改正式题库。建议、理由和所选署名方式会自动提交到公开的 GitHub PR，审核通过后会在答案解析旁显示贡献者。请勿填写真实姓名、邮箱、学号、电话、他人信息、链接或无权公开的资料。公开记录可能被第三方复制，无法保证彻底删除。</p>
     <label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/>{anonymous?'我单独同意将本次勘误内容以匿名方式提交给 GitHub 并公开展示（可能在境外处理）。':'我单独同意将本次勘误内容及当前署名提交给 GitHub 并公开展示（可能在境外处理）。'}</label>
-    <button disabled={busy||!consent||!validProposal||!reason.trim()||!!attribution.error} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
-  </form>)}
-  {message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
+    </div>
+    <footer className="shrink-0 space-y-2 border-t border-slate-200 px-4 py-3 dark:border-slate-700">
+      {message&&!sent&&<p role="alert" className="text-xs text-red-600 dark:text-red-400">{message}</p>}
+      <button disabled={busy||!consent||!validProposal||!reason.trim()||!!attribution.error} type="submit" className="w-full min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
+    </footer>
+  </form></dialog>)}
+  {!open&&message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
  </div>;
 }
 const statuses={pending:'待处理',processing:'正在生成 PR',review:'待人工审核',merged:'已采纳（随正式版本发布）',closed:'PR 已关闭',conflict:'题库已更新或无法匹配，需重新核对',cancelled:'已撤回'};

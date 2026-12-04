@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import SmartLearning from '../src/components/SmartLearning';
-import {api} from '../src/api';
 import {QuizSidebar} from '../src/components/QuizSidebar';
 import {QuizNavControls} from '../src/components/QuizNavControls';
 import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
@@ -17,17 +16,6 @@ import '../src/index.css';
 import {useQuestionScrollReset} from '../src/utils/studyMotion';
 import {installPointerGuard} from '../src/utils/pointerGuard.js';
 installPointerGuard();
-// Only in this regression fixture: never submit a real public correction.
-if(new URLSearchParams(location.search).has('correction-fixture')){
-  window.__correctionRequests=[];
-  const original=api.request.bind(api);
-  api.request=(path,method,body,...rest)=>{
-    if(path==='/question-corrections'&&method==='POST'){
-      window.__correctionRequests.push(body);return Promise.resolve({success:true});
-    }
-    return original(path,method,body,...rest);
-  };
-}
 const bank={1:[
 {id:'MG-1',type:'single',question:'测试单选：首题',options:['正确选项甲','错误选项乙'],rawAnswer:[0],explanation:'测试解析甲',category:'第一章'},
 {id:'MG-2',type:'multiple',question:'测试多选：第二题',options:['正确选项丙','正确选项丁','错误选项戊'],rawAnswer:[0,1],explanation:'测试解析丙',category:'第一章'},

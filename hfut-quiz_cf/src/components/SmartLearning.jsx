@@ -255,7 +255,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
     setActive(false);setTask(null);setInspectId(null);setHistoryIndex(null);setCramExam(window.date);
   }
   if(cramExam){
-    return <ExamCram key={subject+':'+cramExam} subject={subject} subjectName={subjectName} exam={cramExam} questionsInScope={cramQuestions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
+    return <ExamCram key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} exam={cramExam} questionsInScope={cramQuestions} bank={bank} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
   }
   const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
@@ -792,7 +792,7 @@ function SmartLearningSession({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onExit,onDone,onSkip,
+  onAnswer,onExit,onDone,onSkip,cram=null,sessionKey='',
 }){
   useEffect(()=>{
     const onKey=e=>{
@@ -806,12 +806,12 @@ function SmartLearningSession({
   },[busy,onExit,canPrev,canNext,onPrev,onNext]);
 
   const waitingToday=waitUntil!=null&&localDay(waitUntil)===localDay(now)&&waitUntil>now;
-  const questionMotionKey=q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id):'waiting';
+  const questionMotionKey=q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id+':'+sessionKey):'waiting';
   const questionMotionRef=useQuestionMotion(q?questionMotionKey:null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
   const questionScrollRef=useQuestionScrollReset(questionMotionKey);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
-  const roundComplete=!canEarlyRecall&&!waitingToday&&!shortToday;
+  const roundComplete=!cram&&!canEarlyRecall&&!waitingToday&&!shortToday;
 
   return (
     <div data-wide-study="learning" className="h-[100dvh] flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
@@ -830,7 +830,16 @@ function SmartLearningSession({
         </div>
 
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden p-4 gap-4">
-          {plan&&(
+          {cram&&(
+            <div className="shrink-0 space-y-2.5" data-testid="learning-cram-progress">
+              <div className="px-1 flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400"><span>无限突击 · 循环进度</span><span>第 {cram.round} 轮</span></div>
+              <div className="grid gap-2">
+                {[['累计作答',cram.total],['题目覆盖',`${cram.covered} / ${cram.scopeTotal}`],['记忆通过率',cram.total?Math.round(cram.correct/cram.total*100)+'%':'—'],['待强化',`${cram.weak} 题`],['本次时长',`${Math.floor(cram.elapsed/60)} 分钟`]].map(([label,val])=><div key={label} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/50"><span className="font-medium text-slate-500 dark:text-slate-400">{label}</span><span className="font-bold tabular-nums">{val}</span></div>)}
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="突击覆盖率" aria-valuemin={0} aria-valuemax={Math.max(1,cram.scopeTotal)} aria-valuenow={cram.covered}><div className="h-full rounded-full bg-indigo-500 transition-all" style={{width:(cram.scopeTotal?100*cram.covered/cram.scopeTotal:0)+'%'}}/></div>
+            </div>
+          )}
+          {plan&&!cram&&(
             <div className="shrink-0 space-y-2.5" data-testid="learning-daily-progress">
               <div className="px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">{sprint?'加学新题 · 今日进度':'今日进度'}</div>
               <div className="grid grid-cols-1 gap-2">
@@ -849,11 +858,11 @@ function SmartLearningSession({
               </div>
             </div>
           )}
-          {questionGrid.length>0&&<LearningQuestionGrid entries={questionGrid} currentId={q?.id} busy={busy} onSelect={onSelectGrid} showLearned={showLearnedGrid} onToggleLearned={onToggleLearnedGrid} olderCount={olderLearnedCount}/>}
+          {questionGrid.length>0&&<LearningQuestionGrid entries={questionGrid} currentId={q?.id} busy={busy} onSelect={onSelectGrid} showLearned={showLearnedGrid} onToggleLearned={onToggleLearnedGrid} olderCount={olderLearnedCount} cram={Boolean(cram)}/>}
         </div>
 
         <div className="shrink-0 p-4 border-t border-slate-100 text-xs text-center text-slate-400 dark:border-slate-800 dark:text-slate-500">
-          智能学习模式
+          {cram?'智能学习 · 无限突击':'智能学习模式'}
         </div>
       </aside>
 
@@ -870,10 +879,10 @@ function SmartLearningSession({
             <RotateCcw size={20} aria-hidden="true"/>
           </button>
           <span className="font-bold text-sm text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-            智能学习
+            {cram?'无限突击':'智能学习'}
           </span>
           <div className="flex items-center gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">待学 {due+shortToday}</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${due+shortToday}`}</span>
             <FullscreenButton className="p-2 -mr-2 text-slate-600 dark:text-slate-300" size={20} />
           </div>
         </div>
@@ -896,7 +905,7 @@ function SmartLearningSession({
 
             {q?(
               <SmartLearningQuestion
-                key={(isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id}
+                key={questionMotionKey}
                 q={q}
                 compareBank={compareBank}
                 attemptHistory={attemptHistory}
@@ -906,6 +915,7 @@ function SmartLearningSession({
                 chapterOptions={chapterOptions}
                 task={task}
                 card={card}
+                cram={cram}
                 shuffleOptions={shuffleOptions}
                 now={now}
                 busy={busy}
@@ -927,10 +937,10 @@ function SmartLearningSession({
               <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 shadow-sm border border-slate-200 text-center dark:bg-slate-900 dark:border-slate-800">
                 {roundComplete?<CompletionRing/>:<div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><Clock size={28} aria-hidden="true"/></div>}
                 <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">
-                  {canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
+                  {cram?'当前范围没有可突击题目':canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 leading-relaxed [text-wrap:pretty]">
-                  {canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':plan?.backlogRemaining>0?'还有 '+plan.backlogRemaining+' 道未完成新题已分摊到后续日期。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
+                  {cram?'请返回智能学习调整学习范围或跳过设置。':canEarlyRecall?(waitingToday?'建议间隔还剩约 '+waitLabel+'，也可立即巩固；过早的重复答对可能不增加强化次数。':'还有待巩固题目，可直接继续学习，无需等待。'):waitingToday?'约 '+waitLabel+' 后自动继续。':shortToday?'仍有今日待巩固题目，返回计划可查看学习状态。':plan?.backlogRemaining>0?'还有 '+plan.backlogRemaining+' 道未完成新题已分摊到后续日期。':pending?'剩余巩固题已安排在后续学习日。':'已自动安排后续复习。'}
                 </p>
                 {roundComplete&&<div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
                   <AnimatedMetric label="今日已巩固新题" value={todayStrengthened}/>
@@ -950,7 +960,7 @@ function SmartLearningSession({
   );
 }
 
-function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onToggleLearned,olderCount}){
+function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onToggleLearned,olderCount,cram=false}){
   const scrollRef=useRef(null),currentRef=useRef(null);
   const currentIndex=entries.findIndex(entry=>entry.id===currentId);
   const gridRef=useMovingQuestionIndicator(currentId+':'+currentIndex+':'+entries.length);
@@ -977,9 +987,9 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
     deferred:{label:'次日继续',tone:'bg-slate-50 text-slate-600 border-slate-400 border-dashed dark:bg-slate-900 dark:text-slate-300 dark:border-slate-500',fill:'bg-slate-200 dark:bg-slate-700'}
   };
   return (
-    <section aria-label="今日学习题号" className="flex flex-col flex-1 min-h-0 gap-2.5 overflow-hidden">
+    <section aria-label={cram?'突击题号':'今日学习题号'} className="flex flex-col flex-1 min-h-0 gap-2.5 overflow-hidden">
       <div className="shrink-0 flex items-center justify-between px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
-        <span>{showLearned?'今日及已学题目':'今日题目'}</span><span className="tabular-nums">{entries.length} 题</span>
+        <span>{cram?'突击题目':showLearned?'今日及已学题目':'今日题目'}</span><span className="tabular-nums">{entries.length} 题</span>
       </div>
       <div ref={scrollRef} data-testid="learning-question-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 -mx-1 [scrollbar-width:thin]">
       <div ref={gridRef} className="relative grid grid-cols-5 gap-2 qbank-question-grid">
@@ -1006,7 +1016,7 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
       </div>
       </div>
       {olderCount>0&&<button type="button" onClick={onToggleLearned} aria-expanded={showLearned} className="shrink-0 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-800">{showLearned?'仅显示今日题目':'查看此前已学题目（'+olderCount+'）'}</button>}
-      <p className="shrink-0 px-1 text-[10px] text-slate-400 dark:text-slate-500">已学题可点击查看，未学题由智能学习安排。</p>
+      <p className="shrink-0 px-1 text-[10px] text-slate-400 dark:text-slate-500">{cram?'已答题可点击回顾，下一题由突击调度安排。':'已学题可点击查看，未学题由智能学习安排。'}</p>
     </section>
   );
 }
@@ -1035,7 +1045,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 
 function SmartLearningQuestion({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
-  q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,
+  q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,onSkip,
 }){
@@ -1223,7 +1233,7 @@ function SmartLearningQuestion({
 
   return (
     <>
-      <QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>
+      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-indigo-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
 
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(

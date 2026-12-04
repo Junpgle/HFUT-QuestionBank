@@ -9,6 +9,8 @@ import {DashboardHeader} from '../src/components/DashboardHeader';
 import {DashboardMainContentShell} from '../src/components/DashboardMainContentShell';
 import {StudyCompletion} from '../src/components/StudyCompletion';
 import {DashboardSearchPanel} from '../src/components/DashboardSearchPanel';
+import {QuestionBankBrowse} from '../src/components/QuestionBankBrowse';
+import {FeatureGuide,useFeatureGuide} from '../src/components/FeatureGuide.jsx';
 import {UpdateNoticeModal} from '../src/components/UpdateNoticeModal';
 import '../src/index.css';
 import {useQuestionScrollReset} from '../src/utils/studyMotion';
@@ -86,6 +88,25 @@ function DashboardFixture(){
     <DashboardMainContentShell><div style={{minHeight:1500}}>课程练习内容</div></DashboardMainContentShell>
   </DashboardPage>;
 }
+function BrowseFixture(){
+  const [favoriteIds,setFavoriteIds]=useState(new Set());
+  function toggleFavorite(id){setFavoriteIds(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next;});}
+  return <div className="h-screen w-full"><QuestionBankBrowse bank={bank} subject={subject} subjectName="测试题库" user={{id:'guide-test-user'}} favoriteIds={favoriteIds} wrongIds={empty} masteredIds={empty} attemptHistory={[]} onToggleFavorite={toggleFavorite} onBack={()=>{}}/></div>;
+}
+function ContextGuidesFixture(){
+  const wrongGuide=useFeatureGuide('wrong-notebook','guide-test-user');
+  const favoriteGuide=useFeatureGuide('favorite-notebook','guide-test-user');
+  return <div className="min-h-screen p-4">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={wrongGuide.showOnce}>模拟答错</button>
+      <button type="button" onClick={favoriteGuide.showOnce}>模拟收藏</button>
+    </div>
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
+      <FeatureGuide variant="toast" visible={wrongGuide.visible} title="错题会自动收录" description="答错的题目会进入「错题攻坚」，回到课程主页即可集中复习。" actionLabel="知道了" onAction={wrongGuide.dismiss} onDismiss={wrongGuide.dismiss} testId="guide-wrong"/>
+      <FeatureGuide variant="toast" visible={favoriteGuide.visible} title="收藏的题目可以集中复习" description="收藏会在课程主页的「我的收藏」中统一展示，适合整理考前重点。" actionLabel="知道了" onAction={favoriteGuide.dismiss} onDismiss={favoriteGuide.dismiss} testId="guide-favorite"/>
+    </div>
+  </div>;
+}
 function MotionFixture(){
   const [results,setResults]=useState(bank[1].slice(0,3)),[open,setOpen]=useState(false);
   const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true});
@@ -97,4 +118,4 @@ function MotionFixture(){
   </div>;
 }
 const params=new URLSearchParams(location.search);
-createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('motion-fixture')?<MotionFixture/>:params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:<Fixture/>}</React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('motion-fixture')?<MotionFixture/>:params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:params.has('browse')?<BrowseFixture/>:params.has('guide-actions')?<ContextGuidesFixture/>:<Fixture/>}</React.StrictMode>);

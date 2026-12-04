@@ -54,10 +54,11 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,selec
   </dialog>;
 }
 
-export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[]}){
+export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[],disabled=false}){
   const [open,setOpen]=useState(false);
+  useEffect(()=>{if(disabled)setOpen(false);},[disabled]);
   return <>
-    <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title="题库搜索 / 易混题" className={buttonClass} onClick={()=>setOpen(true)}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
-    {open&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
+    <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title={disabled?'作答后可搜索题库 / 对比易混题':'题库搜索 / 易混题'} disabled={disabled} className={buttonClass+' min-h-9 disabled:opacity-40 disabled:cursor-not-allowed'} onClick={()=>{if(!disabled)setOpen(true);}}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
+    {open&&!disabled&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
   </>;
 }

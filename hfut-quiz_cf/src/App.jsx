@@ -51,6 +51,7 @@ import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {AutoMasterNoticeToast} from './components/AutoMasterNoticeToast';
+import {FeatureGuide,useFeatureGuide} from './components/FeatureGuide.jsx';
 import {
     BANK_CACHE_VERSION,
     CURRENT_APP_VERSION,
@@ -113,6 +114,8 @@ function App() {
     const starNotice=useStarNotice();
     const initialUser = api.getCurrentUser();
     const [currentUser, setCurrentUser] = useState(initialUser);
+    const wrongGuide=useFeatureGuide('wrong-notebook',currentUser?.id);
+    const favoriteGuide=useFeatureGuide('favorite-notebook',currentUser?.id);
     const [showLoginScreen, setShowLoginScreen] = useState(false);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -276,6 +279,7 @@ function App() {
 
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
+        if (!favoriteIds.has(questionId)) favoriteGuide.showOnce();
         setFavoriteIds(prev => {
             const next = new Set(prev);
             if (next.has(questionId)) next.delete(questionId);
@@ -2827,6 +2831,7 @@ function App() {
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
+        if (!isCorrect) wrongGuide.showOnce();
         // Source-conflict questions do not feed automatic memory/mastery evidence.
         if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));
@@ -3839,6 +3844,28 @@ function App() {
                 notice={autoMasterNotice}
                 onDismiss={() => setAutoMasterNotice(null)}
             />
+            <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
+                <FeatureGuide
+                    variant="toast"
+                    visible={wrongGuide.visible}
+                    title="错题会自动收录"
+                    description="答错的题目会进入「错题攻坚」，回到课程主页即可集中复习。"
+                    actionLabel="知道了"
+                    onAction={wrongGuide.dismiss}
+                    onDismiss={wrongGuide.dismiss}
+                    testId="guide-wrong"
+                />
+                <FeatureGuide
+                    variant="toast"
+                    visible={favoriteGuide.visible}
+                    title="收藏的题目可以集中复习"
+                    description="收藏会在课程主页的「我的收藏」中统一展示，适合整理考前重点。"
+                    actionLabel="知道了"
+                    onAction={favoriteGuide.dismiss}
+                    onDismiss={favoriteGuide.dismiss}
+                    testId="guide-favorite"
+                />
+            </div>
             {/* API 受限提示 */}
             {apiLimitReached && (
                 <div className="fixed bottom-0 left-0 right-0 z-[100] animate-enter">

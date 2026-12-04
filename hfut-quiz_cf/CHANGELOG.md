@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.39.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* fix(banks): cql-hanzi 答案勘误（1题） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/133
+### 其他改动
+* feat: 完善答案、解析及题面勘误功能 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/134
+* feat: 首页提醒勘误已被采纳 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/135
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.38.0...v5.39.0
+
 ## 5.38.0 (2026-12-03)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

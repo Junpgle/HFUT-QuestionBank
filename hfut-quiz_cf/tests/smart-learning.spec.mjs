@@ -215,36 +215,37 @@ test('waiting for first recall offers explicit early reinforcement or more new c
  await button(page,'开始今日学习').click();
  await button(page,'已记忆，继续').click();
  await expect(page.getByRole('heading',{name:'继续巩固'})).toBeVisible();
- await expect(button(page,'继续突击新题')).toBeVisible();
+ await expect(button(page,'加学新题')).toBeVisible();
  await button(page,'立即巩固').click();
  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
 });
 
-test('one-day sprint opens the remaining new-card queue without changing the exam plan',async({page})=>{
+test('extra new-card study opens the remaining queue without changing the exam plan',async({page})=>{
   await page.setViewportSize({width:1280,height:800});await open(page);
   await page.getByLabel('考试日期').fill('2026-12-15');
   await button(page,'保存学习计划').click();
-  const sprint=page.getByRole('button',{name:/一天突击/});
-  await expect(sprint).toBeVisible();
-  await sprint.click();
-  await expect(page.getByTestId('learning-daily-progress')).toContainText('0 / 5');
-  await expect(page.getByTestId('learning-daily-progress')).toContainText('一天突击');
+  await expect(page.getByRole('button',{name:/无限突击/})).toBeDisabled();
+  await button(page,'开始今日学习').click();
   await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
   await button(page,'已记忆，继续').click();
+  await button(page,'加学新题').click();
+  await expect(page.getByTestId('learning-daily-progress')).toContainText('1 / 5');
+  await expect(page.getByTestId('learning-daily-progress')).toContainText('加学新题');
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
   await button(page,'返回计划').click();
   await expect(page.getByText('2026-12-15')).toBeVisible();
 });
 
-test('one-day sprint mode survives reload while a question draft is pending',async({page})=>{
+test('extra new-card mode survives reload while a question draft is pending',async({page})=>{
   await page.setViewportSize({width:1280,height:800});await open(page);
   await page.getByLabel('考试日期').fill('2026-12-15');
   await button(page,'保存学习计划').click();
-  await page.getByRole('button',{name:/一天突击/}).click();
+  await button(page,'开始今日学习').click();
   await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
   await button(page,'已记忆，继续').click();
+  await button(page,'加学新题').click();
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
   await page.reload();
   await button(page,'继续上次学习').click();
@@ -256,7 +257,61 @@ test('one-day sprint mode survives reload while a question draft is pending',asy
   await page.reload();
   await button(page,'继续上次学习').click();
   await expect(page.getByRole('heading',{name:'测试填空：第三题'})).toBeVisible();
-  await expect(page.getByTestId('learning-daily-progress')).not.toContainText('一天突击');
+  await expect(page.getByTestId('learning-daily-progress')).not.toContainText('加学新题');
+});
+
+
+test('public infinite cram reuses the desktop study UI, exclusions and repeat flow without a personal plan',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.install({time:new Date('2026-12-04T02:00:00Z')});
+  await page.goto(url);
+  await expect(page.getByRole('heading',{name:'考试计划'})).toBeVisible();
+  for(const type of ['多选题','填空题','简答题','判断题'])await page.getByLabel('跳过'+type).check();
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  const session=page.locator('[data-wide-study="learning"]');
+  const grid=session.getByRole('region',{name:'突击题号'});
+  const progress=session.getByTestId('learning-cram-progress');
+  await expect(session.locator('[data-wide-study-sidebar]')).toBeVisible();
+  await expect(session.locator('[data-wide-study-actions]')).toBeVisible();
+  await expect(grid.getByRole('button')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
+  await page.getByRole('button',{name:/错误选项乙/}).click();
+  await button(page,'重新学习').click();
+  await button(page,'已重新记忆，继续').click();
+  await expect(progress).toContainText('第 2 轮');
+  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
+  await page.getByRole('button',{name:/正确选项甲/}).click();
+  await button(page,'记得').click();
+  await expect(progress).toContainText('第 3 轮');
+  await expect(grid.locator('[aria-current=true]')).toHaveAttribute('data-strength','1');
+  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__learningAttempts.map(a=>[a.source,a.personalCorrect]))).toEqual([['exam-cram',false],['exam-cram',true]]);
+  page.once('dialog',d=>d.accept());
+  await button(page,'跳过此题').click();
+  await expect(page.getByRole('heading',{name:'当前范围没有可突击题目'})).toBeVisible();
+  await button(page,'返回计划').click();
+  await expect(button(page,'手动跳过的题目（1）')).toBeVisible();
+  await expect(button(page,'保存学习计划')).toBeVisible();
+  await expect(page.getByRole('button',{name:/^无限突击/})).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('public infinite cram reuses mobile answer and rating controls',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url);
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  await expect(page.locator('[data-wide-study="learning"]')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+  await button(page,'忘记了，查看答案').click();
+  await button(page,'重新学习').click();
+  await button(page,'已重新记忆，继续').click();
+  await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'参考答案'})).toHaveCount(0);
+  await expect(button(page,'忘记了，查看答案')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
 test('legacy one-success card is demoted and shows remaining reinforcement',async({page})=>{

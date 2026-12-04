@@ -511,3 +511,16 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     opacity: .45;
   }
 }
+
+/* Native top-layer correction dialog is above all study controls, including fullscreen. */
+.qbank-correction-dialog {
+  position: fixed;
+  inset: var(--qbank-safe-top) var(--qbank-safe-right) var(--qbank-safe-bottom) var(--qbank-safe-left);
+  margin: auto;
+  padding: 0;
+  width: min(40rem, calc(100% - var(--qbank-safe-left) - var(--qbank-safe-right) - 1rem));
+  max-height: calc(var(--qbank-safe-height) - 1rem);
+  overflow: hidden;
+}
+.qbank-correction-dialog[open] { display: flex; flex-direction: column; }
+.qbank-correction-dialog > form { max-height: calc(var(--qbank-safe-height) - 1rem); }

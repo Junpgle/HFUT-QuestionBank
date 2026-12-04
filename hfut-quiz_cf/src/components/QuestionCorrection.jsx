@@ -1,7 +1,7 @@
 import {CORRECTION_TYPES,correctionSnapshot,isObjective,validateTypedCorrection,publicCorrectionText} from '../utils/correctionContract.js';
 import {supplementSubject} from '../utils/supplementIds.js';
 import {useEffect,useRef,useState} from 'react';
-import {Flag,CheckCircle2} from 'lucide-react';
+import {Flag,CheckCircle2,X} from 'lucide-react';
 import {api} from '../api';
 import {getQuestionSubjectId} from '../utils/questionId.js';
 import {defaultCorrectionName,correctionAttribution} from '../utils/correctionAttribution.js';
@@ -14,6 +14,15 @@ export function QuestionCorrection({question}){
 }
 function CorrectionForm({question,user}){
  const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
+ const dialogRef=useRef(null);
+ useEffect(()=>{
+  if(!open||!user)return;
+  const dialog=dialogRef.current;
+  if(!dialog)return;
+  if(!dialog.open)dialog.showModal();
+  return ()=>{if(dialog.open)dialog.close();};
+ },[open,user?.id]);
+ const close=()=>{if(!busy)setOpen(false);};
  const [kind,setKind]=useState('explanation'),[answer,setAnswer]=useState(()=>[...(question.rawAnswer||[])]),[answerText,setAnswerText]=useState(()=>String(question.options?.[0]||'')),[stem,setStem]=useState(question.question),[options,setOptions]=useState(()=>[...(question.options||[])]);
  const baseline=correctionSnapshot(question),objective=isObjective(question.type),canEditOptions=['single','multiple'].includes(question.type);
  const showAnswer=kind==='answer'||kind==='both',showExplanation=kind==='explanation'||kind==='both';
@@ -35,10 +44,16 @@ function CorrectionForm({question,user}){
   {question.contribution?.contributor&&<p className="text-slate-500 dark:text-slate-400">题目贡献者：{question.contribution.contributor}</p>}
   <div className="flex flex-wrap gap-2 items-center justify-between">
    {question.explanationCorrection?.contributor?<span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><CheckCircle2 size={14}/> 感谢 {question.explanationCorrection.contributor} 帮助勘误</span>:<span className="text-slate-500 dark:text-slate-400">答案、题面及解析均可反馈勘误。</span>}
-   <button type="button" className={action+' inline-flex items-center gap-1'} onClick={()=>setOpen(v=>!v)} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>
+   <button type="button" aria-haspopup={user?'dialog':undefined} className={action+' inline-flex items-center gap-1'} onClick={()=>setOpen(v=>!v)} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>
   </div>
-  {open&&(!user?<p>请先登录后提交勘误。</p>:<form onSubmit={submit} onKeyDown={e=>e.stopPropagation()} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 sm:p-4 space-y-3">
-    <p className="font-semibold text-sm">提交题目勘误</p>
+  {open&&(!user?<p>请先登录后提交勘误。</p>:<dialog ref={dialogRef} aria-label="提交题目勘误" className="qbank-correction-dialog qbank-native-dialog rounded-2xl bg-white text-slate-800 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/60" onCancel={e=>{e.preventDefault();close();}} onKeyDown={e=>{if(e.key!=='Escape')e.stopPropagation();}}>
+    <form onSubmit={submit} className="flex flex-col min-h-0 max-h-full">
+     <header className="shrink-0 flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+      <h2 className="font-bold text-base">提交题目勘误</h2>
+      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={close} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+     </header>
+     <div data-testid="correction-form-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 text-sm">
+      <p className="text-xs text-slate-500 dark:text-slate-400 break-words">{question.question}</p>
     <fieldset className="space-y-2"><legend className="font-medium">勘误类型</legend><div className="grid grid-cols-2 gap-2">{Object.entries(CORRECTION_TYPES).map(([k,label])=><label key={k} className={'flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer '+(kind===k?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input type="radio" name="correction-kind" checked={kind===k} onChange={()=>{setKind(k);setConsent(false);}} disabled={busy}/>{label}</label>)}</div></fieldset>
     {showAnswer&&<fieldset className="space-y-2"><legend className="font-medium">建议正确答案</legend>
      {objective?<><p className="text-slate-500 dark:text-slate-400">原答案：{baseline.answer.map(i=>String.fromCharCode(65+i)+' · '+baseline.options[i]).join('；')}</p>{baseline.options.map((o,i)=><label key={i} className={'flex items-start gap-2 rounded-lg border p-2 '+(answer.includes(i)?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input className="mt-0.5" type={question.type==='multiple'?'checkbox':'radio'} name={question.type==='multiple'?undefined:'correction-answer'} checked={answer.includes(i)} onChange={()=>setAnswer(v=>question.type==='multiple'?(v.includes(i)?v.filter(x=>x!==i):[...v,i]):[i])}/><span className="min-w-0 break-words">{String.fromCharCode(65+i)}. {o}</span></label>)}</>:<textarea className={field} rows={4} required maxLength={12000} value={answerText} onChange={e=>setAnswerText(e.target.value)} placeholder="填写完整参考答案"/>}
@@ -55,9 +70,17 @@ function CorrectionForm({question,user}){
     </div>
     <p className="text-slate-500 dark:text-slate-400 leading-relaxed">审核通过前不会修改正式题库。建议、理由和所选署名方式会自动提交到公开的 GitHub PR，审核通过后会在答案解析旁显示贡献者。请勿填写真实姓名、邮箱、学号、电话、他人信息、链接或无权公开的资料。公开记录可能被第三方复制，无法保证彻底删除。</p>
     <label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1"/>{anonymous?'我单独同意将本次勘误内容以匿名方式提交给 GitHub 并公开展示（可能在境外处理）。':'我单独同意将本次勘误内容及当前署名提交给 GitHub 并公开展示（可能在境外处理）。'}</label>
-    <button disabled={busy||!consent||!validProposal||!reason.trim()||!!attribution.error} type="submit" className="rounded-xl bg-blue-600 px-4 py-2 text-white font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
-  </form>)}
-  {message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
+     </div>
+     <footer className="shrink-0 border-t border-slate-200 p-3 sm:px-5 bg-white dark:bg-slate-900 dark:border-slate-700 space-y-2">
+      {message&&<p role="alert" className="text-xs text-red-600 dark:text-red-400">{message}</p>}
+      <div className="flex gap-2">
+       <button type="button" disabled={busy} onClick={close} className="flex-1 min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">取消</button>
+       <button disabled={busy||!consent||!validProposal||!reason.trim()||!!attribution.error} type="submit" className="flex-[2] min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-white text-sm font-semibold disabled:opacity-50">{busy?'提交中…':'提交勘误'}</button>
+      </div>
+     </footer>
+    </form>
+   </dialog>)}
+  {!open&&message&&<p role="status" className={sent?'text-emerald-600':'text-red-600'}>{message}</p>}
  </div>;
 }
 const statuses={pending:'待处理',processing:'正在生成 PR',review:'待人工审核',merged:'已采纳（随正式版本发布）',closed:'PR 已关闭',conflict:'题库已更新或无法匹配，需重新核对',cancelled:'已撤回'};

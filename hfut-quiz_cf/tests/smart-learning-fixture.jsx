@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import SmartLearning from '../src/components/SmartLearning';
+import {api} from '../src/api';
 import {QuizSidebar} from '../src/components/QuizSidebar';
 import {QuizNavControls} from '../src/components/QuizNavControls';
 import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
@@ -118,4 +119,16 @@ function MotionFixture(){
   </div>;
 }
 const params=new URLSearchParams(location.search);
+if(params.has('correction-test')){
+  api.getCurrentUser=()=>({id:'correction-test',username:'TestUser'});
+  const realRequest=api.request.bind(api);
+  window.__correctionSubmissions=[];
+  api.request=async(path,method,payload)=>{
+    if(path==='/question-corrections'&&method==='POST'){
+      window.__correctionSubmissions.push(payload);
+      return {success:true};
+    }
+    return realRequest(path,method,payload);
+  };
+}
 createRoot(document.getElementById('root')).render(<React.StrictMode>{params.has('motion-fixture')?<MotionFixture/>:params.has('dashboard')?<DashboardFixture/>:params.has('toolbar')?<ToolbarFixture/>:params.has('wide-quiz')?<WideQuizFixture/>:params.has('browse')?<BrowseFixture/>:params.has('guide-actions')?<ContextGuidesFixture/>:<Fixture/>}</React.StrictMode>);

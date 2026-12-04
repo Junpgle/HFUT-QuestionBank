@@ -14,8 +14,8 @@ export function QuizNavControls({
   isAnswered=false,
   mobileFooter,optionCount,selectedIndices,onOptionClick,onSubmit,
 }) {
-  const mobile=<div className="md:hidden flex flex-col gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
-      {isQuiz&&<MobileQuickAnswers questionType={questionType} optionCount={optionCount} selectedIndices={selectedIndices} disabled={isAnswered} onOptionClick={onOptionClick} onSubmit={onSubmit}/>}
+  const mobile=<div className="md:hidden flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
+      {isQuiz&&<MobileQuickAnswers questionType={questionType} optionCount={optionCount} selectedIndices={selectedIndices} collapsed={isAnswered} onOptionClick={onOptionClick} onSubmit={onSubmit}/>}
       <div className="flex items-center justify-center gap-2 w-full">
           <button
             onClick={onPrev}

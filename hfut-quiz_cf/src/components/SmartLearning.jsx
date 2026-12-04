@@ -1295,8 +1295,8 @@ function SmartLearningQuestion({
         )}
 
         {mobileFooter&&createPortal(
-          <div className="flex flex-col items-center justify-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
-            {!intro&&!isHistory&&task.kind!=='relearn'&&<MobileQuickAnswers questionType={q.type} optionCount={order.length} selectedIndices={shownSelection} disabled={show||busy} onOptionClick={chooseShownOption} onSubmit={()=>submit()}/>}
+          <div className="flex flex-col items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
+            {!intro&&!isHistory&&task.kind!=='relearn'&&<MobileQuickAnswers questionType={q.type} optionCount={order.length} selectedIndices={shownSelection} collapsed={show} disabled={busy} onOptionClick={chooseShownOption} onSubmit={()=>submit()}/>}
             {mobileControls}
           </div>,mobileFooter
         )}

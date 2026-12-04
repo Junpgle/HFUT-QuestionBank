@@ -23,3 +23,15 @@ test('migration rejects inactive owners, prevents duplicate open corrections and
  db.exec('DELETE FROM Users WHERE id=1');
  assert.equal(db.prepare('SELECT COUNT(*) n FROM QuestionCorrections').get().n,0);db.close();
 });
+
+import {decodeCorrection} from '../../hfut-quiz_cf/src/utils/correctionContract.js';
+test('typed answer corrections require valid changed indices and reject payload injection',()=>{
+ const baseline={type:'single',options:['甲','乙','丙','丁'],answer:[0]};
+ const correction={kind:'answer',baseline,changes:{answer:[3]}};
+ const v=validateCorrection({...base,proposed:undefined,correction});
+ assert.deepEqual(decodeCorrection(v.proposed),correction);
+ for(const changes of [{answer:[0]},{answer:[4]},{answer:[1,2]},{answer:[1],explanation:'注入'}])assert.equal(validateCorrection({...base,correction:{...correction,changes}}),null);
+ assert.equal(validateCorrection({...base,correction:{kind:'question',baseline,changes:{options:['乙','甲','丙','丁']}}}),null);
+ assert.equal(validateCorrection({...base,correction:{kind:'question',baseline,changes:{stem:'<img>'}}}),null);
+ assert.equal(validateCorrection({...base,proposed:'<qbank-correction-v2>{}'}),null);
+});

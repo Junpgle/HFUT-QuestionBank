@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.44.3 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 精简走进汉字文化答案变更公告与针对性提醒 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/153
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.2...v5.44.3
+
 ## 5.44.2 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

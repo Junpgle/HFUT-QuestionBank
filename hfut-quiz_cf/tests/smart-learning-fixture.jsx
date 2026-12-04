@@ -44,10 +44,17 @@ const empty=new Set();
 window.__learningAttempts=[];
 function Fixture(){
   const [favoriteIds,setFavoriteIds]=useState(new Set());
+  const [attemptHistory,setAttemptHistory]=useState([]);
+  const echoHistory=new URLSearchParams(location.search).has('cram-history');
+  if(echoHistory)window.__clearCramHistory=()=>setAttemptHistory([]);
+  function recordAttempt(a){
+    window.__learningAttempts.push(a);
+    if(echoHistory)setAttemptHistory(prev=>[{id:a.attemptId,questionId:a.questionId,action:'answer',source:a.source,exam:a.exam,isCorrect:a.personalCorrect,timestamp:a.timestamp},...prev]);
+  }
   function toggleFavorite(id){
     setFavoriteIds(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next;});
   }
-  return <SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} onBack={()=>{}} onAttempt={a=>window.__learningAttempts.push(a)}/>;
+  return <SmartLearning subject={subject} subjectName="测试题库" bank={bank} user={null} wrongIds={empty} brushedIds={empty} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} onBack={()=>{}} attemptHistory={attemptHistory} onAttempt={recordAttempt}/>;
 }
 function WideQuizFixture(){
   const [index,setIndex]=useState(0);

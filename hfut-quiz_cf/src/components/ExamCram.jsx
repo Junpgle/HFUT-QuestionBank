@@ -14,8 +14,10 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
   const questions=useMemo(()=>new Map((questionsInScope||[]).filter(validQuestion).map(q=>[q.id,q])),[questionsInScope]);
   const ids=useMemo(()=>[...questions.keys()],[questions]);
   const idSet=useMemo(()=>new Set(ids),[ids]);
-  const [pending,setPending]=useState([]);
-  const attempts=useMemo(()=>examAttempts([...attemptHistory,...pending],exam,idSet),[attemptHistory,pending,exam,idSet]);
+  // Keep completed attempts for this session even if shared history is refreshed.
+  // examAttempts deduplicates the two sources by attempt ID.
+  const [sessionAttempts,setSessionAttempts]=useState([]);
+  const attempts=useMemo(()=>examAttempts([...sessionAttempts,...attemptHistory],exam,idSet),[attemptHistory,sessionAttempts,exam,idSet]);
   const priority={wrongIds,masteredIds,brushedIds};
   const [qid,setQid]=useState(()=>nextCramQuestion(ids,attempts,priority));
   const [answer,setAnswer]=useState({});
@@ -33,7 +35,6 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
     else if(!qid&&ids.length){setQid(nextCramQuestion(ids,attempts,{wrongIds,masteredIds,brushedIds}));}
     if(viewId&&!questions.has(viewId))setViewId(null);
   },[questions,qid,ids,attempts,wrongIds,masteredIds,brushedIds,viewId]);
-  useEffect(()=>{const saved=new Set(attemptHistory.map(h=>h.id));setPending(prev=>prev.some(h=>saved.has(h.id))?prev.filter(h=>!saved.has(h.id)):prev);},[attemptHistory]);
   function advance(nextIds,nextAttempts){
     setQid(nextCramQuestion(nextIds,nextAttempts,priority));setAnswer({});setSequence(n=>n+1);setViewId(null);
   }
@@ -44,7 +45,7 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
     const stats=learningAttempt(q,{kind:'recall'},answer,rating,{id,at});
     if(!stats){guard.current=false;setBusy(false);return false;}
     const entry={id,questionId:q.id,action:'answer',source:'exam-cram',exam,isCorrect:stats.personalCorrect,timestamp:stats.timestamp};
-    setPending(prev=>[...prev,entry]);
+    setSessionAttempts(prev=>[...prev,entry]);
     setSnapshots(prev=>[...prev.filter(x=>x.id!==q.id),{id:q.id,answer:{...answer},rating}]);
     try{await onAttempt({...stats,source:'exam-cram',exam});}
     catch{setError('本次作答已保留在当前会话，但共享记录保存失败。');}

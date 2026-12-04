@@ -64,3 +64,14 @@ test('infinite cram shares learning scope and skipped types and IDs',()=>{
   assert.equal(nextCramQuestion(afterSkip,attempts.filter(a=>afterSkip.includes(a.questionId))),'e');
   assert.equal(nextCramQuestion([],[]),null);
 });
+
+
+test('per-question streak deduplicates history acknowledgements and resets only on its own failure',()=>{
+  const exam='2026-12-05',ids=new Set(['a','b']);
+  const entry=(id,questionId,isCorrect,second)=>({id,questionId,isCorrect,source:'exam-cram',exam,timestamp:new Date(Date.parse('2026-12-05T00:00:00Z')+second*1000).toISOString()});
+  const first=entry('1','a',true,1),other=entry('2','b',false,2),second=entry('3','a',true,3),failure=entry('4','a',false,4);
+  const local=[first,other,second],cloud=[first,second];
+  assert.equal(summarizeCram([...ids],examAttempts([...local,...cloud],exam,ids)).stats.get('a').streak,2);
+  assert.equal(summarizeCram([...ids],examAttempts(local,exam,ids)).stats.get('a').streak,2);
+  assert.equal(summarizeCram([...ids],examAttempts([...local,failure],exam,ids)).stats.get('a').streak,0);
+});

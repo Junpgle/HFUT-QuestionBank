@@ -534,3 +534,20 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     height: calc(var(--correction-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
   }
 }
+
+
+/* Mobile reachability: consume only spare vertical space; tall cards stay at
+   the start of the scroll area instead of overflowing above its origin. */
+@media (max-width: 767px) {
+  [data-wide-study]:has([data-mobile-question-position="bottom"]) [data-mobile-question-scroll] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  [data-wide-study]:has([data-mobile-question-position="bottom"]) [data-mobile-question-scroll] > :first-child {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-block-start: auto;
+  }
+}

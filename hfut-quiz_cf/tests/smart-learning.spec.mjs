@@ -1185,3 +1185,38 @@ test('infinite cram preserves per-question streak across navigation and shared h
   await expect(streak).toHaveText('本题连续记得 0 次');
   expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(5);
 });
+
+
+test('mobile bottom question layout is shared, persistent and keeps tall content reachable',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url);
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  const down=button(page,'切换为底部答题布局'),up=button(page,'切换为顶部答题布局');
+  const option=page.getByRole('button',{name:/正确选项甲/});
+  await expect(option).toBeVisible();
+  const before=(await option.boundingBox()).y;
+  await down.click();
+  await expect(up).toBeVisible();
+  await expect.poll(async()=>(await option.boundingBox()).y).toBeGreaterThan(before+50);
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+  await page.goto(url+'?wide-quiz=1&mobile-layout=1');
+  await expect(up).toBeVisible();
+  const qoption=page.getByRole('button',{name:/正确选项甲/});
+  const bottom=(await qoption.boundingBox()).y;
+  await up.click();
+  await expect.poll(async()=>(await qoption.boundingBox()).y).toBeLessThan(bottom-50);
+  await down.click();
+  await page.reload();
+  await expect(up).toBeVisible();
+  await page.goto(url+'?wide-quiz=1&mobile-layout=1&long-panel=1');
+  const scroll=page.getByTestId('quiz-question-scroll');
+  const heading=page.getByRole('heading',{name:'测试单选：首题'});
+  await expect(heading).toBeInViewport();
+  expect(await scroll.evaluate(el=>el.scrollTop)).toBe(0);
+  await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(500);
+  await page.setViewportSize({width:1280,height:800});
+  await expect(up).toBeHidden();
+});

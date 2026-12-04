@@ -17,3 +17,7 @@
 ## Cloudflare Bot Fight Mode
 
 Actions 仅通过已启用的 `https://hfut-backend.a674155783.workers.dev/api/correction-jobs` 请求勘误队列，避免自定义域名区域的 Bot Fight Mode 对非浏览器请求发起质询。网站 API 域名保持原状。机器接口仍使用独立 Bearer Secret 校验，不开放匿名队列、不关闭安全防护；禁止重定向以免凭据被转发。若运行失败，检查状态码及 CF-Ray、cf-mitigated 日志（不输出密钥或用户内容）。
+
+## 勘误采纳通知
+
+登录并确认账号协议的用户进入题库首页时，读取本人的最近 100 条勘误记录；仅 status=merged 的未读记录显示感谢通知。无需启用学习记录云同步，无后台轮询，五分钟内复用检查结果（失败时静默）。点击查看或关闭后，将对应记录 ID 保存到当前浏览器按账号隔离的已读集合；以后新采纳的记录仍可显示。已读状态不跨设备同步。入口 `#/account?section=corrections` 在勘误列表加载后定位并聚焦「我的勘误」。采纳表示审核通过，不代表前端新版本已发布。

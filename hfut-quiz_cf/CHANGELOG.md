@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.41.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 将无限突击集成到智能学习并共用跳过设置 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/139
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.40.0...v5.41.0
+
 ## 5.40.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

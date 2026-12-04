@@ -16,13 +16,15 @@ import {
   Download,
   Layers,
   Play,
-  PlusCircle,
+  Zap,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Upload,
 } from 'lucide-react';
 import MemoryReport from './MemoryReport';
+import {ExamCram} from './ExamCram';
+import {publicExamWindow} from '../learning/examCram';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
@@ -85,11 +87,12 @@ function estimateLearningMinutes({ids,todayIds,cards,plan,now,map,pace}){
   return seconds>0?Math.max(1,Math.round(seconds/60)):0;
 }
 
-export default function SmartLearning({subject,subjectName,bank,user,wrongIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[]}){
+export default function SmartLearning({subject,subjectName,bank,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[]}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
   const [showExcluded,setShowExcluded]=useState(false);
+  const [cramExam,setCramExam]=useState(null);
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
   const [active,setActive]=useState(false),[extraDay,setExtraDay]=useState(null),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
   const [history,setHistory]=useState([]),[historyIndex,setHistoryIndex]=useState(null);
@@ -106,6 +109,8 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
   const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
+  const publicExam=publicExamWindow(subject,now);
+  const cramQuestions=useMemo(()=>eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),[all,state.plan?.scope,exclusions]);
   const studyDay=localDay(now);
   const extra=extraDay===studyDay;
   const plan=state.plan?dailyPlan(ids,state.cards,state.plan,now):null;
@@ -243,6 +248,16 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 
   const locked=busy;
   const forecast=useMemo(()=>reviewForecast(ids,state.cards,state.plan,now),[ids,now,state.cards,state.plan]);
+  function startCram(){
+    const window=publicExamWindow(subject);
+    if(!window||!cramQuestions.length||locked)return;
+    // Keep any existing learning draft and plan; only leave the active view.
+    setActive(false);setTask(null);setInspectId(null);setHistoryIndex(null);setCramExam(window.date);
+  }
+  if(cramExam){
+    return <ExamCram key={subject+':'+cramExam} subject={subject} subjectName={subjectName} exam={cramExam} questionsInScope={cramQuestions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
+  }
+  const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
   if(active){
     const inspectedQ=inspectId&&ids.includes(inspectId)&&state.cards[inspectId]?map.get(inspectId):null;
@@ -305,8 +320,9 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
         waitUntil={waitUntil}
         canEarlyRecall={Boolean(earlyRecall)}
         onEarlyRecall={startEarlyRecall}
-        canExtraNew={!task&&Boolean(plan?.unseen.length)}
-        onExtraNew={()=>{if(!locked&&!task){returnCurrent();setExtraDay(localDay());setNow(Date.now());}}}
+        canExtraNew={!task&&(publicExam?cramQuestions.length>0:Boolean(plan?.unseen.length))}
+        onExtraNew={publicExam?startCram:()=>{if(!locked&&!task){returnCurrent();setExtraDay(localDay());setNow(Date.now());}}}
+        extraNewLabel={publicExam?'无限突击':'加学新题'}
         now={now}
         busy={locked}
         error={error}
@@ -589,7 +605,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                         </div>
                       )}
 
-                      <p className="text-xs text-slate-500 dark:text-slate-400">一天突击放开当天的新题配额，不修改考试计划；短时强化与到期复习仍会穿插。漏学过多时，会优先提高配额以保留考前复习时间。</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">无限突击在公共考试前一天及当天开放，沿用当前学习范围及跳过设置，不受新题配额限制，也不会修改考试计划。</p>
 
                       <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -628,15 +644,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                       <Play size={18} aria-hidden="true"/>
                       <span>{canResume?'继续上次学习':'开始今日学习'}</span>
                     </button>
-                    <button
-                      type="button"
-                      className={btnSecondary+' py-4 text-base'}
-                      disabled={locked||!plan.unseen.length}
-                      onClick={()=>start(true)}
-                    >
-                      <PlusCircle size={18} aria-hidden="true"/>
-                      <span>一天突击{plan.unseen.length?`（剩余 ${plan.unseen.length} 道新题）`:''}</span>
-                    </button>
+                    {cramButton(btnSecondary+' py-4 text-base')}
                   </div>
 
                   <section className={surface} data-testid="review-forecast">
@@ -697,7 +705,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                         ?`当前有 ${due} 道到期复习与 ${shortToday} 道今日待巩固题目`
                         :plan.remainingNew>0
                           ?`今日还需学习 ${plan.remainingNew} 道新题`
-                          :'今日计划已达标，可继续一天突击'}
+                          :publicExam?'今日计划已达标，可继续无限突击':'今日计划已达标'}
                     </p>
                     <button
                       type="button"
@@ -708,22 +716,14 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
                       <Play size={18} aria-hidden="true"/>
                       <span>{canResume?'继续上次学习':'开始今日学习'}</span>
                     </button>
-                    <button
-                      type="button"
-                      className={btnSecondary+' w-full py-3 text-sm'}
-                      disabled={locked||!plan.unseen.length}
-                      onClick={()=>start(true)}
-                    >
-                      <PlusCircle size={17} aria-hidden="true"/>
-                      <span>一天突击{plan.unseen.length?`（剩余 ${plan.unseen.length} 道新题）`:''}</span>
-                    </button>
+                    {cramButton(btnSecondary+' w-full py-3 text-sm')}
                   </section>
 
                   {planSection}
                 </aside>
               </div>
             ):(
-              <div className="max-w-3xl mx-auto">{planSection}</div>
+              <div className="max-w-3xl mx-auto space-y-4">{publicExam&&<section className={surface+' space-y-3'}><h2 className="text-lg font-bold">考前无限突击</h2><p className="text-sm text-slate-500 dark:text-slate-400">无需创建学习计划，沿用下方跳过设置，循环复习全部可学题目。</p>{cramButton(btnPrimary+' w-full')}</section>}{planSection}</div>
             )}
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
@@ -790,7 +790,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,br
 
 function SmartLearningSession({
   compareBank,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
-  q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,now,busy,error,draftWarning,answer,
+  q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,onSkip,
 }){
@@ -832,7 +832,7 @@ function SmartLearningSession({
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden p-4 gap-4">
           {plan&&(
             <div className="shrink-0 space-y-2.5" data-testid="learning-daily-progress">
-              <div className="px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">{sprint?'一天突击 · 今日进度':'今日进度'}</div>
+              <div className="px-1 text-xs font-semibold text-slate-400 dark:text-slate-500">{sprint?'加学新题 · 今日进度':'今日进度'}</div>
               <div className="grid grid-cols-1 gap-2">
                 {[
                   ['今日新题',`${plan.todayNew} / ${Math.max(plan.quota,plan.todayNew)}`],
@@ -938,7 +938,7 @@ function SmartLearningSession({
                 </div>}
                 <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                   {canEarlyRecall&&<button type="button" className={btnPrimary} disabled={busy} onClick={onEarlyRecall}>立即巩固</button>}
-                  {canExtraNew&&<button type="button" className={canEarlyRecall?btnSecondary:btnPrimary} disabled={busy} onClick={onExtraNew}>继续突击新题</button>}
+                  {canExtraNew&&<button type="button" className={canEarlyRecall?btnSecondary:btnPrimary} disabled={busy} onClick={onExtraNew}>{extraNewLabel||'加学新题'}</button>}
                   <button type="button" className={btnSecondary} disabled={busy} onClick={onExit}>返回学习计划</button>
                 </div>
               </div>

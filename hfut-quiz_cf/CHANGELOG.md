@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.45.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 手机端底部快捷答题卡 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/163
+### 问题修复
+* fix: 修复无限突击同题连续记忆次数回退 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/162
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.4...v5.45.0
+
 ## 5.44.4 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

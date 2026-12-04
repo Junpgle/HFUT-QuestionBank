@@ -4,7 +4,6 @@ import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestio
 import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
-import {MobileQuestionPositionToggle} from './MobileQuestionPositionToggle';
 import {MobileQuickAnswers} from './MobileQuickAnswers';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -888,13 +887,12 @@ function SmartLearningSession({
           </span>
           <div className="flex items-center gap-1">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${due+shortToday}`}</span>
-            <MobileQuestionPositionToggle/>
             <FullscreenButton className="p-2 -mr-2 text-slate-600 dark:text-slate-300" size={20} />
           </div>
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
-        <div ref={questionScrollRef} data-testid="learning-content-scroll" data-mobile-question-scroll className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
+        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
           <div ref={questionMotionRef} className="w-full max-w-5xl min-w-0 shrink-0 self-start space-y-2 pb-4 md:space-y-3 md:pb-8">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">

@@ -1187,38 +1187,21 @@ test('infinite cram preserves per-question streak across navigation and shared h
 });
 
 
-test('mobile bottom question layout is shared, persistent and keeps tall content reachable',async({page})=>{
+test('mobile question stays top aligned and long content remains reachable with the quick card',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
-  await page.goto(url);
-  await page.getByRole('button',{name:/^无限突击/}).click();
-  const down=button(page,'切换为底部答题布局'),up=button(page,'切换为顶部答题布局');
-  const option=page.getByRole('button',{name:/正确选项甲/});
-  await expect(option).toBeVisible();
-  const before=(await option.boundingBox()).y;
-  await down.click();
-  await expect(up).toBeVisible();
-  await expect.poll(async()=>(await option.boundingBox()).y).toBeGreaterThan(before+50);
-  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
-  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
-  await page.goto(url+'?wide-quiz=1&mobile-layout=1');
-  await expect(up).toBeVisible();
-  const qoption=page.getByRole('button',{name:/正确选项甲/});
-  const bottom=(await qoption.boundingBox()).y;
-  await up.click();
-  await expect.poll(async()=>(await qoption.boundingBox()).y).toBeLessThan(bottom-50);
-  await down.click();
-  await page.reload();
-  await expect(up).toBeVisible();
+  await page.addInitScript(()=>localStorage.setItem('qbank-mobile-question-position','bottom'));
   await page.goto(url+'?wide-quiz=1&mobile-layout=1&long-panel=1');
   const scroll=page.getByTestId('quiz-question-scroll');
+  const footer=page.getByTestId('quiz-mobile-footer');
   const heading=page.getByRole('heading',{name:'测试单选：首题'});
   await expect(heading).toBeInViewport();
+  await expect(page.getByTestId('mobile-quick-answers')).toBeVisible();
+  await expect(page.getByRole('button',{name:/切换为(顶部|底部)答题布局/})).toHaveCount(0);
   expect(await scroll.evaluate(el=>el.scrollTop)).toBe(0);
+  await expect.poll(async()=>{const [a,b]=await Promise.all([scroll.boundingBox(),footer.boundingBox()]);return a.y+a.height<=b.y+1;}).toBeTruthy();
   await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight;});
   await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(500);
-  await page.setViewportSize({width:1280,height:800});
-  await expect(up).toBeHidden();
+  await expect(page.getByTestId('mobile-quick-answers')).toBeInViewport();
 });
 
 

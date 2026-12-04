@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.42.0 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 无限突击复用智能学习完整答题界面 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/141
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.41.0...v5.42.0
+
 ## 5.41.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

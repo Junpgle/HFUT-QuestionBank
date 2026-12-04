@@ -936,3 +936,49 @@ test('revisiting a previously answered question keeps its result without replayi
  await expect(wrong).not.toHaveAttribute('data-qbank-live-feedback','true');
  expect(await wrong.evaluate(el=>el.getAnimations().some(a=>a.animationName==='qbank-wrong'))).toBe(false);
 });
+
+
+test('search stays icon-only and its first-use guide opens search once',async({page})=>{
+  await page.goto(url+'?dashboard');
+  const search=page.getByTitle('搜索题目');
+  await expect(search).toBeVisible();
+  await expect(search).toHaveAttribute('aria-label','搜索题目');
+  const guide=page.locator('[data-testid="guide-search"]:visible');
+  await expect(guide).toBeVisible();
+  await guide.getByRole('button',{name:'立即试试'}).click();
+  await expect(guide).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-testid="guide-search"]:visible')).toHaveCount(0);
+  await expect(page.getByTitle('搜索题目')).toBeVisible();
+});
+
+test('similar-question guide points to aggregation and stays dismissed after reload',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto(url+'?browse=1');
+  const guide=page.locator('[data-testid="guide-browse-similar"]:visible');
+  await expect(guide).toBeVisible();
+  await guide.getByRole('button',{name:'试试聚合'}).click();
+  await expect(guide).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'相似题聚合'})).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await expect(page.locator('[data-testid="guide-browse-similar"]:visible')).toHaveCount(0);
+});
+
+test('wrong-answer and favorite guides are contextual, independent and one-time',async({page})=>{
+  await page.goto(url+'?guide-actions=1');
+  await button(page,'模拟答错').click();
+  const wrong=page.getByTestId('guide-wrong');
+  const favorite=page.getByTestId('guide-favorite');
+  await expect(wrong).toBeVisible();
+  await button(page,'模拟收藏').click();
+  await expect(favorite).toBeVisible();
+  await expect(wrong).toBeVisible();
+  await wrong.getByRole('button',{name:'知道了'}).click();
+  await expect(wrong).toHaveCount(0);
+  await page.reload();
+  await button(page,'模拟答错').click();
+  await button(page,'模拟收藏').click();
+  await expect(page.getByTestId('guide-wrong')).toHaveCount(0);
+  await expect(page.getByTestId('guide-favorite')).toHaveCount(0);
+});

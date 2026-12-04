@@ -1084,3 +1084,35 @@ test('mobile infinite cram keeps stem and toolbar geometry stable through reveal
   expect(await measure()).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('mobile correction form scrolls entirely above the rating footer and submits',async({page})=>{
+  await page.setViewportSize({width:390,height:740});
+  await page.addInitScript(()=>{
+    localStorage.setItem('user_info',JSON.stringify({id:'correction-fixture',username:'TestUser'}));
+    document.documentElement.style.setProperty('--qbank-safe-top','24px');
+    document.documentElement.style.setProperty('--qbank-safe-bottom','34px');
+  });
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url+'?correction-fixture=1');
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  await page.getByRole('button',{name:/正确选项甲/}).click();
+  const scroll=page.getByTestId('learning-content-scroll');
+  const footer=page.getByTestId('learning-mobile-footer');
+  await expect(footer).toBeVisible();
+  await page.getByRole('button',{name:'反馈勘误'}).click();
+  await page.getByPlaceholder('请填写可直接替换原解析的内容').fill('修正后的测试解析');
+  await page.getByPlaceholder('说明错误之处，并尽量提供学习通原始判分、教材或课件依据').fill('测试教材依据');
+  await page.getByRole('checkbox',{name:/我单独同意/}).check();
+  const submit=page.getByRole('button',{name:'提交勘误',exact:true});
+  await expect(submit).toBeEnabled();
+  await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await expect.poll(async()=>{
+    const [b,f,c]=await Promise.all([submit.boundingBox(),footer.boundingBox(),scroll.boundingBox()]);
+    return !!(b&&f&&c&&b.y>=c.y-1&&b.y+b.height<=f.y+1&&c.y+c.height<=f.y+1);
+  }).toBeTruthy();
+  await submit.click();
+  await expect(page.getByText('已提交，等待维护者审核 PR。')).toBeVisible();
+  expect(await page.evaluate(()=>window.__correctionRequests.length)).toBe(1);
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+});

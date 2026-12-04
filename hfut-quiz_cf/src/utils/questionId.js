@@ -1,3 +1,4 @@
+import {canonicalHanziId} from './hanziRevision.js';
 import {supplementSubject} from './supplementIds.js';
 export const getQuestionSubjectId = (questionId) => {
   const qid = String(questionId || '');
@@ -38,7 +39,7 @@ export const normalizeQuestionId = (id) => {
       return num > 188439 ? `MG-${num - 188439}` : `MG-${num}`;
     }
   }
-  return id;
+  return canonicalHanziId(id);
 };
 
 export const normalizeSet = (value) => {

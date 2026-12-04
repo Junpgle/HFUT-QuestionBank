@@ -1,3 +1,4 @@
+import {canonicalHanziId} from '../utils/hanziRevision.js';
 // FSRS-4.5 memory equations; fixed published default weights.
 // https://open-spaced-repetition.github.io/ts-fsrs/guide/model/fsrs-4dot5
 // Intra-day learning steps and exam deadlines are separate product policies.
@@ -115,7 +116,7 @@ export function replayEvents(events) {
       plan={...e.plan,startDay:e.plan?.startDay||(sameSchedule?plan.startDay:localDay(e.at))};
       continue;
     }
-    const id=e.questionId;
+    const id=canonicalHanziId(e.questionId);
     if(e.kind==='intro'){
       if(e.relearnOf){
         const old=cards[id];

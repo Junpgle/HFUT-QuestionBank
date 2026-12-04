@@ -19,6 +19,7 @@ import {
 
 export function QuizQuestionPanel({
   currentQ,
+  revisionNotice=null,
   isQuiz,
   isAnswered,
   selectedIndices,
@@ -179,6 +180,7 @@ export function QuizQuestionPanel({
           {onToggleFavorite && <QuestionFavoriteButton key={'favorite:'+questionKey} isFavorited={isFavorited} onToggleFavorite={onToggleFavorite}/>}
         </div>
       </div>
+      {revisionNotice&&<div role="note" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"><strong>教师修正版提醒 · 此前学过</strong><p>旧版：{revisionNotice.oldAnswer}</p>{(!isQuiz||isAnswered)?<p>新版：{revisionNotice.newAnswer}</p>:<p>正确答案或选项已更新，请重新判断；作答后显示新版答案。</p>}</div>}
       <div ref={motionRef} data-qbank-question-content>
       <h2
         {...swipe}

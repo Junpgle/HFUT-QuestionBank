@@ -24,7 +24,7 @@
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 254 题 · 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
 
-| 走进汉字文化 | 262 题 · 综合题库 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
+| 走进汉字文化 | 228 题 · 教师 12/4 16:36 修正版 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
 
@@ -91,3 +91,6 @@
 - 六门新增智慧马院题库整理来源：[SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测；相关内容按 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md) 使用，详见[来源声明](../hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。该许可仅覆盖上游有权授权的内容。
 
 创新创业题库已迁移至 JSON：保留原始 ID、题型、题干、选项及答案，补充原空白解析，并保留原始工作簿作为校验依据。新增解析依据原题与标准答案编写，未逐题对照课件；存在疑问的答案标为待复核，不擅自变更。
+
+
+2026-12-04：加勒比水稻与 [gforoosge](https://github.com/gforoosge) 共同提供教师最终修正版，234 条记录归并为 228 题；旧版核对记录仅供历史参考。归并 6 个旧题号，28 道不再收录的旧题不进入当前题库。具体变更见 [修订映射](../hfut-quiz_cf/src/utils/hanziRevision.js)。

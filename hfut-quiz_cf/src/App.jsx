@@ -81,6 +81,7 @@ import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
 import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
+import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId} from './utils/hanziRevision.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import {
     getCachedThread,
@@ -320,6 +321,7 @@ function App() {
         setCustomThresholdInput(String(nextThreshold));
     };
 
+    const hanziRevisionSeen = id=>hanziSeen(id,brushedIds,history,memorizedIds,masteredIds);
     const currentHistory = useMemo(() => {
         return history.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
     }, [history, currentSubjectQids]);
@@ -543,7 +545,8 @@ function App() {
         })).catch(err=>{console.error('进度增量本地保存失败',err);setSyncStatus('error');setSyncMsg('本地进度保存失败');return null;});
         return journalWriteRef.current;
     };
-    const applyView=view=>{
+    const applyView=rawView=>{
+        const view=normalizeProgress(rawView);
         const snap=latestSyncDataRef.current||{};
         const next={};
         for(const k of FIELDS)next[k]=new Set([...view[k],...Array.from(snap[k]||[]).filter(id=>String(id).startsWith('custom_'))]);
@@ -951,8 +954,8 @@ function App() {
                 setCorrectStreaks(normalizeCorrectStreaks(snapshot.app_correctStreaks));
                 setWrongIds(normalizeSet(snapshot.app_wrongIds));
                 setFavoriteIds(normalizeSet(snapshot.app_favoriteIds));
-                setHistory(snapshot.app_history);
-                setCustomNotes(snapshot.app_custom_notes);
+                setHistory(migrateHanziHistory(snapshot.app_history));
+                setCustomNotes(migrateHanziNotes(snapshot.app_custom_notes));
                 setHydrationProgress({percent:76,detail:'正在恢复上次答题位置…'});
                 const migratedSess = await migrateLegacyLastSession();
                 if(cancelled)return;
@@ -2098,17 +2101,20 @@ function App() {
     const resumeLastSession = () => {
         const session = lastSession;
         if (!session) return;
+        if(session.subjectId==='cql-hanzi'&&bankStatus!=='ready')return;
+        const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
+        const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
         const restoredAnswers = session.answerResults || {};
         const restoredSelections = session.selectedByQuestion || {};
         const restoredFillInputs = session.fillInputsByQuestion || {};
-        const currentQ = session.questions?.[session.currentIndex];
+        const currentQ = resumed?.[session.currentIndex];
         const currentQid = currentQ?.id;
         const currentSelection = currentQid ? (restoredSelections[currentQid] || []) : [];
         const currentFillInput = currentQid ? (restoredFillInputs[currentQid] || []) : [];
         const answered = currentQid ? Object.prototype.hasOwnProperty.call(restoredAnswers, currentQid) : false;
 
         runTransition(() => {
-            setQuestions(String(selectedSubject||session.subjectId||'').startsWith('custom_')?session.questions.map(enrichCustomQuestion):session.questions);
+            setQuestions(String(selectedSubject||session.subjectId||'').startsWith('custom_')?resumed.map(enrichCustomQuestion):resumed);
             setCurrentIndex(session.currentIndex);
             if (session.quizConfig) setQuizConfig(session.quizConfig);
             setAnswerResults(restoredAnswers);
@@ -3215,19 +3221,20 @@ function App() {
                                 <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"/>
                                 <div className="min-w-0 space-y-2">
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                        <h2 id="hanzi-bank-notice-title" className="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-200">题库公告 · 学习通原始答案存在争议</h2>
-                                        <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-02</span>
+                                        <h2 id="hanzi-bank-notice-title" className="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-200">题库公告 · 已同步老师最终修正版</h2>
+                                        <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-04 16:36</span>
                                     </div>
-                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        已交叉核对两份学习通自测结果页（835 条记录）、同学整理的章节/自测题库（277 题）和去年自测（435 条记录），完整去重合并后共 262 道题（含 <strong>34 道争议题</strong>）。同题可能存在不同评分答案或选项版本；有实质差异的有效版本分别保留。
-                                    </p>
-                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        Qbank 保留原题库答案，并在争议题解析中列出原始答案对照、联网考证、同学整理的课程章节判分及去年自测参考。章节判分为转录记录，并非独立核实的官方评分标准；请优先阅读最新来源核对说明，注意仍有冲突的结论。
-                                    </p>
-                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">
-                                        争议题不计入掌握度统计；智能学习采用记忆自评，不依据争议答案自动判定掌握。其他题目仍按正常规则练习。
-                                    </p>
-                                    <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/cql-hanzi-audit-2026-12-02.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-amber-800 underline underline-offset-4 hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100">查看题库核对记录 <ChevronRight size={14} aria-hidden="true"/></a>
+                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">已同步老师 12 月 4 日下午 16:36 的最终题库，234 条记录归并为 228 道题。原有学习进度自动迁移，无需重刷；旧版不再收录的题不计入当前题量。答案以老师最新题库为准。</p>
+                                    <p className="text-xs text-amber-800 dark:text-amber-200">感谢加勒比水稻与 <a href="https://github.com/gforoosge" target="_blank" rel="noopener noreferrer" className="underline">gforoosge</a> 共同提供此次修正版。</p>
+                                    <details className="rounded-xl border border-amber-200 p-3 dark:border-amber-900/60">
+                                        <summary className="cursor-pointer text-sm font-bold text-amber-900 dark:text-amber-200">答案 / 选项调整 · 已学过 {HANZI_CHANGES.filter(c=>hanziRevisionSeen(c.questionId)).length} 道，请重点复核</summary>
+                                        <div className="mt-3 space-y-2">
+                                          {[...HANZI_CHANGES].sort((a,b)=>Number(hanziRevisionSeen(b.questionId))-Number(hanziRevisionSeen(a.questionId))).map(c=><article key={c.questionId} className="rounded-lg border border-amber-200/60 p-3 text-xs leading-6 text-amber-900 dark:border-amber-900/50 dark:text-amber-100">
+                                            {hanziRevisionSeen(c.questionId)&&<p className="font-bold text-rose-700 dark:text-rose-300">此前已学习 · 请重点复核</p>}
+                                            <p className="font-semibold">{c.question}</p><p>旧版：{c.oldAnswer}</p><p>新版：<strong>{c.newAnswer}</strong>{c.optionChanged?'（选项有变化）':''}</p>
+                                          </article>)}
+                                        </div>
+                                    </details>
                                 </div>
                             </div>
                         </section>
@@ -3647,6 +3654,7 @@ function App() {
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <QuizQuestionPanel
                                     currentQ={currentQ}
+                                    revisionNotice={hanziRevisionSeen(currentQ.id)?HANZI_CHANGE_BY_ID[currentQ.id]:null}
                                     motionIndex={currentIndex}
                                     onSwipeQuestion={direction=>{const target=currentIndex+direction;if(target>=0&&target<questions.length)changeQuestion(target);}}
                                     isQuiz={isQuiz}

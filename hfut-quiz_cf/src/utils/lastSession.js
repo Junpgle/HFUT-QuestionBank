@@ -1,3 +1,4 @@
+import {canonicalHanziId,HANZI_RETIRED} from './hanziRevision.js';
 import localforage from 'localforage';
 import { safeGet, safeSet } from './storage.js';
 import { getQuestionSubjectId } from './questionId.js';
@@ -39,15 +40,24 @@ export const normalizeLastSession = (raw, expectedSubjectId = null) => {
   const subjectId = expectedSubjectId || inferred;
   if (!subjectId) return null;
 
+  let questions=raw.questions,currentIndex=raw.currentIndex;
+  const remap=values=>Object.fromEntries(Object.entries(values||{}).map(([id,value])=>[canonicalHanziId(id),value]));
+  if(subjectId==='cql-hanzi'){
+    const target=canonicalHanziId(questions[currentIndex]?.id),seen=new Set();
+    const before=questions.slice(0,currentIndex).filter(q=>!HANZI_RETIRED.has(q.id)).map(q=>canonicalHanziId(q.id));
+    questions=questions.map(q=>({...q,id:canonicalHanziId(q.id)})).filter(q=>!HANZI_RETIRED.has(q.id)&&!seen.has(q.id)&&seen.add(q.id));
+    if(!questions.length)return null;
+    const found=questions.findIndex(q=>q.id===target);currentIndex=found>=0?found:Math.min(new Set(before).size,questions.length-1);
+  }
   return {
     subjectId,
     mode: raw.mode,
-    questions: raw.questions,
-    currentIndex: raw.currentIndex,
+    questions,
+    currentIndex,
     quizConfig: raw.quizConfig && typeof raw.quizConfig === 'object' && !Array.isArray(raw.quizConfig) ? raw.quizConfig : null,
-    answerResults: raw.answerResults && typeof raw.answerResults === 'object' && !Array.isArray(raw.answerResults) ? raw.answerResults : {},
-    selectedByQuestion: raw.selectedByQuestion && typeof raw.selectedByQuestion === 'object' && !Array.isArray(raw.selectedByQuestion) ? raw.selectedByQuestion : {},
-    fillInputsByQuestion: raw.fillInputsByQuestion && typeof raw.fillInputsByQuestion === 'object' && !Array.isArray(raw.fillInputsByQuestion) ? raw.fillInputsByQuestion : {},
+    answerResults: raw.answerResults && typeof raw.answerResults === 'object' && !Array.isArray(raw.answerResults) ? (subjectId==='cql-hanzi'?remap(raw.answerResults):raw.answerResults) : {},
+    selectedByQuestion: raw.selectedByQuestion && typeof raw.selectedByQuestion === 'object' && !Array.isArray(raw.selectedByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.selectedByQuestion):raw.selectedByQuestion) : {},
+    fillInputsByQuestion: raw.fillInputsByQuestion && typeof raw.fillInputsByQuestion === 'object' && !Array.isArray(raw.fillInputsByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.fillInputsByQuestion):raw.fillInputsByQuestion) : {},
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now(),
   };
 };

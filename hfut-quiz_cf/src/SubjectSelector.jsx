@@ -1,3 +1,4 @@
+import {CorrectionAdoptionNotice} from './components/CorrectionAdoptionNotice.jsx';
 import {PrivacyLinks} from './components/PrivacyLinks.jsx';
 import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -367,6 +368,7 @@ export const SubjectSelector = ({
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
                     <div className="mt-3"><PrivacyLinks /></div>
                     
+                    <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
                     {showStarNotice && (
                         <div role="status" className="mt-4 w-full max-w-xl flex items-center gap-2.5 text-left rounded-xl border border-blue-100 bg-blue-50/80 px-3.5 py-2.5 text-sm text-slate-700 animate-fade-in dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-slate-200">
                             <Star size={17} className="shrink-0 text-amber-500" aria-hidden="true"/>

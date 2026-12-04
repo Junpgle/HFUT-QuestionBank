@@ -1,6 +1,6 @@
 import {CORRECTION_TYPES,correctionSnapshot,isObjective,validateTypedCorrection,publicCorrectionText} from '../utils/correctionContract.js';
 import {supplementSubject} from '../utils/supplementIds.js';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Flag,CheckCircle2} from 'lucide-react';
 import {api} from '../api';
 import {getQuestionSubjectId} from '../utils/questionId.js';
@@ -61,12 +61,20 @@ function CorrectionForm({question,user}){
  </div>;
 }
 const statuses={pending:'待处理',processing:'正在生成 PR',review:'待人工审核',merged:'已采纳（随正式版本发布）',closed:'PR 已关闭',conflict:'题库已更新或无法匹配，需重新核对',cancelled:'已撤回'};
-export function CorrectionHistory(){
+export function CorrectionHistory({focusOnOpen=false}={}){
+ const sectionRef=useRef(null),didFocus=useRef(false);
  const [items,setItems]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const load=async()=>{setBusy(true);setError('');try{const r=await api.request('/question-corrections');if(!r||!Array.isArray(r.items))throw Error('无法读取勘误记录');setItems(r.items);}catch(e){setError(e.message);}finally{setBusy(false);}};
  useEffect(()=>{load();},[]);
- return <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
-  <div className="flex justify-between gap-3 items-center"><h2 className="font-semibold text-sm">我的勘误</h2><button className={action} disabled={busy} onClick={load}>刷新</button></div>
+ useEffect(()=>{
+  if(!focusOnOpen||didFocus.current||(!items&&!error))return;
+  const section=sectionRef.current;if(!section)return;
+  didFocus.current=true;
+  section.scrollIntoView({block:'start',behavior:'auto'});
+  section.focus({preventScroll:true});
+ },[focusOnOpen,items,error]);
+ return <section id="my-corrections" ref={sectionRef} tabIndex={-1} aria-labelledby="my-corrections-title" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-3">
+  <div className="flex justify-between gap-3 items-center"><h2 id="my-corrections-title" className="font-semibold text-sm">我的勘误</h2><button className={action} disabled={busy} onClick={load}>刷新</button></div>
   {error&&<p role="alert" className="text-xs text-red-600">{error}</p>}
   {items===null&&!error?<p className="text-xs text-slate-500">加载中…</p>:items?.length===0?<p className="text-xs text-slate-500">暂无勘误</p>:items?.map(r=><div key={r.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1">
    <p className="text-sm line-clamp-2">{r.stem}</p><p className="text-xs text-slate-500">{r.question_id} · {CORRECTION_TYPES[r.kind]||'解析勘误'} · {statuses[r.status]||r.status} · {r.contributor}</p>

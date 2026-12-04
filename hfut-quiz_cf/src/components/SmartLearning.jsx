@@ -889,8 +889,8 @@ function SmartLearningSession({
         </div>
 
         {/* Main quiz scroll area matching renderCard */}
-        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 overflow-y-auto px-4 pt-2 pb-28 md:px-8 md:pt-4 md:pb-8 flex justify-center">
-          <div ref={questionMotionRef} className="w-full max-w-5xl space-y-2 md:space-y-3">
+        <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 min-h-0 overflow-y-auto px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
+          <div ref={questionMotionRef} className="w-full max-w-5xl min-w-0 shrink-0 self-start space-y-2 pb-28 md:space-y-3 md:pb-8">
             {draftWarning&&(
               <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
                 <AlertCircle size={15} className="shrink-0" aria-hidden="true"/>

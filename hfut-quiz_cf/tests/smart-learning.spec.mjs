@@ -1084,3 +1084,45 @@ test('mobile infinite cram keeps stem and toolbar geometry stable through reveal
   expect(await measure()).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('mobile infinite cram correction dialog keeps submit reachable without rating the question',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>{
+    localStorage.setItem('auth_token','test-token');
+    localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));
+  });
+  const submissions=[];
+  await page.route('**/question-corrections',async route=>{
+    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST,OPTIONS'};
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    submissions.push(route.request().postDataJSON());
+    await route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({success:true})});
+  });
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url);
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  await page.getByRole('button',{name:/正确选项甲/}).click();
+  await button(page,'反馈勘误').click();
+  const dialog=page.getByRole('dialog',{name:'提交题目勘误'});
+  await expect(dialog).toBeVisible();
+  const submit=dialog.getByRole('button',{name:'提交勘误',exact:true});
+  await expect(submit).toBeDisabled();
+  await dialog.getByPlaceholder('请填写可直接替换原解析的内容').fill('测试新的完整解析');
+  await dialog.getByPlaceholder('说明错误之处，并尽量提供学习通原始判分、教材或课件依据').fill('测试教材依据');
+  await dialog.getByRole('checkbox',{name:/我单独同意/}).check();
+  await expect(submit).toBeEnabled();
+  for(const size of [{width:390,height:844},{width:375,height:500}]){
+    await page.setViewportSize(size);
+    await expect.poll(()=>submit.evaluate(el=>{
+      const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return r.bottom<=innerHeight&&r.top>=0&&el.contains(hit);
+    })).toBeTruthy();
+  }
+  await submit.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('已提交，等待维护者审核 PR。')).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({questionId:'MG-1',publishConsent:true,contributor:'测试同学'});
+  expect(await page.evaluate(()=>window.__learningAttempts.length)).toBe(0);
+  await expect(page.getByRole('heading',{name:'测试单选：首题'})).toBeVisible();
+});

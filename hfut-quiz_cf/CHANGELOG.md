@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.44.1 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 同步走进汉字文化 12/4 教师最终题库并迁移进度 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/150
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.0...v5.44.1
+
 ## 5.44.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

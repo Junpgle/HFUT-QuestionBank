@@ -5,7 +5,11 @@ export const HANZI_ALIASES=Object.freeze({
   "CQL-HANZI-265": "CQL-HANZI-102",
   "CQL-HANZI-257": "CQL-HANZI-252",
   "CQL-HANZI-262": "CQL-HANZI-123",
-  "CQL-HANZI-256": "CQL-HANZI-144"
+  "CQL-HANZI-256": "CQL-HANZI-144",
+  // Verified by 12/02 audit: historical merges predating the immediate old bank.
+  "CQL-HANZI-62": "CQL-HANZI-99",
+  "CQL-HANZI-91": "CQL-HANZI-97",
+  "CQL-HANZI-103": "CQL-HANZI-254"
 });
 export const HANZI_RETIRED=new Set([
   "CQL-HANZI-67",
@@ -35,7 +39,8 @@ export const HANZI_RETIRED=new Set([
   "CQL-HANZI-261",
   "CQL-HANZI-263",
   "CQL-HANZI-264",
-  "CQL-HANZI-266"
+  "CQL-HANZI-266",
+  "CQL-HANZI-108" // legacy missing-image question cannot be mapped uniquely
 ]);
 export const canonicalHanziId=id=>typeof id==='string'&&Object.hasOwn(HANZI_ALIASES,id)?HANZI_ALIASES[id]:id;
 export const HANZI_CHANGES=Object.freeze([
@@ -140,6 +145,13 @@ export const HANZI_CHANGES=Object.freeze([
   }
 ]);
 export const HANZI_CHANGE_BY_ID=Object.freeze(Object.fromEntries(HANZI_CHANGES.map(x=>[x.questionId,x])));
-export const hanziSeen=(id,brushed,history,memorized,mastered)=>[brushed,memorized,mastered].some(set=>set?.has(id))||(history||[]).some(h=>canonicalHanziId(h?.questionId)===id);
+export const HANZI_REVISION='2026-12-04 16:36';
+export const activeHanziId=id=>!HANZI_RETIRED.has(canonicalHanziId(id));
+export const hanziHistoryRevision=id=>String(id||'').startsWith('CQL-HANZI-')?{bankRevision:HANZI_REVISION}:{};
+export function hanziSeen(id,brushed,history,memorized,mastered){
+  const entries=(history||[]).filter(h=>canonicalHanziId(h?.questionId)===id);
+  if(entries.length)return entries.some(h=>h.bankRevision!==HANZI_REVISION);
+  return [brushed,memorized,mastered].some(set=>set?.has(id));
+}
 export const migrateHanziHistory=history=>(Array.isArray(history)?history:[]).map(h=>h?.questionId?{...h,questionId:canonicalHanziId(h.questionId)}:h);
 export function migrateHanziNotes(notes={}){const out={};for(const [raw,value] of Object.entries(notes||{})){const id=canonicalHanziId(raw);out[id]=Array.isArray(value)?[...(Array.isArray(out[id])?out[id]:[]),...value]:out[id]??value;}return out;}

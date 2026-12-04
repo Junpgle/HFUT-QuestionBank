@@ -81,7 +81,7 @@ import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
 import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
-import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId} from './utils/hanziRevision.js';
+import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId,activeHanziId,hanziHistoryRevision} from './utils/hanziRevision.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import {
     getCachedThread,
@@ -154,8 +154,8 @@ function App() {
             }
 
             // 计算已刷题数与已掌握题数
-            const brushedCount = Array.from(brushedIds).filter(id => id && getQuestionSubjectId(id) === s.id).length;
-            const masteredCount = Array.from(masteredIds).filter(id => id && getQuestionSubjectId(id) === s.id && !NON_MASTERY_QUESTION_IDS.has(id)).length;
+            const brushedCount = Array.from(brushedIds).filter(id => id && activeHanziId(id) && getQuestionSubjectId(id) === s.id).length;
+            const masteredCount = Array.from(masteredIds).filter(id => id && activeHanziId(id) && getQuestionSubjectId(id) === s.id && !NON_MASTERY_QUESTION_IDS.has(id)).length;
 
             // 计算总题数
             let totalCount = 0;
@@ -347,7 +347,7 @@ function App() {
     };
     const dedupeAndSortHistory = (items = []) => {
         const seen = new Set();
-        return (items || []).filter(h => {
+        return migrateHanziHistory(items || []).filter(h => {
             if (!h) return false;
             const key = h.id || `${h.timestamp}-${h.questionId}`;
             if (seen.has(key)) return false;
@@ -2104,9 +2104,17 @@ function App() {
         if(session.subjectId==='cql-hanzi'&&bankStatus!=='ready')return;
         const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
         const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
-        const restoredAnswers = session.answerResults || {};
-        const restoredSelections = session.selectedByQuestion || {};
-        const restoredFillInputs = session.fillInputsByQuestion || {};
+        const restoredAnswers = {...session.answerResults};
+        const restoredSelections = {...session.selectedByQuestion};
+        const restoredFillInputs = {...session.fillInputsByQuestion};
+        // Cached answer feedback refers to old option indices. Keep global progress, but
+        // never attach old correctness / selected indices to a changed question.
+        if(session.subjectId==='cql-hanzi')session.questions.forEach((old,index)=>{
+            const current=resumed[index];
+            if(current!==old&&(JSON.stringify(current.options)!==JSON.stringify(old.options)||JSON.stringify(current.rawAnswer)!==JSON.stringify(old.rawAnswer))){
+                delete restoredAnswers[current.id];delete restoredSelections[current.id];delete restoredFillInputs[current.id];
+            }
+        });
         const currentQ = resumed?.[session.currentIndex];
         const currentQid = currentQ?.id;
         const currentSelection = currentQid ? (restoredSelections[currentQid] || []) : [];
@@ -2192,7 +2200,7 @@ function App() {
         const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
         applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
         setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
-            id:attempt.attemptId,questionId:attempt.questionId,questionTitle:attempt.questionTitle,
+            id:attempt.attemptId,questionId:attempt.questionId,questionTitle:attempt.questionTitle,...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
             ...(source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp,
@@ -2911,6 +2919,7 @@ function App() {
         setHistory(prev => [{
             id: crypto.randomUUID(),
             questionId: currentQ.id,
+            ...hanziHistoryRevision(currentQ.id),
             questionTitle: currentQ.question,
             action: 'answer',
             isCorrect,
@@ -2939,6 +2948,7 @@ function App() {
         setHistory(prev => [{
             id: crypto.randomUUID(),
             questionId: currentQ.id,
+            ...hanziHistoryRevision(currentQ.id),
             questionTitle: currentQ.question,
             action: 'answer',
             isCorrect,
@@ -2952,6 +2962,7 @@ function App() {
         setHistory(prev => [{
             id: crypto.randomUUID(),
             questionId: questions[currentIndex].id,
+            ...hanziHistoryRevision(questions[currentIndex].id),
             questionTitle: questions[currentIndex].question,
             action: 'memorize',
             timestamp: new Date().toISOString(),
@@ -3050,7 +3061,7 @@ function App() {
         if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
-        setHistory(prev=>[{id,questionId:q.id,questionTitle:q.question,action:'answer',isCorrect:false,userAnswer:answer,timestamp:new Date().toISOString()},...prev]);
+        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),questionTitle:q.question,action:'answer',isCorrect:false,userAnswer:answer,timestamp:new Date().toISOString()},...prev]);
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{
@@ -3710,7 +3721,7 @@ function App() {
     // --- 登录界面 (适配 Cloudflare API) ---
     const renderLoginScreen = () => (
         <LoginScreen
-            brushedCount={brushedIds.size}
+            brushedCount={[...brushedIds].filter(activeHanziId).length}
             username={username}
             password={password}
             authLoading={authLoading}

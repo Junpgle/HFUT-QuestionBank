@@ -1,4 +1,4 @@
-import {canonicalHanziId} from '../utils/hanziRevision.js';
+import {canonicalHanziId,activeHanziId} from '../utils/hanziRevision.js';
 // FSRS-4.5 memory equations; fixed published default weights.
 // https://open-spaced-repetition.github.io/ts-fsrs/guide/model/fsrs-4dot5
 // Intra-day learning steps and exam deadlines are separate product policies.
@@ -117,6 +117,7 @@ export function replayEvents(events) {
       continue;
     }
     const id=canonicalHanziId(e.questionId);
+    if(!activeHanziId(id))continue;
     if(e.kind==='intro'){
       if(e.relearnOf){
         const old=cards[id];

@@ -88,3 +88,5 @@ test('source-author release section is idempotent and remains separate from comm
  assert.match(twice,/- gforoosge/);
  assert.match(twice,/- SaltGardenia/);
 });
+
+test('new teacher revision credits both providers, ordinary maintenance does not',()=>{const old={id:'cql-hanzi',questionCount:262,sourceAuthor:'gforoosge'};const current={id:'cql-hanzi',questionCount:228,sourceAuthors:['加勒比水稻','gforoosge'],revisionSource:'2026-12-04 16:36'};assert.deepEqual(collectReleaseSourceAuthors({previousCourseBanks:[old],currentCourseBanks:[current]}),['加勒比水稻','gforoosge']);assert.deepEqual(collectReleaseSourceAuthors({previousCourseBanks:[current],currentCourseBanks:[current]}),[]);});

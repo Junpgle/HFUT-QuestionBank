@@ -12,7 +12,8 @@ export const COURSE_QUIZ_BANKS=[
     "file": "cql-hanzi.json",
     "sourceUrl": "https://github.com/course-quiz-lab/banks-hfut/blob/main/src/走进汉字文化.json",
     "sourceAuthor": "加勒比水稻、gforoosge",
-    "sourceAuthors": ["加勒比水稻", "gforoosge"]
+    "sourceAuthors": ["加勒比水稻", "gforoosge"],
+    "revisionSource": "2026-12-04 16:36"
   },
   {
     "id": "cql-career",

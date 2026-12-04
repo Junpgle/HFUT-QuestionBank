@@ -71,7 +71,7 @@
 
 2026-12-02，[lurunfan](https://github.com/lurunfan) 提供章节整理题库（277 题）与去年自测（435 条记录），经 PR #90 合并去重后，《走进汉字文化》共 262 题、34 道争议题。详见[核对记录](cql-hanzi-audit-2026-12-02.md)。
 
-当前三份在架题库共 1309 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，其中《走进汉字文化》《社会学与中国社会》的上游作者署名为 [gforoosge](https://github.com/gforoosge)；《就业指导》为 Excel 导入资料，不归属该账号。上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化另增 4 题，来自用户提供的超星学习通练习页，未声明开放许可，不继承上游 CC0-1.0。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化现有 262 题均附解析（其中 34 道争议题不计掌握度），另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
+当前三份在架题库共 1275 题。基础题目来自 [course-quiz-lab/banks-hfut](https://github.com/course-quiz-lab/banks-hfut) 和 [course-quiz-lab/banks-universe](https://github.com/course-quiz-lab/banks-universe)，其中《走进汉字文化》《社会学与中国社会》的上游作者署名为 [gforoosge](https://github.com/gforoosge)；《就业指导》为 Excel 导入资料，不归属该账号。上游声明采用 CC0-1.0（[许可文本](../hfut-quiz_cf/public/cql-source-LICENSE.md)），仅适用于上游有权授权的内容；走进汉字文化现已改用老师最终修正版（未声明开放许可，不继承上游 CC0-1.0）。保留来源、作者、题干、选项及原答案，未划分章节的题库归为全部题目。已为社会学与中国社会 223 题、走进汉字文化现有 228 题均附解析或教师答案说明，另为就业指导全部 824 题补充 AI 解析（其中 44 题明确标记待复核）。答案尚未逐题对照课件复核。题目 ID 采用 `CQL-科目-序号`，新增题目追加编号，不重排已有题目。原始文件及 blob SHA 见[来源记录](course-quiz-source.md)。
 
 ### 已下架题库
 

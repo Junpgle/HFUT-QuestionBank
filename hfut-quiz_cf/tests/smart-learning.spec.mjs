@@ -453,8 +453,9 @@ test('comparison is gated until recall is answered and search does not advance l
  await expect(compare).toBeVisible();
  await expect(page.getByTestId('question-card-toolbar').getByRole('button',{name:'题库搜索 / 易混题'})).toBeVisible();
  for(let i=0;i<3;i++)await button(page,'已记忆，继续').click();
- await expect(compare).toHaveCount(0);
+ await expect(compare).toBeDisabled();
  await page.getByRole('button',{name:/正确选项甲/}).click();
+ await expect(compare).toBeEnabled();
  await expect(compare).toBeVisible();
  await expect(page.getByTestId('question-card-toolbar').getByRole('button',{name:'题库搜索 / 易混题'})).toBeVisible();
  await page.setViewportSize({width:390,height:844});
@@ -1051,4 +1052,35 @@ test('wrong-answer and favorite toasts stay inside every viewport without overla
     const [wrongBox,favoriteBox]=await Promise.all([wrong.boundingBox(),favorite.boundingBox()]);
     expect(wrongBox.y+wrongBox.height, 'toasts should not overlap at '+viewport.name).toBeLessThanOrEqual(favoriteBox.y+1);
   }
+});
+
+test('mobile infinite cram keeps stem and toolbar geometry stable through reveal and favorite feedback',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.clock.install({time:new Date('2026-12-05T02:00:00Z')});
+  await page.goto(url+'?keywords=1');
+  await page.getByRole('button',{name:/^无限突击/}).click();
+  const toolbar=page.getByTestId('question-card-toolbar');
+  const stem=page.getByRole('heading',{name:'测试单选：首题'});
+  const compare=toolbar.getByRole('button',{name:'题库搜索 / 易混题'});
+  const favorite=toolbar.locator('[data-question-favorite]');
+  await expect(stem).toBeVisible();
+  await expect(compare).toBeDisabled();
+  await expect(toolbar).toHaveAttribute('data-question-toolbar-compact','true');
+  const measure=()=>toolbar.evaluate(el=>{
+    const heading=el.parentElement.querySelector('[data-qbank-question-content] h2');
+    const a=el.getBoundingClientRect(),b=heading.getBoundingClientRect();
+    return {height:a.height,stemOffset:b.top-a.top,favoriteWidth:el.querySelector('[data-question-favorite]').getBoundingClientRect().width};
+  });
+  const before=await measure();
+  await favorite.click();
+  await expect(favorite).toHaveAttribute('aria-pressed','true');
+  await expect(favorite).toHaveAttribute('data-status-expanded','true');
+  expect(await measure()).toEqual(before);
+  await page.getByRole('button',{name:/正确选项甲/}).click();
+  await expect(compare).toBeEnabled();
+  expect(await measure()).toEqual(before);
+  await page.clock.runFor(1600);
+  await expect(favorite).toHaveAttribute('data-status-expanded','false');
+  expect(await measure()).toEqual(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });

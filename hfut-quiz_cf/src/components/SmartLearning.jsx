@@ -1067,7 +1067,7 @@ function SmartLearningQuestion({
   const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
   const isFavorited=!!favoriteIds?.has(q.id);
-  const compareAction=show&&<QuestionCompare key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
+  const compareAction=<QuestionCompare disabled={!show} key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
   const toolbarRef=useQuestionToolbarDensity(big);
   const navigateHistory=direction=>{if(busy)return;if(direction<0&&canPrev)onPrev?.();else if(direction>0&&canNext)onNext?.();};

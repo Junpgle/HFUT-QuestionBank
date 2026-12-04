@@ -12,6 +12,10 @@ export function useQuestionToolbarDensity(enabled=true){
       if(!active||!toolbar.isConnected)return;
       const available=toolbar.getBoundingClientRect().width;
       if(!available)return;
+      if(window.matchMedia('(max-width: 639px)').matches){
+        toolbar.dataset.questionToolbarCompact='true';
+        return;
+      }
       if(!toolbar.querySelector('[data-question-status]')){
         toolbar.dataset.questionToolbarCompact='false';
         return;

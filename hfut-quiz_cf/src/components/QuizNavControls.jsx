@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {WideHandToggle} from './WideHandToggle';
+import {createPortal} from 'react-dom';
+import {MobileQuickAnswers} from './MobileQuickAnswers';
 
 export function QuizNavControls({
   currentIndex,
@@ -10,11 +12,11 @@ export function QuizNavControls({
   onMemorizeNext,
   questionType,
   isAnswered=false,
+  mobileFooter,optionCount,selectedIndices,onOptionClick,onSubmit,
 }) {
-  return (
-    <>
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40">
-      <div className="flex items-center justify-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-3 w-full">
+  const mobile=<div className="md:hidden flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
+      {isQuiz&&<MobileQuickAnswers questionType={questionType} optionCount={optionCount} selectedIndices={selectedIndices} collapsed={isAnswered} onOptionClick={onOptionClick} onSubmit={onSubmit}/>}
+      <div className="flex items-center justify-center gap-2 w-full">
           <button
             onClick={onPrev}
             data-quiz-action
@@ -34,8 +36,10 @@ export function QuizNavControls({
             <ChevronRight size={14} />
           </button>
         </div>
-      </div>
-
+      </div>;
+  return (
+    <>
+      {mobileFooter===undefined?<div className="md:hidden fixed bottom-0 left-0 right-0 z-40">{mobile}</div>:mobileFooter?createPortal(mobile,mobileFooter):null}
       <div data-wide-study-actions className="hidden md:block sticky md:top-24 self-start">
       <div data-quiz-nav-pill className="flex flex-col items-center gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200 dark:border-slate-800 px-3 py-5 w-fit min-w-[64px]">
           <div className="wide-quiz-hand-header items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">

@@ -2818,6 +2818,7 @@ function App() {
     const quizCommitRef=useRef(null);
     const completionPendingRef=useRef(false);
     const quizScrollRef=useQuestionScrollReset(questions[currentIndex]?currentMode+':'+currentIndex+':'+questions[currentIndex].id:null);
+    const [quizMobileFooter,setQuizMobileFooter]=useState(null);
     const claimQuizAnswer=(q)=>{
         if(!q||isAnswered||completionPendingRef.current||quizCommitRef.current===q.id)return false;
         quizCommitRef.current=q.id;return true;
@@ -3678,7 +3679,7 @@ function App() {
                         onExit={exitToDashboard}
                     />
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
-                        className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-20">
+                        className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <QuizQuestionPanel
@@ -3715,6 +3716,11 @@ function App() {
                                     onMemorizeNext={handleMemorizeCheck}
                                     questionType={currentQ.type}
                                     isAnswered={isAnswered}
+                                    mobileFooter={quizMobileFooter}
+                                    optionCount={currentQ.options?.length||0}
+                                    selectedIndices={selectedIndices}
+                                    onOptionClick={handleOptionClick}
+                                    onSubmit={submitAnswer}
                                 />
                             </div>
                             {showContent && (
@@ -3732,6 +3738,7 @@ function App() {
                             )}
                         </div>
                     </div>
+                    <div ref={setQuizMobileFooter} data-testid="quiz-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>
                 </div>
             </div>
         )

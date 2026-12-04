@@ -4,6 +4,7 @@ import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestio
 import {CompletionRing,AnimatedMetric} from './StudyCompletion';
 import {FullscreenButton} from './FullscreenButton';
 import {WideHandToggle} from './WideHandToggle';
+import {MobileQuickAnswers} from './MobileQuickAnswers';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {
@@ -1089,6 +1090,8 @@ function SmartLearningQuestion({
     const a=correctIndices(q);
     patch({selected:v,result:a.length===v.length&&a.every(x=>v.includes(x))?'correct':'wrong'});
   };
+  const shownSelection=['single','multiple'].includes(q.type)?order.flatMap((i,k)=>selected.includes(i)?[k]:[]):selected;
+  const chooseShownOption=shownIndex=>{if(show||busy||isHistory)return;const i=order[shownIndex];if(i===undefined)return;if(q.type==='multiple')patch({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]});else submit([i]);};
   const solution=q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).map(x=>x.join(' / ')).join('；'):big?q.options?.join('\n')||String(q.rawAnswer??''):correctIndices(q).map(i=>q.options?.[i]).filter(Boolean).join('；');
 
   const ratingButtons=useMemo(()=>relearning
@@ -1280,9 +1283,9 @@ function SmartLearningQuestion({
             headerAction={<>{skipAction}{compareAction}</>}
             isFavorited={isFavorited}
             onToggleFavorite={favoriteAction}
-            selectedIndices={['single','multiple'].includes(q.type)?order.flatMap((i,k)=>selected.includes(i)?[k]:[]):selected}
+            selectedIndices={shownSelection}
             fillInputs={inputs}
-            onOptionClick={shownIndex=>{if(show||busy||isHistory)return;const i=order[shownIndex];if(i===undefined)return;if(q.type==='multiple')patch({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]});else submit([i]);}}
+            onOptionClick={chooseShownOption}
             onSubmit={()=>submit()}
             onFillInputChange={(i,v)=>{if(isHistory)return;const next=[...inputs];next[i]=v;patch({inputs:next});}}
             onFillSubmit={({usedHint}={})=>{if(show||busy||isHistory)return;patch({usedHint:!!usedHint,result:gradeFill(inputs,parseFillAnswer(q.options?.[0],q.question)).isCorrect?(usedHint?'hint':'correct'):'wrong'});}}
@@ -1290,7 +1293,8 @@ function SmartLearningQuestion({
         )}
 
         {mobileFooter&&createPortal(
-          <div className="flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-3 w-full">
+          <div className="flex flex-col items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
+            {!intro&&!isHistory&&task.kind!=='relearn'&&<MobileQuickAnswers questionType={q.type} optionCount={order.length} selectedIndices={shownSelection} collapsed={show} disabled={busy} onOptionClick={chooseShownOption} onSubmit={()=>submit()}/>}
             {mobileControls}
           </div>,mobileFooter
         )}

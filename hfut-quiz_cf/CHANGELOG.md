@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.44.2 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 修复填空题分号备选答案误判（Mickey 勘误） by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/151
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.1...v5.44.2
+
 ## 5.44.1 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

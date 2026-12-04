@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.44.4 (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 修复答题后工具栏换行导致的题目下移 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/155
+* fix: 修复勘误提交按钮被底部评分栏遮挡 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/157
+* fix: 修复移动端评分栏遮挡勘误提交按钮 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/160
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.44.3...v5.44.4
+
 ## 5.44.3 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

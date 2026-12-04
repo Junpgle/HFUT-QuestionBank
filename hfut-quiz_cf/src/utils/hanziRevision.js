@@ -63,15 +63,6 @@ export const HANZI_CHANGES=Object.freeze([
     "primary": true
   },
   {
-    "questionId": "CQL-HANZI-255",
-    "question": "“说文四大家”是桂馥、王筠、朱骏声和",
-    "oldAnswer": "A（段玉裁）",
-    "newAnswer": "A（段玉裁）",
-    "optionChanged": true,
-    "answerChanged": false,
-    "primary": false
-  },
-  {
     "questionId": "CQL-HANZI-99",
     "question": "“有马能行千里,有水能养鱼虾,有人不是你我,有土能种庄稼。”(字谜,打一汉字)请问在该段文字中,所运用的最典型的一种形貌修辞方法是\n这段文字所用的修辞方法主要是",
     "oldAnswer": "A（合形）",
@@ -81,31 +72,14 @@ export const HANZI_CHANGES=Object.freeze([
     "primary": true
   },
   {
-    "questionId": "CQL-HANZI-102",
-    "question": "“嫁给潘家郎,有田有水有米;娶来何氏女,添人添口添丁。”请问该段文字中所用的一种汉字形貌修辞方法是",
-    "oldAnswer": "C（拆字）",
-    "newAnswer": "C（拆字）",
-    "optionChanged": true,
-    "answerChanged": false,
-    "primary": false
-  },
-  {
     "questionId": "CQL-HANZI-252",
     "question": "世界上最古老的四大自源文字中，唯一沿用至今的文字是",
     "oldAnswer": "C（甲骨文）",
     "newAnswer": "C（汉字）",
     "optionChanged": true,
     "answerChanged": true,
-    "primary": false
-  },
-  {
-    "questionId": "CQL-HANZI-123",
-    "question": "“姓”的主要作用是",
-    "oldAnswer": "AC（明世系；别婚姻）",
-    "newAnswer": "AC（明世系；别婚姻）",
-    "optionChanged": true,
-    "answerChanged": false,
-    "primary": false
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-257"
   },
   {
     "questionId": "CQL-HANZI-142",
@@ -132,7 +106,8 @@ export const HANZI_CHANGES=Object.freeze([
     "newAnswer": "ABCDE（联边具有以形示意的作用；联边具有情景再现的功能；联边能激发人们的联想，；有利于营造氛围；有利于强化诉求）",
     "optionChanged": true,
     "answerChanged": true,
-    "primary": false
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-256"
   },
   {
     "questionId": "CQL-HANZI-212",
@@ -148,10 +123,28 @@ export const HANZI_CHANGE_BY_ID=Object.freeze(Object.fromEntries(HANZI_CHANGES.m
 export const HANZI_REVISION='2026-12-04 16:36';
 export const activeHanziId=id=>!HANZI_RETIRED.has(canonicalHanziId(id));
 export const hanziHistoryRevision=id=>String(id||'').startsWith('CQL-HANZI-')?{bankRevision:HANZI_REVISION}:{};
-export function hanziSeen(id,brushed,history,memorized,mastered){
+export const HANZI_REVISION_AT=Date.parse('2026-12-04T16:36:00+08:00');
+export function hanziSeen(id,brushed,history,memorized,mastered,learningEvents=[],card){
+  const change=HANZI_CHANGE_BY_ID[id];
+  if(!change)return false;
   const entries=(history||[]).filter(h=>canonicalHanziId(h?.questionId)===id);
+  const events=(learningEvents||[]).filter(e=>(e.kind==='intro'||e.kind==='rate')&&canonicalHanziId(e.questionId)===id);
+  if(change.legacyQuestionId){
+    // Same canonical ID is NOT evidence of exposure to the conflicting old answer.
+    const old=change.legacyQuestionId;
+    return entries.some(h=>h.bankRevision!==HANZI_REVISION&&(h.questionId===old||h.hanziLegacyQuestionId===old))
+      ||events.some(e=>e.questionId===old)
+      ||(card?.hanziLegacyQuestionIds||[]).includes(old)
+      ||[brushed,memorized,mastered].some(set=>set?.has(old));
+  }
+  if(events.some(e=>e.at<HANZI_REVISION_AT)||card?.firstSeen<HANZI_REVISION_AT)return true;
   if(entries.length)return entries.some(h=>h.bankRevision!==HANZI_REVISION);
   return [brushed,memorized,mastered].some(set=>set?.has(id));
 }
-export const migrateHanziHistory=history=>(Array.isArray(history)?history:[]).map(h=>h?.questionId?{...h,questionId:canonicalHanziId(h.questionId)}:h);
+export function migrateHanziHistoryEntry(h){
+  if(!h?.questionId)return h;
+  const id=canonicalHanziId(h.questionId);
+  return {...h,questionId:id,...(id!==h.questionId?{hanziLegacyQuestionId:h.hanziLegacyQuestionId||h.questionId}:{})};
+}
+export const migrateHanziHistory=history=>(Array.isArray(history)?history:[]).map(migrateHanziHistoryEntry);
 export function migrateHanziNotes(notes={}){const out={};for(const [raw,value] of Object.entries(notes||{})){const id=canonicalHanziId(raw);out[id]=Array.isArray(value)?[...(Array.isArray(out[id])?out[id]:[]),...value]:out[id]??value;}return out;}

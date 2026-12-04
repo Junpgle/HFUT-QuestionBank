@@ -108,6 +108,7 @@ export function replayEvents(events) {
   const todayCounts=Object.create(null);
   const activity=Object.create(null);
   const byQuestion=Object.create(null);
+  const hanziLegacySources=new Map();
   for(const e of [...events].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))) {
     if(seen.has(e.id))continue;
     seen.add(e.id);
@@ -118,6 +119,10 @@ export function replayEvents(events) {
     }
     const id=canonicalHanziId(e.questionId);
     if(!activeHanziId(id))continue;
+    if((e.kind==='intro'||e.kind==='rate')&&(e.questionId==='CQL-HANZI-257'||e.questionId==='CQL-HANZI-256')){
+      const sources=hanziLegacySources.get(id)||new Set();
+      sources.add(e.questionId);hanziLegacySources.set(id,sources);
+    }
     if(e.kind==='intro'){
       if(e.relearnOf){
         const old=cards[id];
@@ -178,6 +183,7 @@ export function replayEvents(events) {
       }
     }
   }
+  for(const [id,sources] of hanziLegacySources)if(cards[id])cards[id].hanziLegacyQuestionIds=[...sources];
   return {cards,plan,step,lastId,todayCounts,activity,byQuestion};
 }
 export function isReviewDue(card,plan,now){

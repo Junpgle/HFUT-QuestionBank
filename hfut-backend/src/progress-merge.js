@@ -1,4 +1,4 @@
-import {canonicalHanziId} from '../../hfut-quiz_cf/src/utils/hanziRevision.js';
+import {canonicalHanziId,migrateHanziHistoryEntry} from '../../hfut-quiz_cf/src/utils/hanziRevision.js';
 export const FIELDS=['brushedIds','memorizedIds','masteredIds','wrongIds','favoriteIds'];
 export const isOfficial=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!id.startsWith('custom_');
 export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHanziId(h?.questionId)??''),String(h?.timestamp??'')]);
@@ -8,7 +8,7 @@ export function normalizeProgress(input={},limit=Infinity){
   const out={};
   for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
   const map=new Map();
-  for(const raw of Array.isArray(input.history)?input.history:[]){const h=raw?.questionId?{...raw,questionId:canonicalHanziId(raw.questionId)}:raw;if(validHistory(h)&&!map.has(historyKey(h)))map.set(historyKey(h),h);}
+  for(const raw of Array.isArray(input.history)?input.history:[]){const h=migrateHanziHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
   return out;
 }
@@ -24,7 +24,7 @@ export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
 }
 function canonicalOp(o){
  if(FIELDS.includes(o.field)){const key=canonicalHanziId(o.key);return {...o,key,value:o.value===null?null:key};}
- if(o.field==='history'){if(o.value!==null){const value={...o.value,questionId:canonicalHanziId(o.value.questionId)};return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
+ if(o.field==='history'){if(o.value!==null){const value=migrateHanziHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
  return o;
 }
 export function applyOps(input,ops,limit=Infinity){

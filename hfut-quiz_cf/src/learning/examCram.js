@@ -1,0 +1,53 @@
+// Public exam windows use Beijing calendar dates, independently of personal plans.
+// The 2026-12-05 public window applies to all banks; later dates may target individual subjects.
+export const PUBLIC_EXAMS=[{date:'2026-12-05',subjects:['*']}];
+const DAY=86400000;
+export function publicExamWindow(subject,now=Date.now(),exams=PUBLIC_EXAMS){
+  if(!subject)return null;
+  return exams.find(exam=>{
+    if(!exam.subjects.includes('*')&&!exam.subjects.includes(subject))return false;
+    const start=Date.parse(exam.date+'T00:00:00+08:00');
+    return Number.isFinite(start)&&now>=start-DAY&&now<start+DAY;
+  })||null;
+}
+export function examAttempts(history,exam,ids){
+  const start=Date.parse(exam+'T00:00:00+08:00')-DAY,end=start+2*DAY;
+  const seen=new Set();
+  return [...(history||[])].filter(h=>{
+    const t=Date.parse(h.timestamp);
+    if(h.source!=='exam-cram'||h.exam!==exam||!ids.has(h.questionId)||!h.id||seen.has(h.id)||!(t>=start&&t<end))return false;
+    seen.add(h.id);return true;
+  }).sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)||String(a.id).localeCompare(String(b.id)));
+}
+export function summarizeCram(ids,attempts){
+  const stats=new Map();
+  let correct=0;
+  for(const [index,a] of attempts.entries()){
+    const old=stats.get(a.questionId)||{count:0,streak:0,wrong:0};
+    const ok=a.isCorrect===true;
+    if(ok)correct++;
+    stats.set(a.questionId,{count:old.count+1,streak:ok?old.streak+1:0,wrong:old.wrong+Number(!ok),last:index,correct:ok});
+  }
+  let round=Infinity,weak=0,covered=0;
+  for(const id of ids){
+    const s=stats.get(id);round=Math.min(round,s?.count||0);
+    if(s)covered++;
+    if(s&&!s.correct)weak++;
+  }
+  return {stats,total:attempts.length,correct,covered,weak,round:Number.isFinite(round)?round+1:1};
+}
+// At least every other pick favors coverage. Due mistakes reappear after four other
+// answers, while a recent-question guard prevents immediate repeats in tiny banks.
+export function nextCramQuestion(ids,attempts,{wrongIds=new Set(),masteredIds=new Set(),brushedIds=new Set()}={}){
+  if(!ids.length)return null;
+  const {stats}=summarizeCram(ids,attempts),n=attempts.length;
+  const recent=new Set(attempts.slice(-Math.min(3,ids.length-1)).map(a=>a.questionId));
+  // slice(-0) would select the whole list for a one-question bank.
+  if(ids.length===1)recent.clear();
+  const candidates=ids.filter(id=>!recent.has(id));
+  const pool=candidates.length?candidates:ids;
+  const due=pool.filter(id=>{const s=stats.get(id);return s&&!s.correct&&n-s.last>=5;});
+  if(due.length&&n%2===0)return due.sort((a,b)=>stats.get(a).last-stats.get(b).last)[0];
+  const priority=id=>{const s=stats.get(id);return (s&&!s.correct?8:0)+(wrongIds.has(id)?4:0)+(!brushedIds.has(id)?2:0)+(!masteredIds.has(id)?1:0);};
+  return [...pool].sort((a,b)=>(stats.get(a)?.count||0)-(stats.get(b)?.count||0)||priority(b)-priority(a)||(stats.get(a)?.last??-1)-(stats.get(b)?.last??-1)||String(a).localeCompare(String(b)))[0];
+}

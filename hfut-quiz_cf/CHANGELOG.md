@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.47.0 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* feat(banks): 补充《文物精品与中华文明》古琴别称题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/167
+### 新功能
+* feat: 优化手机端题目搜索体验 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/166
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.46.0...v5.47.0
+
 ## 5.46.0 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

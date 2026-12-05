@@ -183,7 +183,7 @@ export function DashboardSearchPanel({
             <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center">
               <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-500 dark:bg-blue-950/50 dark:text-blue-400"><Search size={25}/></div>
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">输入关键词，快速定位题目</p>
-              <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">也可以展开筛选条件，按章节、题型、作答状态或收藏查找</p>
+              <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">展开筛选条件可缩小搜索范围，也可以直接查找收藏题目</p>
             </div>
           )}
         </div>

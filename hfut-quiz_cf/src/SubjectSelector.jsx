@@ -21,6 +21,19 @@ const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
 const ApiSettingsModal = lazy(() => import('./ApiSettingsModal.jsx'));
 const homeMenuItem = 'w-full min-w-0 flex items-center gap-2 px-3 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
+function formatMetricsFetchedAt(value) {
+    const timestamp = Number(value);
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return '时间未知';
+    return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    }).format(new Date(timestamp));
+}
+
 export const SubjectSelector = ({ 
     allSubjects, 
     showUploadModal, 
@@ -345,13 +358,13 @@ export const SubjectSelector = ({
                     )}
                     <div className="flex flex-wrap justify-center items-center gap-2 mb-4 animate-fade-in text-xs font-semibold tabular-nums">
                         {[
-                            {icon:User,label:'在线',value:displayOnlineCount(onlineCount),title:'最近3分钟有活动的登录账号（显示下限为1）'},
-                            {icon:Eye,label:'累计浏览量',value:siteMetrics?.totalPageViews??null,stale:!!siteMetrics?.cached&&siteMetrics.totalPageViews!=null,title:siteMetrics?.cached?'上次成功获取的累计浏览量':'自统计功能上线以来的页面浏览次数，含游客'},
-                            {icon:Users,label:'累计注册人数',value:siteMetrics?.registeredCount??null,stale:!!siteMetrics?.cached,title:siteMetrics?.cached?'上次成功获取的注册人数，等待新数据':'已完成邮箱验证的账号总数'},
+                            {icon:User,label:'在线',value:displayOnlineCount(onlineCount??siteMetrics?.onlineCount),stale:!!siteMetrics?.cached&&siteMetrics?.onlineCount!=null,title:'最近3分钟有活动的登录账号（显示下限为1）'},
+                            {icon:Eye,label:'累计浏览量',value:siteMetrics?.totalPageViews??null,stale:!!siteMetrics?.cached&&siteMetrics.totalPageViews!=null,title:'自统计功能上线以来的页面浏览次数，含游客'},
+                            {icon:Users,label:'累计注册人数',value:siteMetrics?.registeredCount??null,stale:!!siteMetrics?.cached,title:'已完成邮箱验证的账号总数'},
                         ].map(({icon:Icon,label,value,title,stale})=>(
-                            <span key={label} title={title} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300">
+                            <span key={label} title={stale ? `${title}；上次成功获取于 ${formatMetricsFetchedAt(siteMetrics?.fetchedAt)}` : title} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300">
                                 <Icon size={13} aria-hidden="true" className="text-blue-500 dark:text-blue-400"/>
-                                <span>{label}：</span><strong className="text-slate-800 dark:text-slate-100">{displayMetricCount(value)}</strong>{stale&&<span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">缓存</span>}
+                                <span>{label}：</span><strong className="text-slate-800 dark:text-slate-100">{displayMetricCount(value)}</strong>{stale&&<span className="text-[10px] font-normal text-slate-400 dark:text-slate-500" title={`上次成功获取于 ${formatMetricsFetchedAt(siteMetrics?.fetchedAt)}`}>缓存 {formatMetricsFetchedAt(siteMetrics?.fetchedAt)}</span>}
                             </span>
                         ))}
                         <a href="/#/report" title="查看每日学习时长" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm hover:text-blue-600 dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300"><span aria-hidden="true">◷</span><span>今日学习：</span><strong className="text-slate-800 dark:text-slate-100">{formatStudyTime(todayStudyTime)}</strong></a>

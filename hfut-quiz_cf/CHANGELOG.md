@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.46.0 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(notice): 增加全站考前学习通题库提醒 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/164
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.45.0...v5.46.0
+
 ## 5.45.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

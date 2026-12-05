@@ -69,8 +69,8 @@ export function DashboardSearchPanel({
         {showSearchResults && <div ref={resultRef} className="relative mt-4 space-y-2 max-h-80 overflow-y-auto">{searchResults.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">暂无结果</p> : searchResults.map((res, idx) => <button key={res.id??idx} data-qbank-result-key={res.id??idx} onClick={() => openSearchQuestion(idx)} className="w-full text-left p-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition flex flex-col gap-1 group"><div className="text-slate-800 dark:text-slate-100 font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition flex items-start justify-between gap-2"><span>{res.question}</span>{favoriteIds?.has(res.id) && <Star size={14} aria-label="已收藏" className="shrink-0 mt-1 fill-amber-400 text-amber-500" />}</div>{matchingOptions(res, searchKeyword).map((option, i) => <span key={i} className="text-xs text-blue-600 dark:text-blue-400 break-words">匹配选项：{option}</span>)}<div className="flex items-center justify-between"><span className="text-[12px] text-slate-500 dark:text-slate-400">{res.category} · {getQuestionTypeLabel(res.type)}</span><span className="text-blue-600 dark:text-blue-400 text-xs font-medium opacity-0 group-hover:opacity-100 transition">查看详情 →</span></div></button>)}</div>}
       </section>
 
-      <section
-        id={embedded ? undefined : "search-panel-mobile"}
+      {!embedded && <section
+        id="search-panel-mobile"
         role="dialog"
         aria-modal="true"
         aria-label="题目搜索"

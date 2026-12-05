@@ -187,7 +187,7 @@ export function DashboardSearchPanel({
             </div>
           )}
         </div>
-      </section>
+      </section>}
     </>
   );
 }

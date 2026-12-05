@@ -8,13 +8,13 @@ import { SUBJECTS } from '../config/quizConfig.js';
 
 const source = JSON.parse(readFileSync(new URL('../../public/cultural-relics.json', import.meta.url), 'utf8'));
 
-test('built-in relics bank retains all 254 source questions and answers', () => {
+test('built-in relics bank retains all 255 source questions and answers', () => {
   const bank = parseCulturalRelicsJson(source);
   const questions = bank[1];
-  assert.equal(questions.length, 254);
+  assert.equal(questions.length, 255);
   assert.deepEqual(questions.reduce((counts,q) => ({...counts,[q.type]:(counts[q.type]||0)+1}),{}),
-    {single:126,multiple:19,fill:9,judgment:95,big:5});
-  assert.equal(new Set(questions.map(q=>q.id)).size,254);
+    {single:126,multiple:20,fill:9,judgment:95,big:5});
+  assert.equal(new Set(questions.map(q=>q.id)).size,255);
   for (const [i,q] of questions.entries()) {
     const src=source[i];
     assert.equal(q.id,'RELICS-'+(i+1));
@@ -44,6 +44,17 @@ test('built-in relics bank retains all 254 source questions and answers', () => 
   assert.equal(getQuestionSubjectId('MG-1'),'maogai');
   assert.equal(getQuestionSubjectId('ENG-CUL-1'),'english-culture');
   assert.equal(getQuestionSubjectId('HGD-MG-1'),'hgdmy-maogai');
+});
+
+
+test('includes the newly exported guqin aliases question',()=>{
+  const q=source.find(q=>q.question==='古琴还有哪些别称');
+  assert.ok(q);
+  assert.equal(q.type,'multiple');
+  assert.deepEqual(q.options,['七弦琴','古筝','瑶琴','玉琴']);
+  assert.deepEqual(q.answer,[0,2,3]);
+  assert.ok(q.explanation.includes('七弦琴、瑶琴、玉琴'));
+  assert.deepEqual(q.memoryKeywords,['古琴','七弦琴','瑶琴','玉琴']);
 });
 
 test('invalid source answers fail instead of guessing',()=>{

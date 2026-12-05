@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.47.1 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 修复首页统计长期停留在缓存 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/169
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.47.0...v5.47.1
+
 ## 5.47.0 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

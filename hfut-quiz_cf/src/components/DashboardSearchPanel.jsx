@@ -75,7 +75,7 @@ export function DashboardSearchPanel({
         aria-modal="true"
         aria-label="题目搜索"
         data-qbank-mobile-search
-        className="fixed inset-0 z-[100] md:hidden flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 animate-enter"
+        className="fixed inset-0 z-40 md:hidden flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 animate-enter"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">

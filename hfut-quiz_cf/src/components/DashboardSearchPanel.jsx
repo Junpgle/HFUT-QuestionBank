@@ -50,7 +50,7 @@ export function DashboardSearchPanel({
   return (
     <>
       {/* 桌面端保留原有布局；手机端改用独立全屏搜索层。 */}
-      <section id={embedded ? undefined : "search-panel"} ref={searchSectionRef} className="hidden md:block mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter">
+      <section id={embedded ? undefined : "search-panel"} ref={searchSectionRef} className={`${embedded ? 'block' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-bold"><Search size={18} className="text-blue-600" /><span>题目搜索</span></div>
           {!embedded && <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>}
@@ -75,7 +75,7 @@ export function DashboardSearchPanel({
         aria-modal="true"
         aria-label="题目搜索"
         data-qbank-mobile-search
-        className="fixed inset-0 z-40 md:hidden flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 animate-enter"
+        className={embedded ? 'hidden' : 'fixed inset-0 z-40 md:hidden flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 animate-enter'}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -162,7 +162,7 @@ export function DashboardSearchPanel({
                   <button
                     key={res.id??idx}
                     type="button"
-                    data-qbank-result-key={res.id??idx}
+                    
                     onClick={()=>openSearchQuestion(idx)}
                     className="flex min-h-20 w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition active:border-blue-300 dark:border-slate-800 dark:bg-slate-900"
                   >

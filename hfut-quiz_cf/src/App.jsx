@@ -405,7 +405,7 @@ function App() {
     const [fillInputsByQuestion, setFillInputsByQuestion] = useState({});
     const [isAnswered, setIsAnswered] = useState(false);
     const [answerResults, setAnswerResults] = useState({});
-    // 在线人数统计
+    // 首页统计：缓存先展示，在线时定期只读刷新；资源保护触发后由 API 守卫自动降频并在恢复后重试。
     const [onlineCount, setOnlineCount] = useState(null);
     const [siteMetrics,setSiteMetrics]=useState(readSiteMetricsCache);
     useEffect(()=>{
@@ -414,12 +414,44 @@ function App() {
         const local=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
         if(!production&&!local)return;
         let active=true;
-        const load=()=>loadSiteMetrics(api,{readOnly:!production}).then(data=>{
-            if(active){setSiteMetrics(data);if(data.onlineCount!==null)setOnlineCount(data.onlineCount);}
-        }).catch(err=>console.warn('站点统计获取失败',err.message));
+        let inFlight=false;
+        let lastAttemptAt=0;
+        const refreshInterval=5*60_000;
+        const load=({force=false,immediate=false}={})=>{
+            if(!active||inFlight||document.visibilityState==='hidden'||navigator.onLine===false)return;
+            if(api.isCloudSyncPaused?.()){
+                setSiteMetrics(previous=>previous?{...previous,cached:true}:previous);
+                return;
+            }
+            const now=Date.now();
+            const minimumInterval=immediate?0:force?60_000:refreshInterval;
+            if(now-lastAttemptAt<minimumInterval)return;
+            lastAttemptAt=now;
+            inFlight=true;
+            loadSiteMetrics(api,{readOnly:!production}).then(data=>{
+                if(active){setSiteMetrics(data);if(data.onlineCount!==null)setOnlineCount(data.onlineCount);}
+            }).catch(err=>{
+                if(active){
+                    setSiteMetrics(previous=>previous?{...previous,cached:true}:previous);
+                    console.warn('站点统计获取失败',err.message);
+                }
+            }).finally(()=>{inFlight=false;});
+        };
+        const handleOnline=()=>load({immediate:true});
+        const handleFocus=()=>load({force:true});
+        const handleVisibility=()=>{if(document.visibilityState==='visible')load({force:true});};
         if(navigator.onLine!==false)load();
-        window.addEventListener('online',load);
-        return ()=>{active=false;window.removeEventListener('online',load);};
+        const timer=window.setInterval(()=>load(),refreshInterval);
+        window.addEventListener('online',handleOnline);
+        window.addEventListener('focus',handleFocus);
+        document.addEventListener('visibilitychange',handleVisibility);
+        return ()=>{
+            active=false;
+            window.clearInterval(timer);
+            window.removeEventListener('online',handleOnline);
+            window.removeEventListener('focus',handleFocus);
+            document.removeEventListener('visibilitychange',handleVisibility);
+        };
     },[]);
     // 新功能状态
     const [wrongQuestionRanking, setWrongQuestionRanking] = useState([]);

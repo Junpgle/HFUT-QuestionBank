@@ -1,4 +1,5 @@
 import {CorrectionAdoptionNotice} from './components/CorrectionAdoptionNotice.jsx';
+import {ExamUpdateReminder} from './components/ExamUpdateReminder.jsx';
 import {PrivacyLinks} from './components/PrivacyLinks.jsx';
 import {FullscreenButton} from './components/FullscreenButton';
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -367,6 +368,7 @@ export const SubjectSelector = ({
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm md:text-base dark:text-slate-400">{motto}</p>
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
                     <div className="mt-3"><PrivacyLinks /></div>
+                    <ExamUpdateReminder className="mt-4 max-w-3xl" />
                     
                     <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
                     {showStarNotice && (

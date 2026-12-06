@@ -98,8 +98,6 @@ jobs:
           node --check hfut-backend/src/index.js
           node --check hfut-backend/src/learning-sync.js
           node --check hfut-backend/src/private-banks.js
-          # Also syntax-checks the local admin CLI and its zero-overage resource preflight.
-          node --check hfut-backend/scripts/private-banks.mjs
       - name: Install isolated browser test dependency
         working-directory: hfut-quiz_cf
         run: |

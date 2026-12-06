@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.49.1 (2026-12-06)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 题库广场私有题库按更新时间统一排序 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/187
+* fix: 私有题库速览复用完整版阅读界面 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/188
+* fix: 补齐私有题库续学与数据报表 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/190
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.49.0...v5.49.1
+
 ## 5.49.0 (2026-12-06)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -14,7 +14,7 @@ import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/
 import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
-async function fixture({crossRealmBlobs=false}={}){
+async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
@@ -26,9 +26,9 @@ async function fixture({crossRealmBlobs=false}={}){
     return buffer;
   };
   const normalizeRow=row=>{
-    if(!crossRealmBlobs||!row)return row;
+    if((!crossRealmBlobs&&!d1ArrayBlobs)||!row)return row;
     for(const key of ['payload_ciphertext','payload_iv','wrapped_content_key','upload_public_key','upload_salt','upload_wrap_iv']){
-      if(Buffer.isBuffer(row[key])||row[key] instanceof Uint8Array)row[key]=toCrossRealmArrayBuffer(row[key]);
+      if(Buffer.isBuffer(row[key])||row[key] instanceof Uint8Array)row[key]=d1ArrayBlobs?Array.from(row[key]):toCrossRealmArrayBuffer(row[key]);
     }
     return row;
   };
@@ -134,6 +134,16 @@ test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性�
   f.sqlite.close();
 });
 
+test('D1 Worker 返回普通字节数组时可完整解封装并读取私有题库',async()=>{
+  const f=await fixture({d1ArrayBlobs:true});
+  const created=await f.createBank();
+  assert.equal(created.result.status,201);
+  const {session,response}=await f.readSession(1,true);
+  assert.equal(response.status,200);
+  assert.equal((await session.decrypt(response.body)).questions[0].question,'原始私密题干');
+  f.sqlite.close();
+});
+
 test('D1 跨 realm ArrayBuffer BLOB 可正常解封装并读取题库',async()=>{
   const f=await fixture({crossRealmBlobs:true});
   await f.createBank();
@@ -141,21 +151,6 @@ test('D1 跨 realm ArrayBuffer BLOB 可正常解封装并读取题库',async()=>
   assert.equal(response.status,200);
   const payload=await session.decrypt(response.body);
   assert.equal(payload.questions[0].question,'原始私密题干');
-  f.sqlite.close();
-});
-
-test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
-  const f=await fixture();
-  await f.createBank();
-  const invalidPublicKey=new Uint8Array(65);
-  invalidPublicKey[0]=4;
-  const response=await f.call('POST','/api/private-banks/:bankId/session',1,{
-    params:{bankId:'alpha'},
-    body:{sessionId:'A'.repeat(32),clientPublicKey:Buffer.from(invalidPublicKey).toString('base64url')}
-  });
-  assert.equal(response.status,400);
-  assert.match(response.body.error,/读取公钥无效/);
-  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions').get().n,0);
   f.sqlite.close();
 });
 

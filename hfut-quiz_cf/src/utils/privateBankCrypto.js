@@ -62,36 +62,39 @@ export async function encryptPrivateBankPayload(payload,bankId,version,serverPub
   const payloadBytes=plain.length;
   if(!payloadBytes||payloadBytes>MAX_PLAINTEXT_BYTES)throw new Error('题库正文超过 1,750,000 字节安全上限');
   const contentKeyBytes=randomBytes(32);
-  const contentKey=await crypto.subtle.importKey('raw',contentKeyBytes,'AES-GCM',false,['encrypt']);
-  const payloadIv=randomBytes(12);
-  const payloadCiphertext=await crypto.subtle.encrypt(
-    {name:'AES-GCM',iv:payloadIv,additionalData:payloadAad(bankId,Number(version))},
-    contentKey,
-    plain
-  );
-  const ephemeral=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
-  const serverPublic=await importServerPublicKey(serverPublicJwk);
-  const salt=randomBytes(16);
-  const wrappingKey=await deriveWrappingKey(ephemeral.privateKey,serverPublic,salt,uploadInfo(bankId,Number(version)));
-  const wrapIv=randomBytes(12);
-  const wrappedKey=await crypto.subtle.encrypt(
-    {name:'AES-GCM',iv:wrapIv,additionalData:uploadKeyAad(bankId,Number(version))},
-    wrappingKey,
-    contentKeyBytes
-  );
-  const publicRaw=await crypto.subtle.exportKey('raw',ephemeral.publicKey);
-  contentKeyBytes.fill(0);
-  plain.fill(0);
-  return {
-    encryptionVersion:1,
-    clientPublicKey:toBase64Url(new Uint8Array(publicRaw)),
-    salt:toBase64(salt),
-    wrapIv:toBase64(wrapIv),
-    wrappedKey:toBase64(new Uint8Array(wrappedKey)),
-    payloadIv:toBase64(payloadIv),
-    ciphertext:toBase64(new Uint8Array(payloadCiphertext)),
-    payloadBytes
-  };
+  try{
+    const contentKey=await crypto.subtle.importKey('raw',contentKeyBytes,'AES-GCM',false,['encrypt']);
+    const payloadIv=randomBytes(12);
+    const payloadCiphertext=await crypto.subtle.encrypt(
+      {name:'AES-GCM',iv:payloadIv,additionalData:payloadAad(bankId,Number(version))},
+      contentKey,
+      plain
+    );
+    const ephemeral=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+    const serverPublic=await importServerPublicKey(serverPublicJwk);
+    const salt=randomBytes(16);
+    const wrappingKey=await deriveWrappingKey(ephemeral.privateKey,serverPublic,salt,uploadInfo(bankId,Number(version)));
+    const wrapIv=randomBytes(12);
+    const wrappedKey=await crypto.subtle.encrypt(
+      {name:'AES-GCM',iv:wrapIv,additionalData:uploadKeyAad(bankId,Number(version))},
+      wrappingKey,
+      contentKeyBytes
+    );
+    const publicRaw=await crypto.subtle.exportKey('raw',ephemeral.publicKey);
+    return {
+      encryptionVersion:1,
+      clientPublicKey:toBase64Url(new Uint8Array(publicRaw)),
+      salt:toBase64(salt),
+      wrapIv:toBase64(wrapIv),
+      wrappedKey:toBase64(new Uint8Array(wrappedKey)),
+      payloadIv:toBase64(payloadIv),
+      ciphertext:toBase64(new Uint8Array(payloadCiphertext)),
+      payloadBytes
+    };
+  }finally{
+    contentKeyBytes.fill(0);
+    plain.fill(0);
+  }
 }
 export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER_PUBLIC_KEY){
   assertBankId(bankId);

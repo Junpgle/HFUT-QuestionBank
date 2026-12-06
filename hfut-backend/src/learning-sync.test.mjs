@@ -7,8 +7,9 @@ function fixture(){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('CREATE TABLE Users(id INTEGER PRIMARY KEY); INSERT INTO Users VALUES(1),(2);');
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
+  sqlite.exec("CREATE TABLE PrivateBanks(bank_id TEXT PRIMARY KEY,question_count INTEGER NOT NULL,is_active INTEGER NOT NULL DEFAULT 1); CREATE TABLE PrivateBankGrants(user_id INTEGER NOT NULL,bank_id TEXT NOT NULL,revoked_at TEXT,PRIMARY KEY(user_id,bank_id));");
   const db={
-    prepare(sql){return {bind(...args){return {run:()=>sql.startsWith('SELECT')?{results:sqlite.prepare(sql).all(...args)}:sqlite.prepare(sql).run(...args),all:()=>({results:sqlite.prepare(sql).all(...args)})};}};},
+    prepare(sql){return {bind(...args){return {run:()=>sql.startsWith('SELECT')?{results:sqlite.prepare(sql).all(...args)}:sqlite.prepare(sql).run(...args),all:()=>({results:sqlite.prepare(sql).all(...args)}),first:()=>sqlite.prepare(sql).get(...args)};}};},
     async batch(stmts){sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.run());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}
   };
   let post,get,exchange;
@@ -107,6 +108,18 @@ test('微电影科目允许独立同步并拒绝其他科目题号',async()=>{
  assert.equal((await f.get(1,'microfilm')).body.events[0].questionId,e.questionId);
  assert.equal((await f.post(1,'maogai',[e])).status,400);
  assert.equal((await f.post(1,'microfilm',[event(1002)])).status,400);
+ f.sqlite.close();
+});
+
+test('私有题库学习事件必须拥有授权且题目 ID 属于该题库',async()=>{
+ const f=fixture();
+ f.sqlite.exec("INSERT INTO PrivateBanks(bank_id,question_count,is_active) VALUES('alpha',2,1); INSERT INTO PrivateBankGrants(user_id,bank_id,revoked_at) VALUES(1,'alpha',NULL);");
+ const e=event(1401,{questionId:'PRV-alpha-Q1'});
+ assert.equal((await f.post(1,'private-alpha',[e])).status,200);
+ assert.equal((await f.get(1,'private-alpha')).body.events[0].questionId,e.questionId);
+ assert.equal((await f.post(2,'private-alpha',[e])).status,400);
+ assert.equal((await f.post(1,'private-alpha',[event(1402,{questionId:'PRV-beta-Q1'})])).status,400);
+ assert.equal((await f.post(1,'private-alpha',[event(1403,{questionId:'PRV-alpha-Q3'})])).status,400);
  f.sqlite.close();
 });
 

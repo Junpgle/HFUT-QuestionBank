@@ -15,6 +15,12 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const [category,setCategory] = useState('全部');
     const [tag,setTag] = useState('全部');
     const [query,setQuery] = useState('');
+    const privateSubjects=subjects.filter(subject=>subject.privateBank);
+    const publicSubjects=subjects.filter(subject=>!subject.privateBank);
+    const categories=useMemo(()=>['全部',...new Set(publicSubjects.map(subject=>subject.category||'其他'))],[publicSubjects]);
+    const tags=useMemo(()=>['全部',...new Set(publicSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[publicSubjects]);
+    const results=sortBanksByUpdatedAt(filterBanks(publicSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
+    const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
         <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">

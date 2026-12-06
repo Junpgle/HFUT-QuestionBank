@@ -174,14 +174,14 @@ function normalizeMaxUses(value,type){
   if(!Number.isSafeInteger(count)||count<1||count>10000)throw new Error('使用人数上限须为 1 至 10000');
   return count;
 }
-async function saveBank(c,bankId,updating){
+async function saveBank(c,bankId,updating,parsedBody=null){
   const uid=c.get('user')?.id;
   if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
   const limited=await checkRateLimit(c,'write');
   if(limited)return limited;
   if(!BANK_ID.test(bankId||''))return send(c,{error:'题库编号不合法'},400);
-  let body;
-  try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+  let body=parsedBody;
+  if(!body){try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}}
   let metadata,cryptoData,version;
   try{
     metadata=validateMetadata(body);
@@ -254,9 +254,10 @@ export function registerPrivateBankRoutes(app){
     }
   });
 
-  app.post('/api/private-banks',c=>{
-    const bodyPromise=c.req.json();
-    return bodyPromise.then(body=>saveBank(c,body?.bankId,false)).catch(()=>send(c,{error:'请求格式无效'},400));
+  app.post('/api/private-banks',async c=>{
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    return saveBank(c,body?.bankId,false,body);
   });
 
   app.put('/api/private-banks/:bankId',c=>saveBank(c,c.req.param('bankId'),true));

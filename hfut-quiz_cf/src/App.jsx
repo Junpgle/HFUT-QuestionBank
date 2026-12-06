@@ -48,7 +48,8 @@ import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
-import {recordPractice,loadLearning,subscribeLearning} from './learning/store';
+import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject} from './learning/store';
+import {clearPrivateSubjectSession} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
@@ -172,7 +173,32 @@ function App() {
         return ()=>{active=false;};
     },[currentUser?.id]);
     const addPrivateSubject=raw=>{
-        if(raw?.deleted&&raw?.bankId){setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==raw.bankId));return;}
+        if(raw?.deleted&&raw?.bankId){
+            const bankId=String(raw.bankId),subjectId='private-'+bankId,prefix='PRV-'+bankId+'-';
+            setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==bankId));
+            setBrushedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
+            setMemorizedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
+            setMasteredIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
+            setWrongIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
+            setFavoriteIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
+            setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!id.startsWith(prefix))));
+            setHistory(previous=>previous.filter(item=>!String(item?.questionId||'').startsWith(prefix)));
+            removeSubjectLastSession(subjectId).catch(()=>{});
+            clearPrivateSubjectSession(currentUser,subjectId);
+            removeLearningSubject(currentUser,subjectId).catch(error=>console.warn('清理已删除私有题库的本地学习记录失败',error));
+            if(currentUser?.id){
+                const statsKey='app_attempt_outbox_v1:'+currentUser.id;
+                localforage.getItem(statsKey).then(rows=>{
+                    if(Array.isArray(rows))return localforage.setItem(statsKey,rows.filter(item=>!String(item?.questionId||'').startsWith(prefix)));
+                }).catch(()=>{});
+            }
+            try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
+            if(selectedSubject===subjectId){
+                setSelectedSubject(null);setAllQuestionBank({});setBankStatus('idle');setCurrentMode('dashboard');
+                setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
+            }
+            return;
+        }
         const subject=normalizePrivateBankMetadata(raw);
         if(!subject)return;
         setPrivateSubjects(previous=>{

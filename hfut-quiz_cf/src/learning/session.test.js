@@ -17,14 +17,14 @@ function withStorage(run){
   }
 }
 
-test('private-bank answer drafts and exclusion IDs are never persisted',()=>{
+test('private-bank answer drafts are never persisted while exclusion IDs remain resumable',()=>{
   withStorage(storage=>{
     const user={id:7},subject='private-alpha';
     assert.equal(writeDraft(user,subject,{task:{id:'PRV-alpha-Q1'},answer:{text:'private answer'}}),true);
     assert.equal(readDraft(user,subject),null);
     assert.equal(writeExclusions(user,subject,{ids:['PRV-alpha-Q1']}),true);
-    assert.deepEqual(readExclusions(user,subject),{types:[],ids:[]});
-    assert.equal(storage._values.size,0);
+    assert.deepEqual(readExclusions(user,subject),{types:[],ids:['PRV-alpha-Q1']});
+    assert.equal(storage._values.size,1);
   });
 });
 

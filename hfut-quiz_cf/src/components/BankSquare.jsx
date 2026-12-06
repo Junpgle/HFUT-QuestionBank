@@ -1,13 +1,15 @@
 import {BankContribution} from './BankContribution.jsx';
 import {PrivateBankManager} from './PrivateBankManager.jsx';
-import {useLayoutEffect, useMemo, useState} from 'react';
+import {PrivateBankTrial} from './PrivateBankTrial.jsx';
+import {api} from '../api.js';
+import {useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -15,11 +17,21 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const [category,setCategory] = useState('全部');
     const [tag,setTag] = useState('全部');
     const [query,setQuery] = useState('');
+    const [catalog,setCatalog]=useState([]);
+    const [catalogRevision,setCatalogRevision]=useState(0);
+    const [catalogError,setCatalogError]=useState('');
+    const [trialBank,setTrialBank]=useState(null);
+    useEffect(()=>{
+        let active=true;
+        api.getPrivateBankCatalog().then(r=>{if(active){setCatalog(r?.banks||[]);setCatalogError('');}}).catch(()=>{if(active){setCatalog([]);setCatalogError('公开私有题库暂不可用');}});
+        return ()=>{active=false;};
+    },[catalogRevision]);
     const privateSubjects=subjects.filter(subject=>subject.privateBank);
     const publicSubjects=subjects.filter(subject=>!subject.privateBank);
-    const categories=useMemo(()=>['全部',...new Set(publicSubjects.map(subject=>subject.category||'其他'))],[publicSubjects]);
-    const tags=useMemo(()=>['全部',...new Set(publicSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[publicSubjects]);
-    const results=sortBanksByUpdatedAt(filterBanks(publicSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
+    const squareSubjects=[...publicSubjects,...catalog.map(s=>({...s,totalCount:s.questionCount,tags:['私有题库',...(s.trialEnabled?['免费试用']:[])]}))];
+    const categories=useMemo(()=>['全部',...new Set(squareSubjects.map(subject=>subject.category||'其他'))],[squareSubjects]);
+    const tags=useMemo(()=>['全部',...new Set(squareSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[squareSubjects]);
+    const results=sortBanksByUpdatedAt(filterBanks(squareSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
         <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -54,7 +66,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                             </div>
                         </div>
                     </div>
-                    <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                    <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank} onListingChanged={()=>setCatalogRevision(v=>v+1)}/>
                 </section>
                 <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
@@ -77,8 +89,11 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                         <span className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">共 {results.length} 个 · 已添加 {addedCount} 个</span>
                     </div>
                 </div>
+                {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
+                {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={raw=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);}} onTrialProgress={onTrialProgress}/>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                     {results.map(subject=>{
+                        const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);
                         const added=!isGuest && isMyBank(subject,choices);
                         const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;
@@ -97,9 +112,9 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                             <div className="relative flex flex-wrap gap-1.5 mt-3 mb-5">
                                 {getBankTags(subject,aiFiles).map(t=><span key={t} className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
                             </div>
-                            <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
+                            {subject.privateBank&&!authorized?<div className="relative mt-auto space-y-2"><p className="text-xs text-slate-500">{subject.creatorLabel?'创建者：'+subject.creatorLabel:'邀请制题库'} · {subject.trialEnabled?'固定 '+subject.trialCount+' 题试用':'需邀请码'}</p><button type="button" onClick={()=>setTrialBank(subject)} className="w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-bold text-white">{subject.trialEnabled?'免费试用 / 解锁':'查看解锁方式'}</button></div>:<button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
                                 {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到首页'}
-                            </button>
+                            </button>}
                         </article>;
                     })}
                 </div>

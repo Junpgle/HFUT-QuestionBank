@@ -1351,13 +1351,13 @@ function App() {
                         setBankStep(16,'正在验证私有题库授权并读取完整题库…');
                         const result=await api.getPrivateBank(subject.bankId);
                         const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
-                        if(result?.bank)addPrivateSubject(result.bank);
                         const parsed=parsePrivateBank(result?.payload,freshSubject);
                         if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
                         setBankStep(94,'正在保存私有题库到本地缓存…');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
                         await safeSet(cacheVerKey,Number(result?.bank?.version)||currentVersion);
+                        if(result?.bank)addPrivateSubject(result.bank);
                         setBankStatus('ready');
                         setBankProgress('私有题库已就绪');
                         setBankPercent(100);
@@ -1596,12 +1596,12 @@ function App() {
             try{
                 const result=await api.getPrivateBank(subject.bankId);
                 const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
-                if(result?.bank)addPrivateSubject(result.bank);
                 const parsed=parsePrivateBank(result?.payload,freshSubject);
                 if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
                 await safeSet(cacheVerKey,Number(result?.bank?.version)||Number(subject.version)||1);
+                if(result?.bank)addPrivateSubject(result.bank);
                 setBankStatus('ready');
                 setBankProgress('私有题库已更新');
                 setBankPercent(100);

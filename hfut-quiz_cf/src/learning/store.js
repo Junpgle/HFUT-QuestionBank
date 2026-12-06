@@ -7,7 +7,7 @@ import {nextSyncAt,shouldSync,retryDelay} from './sync-policy';
 import {exchangePages} from './sync-transport';
 const db=localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'});
 const key=(user,subject)=>String(user?.id??'guest')+':'+subject;
-const queues=new Map(), exchanges=new Map(), subscribers=new Map();
+const queues=new Map(), exchanges=new Map(), subscribers=new Map(), deletedSubjects=new Set();
 const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('qbank-learning-v1'):null;
 function notify(k){for(const cb of subscribers.get(k)||[])cb();}
 if(channel)channel.onmessage=e=>{if(typeof e.data==='string')notify(e.data);};
@@ -34,7 +34,9 @@ export function unionEvents(...lists) {
   return [...events.values()];
 }
 export async function updateLearning(user,subject,mutate){
-  return exclusive(key(user,subject),async()=>{
+  const k=key(user,subject);
+  if(deletedSubjects.has(k))throw Error('该私有题库已删除，无法继续写入学习记录');
+  return exclusive(k,async()=>{
     const old=await loadLearning(user,subject);
     const next=mutate(old);
     if(next!==old){await db.setItem(key(user,subject),next);notify(key(user,subject));channel?.postMessage(key(user,subject));}
@@ -55,13 +57,14 @@ function checkAccount(user){
 }
 const timers=new Map(),known=new Map();
 let legacyUntil=0;
-function remember(user,subject){if(user&&!subject.startsWith('custom_'))known.set(key(user,subject),{user,subject});}
+function remember(user,subject){const k=key(user,subject);if(user&&!subject.startsWith('custom_')&&!deletedSubjects.has(k))known.set(k,{user,subject});}
 function clearTimer(k){if(timers.has(k)){clearTimeout(timers.get(k));timers.delete(k);}}
 function online(){return globalThis.navigator?.onLine!==false;}
 export function exchangeLearning(user,subject,reason='manual'){
   if(!user||!api.getCurrentUser()?.privacy?.cloudSync||subject.startsWith('custom_'))return loadLearning(user,subject);
-  remember(user,subject);
   const k=key(user,subject);
+  if(deletedSubjects.has(k))return loadLearning(user,subject);
+  remember(user,subject);
   if(exchanges.has(k))return exchanges.get(k);
   const run=()=>performExchange(user,subject,reason);
   // Distinct lock from local writes: only one tab performs network exchange at once.
@@ -103,8 +106,9 @@ async function performExchange(user,subject,reason){
 // No network polling: only pending events arm a one-shot timer.
 export async function scheduleLearningSync(user,subject){
   if(!user||!api.getCurrentUser()?.privacy?.cloudSync||subject.startsWith('custom_'))return;
-  remember(user,subject);
   const k=key(user,subject);
+  if(deletedSubjects.has(k))return;
+  remember(user,subject);
   const data=await loadLearning(user,subject);
   clearTimer(k);
   if(!online()||exchanges.has(k)||String(api.getCurrentUser()?.id)!==String(user.id))return;
@@ -146,4 +150,18 @@ export async function importLearning(user,subject,events){
   const next=await updateLearning(user,subject,old=>({...old,events:mergeBackup(old.events,events)}));
   scheduleLearningSync(user,subject).catch(()=>{});
   return next;
+}
+
+export async function removeLearningSubject(user,subject){
+  if(!user||typeof subject!=='string'||!subject.startsWith('private-'))return false;
+  const k=key(user,subject);
+  deletedSubjects.add(k);
+  clearTimer(k);
+  known.delete(k);
+  const active=exchanges.get(k);
+  if(active)await active.catch(()=>{});
+  clearTimer(k);
+  known.delete(k);
+  await exclusive(k,async()=>{await db.removeItem(k);notify(k);channel?.postMessage(k);});
+  return true;
 }

@@ -31,7 +31,7 @@ function setup(){
   db.prepare('INSERT INTO QuestionAttemptReceipts(user_id,attempt_id,question_id,is_correct) VALUES(?,?,?,1)').run(i,'a'+i,'L1-1');
   db.prepare('INSERT INTO PasswordResetRequests(user_id,code_hash,expires_at,last_sent_at,window_start) VALUES(?,?,?,?,?)').run(i,'hash',100,1,1);
  }
- const adapter={prepare(sql){return {bind(...args){return {sql,async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};},async batch(stmts){db.exec('BEGIN');try{const out=[];for(const s of stmts)out.push(/^\\s*SELECT/i.test(s.sql)?await s.all():await s.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}};
+ const adapter={prepare(sql){return {bind(...args){return {sql,async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};},async batch(stmts){db.exec('BEGIN');try{const out=[];for(const s of stmts)out.push(/^\s*SELECT/i.test(s.sql)?await s.all():await s.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}};
  const app=new Hono();
  app.use('*',async(c,next)=>{const uid=Number(c.req.header('X-Test-User'));if(uid)c.set('user',{id:uid,token_version:0});await next();});
  registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword:()=>false});

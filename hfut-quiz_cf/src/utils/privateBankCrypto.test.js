@@ -74,4 +74,12 @@ test('wrong session ID and altered ciphertext cannot decrypt a private bank',asy
   const secondResponse=await createServerResponse(upload,server.privateKey,second,bankId,version);
   const corrupted={...secondResponse,ciphertext:b64(Uint8Array.from([...fromB64(secondResponse.ciphertext).slice(0,-1),fromB64(secondResponse.ciphertext).at(-1)^1]))};
   await assert.rejects(()=>second.decrypt(corrupted));
+  const third=await createPrivateBankReadSession(bankId,publicJwk);
+  const thirdResponse=await createServerResponse(upload,server.privateKey,third,bankId,version);
+  const expired={...thirdResponse,expiresAt:new Date(Date.now()-1000).toISOString()};
+  await assert.rejects(()=>third.decrypt(expired),/过期/);
+  const fourth=await createPrivateBankReadSession(bankId,publicJwk);
+  const fourthResponse=await createServerResponse(upload,server.privateKey,fourth,bankId,version);
+  const alteredExpiry={...fourthResponse,expiresAt:new Date(Date.now()+3*60_000).toISOString()};
+  await assert.rejects(()=>fourth.decrypt(alteredExpiry));
 });

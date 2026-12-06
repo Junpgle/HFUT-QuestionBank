@@ -119,11 +119,14 @@ export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
     const rawBefore=rowProgress(row);
     let before=rawBefore,acceptedOps=ops,acceptedLegacy=legacy;
     if(containsPrivateProgress(rawBefore)||ops?.some(o=>isPrivateQuestionId(o.field==='history'?(o.value===null?(()=>{try{return JSON.parse(o.key)?.[1]||'';}catch{return '';}})():o.value?.questionId):o.key))||containsPrivateProgress(legacy)){
-      const grants=await db.prepare(
-        'SELECT b.bank_id FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
+      const bankRows=await db.prepare(
+        'SELECT b.bank_id,CASE WHEN b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL) THEN 1 ELSE 0 END AS can_sync FROM PrivateBanks b WHERE b.is_active=1'
       ).bind(uid,uid).all();
-      const allowed=new Set((grants.results||[]).map(item=>String(item.bank_id)));
-      before=filterPrivateProgress(rawBefore,allowed);
+      const rows=bankRows.results||[];
+      const existingBanks=new Set(rows.map(item=>String(item.bank_id)));
+      const allowed=new Set(rows.filter(item=>Number(item.can_sync)===1).map(item=>String(item.bank_id)));
+      // Keep previously synced personal progress while a grant is revoked; discard it only when the bank itself is deleted.
+      before=filterPrivateProgress(rawBefore,existingBanks);
       if(ops)acceptedOps=filterPrivateOps(ops,allowed);
       if(legacy)acceptedLegacy=filterPrivateProgress(legacy,allowed);
     }

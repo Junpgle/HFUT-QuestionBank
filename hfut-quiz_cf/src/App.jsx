@@ -3397,6 +3397,7 @@ function App() {
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
                 onUnlockPrivateBank={addPrivateSubject}
+                onTrialProgress={progress=>{setBrushedIds(prev=>new Set([...prev,...progress.brushed]));setWrongIds(prev=>new Set([...prev,...progress.wrong]));}}
                 currentUser={currentUser}
                 themeMode={themeMode}
                 setThemeMode={setThemeMode}

@@ -392,12 +392,24 @@ export const api = {
   },
 
   // 私有题库：只返回当前账号已解锁的题库；题目正文单独按授权读取。
+  async getPrivateBankCatalog() {
+    return this.request('/private-banks/catalog','GET',null,{skipAuth:true,cache:'no-store'});
+  },
+  async getPrivateBankTrial(bankId) {
+    return this.request('/private-banks/'+encodeURIComponent(bankId)+'/trial','GET',null,{skipAuth:true,cache:'no-store'});
+  },
+  async getPrivateBankListing(bankId) {
+    return this.request('/private-banks/'+encodeURIComponent(bankId)+'/listing');
+  },
+  async savePrivateBankListing(bankId,body) {
+    return this.request('/private-banks/'+encodeURIComponent(bankId)+'/listing','PUT',body);
+  },
   async getPrivateBanks() {
     return await this.request('/private-banks');
   },
 
-  async redeemPrivateBank(code) {
-    return await this.request('/private-banks/redeem', 'POST', { code });
+  async redeemPrivateBank(code,expectedBankId) {
+    return await this.request('/private-banks/redeem', 'POST', { code,expectedBankId });
   },
 
   async createPrivateBank(payload) {

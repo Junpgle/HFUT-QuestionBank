@@ -110,7 +110,7 @@ export function DashboardSearchPanel({
           >
             <SlidersHorizontal size={16} className="shrink-0 text-slate-500"/>
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">筛选条件</span>
-            {activeFilterLabels.length>0&&<span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{activeFilterLabels.length} 项</span>}
+            {activeFilterLabels.length>0&&<span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{activeFilterLabels.length} 项</span>}
             <span className="min-w-0 flex-1 truncate text-right text-xs text-slate-500 dark:text-slate-400">{activeFilterLabels.join(' · ')||'全部题目'}</span>
             <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${mobileFiltersOpen?'rotate-180':''}`}/>
           </button>
@@ -171,7 +171,7 @@ export function DashboardSearchPanel({
                       {favoriteIds?.has(res.id)&&<Star size={15} aria-label="已收藏" className="mt-0.5 shrink-0 fill-amber-400 text-amber-500"/>}
                     </div>
                     {matchingOptions(res,searchKeyword).slice(0,2).map((option,i)=><span key={i} className="line-clamp-2 text-xs text-blue-600 dark:text-blue-400">匹配选项：{option}</span>)}
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="min-w-0 truncate">{res.category} · {getQuestionTypeLabel(res.type)}</span>
                       <span className="shrink-0 font-medium text-blue-600 dark:text-blue-400">查看题目 →</span>
                     </div>

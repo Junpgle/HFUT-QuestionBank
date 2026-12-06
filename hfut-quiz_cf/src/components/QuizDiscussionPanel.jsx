@@ -9,15 +9,15 @@ export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newC
     return (
       <div className="grid grid-cols-1 gap-4 md:gap-6 items-stretch">
         {(
-          <div className="bg-indigo-50 p-5 md:p-6 rounded-[1.5rem] border border-indigo-100 dark:bg-indigo-950/20 dark:border-indigo-900/30">
-            <div className="text-indigo-900 dark:text-indigo-300">
-            <CollapsibleExplanation key={currentQ.id} icon={<BookOpen size={18} className="text-indigo-600 dark:text-indigo-400"/>}>
-            <Markdown content={hasExplanation ? currentQ.explanation : '暂无解析'} memoryKeywords={currentQ.memoryKeywords} size="sm" className="text-indigo-800 leading-relaxed opacity-90 text-sm md:text-base flex-1 dark:text-indigo-200" />
+          <div className="bg-blue-50 p-5 md:p-6 rounded-card border border-blue-100 dark:bg-blue-950/20 dark:border-blue-900/30">
+            <div className="text-blue-900 dark:text-blue-300">
+            <CollapsibleExplanation key={currentQ.id} icon={<BookOpen size={18} className="text-blue-600 dark:text-blue-400"/>}>
+            <Markdown content={hasExplanation ? currentQ.explanation : '暂无解析'} memoryKeywords={currentQ.memoryKeywords} size="sm" className="text-blue-800 leading-relaxed opacity-90 text-sm md:text-base flex-1 dark:text-blue-200" />
             <QuestionCorrection question={currentQ}/>
             </CollapsibleExplanation></div>
           </div>
         )}
-        <div className="bg-white p-5 md:p-6 rounded-[1.5rem] border border-slate-200 scroll-mt-24 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800" ref={commentSectionRef}>
+        <div className="bg-white p-5 md:p-6 rounded-card border border-slate-200 scroll-mt-24 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800" ref={commentSectionRef}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-slate-900 font-bold dark:text-slate-100">
               <MessageSquare size={20} className="text-slate-500 dark:text-slate-400" />

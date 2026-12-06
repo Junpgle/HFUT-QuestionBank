@@ -44,10 +44,10 @@ import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
 import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
 import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEvents,scheduleLearningSync,subscribeLearning,importLearning} from '../learning/store';
 
-const surface='rounded-[1.5rem] md:rounded-[2rem] border border-slate-200/90 bg-white p-4 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900';
-const btnSecondary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600';
-const btnPrimary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-500/20 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
-const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:focus:bg-slate-800 dark:focus:border-indigo-400';
+const surface='rounded-card border border-slate-200/90 bg-white p-4 sm:p-6 shadow-card dark:border-slate-800 dark:bg-slate-900';
+const btnSecondary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600';
+const btnPrimary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white shadow-md transition-colors disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
+const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:focus:bg-slate-800 dark:focus:border-blue-400';
 
 const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
@@ -371,7 +371,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
   const planSection=(
     <section className={surface}>
       <div className="flex items-center gap-3 mb-4">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
           <CalendarDays size={20} aria-hidden="true"/>
         </span>
         <div className="min-w-0">
@@ -407,7 +407,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
               </label>
             </div>
             {preview&&(
-              <p className="text-sm font-medium text-indigo-600 dark:text-indigo-300">
+              <p className="text-sm font-medium text-blue-600 dark:text-blue-300">
                 范围 {previewIds.length} 题 · 今日新题目标 {preview.quota} 题（基础日均 {preview.baseQuota} 题） · 预留 {preview.reserve} 天{preview.days===0?' · 考试冲刺':''}
               </p>
             )}
@@ -438,7 +438,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{shuffleOptions?'回忆时调整单选、多选的选项顺序':'保持题库原始选项顺序'}</p>
         </div>
         <input id="learning-shuffle-options" type="checkbox" role="switch" checked={shuffleOptions} disabled={locked} onChange={e=>{const enabled=e.target.checked;setShuffleOptions(enabled);if(!writeShuffleOptions(user,enabled))setError('无法保存选项顺序设置，本次学习仍会使用当前设置。');}} className="sr-only peer"/>
-        <label htmlFor="learning-shuffle-options" aria-hidden="true" className="relative shrink-0 cursor-pointer w-11 h-6 rounded-full bg-slate-300 dark:bg-slate-600 peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-disabled:opacity-50 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"/>
+        <label htmlFor="learning-shuffle-options" aria-hidden="true" className="relative shrink-0 cursor-pointer w-11 h-6 rounded-full bg-slate-300 dark:bg-slate-600 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-disabled:opacity-50 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"/>
       </div>
       <div className="mb-4 rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -509,18 +509,19 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
   return (
     <div ref={scrollRef} className="min-h-[100dvh] w-full overflow-y-auto">
       <main className="w-full max-w-[1520px] mx-auto px-3.5 py-4 md:px-6 md:py-6 space-y-5 animate-enter">
-        <header className="flex flex-wrap items-center justify-between gap-3 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-[1.5rem] px-4 py-3 sm:px-5 shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-3 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-card px-4 py-3 sm:px-5 shadow-card">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               disabled={locked}
               aria-label="返回"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition-colors disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               onClick={leave}
             >
               <ArrowLeft size={18} aria-hidden="true"/>
+              <span>返回</span>
             </button>
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/25">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
               <Brain size={20} aria-hidden="true"/>
             </span>
             <div className="min-w-0">
@@ -541,7 +542,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
                 type="button"
                 disabled={locked||syncing||!data}
                 onClick={()=>sync('manual')}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-colors disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-blue-600 transition-colors disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 <RefreshCw className={syncing?'animate-spin':''} size={14} aria-hidden="true"/>
                 <span>{syncing?'同步中…':'同步进度'}</span>
@@ -551,21 +552,21 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
         </header>
 
         {draftWarning&&(
-          <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
             <AlertCircle size={15} className="shrink-0" aria-hidden="true"/>
             <span>当前浏览器无法保存未提交的答题草稿，已提交学习记录不受影响。</span>
           </div>
         )}
 
         {error&&(
-          <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+          <div role="alert" className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
             <AlertCircle size={18} className="shrink-0" aria-hidden="true"/>
             <span>{error}</span>
           </div>
         )}
 
         {(syncMessage||syncLine)&&!error&&(
-          <div role="status" className="md:hidden flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
+          <div role="status" className="md:hidden flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
             <CheckCircle2 size={15} className="text-emerald-500 shrink-0" aria-hidden="true"/>
             <span>{syncMessage||syncLine}</span>
           </div>
@@ -573,7 +574,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
 
         {!data?(
           <section className={surface+' flex items-center justify-center gap-3 py-12 text-slate-500 dark:text-slate-400'}>
-            <RefreshCw size={20} className="animate-spin text-indigo-500" aria-hidden="true"/>
+            <RefreshCw size={20} className="animate-spin text-blue-500" aria-hidden="true"/>
             <span className="text-sm font-medium">正在读取学习记录…</span>
           </section>
         ):(
@@ -582,7 +583,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-7 xl:col-span-8 space-y-5 min-w-0">
                   <section className={surface+' relative overflow-hidden'}>
-                    <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-indigo-100/70 blur-3xl dark:bg-indigo-950/30" aria-hidden="true"/>
+                    <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-blue-100/70 blur-3xl dark:bg-blue-950/30" aria-hidden="true"/>
                     <div className="relative z-10 space-y-5">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                         {[
@@ -594,7 +595,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
                           ['此前欠账',plan.backlog+' 题'],
                           ['待后续分摊',plan.backlogRemaining+' 题'],
                         ].map(([label,value])=>(
-                          <article key={label} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40 min-w-0">
+                          <article key={label} className="rounded-xl border border-slate-100 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/40 min-w-0">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
                             <p className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">{value}</p>
                           </article>
@@ -610,17 +611,17 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
 
                       <p className="text-xs text-slate-500 dark:text-slate-400">无限突击在公共考试前一天及当天开放，沿用当前学习范围及跳过设置，不受新题配额限制，也不会修改考试计划。</p>
 
-                      <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 space-y-2.5">
+                      <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                           <span className="inline-flex items-center gap-2">
-                            <Layers size={16} className="text-indigo-500 shrink-0" aria-hidden="true"/>
+                            <Layers size={16} className="text-blue-500 shrink-0" aria-hidden="true"/>
                             已学习 {covered} / {ids.length} 题（进入复习 {covered-pending} 题）
                           </span>
-                          <span className="text-indigo-600 dark:text-indigo-400 tabular-nums">{coveragePct}%</span>
+                          <span className="text-blue-600 dark:text-blue-400 tabular-nums">{coveragePct}%</span>
                         </div>
                         <div className="h-3 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-blue-500 to-violet-500 transition-all duration-500"
+                            className="h-full rounded-full bg-blue-500 transition-all duration-500"
                             style={{width:coveragePct+'%'}}
                           />
                         </div>
@@ -665,11 +666,11 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
                             <div
                               key={day}
                               data-review-forecast-day={day}
-                              className={'min-w-0 flex flex-col items-center rounded-xl sm:rounded-2xl px-1 py-2.5 sm:p-3 border transition-colors '+(isToday
-                                ?'border-indigo-200 bg-indigo-50/70 dark:border-indigo-800/70 dark:bg-indigo-950/30'
+                              className={'min-w-0 flex flex-col items-center rounded-xl sm:rounded-xl px-1 py-2.5 sm:p-3 border transition-colors '+(isToday
+                                ?'border-blue-200 bg-blue-50/70 dark:border-blue-800/70 dark:bg-blue-950/30'
                                 :'border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40')}
                             >
-                              <span className={'text-sm sm:text-lg font-bold tabular-nums '+(isToday?'text-indigo-700 dark:text-indigo-300':'text-slate-800 dark:text-slate-200')}>
+                              <span className={'text-sm sm:text-lg font-bold tabular-nums '+(isToday?'text-blue-700 dark:text-blue-300':'text-slate-800 dark:text-slate-200')}>
                                 {count}
                               </span>
                               <div className="my-2 flex h-12 sm:h-16 w-2.5 sm:w-4 items-end rounded-full bg-slate-200/70 dark:bg-slate-700/60 overflow-hidden">
@@ -677,12 +678,12 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
                                   className={'w-full rounded-full transition-all duration-300 '+(count===0
                                     ?'bg-slate-300/60 dark:bg-slate-600/50'
                                     :isToday
-                                      ?'bg-indigo-600 dark:bg-indigo-400'
+                                      ?'bg-blue-600 dark:bg-blue-400'
                                       :'bg-blue-500/80 dark:bg-blue-400/80')}
                                   style={{height:barHeight+'%'}}
                                 />
                               </div>
-                              <span className={'text-xs sm:text-sm font-semibold tabular-nums '+(isToday?'text-indigo-600 dark:text-indigo-400':'text-slate-500 dark:text-slate-400')}>
+                              <span className={'text-xs sm:text-sm font-semibold tabular-nums '+(isToday?'text-blue-600 dark:text-blue-400':'text-slate-500 dark:text-slate-400')}>
                                 {isToday?'今天':day.slice(5)}
                               </span>
                             </div>
@@ -772,7 +773,7 @@ export default function SmartLearning({subject,subjectName,bank,user,wrongIds,ma
                   </div>
                 </div>
                 {backupPreview&&(
-                  <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 dark:border-indigo-900/50 dark:bg-indigo-950/20 p-4">
+                  <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20 p-4">
                     <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-3">
                       已验证 {backupPreview.length} 条事件。确认合并至当前{user?'账号':'游客'}的学习记录？
                     </p>
@@ -840,7 +841,7 @@ function SmartLearningSession({
               <div className="grid gap-2">
                 {[['累计作答',cram.total],['题目覆盖',`${cram.covered} / ${cram.scopeTotal}`],['记忆通过率',cram.total?Math.round(cram.correct/cram.total*100)+'%':'—'],['待强化',`${cram.weak} 题`],['本次时长',`${Math.floor(cram.elapsed/60)} 分钟`]].map(([label,val])=><div key={label} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/50"><span className="font-medium text-slate-500 dark:text-slate-400">{label}</span><span className="font-bold tabular-nums">{val}</span></div>)}
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="突击覆盖率" aria-valuemin={0} aria-valuemax={Math.max(1,cram.scopeTotal)} aria-valuenow={cram.covered}><div className="h-full rounded-full bg-indigo-500 transition-all" style={{width:(cram.scopeTotal?100*cram.covered/cram.scopeTotal:0)+'%'}}/></div>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label="突击覆盖率" aria-valuemin={0} aria-valuemax={Math.max(1,cram.scopeTotal)} aria-valuenow={cram.covered}><div className="h-full rounded-full bg-blue-500 transition-all" style={{width:(cram.scopeTotal?100*cram.covered/cram.scopeTotal:0)+'%'}}/></div>
             </div>
           )}
           {plan&&!cram&&(
@@ -895,13 +896,13 @@ function SmartLearningSession({
         <div ref={questionScrollRef} data-testid="learning-content-scroll" className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2 md:px-8 md:pt-4 flex items-start justify-center">
           <div ref={questionMotionRef} className="w-full max-w-5xl min-w-0 shrink-0 self-start space-y-2 pb-4 md:space-y-3 md:pb-8">
             {draftWarning&&(
-              <div role="status" className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+              <div role="status" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
                 <AlertCircle size={15} className="shrink-0" aria-hidden="true"/>
                 <span>当前浏览器无法保存未提交的答题草稿，已提交学习记录不受影响。</span>
               </div>
             )}
             {error&&(
-              <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+              <div role="alert" className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
                 <AlertCircle size={18} className="shrink-0" aria-hidden="true"/>
                 <span>{error}</span>
               </div>
@@ -939,8 +940,8 @@ function SmartLearningSession({
                 onSkip={onSkip}
               />
             ):(
-              <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 shadow-sm border border-slate-200 text-center dark:bg-slate-900 dark:border-slate-800">
-                {roundComplete?<CompletionRing/>:<div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><Clock size={28} aria-hidden="true"/></div>}
+              <div className="bg-white rounded-card p-6 md:p-10 shadow-card border border-slate-200/90 text-center dark:bg-slate-900 dark:border-slate-800">
+                {roundComplete?<CompletionRing/>:<div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><Clock size={28} aria-hidden="true"/></div>}
                 <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">
                   {cram?'当前范围没有可突击题目':canEarlyRecall?'继续巩固':waitingToday?'正在等待巩固间隔':shortToday?'还有待巩固题目':'本轮学习完成'}
                 </h2>
@@ -989,7 +990,7 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
     new:{label:'未学习',tone:'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-900 dark:text-slate-500 dark:border-slate-700',fill:'bg-slate-200 dark:bg-slate-700'},
     pending:{label:'待巩固',tone:'bg-blue-50/40 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-200 dark:border-blue-800',fill:'bg-blue-200 dark:bg-blue-800/80'},
     relearn:{label:'待重新学习',tone:'bg-rose-50/60 text-rose-700 border-rose-300 dark:bg-rose-950/25 dark:text-rose-300 dark:border-rose-800',fill:'bg-rose-200 dark:bg-rose-900'},
-    due:{label:'待复习',tone:'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',fill:'bg-indigo-100 dark:bg-indigo-900/60'},
+    due:{label:'待复习',tone:'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',fill:'bg-blue-100 dark:bg-blue-900/60'},
     complete:{label:'已完成',tone:'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800',fill:'bg-emerald-100 dark:bg-emerald-900/60'},
     deferred:{label:'次日继续',tone:'bg-slate-50 text-slate-600 border-slate-400 border-dashed dark:bg-slate-900 dark:text-slate-300 dark:border-slate-500',fill:'bg-slate-200 dark:bg-slate-700'}
   };
@@ -1023,7 +1024,7 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
       </div>
       </div>
       {olderCount>0&&<button type="button" onClick={onToggleLearned} aria-expanded={showLearned} className="shrink-0 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-800">{showLearned?'仅显示今日题目':'查看此前已学题目（'+olderCount+'）'}</button>}
-      <p className="shrink-0 px-1 text-[10px] text-slate-400 dark:text-slate-500">{cram?'已答题可点击回顾，下一题由突击调度安排。':'已学题可点击查看，未学题由智能学习安排。'}</p>
+      <p className="shrink-0 px-1 text-xs text-slate-400 dark:text-slate-500">{cram?'已答题可点击回顾，下一题由突击调度安排。':'已学题可点击查看，未学题由智能学习安排。'}</p>
     </section>
   );
 }
@@ -1031,11 +1032,11 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
 function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false}){
   const stage=relearning?{index:1,label:'重新学习',detail:'重新记忆正确答案，之后再次独立回忆'}:questionMemoryStage(card,now);
   const strength=relearning?0:card?.phase==='review'?REQUIRED_STRENGTHENING:card?.strengthCount||0;
-  const tone=stage.index===1?'bg-amber-500 dark:bg-amber-400':stage.index>=3?'bg-emerald-500 dark:bg-emerald-400':'bg-indigo-500 dark:bg-indigo-400';
+  const tone=stage.index===1?'bg-amber-500 dark:bg-amber-400':stage.index>=3?'bg-emerald-500 dark:bg-emerald-400':'bg-blue-500 dark:bg-blue-400';
   return (
     <div className="flex items-center gap-2 sm:gap-3 min-w-0 px-1 text-xs leading-5" title={MEMORY_STAGES.join(' → ')+'；'+stage.detail}>
       <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-slate-700 dark:text-slate-200">
-        <Brain size={13} aria-hidden="true" className="text-indigo-500"/>
+        <Brain size={13} aria-hidden="true" className="text-blue-500"/>
         {stage.label}
       </span>
       <div role="progressbar" aria-label="本题记忆阶段进度" aria-valuemin={1} aria-valuemax={MEMORY_STAGES.length} aria-valuenow={stage.index+1} aria-valuetext={stage.label} className="grid grid-cols-5 gap-1 w-20 sm:w-28 shrink-0">
@@ -1044,7 +1045,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
         ))}
       </div>
       <span className="shrink-0 tabular-nums text-slate-500 dark:text-slate-400">{stage.index+1}/{MEMORY_STAGES.length}</span>
-      {card&&stage.index===1&&<span aria-label={'短时强化 '+strength+'/'+REQUIRED_STRENGTHENING} className="shrink-0 text-[10px] tabular-nums text-indigo-600 dark:text-indigo-400">强化 {strength}/{REQUIRED_STRENGTHENING}</span>}
+      {card&&stage.index===1&&<span aria-label={'短时强化 '+strength+'/'+REQUIRED_STRENGTHENING} className="shrink-0 text-xs tabular-nums text-blue-600 dark:text-blue-400">强化 {strength}/{REQUIRED_STRENGTHENING}</span>}
       {isHistory&&<span className="ml-auto truncate text-slate-500 dark:text-slate-400">{historyPos?'回顾 '+historyPos:'历史回顾'}</span>}
     </div>
   );
@@ -1070,7 +1071,7 @@ function SmartLearningQuestion({
   const relearning=!isHistory&&(task.kind==='relearn'||(!intro&&answer.relearning===true));
   const show=isHistory||intro||relearning||result!==null;
   // Comparison is safe whenever the answer is already revealed, including study-only stages.
-  const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
+  const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 min-h-10 [@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
   const isFavorited=!!favoriteIds?.has(q.id);
   const compareAction=<QuestionCompare disabled={!show} key={q.id} current={q} bank={compareBank} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
@@ -1095,7 +1096,7 @@ function SmartLearningQuestion({
   const solution=q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).map(x=>x.join(' / ')).join('；'):big?q.options?.join('\n')||String(q.rawAnswer??''):correctIndices(q).map(i=>q.options?.[i]).filter(Boolean).join('；');
 
   const ratingButtons=useMemo(()=>relearning
-    ?[[1,'已重新记忆，继续','border-transparent bg-gradient-to-r from-blue-500 to-blue-700 text-white shadow-md']]
+    ?[[1,'已重新记忆，继续','border-transparent bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white shadow-md']]
     :result==='wrong'||result==='forgot'
     ?[[1,'重新学习','border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300']]
     :result==='hint'
@@ -1107,7 +1108,7 @@ function SmartLearningQuestion({
         [1,'忘记 / 蒙对','border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300'],
         [2,'模糊','border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300'],
         [3,'记得','border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300'],
-        [4,'很熟悉','border-transparent bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white shadow-md'],
+        [4,'很熟悉','border-transparent bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white shadow-md'],
       ],[result,relearning]);
 
   useEffect(()=>{
@@ -1157,7 +1158,7 @@ function SmartLearningQuestion({
     return ()=>window.removeEventListener('keydown',onKey);
   });
 
-  const kbdClass='hidden md:inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-[10px] font-mono font-bold leading-none opacity-75';
+  const kbdClass='hidden md:inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-xs font-mono font-bold leading-none opacity-75';
   const ratingText=isInspection&&historyRating==null?'已学习':task.kind==='relearn'?'已重新记忆':intro?(historyRating===1?'比较难记':'已记忆'):({1:'忘记 / 蒙对',2:'模糊',3:'记得',4:'很熟悉'}[historyRating]||'已记录');
 
   const mobileControls=isHistory?(
@@ -1165,7 +1166,7 @@ function SmartLearningQuestion({
       <button type="button" disabled={busy||!canPrev} onClick={onPrev} aria-label="上一题" className="px-3 py-3 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-40 inline-flex items-center gap-1 shrink-0">
         <ChevronLeft size={16} aria-hidden="true"/> 上一题
       </button>
-      <button type="button" disabled={busy} onClick={onCurrent} className="flex-1 px-3 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-500 to-blue-700 shadow-md disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={onCurrent} className="flex-1 px-3 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shadow-md disabled:opacity-50">
         回到当前题
       </button>
       <button type="button" disabled={busy||!canNext} onClick={onNext} aria-label="下一题" className="px-3 py-3 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-40 inline-flex items-center gap-1 shrink-0">
@@ -1180,7 +1181,7 @@ function SmartLearningQuestion({
       <button type="button" disabled={busy} onClick={()=>onDone(1)} className="flex-1 px-3 py-3 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-50">
         比较难记
       </button>
-      <button type="button" disabled={busy} onClick={()=>onDone()} className="flex-1 px-3 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-500 to-blue-700 shadow-md disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={()=>onDone()} className="flex-1 px-3 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shadow-md disabled:opacity-50">
         已记忆，继续
       </button>
     </div>
@@ -1196,7 +1197,7 @@ function SmartLearningQuestion({
   ):(
     <div className={`grid gap-2 w-full ${ratingButtons.length===1?'grid-cols-1':ratingButtons.length===2?'grid-cols-2':'grid-cols-4'}`}>
       {ratingButtons.map(([r,t,tone])=>(
-        <button key={r} type="button" disabled={busy} onClick={()=>chooseRating(r)} className={`px-2 py-2.5 rounded-xl text-xs font-bold border transition-all disabled:opacity-50 ${tone}`}>
+        <button key={r} type="button" disabled={busy} onClick={()=>chooseRating(r)} className={`min-h-11 px-2 rounded-xl text-xs font-bold border transition-all disabled:opacity-50 ${tone}`}>
           {t}
         </button>
       ))}
@@ -1205,34 +1206,34 @@ function SmartLearningQuestion({
 
   const desktopControls=isHistory?(
     <div className="flex flex-col gap-3 w-full">
-      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-3 text-center dark:border-slate-700 dark:bg-slate-800/60">
+      <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-3 text-center dark:border-slate-700 dark:bg-slate-800/60">
         <div className="text-xs text-slate-500 dark:text-slate-400">{isInspection&&historyRating==null?'学习记录':'上次评分记录'}</div>
         <div className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">{ratingText}</div>
       </div>
-      <button type="button" disabled={busy} onClick={onCurrent} className="w-full min-h-[44px] px-4 py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 shadow-md transition-all disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={onCurrent} className="w-full min-h-[44px] px-4 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shadow-md transition-all disabled:opacity-50">
         回到当前学习
       </button>
     </div>
   ):intro?(
     <div className="flex flex-col gap-2.5 w-full">
-      <button type="button" disabled={busy} onClick={()=>onDone()} className="w-full min-h-[44px] px-4 py-3.5 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 shadow-md transition-all disabled:opacity-50 inline-flex items-center justify-between">
+      <button type="button" disabled={busy} onClick={()=>onDone()} className="w-full min-h-[44px] px-4 py-3.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shadow-md transition-all disabled:opacity-50 inline-flex items-center justify-between">
         <span>已记忆，继续</span>
         <kbd aria-hidden="true" className={kbdClass+' border-white/30 bg-white/15 text-white'}>Space</kbd>
       </button>
-      <button type="button" disabled={busy} onClick={()=>onDone(1)} className="w-full min-h-[44px] px-4 py-3 rounded-2xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all disabled:opacity-50 inline-flex items-center justify-between">
+      <button type="button" disabled={busy} onClick={()=>onDone(1)} className="w-full min-h-[44px] px-4 py-3 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all disabled:opacity-50 inline-flex items-center justify-between">
         <span>比较难记</span>
         <kbd aria-hidden="true" className={kbdClass+' border-slate-300 bg-slate-100 text-slate-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300'}>1</kbd>
       </button>
     </div>
   ):!show?(
-    <button type="button" disabled={busy} onClick={()=>patch({result:big?'self':'forgot'})} className="w-full min-h-[44px] px-4 py-3.5 rounded-2xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-sm transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2">
+    <button type="button" disabled={busy} onClick={()=>patch({result:big?'self':'forgot'})} className="w-full min-h-[44px] px-4 py-3.5 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-sm transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2">
       <span>{big?'展示参考答案':'忘记了，查看答案'}</span>
       <kbd aria-hidden="true" className={kbdClass+' border-slate-300 bg-slate-100 text-slate-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300'}>Space</kbd>
     </button>
   ):(
     <div className="flex flex-col gap-2.5 w-full">
       {ratingButtons.map(([r,t,tone])=>(
-        <button key={r} type="button" disabled={busy} onClick={()=>chooseRating(r)} className={`w-full min-h-[44px] px-4 py-3 rounded-2xl text-sm font-bold border transition-all disabled:opacity-50 inline-flex items-center justify-between ${tone}`}>
+        <button key={r} type="button" disabled={busy} onClick={()=>chooseRating(r)} className={`w-full min-h-[44px] px-4 py-3 rounded-xl text-sm font-bold border transition-all disabled:opacity-50 inline-flex items-center justify-between ${tone}`}>
           <span>{t}</span>
           <kbd aria-hidden="true" className={`${kbdClass} ${r===4?'border-white/30 bg-white/15 text-white':'border-current/25 bg-white/60 dark:bg-black/20'}`}>{r}</kbd>
         </button>
@@ -1242,11 +1243,11 @@ function SmartLearningQuestion({
 
   return (
     <>
-      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-indigo-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums" data-testid="cram-question-streak">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
+      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-blue-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums" data-testid="cram-question-streak">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
 
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
-          <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
+          <div className="md:col-span-2 bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
             <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
               <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
                 简答题
@@ -1299,7 +1300,7 @@ function SmartLearningQuestion({
           </div>,mobileFooter
         )}
 
-        <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 p-5 md:p-6 gap-4">
+        <div data-wide-study-actions className="hidden md:flex h-full flex-col justify-between bg-white dark:bg-slate-900 rounded-card shadow-card border border-slate-200/90 dark:border-slate-800 p-5 md:p-6 gap-4">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{isHistory?'历史答题':relearning?'重新记忆':intro?'记忆确认':!show?'独立回忆':'记忆评分'}</span>
             <WideHandToggle />
@@ -1315,7 +1316,7 @@ function SmartLearningQuestion({
                 type="button"
                 disabled={busy||!canPrev}
                 onClick={onPrev}
-                className="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-all inline-flex items-center justify-center gap-1 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="min-h-11 px-3 rounded-xl text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-all inline-flex items-center justify-center gap-1 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <ChevronLeft size={14} aria-hidden="true"/>
                 <span>上一题</span>
@@ -1324,13 +1325,13 @@ function SmartLearningQuestion({
                 type="button"
                 disabled={busy||!canNext}
                 onClick={onNext}
-                className="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-all inline-flex items-center justify-center gap-1 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="min-h-11 px-3 rounded-xl text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-all inline-flex items-center justify-center gap-1 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <span>下一题</span>
                 <ChevronRight size={14} aria-hidden="true"/>
               </button>
             </div>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center leading-relaxed">
+            <p className="text-xs text-slate-400 dark:text-slate-500 text-center leading-relaxed">
               {isHistory?'← / → 切换历史题 · Esc 返回计划':relearning?'Space 确认重新记忆':intro?'Space 继续 · 1 难记 · ←/→ 切题':!show?'1-4/A-D 选答案 · Space 看答案':'1-4 评分 · Space 记得 · ←/→ 切题'}
             </p>
           </div>
@@ -1339,7 +1340,7 @@ function SmartLearningQuestion({
 
       {show&&(
         <div className="qbank-reveal"><div className="qbank-reveal-inner">
-        <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
+        <div className="bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 space-y-4 dark:bg-slate-900 dark:border-slate-800">
           {!intro&&!relearning&&result!==null&&result!=='self'&&(
             <div
               role="status"

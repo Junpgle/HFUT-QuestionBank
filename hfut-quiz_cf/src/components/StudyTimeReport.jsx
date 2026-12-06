@@ -11,7 +11,7 @@ export function StudyTimeReport({user,subjects}){
   const max=Math.max(60,...keys.map(k=>days[k]?.total||0));
   const period=keys.reduce((sum,k)=>sum+(days[k]?.total||0),0);
   const name=id=>subjects.find(s=>s.id===id)?.shortName||subjects.find(s=>s.id===id)?.name||'已移除题库';
-  return <section className="rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-6 space-y-4 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+  return <section className="rounded-card border border-slate-200 bg-white p-4 sm:p-6 space-y-4 shadow-sm dark:bg-slate-900 dark:border-slate-800">
     <div className="flex items-center justify-between gap-2 flex-wrap">
       <h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><Clock size={19} className="text-blue-600 dark:text-blue-400"/>学习时长</h2>
       <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800" aria-label="统计范围">
@@ -25,7 +25,7 @@ export function StudyTimeReport({user,subjects}){
       <div className="flex items-end gap-1.5 h-32" style={{minWidth:range===30?620:0}}>
         {keys.map((k,i)=>{const n=days[k]?.total||0;return <button key={k} type="button" aria-pressed={day===k} aria-label={k+' '+formatStudyTime(n)} title={k+' '+formatStudyTime(n)} onClick={()=>setSelected(k)} className="flex flex-1 min-w-0 h-full flex-col items-center justify-end gap-1">
           <span className="relative flex-1 w-full flex items-end justify-center"><span className={'block w-full max-w-8 rounded-t-md transition-colors '+(day===k?'bg-blue-600 dark:bg-blue-500':'bg-blue-200 dark:bg-blue-900')} style={{height:Math.max(2,n/max*100)+'%'}}/></span>
-          <span className="h-4 text-[10px] whitespace-nowrap text-slate-500 dark:text-slate-400">{k===today?'今':range===7||i%5===0?k.slice(5).replace('-','/'):''}</span>
+          <span className="h-4 text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">{k===today?'今':range===7||i%5===0?k.slice(5).replace('-','/'):''}</span>
         </button>;})}
       </div>
     </div>

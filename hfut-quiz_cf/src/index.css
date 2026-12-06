@@ -312,6 +312,8 @@ html { overscroll-behavior-x: none; }
   [data-wide-study="learning"] [data-wide-study-actions] { padding: 0.75rem; }
   [data-wide-study="learning"] [data-wide-study-actions] kbd { display: none; }
   [data-wide-study="learning"] [data-wide-study-actions] > :first-child { flex-wrap: wrap; }
+  /* 侧栏很窄时退出按钮只留图标，名称仍由 aria-label 提供。 */
+  [data-quiz-exit-label] { display: none; }
 }
 
 
@@ -345,7 +347,8 @@ html { overscroll-behavior-x: none; }
 
 
 /* Keep answer toolbar geometry stable: compact feedback floats outside normal flow. */
-.question-status-button { gap: 0; position: relative; min-height: 36px; }
+.question-status-button { gap: 0; position: relative; min-height: 40px; }
+@media (pointer: coarse) { .question-status-button { min-height: 44px; } }
 .question-status-button > svg { flex-shrink: 0; }
 .question-status-label {
   display: inline-block;
@@ -358,9 +361,10 @@ html { overscroll-behavior-x: none; }
   text-align: center;
 }
 [data-question-favorite] .question-status-label { width: 3em; }
+/* 折叠为纯图标时保持 44px 见方的点击区域；图标含义由点击后的浮层文字说明。 */
 [data-question-toolbar-compact="true"] .question-status-button {
-  width: 42px;
-  min-width: 42px;
+  width: 44px;
+  min-width: 44px;
   justify-content: center;
   padding-inline: 0;
 }
@@ -385,11 +389,22 @@ html { overscroll-behavior-x: none; }
   color: #fff;
 }
 [data-question-toolbar-compact="true"] [data-question-compare] {
-  width: 42px;
-  min-width: 42px;
-  min-height: 36px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
   padding-inline: 0;
 }
+@media (pointer: coarse) {
+  [data-question-toolbar-compact="true"] [data-question-compare] { min-height: 44px; }
+}
+/* 划词翻译在折叠状态下同样只留图标，名称由 aria-label 提供。 */
+[data-question-toolbar-compact="true"] [data-question-translate] {
+  width: 44px;
+  min-width: 44px;
+  padding-inline: 0;
+  justify-content: center;
+}
+[data-question-toolbar-compact="true"] [data-question-translate] > span { display: none; }
 [data-question-toolbar-compact="true"] [data-question-compare] > span { display: none; }
 [data-question-toolbar-measure] {
   position: fixed !important;

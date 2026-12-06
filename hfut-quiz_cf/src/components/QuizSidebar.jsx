@@ -1,5 +1,7 @@
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
 import {FullscreenButton} from './FullscreenButton';
+import {Button} from './ui/Button.jsx';
+import {ICON_BUTTON} from './ui/styles.js';
 import { RotateCcw } from 'lucide-react';
 
 export function QuizSidebar({
@@ -14,11 +16,12 @@ export function QuizSidebar({
   const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length+':'+(questions[currentIndex]?.id??''));
   return (
     <div data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800">
-      <div className="p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
-        <button onClick={onExit} className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-medium dark:text-slate-400 dark:hover:text-slate-200">
-          <RotateCcw size={18} /> 退出练习
-        </button>
-        <FullscreenButton className="p-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300" size={18} />
+      <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
+        <Button variant="secondary" onClick={onExit} aria-label="退出练习" title="退出练习 (Esc)" className="px-3 [@media(pointer:coarse)]:min-h-11">
+          <RotateCcw size={16} aria-hidden="true" />
+          <span data-quiz-exit-label>退出练习</span>
+        </Button>
+        <FullscreenButton className={ICON_BUTTON} size={18} />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
@@ -40,7 +43,7 @@ export function QuizSidebar({
         </div>
       </div>
 
-      <div className="p-4 border-t border-slate-100 text-xs text-center text-slate-400 dark:border-slate-800 dark:text-slate-500">
+      <div className="p-4 border-t border-slate-100 text-xs text-center text-slate-500 dark:border-slate-800 dark:text-slate-400">
         {currentMode === 'mistakes' ? '错题复习模式' : currentMode === 'favorites' ? '收藏夹模式' : (isQuiz ? '刷题模式' : '背题模式')}
       </div>
     </div>

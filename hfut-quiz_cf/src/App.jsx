@@ -237,6 +237,17 @@ function App() {
             setBankStatus('idle');
         }
     },[selectedSubject,privateSubjects,privateSubjectsLoaded]);
+    // 私有题库旧版本曾写入 IndexedDB；升级后清理所有历史明文缓存。
+    useEffect(()=>{
+        localforage.keys().then(keys=>Promise.all(keys.filter(key=>String(key).startsWith('hf_private_bank_v1_')).map(key=>localforage.removeItem(key)))).catch(error=>{
+            console.warn('清理旧版私有题库缓存失败',error);
+        });
+        try{
+            Object.keys(localStorage).filter(key=>key.startsWith('hf_private_bank_v1_')).forEach(key=>localStorage.removeItem(key));
+        }catch{}
+    },[]);
+    // 切换题库或账号时清空内存中的上一份题库，避免旧题库继续挂在 React 状态中。
+    useEffect(()=>{setAllQuestionBank({});},[selectedSubject,currentUser?.id]);
     const nonMasteryQuestionIds = useMemo(() => new Set([
         ...NON_MASTERY_QUESTION_IDS,
         ...Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)

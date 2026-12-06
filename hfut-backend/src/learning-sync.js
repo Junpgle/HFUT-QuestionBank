@@ -4,15 +4,15 @@ import {privateBankIdFromSubject,privateBankQuestionBelongs} from './private-ban
 const courseQuizSubjects=["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"];
 const legacySubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics','microfilm',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti",...courseQuizSubjects].includes(s);
 async function resolveSubject(db,uid,subject){
-  if(legacySubject(subject)||await registeredCommunitySubject(subject))return {valid:true,privateQuestionCount:null};
+  if(legacySubject(subject)||await registeredCommunitySubject(subject))return {valid:true,privateBankAuthorized:false};
   const bankId=privateBankIdFromSubject(subject);
-  if(!bankId)return {valid:false,privateQuestionCount:null};
-  const row=await db.prepare('SELECT b.question_count FROM PrivateBankGrants g JOIN PrivateBanks b ON b.bank_id=g.bank_id WHERE g.user_id=? AND g.bank_id=? AND g.revoked_at IS NULL AND b.is_active=1').bind(uid,bankId).first();
-  return row?{valid:true,privateQuestionCount:Number(row.question_count)}:{valid:false,privateQuestionCount:null};
+  if(!bankId)return {valid:false,privateBankAuthorized:false};
+  const row=await db.prepare('SELECT 1 AS ok FROM PrivateBankGrants g JOIN PrivateBanks b ON b.bank_id=g.bank_id WHERE g.user_id=? AND g.bank_id=? AND g.revoked_at IS NULL AND b.is_active=1').bind(uid,bankId).first();
+  return row?{valid:true,privateBankAuthorized:true}:{valid:false,privateBankAuthorized:false};
 }
 const prefixes={...Object.fromEntries(courseQuizSubjects.map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/,microfilm:/^MICROFILM-[1-9]\d*$/,'hgdmy-sizheng':/^HGD-SIZHENG-Q\d+$/,'hgdmy-mayuan':/^HGD-MAYUAN-Q\d+$/,'hgdmy-jingang':/^HGD-JINGANG-Q\d+$/,'hgdmy-xigai':/^HGD-XIGAI-Q\d+$/,'hgdmy-xingce':/^HGD-XINGCE-Q\d+$/,'hgdmy-gongtongti':/^HGD-GONGTONGTI-Q\d+$/};
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
-function clean(e,subject,privateQuestionCount=null){
+function clean(e,subject,privateBankAuthorized=false){
   if(!e||typeof e.id!=='string'||!/^[a-f0-9-]{36}$/i.test(e.id)||!Number.isSafeInteger(e.at)||e.at<1577836800000||e.at>Date.now()+86400000||!day(e.day))throw Error('无效学习事件');
   const base={id:e.id,kind:e.kind,at:e.at,day:e.day};
   if(e.kind==='plan'){
@@ -26,7 +26,7 @@ function clean(e,subject,privateQuestionCount=null){
     prefixes[subject]?.test(e.questionId)||
     communityQuestionBelongs(subject,e.questionId)||
     supplementBelongs(subject,e.questionId)||
-    (privateQuestionCount!==null&&privateBankQuestionBelongs(subject,e.questionId,privateQuestionCount))
+    (privateBankAuthorized&&privateBankQuestionBelongs(subject,e.questionId))
   );
   if(!validQuestionId)throw Error('无效题目 ID');
   if(e.kind==='intro')return {...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(typeof e.relearnOf==='string'&&/^[a-f0-9-]{36}$/i.test(e.relearnOf)?{relearnOf:e.relearnOf}:{})};
@@ -55,7 +55,7 @@ export function registerLearningRoutes(app){
       const body=JSON.parse(raw);subject=body.subject;after=body.after??0;
       const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
       if(!subjectInfo.valid||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
-      items=body.events.map(e=>clean(e,subject,subjectInfo.privateQuestionCount));
+      items=body.events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));
     }catch{return c.json({error:'学习事件或游标无效'},400);}
     try{
       const db=c.env.DB;
@@ -72,7 +72,7 @@ export function registerLearningRoutes(app){
       const {subject,events}=JSON.parse(raw);
       const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
       if(!subjectInfo.valid||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
-      const items=events.map(e=>clean(e,subject,subjectInfo.privateQuestionCount));
+      const items=events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));
       if(items.length)await c.env.DB.batch(insertStatements(c.env.DB,uid,subject,items));
       c.header('Cache-Control','no-store');
       return c.json({success:true,userId:uid});

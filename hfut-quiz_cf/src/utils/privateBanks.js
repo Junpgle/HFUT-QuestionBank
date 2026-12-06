@@ -8,7 +8,7 @@ export function normalizePrivateBankMetadata(raw){
   const bankId=String(raw.bankId||'');
   if(!BANK_ID.test(bankId)||raw.privateBank===false)return null;
   const lectures=Array.isArray(raw.lectures)?raw.lectures.filter(ch=>ch&&Number.isSafeInteger(Number(ch.id))&&String(ch.name||'').trim()).map(ch=>({id:Number(ch.id),name:String(ch.name).trim()})):[];
-  if(!lectures.length)return null;
+  if(raw.lectures!==undefined&&!lectures.length)return null;
   const seen=new Set();
   for(const chapter of lectures){if(chapter.id<=0||seen.has(chapter.id))return null;seen.add(chapter.id);}
   const name=String(raw.name||'').trim();
@@ -34,7 +34,9 @@ export function parsePrivateBank(payload,subject){
   const meta=normalizePrivateBankMetadata(subject);
   if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||!Array.isArray(payload.questions)||!payload.questions.length)throw Error('私有题库格式不正确');
   const chapters=new Map(payload.lectures.map(ch=>[Number(ch?.id),String(ch?.name||'').trim()]));
-  if(chapters.size!==meta.lectures.length||meta.lectures.some(ch=>chapters.get(ch.id)!==ch.name))throw Error('私有题库章节信息与授权信息不一致');
+  if(!chapters.size||chapters.size!==payload.lectures.length||[...chapters.values()].some(name=>!name))throw Error('私有题库章节信息不正确');
+  if(meta.lectures.length&&(chapters.size!==meta.lectures.length||meta.lectures.some(ch=>chapters.get(ch.id)!==ch.name)))throw Error('私有题库章节信息与授权信息不一致');
+  if(meta.questionCount&&payload.questions.length!==meta.questionCount)throw Error('私有题库题目数量与授权信息不一致');
   const idPrefix='PRV-'+meta.bankId+'-Q';
   const seen=new Set(),bank={};
   for(const [index,raw] of payload.questions.entries()){

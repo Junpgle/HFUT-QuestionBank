@@ -140,7 +140,7 @@ test('temporary upload chunks assemble in order into one complete payload',()=>{
   f.sqlite.close();
 });
 
-test('private question IDs map to their bank and stay within the uploaded question count',()=>{
+test('private question IDs map to their owning bank',()=>{
   assert.equal(getQuestionSubjectId('PRV-alpha-Q1'),'private-alpha');
   assert.equal(getQuestionSubjectId('PRV-alpha-Q2'),'private-alpha');
   assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q2'),true);

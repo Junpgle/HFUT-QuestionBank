@@ -360,5 +360,3 @@ CREATE TABLE IF NOT EXISTS BankContributionChunks (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(contribution_id,chunk_index)
 );
-CREATE INDEX IF NOT EXISTS qbank_bank_contribution_chunks_owner
-ON BankContributionChunks(contribution_id,chunk_index);

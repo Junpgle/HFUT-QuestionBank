@@ -1902,6 +1902,9 @@ function App() {
                 alert("请至少选择一个题库。");
                 return;
             }
+            const selectedSubjectList=allSubjects.filter(s=>chosenSubjects.includes(s.id));
+            const subjectList=selectedSubjectList.filter(s=>!s.privateBank);
+            const excludedPrivateBankCount=selectedSubjectList.length-subjectList.length;
             const isAll = chosenSubjects.length === allSubjects.length;
             const scopeSnapshot = {
                 brushed: [],
@@ -1928,9 +1931,8 @@ function App() {
                         exportDate: new Date().toISOString(),
                         userId: currentUser?.id || 'guest',
                         exportType: 'progress',
-                        scopeSubjectIds: subjectList.map(s=>s.id),
-                        excludedPrivateBankCount,
-                        scopeMode: isAll ? 'all' : 'partial'
+                        scopeSubjectIds: chosenSubjects,
+                        scopeMode: isAll && excludedPrivateBankCount===0 ? 'all' : 'partial'
                     },
                     payload: {
                         brushedIds: Array.from(new Set(scopeSnapshot.brushed)),
@@ -1954,9 +1956,6 @@ function App() {
                 setSyncMsg("导出成功");
                 return;
             }
-            const selectedSubjectList = allSubjects.filter(s => chosenSubjects.includes(s.id));
-            const subjectList = selectedSubjectList.filter(s=>!s.privateBank);
-            const excludedPrivateBankCount=selectedSubjectList.length-subjectList.length;
             const banks = {};
             for (const sub of subjectList) {
                 const key = getBankCacheKey(sub.id);

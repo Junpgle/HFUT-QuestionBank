@@ -1928,7 +1928,8 @@ function App() {
                         exportDate: new Date().toISOString(),
                         userId: currentUser?.id || 'guest',
                         exportType: 'progress',
-                        scopeSubjectIds: chosenSubjects,
+                        scopeSubjectIds: subjectList.map(s=>s.id),
+                        excludedPrivateBankCount,
                         scopeMode: isAll ? 'all' : 'partial'
                     },
                     payload: {
@@ -1953,7 +1954,9 @@ function App() {
                 setSyncMsg("导出成功");
                 return;
             }
-            const subjectList = allSubjects.filter(s => chosenSubjects.includes(s.id));
+            const selectedSubjectList = allSubjects.filter(s => chosenSubjects.includes(s.id));
+            const subjectList = selectedSubjectList.filter(s=>!s.privateBank);
+            const excludedPrivateBankCount=selectedSubjectList.length-subjectList.length;
             const banks = {};
             for (const sub of subjectList) {
                 const key = getBankCacheKey(sub.id);
@@ -1965,7 +1968,7 @@ function App() {
                 }
             }
             if (!Object.keys(banks).length) {
-                throw new Error("未找到可导出的题库缓存，请先进入对应题库页面完成加载。");
+                throw new Error(excludedPrivateBankCount?'私有题库由服务器加密管理，不包含在通用题库导出中；请先选择公开或自定义题库。':'未找到可导出的题库缓存，请先进入对应题库页面完成加载。');
             }
             if (exportType === 'bundle') {
                 const bundleData = {
@@ -2150,6 +2153,7 @@ function App() {
                         await safeSet('custom_subjects_list', normalizedMergedCustom);
                     }
                     for (const subId of chosenSubjects) {
+                        if(String(subId).startsWith('private-'))continue;
                         if (data.banks[subId]) {
                             const restoredBank=String(subId).startsWith('custom_')?enrichCustomBank(data.banks[subId]):data.banks[subId];
                             await safeSet(getBankCacheKey(subId), restoredBank);

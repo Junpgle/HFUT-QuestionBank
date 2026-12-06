@@ -400,6 +400,7 @@ export function registerPrivateBankRoutes(app){
         'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at '+
         'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1'
       ).bind(codeHash).first();
+      if(body?.expectedBankId&&invite?.bank_id!==body.expectedBankId)return send(c,{error:'邀请码不属于当前题库'},404);
       if(!invite||invite.revoked_at||(invite.expires_at&&invite.expires_at<=new Date().toISOString()))return send(c,{error:'邀请码无效、已撤销或已过期'},404);
       if(Number(invite.owner_id)===uid||await getActiveGrant(db,uid,invite.bank_id)){
         return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});

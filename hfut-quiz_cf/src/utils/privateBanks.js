@@ -53,9 +53,10 @@ export function preparePrivateBankUpload(source,bankId){
       else if(chapterMap.size===1)lectureId=chapterMap.keys().next().value;
       else throw Error('第 '+(index+1)+' 题缺少有效章节编号，且无法按章节名称匹配');
     }
-    const id=raw.id===undefined||raw.id===null||raw.id===''?'PRV-'+bankId+'-Q'+(index+1):String(raw.id);
     const prefix='PRV-'+bankId+'-Q';
-    if(!id.startsWith(prefix)||!/^[1-9][0-9]*$/.test(id.slice(prefix.length))||usedIds.has(id))throw Error('第 '+(index+1)+' 题的编号不合法或重复：'+id);
+    const providedId=String(raw.id||'');
+    const id=providedId.startsWith(prefix)?providedId:'PRV-'+bankId+'-Q'+(index+1);
+    if(!/^[1-9][0-9]*$/.test(id.slice(prefix.length))||usedIds.has(id))throw Error('第 '+(index+1)+' 题的编号不合法或重复：'+id);
     usedIds.add(id);
     const normalized=normalizeQuestion({...raw,category:chapterMap.get(lectureId)},index);
     const memoryKeywords=Array.isArray(raw.memoryKeywords)

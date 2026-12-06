@@ -114,7 +114,7 @@ function decodeCryptoUpload(body){
 }
 async function getServerPrivateKey(env){
   const binding=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
-  if(binding?.algorithm?.name==='ECDH'&&binding.algorithm?.namedCurve==='P-256')return binding;
+  if(binding?.type==='private'&&binding.algorithm?.name==='ECDH'&&binding.algorithm?.namedCurve==='P-256'&&binding.usages?.includes('deriveBits'))return binding;
   if(typeof binding!=='string'||binding.length>2048)throw new Error('私有题库加密密钥未配置');
   const pkcs8=fromBase64(binding);
   try{

@@ -116,13 +116,16 @@ async function getServerPrivateKey(env){
   const binding=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
   if(binding?.algorithm?.name==='ECDH'&&binding.algorithm?.namedCurve==='P-256')return binding;
   if(typeof binding!=='string'||binding.length>2048)throw new Error('私有题库加密密钥未配置');
-  return crypto.subtle.importKey(
-    'pkcs8',
-    fromBase64(binding),
-    {name:'ECDH',namedCurve:'P-256'},
-    false,
-    ['deriveBits']
-  );
+  const pkcs8=fromBase64(binding);
+  try{
+    return await crypto.subtle.importKey(
+      'pkcs8',
+      pkcs8,
+      {name:'ECDH',namedCurve:'P-256'},
+      false,
+      ['deriveBits']
+    );
+  }finally{pkcs8.fill(0);}
 }
 async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);

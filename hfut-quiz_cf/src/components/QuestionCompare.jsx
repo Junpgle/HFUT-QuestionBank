@@ -69,10 +69,10 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
         <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">{suggestions.some(x=>x.matched)?'优先匹配本次错选':suggestions.some(x=>x.historicalCount)?'根据历史错选推荐':'本地相似度推荐'}</span></div>
           {suggestions.length?suggestions.map(({question:q,reason,matched,historicalCount})=><button key={q.id} type="button" onClick={()=>setDetail(q)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"><div className="text-sm font-semibold line-clamp-2">{q.question}</div><div className={'mt-1 text-xs '+(matched||historicalCount?'font-semibold text-amber-700 dark:text-amber-400':'text-slate-500 dark:text-slate-400')}>{reason} · {q.category}</div></button>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
-          {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，发现更多相似题目" onUnlock={()=>{close(onClose);onTrialUnlock();}}/>}
+          {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，发现更多相似题目" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'related',questionId:current.id});}}/>}
         </section>
         <DashboardSearchPanel embedded open searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={chapters} performSearch={search} searchResults={results} showSearchResults={searched} setSearchResults={setResults} setShowSearchResults={setSearched} openSearchQuestion={i=>setDetail(results[i])} favoriteIds={favoriteIds}/>
-        {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>{close(onClose);onTrialUnlock();}}/>}
+        {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'search',keyword,filters,questionId:current.id});}}/>}
       </>}
     </div>
   </dialog>;

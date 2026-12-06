@@ -112,21 +112,17 @@ function decodeCryptoUpload(body){
   if(!Number.isSafeInteger(payloadBytes)||payloadBytes<2||payloadBytes>MAX_PAYLOAD_BYTES||ciphertext.length!==payloadBytes+16)throw new Error('加密题库大小不正确');
   return {publicKey,salt,wrapIv,wrappedKey,payloadIv,ciphertext,payloadBytes};
 }
-let cachedPrivateKeyPromise=null;
 async function getServerPrivateKey(env){
   const binding=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
   if(binding?.algorithm?.name==='ECDH'&&binding.algorithm?.namedCurve==='P-256')return binding;
   if(typeof binding!=='string'||binding.length>2048)throw new Error('私有题库加密密钥未配置');
-  if(!cachedPrivateKeyPromise){
-    cachedPrivateKeyPromise=crypto.subtle.importKey(
-      'pkcs8',
-      fromBase64(binding),
-      {name:'ECDH',namedCurve:'P-256'},
-      false,
-      ['deriveBits']
-    );
-  }
-  return cachedPrivateKeyPromise;
+  return crypto.subtle.importKey(
+    'pkcs8',
+    fromBase64(binding),
+    {name:'ECDH',namedCurve:'P-256'},
+    false,
+    ['deriveBits']
+  );
 }
 async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);

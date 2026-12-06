@@ -49,7 +49,7 @@ let resourceStatusPromise = null;
 
 function resourceGuardThreshold(endpoint, method) {
   const path=String(endpoint||'').split('?')[0];
-  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path)) return 1;
+  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
   if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
   if (!['/login','/register','/verify-email','/resource-status','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
@@ -389,6 +389,19 @@ export const api = {
   // 批量获取互动数据（替代每题单独调 /thread/:id）
   async batchGetThreads(questionIds) {
     return await this.request('/batch-threads', 'POST', { questionIds });
+  },
+
+  // 私有题库：只返回当前账号已解锁的题库；题目正文单独按授权读取。
+  async getPrivateBanks() {
+    return await this.request('/private-banks');
+  },
+
+  async redeemPrivateBank(code) {
+    return await this.request('/private-banks/redeem', 'POST', { code });
+  },
+
+  async getPrivateBank(bankId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId));
   },
 
   // 聚合同步（心跳 + 进度双向同步 + 统计 + 版本检查）

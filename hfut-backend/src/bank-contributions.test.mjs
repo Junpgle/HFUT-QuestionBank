@@ -12,7 +12,11 @@ function fixture({dispatchResult='requested',dispatchError=false}={}){
  const sqlite=new DatabaseSync(':memory:');
  sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE Users(id INTEGER PRIMARY KEY,email_verified INTEGER); INSERT INTO Users VALUES(1,1),(2,1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER,resumed_at TEXT);');
  sqlite.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
- const db={prepare(sql){const bound=(...args)=>({run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),first:async()=>sqlite.prepare(sql).get(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})});return {...bound(),bind:bound};}};
+ sqlite.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
+ const db={
+  prepare(sql){const bound=(...args)=>({run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),first:async()=>sqlite.prepare(sql).get(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})});return {...bound(),bind:bound};},
+  async batch(statements){sqlite.exec('BEGIN');try{const results=[];for(const statement of statements)results.push(await statement.run());sqlite.exec('COMMIT');return results;}catch(error){sqlite.exec('ROLLBACK');throw error;}}
+ };
  const routes=new Map();
  registerBankContributionRoutes({get:(p,h)=>routes.set('GET '+p,h),post:(p,h)=>routes.set('POST '+p,h)},{dispatch:async()=>{dispatchCalls.push(true);if(dispatchError)throw Error('offline');return dispatchResult;}});
  const call=(method,path,data,uid=1,token='')=>routes.get(method+' '+path)({env:{DB:db,QBANK_CORRECTION_SECRET:secret},get:()=>({id:uid}),req:{text:async()=>JSON.stringify(data),header:k=>k==='Authorization'?token:undefined},header:()=>{},json:(data,status=200)=>({status,data})});
@@ -56,6 +60,7 @@ test('机器接口隔离，单个待审 PR，重复领取可恢复，注销与�
  f.sqlite.exec('DELETE FROM Users WHERE id=2');
  assert.equal((await f.machine('POST',{id:other,action:'check'})).status,409);
  assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributions WHERE user_id=2').get().n,0);
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributionChunks WHERE contribution_id=?').get(other).n,0);
  f.sqlite.close();
 });
 
@@ -100,5 +105,47 @@ test('可选 GitHub 主页与共同作者授权通过 D1 队列保留，拒绝�
  const claim=await f.machine('POST',{id:r.data.id,action:'claim'});
  assert.equal(claim.data.submission.githubProfile,'https://github.com/example-user');
  assert.equal(claim.data.submission.githubCoauthorConsent,true);
+ f.sqlite.close();
+});
+
+test('大型投稿按完整题目分片写入 D1，审核时按序校验还原',async()=>{
+ const f=fixture();
+ const questions=Array.from({length:100},(_,i)=>({...q,question:'大型投稿第 '+i+' 题',explanation:'长解析内容'.repeat(1600)}));
+ const created=await f.call('POST',base,{...form,name:'大型投稿测试',questions});
+ assert.equal(created.status,201);
+ const id=created.data.id;
+ const parent=f.sqlite.prepare('SELECT payload,question_count FROM BankContributions WHERE id=?').get(id);
+ const stored=JSON.parse(parent.payload);
+ assert.equal(stored._storage.mode,'chunks');
+ assert.equal(stored.questions.length,0);
+ assert.equal(parent.question_count,100);
+ const chunks=f.sqlite.prepare('SELECT chunk_index,question_count,payload_bytes,payload FROM BankContributionChunks WHERE contribution_id=? ORDER BY chunk_index').all(id);
+ assert.ok(chunks.length>1);
+ assert.ok(chunks.every((chunk,index)=>chunk.chunk_index===index&&chunk.payload_bytes<=300000&&Buffer.byteLength(chunk.payload)===chunk.payload_bytes));
+ assert.equal(chunks.reduce((sum,chunk)=>sum+chunk.question_count,0),100);
+ const claim=await f.machine('POST',{id,action:'claim'});
+ assert.equal(claim.status,200);
+ assert.equal(claim.data.submission.questions.length,100);
+ assert.equal(claim.data.submission.questions[99].question,'大型投稿第 99 题');
+ assert.equal(claim.data.submission.questions[0].explanation,'长解析内容'.repeat(1600));
+ f.sqlite.prepare('UPDATE BankContributionChunks SET payload=? WHERE contribution_id=? AND chunk_index=0').run('[]',id);
+ const corrupted=await f.machine('POST',{id,action:'claim'});
+ assert.equal(corrupted.status,500);
+ f.sqlite.close();
+});
+
+test('超过 1.5 MB 自动分片；未超过时仍保持单行存储，撤回清理分片',async()=>{
+ const f=fixture();
+ const small=await f.call('POST',base,{...form,name:'普通投稿'});
+ assert.equal(small.status,201);
+ const single=f.sqlite.prepare('SELECT payload FROM BankContributions WHERE id=?').get(small.data.id);
+ assert.ok(Array.isArray(JSON.parse(single.payload).questions));
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributionChunks WHERE contribution_id=?').get(small.data.id).n,0);
+ const questions=Array.from({length:100},(_,i)=>({...q,question:'撤回测试第 '+i+' 题',explanation:'长解析内容'.repeat(1600)}));
+ const large=await f.call('POST',base,{...form,name:'待撤回大型投稿',questions});
+ assert.equal(large.status,201);
+ assert.ok(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributionChunks WHERE contribution_id=?').get(large.data.id).n>1);
+ assert.equal((await f.call('POST',base+'/cancel',{id:large.data.id})).status,200);
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributionChunks WHERE contribution_id=?').get(large.data.id).n,0);
  f.sqlite.close();
 });

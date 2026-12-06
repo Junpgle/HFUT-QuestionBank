@@ -48,9 +48,9 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       const result=await api.redeemPrivateBank(code);
       if(!result?.bank)throw new Error('服务器没有返回题库授权信息');
       onUnlockPrivateBank?.(result.bank);
-      setBankTab('unlocked');
+      setBankTab(result.bank.owner?'owned':'unlocked');
       setRedeemCode('');
-      setNotice(result.alreadyUnlocked?'你已经拥有这份题库的访问权限。':'兑换成功，题库已加入「我解锁的」。');
+      setNotice(result.bank.owner?'你是该题库创建者，已经拥有访问权限，不会消耗邀请码。':result.alreadyUnlocked?'你已经拥有这份题库的访问权限，不会重复消耗邀请码。':'兑换成功，题库已加入「我解锁的」。');
     }catch(err){setError(err.message||'邀请码兑换失败');}
     finally{setRedeeming(false);}
   };
@@ -123,14 +123,14 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     finally{setCreatingLocal(false);}
   };
   const openManage=async bank=>{
-    setManageBank(bank);setListing(null);setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    setManageBank(bank);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
     try{
       const [inviteResult,grantResult,listingResult]=await Promise.all([
         api.getPrivateBankInvites(bank.bankId),
         api.getPrivateBankGrants(bank.bankId),
-        api.getPrivateBankListing(bank.bankId)
+        api.getPrivateBankListing(bank.bankId).catch(()=>null)
       ]);
-      setListing({...listingResult.listing,description:bank.description||''});
+      if(listingResult?.listing)setListing({...listingResult.listing,description:bank.description||''});
       setInvites(inviteResult?.invites||[]);
       setGrants(grantResult?.grants||[]);
     }catch(err){setError(err.message||'读取题库管理信息失败');}
@@ -168,7 +168,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       });
       if(!result?.code)throw new Error('服务器没有返回邀请码');
       setNewCode(result.code);
-      setNotice(inviteType==='dynamic'?'动态邀请码已刷新，旧动态码立即失效。':'静态邀请码已创建，请立即复制保存。');
+      setNotice(inviteType==='dynamic'?'动态邀请码已刷新，旧动态码立即失效。':'静态邀请码已创建 · '+(result.invite?.maxUses==null?'不限兑换人数':'最多 '+result.invite.maxUses+' 人')+' · '+dateText(result.invite?.expiresAt)+'。请立即复制保存。');
       await refreshManage();
     }catch(err){setError(err.message||'邀请码创建失败');}
     finally{setCreatingInvite(false);}
@@ -269,6 +269,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
         </div>
         {loadingManage?<p className="py-8 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline animate-spin" size={16}/>正在读取管理信息…</p>:<>
+          {!listing&&<p className="mt-4 text-xs text-slate-500">展示设置暂不可用；邀请码生成、兑换及授权管理不受此项影响。</p>}
           {listing&&<section className="mt-5 space-y-3 rounded-xl border border-indigo-100 p-4 dark:border-indigo-900/50">
             <h4 className="text-sm font-bold">展示与试用设置</h4>
             <label className="block text-xs">题库描述<textarea maxLength={300} value={listing.description} onChange={e=>setListing(v=>({...v,description:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700" rows={3}/></label>

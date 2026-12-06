@@ -69,7 +69,46 @@ export const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,sho
   </article>;
 });
 
-export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
+// Only nearby cards hold plaintext. The full private bank remains in its Worker.
+function LazyPrivateBrowseCard({row,provider,scrollRef,...cardProps}){
+  const host=useRef(null);
+  const [question,setQuestion]=useState(null);
+  const [error,setError]=useState('');
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    const root=scrollRef.current;
+    if(!root||!host.current)return;
+    let active=true,visible=false,loading=false,loaded=false;
+    setQuestion(null);setError('');
+    const load=async()=>{
+      if(!active||!visible||loading||loaded)return;
+      loading=true;
+      try{
+        const value=await provider.getQuestion(row.q.id);
+        if(!value)throw new Error('题目不存在，请重新打开题库');
+        if(active&&visible){loaded=true;setQuestion(value);}
+      }catch(err){
+        if(active&&visible)setError(err?.message||'题目读取失败');
+      }finally{loading=false;}
+    };
+    const observer=new IntersectionObserver(entries=>{
+      visible=entries.some(entry=>entry.isIntersecting);
+      if(visible){setError('');load();}
+      else{loaded=false;setQuestion(null);setError('');}
+    },{root,rootMargin:'650px 0px'});
+    observer.observe(host.current);
+    return ()=>{active=false;observer.disconnect();};
+  },[provider,row.q.id,scrollRef,retry]);
+  return <div ref={host} data-browse-number={row.number} data-browse-id={row.q.id} className="min-h-[260px]">
+    {question?<BrowseCard {...cardProps} row={{...row,q:question}}/>:
+      <div aria-busy={!error} className="flex min-h-[260px] flex-wrap items-center gap-3 rounded-[1.5rem] border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/50">
+        <span>第 {row.number} 题 · {error||'滚动到附近时读取题目'}</span>
+        {error&&<button type="button" className={buttonClass} onClick={()=>setRetry(v=>v+1)}>重试</button>}
+      </div>}
+  </div>;
+}
+
+export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subjectName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
   const storageKey='qbank-browse-position:'+encodeURIComponent(String(user?.id??'guest'))+':'+encodeURIComponent(subject);
   const similarGuide=useFeatureGuide('browse-similar',user?.id,{autoShow:true});
   const [saved]=useState(()=>readPosition(storageKey));
@@ -89,18 +128,41 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   const directoryRef=useRef(null);
   const [savedPosition,setSavedPosition]=useState(saved);
   const listRef=useRef(null),scrollRef=useRef(null),frameRef=useRef(0),positionRef=useRef(saved);
-  const rows=useMemo(()=>Object.entries(bank||{}).flatMap(([chapterId,questions])=>questions.map(q=>({q,chapterId}))).map((row,i)=>({...row,number:i+1})),[bank]);
-  const chapters=useMemo(()=>[...new Map(rows.map(({q,chapterId})=>[chapterId,q.category||'章节 '+chapterId]))],[rows]);
-  const unfiltered=order==='original'&&sort==='original'&&!keyword.trim()&&type==='all'&&chapter==='all'&&status==='all';
-  const groups=useMemo(()=>order==='similar'?groupSimilarQuestions(rows.map(row=>row.q)):[],[rows,order]);
+  const [privateDisplay,setPrivateDisplay]=useState([]);
+  const [privateLoading,setPrivateLoading]=useState(Boolean(provider));
+  const [privateError,setPrivateError]=useState('');
+  const [privateRetry,setPrivateRetry]=useState(0);
+  const favoriteList=useMemo(()=>provider?[...favoriteIds]:[],[provider,favoriteIds]);
+  const wrongList=useMemo(()=>provider?[...wrongIds]:[],[provider,wrongIds]);
+  const masteredList=useMemo(()=>provider?[...masteredIds]:[],[provider,masteredIds]);
+  const historyForWorker=useMemo(()=>provider?attemptHistory.map(({id,questionId,action,isCorrect,objectiveCorrect,timestamp})=>({id,questionId,action,isCorrect,objectiveCorrect,timestamp})):[],[provider,attemptHistory]);
+  useEffect(()=>{
+    if(!provider)return;
+    let active=true;
+    setPrivateLoading(true);setPrivateError('');
+    provider.browse({options:{keyword,type,chapter,status,order,sort},favoriteIds:favoriteList,wrongIds:wrongList,masteredIds:masteredList,attemptHistory:historyForWorker}).then(result=>{
+      if(!active)return;
+      const next=(result.rows||[]).map(({id,chapterId,number,groupLabel})=>({row:{q:{id},chapterId:String(chapterId),number},groupLabel}));
+      setPrivateDisplay(next);setCurrent(previous=>next.some(({row})=>row.number===previous)?previous:(next[0]?.row.number||1));
+    }).catch(err=>{
+      if(active){setPrivateDisplay([]);setPrivateError(err?.message||'读取私有题库速览失败');}
+    }).finally(()=>{if(active)setPrivateLoading(false);});
+    return ()=>{active=false;};
+  },[provider,keyword,type,chapter,status,order,sort,favoriteList,wrongList,masteredList,historyForWorker,privateRetry]);
+  const publicRows=useMemo(()=>Object.entries(bank||{}).flatMap(([chapterId,questions])=>questions.map(q=>({q,chapterId}))).map((row,i)=>({...row,number:i+1})),[bank]);
+  const rows=useMemo(()=>provider?privateDisplay.map(item=>item.row):publicRows,[provider,privateDisplay,publicRows]);
+  const chapters=useMemo(()=>provider?chapterOptions.map(item=>[String(item.id),item.name]):[...new Map(publicRows.map(({q,chapterId})=>[chapterId,q.category||'章节 '+chapterId]))],[provider,chapterOptions,publicRows]);
+  const unfiltered=(!provider||!privateLoading&&!privateError)&&order==='original'&&sort==='original'&&!keyword.trim()&&type==='all'&&chapter==='all'&&status==='all';
+  const groups=useMemo(()=>!provider&&order==='similar'?groupSimilarQuestions(publicRows.map(row=>row.q)):[],[provider,publicRows,order]);
   const filtered=useMemo(()=>{
+    if(provider)return rows;
     const term=normalize(keyword);
     return rows.filter(({q,chapterId,number})=>(type==='all'||q.type===type)&&(chapter==='all'||chapterId===chapter)&&
       (status==='all'||status==='favorite'&&favoriteIds.has(q.id)||status==='wrong'&&wrongIds.has(q.id)||status==='unmastered'&&!masteredIds.has(q.id))&&
       (!term||String(number)===term||normalize([q.question,...(q.options||[]),q.explanation].join('\n')).includes(term)));
-  },[rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
+  },[provider,rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
   const compare=useMemo(()=>browseComparator(sort,stats,{masteredIds,favoriteIds}),[sort,stats,masteredIds,favoriteIds]);
-  const display=useMemo(()=>arrangeBrowseRows({filtered,rows,groups,grouped:order==='similar',sort,compare}),[filtered,rows,groups,order,sort,compare]);
+  const display=useMemo(()=>provider?privateDisplay:arrangeBrowseRows({filtered,rows,groups,grouped:order==='similar',sort,compare}),[provider,privateDisplay,filtered,rows,groups,order,sort,compare]);
   const goTo=number=>{
     const el=listRef.current?.querySelector('[data-browse-number="'+number+'"]');
     if(el){el.scrollIntoView({block:'start',behavior:'instant'});setCurrent(number);if(unfiltered&&el.dataset.browseId){const value={id:el.dataset.browseId,number};positionRef.current=value;writePosition(storageKey,value);setSavedPosition(value);}}
@@ -135,6 +197,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   const jumpTo=e=>{e.preventDefault();const n=Number(jump);if(filtered.some(row=>row.number===n))goTo(n);};
   const visibleNumber=display.some(({row})=>row.number===current)?current:display[0]?.row.number;
   const activeIndex=display.findIndex(({row})=>row.number===visibleNumber);
+  const maxQuestionNumber=provider?rows.reduce((max,row)=>Math.max(max,row.number),1):rows.length||1;
   const progress=display.length?Math.round((activeIndex+1)*100/display.length):0;
   const filterCount=Number(Boolean(keyword.trim()))+Number(type!=='all')+Number(chapter!=='all')+Number(status!=='all');
   useEffect(()=>{
@@ -170,7 +233,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
   </div>;
   const sortLabel=BROWSE_SORTS.find(([value])=>value===sort)?.[1]||'原始题号';
   const toggleRows=[[showAnswers,setShowAnswers,'显示答案'],[showOptions,setShowOptions,'显示选项'],[showAnalysis,setShowAnalysis,'显示解析']];
-  return <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950" data-testid="bank-browse">
+  return <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950" data-testid="bank-browse" data-private-browse={provider?true:undefined}>
     <header className="z-10 shrink-0 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5 lg:px-6 lg:py-3 [@media(max-height:500px)]:py-1">
         <button type="button" aria-label="返回科目主页" onClick={onBack} className={iconButton}><ArrowLeft size={21}/></button>
@@ -195,7 +258,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
           <div className="flex items-end justify-between gap-2 [@media(max-height:500px)]:hidden"><span className="text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{activeIndex+1}<span className="ml-1 text-sm font-medium text-slate-400">/ {display.length}</span></span><span className="text-xs text-slate-500">浏览位置</span></div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 [@media(max-height:500px)]:hidden"><div className="h-full rounded-full bg-indigo-500 transition-[width] motion-reduce:transition-none" style={{width:progress+'%'}}/></div>
           <form onSubmit={e=>{jumpTo(e);if(filtered.some(row=>row.number===Number(jump)))setDrawer(null);}} className="mt-4 flex items-center gap-2 [@media(max-height:500px)]:mt-1">
-            <input aria-label="跳转题号" type="number" min="1" max={rows.length||1} value={jump} onChange={e=>setJump(e.target.value)} placeholder="原题号" className={fieldClass+' w-0 flex-1'}/>
+            <input aria-label="跳转题号" type="number" min="1" max={maxQuestionNumber} value={jump} onChange={e=>setJump(e.target.value)} placeholder="原题号" className={fieldClass+' w-0 flex-1'}/>
             <button type="submit" disabled={!filtered.some(r=>r.number===Number(jump))} className={buttonClass+' shrink-0 disabled:opacity-40'}>跳转</button>
           </form>
           {unfiltered&&savedRow&&savedRow.number>1&&<button type="button" onClick={()=>{goTo(savedRow.number);setDrawer(null);}} className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 [@media(max-height:500px)]:hidden">继续第 {savedRow.number} 题<ChevronRight size={16}/></button>}
@@ -207,7 +270,7 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
               <button type="button" aria-label={'第 '+row.number+' 题'} aria-current={row.number===visibleNumber?'true':undefined} onClick={()=>{goTo(row.number);setDrawer(null);}} className={'flex aspect-square min-h-9 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition-colors sm:text-sm '+(row.number===visibleNumber?'bg-indigo-600 text-white shadow-sm':'bg-slate-50 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800')}>{row.number}</button>
             </div>)}
           </div>
-          {!display.length&&<p className="py-8 text-center text-sm text-slate-400">暂无匹配题目</p>}
+          {!display.length&&<p className="py-8 text-center text-sm text-slate-400">{privateLoading?'正在读取目录…':privateError?'目录读取失败':'暂无匹配题目'}</p>}
         </nav>
         <div className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800 [@media(max-height:500px)]:p-1.5"><button type="button" onClick={()=>{backToTop();setDrawer(null);}} className={buttonClass+' w-full'}><ArrowUp size={16}/>回到顶部</button></div>
       </aside>
@@ -221,10 +284,15 @@ export function QuestionBankBrowse({bank,subject,subjectName,user,favoriteIds,wr
             <span className="hidden shrink-0 text-xs text-slate-400 lg:block">浏览不计入掌握度</span>
           </div>
           {unfiltered&&initialRow&&initialRow.number>1&&<button type="button" onClick={()=>goTo(initialRow.number)} className="mb-3 flex w-full items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300 lg:hidden">继续第 {initialRow.number} 题<ChevronRight size={16}/></button>}
+          {privateLoading&&<p role="status" className="py-4 text-center text-sm text-slate-500">正在读取题目目录…</p>}
+          {privateError&&<div role="alert" className="mb-3 rounded-xl border border-red-200 p-3 text-sm text-red-600 dark:border-red-900 dark:text-red-300">{privateError} <button type="button" className="underline" onClick={()=>setPrivateRetry(v=>v+1)}>重试</button></div>}
           <div ref={listRef} className="space-y-3 sm:space-y-4" data-testid="bank-browse-list">
-            {display.map(({row,groupLabel})=><BrowseCard key={row.q.id} row={row} groupLabel={groupLabel} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favoriteIds.has(row.q.id)} onToggleFavorite={onToggleFavorite} sort={sort} stats={statsFor(stats,row.q.id)}/>)}
+            {display.map(({row,groupLabel})=>{
+              const cardProps={row,groupLabel,showAnswers,showOptions,showAnalysis,favorite:favoriteIds.has(row.q.id),onToggleFavorite,sort,stats:statsFor(stats,row.q.id)};
+              return provider?<LazyPrivateBrowseCard key={row.q.id} {...cardProps} provider={provider} scrollRef={scrollRef}/>:<BrowseCard key={row.q.id} {...cardProps}/>;
+            })}
           </div>
-          <p className="py-8 text-center text-sm text-slate-400">{display.length?'已到达题库末尾':'暂无符合条件的题目'}</p>
+          {!privateLoading&&!privateError&&<p className="py-8 text-center text-sm text-slate-400">{display.length?'已到达题库末尾':'暂无符合条件的题目'}</p>}
         </div>
       </main>
 

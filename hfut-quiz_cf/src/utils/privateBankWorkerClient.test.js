@@ -48,7 +48,7 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   const [app,worker,browse,smart]=await Promise.all([
     readFile(new URL('../App.jsx',import.meta.url),'utf8'),
     readFile(new URL('./privateBank.worker.js',import.meta.url),'utf8'),
-    readFile(new URL('../components/PrivateQuestionBankBrowse.jsx',import.meta.url),'utf8'),
+    readFile(new URL('../components/QuestionBankBrowse.jsx',import.meta.url),'utf8'),
     readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8')
   ]);
   assert.match(worker,/createPrivateBankReadSession/);
@@ -60,6 +60,9 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(app,/完整明文仅驻留独立 Worker/);
   assert.match(app,/privateActiveQuestionId/);
   assert.match(browse,/provider\.browse/);
+  assert.match(browse,/provider\.getQuestion\(row\.q\.id\)/);
+  assert.match(browse,/IntersectionObserver/);
+  assert.doesNotMatch(browse,/provider\.getQuestions\(/);
   assert.match(smart,/privateBankSummary\?\.questions/);
 });
 

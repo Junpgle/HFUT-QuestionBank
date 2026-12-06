@@ -1,6 +1,7 @@
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './utils/privateBanks.js';
+import {createPrivateBankReadSession} from './utils/privateBankCrypto.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -170,6 +171,7 @@ function App() {
         return ()=>{active=false;};
     },[currentUser?.id]);
     const addPrivateSubject=raw=>{
+        if(raw?.deleted&&raw?.bankId){setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==raw.bankId));return;}
         const subject=normalizePrivateBankMetadata(raw);
         if(!subject)return;
         setPrivateSubjects(previous=>{
@@ -1264,10 +1266,8 @@ function App() {
         if (!selectedSubject) return;
         const subject = getSubjectById(allSubjects, selectedSubject);
         if (!subject || (subject.privateBank && !currentUser?.id)) return;
-        const cacheKey = subject.privateBank
-            ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
-            : getBankCacheKey(selectedSubject);
-        const cacheVerKey = subject.privateBank ? cacheKey + '_version' : getBankCacheVersionKey(selectedSubject);
+        const cacheKey = subject.privateBank ? null : getBankCacheKey(selectedSubject);
+        const cacheVerKey = subject.privateBank ? null : getBankCacheVersionKey(selectedSubject);
         const isValidBank = (bank) => {
             if (!bank || typeof bank !== 'object') return false;
             const chapters = Object.values(bank);
@@ -1318,9 +1318,9 @@ function App() {
             setBankPercent(3);
             setBankProgressIndeterminate(true);
             try {
-                setBankStep(4,'正在检查本地题库缓存…');
-                const cachedBank = await safeGet(cacheKey);
-                const cachedVer = await safeGet(cacheVerKey);
+                setBankStep(4,subject.privateBank?'正在准备本次临时解密会话…':'正在检查本地题库缓存…');
+                const cachedBank = subject.privateBank ? null : await safeGet(cacheKey);
+                const cachedVer = subject.privateBank ? null : await safeGet(cacheVerKey);
                 
                 if (subject.isCustom) {
                     if (cachedBank && isValidBank(cachedBank)) {
@@ -1346,27 +1346,21 @@ function App() {
                 
                 if (subject.privateBank) {
                     try {
-                        const currentVersion=Number(subject.version)||1;
-                        if(cachedBank&&Number(cachedVer)===currentVersion&&isValidBank(cachedBank)){
-                            setAllQuestionBank(cachedBank);
-                            setBankStatus('ready');
-                            setBankProgress('私有题库已就绪');
-                            setBankPercent(100);
-                            setBankProgressIndeterminate(false);
-                            return;
-                        }
-                        setBankStep(16,'正在验证私有题库授权并读取完整题库…');
-                        const result=await api.getPrivateBank(subject.bankId);
-                        const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
-                        const parsed=parsePrivateBank(result?.payload,freshSubject);
+                        setBankStep(16,'正在验证账号授权并请求一次性加密题库…');
+                        const session=await createPrivateBankReadSession(subject.bankId);
+                        const response=await api.getPrivateBankSession(subject.bankId,{
+                            sessionId:session.sessionId,
+                            clientPublicKey:session.clientPublicKey
+                        });
+                        setBankStep(76,'收到加密题库，正在内存中解密…');
+                        const payload=await session.decrypt(response);
+                        const freshSubject=normalizePrivateBankMetadata({...response.bank,lectures:payload.lectures})||subject;
+                        const parsed=parsePrivateBank(payload,freshSubject);
                         if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
-                        setBankStep(94,'正在保存私有题库到本地缓存…');
                         setAllQuestionBank(parsed);
-                        await safeSet(cacheKey,parsed);
-                        await safeSet(cacheVerKey,Number(result?.bank?.version)||currentVersion);
-                        if(result?.bank)addPrivateSubject(result.bank);
+                        addPrivateSubject({...response.bank,lectures:payload.lectures});
                         setBankStatus('ready');
-                        setBankProgress('私有题库已就绪');
+                        setBankProgress('私有题库已就绪（仅保存在当前页面内存）');
                         setBankPercent(100);
                         setBankProgressIndeterminate(false);
                     }catch(error){
@@ -1575,7 +1569,7 @@ function App() {
             }
         };
         loadBankData();
-    }, [selectedSubject, currentUser?.id, privateSubjects]);
+    }, [selectedSubject, currentUser?.id]);
     // 消息提示清除
     useEffect(() => {
         if (syncMsg) {
@@ -1590,10 +1584,8 @@ function App() {
         if (!selectedSubject) return;
         const subject = getSubjectById(allSubjects, selectedSubject);
         if (!subject || (subject.privateBank && !currentUser?.id)) return;
-        const cacheKey = subject.privateBank
-            ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
-            : getBankCacheKey(selectedSubject);
-        const cacheVerKey = subject.privateBank ? cacheKey + '_version' : getBankCacheVersionKey(selectedSubject);
+        const cacheKey = subject.privateBank ? null : getBankCacheKey(selectedSubject);
+        const cacheVerKey = subject.privateBank ? null : getBankCacheVersionKey(selectedSubject);
         if (subject.isCustom) return; // 自定义学科纯离线，不需要强制从网络更新
         setBankStatus('loading');
         setBankProgress('正在强制更新题库文件…');
@@ -1601,16 +1593,19 @@ function App() {
         setBankProgressIndeterminate(true);
         if(subject.privateBank){
             try{
-                const result=await api.getPrivateBank(subject.bankId);
-                const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
-                const parsed=parsePrivateBank(result?.payload,freshSubject);
+                const session=await createPrivateBankReadSession(subject.bankId);
+                const response=await api.getPrivateBankSession(subject.bankId,{
+                    sessionId:session.sessionId,
+                    clientPublicKey:session.clientPublicKey
+                });
+                const payload=await session.decrypt(response);
+                const freshSubject=normalizePrivateBankMetadata({...response.bank,lectures:payload.lectures})||subject;
+                const parsed=parsePrivateBank(payload,freshSubject);
                 if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
                 setAllQuestionBank(parsed);
-                await safeSet(cacheKey,parsed);
-                await safeSet(cacheVerKey,Number(result?.bank?.version)||Number(subject.version)||1);
-                if(result?.bank)addPrivateSubject(result.bank);
+                addPrivateSubject({...response.bank,lectures:payload.lectures});
                 setBankStatus('ready');
-                setBankProgress('私有题库已更新');
+                setBankProgress('私有题库已更新（仅保存在当前页面内存）');
                 setBankPercent(100);
                 setBankProgressIndeterminate(false);
             }catch(error){
@@ -3288,8 +3283,7 @@ function App() {
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
         invalidateBanks: () => Promise.all([
-            ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0)),
-            ...privateSubjects.map(subject => safeSet('hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId + '_version', 0))
+            ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))
         ]),
     });
     const renderSubjectSelector = () => (

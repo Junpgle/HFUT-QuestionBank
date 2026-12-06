@@ -144,7 +144,7 @@ function upload(flags){
     'payload_sha256=excluded.payload_sha256,is_active=1,updated_at=CURRENT_TIMESTAMP;'
   );
   statements.push('DELETE FROM PrivateBankUploadChunks WHERE upload_id='+quote(uploadId)+';');
-  runSql(statements.join('\\n'));
+  runSql(statements.join('\n'));
   console.log('已上传私有题库：'+bank.name+'（'+bank.bankId+'），共 '+bank.questionCount+' 题，'+bank.payloadBytes+' 字节。');
 }
 function createInvite(flags){

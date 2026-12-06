@@ -90,7 +90,7 @@ export function preparePrivateBankUpload(source,bankId){
 
 export function parsePrivateBank(payload,subject){
   const meta=normalizePrivateBankMetadata(subject);
-  if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||!Array.isArray(payload.questions)||!payload.questions.length)throw Error('私有题库格式不正确');
+  if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||payload.lectures.length>100||!Array.isArray(payload.questions)||!payload.questions.length||payload.questions.length>10000)throw Error('私有题库格式不正确');
   const chapters=new Map(payload.lectures.map(ch=>[Number(ch?.id),String(ch?.name||'').trim()]));
   if(!chapters.size||chapters.size!==payload.lectures.length||[...chapters.values()].some(name=>!name))throw Error('私有题库章节信息不正确');
   if(meta.lectures.length&&(chapters.size!==meta.lectures.length||meta.lectures.some(ch=>chapters.get(ch.id)!==ch.name)))throw Error('私有题库章节信息与授权信息不一致');

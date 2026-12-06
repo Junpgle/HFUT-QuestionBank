@@ -555,7 +555,7 @@ function App() {
         if (selectedSubject) {
             lastSelectedSubjectRef.current = selectedSubject;
         }
-    }, [selectedSubject, currentUser?.id]);
+    }, [selectedSubject]);
     useEffect(() => {
         // 兜底恢复：如果学科被异常清空，但仍有练习会话，则恢复到上一次有效学科
         if (!selectedSubject && questions.length > 0 && ['quiz', 'memorize', 'mistakes', 'favorites', 'dashboard'].includes(currentMode)) {
@@ -1553,7 +1553,7 @@ function App() {
             }
         };
         loadBankData();
-    }, [selectedSubject]);
+    }, [selectedSubject, currentUser?.id]);
     // 消息提示清除
     useEffect(() => {
         if (syncMsg) {
@@ -1566,10 +1566,12 @@ function App() {
     }, [syncMsg]);
     const refreshBankFromServer = async () => {
         if (!selectedSubject) return;
-        const cacheKey = getBankCacheKey(selectedSubject);
-        const cacheVerKey = getBankCacheVersionKey(selectedSubject);
         const subject = getSubjectById(allSubjects, selectedSubject);
         if (!subject) return;
+        const cacheKey = subject.privateBank
+            ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
+            : getBankCacheKey(selectedSubject);
+        const cacheVerKey = subject.privateBank ? cacheKey + '_version' : getBankCacheVersionKey(selectedSubject);
         if (subject.isCustom) return; // 自定义学科纯离线，不需要强制从网络更新
         setBankStatus('loading');
         setBankProgress('正在强制更新题库文件…');

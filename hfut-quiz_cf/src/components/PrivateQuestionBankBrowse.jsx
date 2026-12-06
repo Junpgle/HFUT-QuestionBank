@@ -1,9 +1,8 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,ArrowUp,BookOpen,Eye,Layers,Search,SlidersHorizontal,Star} from 'lucide-react';
+import {ArrowLeft,ArrowUp,Search,SlidersHorizontal} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
 import {BrowseCard} from './QuestionBankBrowse.jsx';
 import {BROWSE_SORTS,buildBrowseStats,statsFor} from '../utils/browseSort.js';
-import {getQuestionTypeLabel} from '../utils/questionType.js';
 
 const TYPES=[['all','全部题型'],['single','单选题'],['multiple','多选题'],['judgment','判断题'],['fill','填空题'],['big','简答题']];
 const field='min-w-0 w-full min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200';
@@ -39,7 +38,7 @@ function LazyPrivateBrowseCard({row,provider,root,showAnswers,showOptions,showAn
   </div>;
 }
 
-export function PrivateQuestionBankBrowse({provider,subject,subjectName,user,chapterOptions=[],favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
+export function PrivateQuestionBankBrowse({provider,subjectName,chapterOptions=[],favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack}){
   const [keyword,setKeyword]=useState(''),[type,setType]=useState('all'),[chapter,setChapter]=useState('all'),[status,setStatus]=useState('all');
   const [order,setOrder]=useState('original'),[sort,setSort]=useState('original');
   const [showAnswers,setShowAnswers]=useState(true),[showOptions,setShowOptions]=useState(true),[showAnalysis,setShowAnalysis]=useState(false);

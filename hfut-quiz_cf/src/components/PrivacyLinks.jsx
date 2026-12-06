@@ -1,5 +1,5 @@
-export function PrivacyLinks({account=true}){
- return <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+export function PrivacyLinks({account=true,className=''}){
+ return <div className={'flex flex-wrap items-center gap-x-4 gap-y-2 py-1 text-xs text-slate-500 dark:text-slate-400 '+(className||'justify-center')}>
   <a href="#/about" className="hover:underline">关于 Qbank</a><a href="#/privacy" className="hover:underline">隐私政策</a><a href="#/terms" className="hover:underline">服务条款</a>{account&&<a href="#/account" className="hover:underline">账号与数据</a>}
  </div>;
 }

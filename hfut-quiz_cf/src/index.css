@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -100,13 +98,14 @@ dialog:modal {
 }
 
 /* 与系统栏主题色一致的视口底色，供支持边到边显示的浏览器使用。 */
-html { background-color: #f8fafc; color-scheme: light; }
+html { background-color: #f1f5f9; color-scheme: light; }
 html.dark { background-color: #020617; color-scheme: dark; }
 
 /* 课程主页只保留业务布局间距，安全区由根视口处理。 */
 .dashboard-viewport {
     box-sizing: border-box;
-    height: var(--qbank-safe-height);
+    height: 100%;
+    min-height: 0;
     --dashboard-padding-x: 1rem;
     --dashboard-padding-y: 1rem;
     padding: var(--dashboard-padding-y) var(--dashboard-padding-x);
@@ -115,23 +114,25 @@ html.dark { background-color: #020617; color-scheme: dark; }
     .dashboard-viewport { --dashboard-padding-x: 1.5rem; --dashboard-padding-y: 1.5rem; }
 }
 
+/* 分组样式：中性底色 + 卡片表面，不再使用整页渐变。 */
 body {
-    background-image: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-    background-attachment: fixed;
+    background-color: #f1f5f9;
     color: #1e293b;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, sans-serif;
 }
 
-/* --- 全局暗色模式美化 (Light/Dark Silk Transitions) --- */
+/* --- 全局暗色模式美化 --- */
 html.dark body {
-    background-image: linear-gradient(135deg, #0b0f19 0%, #020617 100%);
-    background-attachment: fixed;
+    background-color: #020617;
     color: #f1f5f9;
 }
 
-body, .bg-white, .bg-slate-50, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .border, .border-slate-200, .border-slate-100, .glass-card {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+/* 主题切换时的柔和过渡：只在切换的 350ms 内生效，平时不拖慢悬停与按压反馈。 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, fill 0.3s ease, stroke 0.3s ease !important;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -533,4 +534,97 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     margin-block: 0;
     height: calc(var(--correction-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
   }
+}
+
+/* --- 应用外壳：页面容器、半透明导航、菜单与按压反馈 --- */
+.app-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+    .app-container { padding-inline: 1.5rem; }
+}
+
+/* 导航条吸附在 #root 滚动容器内，自动落在安全区；内容从下方滚过。 */
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    view-transition-name: app-nav;
+    background: rgb(241 245 249 / 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    transition: box-shadow var(--qbank-motion-feedback) ease, background-color var(--qbank-motion-feedback) ease;
+}
+html.dark .app-nav { background: rgb(2 6 23 / 0.74); }
+/* 滚动边缘效果：滚动后才出现发丝线与柔和投影，代替常驻分隔线。 */
+.app-nav[data-scrolled='true'] { box-shadow: 0 1px 0 rgb(15 23 42 / 0.08), 0 8px 24px rgb(15 23 42 / 0.06); }
+html.dark .app-nav[data-scrolled='true'] { box-shadow: 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.35); }
+/* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。 */
+::view-transition-group(app-nav) {
+    z-index: 5;
+}
+@media (prefers-reduced-transparency: reduce) {
+    .app-nav { background: #f1f5f9; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html.dark .app-nav { background: #020617; }
+}
+@media (prefers-contrast: more) {
+    .app-nav { border-bottom: 1px solid currentColor; }
+}
+
+/* 下拉框统一箭头：用背景图而不是浏览器默认样式，明暗主题一致。 */
+.qb-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+/* 外壳页的全屏入口在导航栏或设置菜单里，不再叠加右下角悬浮按钮。 */
+#root:has([data-app-nav]) [data-fullscreen-control="fallback"] { display: none; }
+/* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
+#root:has([data-app-nav]) [data-consent-notice] { position: static; }
+
+/* 按压即反馈：鼠标按下缩放 .97，触屏 .98，100ms；悬停设备的鼠标悬停不抬升卡片。 */
+.qb-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: var(--qbank-motion-press);
+    transition-timing-function: ease-out;
+}
+@media (hover: hover) {
+    .qb-press:active:not(:disabled) { scale: .97; }
+}
+@media (pointer: coarse) {
+    .qb-press:active:not(:disabled) { scale: .98; }
+}
+
+/* Hero 与分区的进入：一次性错落淡入，位移不超过 6px，结束后不留 transform。 */
+.app-rise > * {
+    animation: app-rise var(--qbank-motion-page) var(--qbank-motion-ease) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes app-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+/* 菜单从触发按钮一角展开（缩放 + 透明度），关闭沿用原路的反向时序。 */
+.app-menu {
+    transform-origin: var(--menu-origin, top right);
+    animation: app-menu-in var(--qbank-motion-expand) var(--qbank-motion-ease) both;
+}
+@keyframes app-menu-in {
+    from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .qb-press:active:not(:disabled) { scale: 1; }
+    .app-rise > * { animation: app-fade 120ms ease both !important; animation-delay: 0ms !important; }
+    .app-menu { animation: app-fade 120ms ease both !important; }
+}
+@keyframes app-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

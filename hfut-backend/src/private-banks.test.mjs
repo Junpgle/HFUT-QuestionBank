@@ -129,6 +129,17 @@ test('expired and revoked invite codes cannot grant access',async()=>{
   f.sqlite.close();
 });
 
+test('temporary upload chunks assemble in order into one complete payload',()=>{
+  const f=fixture();
+  f.sqlite.prepare('INSERT INTO PrivateBankUploadChunks(upload_id,chunk_index,chunk_text) VALUES(?,?,?)').run('upload-1',1,'"questions":[]}');
+  f.sqlite.prepare('INSERT INTO PrivateBankUploadChunks(upload_id,chunk_index,chunk_text) VALUES(?,?,?)').run('upload-1',0,'{"schemaVersion":1,');
+  const row=f.sqlite.prepare("SELECT group_concat(chunk_text,'' ORDER BY chunk_index) AS payload FROM PrivateBankUploadChunks WHERE upload_id=?").get('upload-1');
+  assert.equal(row.payload,'{"schemaVersion":1,"questions":[]}');
+  f.sqlite.prepare('DELETE FROM PrivateBankUploadChunks WHERE upload_id=?').run('upload-1');
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankUploadChunks').get().n,0);
+  f.sqlite.close();
+});
+
 test('private question IDs map to their bank and stay within the uploaded question count',()=>{
   assert.equal(getQuestionSubjectId('PRV-alpha-Q1'),'private-alpha');
   assert.equal(getQuestionSubjectId('PRV-alpha-Q2'),'private-alpha');

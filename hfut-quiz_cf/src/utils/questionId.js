@@ -6,6 +6,8 @@ export const getQuestionSubjectId = (questionId) => {
   const supplemental=supplementSubject(qid);if(supplemental)return supplemental;
   const community=qid.match(/^COMM-([a-f0-9]{32})-Q[1-9]\d*$/);
   if(community)return 'community-'+community[1];
+  const privateBank=qid.match(/^PRV-([a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-Q[1-9]\d*$/);
+  if(privateBank)return 'private-'+privateBank[1];
   if (qid.startsWith('custom_')) {
     const idx = qid.lastIndexOf('-Q');
     return idx > 0 ? qid.slice(0, idx) : null;

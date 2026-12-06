@@ -133,7 +133,7 @@ function upload(flags){
       quote(uploadId)+','+index+','+quote(chunks[index])+');'
     );
   }
-  const assembled="(SELECT group_concat(chunk_text,'') FROM (SELECT chunk_text FROM PrivateBankUploadChunks WHERE upload_id="+quote(uploadId)+" ORDER BY chunk_index))";
+  const assembled="(SELECT group_concat(chunk_text,'' ORDER BY chunk_index) FROM PrivateBankUploadChunks WHERE upload_id="+quote(uploadId)+")";
   statements.push(
     'INSERT INTO PrivateBanks(bank_id,name,short_name,category,description,icon,question_count,version,lectures_json,payload_json,payload_bytes,payload_sha256,is_active) VALUES('+
     [bank.bankId,bank.name,bank.shortName,bank.category,bank.description,bank.icon].map(quote).join(',')+','+

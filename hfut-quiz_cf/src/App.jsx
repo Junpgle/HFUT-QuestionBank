@@ -147,16 +147,24 @@ function App() {
     const [customSubjectCounts, setCustomSubjectCounts] = useState({});
     const [customSubjects, setCustomSubjects] = useState([]);
     const [privateSubjects,setPrivateSubjects] = useState([]);
+    const [privateSubjectsLoaded,setPrivateSubjectsLoaded] = useState(false);
     useEffect(() => {
         let active=true;
-        if(!currentUser?.id){setPrivateSubjects([]);return ()=>{active=false;};}
+        setPrivateSubjects([]);
+        setPrivateSubjectsLoaded(false);
+        if(!currentUser?.id){
+            setPrivateSubjectsLoaded(true);
+            return ()=>{active=false;};
+        }
         api.getPrivateBanks().then(result=>{
             if(!active)return;
             const banks=Array.isArray(result?.banks)?result.banks.map(normalizePrivateBankMetadata).filter(Boolean):[];
             setPrivateSubjects(banks);
+            setPrivateSubjectsLoaded(true);
         }).catch(error=>{
             if(!active)return;
             setPrivateSubjects([]);
+            setPrivateSubjectsLoaded(true);
             console.warn('私有题库授权列表读取失败',error.message);
         });
         return ()=>{active=false;};
@@ -214,12 +222,12 @@ function App() {
     const [bankProgressIndeterminate, setBankProgressIndeterminate] = useState(true);
     const [errorMsg, setErrorMsg] = useState(null);
     useEffect(()=>{
-        if(selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
+        if(privateSubjectsLoaded&&selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
             setSelectedSubject(null);
             setAllQuestionBank({});
             setBankStatus('idle');
         }
-    },[selectedSubject,privateSubjects]);
+    },[selectedSubject,privateSubjects,privateSubjectsLoaded]);
     const nonMasteryQuestionIds = useMemo(() => new Set([
         ...NON_MASTERY_QUESTION_IDS,
         ...Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)
@@ -1560,7 +1568,7 @@ function App() {
             }
         };
         loadBankData();
-    }, [selectedSubject, currentUser?.id]);
+    }, [selectedSubject, currentUser?.id, privateSubjects]);
     // 消息提示清除
     useEffect(() => {
         if (syncMsg) {

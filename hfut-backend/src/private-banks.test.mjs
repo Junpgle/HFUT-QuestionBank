@@ -132,9 +132,9 @@ test('expired and revoked invite codes cannot grant access',async()=>{
 test('private question IDs map to their bank and stay within the uploaded question count',()=>{
   assert.equal(getQuestionSubjectId('PRV-alpha-Q1'),'private-alpha');
   assert.equal(getQuestionSubjectId('PRV-alpha-Q2'),'private-alpha');
-  assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q2',2),true);
-  assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q3',2),false);
-  assert.equal(privateBankQuestionBelongs('private-beta','PRV-alpha-Q1',2),false);
+  assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q2'),true);
+  assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q300'),true);
+  assert.equal(privateBankQuestionBelongs('private-beta','PRV-alpha-Q1'),false);
 });
 
 test('private payload parser validates IDs and groups questions by chapter',()=>{

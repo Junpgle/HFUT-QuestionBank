@@ -272,10 +272,12 @@ const trialAad=bankId=>encoder.encode('qbank-private-bank:trial-payload:v1:'+ban
 const listingMeta=row=>({listed:row.listed===1,trialEnabled:row.trial_enabled===1,trialCount:Number(row.trial_count)||0,contact:row.contact||'',creatorLabel:row.creator_label||''});
 // Use chapter-balanced sampling without replacement; randomize only once.
 function sampleTrialQuestions(questions){
+  const randomPool=new Uint32Array(1024);let randomIndex=randomPool.length;
+  const randomWord=()=>{if(randomIndex===randomPool.length){crypto.getRandomValues(randomPool);randomIndex=0;}return randomPool[randomIndex++];};
   const shuffle=items=>{
     for(let i=items.length-1;i>0;i--){
       const bound=i+1,limit=0x100000000-(0x100000000%bound);
-      let value;do{value=crypto.getRandomValues(new Uint32Array(1))[0];}while(value>=limit);
+      let value;do{value=randomWord();}while(value>=limit);
       const j=value%bound;[items[i],items[j]]=[items[j],items[i]];
     }
     return items;

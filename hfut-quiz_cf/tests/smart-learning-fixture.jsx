@@ -6,7 +6,10 @@ import {QuizNavControls} from '../src/components/QuizNavControls';
 import {QuizMobileTopBar} from '../src/components/QuizMobileTopBar';
 import {QuizQuestionPanel} from '../src/components/QuizQuestionPanel';
 import {DashboardPage} from '../src/components/DashboardPage';
-import {DashboardHeader} from '../src/components/DashboardHeader';
+import {DashboardNavActions} from '../src/components/DashboardNav';
+import {NavBar} from '../src/components/layout/NavBar.jsx';
+import {Button} from '../src/components/ui/Button.jsx';
+import {HashRouter} from 'react-router-dom';
 import {DashboardMainContentShell} from '../src/components/DashboardMainContentShell';
 import {StudyCompletion} from '../src/components/StudyCompletion';
 import {DashboardSearchPanel} from '../src/components/DashboardSearchPanel';
@@ -111,11 +114,19 @@ function ToolbarFixture(){
       headerAction={<button type="button" className="shrink-0 rounded-xl border px-3 py-1.5 text-xs">题库搜索</button>}/>
   </div>;
 }
+// 与 App.jsx 的课程主页结构一致：全局导航栏（课程标题 + 右侧操作区）在上，内容区在下方独立滚动。
 function DashboardFixture(){
   const [show,setShow]=useState(false);
-  return <DashboardPage header={<DashboardHeader currentSubject={{name:'测试课程'}} currentUser={{username:'测试用户'}} appVersion="5.9.1" onSwitchSubject={()=>{}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>} updateModal={<UpdateNoticeModal open={show} currentVersion="5.9.1" remoteVersionInfo={{version:'5.10.0',log:'<!-- internal release marker -->\n\n### 新功能\n- **题库速览** by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/91\n\n<details><summary>详细说明</summary><p>安全 HTML</p></details>\n\n<script>window.qbankUnsafeRelease = true</script>\n\n'+('- 测试日志\n'.repeat(80))+'\n**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0'}} onClose={()=>setShow(false)}/>}>
+  return <HashRouter><div className="flex h-full flex-col">
+    <NavBar fullscreen={false} title={<><h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">测试课程</h1><Button variant="secondary" size="sm">切换</Button></>}
+      actions={<DashboardNavActions currentUser={{username:'测试用户'}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>}/>
+    <div className="min-h-0 flex-1">
+    <DashboardPage>
     <DashboardMainContentShell><div style={{minHeight:1500}}>课程练习内容</div></DashboardMainContentShell>
-  </DashboardPage>;
+  </DashboardPage>
+  <UpdateNoticeModal open={show} currentVersion="5.9.1" remoteVersionInfo={{version:'5.10.0',log:'<!-- internal release marker -->\n\n### 新功能\n- **题库速览** by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/91\n\n<details><summary>详细说明</summary><p>安全 HTML</p></details>\n\n<script>window.qbankUnsafeRelease = true</script>\n\n'+('- 测试日志\n'.repeat(80))+'\n**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.9.1...v5.10.0'}} onClose={()=>setShow(false)}/>
+    </div>
+  </div></HashRouter>;
 }
 function BrowseFixture(){
   const [favoriteIds,setFavoriteIds]=useState(new Set());

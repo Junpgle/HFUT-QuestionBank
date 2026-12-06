@@ -11,7 +11,7 @@ import {
     BookOpen, CheckCircle, Brain, Settings,
     ChevronRight, Layers,
     AlertTriangle, PieChart, BarChart3, Zap,
-    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star
+    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw
 } from 'lucide-react';
 import {validateContent} from './contentFilter.js';
 import {
@@ -31,7 +31,11 @@ import {useQuestionScrollReset} from './utils/studyMotion';
 import {StudyCompletion} from './components/StudyCompletion';
 import {ResetConfirmModal} from './components/ResetConfirmModal';
 import {UpdateNoticeModal} from './components/UpdateNoticeModal';
-import {DashboardHeader} from './components/DashboardHeader';
+import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
+import {NavBar} from './components/layout/NavBar.jsx';
+import {Button, IconButton} from './components/ui/Button.jsx';
+import {Segmented} from './components/ui/Segmented.jsx';
+import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
 import {DashboardSearchPanel} from './components/DashboardSearchPanel';
 import {QuestionCompare} from './components/QuestionCompare';
 import {searchQuestionBank,wrongSelectionTexts} from './utils/questionSearch';
@@ -3232,21 +3236,19 @@ function App() {
         </>
     );
     const renderDashboard = () => (
-        <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="h-full">
+        <div className="flex h-full flex-col">
+            <NavBar
+                fullscreen={false}
+                title={
+                    <>
+                        <h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">{currentSubject?.shortName || currentSubject?.name || '刷题系统'}</h1>
+                        <Button variant="secondary" size="sm" onClick={switchSubject}>切换</Button>
+                    </>
+                }
+                actions={<DashboardNavActions syncMsg={syncMsg} syncStatus={syncStatus} themeMode={themeMode} setThemeMode={setThemeMode} currentUser={currentUser} onToggleSearch={() => setIsSearchOpen(!isSearchOpen)} />}
+            />
+            <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
-            header={
-                <DashboardHeader
-                    appVersion={CURRENT_APP_VERSION}
-                    currentSubject={currentSubject}
-                    currentUser={currentUser}
-                    syncMsg={syncMsg}
-                    syncStatus={syncStatus}
-                    themeMode={themeMode}
-                    setThemeMode={setThemeMode}
-                    onSwitchSubject={switchSubject}
-                    onToggleSearch={() => setIsSearchOpen(!isSearchOpen)}
-                />
-            }
             searchPanel={
                 <DashboardSearchPanel
                     open={isSearchOpen}
@@ -3276,7 +3278,9 @@ function App() {
             }
         >
             <DashboardMainContentShell>
-                    <ExamUpdateReminder className="lg:col-span-12" />
+                    <DashboardMeta className="lg:col-span-12" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                    <div className="flex flex-col gap-3 lg:col-span-12">
+                    <ExamUpdateReminder />
                     <CloudSyncNotice user={currentUser} />
                     {selectedSubject === 'cql-hanzi' && (
                         <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
@@ -3303,359 +3307,255 @@ function App() {
                             </div>
                         </section>
                     )}
-                    {/* 左侧主内容 */}
-                    <div className="lg:col-span-8 space-y-6">
-                        <div
-                            className="bg-white rounded-[1.5rem] md:rounded-[2rem] shadow-sm border border-slate-200 p-5 md:p-8 relative overflow-hidden dark:bg-slate-900 dark:border-slate-800">
-                            <div
-                                className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full -mr-16 -mt-16 opacity-50 blur-3xl dark:bg-blue-950/20"/>
-                            <div className="relative z-10 space-y-6">
-                                <div className="flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-                                    <div className="p-2 bg-blue-100 text-blue-600 rounded-lg dark:bg-blue-950/40 dark:text-blue-400"><Settings size={20}/>
-                                    </div>
-                                    <div>
-                                        <h2 className="font-bold text-lg md:text-xl text-slate-800 dark:text-slate-100">开始新的练习</h2>
-                                        <p className="text-xs md:text-sm text-slate-400 dark:text-slate-500">自定义你的刷题计划</p>
-                                    </div>
+                    </div>
+                    {lastSession && (
+                        <button type="button" onClick={resumeLastSession} data-dashboard-resume
+                                className="qb-press flex w-full items-center gap-3 rounded-card border border-blue-200 bg-blue-50 px-4 py-3 text-left shadow-card transition-colors hover:bg-blue-100 lg:col-span-12 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:bg-blue-950/50">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><Bookmark size={20} aria-hidden="true"/></span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">继续上次的学习</span>
+                                <span className="block truncate text-[13px] text-slate-600 dark:text-slate-400">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                    剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
+                            </span>
+                            <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                        </button>
+                    )}
+                    {/* 左侧主内容：先选学习方式，再调整练习设置 */}
+                    <div className="flex flex-col gap-4 lg:col-span-8">
+                        <section className="rounded-card border border-slate-200/90 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Settings size={20} aria-hidden="true"/></span>
+                                <div className="min-w-0">
+                                    <h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-slate-50">开始新的练习</h2>
+                                    <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">自定义你的刷题计划</p>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                                    <div className="md:col-span-2">
-                                        <label
-                                            className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1 dark:text-slate-500">题库章节</label>
-                                        <select value={quizConfig.lectureId} onChange={e => setQuizConfig({
-                                            ...quizConfig,
-                                            lectureId: Number(e.target.value)
-                                        })}
-                                                className="w-full p-3 md:p-4 bg-slate-50 border-0 rounded-2xl text-slate-800 text-sm md:text-base font-medium focus:ring-2 focus:ring-blue-500 transition-all hover:bg-slate-100 appearance-none dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            <option value={0}>📚 综合练习 (所有章节)</option>
-                                            {getSubjectChapterOptions(currentSubject).map(l => <option key={l.id}
-                                                                         value={l.id}>{l.name} ({allQuestionBank[l.id]?.length || 0}题)</option>)}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label
-                                            className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1 dark:text-slate-500">题目数量</label>
-                                        <div className="grid grid-cols-4 gap-2 bg-slate-50 p-1.5 rounded-2xl dark:bg-slate-950">
-                                            {[10, 20, 50, 'all'].map(n => (
-                                                <button key={n}
-                                                        onClick={() => setQuizConfig({...quizConfig, count: n})}
-                                                        className={`py-2 rounded-xl text-xs md:text-sm font-bold transition-all ${quizConfig.count === n ? 'bg-white shadow text-blue-600 dark:bg-slate-900 dark:text-blue-400 dark:shadow-indigo-950/45' : 'text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300'}`}>{n === 'all' ? '全部' : n}</button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label
-                                            className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1 dark:text-slate-500">题目类型</label>
-                                        <div
-                                            className="grid grid-cols-3 md:grid-cols-6 gap-2 bg-slate-50 p-1.5 rounded-2xl dark:bg-slate-950">
-                                            {[
-                                                {v: 'all', l: '全部'},
-                                                {v: 'single', l: '单选'},
-                                                {v: 'multiple', l: '多选'},
-                                                {v: 'judgment', l: '判断'},
-                                                {v: 'fill', l: '填空'},
-                                                {v: 'big', l: '简答'}
-                                            ].map(t => (
-                                                <button key={t.v}
-                                                        onClick={() => setQuizConfig({...quizConfig, type: t.v})}
-                                                        className={`py-2 rounded-xl text-xs md:text-sm font-bold transition-all ${quizConfig.type === t.v ? 'bg-white shadow text-blue-600 dark:bg-slate-900 dark:text-blue-400 dark:shadow-indigo-950/45' : 'text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300'}`}>{t.l}</button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div className="md:col-span-2">
-                                        <label
-                                            className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block ml-1 dark:text-slate-500">模式</label>
-                                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-slate-50 p-1.5 rounded-2xl dark:bg-slate-950">
-                                            {[
-                                                {v: 'all', l: '随机'},
-                                                {v: 'new', l: '未做'},
-                                                {v: 'unmastered', l: '未掌握'},
-                                                {v: 'mastered', l: '已掌握'},
-                                                {v: 'wrong', l: '错题'},
-                                                {v: 'favorite', l: '收藏'}
-                                            ].map(m => (
-                                                <button key={m.v}
-                                                        type="button"
-                                                        aria-pressed={quizConfig.filter === m.v}
-                                                        onClick={() => setQuizConfig({...quizConfig, filter: m.v})}
-                                                        className={`py-2 rounded-xl text-xs md:text-sm font-bold transition-all ${quizConfig.filter === m.v ? 'bg-white shadow text-blue-600 dark:bg-slate-900 dark:text-blue-400 dark:shadow-indigo-950/45' : 'text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300'}`}>{m.l}</button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div className="md:col-span-2">
-                                        <div className="flex items-center justify-between gap-2 mb-2 ml-1">
-                                            <label
-                                                htmlFor="master-threshold-input"
-                                                className="text-xs font-bold text-slate-400 uppercase tracking-wider dark:text-slate-500">自动掌握阈值</label>
-                                            <span id="master-threshold-help" className="text-[11px] text-slate-400 dark:text-slate-500">
-                                                连续答对 {masterThreshold} 遍自动掌握（答错重置）
-                                            </span>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-1.5 rounded-2xl dark:bg-slate-950">
-                                            {[1, 2, 3, 5].map(n => (
-                                                <button
-                                                    key={n}
-                                                    type="button"
-                                                    onClick={() => handleMasterThresholdChange(n)}
-                                                    aria-pressed={masterThreshold === n}
-                                                    className={`flex-1 min-w-[3.5rem] py-2 px-2 rounded-xl text-xs md:text-sm font-bold transition-all ${masterThreshold === n ? 'bg-white shadow text-green-600 dark:bg-slate-900 dark:text-green-400 dark:shadow-indigo-950/45' : 'text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300'}`}
-                                                >
-                                                    {n === 2 ? '2遍(默认)' : `${n}遍`}
-                                                </button>
-                                            ))}
-                                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-                                                <span className="text-xs font-bold text-slate-400 dark:text-slate-500">自定义</span>
-                                                <input
-                                                    id="master-threshold-input"
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    pattern="[0-9]*"
-                                                    maxLength={2}
-                                                    aria-describedby="master-threshold-help"
-                                                    value={customThresholdInput}
-                                                    onChange={(e) => {
-                                                        const digits = e.target.value.replace(/[^0-9]/g, '');
-                                                        setCustomThresholdInput(digits);
-                                                        if (digits) {
-                                                            const parsed = Number.parseInt(digits, 10);
-                                                            if (parsed >= 1) {
-                                                                const clamped = clampMasterThreshold(parsed);
-                                                                saveMasterThreshold(clamped);
-                                                                setMasterThreshold(clamped);
-                                                            }
-                                                        }
-                                                    }}
-                                                    onBlur={() => handleMasterThresholdChange(customThresholdInput)}
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === 'Enter') {
-                                                            e.preventDefault();
-                                                            handleMasterThresholdChange(customThresholdInput);
-                                                            e.currentTarget.blur();
-                                                        }
-                                                    }}
-                                                    className="w-10 text-center text-base md:text-sm font-bold text-slate-800 bg-transparent border-b border-slate-300 focus:border-green-500 focus:outline-none dark:text-slate-100 dark:border-slate-700"
-                                                />
-                                                <span className="text-xs font-bold text-slate-400 dark:text-slate-500">遍</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 md:gap-4 pt-2">
-                                    {[
-                                        {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-indigo-500/20',action:()=>setCurrentMode('smart-learning')},
-                                        {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'bg-white border-2 border-teal-100 text-teal-700 hover:border-teal-300 dark:bg-slate-900 dark:border-teal-900/60 dark:text-teal-300',action:()=>setCurrentMode('browse')},
-                                        {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,style:'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200 dark:shadow-indigo-900/10',action:()=>generateAndStartQuiz('quiz')},
-                                        {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,style:'bg-white border-2 border-slate-100 text-slate-600 hover:border-indigo-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:border-indigo-900',action:()=>generateAndStartQuiz('memorize')}
-                                    ].map(({id,title,subtitle,icon:ModeIcon,style,action})=><button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
-                                        className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 md:py-4 font-bold transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 ${style}`}>
-                                        <ModeIcon size={22}/><span className="text-sm md:text-base">{title}</span>
-                                        <span className="text-[10px] md:text-xs font-medium opacity-80">{subtitle}</span>
-                                    </button>)}
-                                </div>
-                                {bankStatus === 'loading' && (
-                                    <div className="mt-3">
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <span className="text-xs text-slate-500 dark:text-slate-400">{bankProgress}</span>
-                                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400">{bankProgressIndeterminate?'处理中':`${bankPercent}%`}</span>
-                                        </div>
-                                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden dark:bg-slate-800">
-                                            <div
-                                                className={`h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full ${bankProgressIndeterminate?'qbank-loading-sweep':'transition-all duration-300 ease-out'}`}
-                                                style={bankProgressIndeterminate?undefined:{width:`${bankPercent}%`}}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                                {bankStatus === 'error' && errorMsg && (
-                                    <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs dark:bg-red-950/30 dark:border-red-900/40 dark:text-red-400">
-                                        {errorMsg}
-                                    </div>
-                                )}
-                                {bankStatus === 'ready' && (
-                                    <div className="text-center">
-                                        <button onClick={forceUpdateBank}
-                                                className="text-xs text-slate-300 hover:text-blue-500 underline decoration-dotted dark:text-slate-600 dark:hover:text-blue-400">发现题库旧?
-                                            点击强制更新缓存
-                                        </button>
-                                    </div>
-                                )}
                             </div>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            {/* 学习方式入口放在最前：桌面和手机首屏都能直接开始 */}
+                            <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+                                {[
+                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,action:()=>setCurrentMode('smart-learning')},
+                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,action:()=>setCurrentMode('browse')},
+                                    {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,action:()=>generateAndStartQuiz('quiz')},
+                                    {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,action:()=>generateAndStartQuiz('memorize')},
+                                ].map(({id,title,subtitle,icon:ModeIcon,action})=>(
+                                    <button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
+                                            className={buttonClasses(id==='quiz'?'primary':id==='memorize'?'tinted':'secondary','lg','h-auto min-h-[5.25rem] flex-col gap-1 px-3 py-3 text-center [&_svg]:size-6')}>
+                                        <ModeIcon aria-hidden="true"/>
+                                        <span className="text-base font-bold leading-tight">{title}</span>
+                                        <span className={cn('text-xs font-medium leading-4', id==='quiz' ? 'text-blue-100' : id==='memorize' ? 'text-blue-700/80 dark:text-blue-300/80' : 'text-slate-500 dark:text-slate-400')}>{subtitle}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            {bankStatus === 'loading' && (
+                                <div className="mt-4" role="status">
+                                    <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                                        <span className="text-slate-600 dark:text-slate-400">{bankProgress}</span>
+                                        <span className="font-semibold tabular-nums text-blue-600 dark:text-blue-400">{bankProgressIndeterminate?'处理中':`${bankPercent}%`}</span>
+                                    </div>
+                                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900/[.06] dark:bg-white/10">
+                                        <div className={cn('h-full rounded-full bg-blue-600 dark:bg-blue-400', bankProgressIndeterminate?'qbank-loading-sweep':'transition-[width] duration-300 ease-out')} style={bankProgressIndeterminate?undefined:{width:`${bankPercent}%`}}/>
+                                    </div>
+                                </div>
+                            )}
+                            {bankStatus === 'error' && errorMsg && (
+                                <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">{errorMsg}</p>
+                            )}
+                            <div data-dashboard-config className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 md:grid-cols-2 md:gap-5 dark:border-slate-800">
+                                <div className="md:col-span-2">
+                                    <label htmlFor="quiz-lecture-select" className={FIELD_LABEL}>题库章节</label>
+                                    <select id="quiz-lecture-select" value={quizConfig.lectureId} onChange={e => setQuizConfig({
+                                        ...quizConfig,
+                                        lectureId: Number(e.target.value)
+                                    })} className={SELECT_CLASS}>
+                                        <option value={0}>📚 综合练习 (所有章节)</option>
+                                        {getSubjectChapterOptions(currentSubject).map(l => <option key={l.id} value={l.id}>{l.name} ({allQuestionBank[l.id]?.length || 0}题)</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <div className={FIELD_LABEL}>题目数量</div>
+                                    <Segmented label="题目数量" value={quizConfig.count} onChange={count => setQuizConfig({...quizConfig, count})} options={[10,20,50,'all'].map(n => ({value:n, label:n==='all'?'全部':n}))}/>
+                                </div>
+                                <div>
+                                    <div className={FIELD_LABEL}>题目类型</div>
+                                    <Segmented label="题目类型" value={quizConfig.type} onChange={type => setQuizConfig({...quizConfig, type})} options={[
+                                        {v:'all',l:'全部'},{v:'single',l:'单选'},{v:'multiple',l:'多选'},{v:'judgment',l:'判断'},{v:'fill',l:'填空'},{v:'big',l:'简答'},
+                                    ].map(t => ({value:t.v, label:t.l}))}/>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <div className={FIELD_LABEL}>模式</div>
+                                    <Segmented wrapOnMobile label="模式" value={quizConfig.filter} onChange={filter => setQuizConfig({...quizConfig, filter})} options={[
+                                        {v:'all',l:'随机'},{v:'new',l:'未做'},{v:'unmastered',l:'未掌握'},{v:'mastered',l:'已掌握'},{v:'wrong',l:'错题'},{v:'favorite',l:'收藏'},
+                                    ].map(m => ({value:m.v, label:m.l}))}/>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                                        <label htmlFor="master-threshold-input" id="master-threshold-label" className={cn(FIELD_LABEL, 'mb-0')}>自动掌握阈值</label>
+                                        <span id="master-threshold-help" className="text-[13px] text-slate-600 dark:text-slate-400">连续答对 {masterThreshold} 遍自动掌握（答错重置）</span>
+                                    </div>
+                                    <div role="group" aria-labelledby="master-threshold-label" className={cn(SEGMENT_TRACK, 'mt-2 flex-wrap')}>
+                                        {[1, 2, 3, 5].map(n => (
+                                            <button key={n} type="button" onClick={() => handleMasterThresholdChange(n)} aria-pressed={masterThreshold === n}
+                                                    className={segmentedItem(masterThreshold === n, cn('flex-1', masterThreshold === n && '!text-emerald-700 dark:!text-emerald-400'))}>
+                                                {n === 2 ? '2遍(默认)' : `${n}遍`}
+                                            </button>
+                                        ))}
+                                        <div className="flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 dark:border-slate-700 dark:bg-slate-900">
+                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">自定义</span>
+                                            <input
+                                                id="master-threshold-input"
+                                                type="text"
+                                                inputMode="numeric"
+                                                pattern="[0-9]*"
+                                                maxLength={2}
+                                                aria-describedby="master-threshold-help"
+                                                value={customThresholdInput}
+                                                onChange={(e) => {
+                                                    const digits = e.target.value.replace(/[^0-9]/g, '');
+                                                    setCustomThresholdInput(digits);
+                                                    if (digits) {
+                                                        const parsed = Number.parseInt(digits, 10);
+                                                        if (parsed >= 1) {
+                                                            const clamped = clampMasterThreshold(parsed);
+                                                            saveMasterThreshold(clamped);
+                                                            setMasterThreshold(clamped);
+                                                        }
+                                                    }
+                                                }}
+                                                onBlur={() => handleMasterThresholdChange(customThresholdInput)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        handleMasterThresholdChange(customThresholdInput);
+                                                        e.currentTarget.blur();
+                                                    }
+                                                }}
+                                                className="w-10 border-b border-slate-300 bg-transparent text-center text-base font-bold text-slate-800 outline-none focus:border-green-500 dark:border-slate-700 dark:text-slate-100"
+                                            />
+                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">遍</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {bankStatus === 'ready' && (
+                                <div className="mt-4 text-center">
+                                    <button type="button" onClick={forceUpdateBank} className="rounded-lg px-2 py-1 text-[13px] text-slate-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">发现题库旧?
+                                        点击强制更新缓存
+                                    </button>
+                                </div>
+                            )}
+                        </section>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                             {[
                                 {
                                     label: '总题库',
                                     val: bankStatus === 'ready' ? Object.values(allQuestionBank).flat().length : '-',
                                     icon: Layers,
                                     color: 'text-slate-600 dark:text-slate-300',
-                                    bg: 'bg-slate-100 dark:bg-slate-800'
+                                    bg: 'bg-slate-100 dark:bg-slate-800',
                                 },
                                 {
                                     label: '已掌握',
                                     val: currentMasteredIds.size,
                                     icon: CheckCircle,
                                     color: 'text-green-600 dark:text-green-400',
-                                    bg: 'bg-green-50 dark:bg-green-950/30'
+                                    bg: 'bg-green-50 dark:bg-green-950/30',
                                 },
                                 {
                                     label: '已背诵',
                                     val: currentMemorizedIds.size,
                                     icon: Eye,
                                     color: 'text-purple-600 dark:text-purple-400',
-                                    bg: 'bg-purple-50 dark:bg-purple-950/30'
+                                    bg: 'bg-purple-50 dark:bg-purple-950/30',
                                 },
                                 {
                                     label: '正确率',
                                     val: currentBrushedIds.size ? Math.round(currentMasteredIds.size / currentBrushedIds.size * 100) + '%' : '-',
                                     icon: BarChart3,
                                     color: 'text-orange-600 dark:text-orange-400',
-                                    bg: 'bg-orange-50 dark:bg-orange-950/30'
-                                }
-                            ].map((item, i) => (
-                                <div key={i}
-                                     className="bg-white p-4 rounded-2xl border border-slate-100 flex items-center gap-4 shadow-sm transition-transform duration-300 ease-in-out dark:bg-slate-900 dark:border-slate-800">
-                                    <div
-                                        className={`w-12 h-12 rounded-xl flex items-center justify-center ${item.bg} ${item.color}`}>
-                                        <item.icon size={20}/>
-                                    </div>
-                                    <div>
-                                        <div
-                                            className="text-xl md:text-2xl font-bold text-slate-800 leading-none mb-1 dark:text-slate-100">{item.val}</div>
-                                        <span
-                                            className="text-xs font-bold text-slate-400 uppercase dark:text-slate-500">{item.label}</span>
+                                    bg: 'bg-orange-50 dark:bg-orange-950/30',
+                                },
+                            ].map((item) => (
+                                <div key={item.label} className="flex items-center gap-3 rounded-card border border-slate-200/90 bg-white px-4 py-3.5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                                    <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', item.bg, item.color)}><item.icon size={20} aria-hidden="true"/></span>
+                                    <div className="min-w-0">
+                                        <div className="text-xl font-bold leading-7 tabular-nums text-slate-950 dark:text-slate-50">{item.val}</div>
+                                        <div className="text-xs font-medium text-slate-600 dark:text-slate-400">{item.label}</div>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                    {/* 右侧栏：继续学习 + 错题/排行并排 + 数据报表 */}
-                    <div className="lg:col-span-4 flex flex-col gap-6 h-full">
-                        {lastSession && (
-                            <div onClick={resumeLastSession}
-                                 className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl sm:rounded-[2rem] p-4 sm:p-5 md:p-6 text-white shadow-lg cursor-pointer hover:scale-[1.01] transition-transform flex justify-between items-center animate-enter">
-                                <div className="flex items-center gap-4">
-                                    <div className="p-3 bg-white/20 backdrop-blur-md rounded-2xl"><Bookmark
-                                        size={24}/></div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">继续上次的学习</h3>
-                                        <p className="text-indigo-100 text-xs md:text-sm">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                            剩余 {lastSession.questions.length - lastSession.currentIndex} 题</p>
-                                    </div>
-                                </div>
-                                <div className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors">
-                                    <ChevronRight size={24}/></div>
-                            </div>
-                        )}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div onClick={startMistakeNotebook}
-                                 className="bg-gradient-to-br from-red-500 to-rose-600 p-4 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-lg shadow-red-200 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-300 ease-in-out will-change-transform relative overflow-hidden group">
-                                <div
-                                    className="absolute right-0 top-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-8 -mt-8"></div>
-                                <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                                    <div className="flex justify-between items-start">
-                                        <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-sm">
-                                            <AlertTriangle size={20}/></div>
-                                        <span
-                                            className="font-mono text-3xl font-bold opacity-90">{currentWrongCount}</span>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-lg font-bold mb-0.5">错题攻坚</h3>
-                                        <p className="text-red-100 text-xs opacity-90">点击开始专项复习</p>
-                                    </div>
-                                </div>
-                            </div>
+                    {/* 右侧栏：错题与收藏并排 + 易错题排行 + 数据报表 */}
+                    <div className="flex flex-col gap-4 lg:col-span-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <button type="button" onClick={startMistakeNotebook}
+                                    className="qb-press flex min-h-[8.75rem] flex-col justify-between gap-4 rounded-card border border-red-200/80 bg-red-50 p-5 text-left shadow-card transition-colors hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100 dark:hover:bg-red-950/55">
+                                <span className="flex items-start justify-between gap-2">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white"><AlertTriangle size={20} aria-hidden="true"/></span>
+                                    <span className="font-mono text-3xl font-bold leading-none">{currentWrongCount}</span>
+                                </span>
+                                <span className="block">
+                                    <span className="block text-base font-semibold leading-6">错题攻坚</span>
+                                    <span className="block text-[13px] text-red-900/80 dark:text-red-100/75">点击开始专项复习</span>
+                                </span>
+                            </button>
+                            <button type="button" onClick={startFavoriteNotebook}
+                                    className="qb-press flex min-h-[8.75rem] flex-col justify-between gap-4 rounded-card border border-amber-200/80 bg-amber-50 p-5 text-left shadow-card transition-colors hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 dark:hover:bg-amber-950/55">
+                                <span className="flex items-start justify-between gap-2">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white"><Star size={20} aria-hidden="true"/></span>
+                                    <span className="font-mono text-3xl font-bold leading-none">{currentFavoriteIds.size}</span>
+                                </span>
+                                <span className="block">
+                                    <span className="block text-base font-semibold leading-6">我的收藏</span>
+                                    <span className="block text-[13px] text-amber-900/80 dark:text-amber-100/75">重点题目专项练习</span>
+                                </span>
+                            </button>
 
-                            <div onClick={startFavoriteNotebook}
-                                 className="bg-gradient-to-br from-amber-400 to-yellow-600 p-4 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-lg shadow-amber-200 dark:shadow-amber-950/30 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-300 ease-in-out will-change-transform relative overflow-hidden group">
-                                <div
-                                    className="absolute right-0 top-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-8 -mt-8"></div>
-                                <div className="relative z-10 flex flex-col h-full justify-between gap-4">
-                                    <div className="flex justify-between items-start">
-                                        <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-sm">
-                                            <Star size={20}/></div>
-                                        <span
-                                            className="font-mono text-3xl font-bold opacity-90">{currentFavoriteIds.size}</span>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-lg font-bold mb-0.5">我的收藏</h3>
-                                        <p className="text-amber-50 text-xs opacity-90">重点题目专项练习</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
                             {!currentSubject?.isCustom && (
-                                <div onClick={() => {
-                                    runTransition(() => {
-                                        setCurrentMode('ranking');
-                                        loadWrongQuestionRanking();
-                                    });
-                                }}
-                                     className="md:col-span-2 bg-gradient-to-br from-orange-500 to-amber-600 p-4 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-lg shadow-orange-200 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-300 ease-in-out will-change-transform relative overflow-hidden group">
-                                    <div
-                                        className="absolute right-0 top-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-8 -mt-8"></div>
-                                    <div className="relative z-10 flex items-center justify-between gap-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-sm">
-                                                <TrendingUp size={20}/>
-                                            </div>
-                                            <div>
-                                                <h3 className="text-lg font-bold mb-0.5">易错题排行</h3>
-                                                <p className="text-orange-100 text-xs opacity-90">查看全站最易错的题目</p>
-                                            </div>
-                                        </div>
-                                        <span className="font-mono text-2xl font-bold opacity-90">📊</span>
-                                    </div>
-                                </div>
+                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press flex w-full items-center justify-between gap-3 rounded-card border border-orange-200/80 bg-orange-50 px-4 py-3.5 text-left shadow-card transition-colors hover:bg-orange-100 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-100 dark:hover:bg-orange-950/55">
+                                    <span className="flex min-w-0 items-center gap-3">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white"><TrendingUp size={20} aria-hidden="true"/></span>
+                                        <span className="block min-w-0">
+                                            <span className="block text-[15px] font-semibold leading-6">易错题排行</span>
+                                            <span className="block text-[13px] text-orange-900/80 dark:text-orange-100/75">查看全站最易错的题目</span>
+                                        </span>
+                                    </span>
+                                    <span className="shrink-0 text-xl" aria-hidden="true">📊</span>
+                                </button>
                             )}
                         </div>
                         <a href={`/#/report?subject=${selectedSubject}`}
-                           className="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-200 cursor-pointer hover:border-blue-300 transition-transform duration-300 ease-in-out will-change-transform flex flex-col no-underline group flex-1 min-h-0 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60">
-                            <div className="flex items-start justify-between mb-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl dark:bg-blue-950/40 dark:text-blue-400"><PieChart size={20}/>
-                                    </div>
-                                    <div>
-                                        <div className="font-bold text-base text-slate-800 dark:text-slate-100">数据报表</div>
-                                        <div className="text-xs text-slate-400 dark:text-slate-500">近7天学习趋势</div>
-                                    </div>
+                           className="qb-press flex flex-col rounded-card border border-slate-200/90 bg-white p-5 no-underline shadow-card transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900/70">
+                            <div className="mb-4 flex items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><PieChart size={20} aria-hidden="true"/></span>
+                                <div className="min-w-0">
+                                    <div className="text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">数据报表</div>
+                                    <div className="text-xs text-slate-600 dark:text-slate-400">近7天学习趋势</div>
                                 </div>
                             </div>
-                            <div className="flex gap-3 mb-4">
-                                <div
-                                    className="flex-1 bg-slate-50 rounded-xl p-3 text-center border border-slate-100 flex flex-col justify-center dark:bg-slate-950 dark:border-slate-850">
-                                    <div className="text-[10px] text-slate-400 mb-1 uppercase font-bold dark:text-slate-500">累计已刷
-                                    </div>
-                                    <div
-                                        className="font-bold text-xl text-slate-700 leading-none dark:text-slate-200">{currentBrushedIds.size}</div>
+                            <div className="mb-4 grid grid-cols-2 gap-3">
+                                <div className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-center dark:border-slate-800/70 dark:bg-slate-950/60">
+                                    <div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">累计已刷</div>
+                                    <div className="text-xl font-bold leading-7 tabular-nums text-slate-800 dark:text-slate-100">{currentBrushedIds.size}</div>
                                 </div>
-                                <div
-                                    className="flex-1 bg-green-50 rounded-xl p-3 text-center border border-green-100 flex flex-col justify-center dark:bg-green-950/10 dark:border-green-900/20">
-                                    <div className="text-[10px] text-green-600/70 mb-1 uppercase font-bold dark:text-green-500">已掌握
-                                    </div>
-                                    <div
-                                        className="font-bold text-xl text-green-600 leading-none dark:text-green-400">{currentMasteredIds.size}</div>
+                                <div className="rounded-xl border border-green-100 bg-green-50 px-3 py-2.5 text-center dark:border-green-900/25 dark:bg-green-950/20">
+                                    <div className="mb-1 text-xs font-medium text-green-700 dark:text-green-400">已掌握</div>
+                                    <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400">{currentMasteredIds.size}</div>
                                 </div>
                             </div>
-                            <div
-                                className="flex items-end justify-between gap-2 border-t border-slate-50 pt-4 flex-1 min-h-[80px] dark:border-slate-800">
+                            <div className="flex h-28 items-end justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                                 {weeklyStats.data.map((day, idx) => {
                                     const rawPercent = (day.count / weeklyStats.max) * 100;
                                     const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
                                     return (
-                                        <div key={idx}
-                                             className="flex-1 h-full flex flex-col justify-end items-center gap-1 group/bar">
-                                            <div className="w-full flex items-end justify-center relative flex-1">
+                                        <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1">
+                                            <div className="relative flex w-full flex-1 items-end justify-center">
                                                 {day.count > 0 && (
-                                                    <div
-                                                        className="absolute -top-7 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-slate-800 text-white text-[10px] py-1 px-1.5 rounded mb-1 whitespace-nowrap z-10 pointer-events-none dark:bg-slate-950 dark:border dark:border-slate-800">
-                                                        {day.count}题
-                                                    </div>
+                                                    <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-xs text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{day.count}题</div>
                                                 )}
-                                                <div style={{height: `${heightPercent}%`}}
-                                                     className={`w-3 md:w-3.5 rounded-t-[4px] transition-all duration-500 ease-out relative ${day.isToday ? 'bg-gradient-to-t from-blue-500 to-indigo-400 shadow-lg shadow-blue-200 dark:from-blue-600 dark:to-indigo-500 dark:shadow-indigo-900/20' : (day.count > 0 ? 'bg-blue-200 group-hover/bar:bg-blue-400 dark:bg-blue-950/60 dark:group-hover/bar:bg-blue-800' : 'bg-slate-100 dark:bg-slate-800')}`}></div>
+                                                <div style={{height: `${heightPercent}%`}} className={cn('relative w-3 rounded-t-[4px] transition-[height] duration-500 ease-out md:w-3.5', day.isToday ? 'bg-blue-600 shadow-card dark:bg-blue-400' : (day.count > 0 ? 'bg-blue-200 group-hover/bar:bg-blue-400 dark:bg-blue-950/70 dark:group-hover/bar:bg-blue-800' : 'bg-slate-200/70 dark:bg-slate-800'))}/>
                                             </div>
-                                            <div
-                                                className={`text-[10px] ${day.isToday ? 'font-bold text-blue-600 dark:text-blue-450' : 'text-slate-300 dark:text-slate-500'}`}>{day.date}</div>
+                                            <div className={cn('text-xs tabular-nums', day.isToday ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')}>{day.date}</div>
                                         </div>
                                     );
                                 })}
@@ -3665,7 +3565,8 @@ function App() {
             </DashboardMainContentShell>
         </DashboardPage>
         </div>
-    )
+        </div>
+    );
     // --- 修复版：计算最近7天刷题数据 ---
     const weeklyStats = (() => {
         const stats = [];
@@ -3787,6 +3688,7 @@ function App() {
             authError={authError}
             onUsernameChange={setUsername}
             onPasswordChange={setPassword}
+            onClose={() => setShowLoginScreen(false)}
             onSubmit={async (e) => {
                 e.preventDefault();
                 setAuthLoading(true);
@@ -3823,17 +3725,26 @@ function App() {
             onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
         />
     );
-    // --- 排行榜页面 ---
+    // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => (
-        <RankingPage
-            wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
-            onBack={() => runTransition(() => setCurrentMode('dashboard'))}
-            onRefresh={() => {
-                setWrongQuestionRanking([]);
-                loadWrongQuestionRanking(selectedSubject, true);
-            }}
-            onOpenQuestion={openRankingQuestion}
-        />
+        <div className="flex h-full flex-col">
+            <NavBar
+                title={<h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">全站易错榜</h1>}
+                back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
+                actions={
+                    <IconButton label="刷新榜单" onClick={() => {
+                        setWrongQuestionRanking([]);
+                        loadWrongQuestionRanking(selectedSubject, true);
+                    }}>
+                        <RefreshCw size={18} aria-hidden="true"/>
+                    </IconButton>
+                }
+            />
+            <RankingPage
+                wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
+                onOpenQuestion={openRankingQuestion}
+            />
+        </div>
     );
     const renderSubjectSelectionModal = () => {
         if (!selectorModal.open) return null;
@@ -3855,7 +3766,7 @@ function App() {
         const clearAll = () => setSelectorModal(prev => ({...prev, selectedValues: []}));
         return (
             <div style={{ viewTransitionName: 'modal' }} className="fixed inset-0 z-[120] bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[82vh] flex flex-col">
+                <div className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-card sm:rounded-card shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[82vh] flex flex-col">
                     <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800">
                         <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">{selectorModal.title}</h3>
                         {selectorModal.description && (
@@ -3910,7 +3821,7 @@ function App() {
     return (
         <>
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
-        <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+        <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
             {currentMode === 'browse' && selectedSubject && <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />}

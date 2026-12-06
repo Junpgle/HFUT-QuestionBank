@@ -227,7 +227,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         <button type="button" onClick={createFromLocal} disabled={uploading||creatingLocal||(!isGuest&&!localSubjectId)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500">{creatingLocal||uploading?<Loader2 size={14} className="animate-spin"/>:<LockKeyhole size={14}/>} {isGuest?'登录后创建':creatingLocal||uploading?'正在加密…':'创建私有题库'}</button>
       </div>
     </div>}
-    {uploading&&<p className="mt-3 text-xs text-indigo-700 dark:text-indigo-300"><Loader2 size={13} className="mr-1 inline animate-spin"/>正在本地校验、加密并上传；题库明文不会写入本地缓存。</p>}
+    {uploading&&<p className="mt-3 text-xs text-indigo-700 dark:text-indigo-300"><Loader2 size={13} className="mr-1 inline animate-spin"/>正在校验并加密；上传的题库正文仅以密文传输。</p>}
     {notice&&<p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">{notice}</p>}
     {error&&<p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:bg-red-950/30 dark:text-red-400">{error}</p>}
     <form onSubmit={redeemInvite} className="mt-4 flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row">

@@ -172,7 +172,14 @@ function App() {
     const addPrivateSubject=raw=>{
         const subject=normalizePrivateBankMetadata(raw);
         if(!subject)return;
-        setPrivateSubjects(previous=>[...previous.filter(item=>item.id!==subject.id),subject]);
+        setPrivateSubjects(previous=>{
+            const existing=previous.find(item=>item.id===subject.id);
+            const unchanged=existing&&
+                ['bankId','name','shortName','category','description','icon','questionCount','version'].every(key=>existing[key]===subject[key])&&
+                JSON.stringify(existing.lectures)===JSON.stringify(subject.lectures);
+            if(unchanged)return previous;
+            return [...previous.filter(item=>item.id!==subject.id),subject];
+        });
     };
     const allSubjects = useMemo(() => {
         const baseList = [...SUBJECTS, ...privateSubjects, ...customSubjects];

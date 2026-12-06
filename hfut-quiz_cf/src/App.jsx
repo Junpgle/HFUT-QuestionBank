@@ -1,5 +1,6 @@
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
+import {normalizePrivateBankMetadata,parsePrivateBank} from './utils/privateBanks.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -145,8 +146,28 @@ function App() {
     const [favoriteIds, setFavoriteIds] = useState(new Set());
     const [customSubjectCounts, setCustomSubjectCounts] = useState({});
     const [customSubjects, setCustomSubjects] = useState([]);
+    const [privateSubjects,setPrivateSubjects] = useState([]);
+    useEffect(() => {
+        let active=true;
+        if(!currentUser?.id){setPrivateSubjects([]);return ()=>{active=false;};}
+        api.getPrivateBanks().then(result=>{
+            if(!active)return;
+            const banks=Array.isArray(result?.banks)?result.banks.map(normalizePrivateBankMetadata).filter(Boolean):[];
+            setPrivateSubjects(banks);
+        }).catch(error=>{
+            if(!active)return;
+            setPrivateSubjects([]);
+            console.warn('私有题库授权列表读取失败',error.message);
+        });
+        return ()=>{active=false;};
+    },[currentUser?.id]);
+    const addPrivateSubject=raw=>{
+        const subject=normalizePrivateBankMetadata(raw);
+        if(!subject)return;
+        setPrivateSubjects(previous=>[...previous.filter(item=>item.id!==subject.id),subject]);
+    };
     const allSubjects = useMemo(() => {
-        const baseList = [...SUBJECTS, ...customSubjects];
+        const baseList = [...SUBJECTS, ...privateSubjects, ...customSubjects];
         return baseList.map(s => {
             const subjectHistory = history.filter(h => h && h.questionId && getQuestionSubjectId(h.questionId) === s.id);
             let lastBrushed = null;
@@ -178,7 +199,7 @@ function App() {
                 totalCount:totalCount+(s.supplementCount||0)
             };
         });
-    }, [customSubjects, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds, customSubjectCounts]);
+    }, [customSubjects, privateSubjects, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds, customSubjectCounts]);
     const [showUploadModal, setShowUploadModal] = useState(false);
     const [showAiModal, setShowAiModal] = useState(false);
     const [showApiSettingsModal, setShowApiSettingsModal] = useState(false);
@@ -534,7 +555,7 @@ function App() {
         if (selectedSubject) {
             lastSelectedSubjectRef.current = selectedSubject;
         }
-    }, [selectedSubject]);
+    }, [selectedSubject, currentUser?.id]);
     useEffect(() => {
         // 兜底恢复：如果学科被异常清空，但仍有练习会话，则恢复到上一次有效学科
         if (!selectedSubject && questions.length > 0 && ['quiz', 'memorize', 'mistakes', 'favorites', 'dashboard'].includes(currentMode)) {
@@ -1219,10 +1240,12 @@ function App() {
     // 加载题库 (subject-aware)
     useEffect(() => {
         if (!selectedSubject) return;
-        const cacheKey = getBankCacheKey(selectedSubject);
-        const cacheVerKey = getBankCacheVersionKey(selectedSubject);
         const subject = getSubjectById(allSubjects, selectedSubject);
         if (!subject) return;
+        const cacheKey = subject.privateBank
+            ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
+            : getBankCacheKey(selectedSubject);
+        const cacheVerKey = subject.privateBank ? cacheKey + '_version' : getBankCacheVersionKey(selectedSubject);
         const isValidBank = (bank) => {
             if (!bank || typeof bank !== 'object') return false;
             const chapters = Object.values(bank);
@@ -1299,6 +1322,39 @@ function App() {
                     throw new Error("自定义题库本地缓存为空或已损坏，请重新上传。");
                 }
                 
+                if (subject.privateBank) {
+                    try {
+                        const currentVersion=Number(subject.version)||1;
+                        if(cachedBank&&Number(cachedVer)===currentVersion&&isValidBank(cachedBank)){
+                            setAllQuestionBank(cachedBank);
+                            setBankStatus('ready');
+                            setBankProgress('私有题库已就绪');
+                            setBankPercent(100);
+                            setBankProgressIndeterminate(false);
+                            return;
+                        }
+                        setBankStep(16,'正在验证私有题库授权并读取完整题库…');
+                        const result=await api.getPrivateBank(subject.bankId);
+                        const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
+                        if(result?.bank)addPrivateSubject(result.bank);
+                        const parsed=parsePrivateBank(result?.payload,freshSubject);
+                        if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
+                        setBankStep(94,'正在保存私有题库到本地缓存…');
+                        setAllQuestionBank(parsed);
+                        await safeSet(cacheKey,parsed);
+                        await safeSet(cacheVerKey,Number(result?.bank?.version)||currentVersion);
+                        setBankStatus('ready');
+                        setBankProgress('私有题库已就绪');
+                        setBankPercent(100);
+                        setBankProgressIndeterminate(false);
+                    }catch(error){
+                        setBankStatus('error');
+                        setErrorMsg('私有题库加载失败：'+error.message);
+                        setBankPercent(0);
+                        setBankProgressIndeterminate(false);
+                    }
+                    return;
+                }
                 if (subject.id === 'innovation') {
                     try {
                         const hasCurrentCache=Number(cachedVer)===BANK_CACHE_VERSION&&isInnovationBank(stripSupplementRows(cachedBank))&&completeSupplements(cachedBank,subject);
@@ -1517,6 +1573,30 @@ function App() {
         if (subject.isCustom) return; // 自定义学科纯离线，不需要强制从网络更新
         setBankStatus('loading');
         setBankProgress('正在强制更新题库文件…');
+        setBankPercent(0);
+        setBankProgressIndeterminate(true);
+        if(subject.privateBank){
+            try{
+                const result=await api.getPrivateBank(subject.bankId);
+                const freshSubject=normalizePrivateBankMetadata(result?.bank)||subject;
+                if(result?.bank)addPrivateSubject(result.bank);
+                const parsed=parsePrivateBank(result?.payload,freshSubject);
+                if(!Object.values(parsed).some(rows=>Array.isArray(rows)&&rows.length))throw new Error('题库内容为空');
+                setAllQuestionBank(parsed);
+                await safeSet(cacheKey,parsed);
+                await safeSet(cacheVerKey,Number(result?.bank?.version)||Number(subject.version)||1);
+                setBankStatus('ready');
+                setBankProgress('私有题库已更新');
+                setBankPercent(100);
+                setBankProgressIndeterminate(false);
+            }catch(error){
+                setBankStatus('error');
+                setErrorMsg('私有题库更新失败：'+error.message);
+                setBankPercent(0);
+                setBankProgressIndeterminate(false);
+            }
+            return;
+        }
         setBankPercent(0);
         setBankProgressIndeterminate(true);
         if (subject.id === 'innovation') {
@@ -3208,6 +3288,7 @@ function App() {
                 setCustomSubjects={setCustomSubjects}
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
+                onUnlockPrivateBank={addPrivateSubject}
                 currentUser={currentUser}
                 themeMode={themeMode}
                 setThemeMode={setThemeMode}

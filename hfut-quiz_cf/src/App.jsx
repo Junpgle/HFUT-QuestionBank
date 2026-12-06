@@ -307,6 +307,7 @@ function App() {
     useEffect(()=>{
         setAllQuestionBank({});setPrivateBankSummary(null);setPrivateBankProvider(null);
         setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);
+        if(['quiz','memorize','mistakes','favorites'].includes(currentMode)){setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setSelectedIndices([]);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);}
         const previous=privateBankWorkerRef.current;privateBankWorkerRef.current=null;previous?.dispose();
         return ()=>{const worker=privateBankWorkerRef.current;if(worker){worker.dispose();privateBankWorkerRef.current=null;}};
     },[selectedSubject,currentUser?.id]);
@@ -533,7 +534,7 @@ function App() {
         activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(active)setPrivateActiveQuestion(question);}).catch(()=>{if(active)setPrivateActiveQuestion(null);});
         return ()=>{active=false;};
     },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId]);
-    const currentQuestion=isQuestionMode?(activePrivateBankProvider?privateActiveQuestion:(questions[currentIndex]||null)):null;
+    const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?privateActiveQuestion:(questions[currentIndex]||null)):null;
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});

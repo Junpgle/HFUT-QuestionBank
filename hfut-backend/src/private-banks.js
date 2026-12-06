@@ -259,6 +259,8 @@ export function registerPrivateBankRoutes(app){
   app.get('/api/private-banks',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
     try{
       const result=await c.env.DB.prepare(
         'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+
@@ -360,6 +362,8 @@ export function registerPrivateBankRoutes(app){
   app.get('/api/private-banks/:bankId/invites',async c=>{
     const uid=c.get('user')?.id,bankId=c.req.param('bankId');
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
     try{
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
       const result=await c.env.DB.prepare(
@@ -388,6 +392,8 @@ export function registerPrivateBankRoutes(app){
   app.get('/api/private-banks/:bankId/grants',async c=>{
     const uid=c.get('user')?.id,bankId=c.req.param('bankId');
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
     try{
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
       const result=await c.env.DB.prepare(

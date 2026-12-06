@@ -4,7 +4,7 @@ import {UploadCloud,ChevronDown,ChevronRight,ChevronLeft,Check,CheckCircle2,File
 import {api} from '../api';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
-import {CATEGORIES,SOURCES,MAX_BANK_BYTES,MAX_BANK_SINGLE_ROW_BYTES,inspectQuestions,validateSubmission,normalizeGitHubProfile} from '../utils/communityBankContract.js';
+import {CATEGORIES,SOURCES,MAX_BANK_BYTES,inspectQuestions,validateSubmission,normalizeGitHubProfile} from '../utils/communityBankContract.js';
 import {correctionAttribution,defaultCorrectionName} from '../utils/correctionAttribution.js';
 const field='w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 const panel='rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4 shadow-sm';

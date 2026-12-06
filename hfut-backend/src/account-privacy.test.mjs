@@ -120,3 +120,15 @@ test('local mode preserves account access and rejects cloud writes; stats prefer
  const cloud=await call('privacy',{policyVersion:POLICY_VERSION,mode:'cloud',shareStats:false});assert.equal(cloud.data.cloudSync,true);assert.doesNotThrow(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  const id='00000000-0000-4000-8000-000000000123';const stmt=db.prepare('INSERT OR IGNORE INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES(?,?,?,?,?,?)');stmt.run(id,'L1-1','题','第一讲',0,'A');stmt.run(id,'L1-1','题','第一讲',0,'A');const receipt=db.prepare('SELECT * FROM AnonymousAttemptReceipts WHERE attempt_id=?').get(id);assert.equal(receipt.question_id,null);assert.equal(receipt.is_correct,null);assert.equal(db.prepare('SELECT total_attempts FROM QuestionStats WHERE question_id=?').get('L1-1').total_attempts,3);
 });
+
+test('撤回账号授权时取消投稿并清理尚未处理的题库分片',async()=>{
+ const {db,call}=setup();
+ db.prepare('INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload,status) VALUES(?,?,?,?,?,?,?)').run('withdraw-contribution',1,'待处理题库','Junpgle',1,'{"questions":[],"_storage":{"mode":"chunks"}}','pending');
+ const payload='[{"type":"judgment","question":"待清理","answer":true}]';
+ db.prepare('INSERT INTO BankContributionChunks(contribution_id,chunk_index,question_count,payload,payload_bytes,sha256) VALUES(?,?,?,?,?,?)').run('withdraw-contribution',0,1,payload,new TextEncoder().encode(payload).length,'b'.repeat(64));
+ const result=await call('privacy/withdraw',{scope:'transfer',confirm:true});
+ assert.equal(result.status,200);
+ assert.equal(db.prepare('SELECT status FROM BankContributions WHERE id=?').get('withdraw-contribution').status,'cancelled');
+ assert.equal(db.prepare('SELECT count(*) n FROM BankContributionChunks WHERE contribution_id=?').get('withdraw-contribution').n,0);
+ db.close();
+});

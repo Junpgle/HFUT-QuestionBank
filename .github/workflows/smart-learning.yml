@@ -97,6 +97,8 @@ jobs:
         run: |
           node --check hfut-backend/src/index.js
           node --check hfut-backend/src/learning-sync.js
+          node --check hfut-backend/src/private-banks.js
+          node --check hfut-backend/scripts/private-banks.mjs
       - name: Install isolated browser test dependency
         working-directory: hfut-quiz_cf
         run: |

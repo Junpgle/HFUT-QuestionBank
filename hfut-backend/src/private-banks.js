@@ -270,6 +270,32 @@ async function saveBank(c,bankId,updating,parsedBody=null){
 const trialInfo=bankId=>encoder.encode('qbank-private-bank:trial:v1:'+bankId);
 const trialAad=bankId=>encoder.encode('qbank-private-bank:trial-payload:v1:'+bankId);
 const listingMeta=row=>({listed:row.listed===1,trialEnabled:row.trial_enabled===1,trialCount:Number(row.trial_count)||0,contact:row.contact||'',creatorLabel:row.creator_label||''});
+// Use chapter-balanced sampling without replacement; randomize only once.
+function sampleTrialQuestions(questions){
+  const shuffle=items=>{
+    for(let i=items.length-1;i>0;i--){
+      const bound=i+1,limit=0x100000000-(0x100000000%bound);
+      let value;do{value=crypto.getRandomValues(new Uint32Array(1))[0];}while(value>=limit);
+      const j=value%bound;[items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  };
+  if(questions.length<=30)return [...questions];
+  const groups=new Map();
+  for(const [index,q] of questions.entries()){
+    const id=Number(q?.lectureId);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(index);
+  }
+  const buckets=shuffle([...groups.values()].map(shuffle)),chosen=[];
+  while(chosen.length<30){
+    for(const bucket of buckets){
+      if(bucket.length)chosen.push(bucket.pop());
+      if(chosen.length===30)break;
+    }
+  }
+  return chosen.sort((a,b)=>a-b).map(index=>questions[index]);
+}
 async function buildTrialSnapshot(env,row){
   const privateKey=await getServerPrivateKey(env),bankId=row.bank_id,version=Number(row.version);
   const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
@@ -280,7 +306,7 @@ async function buildTrialSnapshot(env,row){
     bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.payload_iv),additionalData:encoder.encode('qbank-private-bank:payload:v1:'+bankId+':'+version)},key,asBytes(row.payload_ciphertext)));
     const payload=JSON.parse(new TextDecoder().decode(bytes));
     if(payload.schemaVersion!==1||!Array.isArray(payload.questions)||payload.questions.length!==Number(row.question_count)||!Array.isArray(payload.lectures))throw new Error('Invalid private bank payload');
-    const questions=payload.questions.slice(0,30);
+    const questions=sampleTrialQuestions(payload.questions);
     const ids=new Set();
     for(const q of questions){if(!privateBankQuestionBelongs(privateBankSubjectId(bankId),q?.id)||ids.has(q.id))throw new Error('Invalid trial question ID');ids.add(q.id);}
     const chapterIds=new Set(questions.map(q=>Number(q.lectureId)));

@@ -39,8 +39,8 @@ const fromBase64Url=value=>{
 const toBase64Url=bytes=>toBase64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const uploadInfo=(bankId,version)=>encoder.encode('qbank-private-bank:upload:v1:'+bankId+':'+version);
 const uploadKeyAad=(bankId,version)=>encoder.encode('qbank-private-bank:upload-key:v1:'+bankId+':'+version);
-const downloadInfo=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download:v1:'+bankId+':'+version+':'+sessionId);
-const downloadKeyAad=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download-key:v1:'+bankId+':'+version+':'+sessionId);
+const downloadInfo=(bankId,version,sessionId,expiresAt)=>encoder.encode('qbank-private-bank:download:v1:'+bankId+':'+version+':'+sessionId+':'+expiresAt);
+const downloadKeyAad=(bankId,version,sessionId,expiresAt)=>encoder.encode('qbank-private-bank:download-key:v1:'+bankId+':'+version+':'+sessionId+':'+expiresAt);
 
 export function privateBankSubjectId(bankId){
   return typeof bankId==='string'&&BANK_ID.test(bankId)?'private-'+bankId:null;
@@ -442,9 +442,9 @@ export function registerPrivateBankRoutes(app){
       if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const wrapIv=crypto.getRandomValues(new Uint8Array(12));
-      const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId));
+      const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId,expiresAt));
       const wrappedKey=await crypto.subtle.encrypt(
-        {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId)},
+        {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,expiresAt)},
         sessionKey,
         rawContentKey
       );

@@ -49,7 +49,7 @@ async function getActiveGrant(db,uid,bankId){
 }
 async function checkRedeemLimit(c,uid){
   const limiter=c.env.QBANK_PRIVATE_BANK_REDEEM_LIMIT;
-  if(!limiter)return null;
+  if(!limiter)return send(c,{error:'邀请码服务配置不完整，请联系维护者'},503);
   const ip=String(c.req.header('CF-Connecting-IP')||'unknown').slice(0,80);
   try{
     const result=await limiter.limit({key:'qbank:private-bank:redeem:'+uid+':'+ip});

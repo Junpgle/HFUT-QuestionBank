@@ -33,13 +33,16 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
   const localSuggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds,attemptHistory}),[current,candidates,selectedIndices,brushedIds,attemptHistory]);
   const [remoteSuggestions,setRemoteSuggestions]=useState([]);
+  const selectedIndicesKey=selectedIndices.join(',');
+  const brushedIdsKey=[...brushedIds].join(',');
+  const attemptHistoryKey=attemptHistory.map(item=>[item.id,item.questionId,item.timestamp,item.isCorrect].join(':')).join('|');
   useEffect(()=>{
     if(!privateBankProvider){setRemoteSuggestions([]);return;}
     let active=true;
     privateBankProvider.related({questionId:current.id,selectedIndices,brushedIds:[...brushedIds],attemptHistory:attemptHistory.map(item=>({questionId:item.questionId,action:item.action,isCorrect:item.isCorrect,objectiveCorrect:item.objectiveCorrect,timestamp:item.timestamp}))})
       .then(rows=>{if(active)setRemoteSuggestions(rows);}).catch(()=>{if(active)setRemoteSuggestions([]);});
     return ()=>{active=false;};
-  },[privateBankProvider,current.id,selectedIndices,brushedIds,attemptHistory]);
+  },[privateBankProvider,current.id,selectedIndicesKey,brushedIdsKey,attemptHistoryKey]);
   const suggestions=privateBankProvider?remoteSuggestions:localSuggestions;
   const chapters=chapterOptions?.length?chapterOptions:[...new Map(all.filter(q=>q.lectureId!=null).map(q=>[q.lectureId,{id:q.lectureId,name:q.category||String(q.lectureId)}])).values()];
   const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState(defaultSearchFilters),[results,setResults]=useState([]),[searched,setSearched]=useState(false),[detail,setDetail]=useState(null);

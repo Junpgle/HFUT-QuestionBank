@@ -9,7 +9,7 @@ import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js'
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -90,7 +90,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     </div>
                 </div>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
-                {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={raw=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);}} onTrialProgress={onTrialProgress}/>}
+                {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);onBack?.();onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);

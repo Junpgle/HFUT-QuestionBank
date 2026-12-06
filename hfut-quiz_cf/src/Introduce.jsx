@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     Brain, Rocket, Zap, BarChart3, ShieldCheck, Users,
     ChevronRight, Star, CheckCircle, ArrowRight,
-    Github, AlertTriangle, Layers, BookOpen, Clock, Search, Github as GithubIcon
+    Github, AlertTriangle, Layers, BookOpen, Clock, Search
 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
 import { SiteFooter } from './components/layout/SiteFooter';
-import { Segmented } from './components/ui/Segmented.jsx';
 import { Button } from './components/ui/Button.jsx';
 
 const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
@@ -33,6 +32,37 @@ const LandingPage = () => {
         return null;
     });
 
+    // 左侧章节边栏：滚动时高亮当前章节，指示条随之平移。
+    const [activeSection, setActiveSection] = useState(SECTIONS[0].value);
+    const railRef = useRef(null);
+    useEffect(() => {
+        const viewport = document.getElementById('root');
+        if (!viewport) return undefined;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const line = viewport.getBoundingClientRect().top + 120;
+            let current = SECTIONS[0].value;
+            for (const section of SECTIONS) {
+                const el = document.getElementById(section.value);
+                if (el && el.getBoundingClientRect().top <= line) current = section.value;
+            }
+            setActiveSection(current);
+        };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        update();
+        viewport.addEventListener('scroll', schedule, { passive: true });
+        return () => { cancelAnimationFrame(frame); viewport.removeEventListener('scroll', schedule); };
+    }, []);
+    // 指示条位置作为 CSS 变量写到轨道上，避免高亮变化时多渲染一轮。
+    useLayoutEffect(() => {
+        const rail = railRef.current;
+        const item = rail && rail.querySelector('[data-active="true"]');
+        if (!rail || !item) return;
+        rail.style.setProperty('--rail-top', `${item.offsetTop + 12}px`);
+        rail.style.setProperty('--rail-height', `${Math.max(0, item.offsetHeight - 24)}px`);
+    }, [activeSection]);
+
     const goApp = () => { window.location.hash = '#/'; };
     const goRegister = () => { window.location.hash = '#/register'; };
     const scrollToSection = (id) => {
@@ -42,10 +72,41 @@ const LandingPage = () => {
 
     return (
         <AppShell nav={<NavBar />} footer={false}>
-            <main className="flex-1 overflow-x-clip">
-                {/* 页内章节导航与登录入口 */}
-                <div className="app-container flex flex-wrap items-center justify-between gap-3 pb-2 pt-4">
-                    <Segmented scrollable label="页面章节" value="" onChange={scrollToSection} options={SECTIONS} />
+            <main className="relative flex-1">
+                {/* 左侧章节边栏：固定在内容左边界外侧，不随页面滚动；窗口放不下时隐藏。 */}
+                <nav
+                    aria-label="页面章节"
+                    className="fixed hidden w-[7rem] 2xl:block"
+                    style={{ left: 'calc(50% - min(50% - 7rem, 40rem) - 1.5rem - 7rem)', top: '50%', transform: 'translateY(-50%)' }}
+                >
+                    <div>
+                        <div className="ml-auto w-24">
+                            <div ref={railRef} className="relative flex flex-col border-l border-slate-200 dark:border-slate-800">
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute -left-px w-0.5 rounded-full bg-blue-600 transition-all duration-300 dark:bg-blue-400"
+                                    style={{ top: 'var(--rail-top, 12px)', height: 'var(--rail-height, 20px)' }}
+                                />
+                                {SECTIONS.map(section => (
+                                    <button
+                                        key={section.value}
+                                        type="button"
+                                        data-active={activeSection === section.value}
+                                        aria-current={activeSection === section.value ? 'true' : undefined}
+                                        onClick={() => scrollToSection(section.value)}
+                                        className={'qb-press -ml-px flex min-h-11 items-center rounded-r-lg py-2 pl-4 pr-2 text-left text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (activeSection === section.value ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}
+                                    >
+                                        {section.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                {/* 大屏时左右各留出侧栏宽度，内容仍与其它页面同宽居中。 */}
+                <div className="2xl:px-[7rem]">
+                <div className="app-container flex flex-wrap items-center justify-end gap-3 pb-2 pt-4">
                     <div className="flex items-center gap-2">
                         {userName ? (
                             <>
@@ -54,7 +115,6 @@ const LandingPage = () => {
                             </>
                         ) : (
                             <>
-                                <Button variant="ghost" className="hidden md:inline-flex" onClick={goApp}>登录</Button>
                                 <Button variant="primary" onClick={goRegister}>立即注册<ArrowRight size={16} aria-hidden="true" /></Button>
                             </>
                         )}
@@ -63,7 +123,7 @@ const LandingPage = () => {
 
                 {/* --- Hero --- */}
                 <section className="app-container pb-14 pt-8 sm:pb-20 sm:pt-12">
-                    <div className="grid items-center gap-12 lg:grid-cols-2">
+                        <div className="grid items-center gap-12 lg:grid-cols-2">
                         <div className="app-rise max-w-xl space-y-6">
                             <span style={{ '--i': 0 }} className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
                                 <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
@@ -153,7 +213,7 @@ const LandingPage = () => {
 
                 {/* --- 核心功能 --- */}
                 <section id="features" className="app-container scroll-mt-24 pb-20">
-                    <div className="mx-auto mb-12 max-w-3xl text-center">
+                    <div className="qbank-reveal mx-auto mb-12 max-w-3xl text-center">
                         <span className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Powerful Features</span>
                         <h2 className="mb-6 mt-3 text-3xl font-bold tracking-[-0.01em] text-slate-950 sm:text-4xl dark:text-slate-50">
                             不仅仅是题库，<br />更是你的私人助教
@@ -163,7 +223,7 @@ const LandingPage = () => {
                             它不仅提供海量题库，更通过智能分析你的每一次点击，精准识别知识盲区，量身定制最高效的提分路径。
                         </p>
                     </div>
-                    <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+                    <div className="qbank-reveal-stagger qbank-reveal grid gap-4 md:grid-cols-3 md:gap-5">
                         <FeatureCard icon={Layers} color="blue" title="多模式智能练习" desc="灵活应对不同备考阶段。开启“刷题模式”进行实战演练，模拟真实考试环境；切换“背题模式”快速浏览核心考点与解析，实现短时间内的知识高密度输入。" />
                         <FeatureCard icon={BookOpen} color="rose" title="自动错题收录" desc="所有的错误都是通往满分的阶梯。系统会自动捕捉你的每一次答错记录，生成个性化“错题本”。你可以随时对薄弱环节进行专项突击，确保不二过，稳步提升正确率。" />
                         <FeatureCard icon={Search} color="emerald" title="全局题目搜索" desc="遇到不懂的概念？无需翻阅厚重的教材。内置强大的全文搜索引擎，支持题目、选项、解析的模糊匹配。输入关键词，毫秒级直达知识源头，让知识盲区无所遁形。" />
@@ -175,7 +235,7 @@ const LandingPage = () => {
 
                 {/* --- 产品展示 --- */}
                 <section id="product" className="app-container scroll-mt-24 space-y-20 pb-20">
-                    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+                    <div className="qbank-reveal grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
                         <div className="relative order-2 lg:order-1">
                             <div aria-hidden="true" className="absolute inset-8 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/10" />
                             <div className="relative rounded-[2.5rem] border border-slate-200/80 bg-white p-6 shadow-pop dark:border-slate-700/80 dark:bg-slate-900">
@@ -233,7 +293,7 @@ const LandingPage = () => {
                         </div>
                     </div>
 
-                    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+                    <div className="qbank-reveal grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
                         <div>
                             <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"><BookOpen size={24} /></div>
                             <h3 className="mb-4 text-3xl font-bold tracking-[-0.01em] text-slate-950 sm:text-4xl dark:text-slate-50">自动错题收录</h3>
@@ -282,8 +342,8 @@ const LandingPage = () => {
 
                 {/* --- 用户评价 --- */}
                 <section id="reviews" className="app-container scroll-mt-24 pb-20">
-                    <h2 className="mb-10 text-center text-3xl font-bold tracking-[-0.01em] text-slate-950 dark:text-slate-50">听听同学们怎么说</h2>
-                    <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+                    <h2 className="qbank-reveal mb-10 text-center text-3xl font-bold tracking-[-0.01em] text-slate-950 dark:text-slate-50">听听同学们怎么说</h2>
+                    <div className="qbank-reveal-stagger qbank-reveal grid gap-4 md:grid-cols-3 md:gap-5">
                         <ReviewCard name="张同学" text="界面真的太好看了，完全不像是一个刷题软件，像是在用一个高端的 App。错题本功能帮了大忙！" avatar={1} />
                         <ReviewCard name="李同学" text="之前一直担心这门课会挂，用了 HFUT CXCY Pro 刷了一周，考试的时候发现好多原题，稳过！" avatar={5} />
                         <ReviewCard name="王同学" text="搜索功能很强大，复习的时候遇到不懂的概念直接搜题，解析也很详细。强烈推荐给学弟学妹。" avatar={3} />
@@ -292,7 +352,7 @@ const LandingPage = () => {
 
                 {/* --- 行动号召 --- */}
                 <section className="app-container pb-20">
-                    <div className="relative overflow-hidden rounded-card bg-blue-600 px-6 py-12 text-center text-white shadow-pop sm:px-12 md:py-20">
+                    <div className="qbank-reveal relative overflow-hidden rounded-card bg-blue-600 px-6 py-12 text-center text-white shadow-pop sm:px-12 md:py-20">
                         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full bg-white/10 blur-3xl" />
                         <div className="relative z-10">
                             <h2 className="mb-6 text-3xl font-bold sm:text-5xl">准备好开始逆袭了吗？</h2>
@@ -306,19 +366,10 @@ const LandingPage = () => {
                         </div>
                     </div>
                 </section>
+                </div>
             </main>
-            <SiteFooter
-                brandTitle="HFUT CXCY Pro"
-                brandSubtitle="致力于为大学生提供最优质的创新创业课程辅助工具。技术改变学习，创新驱动未来。"
-                linksTitle="联系我们"
-                account={false}
-                note="Qbank · 个人非官方开源学习工具，与合肥工业大学无隶属关系。"
-                links={[
-                    { href: GITHUB_URL, label: 'GitHub', external: true, icon: <GithubIcon size={14} aria-hidden="true" /> },
-                    { href: '#/', label: '返回主页' },
-                    { href: '#/report', label: '数据报表' },
-                ]}
-            />
+            {/* 页脚与其它页面保持一致，统一由 SiteFooter 的默认内容渲染。 */}
+            <SiteFooter />
         </AppShell>
     );
 };

@@ -30,6 +30,60 @@ export function normalizePrivateBankMetadata(raw){
   };
 }
 
+export function preparePrivateBankUpload(source,bankId){
+  if(!source||typeof source!=='object'||!Array.isArray(source.lectures)||!Array.isArray(source.questions)||!source.questions.length)throw Error('JSON 须包含章节和非空题目数组');
+  const name=String(source.name||'').trim();
+  const category=String(source.category||'其他').trim();
+  if(!name||name.length>100||category.length>60)throw Error('题库名称或分类不合法');
+  if(source.lectures.length>100||source.questions.length>10000)throw Error('章节最多 100 个，题目最多 10000 道');
+  const chapterMap=new Map();
+  for(const raw of source.lectures){
+    const id=Number(raw?.id),chapterName=String(raw?.name||'').trim();
+    if(!Number.isSafeInteger(id)||id<=0||!chapterName||chapterName.length>120||chapterMap.has(id))throw Error('章节 ID 或名称无效、重复');
+    chapterMap.set(id,chapterName);
+  }
+  if(!chapterMap.size)throw Error('至少需要一个章节');
+  const usedIds=new Set();
+  const questions=source.questions.map((raw,index)=>{
+    if(!raw||typeof raw!=='object')throw Error('第 '+(index+1)+' 题不是有效对象');
+    let lectureId=Number(raw.lectureId);
+    if(!Number.isSafeInteger(lectureId)||!chapterMap.has(lectureId)){
+      const byName=[...chapterMap.entries()].find(([,chapterName])=>chapterName===String(raw.category||'').trim());
+      if(byName)lectureId=byName[0];
+      else if(chapterMap.size===1)lectureId=chapterMap.keys().next().value;
+      else throw Error('第 '+(index+1)+' 题缺少有效章节编号，且无法按章节名称匹配');
+    }
+    const id=raw.id===undefined||raw.id===null||raw.id===''?'PRV-'+bankId+'-Q'+(index+1):String(raw.id);
+    const prefix='PRV-'+bankId+'-Q';
+    if(!id.startsWith(prefix)||!/^[1-9][0-9]*$/.test(id.slice(prefix.length))||usedIds.has(id))throw Error('第 '+(index+1)+' 题的编号不合法或重复：'+id);
+    usedIds.add(id);
+    const normalized=normalizeQuestion({...raw,category:chapterMap.get(lectureId)},index);
+    const memoryKeywords=Array.isArray(raw.memoryKeywords)
+      ? [...new Set(raw.memoryKeywords.filter(x=>typeof x==='string'&&x.trim()&&x.length<=100))].slice(0,20)
+      : undefined;
+    return {
+      ...normalized,
+      id,
+      lectureId,
+      category:chapterMap.get(lectureId),
+      ...(memoryKeywords?.length?{memoryKeywords}:{}),
+      ...(raw.masteryEligible===false?{masteryEligible:false}:{})
+    };
+  });
+  const lectures=[...chapterMap.entries()].map(([id,chapterName])=>({id,name:chapterName}));
+  return {
+    metadata:{
+      name,
+      shortName:String(source.shortName||name).trim().slice(0,60),
+      category,
+      description:String(source.description||'').trim().slice(0,300),
+      icon:String(source.icon||'🔒').trim().slice(0,16),
+      questionCount:questions.length
+    },
+    payload:{schemaVersion:1,lectures,questions}
+  };
+}
+
 export function parsePrivateBank(payload,subject){
   const meta=normalizePrivateBankMetadata(subject);
   if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||!Array.isArray(payload.questions)||!payload.questions.length)throw Error('私有题库格式不正确');

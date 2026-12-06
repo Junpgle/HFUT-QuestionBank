@@ -3280,7 +3280,10 @@ function App() {
     };
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
-        invalidateBanks: () => Promise.all(SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))),
+        invalidateBanks: () => Promise.all([
+            ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0)),
+            ...privateSubjects.map(subject => safeSet('hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId + '_version', 0))
+        ]),
     });
     const renderSubjectSelector = () => (
         <>

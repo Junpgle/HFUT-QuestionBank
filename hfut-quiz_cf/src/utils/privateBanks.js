@@ -1,0 +1,57 @@
+import {normalizeQuestion} from './communityBankContract.js';
+import {withMemoryKeywords} from './deriveMemoryKeywords.js';
+
+const BANK_ID=/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
+
+export function normalizePrivateBankMetadata(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const bankId=String(raw.bankId||'');
+  if(!BANK_ID.test(bankId)||raw.privateBank===false)return null;
+  const lectures=Array.isArray(raw.lectures)?raw.lectures.filter(ch=>ch&&Number.isSafeInteger(Number(ch.id))&&String(ch.name||'').trim()).map(ch=>({id:Number(ch.id),name:String(ch.name).trim()})):[];
+  if(!lectures.length)return null;
+  const seen=new Set();
+  for(const chapter of lectures){if(chapter.id<=0||seen.has(chapter.id))return null;seen.add(chapter.id);}
+  const name=String(raw.name||'').trim();
+  if(!name)return null;
+  return {
+    id:'private-'+bankId,
+    bankId,
+    privateBank:true,
+    name,
+    shortName:String(raw.shortName||name),
+    category:String(raw.category||'其他'),
+    description:String(raw.description||'邀请码解锁 · 私有题库'),
+    icon:String(raw.icon||'🔒'),
+    questionCount:Math.max(0,Number(raw.questionCount)||0),
+    version:Math.max(1,Number(raw.version)||1),
+    lectures,
+    getChapters:bank=>lectures.filter(ch=>Array.isArray(bank?.[ch.id])&&bank[ch.id].length),
+    getChapterName:id=>lectures.find(ch=>String(ch.id)===String(id))?.name||'章节'+id
+  };
+}
+
+export function parsePrivateBank(payload,subject){
+  const meta=normalizePrivateBankMetadata(subject);
+  if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||!Array.isArray(payload.questions)||!payload.questions.length)throw Error('私有题库格式不正确');
+  const chapters=new Map(payload.lectures.map(ch=>[Number(ch?.id),String(ch?.name||'').trim()]));
+  if(chapters.size!==meta.lectures.length||meta.lectures.some(ch=>chapters.get(ch.id)!==ch.name))throw Error('私有题库章节信息与授权信息不一致');
+  const idPattern=new RegExp('^PRV-'+meta.bankId+'-Q([1-9]\\d*)$');
+  const seen=new Set(),bank={};
+  for(const [index,raw] of payload.questions.entries()){
+    const match=typeof raw?.id==='string'?raw.id.match(idPattern):null;
+    const lectureId=Number(raw?.lectureId);
+    if(!match||seen.has(raw.id)||!chapters.has(lectureId)||Number(match[1])>payload.questions.length)throw Error('私有题库包含无效或重复题目编号');
+    seen.add(raw.id);
+    const chapterName=chapters.get(lectureId);
+    const normalized=normalizeQuestion({...raw,category:chapterName},index);
+    const question=withMemoryKeywords({
+      ...normalized,
+      id:raw.id,
+      lectureId,
+      category:chapterName,
+      ...(raw.masteryEligible===false?{masteryEligible:false}:{})
+    },meta.id,raw.memoryKeywords);
+    (bank[lectureId]??=[]).push(question);
+  }
+  return bank;
+}

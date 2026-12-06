@@ -38,6 +38,10 @@ test('private progress sync requires a current grant for new events and deleted 
  const staleOps=diffProgress({}, {favoriteIds:['PRV-alpha-Q1']});
  const ignored=await mergeUserProgress(db,2,{ops:staleOps});
  assert.deepEqual(ignored.favoriteIds,[]);
+ sql.prepare('UPDATE PrivateBankGrants SET revoked_at=NULL WHERE user_id=? AND bank_id=?').run(2,'alpha');
+ const reauthorized=await mergeUserProgress(db,2,{ops:diffProgress({}, {favoriteIds:['PRV-alpha-Q1']})});
+ assert.deepEqual(reauthorized.favoriteIds,['PRV-alpha-Q1']);
+ assert.deepEqual(reauthorized.brushedIds,['L1-1','L1-2','PRV-alpha-Q1']);
  sql.prepare('DELETE FROM PrivateBanks WHERE bank_id=?').run('alpha');
  const ownerStale=await mergeUserProgress(db,1,{legacy:{brushedIds:['PRV-alpha-Q1','L1-3']}});
  assert.deepEqual(ownerStale.brushedIds,['L1-3']);

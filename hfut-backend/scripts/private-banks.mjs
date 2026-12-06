@@ -72,7 +72,8 @@ function prepareBank(bankId,file){
       else throw new Error('第 '+(index+1)+' 题缺少有效 lectureId，且无法按 category 匹配章节');
     }
     const id=raw.id===undefined||raw.id===null||raw.id===''?'PRV-'+bankId+'-Q'+(index+1):String(raw.id);
-    if(!new RegExp('^PRV-'+bankId+'-Q[1-9]\\d*$').test(id)||usedIds.has(id))throw new Error('第 '+(index+1)+' 题的 ID 不合法或重复：'+id);
+    const idPrefix='PRV-'+bankId+'-Q';
+    if(!id.startsWith(idPrefix)||!/^[1-9][0-9]*$/.test(id.slice(idPrefix.length))||usedIds.has(id))throw new Error('第 '+(index+1)+' 题的 ID 不合法或重复：'+id);
     usedIds.add(id);
     const normalized=normalizeQuestion({...raw,category:chapters.get(lectureId)},index);
     const memoryKeywords=Array.isArray(raw.memoryKeywords)

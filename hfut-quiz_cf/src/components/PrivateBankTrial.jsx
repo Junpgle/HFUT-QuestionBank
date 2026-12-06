@@ -5,13 +5,12 @@ import SmartLearning from './SmartLearning.jsx';
 import {PrivateBankUnlockGate} from './PrivateBankUnlockGate.jsx';
 import {QuestionCompare} from './QuestionCompare.jsx';
 import {DashboardSearchPanel} from './DashboardSearchPanel.jsx';
-import {defaultSearchFilters,searchQuestionBank} from '../utils/questionSearch';
-import {LockKeyhole,X,ChevronLeft,ChevronRight,Search} from 'lucide-react';
+import {LockKeyhole,X,ChevronLeft,ChevronRight} from 'lucide-react';
 import {api} from '../api.js';
 import {QuizQuestionPanel} from './QuizQuestionPanel.jsx';
 import {Markdown} from './Markdown';
 import {parsePrivateBank} from '../utils/privateBanks.js';
-import {answerTexts,recommendRelatedQuestions} from '../utils/questionSearch';
+import {answerTexts,recommendRelatedQuestions,defaultSearchFilters,searchQuestionBank} from '../utils/questionSearch';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
 
 const button='inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold disabled:opacity-40 dark:border-slate-700';
@@ -55,8 +54,8 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     setProgress(prev=>{const next={...prev,[id]:correct?'right':'wrong'};writeProgress(bank.bankId,uid,next);return next;});
   };
   const startLearning=()=>{unlockContext.current=null;dialog.current?.close();setLearning(true);};
-  const leaveLearning=()=>{setLearning(false);};
-  const unlockFromLearning=context=>{if(context)unlockContext.current=context;scrollToUnlock.current=true;setLearning(false);};
+  const leaveLearning=()=>{currentLearningId.current=null;unlockContext.current=null;setLearning(false);};
+  const unlockFromLearning=context=>{unlockContext.current=context&&typeof context.mode==='string'?context:{mode:'smart-learning',questionId:currentLearningId.current};scrollToUnlock.current=true;setLearning(false);};
   const load=async()=>{
     if(loading||rows.length)return;
     setLoading(true);setError('');

@@ -104,4 +104,4 @@ npm run private-banks -- enable --bank os-final
 - `POST /api/private-banks/redeem`：提交 `{ "code": "QB-..." }` 兑换。
 - `GET /api/private-banks/:bankId`：授权后读取完整题库。
 
-智能学习同步只接受当前账号仍有授权的私有题库，并验证题目 ID 与题库及题量匹配。普通刷题进度仍复用现有 `/api/sync-all`，不另建进度表。
+智能学习同步只接受当前账号仍有授权的私有题库，并验证题目 ID 的题库前缀。更新时请保留原题 ID；允许编号不连续，以便删除题目后仍能保留其他题目的学习记录。普通刷题进度仍复用现有 `/api/sync-all`，不另建进度表。

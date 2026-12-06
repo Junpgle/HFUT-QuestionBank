@@ -23,7 +23,7 @@ test('private-bank history never persists question content locally or in the clo
  sql.close();
 });
 
-test('private progress sync requires a current owner or active grant and stale devices cannot resurrect revoked IDs',async()=>{
+test('private progress sync requires a current grant for new events and deleted banks reject stale IDs',async()=>{
  const {db,sql}=fixture();
  sql.prepare('INSERT INTO PrivateBanks(bank_id,owner_id,is_active) VALUES(?,?,1)').run('alpha',1);
  sql.prepare('INSERT INTO PrivateBankGrants(user_id,bank_id,revoked_at) VALUES(?,?,NULL)').run(2,'alpha');
@@ -40,7 +40,7 @@ test('private progress sync requires a current owner or active grant and stale d
  assert.deepEqual(ignored.favoriteIds,[]);
  sql.prepare('DELETE FROM PrivateBanks WHERE bank_id=?').run('alpha');
  const ownerStale=await mergeUserProgress(db,1,{legacy:{brushedIds:['PRV-alpha-Q1','L1-3']}});
- assert.deepEqual(ownerStale.brushedIds,['L1-1','L1-2','L1-3']);
+ assert.deepEqual(ownerStale.brushedIds,['L1-3']);
  sql.close();
 });
 

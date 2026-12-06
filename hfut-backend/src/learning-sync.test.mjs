@@ -117,7 +117,8 @@ test('私有题库学习事件必须拥有授权且题目 ID 属于该题库',as
  const e=event(1401,{questionId:'PRV-alpha-Q1'});
  assert.equal((await f.post(1,'private-alpha',[e])).status,200);
  assert.equal((await f.get(1,'private-alpha')).body.events[0].questionId,e.questionId);
- assert.equal((await f.post(2,'private-alpha',[e])).status,200);\n assert.equal((await f.post(3,'private-alpha',[e])).status,400);
+ assert.equal((await f.post(2,'private-alpha',[e])).status,200);
+ assert.equal((await f.post(3,'private-alpha',[e])).status,400);
  assert.equal((await f.post(1,'private-alpha',[event(1402,{questionId:'PRV-beta-Q1'})])).status,400);
  assert.equal((await f.post(1,'private-alpha',[event(1403,{questionId:'PRV-beta-Q1'})])).status,400);
  f.sqlite.close();

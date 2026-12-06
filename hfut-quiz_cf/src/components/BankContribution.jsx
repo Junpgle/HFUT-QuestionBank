@@ -50,7 +50,7 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
     rows=Object.entries(bank).flatMap(([chapter,qs])=>qs.map(q=>({...q,category:q.category||chapter})));
    }else{
     if(!file)throw Error('请选择 JSON 文件或现有本地题库');
-    if(file.size>MAX_BANK_BYTES)throw Error('文件超过 5 MB，请压缩后重试');
+    if(file.size>MAX_BANK_BYTES)throw Error('文件超过 5 MB，请精简题库后重试');
     const raw=JSON.parse(await file.text());rows=Array.isArray(raw)?raw:raw?.questions;
    }
    setReport(inspectQuestions(rows));

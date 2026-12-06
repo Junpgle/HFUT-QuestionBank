@@ -62,6 +62,8 @@ test('privacy status outage falls back to local learning, keeps online banks ava
  await page.addInitScript(()=>{
   localStorage.setItem('auth_token','test-token');
   localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+  // 考前提醒会遮挡页面，这里视为已读。
+  localStorage.setItem('qbank_exam_reminder_dismissed','1');
  });
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;

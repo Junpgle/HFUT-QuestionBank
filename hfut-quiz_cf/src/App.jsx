@@ -1932,7 +1932,7 @@ function App() {
                         userId: currentUser?.id || 'guest',
                         exportType: 'progress',
                         scopeSubjectIds: chosenSubjects,
-                        scopeMode: isAll && excludedPrivateBankCount===0 ? 'all' : 'partial'
+                        scopeMode: isAll ? 'all' : 'partial'
                     },
                     payload: {
                         brushedIds: Array.from(new Set(scopeSnapshot.brushed)),
@@ -1940,7 +1940,7 @@ function App() {
                         masteredIds: Array.from(new Set(scopeSnapshot.mastered)),
                         wrongIds: Array.from(new Set(scopeSnapshot.wrong)),
                         favoriteIds: Array.from(new Set(scopeSnapshot.favorite)),
-                        history: dedupeAndSortHistory(scopeSnapshot.history)
+                        history: dedupeAndSortHistory(scopeSnapshot.history.map(sanitizePrivateHistoryEntry))
                     }
                 };
                 const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
@@ -1977,8 +1977,9 @@ function App() {
                         exportDate: new Date().toISOString(),
                         userId: currentUser?.id || 'guest',
                         exportType: 'bundle',
-                        scopeSubjectIds: chosenSubjects,
-                        scopeMode: isAll ? 'all' : 'partial'
+                        scopeSubjectIds: subjectList.map(s=>s.id),
+                        excludedPrivateBankCount,
+                        scopeMode: isAll && excludedPrivateBankCount===0 ? 'all' : 'partial'
                     },
                     subjects: subjectList.map(s => ({
                         id: s.id,

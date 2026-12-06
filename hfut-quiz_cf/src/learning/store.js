@@ -10,7 +10,15 @@ const key=(user,subject)=>String(user?.id??'guest')+':'+subject;
 const queues=new Map(), exchanges=new Map(), subscribers=new Map(), deletedSubjects=new Set();
 const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('qbank-learning-v1'):null;
 function notify(k){for(const cb of subscribers.get(k)||[])cb();}
-if(channel)channel.onmessage=e=>{if(typeof e.data==='string')notify(e.data);};
+if(channel)channel.onmessage=e=>{
+  if(typeof e.data==='string'){notify(e.data);return;}
+  if(e.data?.type==='deleted'&&typeof e.data.key==='string'){
+    deletedSubjects.add(e.data.key);
+    clearTimer(e.data.key);
+    known.delete(e.data.key);
+    notify(e.data.key);
+  }
+};
 export function subscribeLearning(user,subject,cb){const k=key(user,subject);if(!subscribers.has(k))subscribers.set(k,new Set());const set=subscribers.get(k);set.add(cb);return ()=>{set.delete(cb);if(!set.size)subscribers.delete(k);};}
 export function makeLearningEvent(kind,fields={},at=Date.now()){
   return {id:crypto.randomUUID(),kind,at,day:localDay(at),...fields};
@@ -162,6 +170,6 @@ export async function removeLearningSubject(user,subject){
   if(active)await active.catch(()=>{});
   clearTimer(k);
   known.delete(k);
-  await exclusive(k,async()=>{await db.removeItem(k);notify(k);channel?.postMessage(k);});
+  await exclusive(k,async()=>{await db.removeItem(k);notify(k);channel?.postMessage({type:'deleted',key:k});});
   return true;
 }

@@ -35,7 +35,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   };
   const db={
     prepare(sql){
-      return {bind(...args){
+      return {all:()=>({results:sqlite.prepare(sql).all().map(normalizeRow)}),bind(...args){
         return {
           first:()=>normalizeRow(sqlite.prepare(sql).get(...args)||null),
           all:()=>({results:sqlite.prepare(sql).all(...args).map(normalizeRow)}),
@@ -323,7 +323,7 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   const set=(uid,body)=>f.call('PUT','/api/private-banks/:bankId/listing',uid,{params:{bankId:'alpha'},body});
   const trial=uid=>f.call('GET','/api/private-banks/:bankId/trial',uid,{params:{bankId:'alpha'}});
   assert.equal((await trial(undefined)).status,404);
-  assert.deepEqual((await f.call('GET','/api/private-banks/catalog',undefined)).body.banks,[]);
+  {const hidden=await f.call('GET','/api/private-banks/catalog',undefined);assert.equal(hidden.status,200);assert.deepEqual(hidden.body.banks,[]);}
   assert.equal((await set(2,listing)).status,404);
   assert.equal((await set(1,listing)).status,200);
   const catalog=await f.call('GET','/api/private-banks/catalog',undefined);
@@ -342,7 +342,7 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   assert.equal((await f.readSession(2)).response.status,404);
   assert.equal((await set(1,{...listing,listed:false,trialEnabled:false})).status,200);
   assert.equal((await trial(undefined)).status,404);
-  assert.deepEqual((await f.call('GET','/api/private-banks/catalog',undefined)).body.banks,[]);
+  {const hidden=await f.call('GET','/api/private-banks/catalog',undefined);assert.equal(hidden.status,200);assert.deepEqual(hidden.body.banks,[]);}
   payload.questions.reverse();
   const revised={...body,version:3,crypto:await encryptPrivateBankPayload(payload,'alpha',3,f.publicJwk)};
   assert.equal((await f.call('PUT','/api/private-banks/:bankId',1,{params:{bankId:'alpha'},body:revised})).status,200);

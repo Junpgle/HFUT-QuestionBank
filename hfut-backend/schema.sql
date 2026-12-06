@@ -297,6 +297,8 @@ END;
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete
 BEFORE DELETE ON Users
 BEGIN
+  DELETE FROM LearningEvents WHERE subject IN (SELECT 'private-'||bank_id FROM PrivateBanks WHERE owner_id=OLD.id);
+  DELETE FROM LearningEvents WHERE user_id=OLD.id AND subject LIKE 'private-%';
   DELETE FROM PrivateBankGrants WHERE user_id=OLD.id;
   DELETE FROM PrivateBanks WHERE owner_id=OLD.id;
   DELETE FROM PrivateBankSessions WHERE user_id=OLD.id;

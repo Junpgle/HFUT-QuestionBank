@@ -1,13 +1,15 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {formatInviteTimestamp,groupInvites} from '../utils/privateBankInviteView.js';
 import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
 import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
-import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
+import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X,ChevronDown,History,Users,Settings2} from 'lucide-react';
 
-const dateText=value=>value?new Date(value).toLocaleString():'永久有效';
+const dateText=value=>value?formatInviteTimestamp(value):'永久有效';
+const inviteStatusLabel={active:'可兑换',used:'已用完',expired:'已过期',revoked:'已撤销'};
 export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank,onListingChanged}){
   const fileRef=useRef(null);
   const [uploadTarget,setUploadTarget]=useState(null);
@@ -15,9 +17,14 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
   const [manageBank,setManageBank]=useState(null);
+  const [manageTab,setManageTab]=useState('invites');
+  const [historyOpen,setHistoryOpen]=useState(false);
+  const [inviteNow,setInviteNow]=useState(()=>Date.now());
+  useEffect(()=>{if(!manageBank)return;setInviteNow(Date.now());const timer=setInterval(()=>setInviteNow(Date.now()),30000);return()=>clearInterval(timer);},[manageBank?.bankId]);
   const [listing,setListing]=useState(null);
   const [savingListing,setSavingListing]=useState(false);
   const [invites,setInvites]=useState([]);
+  const groupedInvites=groupInvites(invites,inviteNow);
   const [grants,setGrants]=useState([]);
   const [loadingManage,setLoadingManage]=useState(false);
   const [inviteType,setInviteType]=useState('dynamic');
@@ -123,7 +130,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     finally{setCreatingLocal(false);}
   };
   const openManage=async bank=>{
-    setManageBank(bank);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    setManageBank(bank);setManageTab('invites');setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
     try{
       const [inviteResult,grantResult,listingResult]=await Promise.all([
         api.getPrivateBankInvites(bank.bankId),
@@ -155,6 +162,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       api.getPrivateBankGrants(manageBank.bankId)
     ]);
     setInvites(inviteResult?.invites||[]);
+    setInviteNow(Date.now());
     setGrants(grantResult?.grants||[]);
   };
   const createInvite=async()=>{
@@ -180,6 +188,17 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     catch(err){setError(err.message||'撤销邀请码失败');}
     finally{setBusyId('');}
   };
+  const renderInvite=invite=><div key={invite.id} className="flex items-start justify-between gap-2 px-3 py-2.5">
+    <div className="min-w-0 flex-1 space-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <strong className="text-slate-800 dark:text-slate-100">{invite.type==='dynamic'?'动态单次码':'静态共享码'}</strong>
+        <span className={'rounded px-1.5 py-0.5 text-[10px] font-semibold '+(invite.status==='active'?'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{inviteStatusLabel[invite.status]}</span>
+        <span className="tabular-nums text-slate-600 dark:text-slate-300">已兑 {invite.usedCount??0}/{invite.maxUses??'不限'}{invite.status==='active'&&invite.maxUses!=null?' · 剩 '+Math.max(0,Number(invite.maxUses)-Number(invite.usedCount||0)):''}</span>
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] leading-5 text-slate-500 dark:text-slate-400"><span>创建：{formatInviteTimestamp(invite.createdAt)}</span><span>有效期：{dateText(invite.expiresAt)}</span>{invite.revokedAt&&<span>撤销：{formatInviteTimestamp(invite.revokedAt)}</span>}</div>
+    </div>
+    {invite.status==='active'&&<button type="button" onClick={()=>revokeInvite(invite)} disabled={busyId===invite.id} className="shrink-0 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销</button>}
+  </div>;
   const revokeGrant=async grant=>{
     if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？撤销后会立即阻止后续读取和云同步，但已同步的个人学习记录会保留，日后重新授权可继续；已经在对方打开页面中解密的题目无法远程回收。'))return;
     setBusyId('user-'+grant.userId);setError('');
@@ -262,15 +281,55 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           :<p className="px-3 py-4 text-center text-xs text-slate-400">{bankTab==='owned'?'还没有创建私有题库，可以从本地题库创建或上传 JSON。':'尚未解锁其他人分享的私有题库，输入邀请码即可解锁。'}</p>}
       </div>
     </div>
-    {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="私有题库管理">
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div><h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">管理私有题库</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{manageBank.name} · v{manageBank.version}</p></div>
-          <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
-        </div>
-        {loadingManage?<p className="py-8 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline animate-spin" size={16}/>正在读取管理信息…</p>:<>
-          {!listing&&<p className="mt-4 text-xs text-slate-500">展示设置暂不可用；邀请码生成、兑换及授权管理不受此项影响。</p>}
-          {listing&&<section className="mt-5 space-y-3 rounded-xl border border-indigo-100 p-4 dark:border-indigo-900/50">
+    {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="私有题库管理">
+      <div className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+        <header className="shrink-0 border-b border-slate-100 px-4 pt-4 dark:border-slate-800 sm:px-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0"><h3 className="text-base font-bold text-slate-800 dark:text-slate-100">管理私有题库</h3><p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{manageBank.name} · v{manageBank.version} · {manageBank.questionCount??0} 题</p></div>
+            <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950" aria-label="管理分类">
+            {[[ 'invites','邀请码',KeyRound,groupedInvites.active.length],['grants','已授权',Users,grants.length],['settings','展示设置',Settings2,null]].map(([id,label,Icon,count])=><button key={id} type="button" aria-pressed={manageTab===id} onClick={()=>setManageTab(id)} className={'flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-bold transition '+(manageTab===id?'bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={14} className="shrink-0"/><span>{label}</span>{count!==null&&<span className="tabular-nums">{count}</span>}</button>)}
+          </div>
+          <div className="h-3"/>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+          {loadingManage?<p className="py-8 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline animate-spin" size={16}/>正在读取管理信息…</p>:<>
+            {manageTab==='invites'&&<>
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={()=>setInviteType('dynamic')} aria-pressed={inviteType==='dynamic'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='dynamic'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>动态单次码</button>
+              <button type="button" onClick={()=>setInviteType('static')} aria-pressed={inviteType==='static'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='static'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>静态共享码</button>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:items-end">
+            {inviteType==='static'&&<label className="block text-xs text-slate-600 dark:text-slate-300">最多兑换人数（留空表示不限）<input type="number" min="1" max="10000" value={maxUses} onChange={event=>setMaxUses(event.target.value)} placeholder="不限" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>}
+            <label className="mt-3 block text-xs text-slate-600 dark:text-slate-300">有效期（留空表示永久有效）<input type="datetime-local" value={expiresAt} onChange={event=>setExpiresAt(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>
+            <button type="button" onClick={createInvite} disabled={creatingInvite} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"><KeyRound size={14}/>{creatingInvite?'正在生成…':inviteType==='dynamic'?'刷新动态邀请码':'生成静态邀请码'}</button>
+            </div>
+            {newCode&&<div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3 dark:border-emerald-900 dark:bg-slate-950">
+              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
+              <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm font-bold tracking-wider text-slate-800 dark:text-slate-100">{newCode}</code><button type="button" onClick={copyCode} className="shrink-0 rounded-lg bg-emerald-600 p-2 text-white" aria-label="复制邀请码"><Copy size={15}/></button></div>
+            </div>}
+          </div>
+          <section className="mt-3 space-y-2">
+            <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">可用邀请码 <span className="ml-1 text-xs font-medium text-slate-500">{groupedInvites.active.length}</span></h4><span className="text-[11px] text-slate-500">按创建时间倒序</span></div>
+            {groupedInvites.active.length?<div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">{groupedInvites.active.map(invite=>renderInvite(invite))}</div>:<p className="rounded-xl border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-500 dark:border-slate-700">暂无可用邀请码，可在上方生成。</p>}
+            <button type="button" aria-expanded={historyOpen} aria-controls="private-bank-invite-history" onClick={()=>setHistoryOpen(v=>!v)} className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-left text-xs font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300"><History size={15}/><span className="flex-1">历史邀请码 <span className="ml-1 text-slate-500">{groupedInvites.history.length}</span></span><span className="text-[11px] font-normal text-slate-500">已撤销 / 过期 / 用完</span><ChevronDown size={16} className={historyOpen?'rotate-180 transition-transform':'transition-transform'}/></button>
+            {historyOpen&&<div id="private-bank-invite-history" className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">{groupedInvites.history.length?groupedInvites.history.map(invite=>renderInvite(invite)):<p className="p-3 text-center text-xs text-slate-500">暂无历史记录</p>}</div>}
+          </section>
+            </>}
+            {manageTab==='grants'&&<>
+          <div className="space-y-2">
+            <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">已授权用户 · {grants.length}</h4>
+            {grants.length?<div className="space-y-2">{grants.map(grant=><div key={grant.userId} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">
+              <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{grant.username||('用户 '+grant.userId)}</p><p className="mt-0.5 text-[11px] text-slate-400">授权于 {dateText(grant.grantedAt)}</p></div>
+              <button type="button" onClick={()=>revokeGrant(grant)} disabled={busyId==='user-'+grant.userId} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销访问</button>
+            </div>)}</div>:<p className="text-xs text-slate-400">暂时没有其他用户解锁。</p>}
+          </div>
+            </>}
+            {manageTab==='settings'&&<>
+          {!listing&&<p className="text-xs text-slate-500">展示设置暂不可用；邀请码生成、兑换及授权管理不受此项影响。</p>}
+          {listing&&<section className="space-y-3 rounded-xl border border-indigo-100 p-4 dark:border-indigo-900/50">
             <h4 className="text-sm font-bold">展示与试用设置</h4>
             <label className="block text-xs">题库描述<textarea maxLength={300} value={listing.description} onChange={e=>setListing(v=>({...v,description:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700" rows={3}/></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.listed} onChange={e=>setListing(v=>({...v,listed:e.target.checked,trialEnabled:e.target.checked&&v.trialEnabled}))}/>在题库广场公开展示</label>
@@ -280,40 +339,14 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
             <p className="text-xs leading-relaxed text-slate-500">首次开启时按章节分散随机抽取 30 题（不足则为全部），抽取后永久固定，公开试用题可能被他人保存。关闭、重开或更新原题库均不更换快照，不提供重新抽取。其余正文始终需要授权。</p></>}
             <button type="button" disabled={savingListing} onClick={saveListing} className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{savingListing?'正在保存…':'保存展示设置'}</button>
           </section>}
-          <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
-            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">生成分享邀请码</h4>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={()=>setInviteType('dynamic')} aria-pressed={inviteType==='dynamic'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='dynamic'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>动态单次码</button>
-              <button type="button" onClick={()=>setInviteType('static')} aria-pressed={inviteType==='static'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='static'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>静态共享码</button>
-            </div>
-            {inviteType==='static'&&<label className="mt-3 block text-xs text-slate-600 dark:text-slate-300">最多兑换人数（留空表示不限）<input type="number" min="1" max="10000" value={maxUses} onChange={event=>setMaxUses(event.target.value)} placeholder="不限" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>}
-            <label className="mt-3 block text-xs text-slate-600 dark:text-slate-300">有效期（留空表示永久有效）<input type="datetime-local" value={expiresAt} onChange={event=>setExpiresAt(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>
-            <button type="button" onClick={createInvite} disabled={creatingInvite} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"><KeyRound size={14}/>{creatingInvite?'正在生成…':inviteType==='dynamic'?'刷新动态邀请码':'生成静态邀请码'}</button>
-            {newCode&&<div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3 dark:border-emerald-900 dark:bg-slate-950">
-              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
-              <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm font-bold tracking-wider text-slate-800 dark:text-slate-100">{newCode}</code><button type="button" onClick={copyCode} className="shrink-0 rounded-lg bg-emerald-600 p-2 text-white" aria-label="复制邀请码"><Copy size={15}/></button></div>
-            </div>}
-          </div>
-          <div className="mt-5">
-            <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">邀请码记录</h4>
-            {invites.length?<div className="space-y-2">{invites.map(invite=><div key={invite.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-              <div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{invite.type==='dynamic'?'动态单次码':'静态共享码'} · {invite.usedCount}/{invite.maxUses??'不限'}</p><p className="mt-1 text-[11px] text-slate-400">{dateText(invite.expiresAt)}{invite.revokedAt?' · 已撤销':''}</p></div>
-              {!invite.revokedAt&&<button type="button" onClick={()=>revokeInvite(invite)} disabled={busyId===invite.id} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销</button>}
-            </div>)}</div>:<p className="text-xs text-slate-400">还没有创建邀请码。</p>}
-          </div>
-          <div className="mt-5">
-            <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">已授权用户 · {grants.length}</h4>
-            {grants.length?<div className="space-y-2">{grants.map(grant=><div key={grant.userId} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-              <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{grant.username||('用户 '+grant.userId)}</p><p className="mt-1 text-[11px] text-slate-400">授权于 {dateText(grant.grantedAt)}</p></div>
-              <button type="button" onClick={()=>revokeGrant(grant)} disabled={busyId==='user-'+grant.userId} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销访问</button>
-            </div>)}</div>:<p className="text-xs text-slate-400">暂时没有其他用户解锁。</p>}
-          </div>
-        </>}
-        {error&&<p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{error}</p>}
-        <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-          <button type="button" onClick={deleteBank} disabled={busyId==='delete'} className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400"><Trash2 size={14}/>删除题库</button>
-          <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">完成</button>
+              <details className="mt-4 rounded-xl border border-red-200 p-3 dark:border-red-900/60"><summary className="cursor-pointer text-xs font-semibold text-red-600 dark:text-red-400">危险操作</summary><button type="button" onClick={deleteBank} disabled={busyId==='delete'} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400"><Trash2 size={14}/>删除题库</button></details>
+            </>}
+          </>}
         </div>
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+          <div className="min-w-0 flex-1 text-xs">{error?<p role="alert" className="break-words text-red-600 dark:text-red-400">{error}</p>:notice?<p role="status" className="break-words text-emerald-600 dark:text-emerald-400">{notice}</p>:null}</div>
+          <button type="button" onClick={()=>setManageBank(null)} className="shrink-0 rounded-lg bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">完成</button>
+        </footer>
       </div>
     </div>}
   </section>;

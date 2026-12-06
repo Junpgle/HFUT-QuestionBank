@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sanitizePrivatePractice,restorePrivatePractice} from './privatePracticeSession.js';
+const subject='private-a';
+const raw={subjectId:subject,version:2,mode:'quiz',questions:[{id:'PRV-a-Q1',question:'secret',options:['secret'],category:'secret'}],currentIndex:0,answerResults:{'PRV-a-Q1':'wrong'},selectedByQuestion:{'PRV-a-Q1':[1]},fillInputsByQuestion:{'PRV-a-Q1':['secret']}};
+test('私有练习续学只保存索引、结果及数字选项，不保存正文或输入文本',()=>{
+ const safe=sanitizePrivatePractice(raw,subject,2);
+ assert.deepEqual(safe.questions,[{id:'PRV-a-Q1'}]);
+ assert.deepEqual(safe.fillInputsByQuestion,{});
+ assert.equal(JSON.stringify(safe).includes('secret'),false);
+ assert.equal(sanitizePrivatePractice(raw,subject,3),null);
+ assert.equal(sanitizePrivatePractice({...raw,questions:[{id:'PRV-b-Q1'}]},subject,2),null);
+ assert.equal(restorePrivatePractice(safe,{questions:[]}),null);
+ assert.equal(restorePrivatePractice(safe,{questions:[{id:'PRV-a-Q1',type:'single'}]}).questions[0].type,'single');
+});

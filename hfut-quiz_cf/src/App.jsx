@@ -1,3 +1,4 @@
+import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
 import {filterTrialProgress} from './utils/privateBankTrialProgress.js';
 import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
@@ -194,6 +195,7 @@ function App() {
             setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!id.startsWith(prefix))));
             setHistory(previous=>previous.filter(item=>!String(item?.questionId||'').startsWith(prefix)));
             removeSubjectLastSession(subjectId).catch(()=>{});
+            clearPrivatePractice(currentUser?.id,subjectId);
             clearPrivateSubjectSession(currentUser,subjectId);
             removeLearningSubject(currentUser,subjectId).catch(error=>console.warn('清理已删除私有题库的本地学习记录失败',error));
             if(currentUser?.id){
@@ -350,13 +352,19 @@ function App() {
     const loadedSessionSubjectsRef = useRef(new Set());
     const mutatedSessionSubjectsRef = useRef(new Set());
     const sessionAutoSaveTimerRef = useRef(null);
-    const lastSession = selectedSubject ? (lastSessions[selectedSubject] || null) : null;
+    const [privatePracticeRevision,setPrivatePracticeRevision]=useState(0);
+    const privateLastSession=useMemo(()=>activePrivateBankSummary&&currentSubject?.privateBank&&bankStatus==='ready'
+        ?restorePrivatePractice(readPrivatePractice(currentUser?.id,selectedSubject,currentSubject.version),activePrivateBankSummary):null,
+        [activePrivateBankSummary,currentUser?.id,selectedSubject,currentSubject?.version,bankStatus,privatePracticeRevision]);
+    const lastSession = currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
 
     const setSubjectLastSession = (subjectId, session) => {
         if (!subjectId) return;
         if (String(subjectId).startsWith('private-')) {
-            removeSubjectLastSession(subjectId).catch(console.error);
-            setLastSessions(prev=>{const next={...prev};delete next[subjectId];return next;});
+            const version=privateSubjects.find(s=>s.id===subjectId)?.version;
+            if(session&&activePrivateBankSummary&&selectedSubject===subjectId)writePrivatePractice(currentUser?.id,subjectId,version,session);
+            else if(!session)clearPrivatePractice(currentUser?.id,subjectId);
+            setPrivatePracticeRevision(v=>v+1);
             return;
         }
         if (sessionAutoSaveTimerRef.current) {
@@ -531,15 +539,17 @@ function App() {
     const [currentMode, setCurrentMode] = useState('dashboard');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [privateActiveQuestion,setPrivateActiveQuestion]=useState(null);
+    const [privateQuestionError,setPrivateQuestionError]=useState('');
+    const [privateQuestionRetry,setPrivateQuestionRetry]=useState(0);
     const isQuestionMode=['quiz','memorize','mistakes','favorites'].includes(currentMode);
     const privateActiveQuestionId=questions[currentIndex]?.id;
     useEffect(()=>{
         if(!activePrivateBankProvider||!isQuestionMode||!privateActiveQuestionId){setPrivateActiveQuestion(null);return;}
-        let active=true;setPrivateActiveQuestion(null);
-        activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(active)setPrivateActiveQuestion(question);}).catch(()=>{if(active)setPrivateActiveQuestion(null);});
+        let active=true;setPrivateActiveQuestion(null);setPrivateQuestionError('');
+        activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(!question)throw new Error('题目不存在，请重新打开题库');if(active)setPrivateActiveQuestion(question);}).catch(error=>{if(active){setPrivateActiveQuestion(null);setPrivateQuestionError(error.message||'题目读取失败');}});
         return ()=>{active=false;};
-    },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId]);
-    const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?privateActiveQuestion:(questions[currentIndex]||null)):null;
+    },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId,privateQuestionRetry]);
+    const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});
@@ -1296,7 +1306,7 @@ function App() {
         if (hydrated) safeSet('app_custom_notes', customNotes);
     }, [customNotes, hydrated]);
     useEffect(() => {
-        if (!hydrated || !selectedSubject) return;
+        if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-')) return;
         if (loadedSessionSubjectsRef.current.has(selectedSubject)) return;
         let cancelled = false;
         const targetSubjectId = selectedSubject;
@@ -1316,7 +1326,7 @@ function App() {
     useEffect(() => {
         if (!hydrated) return;
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
-        if (!targetSubjectId || String(targetSubjectId).startsWith('private-')) return;
+        if (!targetSubjectId || (String(targetSubjectId).startsWith('private-')&&!activePrivateBankSummary)) return;
         if (!shouldPersistSession({ mode: currentMode, questions, currentIndex, answerResults })) return;
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
@@ -1342,7 +1352,7 @@ function App() {
                 sessionAutoSaveTimerRef.current = null;
             }
         };
-    }, [hydrated, selectedSubject, currentMode, questions, currentIndex, quizConfig, answerResults, selectedByQuestion, fillInputsByQuestion]);
+    }, [hydrated, selectedSubject, currentMode, questions, currentIndex, quizConfig, answerResults, selectedByQuestion, fillInputsByQuestion,activePrivateBankSummary,currentUser?.id,currentSubject?.version]);
     // 迁移旧缓存 (to subject-specific keys)
     useEffect(() => {
         (async () => {
@@ -2313,6 +2323,7 @@ function App() {
         setFavoriteIds(new Set());
         setHistory([]);
         setLastSessions({});
+        clearPrivatePractice(currentUser?.id);setPrivatePracticeRevision(v=>v+1);
         loadedSessionSubjectsRef.current.clear();
         mutatedSessionSubjectsRef.current.clear();
         
@@ -2365,7 +2376,7 @@ function App() {
     const resumeLastSession = () => {
         const session = lastSession;
         if (!session) return;
-        if(session.subjectId==='cql-hanzi'&&bankStatus!=='ready')return;
+        if((session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
         const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
         const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
         const restoredAnswers = {...session.answerResults};
@@ -2511,7 +2522,7 @@ function App() {
     const rankingCacheRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
-        if (!subjectId || subjectId.startsWith('custom_')) {
+        if (!subjectId || subjectId.startsWith('custom_') || subjectId.startsWith('private-')) {
             setWrongQuestionRanking([]);
             return;
         }
@@ -3832,7 +3843,7 @@ function App() {
                                 </div>
                             </div>
                             
-                            {!currentSubject?.isCustom && (
+                            {!currentSubject?.isCustom && !currentSubject?.privateBank && (
                                 <div onClick={() => {
                                     runTransition(() => {
                                         setCurrentMode('ranking');
@@ -3940,6 +3951,7 @@ function App() {
             className="h-screen flex items-center justify-center text-slate-400">题库为空</div>;
         const currentQ = currentQuestion;
         if (!currentQ) {
+            if(activePrivateBankProvider&&privateQuestionError)return <div className="h-screen flex flex-col items-center justify-center gap-4 px-4 text-sm text-slate-500"><p>{privateQuestionError}</p><button onClick={()=>setPrivateQuestionRetry(v=>v+1)} className="rounded-xl bg-indigo-600 px-4 py-2 text-white">重试</button><button onClick={exitToDashboard}>返回题库主页</button></div>;
             return <div className="h-screen flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div>;
         }
         const isQuiz = currentMode !== 'memorize';

@@ -1,7 +1,9 @@
+import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
+import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {StudyTimeReport} from './components/StudyTimeReport';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {FullscreenButton} from './components/FullscreenButton';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import {
   ChevronLeft, Calendar, CheckCircle, XCircle, Clock, ArrowRight, BookOpen,
@@ -90,7 +92,18 @@ function Report() {
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
   const [customSubjects, setCustomSubjects] = useState([]);
-  const allSubjects = useMemo(() => [...(currentUser?SUBJECTS:[]), ...customSubjects], [currentUser,customSubjects]);
+  const [privateSubjects,setPrivateSubjects]=useState([]);
+  const [privateReport,setPrivateReport]=useState(null);
+  const [privateReportError,setPrivateReportError]=useState('');
+  const [privateReportLoading,setPrivateReportLoading]=useState(false);
+  const privateWorker=useRef(null),privateRequest=useRef(0);
+  const allSubjects = useMemo(() => [...(currentUser?SUBJECTS:[]), ...customSubjects,...privateSubjects], [currentUser,customSubjects,privateSubjects]);
+  useEffect(()=>{
+    if(!currentUser?.id)return;
+    let active=true;
+    api.getPrivateBanks().then(result=>{if(active)setPrivateSubjects((result?.banks||[]).map(normalizePrivateBankMetadata).filter(Boolean));}).catch(()=>{});
+    return ()=>{active=false;};
+  },[currentUser?.id]);
   const [customBanks, setCustomBanks] = useState({});
   const [extraBanks,setExtraBanks]=useState({});
 
@@ -115,6 +128,29 @@ function Report() {
 
   const [selectedDate, setSelectedDate] = useState(null);
   const [viewingQuestion, setViewingQuestion] = useState(null);
+  useEffect(()=>{
+    privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;
+    setPrivateReport(null);setPrivateReportError('');setPrivateReportLoading(false);setViewingQuestion(null);
+    return ()=>{privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;};
+  },[selectedSubject]);
+  const loadPrivateReport=async()=>{
+    const subject=privateSubjects.find(s=>s.id===selectedSubject);
+    if(!subject||privateReportLoading)return;
+    const request=++privateRequest.current;
+    let worker;
+    setPrivateReportError('');setPrivateReportLoading(true);
+    try{
+      worker=createPrivateBankWorker(subject.bankId);
+      privateWorker.current?.dispose();privateWorker.current=worker;
+      const session=await worker.createReadSession();
+      const response=await api.getPrivateBankSession(subject.bankId,{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey});
+      const summary=await worker.load(response);
+      if(request===privateRequest.current)setPrivateReport(summary);
+    }catch(error){
+      worker?.dispose();
+      if(request===privateRequest.current){privateWorker.current=null;setPrivateReportError(error.message||'私有题库详情读取失败');}
+    }finally{if(request===privateRequest.current)setPrivateReportLoading(false);}
+  };
 
   // 评论与解析相关
   const [userExplanations, setUserExplanations] = useState({});
@@ -578,9 +614,15 @@ function Report() {
     }
   };
 
-  const openQuestion = (qid) => {
+  const openQuestion = async (qid) => {
     const normalized = normalizeQuestionId(qid);
-    const q = getQuestionDetails(normalized);
+    let q;
+    if(String(normalized).startsWith('PRV-')){
+      if(!privateReport||!privateWorker.current){alert('请先加载私有题库章节与题目详情');return;}
+      const request=privateRequest.current;
+      try{q=await privateWorker.current.getQuestion(normalized);}catch(error){if(request===privateRequest.current)alert(error.message);return;}
+      if(request!==privateRequest.current)return;
+    }else q=getQuestionDetails(normalized);
     if (!q) {
       alert('题库中未找到该题（当前可能尚未加载完整）');
       return;
@@ -818,11 +860,11 @@ function Report() {
 
   const currentSubjectObj = allSubjects.find((sub) => sub.id === selectedSubject);
 
-  const activeBank = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeBank = selectedSubject?.startsWith('private-')?{}:currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (customBanks[selectedSubject] || {})
     : (selectedSubject === 'maogai' ? maogaiBank : selectedSubject === 'hgdmy-maogai' ? hgdmyMaogaiBank : selectedSubject === 'english-culture' ? englishCultureBank : selectedSubject === RELICS_SUBJECT_ID ? culturalRelicsBank : innovationBank);
 
-  const activeChapters = currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeChapters = selectedSubject?.startsWith('private-')?(privateReport?.chapters||[]):currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (currentSubjectObj?.lectures || [])
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
@@ -956,9 +998,11 @@ function Report() {
         <div>
           <h3 className="text-slate-500 font-bold text-sm mb-3 ml-1 dark:text-slate-400">{currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 章节统计</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {selectedSubject?.startsWith('private-')&&!privateReport&&<div className="col-span-full rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800"><p className="mb-2 text-slate-500">已刷 {activeBrushed.size} / {currentSubjectObj?.questionCount??'—'} 题。章节与题目详情需授权加载，不影响现有统计。</p><button type="button" disabled={privateReportLoading||!currentSubjectObj} onClick={loadPrivateReport} className="rounded-xl bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">{privateReportLoading?'正在安全加载…':'加载章节与题目详情'}</button>{privateReportError&&<p role="alert" className="mt-2 text-red-600">{privateReportError}</p>}</div>}
             {activeChapters.map((l) => {
-              const total = activeBank[l.id]?.length || 0;
+              const total = privateReport&&selectedSubject?.startsWith('private-')?l.count:(activeBank[l.id]?.length || 0);
               const done = [...activeBrushed].filter((id) => {
+                if(selectedSubject?.startsWith('private-'))return privateReport?.questions.some(q=>q.id===id&&Number(q.lectureId)===Number(l.id));
                 if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank||selectedSubject?.startsWith('custom_')) {
                   const qDetails = getQuestionDetails(id);
                   return qDetails && qDetails.category === l.name;
@@ -1001,9 +1045,9 @@ function Report() {
                   {h.action === 'memorize' ? <Eye size={18} className="text-purple-500 dark:text-purple-400" /> : (h.isCorrect ? <CheckCircle size={18} className="dark:text-green-400" /> : <XCircle size={18} className="dark:text-red-400" />)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-slate-800 line-clamp-2 dark:text-slate-200">{safeText(h.questionTitle)}</div>
+                  <div className="text-sm font-medium text-slate-800 line-clamp-2 dark:text-slate-200">{safeText(h.questionTitle)||(String(h.questionId).startsWith('PRV-')?'私有题库 · '+String(h.questionId).split('-Q').at(-1)+' 号题':'题目')}</div>
                   <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    {h.action === 'answer' && <span className={`px-1.5 py-0.5 rounded border ${h.isCorrect ? 'bg-green-50 border-green-200 text-green-700 dark:bg-green-950/20 dark:border-green-900/30 dark:text-green-400' : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/30 dark:text-red-400'}`}>选 {safeText(h.userAnswer)}</span>}
+                    {h.action === 'answer' && <span className={`px-1.5 py-0.5 rounded border ${h.isCorrect ? 'bg-green-50 border-green-200 text-green-700 dark:bg-green-950/20 dark:border-green-900/30 dark:text-green-400' : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/30 dark:text-red-400'}`}>{String(h.questionId).startsWith('PRV-')?(h.isCorrect?'答对':'答错'):'选 '+safeText(h.userAnswer)}</span>}
                     {h.action === 'memorize' && <span className="text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-100 dark:bg-purple-950/20 dark:border-purple-900/30 dark:text-purple-400">背题模式</span>}
                     <span className="ml-auto text-slate-400 dark:text-slate-500">{formatDate(h.timestamp).split(' ')[1]}</span>
                   </div>

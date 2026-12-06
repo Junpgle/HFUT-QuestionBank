@@ -31,6 +31,7 @@ const exportSections={
  preferences:['AccountLearningPreferences','mode,share_stats,updated_at','user_id'],
  presence:['UserPresence','last_seen','user_id'],
  bankContributions:['BankContributions','id,name,contributor,question_count,payload,status,pr_number,created_at,updated_at','user_id'],
+ privateBankGrants:['PrivateBankGrants','bank_id,invite_id,granted_at,revoked_at','user_id'],
  corrections:['QuestionCorrections','id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at','user_id']
 };
 export const accountExportSections=Object.keys(exportSections);

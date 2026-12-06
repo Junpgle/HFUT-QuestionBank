@@ -19,7 +19,9 @@ export function privateBankIdFromSubject(subject){
 export function privateBankQuestionBelongs(subject,questionId){
   const bankId=privateBankIdFromSubject(subject);
   if(!bankId||typeof questionId!=='string')return false;
-  return new RegExp('^PRV-'+bankId+'-Q[1-9]\\d*
+  const prefix='PRV-'+bankId+'-Q';
+  return questionId.startsWith(prefix)&&/^[1-9][0-9]*$/.test(questionId.slice(prefix.length));
+}
 export async function hashPrivateInviteCode(code){
   const bytes=new TextEncoder().encode(String(code||''));
   const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);

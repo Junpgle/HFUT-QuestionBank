@@ -40,7 +40,7 @@ export function parsePrivateBank(payload,subject){
   for(const [index,raw] of payload.questions.entries()){
     const match=typeof raw?.id==='string'?raw.id.match(idPattern):null;
     const lectureId=Number(raw?.lectureId);
-    if(!match||seen.has(raw.id)||!chapters.has(lectureId)||Number(match[1])>payload.questions.length)throw Error('私有题库包含无效或重复题目编号');
+    if(!match||seen.has(raw.id)||!chapters.has(lectureId))throw Error('私有题库包含无效或重复题目编号');
     seen.add(raw.id);
     const chapterName=chapters.get(lectureId);
     const normalized=normalizeQuestion({...raw,category:chapterName},index);

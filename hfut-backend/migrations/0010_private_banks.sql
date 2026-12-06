@@ -55,3 +55,9 @@ WHEN NOT EXISTS(SELECT 1 FROM Users WHERE id=NEW.user_id AND email_verified=1)
 BEGIN
   SELECT RAISE(ABORT,'account not active');
 END;
+
+CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete
+BEFORE DELETE ON Users
+BEGIN
+  DELETE FROM PrivateBankGrants WHERE user_id=OLD.id;
+END;

@@ -42,15 +42,28 @@
 
 `hfut-quiz_cf/src/utils/privateBankCrypto.js`
 
-Worker 私钥必须配置为 Cloudflare Worker 的不可导出 Secret Key 绑定：
+首次部署或轮换密钥时，在 `hfut-backend` 目录运行：
+
+```bash
+npm run private-bank-key
+```
+
+脚本会生成 P-256 密钥对、更新前端固定公钥，并将 PKCS#8 私钥的 Base64 内容写入已被 Git 忽略的 `private-bank-ecdh-private-key.txt`。提交前端公钥变更后，再把私钥写入 Cloudflare Worker Secret：
+
+```bash
+cat private-bank-ecdh-private-key.txt | npx wrangler secret put QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY
+rm -f private-bank-ecdh-private-key.txt
+```
+
+Worker Secret 配置：
 
 - 绑定名：`QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY`
-- 类型：`secret_key`
-- 格式：`pkcs8`
-- 算法：`{ "name": "ECDH", "namedCurve": "P-256" }`
-- 用途：`["deriveBits"]`
+- 类型：`secret_text`
+- 内容：PKCS#8 DER 私钥的 Base64 字符串
+- 算法：P-256 ECDH
+- Worker 运行时使用 WebCrypto 导入为不可导出的 CryptoKey，仅允许 `deriveBits`
 
-前端固定公钥和 Worker 私钥必须来自同一密钥对。不要把私钥写入仓库、`wrangler.toml`、普通 Worker vars 或前端代码。轮换服务端密钥前，必须先用旧密钥为所有题库重新封装内容密钥，再同步更新前端公钥；否则旧题库将无法读取。
+**绝对不要**把私钥文件、Base64 私钥、终端输出或任何私钥内容提交到 Git，也不要放入 `wrangler.toml`、普通 Worker vars 或前端代码。前端固定公钥和 Worker 私钥必须来自同一密钥对。轮换服务端密钥前，必须先用旧密钥为所有题库重新封装内容密钥，再同步更新前端公钥；否则旧题库将无法读取。
 
 ## 数据库与部署
 

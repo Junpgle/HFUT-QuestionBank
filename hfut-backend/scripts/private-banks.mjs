@@ -11,6 +11,7 @@ const BACKEND_DIR=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const DATABASE='hfut-db';
 const MAX_BYTES=1_750_000;
 const BANK_ID=/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
+const API_BASE=(process.env.QBANK_API_BASE||'https://worker.junpgle.me/api').replace(/\\/+$/,'');
 const quote=value=>"'"+String(value).replace(/'/g,"''")+"'";
 
 function parseFlags(values){
@@ -27,6 +28,21 @@ function requireValue(flags,key){
   const value=flags[key];
   if(typeof value!=='string'||!value.trim())throw new Error('缺少参数 --'+key);
   return value.trim();
+}
+async function assertPrivateWriteBudget(){
+  let response;
+  try{
+    response=await fetch(API_BASE+'/resource-status',{cache:'no-store'});
+  }catch(error){
+    throw new Error('无法确认当前资源用量，已取消写入以避免超额费用：'+error.message);
+  }
+  if(!response.ok)throw new Error('资源监控暂时不可用（HTTP '+response.status+'），已取消写入');
+  const state=await response.json();
+  if(state.monitorReady!==true)throw new Error('资源监控尚未就绪，已取消写入；请等待资源监控完成首次检查');
+  const ratio=Math.max(Number(state.actualRatio)||0,Number(state.projectedRatio)||0);
+  if(Number(state.level)>=1||ratio>=0.78){
+    throw new Error('资源用量已接近 80% 保护线，私有题库管理写入已暂停；不会继续产生 D1 写入');
+  }
 }
 function runSql(sql){
   const dir=mkdtempSync(join(tmpdir(),'qbank-private-bank-'));
@@ -120,7 +136,8 @@ function splitUtf8Chunks(value,maxBytes=24000){
   }
   return chunks;
 }
-function upload(flags){
+async function upload(flags){
+  await assertPrivateWriteBudget();
   const bank=prepareBank(requireValue(flags,'id'),requireValue(flags,'file'));
   const uploadId=randomUUID();
   const chunks=splitUtf8Chunks(bank.payloadJson);
@@ -148,7 +165,8 @@ function upload(flags){
   runSql(statements.join('\n'));
   console.log('已上传私有题库：'+bank.name+'（'+bank.bankId+'），共 '+bank.questionCount+' 题，'+bank.payloadBytes+' 字节。');
 }
-function createInvite(flags){
+async function createInvite(flags){
+  await assertPrivateWriteBudget();
   const bankId=requireValue(flags,'bank');
   if(!BANK_ID.test(bankId))throw new Error('--bank 格式不正确');
   const maxUses=flags['max-uses']===undefined?null:Number(flags['max-uses']);
@@ -168,20 +186,23 @@ function createInvite(flags){
   console.log('邀请码已创建（只显示这一次，请妥善保存）：\n'+code);
   console.log('题库：'+bankId+'；兑换次数：'+(maxUses===null?'不限':maxUses)+'；过期时间：'+(expiresAt||'永不过期'));
 }
-function revokeInvite(flags){
+async function revokeInvite(flags){
+  await assertPrivateWriteBudget();
   const code=requireValue(flags,'code').replace(/\s+/g,'').toUpperCase();
   if(!/^QB-[A-F0-9]{32}$/.test(code))throw new Error('邀请码格式不正确');
   const hash=createHash('sha256').update(code).digest('hex');
   runSql('UPDATE PrivateInviteCodes SET revoked_at=CURRENT_TIMESTAMP WHERE code_hash='+quote(hash)+' AND revoked_at IS NULL;');
   console.log('已提交邀请码撤销操作。');
 }
-function revokeUser(flags){
+async function revokeUser(flags){
+  await assertPrivateWriteBudget();
   const bankId=requireValue(flags,'bank'),userId=Number(requireValue(flags,'user-id'));
   if(!BANK_ID.test(bankId)||!Number.isSafeInteger(userId)||userId<=0)throw new Error('--bank 或 --user-id 不合法');
   runSql('UPDATE PrivateBankGrants SET revoked_at=CURRENT_TIMESTAMP WHERE bank_id='+quote(bankId)+' AND user_id='+userId+' AND revoked_at IS NULL;');
   console.log('已提交用户私有题库权限撤销操作。');
 }
-function setBankActive(flags,active){
+async function setBankActive(flags,active){
+  await assertPrivateWriteBudget();
   const bankId=requireValue(flags,'bank');
   if(!BANK_ID.test(bankId))throw new Error('--bank 格式不正确');
   runSql('UPDATE PrivateBanks SET is_active='+ (active?1:0)+',updated_at=CURRENT_TIMESTAMP WHERE bank_id='+quote(bankId)+';');
@@ -209,18 +230,19 @@ function help(){
   ].join('\n'));
 }
 
-try{
+async function main(){
   const command=process.argv[2];
   const flags=parseFlags(process.argv.slice(3));
-  if(command==='upload')upload(flags);
-  else if(command==='invite')createInvite(flags);
-  else if(command==='revoke-invite')revokeInvite(flags);
-  else if(command==='revoke-user')revokeUser(flags);
-  else if(command==='disable')setBankActive(flags,false);
-  else if(command==='enable')setBankActive(flags,true);
+  if(command==='upload')await upload(flags);
+  else if(command==='invite')await createInvite(flags);
+  else if(command==='revoke-invite')await revokeInvite(flags);
+  else if(command==='revoke-user')await revokeUser(flags);
+  else if(command==='disable')await setBankActive(flags,false);
+  else if(command==='enable')await setBankActive(flags,true);
   else if(command==='list')listBanks();
   else help();
-}catch(error){
+}
+main().catch(error=>{
   console.error('操作失败：'+error.message);
   process.exitCode=1;
-}
+});

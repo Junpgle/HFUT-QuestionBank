@@ -8,13 +8,15 @@ import {getBankCacheKey} from '../config/quizConfig';
 import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
 
 const dateText=value=>value?new Date(value).toLocaleString():'永久有效';
-export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank}){
+export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank,onListingChanged}){
   const fileRef=useRef(null);
   const [uploadTarget,setUploadTarget]=useState(null);
   const [uploading,setUploading]=useState(false);
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
   const [manageBank,setManageBank]=useState(null);
+  const [listing,setListing]=useState(null);
+  const [savingListing,setSavingListing]=useState(false);
   const [invites,setInvites]=useState([]);
   const [grants,setGrants]=useState([]);
   const [loadingManage,setLoadingManage]=useState(false);
@@ -121,16 +123,30 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     finally{setCreatingLocal(false);}
   };
   const openManage=async bank=>{
-    setManageBank(bank);setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    setManageBank(bank);setListing(null);setNewCode('');setError('');setNotice('');setLoadingManage(true);
     try{
-      const [inviteResult,grantResult]=await Promise.all([
+      const [inviteResult,grantResult,listingResult]=await Promise.all([
         api.getPrivateBankInvites(bank.bankId),
-        api.getPrivateBankGrants(bank.bankId)
+        api.getPrivateBankGrants(bank.bankId),
+        api.getPrivateBankListing(bank.bankId)
       ]);
+      setListing({...listingResult.listing,description:bank.description||''});
       setInvites(inviteResult?.invites||[]);
       setGrants(grantResult?.grants||[]);
     }catch(err){setError(err.message||'读取题库管理信息失败');}
     finally{setLoadingManage(false);}
+  };
+  const saveListing=async()=>{
+    if(!manageBank||!listing||savingListing)return;
+    setSavingListing(true);setError('');
+    try{
+      const result=await api.savePrivateBankListing(manageBank.bankId,listing);
+      const updated={...manageBank,description:result.description};
+      setManageBank(updated);setListing({...result.listing,description:result.description});
+      onUnlockPrivateBank?.(updated);onListingChanged?.();
+      setNotice('展示与试用设置已保存');
+    }catch(err){setError(err.message||'保存展示设置失败');}
+    finally{setSavingListing(false);}
   };
   const refreshManage=async()=>{
     if(!manageBank)return;
@@ -179,7 +195,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       setManageBank(null);setInvites([]);setGrants([]);
       onChange?.(manageBank.id,false);
       onUnlockPrivateBank?.({...manageBank,deleted:true});
-      setNotice('题库已删除。');
+      setNotice('题库已删除。');onListingChanged?.();
     }catch(err){setError(err.message||'删除题库失败');}
     finally{setBusyId('');}
   };
@@ -214,7 +230,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     <div className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300"><LockKeyhole size={20}/></div>
-        <div className="min-w-0"><h2 className="text-base font-bold text-slate-800 dark:text-slate-100">私有题库</h2><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">仅自己和获得授权的用户可见，题库正文加密存储与传输。</p></div>
+        <div className="min-w-0"><h2 className="text-base font-bold text-slate-800 dark:text-slate-100">私有题库</h2><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">默认仅自己和授权用户可见；可主动开启广场展示及固定题目试用。</p></div>
       </div>
       <button type="button" onClick={()=>chooseFile(null)} disabled={uploading||creatingLocal} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300"><Upload size={14}/>上传 JSON</button>
     </div>
@@ -253,6 +269,16 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
         </div>
         {loadingManage?<p className="py-8 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline animate-spin" size={16}/>正在读取管理信息…</p>:<>
+          {listing&&<section className="mt-5 space-y-3 rounded-xl border border-indigo-100 p-4 dark:border-indigo-900/50">
+            <h4 className="text-sm font-bold">展示与试用设置</h4>
+            <label className="block text-xs">题库描述<textarea maxLength={300} value={listing.description} onChange={e=>setListing(v=>({...v,description:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700" rows={3}/></label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.listed} onChange={e=>setListing(v=>({...v,listed:e.target.checked,trialEnabled:e.target.checked&&v.trialEnabled}))}/>在题库广场公开展示</label>
+            {listing.listed&&<><label className="block text-xs">公开创建者署名<input maxLength={60} value={listing.creatorLabel} onChange={e=>setListing(v=>({...v,creatorLabel:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700"/></label>
+            <label className="block text-xs">邀请码获取说明<textarea maxLength={300} value={listing.contact} onChange={e=>setListing(v=>({...v,contact:e.target.value}))} placeholder="请联系某某获取邀请码（该说明将公开）" className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700" rows={2}/></label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.trialEnabled} onChange={e=>setListing(v=>({...v,trialEnabled:e.target.checked}))}/>开放固定前 30 题免费试用</label>
+            <p className="text-xs leading-relaxed text-slate-500">首次开启时固定前 30 题（不足则为全部），公开试用题可能被他人保存。关闭、重开或更新原题库均不更换快照。其余正文始终需要授权。</p></>}
+            <button type="button" disabled={savingListing} onClick={saveListing} className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{savingListing?'正在保存…':'保存展示设置'}</button>
+          </section>}
           <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">生成分享邀请码</h4>
             <div className="mt-3 flex flex-wrap gap-2">

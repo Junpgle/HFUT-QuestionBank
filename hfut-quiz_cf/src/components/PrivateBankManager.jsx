@@ -275,8 +275,8 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.listed} onChange={e=>setListing(v=>({...v,listed:e.target.checked,trialEnabled:e.target.checked&&v.trialEnabled}))}/>在题库广场公开展示</label>
             {listing.listed&&<><label className="block text-xs">公开创建者署名<input maxLength={60} value={listing.creatorLabel} onChange={e=>setListing(v=>({...v,creatorLabel:e.target.value}))} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700"/></label>
             <label className="block text-xs">邀请码获取说明<textarea maxLength={300} value={listing.contact} onChange={e=>setListing(v=>({...v,contact:e.target.value}))} placeholder="请联系某某获取邀请码（该说明将公开）" className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-2 dark:border-slate-700" rows={2}/></label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.trialEnabled} onChange={e=>setListing(v=>({...v,trialEnabled:e.target.checked}))}/>开放固定前 30 题免费试用</label>
-            <p className="text-xs leading-relaxed text-slate-500">首次开启时固定前 30 题（不足则为全部），公开试用题可能被他人保存。关闭、重开或更新原题库均不更换快照。其余正文始终需要授权。</p></>}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={listing.trialEnabled} onChange={e=>setListing(v=>({...v,trialEnabled:e.target.checked}))}/>开放固定 30 题免费试用</label>
+            <p className="text-xs leading-relaxed text-slate-500">首次开启时按章节分散随机抽取 30 题（不足则为全部），抽取后永久固定，公开试用题可能被他人保存。关闭、重开或更新原题库均不更换快照，不提供重新抽取。其余正文始终需要授权。</p></>}
             <button type="button" disabled={savingListing} onClick={saveListing} className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{savingListing?'正在保存…':'保存展示设置'}</button>
           </section>}
           <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">

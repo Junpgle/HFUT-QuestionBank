@@ -411,6 +411,8 @@ export function registerPrivateBankRoutes(app){
   app.post('/api/private-banks/:bankId/session',async c=>{
     const uid=c.get('user')?.id,bankId=c.req.param('bankId');
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
     if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
     let body;
     try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}

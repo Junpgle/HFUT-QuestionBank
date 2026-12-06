@@ -2,13 +2,20 @@ import {useMemo,useState} from 'react';
 import {memoryLevel,recallProbability,dayStart,localDay,DAY} from '../learning/scheduler';
 const labels={new:'未学习',weak:'待巩固 / 薄弱',learning:'巩固中',stable:'记忆稳定',long:'长期记忆'};
 const colors={new:'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200',weak:'bg-rose-600 text-white',learning:'bg-amber-400 text-slate-950',stable:'bg-emerald-500 text-slate-950',long:'bg-emerald-800 text-white'};
-export default function MemoryReport({ids,cards,activity,bank,now,exam,onPractice}){
+export default function MemoryReport({ids,cards,activity,bank,now,exam,onPractice,getQuestion}){
   const [filter,setFilter]=useState('all'),[selected,setSelected]=useState(null),[page,setPage]=useState(0);
+  const [detailQuestion,setDetailQuestion]=useState(null);
+  useEffect(()=>{
+    if(!selected||!getQuestion){setDetailQuestion(null);return;}
+    let active=true;setDetailQuestion(null);
+    getQuestion(selected).then(question=>{if(active)setDetailQuestion(question);}).catch(()=>{if(active)setDetailQuestion(null);});
+    return ()=>{active=false;};
+  },[selected,getQuestion]);
   const entries=useMemo(()=>ids.map((id,i)=>({id,i,level:memoryLevel(cards[id],now),category:bank.get(id)?.category||'未分类'})),[ids,cards,bank,now]);
   const groups=Object.fromEntries(Object.keys(labels).map(k=>[k,entries.filter(e=>e.level===k).length]));
   const visible=entries.filter(e=>filter==='all'||e.level===filter);
   const currentPage=Math.min(page,Math.max(0,Math.ceil(visible.length/120)-1));
-  const detail=selected&&bank.get(selected);
+  const detail=selected?(getQuestion?detailQuestion:bank.get(selected)):null;
   const card=selected&&cards[selected];
   const expired=dayStart(exam)+DAY<=now;
   const estimated=ids.reduce((n,id)=>n+(recallProbability(cards[id],dayStart(exam)+DAY/2)||0),0)/Math.max(1,ids.length);
@@ -29,6 +36,7 @@ export default function MemoryReport({ids,cards,activity,bank,now,exam,onPractic
       <div className="grid grid-cols-8 sm:grid-cols-12 gap-1.5">{visible.slice(currentPage*120,(currentPage+1)*120).map(e=><button key={e.id} title={e.id+' '+labels[e.level]} aria-label={'第'+(e.i+1)+'题 '+labels[e.level]} aria-pressed={selected===e.id} onClick={()=>setSelected(e.id)} className={'rounded-md min-h-9 text-xs font-bold '+colors[e.level]+(selected===e.id?' ring-2 ring-indigo-600 ring-offset-1':'')}>{e.i+1}</button>)}</div>
       {visible.length>120&&<div className="flex justify-between items-center mt-3 text-sm"><button disabled={!currentPage} className="disabled:opacity-30" onClick={()=>setPage(currentPage-1)}>上一页</button><span>{currentPage+1}/{Math.ceil(visible.length/120)}</span><button disabled={(currentPage+1)*120>=visible.length} className="disabled:opacity-30" onClick={()=>setPage(currentPage+1)}>下一页</button></div>}
       {!visible.length&&<p className="text-sm text-slate-500">当前分类暂无题目</p>}
+      {selected&&!detail&&getQuestion&&<p className="mt-3 text-xs text-slate-500">正在从私密题库读取题目…</p>}
       {detail&&<div className="mt-3 border rounded-xl p-3 dark:border-slate-700 space-y-2"><p className="text-xs text-slate-500">{selected} · {labels[memoryLevel(card,now)]}</p><p className="font-medium">{detail.question}</p><p className="text-sm">预计记忆率：{card?.stability?Math.round(100*recallProbability(card,now))+'%':'暂无'} · 下次复习：{card?card.phase==='review'?new Date(card.due).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'}):'短时强化 '+(card.strengthCount||0)+'/3':'未安排'}</p><p className="text-xs text-slate-500">检测 {card?.reps||0} 次 · 跨期遗忘 {card?.lapses||0} 次</p><button className="text-indigo-600 dark:text-indigo-300 font-bold text-sm" onClick={()=>onPractice(selected)}>{card?'立即强化':'学习此题'}</button></div>}
     </div>
   </section>;

@@ -1,3 +1,5 @@
+import {filterTrialProgress} from './utils/privateBankTrialProgress.js';
+import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
@@ -49,7 +51,7 @@ import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.jsx';
-import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject} from './learning/store';
+import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
 import {clearPrivateSubjectSession} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
@@ -262,6 +264,8 @@ function App() {
     const [privateBankSummary,setPrivateBankSummary]=useState(null);
     const [privateBankProvider,setPrivateBankProvider]=useState(null);
     const privateBankWorkerRef=useRef(null);
+    const pendingTrialResumeRef=useRef(null);
+    const [trialLearningResume,setTrialLearningResume]=useState(null);
     const selectedSubjectRef=useRef(selectedSubject);
     selectedSubjectRef.current=selectedSubject;
     const activePrivateBankSummary=selectedSubject?.startsWith('private-')&&privateBankSummary?.bankId===selectedSubject.slice(8)?privateBankSummary:null;
@@ -2417,6 +2421,57 @@ function App() {
             setSearchResults(results);setShowSearchResults(true);
         }catch(error){setSearchResults([]);setShowSearchResults(true);console.warn('题库搜索失败',error);}
     };
+    // Resume only after the authorized Worker has verified the full payload.
+    useEffect(()=>{
+        const pending=pendingTrialResumeRef.current,provider=activePrivateBankProvider;
+        if(!pending||pending.subjectId!==selectedSubject||pending.uid!==String(currentUser?.id)||bankStatus!=='ready'||!provider||!activePrivateBankSummary)return;
+        let cancelled=false;
+        (async()=>{
+            const matched=await provider.matchTrialFingerprints(pending.fingerprints||{});
+            if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
+            const progress=filterTrialProgress(pending.progress,matched);
+            const matchedSet=new Set(matched);
+            if(matched.length){
+                const trialSubject='custom_trial_'+provider.bankId;
+                // Import only validated metadata events, never draft answers or question text.
+                const [guest,own]=await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]);
+                const trialEvents=unionEvents(guest.events,own.events).filter(e=>e.kind==='plan'||matchedSet.has(e.questionId));
+                const validated=parseBackup(JSON.stringify(makeBackup(pending.subjectId,trialEvents)),pending.subjectId,matched);
+                if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
+                await updateLearning(currentUser,pending.subjectId,old=>{
+                    const hasPlan=old.events.some(e=>e.kind==='plan');
+                    const events=validated.filter(e=>e.kind!=='plan'||!hasPlan);
+                    return {...old,events:unionEvents(events,old.events)};
+                });
+                scheduleLearningSync(currentUser,pending.subjectId).catch(()=>{});
+                if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
+                setBrushedIds(prev=>new Set([...prev,...progress.brushed]));
+                setWrongIds(prev=>new Set([...prev,...progress.wrong]));
+            }
+            if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
+            if(pending.mode==='search'){
+                const filters=pending.filters||{lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false};
+                const results=await provider.search({keyword:pending.keyword||'',filters,brushedIds:[...new Set([...brushedIds,...progress.brushed])],favoriteIds:[...favoriteIds]});
+                if(cancelled)return;
+                setSearchKeyword(pending.keyword||'');setSearchFilters(filters);setIsSearchOpen(true);setSearchResults(results);setShowSearchResults(true);
+            }else if(pending.mode==='smart-learning'){
+                setTrialLearningResume({subjectId:pending.subjectId,questionId:matchedSet.has(pending.questionId)?pending.questionId:null});
+                setCurrentMode('smart-learning');
+            }else if(pending.mode==='browse'){
+                setCurrentMode('browse');
+            }else if(matchedSet.has(pending.questionId)){
+                const refs=activePrivateBankSummary.questions;
+                const position=refs.findIndex(q=>q.id===pending.questionId);
+                if(position>=0){
+                    setQuestions([...refs.slice(position),...refs.slice(0,position)]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setSubjectLastSession(selectedSubject,null);setCurrentMode('quiz');
+                }
+            }
+            pendingTrialResumeRef.current=null;
+        })().catch(error=>{
+            if(!cancelled){pendingTrialResumeRef.current=null;setSyncMsg('已解锁；试用记录暂未迁移，原本地记录仍保留。');console.warn('试用衔接失败',error.message);}
+        });
+        return()=>{cancelled=true;};
+    },[selectedSubject,bankStatus,activePrivateBankProvider,currentUser?.id,activePrivateBankSummary]);
     // ✅ 提交问题结果 (推入缓冲池，攒够 40 题随 sync-all 合并上报)
     const submitQuestionResult = async (questionId,isCorrect,questionTitle,category,userAnswer='',attemptId=crypto.randomUUID())=>{
         if(!questionId||questionId.startsWith('custom_')||isPrivateQuestionId(questionId)||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
@@ -3397,7 +3452,11 @@ function App() {
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
                 onUnlockPrivateBank={addPrivateSubject}
-                onTrialProgress={progress=>{setBrushedIds(prev=>new Set([...prev,...progress.brushed]));setWrongIds(prev=>new Set([...prev,...progress.wrong]));}}
+                onTrialResume={(raw,resume)=>{
+                    if(!currentUser?.id||!raw?.bankId)return;
+                    pendingTrialResumeRef.current={...resume,subjectId:'private-'+raw.bankId,uid:String(currentUser.id)};
+                    setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setSelectedSubject('private-'+raw.bankId);
+                }}
                 currentUser={currentUser}
                 themeMode={themeMode}
                 setThemeMode={setThemeMode}
@@ -4102,7 +4161,7 @@ function App() {
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} privateBankSummary={activePrivateBankSummary} privateBankProvider={activePrivateBankProvider} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null} key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} privateBankSummary={activePrivateBankSummary} privateBankProvider={activePrivateBankProvider} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
             {currentMode === 'browse' && selectedSubject && (activePrivateBankProvider
                 ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
                 : <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />)}

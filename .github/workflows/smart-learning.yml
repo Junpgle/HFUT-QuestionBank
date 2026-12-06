@@ -99,6 +99,11 @@ jobs:
           node --check hfut-backend/src/learning-sync.js
           node --check hfut-backend/src/private-banks.js
           node --check hfut-backend/scripts/generate-private-bank-key.mjs
+      - name: Compile Worker bundle without deploying
+        working-directory: hfut-backend
+        env:
+          QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY: ci-dry-run-placeholder
+        run: npx wrangler deploy --dry-run --outdir .build
       - name: Install isolated browser test dependency
         working-directory: hfut-quiz_cf
         run: |

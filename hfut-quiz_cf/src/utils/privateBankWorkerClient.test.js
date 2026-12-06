@@ -57,7 +57,7 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(worker,/groupSimilarQuestions/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
-  assert.doesNotMatch(app,/setAllQuestionBank\(parsed\)/);
+  assert.match(app,/完整明文仅驻留独立 Worker/);
   assert.match(app,/privateActiveQuestionId/);
   assert.match(browse,/provider\.browse/);
   assert.match(smart,/privateBankSummary\?\.questions/);

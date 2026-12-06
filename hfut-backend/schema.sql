@@ -259,7 +259,7 @@ ON PrivateInviteCodes(bank_id) WHERE invite_type='dynamic' AND revoked_at IS NUL
 CREATE TABLE IF NOT EXISTS PrivateBankGrants (
   user_id INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
   bank_id TEXT NOT NULL REFERENCES PrivateBanks(bank_id) ON DELETE CASCADE,
-  invite_id TEXT NOT NULL REFERENCES PrivateInviteCodes(invite_id),
+  invite_id TEXT NOT NULL REFERENCES PrivateInviteCodes(invite_id) ON DELETE CASCADE,
   granted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   revoked_at TEXT,
   PRIMARY KEY(user_id,bank_id)

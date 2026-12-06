@@ -46,6 +46,7 @@ export function parsePrivateBank(payload,subject){
     const normalized=normalizeQuestion({...raw,category:chapterName},index);
     const question=withMemoryKeywords({
       ...normalized,
+      explanation:normalized.explanation||'暂无解析',
       id:raw.id,
       lectureId,
       category:chapterName,

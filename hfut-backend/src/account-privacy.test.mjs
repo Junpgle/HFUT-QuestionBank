@@ -16,6 +16,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0008_bank_contributions.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0009_study_time.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
@@ -53,13 +54,21 @@ test('account deletion requires authentication, explicit confirmation and passwo
  db.prepare('INSERT INTO PrivateInviteCodes(invite_id,bank_id,code_hash,invite_type) VALUES(?,?,?,?)').run('invite-alpha','alpha','invite-hash','static');
  db.prepare('INSERT INTO PrivateBankGrants(user_id,bank_id,invite_id) VALUES(?,?,?)').run(1,'alpha','invite-alpha');
  db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(2,'private-alpha','grantee-private-event','{}');
+ db.prepare('INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) VALUES(?,?,?,?,?,?)').run('contrib-alpha',1,'投稿题库','Junpgle',1,'{"questions":[],"_storage":{"mode":"chunks","chunkCount":1}}');
+ const chunkPayload='[{"type":"judgment","question":"分片测试","answer":true}]';
+ db.prepare('INSERT INTO BankContributionChunks(contribution_id,chunk_index,question_count,payload,payload_bytes,sha256) VALUES(?,?,?,?,?,?)').run('contrib-alpha',0,1,chunkPayload,new TextEncoder().encode(chunkPayload).length,'a'.repeat(64));
  assert.equal((await call('export?section=studyTime')).data.items.length,1);
  assert.equal((await call('export?section=privateBankGrants')).data.items.length,1);
+ const exportedBanks=(await call('export?section=bankContributions')).data.items;
+ assert.equal(exportedBanks.length,1);
+ assert.equal(exportedBanks[0].chunks.length,1);
+ assert.equal(exportedBanks[0].chunks[0].payload,chunkPayload);
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
  assert.equal(db.prepare('SELECT count(*) n FROM Users').get().n,1);
  assert.equal(db.prepare('SELECT count(*) n FROM StudyTimeDays WHERE user_id=1').get().n,0);
  assert.equal(db.prepare('SELECT id FROM Users').get().id,2);
  assert.equal(db.prepare('SELECT count(*) n FROM PrivateBankGrants WHERE user_id=1').get().n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM BankContributionChunks WHERE contribution_id=?').get('contrib-alpha').n,0);
  assert.equal(db.prepare("SELECT count(*) n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
  for(const table of ['UserProgress','UserPresence','Comments','Explanations','CommentLikes','ExplanationLikes','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests','AccountConsents','AccountDeleteRate']){
   assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=1').get().n,0,table);

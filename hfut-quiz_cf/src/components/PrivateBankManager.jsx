@@ -46,6 +46,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       const result=await api.redeemPrivateBank(code);
       if(!result?.bank)throw new Error('服务器没有返回题库授权信息');
       onUnlockPrivateBank?.(result.bank);
+      setBankTab('unlocked');
       setRedeemCode('');
       setNotice(result.alreadyUnlocked?'你已经拥有这份题库的访问权限。':'兑换成功，题库已加入「我解锁的」。');
     }catch(err){setError(err.message||'邀请码兑换失败');}
@@ -64,6 +65,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         :await api.createPrivateBank(body);
       if(!result?.bank)throw new Error('服务器没有返回题库信息');
       onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
+      setBankTab('owned');
       setNotice(target?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
       return true;
     }catch(err){setError(err.message||'题库上传失败');return false;}
@@ -81,7 +83,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   };
   const createFromLocal=async()=>{
     if(isGuest){requireLogin();return;}
-    const subject=customSubjects.find(item=>item.id===localSubjectId);
+    const subject=customSubjects.find(item=>String(item.id)===localSubjectId);
     if(!subject){setError('请先选择一份本地自定义题库');return;}
     setCreatingLocal(true);setError('');setNotice('');
     try{
@@ -216,7 +218,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       <button type="button" onClick={()=>chooseFile(null)} disabled={uploading||creatingLocal} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300"><Upload size={14}/>上传 JSON</button>
     </div>
     {customSubjects.length>0&&<div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
-      <div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"/><div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">从本地自定义题库创建</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">无需导出 JSON，选择已导入的题库即可生成加密私有副本。</p></div></div>
+      <div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"/><div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">将本地自定义题库创建为私有题库</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">无需导出或重新导入；创建后即可设置邀请码分享。</p></div></div>
       <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row">
         <select aria-label="选择本地自定义题库" value={localSubjectId} onChange={event=>setLocalSubjectId(event.target.value)} disabled={isGuest||uploading||creatingLocal} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-400 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
           <option value="">选择一份本地题库</option>

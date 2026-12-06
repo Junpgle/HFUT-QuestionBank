@@ -106,6 +106,21 @@ async function fixture(){
   return {sqlite,db,server,publicJwk,call,payload,createBank,createInvite,readSession};
 }
 
+test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const invalidPublicKey=new Uint8Array(65);
+  invalidPublicKey[0]=4;
+  const response=await f.call('POST','/api/private-banks/:bankId/session',1,{
+    params:{bankId:'alpha'},
+    body:{sessionId:'A'.repeat(32),clientPublicKey:Buffer.from(invalidPublicKey).toString('base64url')}
+  });
+  assert.equal(response.status,400);
+  assert.match(response.body.error,/读取公钥无效/);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions').get().n,0);
+  f.sqlite.close();
+});
+
 test('题库上传后 D1 只保存密文，创建者通过一次性会话解密',async()=>{
   const f=await fixture();
   const created=await f.createBank();

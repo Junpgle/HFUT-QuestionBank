@@ -1,4 +1,5 @@
 import {BankContribution} from './BankContribution.jsx';
+import {PrivateBankManager} from './PrivateBankManager.jsx';
 import {useLayoutEffect, useMemo, useState} from 'react';
 import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
@@ -6,7 +7,7 @@ import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js'
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -14,10 +15,12 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const [category,setCategory] = useState('全部');
     const [tag,setTag] = useState('全部');
     const [query,setQuery] = useState('');
-    const categories = useMemo(() => ['全部', ...new Set(subjects.map(s => s.category || '其他'))], [subjects]);
-    const tags = useMemo(() => ['全部', ...new Set(subjects.flatMap(s => getBankTags(s, aiFiles)))], [subjects]);
-    const results = sortBanksByUpdatedAt(filterBanks(subjects, {category, tag, query}, aiFiles), bankUpdateTimes);
-    const addedCount = isGuest ? 0 : subjects.filter(s => isMyBank(s,choices)).length;
+    const privateSubjects=subjects.filter(subject=>subject.privateBank);
+    const publicSubjects=subjects.filter(subject=>!subject.privateBank);
+    const categories=useMemo(()=>['全部',...new Set(publicSubjects.map(subject=>subject.category||'其他'))],[publicSubjects]);
+    const tags=useMemo(()=>['全部',...new Set(publicSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[publicSubjects]);
+    const results=sortBanksByUpdatedAt(filterBanks(publicSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
+    const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
         <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
@@ -30,7 +33,8 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到首页</p>
                     {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
-                <div className="mb-6"><BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={subjects} user={currentUser} onRequireLogin={onRequireLogin}/></div>
+                <div className="mb-6"><BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/></div>
+                <PrivateBankManager subjects={privateSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank}/>
                 <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
                         <Search size={18} className="text-slate-400 shrink-0"/>

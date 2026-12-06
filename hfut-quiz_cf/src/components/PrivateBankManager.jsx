@@ -1,0 +1,228 @@
+import {useRef,useState} from 'react';
+import {api} from '../api.js';
+import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
+import {preparePrivateBankUpload} from '../utils/privateBanks.js';
+import {isMyBank} from '../utils/myBanks.js';
+import {Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
+
+const dateText=value=>value?new Date(value).toLocaleString():'永久有效';
+export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank}){
+  const fileRef=useRef(null);
+  const [uploadTarget,setUploadTarget]=useState(null);
+  const [uploading,setUploading]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [error,setError]=useState('');
+  const [manageBank,setManageBank]=useState(null);
+  const [invites,setInvites]=useState([]);
+  const [grants,setGrants]=useState([]);
+  const [loadingManage,setLoadingManage]=useState(false);
+  const [inviteType,setInviteType]=useState('dynamic');
+  const [maxUses,setMaxUses]=useState('');
+  const [expiresAt,setExpiresAt]=useState('');
+  const [creatingInvite,setCreatingInvite]=useState(false);
+  const [newCode,setNewCode]=useState('');
+  const [busyId,setBusyId]=useState('');
+  const [redeemCode,setRedeemCode]=useState('');
+  const [redeeming,setRedeeming]=useState(false);
+  const owned=subjects.filter(subject=>subject.privateBank&&subject.owner);
+  const unlocked=subjects.filter(subject=>subject.privateBank&&!subject.owner);
+  const requireLogin=()=>{if(isGuest)onRequireLogin?.();};
+  const chooseFile=target=>{
+    if(isGuest){requireLogin();return;}
+    setError('');setNotice('');setUploadTarget(target||null);fileRef.current?.click();
+  };
+  const redeemInvite=async event=>{
+    event?.preventDefault?.();
+    if(isGuest){requireLogin();return;}
+    const code=redeemCode.trim().replace(/\s+/g,'').toUpperCase();
+    if(!code){setError('请先输入邀请码');return;}
+    setRedeeming(true);setError('');setNotice('');
+    try{
+      const result=await api.redeemPrivateBank(code);
+      if(!result?.bank)throw new Error('服务器没有返回题库授权信息');
+      onUnlockPrivateBank?.(result.bank);
+      setRedeemCode('');
+      setNotice(result.alreadyUnlocked?'你已经拥有这份题库的访问权限。':'兑换成功，题库已加入「我解锁的」。');
+    }catch(err){setError(err.message||'邀请码兑换失败');}
+    finally{setRedeeming(false);}
+  };
+  const uploadFile=async event=>{
+    const file=event.target.files?.[0];
+    event.target.value='';
+    if(!file)return;
+    setUploading(true);setError('');setNotice('');
+    try{
+      if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
+      const source=JSON.parse(await file.text());
+      const bankId=uploadTarget?.bankId||crypto.randomUUID().replace(/-/g,'');
+      const version=uploadTarget?Number(uploadTarget.version)+1:1;
+      const prepared=preparePrivateBankUpload(source,bankId);
+      const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
+      const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
+      const result=uploadTarget
+        ?await api.updatePrivateBank(bankId,body)
+        :await api.createPrivateBank(body);
+      if(!result?.bank)throw new Error('服务器没有返回题库信息');
+      onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
+      setNotice(uploadTarget?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
+      setUploadTarget(null);
+    }catch(err){setError(err.message||'题库上传失败');}
+    finally{setUploading(false);setUploadTarget(null);}
+  };
+  const openManage=async bank=>{
+    setManageBank(bank);setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    try{
+      const [inviteResult,grantResult]=await Promise.all([
+        api.getPrivateBankInvites(bank.bankId),
+        api.getPrivateBankGrants(bank.bankId)
+      ]);
+      setInvites(inviteResult?.invites||[]);
+      setGrants(grantResult?.grants||[]);
+    }catch(err){setError(err.message||'读取题库管理信息失败');}
+    finally{setLoadingManage(false);}
+  };
+  const refreshManage=async()=>{
+    if(!manageBank)return;
+    const [inviteResult,grantResult]=await Promise.all([
+      api.getPrivateBankInvites(manageBank.bankId),
+      api.getPrivateBankGrants(manageBank.bankId)
+    ]);
+    setInvites(inviteResult?.invites||[]);
+    setGrants(grantResult?.grants||[]);
+  };
+  const createInvite=async()=>{
+    if(!manageBank||creatingInvite)return;
+    setCreatingInvite(true);setError('');setNotice('');setNewCode('');
+    try{
+      const result=await api.createPrivateBankInvite(manageBank.bankId,{
+        type:inviteType,
+        maxUses:inviteType==='static'&&maxUses.trim()?Number(maxUses):null,
+        expiresAt:expiresAt?new Date(expiresAt).toISOString():null
+      });
+      if(!result?.code)throw new Error('服务器没有返回邀请码');
+      setNewCode(result.code);
+      setNotice(inviteType==='dynamic'?'动态邀请码已刷新，旧动态码立即失效。':'静态邀请码已创建，请立即复制保存。');
+      await refreshManage();
+    }catch(err){setError(err.message||'邀请码创建失败');}
+    finally{setCreatingInvite(false);}
+  };
+  const revokeInvite=async invite=>{
+    if(!window.confirm('确定撤销这个邀请码吗？已经获得的题库授权不会因此自动撤销。'))return;
+    setBusyId(invite.id);setError('');
+    try{await api.revokePrivateBankInvite(manageBank.bankId,invite.id);await refreshManage();}
+    catch(err){setError(err.message||'撤销邀请码失败');}
+    finally{setBusyId('');}
+  };
+  const revokeGrant=async grant=>{
+    if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？撤销后会立即阻止后续读取和云同步，但已同步的个人学习记录会保留，日后重新授权可继续；已经在对方打开页面中解密的题目无法远程回收。'))return;
+    setBusyId('user-'+grant.userId);setError('');
+    try{await api.revokePrivateBankGrant(manageBank.bankId,grant.userId);await refreshManage();}
+    catch(err){setError(err.message||'撤销授权失败');}
+    finally{setBusyId('');}
+  };
+  const deleteBank=async()=>{
+    if(!manageBank||!window.confirm('删除后题库不可恢复，所有受邀用户都将无法继续读取，且所有用户关联的云端学习进度、答题历史和智能学习记录都会被清理。已经在打开页面中解密的题目无法远程回收。确定删除吗？'))return;
+    setBusyId('delete');setError('');
+    try{
+      await api.deletePrivateBank(manageBank.bankId);
+      setManageBank(null);setInvites([]);setGrants([]);
+      onChange?.(manageBank.id,false);
+      onUnlockPrivateBank?.({...manageBank,deleted:true});
+      setNotice('题库已删除。');
+    }catch(err){setError(err.message||'删除题库失败');}
+    finally{setBusyId('');}
+  };
+  const copyCode=async()=>{
+    if(!newCode)return;
+    try{await navigator.clipboard.writeText(newCode);setNotice('邀请码已复制。');}
+    catch{setNotice('请手动选中邀请码并复制。');}
+  };
+  const renderBank=(bank,isOwner)=>{
+    const added=!isGuest&&isMyBank(bank,choices);
+    return <article key={bank.id} className="flex min-w-0 flex-col rounded-xl border border-indigo-100 bg-white p-4 dark:border-indigo-900/50 dark:bg-slate-900">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-xl" aria-hidden="true">{bank.icon||'🔒'}</span>
+          <div className="min-w-0"><h4 className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{bank.name}</h4><p className="mt-1 text-[11px] text-slate-400">v{bank.version} · {bank.questionCount} 题</p></div>
+        </div>
+        {isOwner&&<span className="shrink-0 rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">创建者</span>}
+      </div>
+      <p className="mt-2 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{bank.description||bank.category}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={()=>onChange?.(bank.id,!added)} className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">{added?'移出首页':'添加到首页'}</button>
+        {isOwner
+          ?<button type="button" onClick={()=>openManage(bank)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">管理与分享</button>
+          :<span className="flex items-center justify-center gap-1 rounded-lg bg-slate-50 px-2 py-2 text-[11px] text-slate-500 dark:bg-slate-800 dark:text-slate-400"><ShieldCheck size={13}/> 已获授权</span>}
+      </div>
+      {isOwner&&<button type="button" onClick={()=>chooseFile(bank)} disabled={uploading} className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"><Upload size={13}/> 更新题库文件</button>}
+    </article>;
+  };
+  return <section className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 sm:p-5 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+    <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={uploadFile}/>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300"><LockKeyhole size={20}/></div>
+        <div><h2 className="text-base font-bold text-slate-800 dark:text-slate-100">私有题库</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">自己创建、上传和管理题库，也可以通过邀请码与指定用户分享。题库正文加密存储和传输。</p></div>
+      </div>
+      <button type="button" onClick={()=>chooseFile(null)} disabled={uploading} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500"><Upload size={15}/>{uploading?'正在加密上传…':'上传私有题库'}</button>
+    </div>
+    {uploading&&<p className="mt-3 text-xs text-indigo-700 dark:text-indigo-300"><Loader2 size={13} className="mr-1 inline animate-spin"/>正在本地校验、加密并上传；题库明文不会写入本地缓存。</p>}
+    {notice&&<p role="status" className="mt-3 text-xs font-medium text-emerald-700 dark:text-emerald-400">{notice}</p>}
+    {error&&<p role="alert" className="mt-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
+    <form onSubmit={redeemInvite} className="mt-4 flex flex-col gap-2 rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-indigo-900/50 dark:bg-slate-900/70 sm:flex-row">
+      <input value={redeemCode} onChange={event=>setRedeemCode(event.target.value.toUpperCase())} disabled={isGuest||redeeming} placeholder={isGuest?'登录后输入私有题库邀请码':'输入 QB- 开头的邀请码'} aria-label="私有题库邀请码" autoComplete="off" spellCheck={false} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm tracking-wider text-slate-800 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"/>
+      <button type="submit" disabled={redeeming||(!isGuest&&!redeemCode.trim())} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 text-xs font-bold text-white disabled:opacity-50 dark:bg-indigo-600">{redeeming?<Loader2 size={14} className="animate-spin"/>:<KeyRound size={14}/>} {isGuest?'登录后解锁':redeeming?'正在验证…':'兑换并解锁'}</button>
+    </form>
+    <div className="mt-5">
+      <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">我创建的 <span className="ml-1 text-xs font-normal text-slate-400">{owned.length}</span></h3>
+      {owned.length?<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{owned.map(bank=>renderBank(bank,true))}</div>:<p className="rounded-xl border border-dashed border-indigo-200 px-3 py-4 text-center text-xs text-slate-400 dark:border-indigo-900/50">还没有创建私有题库，上传 JSON 即可开始分享。</p>}
+    </div>
+    <div className="mt-5">
+      <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">我解锁的 <span className="ml-1 text-xs font-normal text-slate-400">{unlocked.length}</span></h3>
+      {unlocked.length?<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{unlocked.map(bank=>renderBank(bank,false))}</div>:<p className="rounded-xl border border-dashed border-indigo-200 px-3 py-4 text-center text-xs text-slate-400 dark:border-indigo-900/50">尚未解锁其他人分享的私有题库。</p>}
+    </div>
+    {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="私有题库管理">
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div><h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">管理私有题库</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{manageBank.name} · v{manageBank.version}</p></div>
+          <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
+        </div>
+        {loadingManage?<p className="py-8 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline animate-spin" size={16}/>正在读取管理信息…</p>:<>
+          <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">生成分享邀请码</h4>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={()=>setInviteType('dynamic')} aria-pressed={inviteType==='dynamic'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='dynamic'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>动态单次码</button>
+              <button type="button" onClick={()=>setInviteType('static')} aria-pressed={inviteType==='static'} className={'rounded-lg px-3 py-2 text-xs font-bold '+(inviteType==='static'?'bg-indigo-600 text-white':'border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>静态共享码</button>
+            </div>
+            {inviteType==='static'&&<label className="mt-3 block text-xs text-slate-600 dark:text-slate-300">最多兑换人数（留空表示不限）<input type="number" min="1" max="10000" value={maxUses} onChange={event=>setMaxUses(event.target.value)} placeholder="不限" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>}
+            <label className="mt-3 block text-xs text-slate-600 dark:text-slate-300">有效期（留空表示永久有效）<input type="datetime-local" value={expiresAt} onChange={event=>setExpiresAt(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/></label>
+            <button type="button" onClick={createInvite} disabled={creatingInvite} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"><KeyRound size={14}/>{creatingInvite?'正在生成…':inviteType==='dynamic'?'刷新动态邀请码':'生成静态邀请码'}</button>
+            {newCode&&<div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3 dark:border-emerald-900 dark:bg-slate-950">
+              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
+              <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm font-bold tracking-wider text-slate-800 dark:text-slate-100">{newCode}</code><button type="button" onClick={copyCode} className="shrink-0 rounded-lg bg-emerald-600 p-2 text-white" aria-label="复制邀请码"><Copy size={15}/></button></div>
+            </div>}
+          </div>
+          <div className="mt-5">
+            <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">邀请码记录</h4>
+            {invites.length?<div className="space-y-2">{invites.map(invite=><div key={invite.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+              <div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">{invite.type==='dynamic'?'动态单次码':'静态共享码'} · {invite.usedCount}/{invite.maxUses??'不限'}</p><p className="mt-1 text-[11px] text-slate-400">{dateText(invite.expiresAt)}{invite.revokedAt?' · 已撤销':''}</p></div>
+              {!invite.revokedAt&&<button type="button" onClick={()=>revokeInvite(invite)} disabled={busyId===invite.id} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销</button>}
+            </div>)}</div>:<p className="text-xs text-slate-400">还没有创建邀请码。</p>}
+          </div>
+          <div className="mt-5">
+            <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">已授权用户 · {grants.length}</h4>
+            {grants.length?<div className="space-y-2">{grants.map(grant=><div key={grant.userId} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+              <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{grant.username||('用户 '+grant.userId)}</p><p className="mt-1 text-[11px] text-slate-400">授权于 {dateText(grant.grantedAt)}</p></div>
+              <button type="button" onClick={()=>revokeGrant(grant)} disabled={busyId==='user-'+grant.userId} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销访问</button>
+            </div>)}</div>:<p className="text-xs text-slate-400">暂时没有其他用户解锁。</p>}
+          </div>
+        </>}
+        {error&&<p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{error}</p>}
+        <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <button type="button" onClick={deleteBank} disabled={busyId==='delete'} className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400"><Trash2 size={14}/>删除题库</button>
+          <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">完成</button>
+        </div>
+      </div>
+    </div>}
+  </section>;
+}

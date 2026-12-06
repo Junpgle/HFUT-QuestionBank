@@ -27,15 +27,36 @@ function Preview({question,label}){
     {question.explanation&&<div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-sm leading-relaxed"><div className="mb-1 text-xs font-bold text-slate-500">解析</div><Markdown content={question.explanation} memoryKeywords={question.memoryKeywords}/></div>}
   </article>;
 }
-function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose}){
+function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose}){
   const {panelRef:ref,close}=useModalExit();
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
-  const suggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds,attemptHistory}),[current,candidates,selectedIndices,brushedIds,attemptHistory]);
+  const localSuggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds,attemptHistory}),[current,candidates,selectedIndices,brushedIds,attemptHistory]);
+  const [remoteSuggestions,setRemoteSuggestions]=useState([]);
+  const selectedIndicesKey=selectedIndices.join(',');
+  const brushedIdsKey=[...brushedIds].join(',');
+  const attemptHistoryKey=attemptHistory.map(item=>[item.id,item.questionId,item.timestamp,item.isCorrect].join(':')).join('|');
+  useEffect(()=>{
+    setRemoteSuggestions([]);
+    if(!privateBankProvider)return;
+    let active=true;
+    privateBankProvider.related({questionId:current.id,selectedIndices,brushedIds:[...brushedIds],attemptHistory:attemptHistory.map(item=>({questionId:item.questionId,action:item.action,isCorrect:item.isCorrect,objectiveCorrect:item.objectiveCorrect,timestamp:item.timestamp}))})
+      .then(rows=>{if(active)setRemoteSuggestions(rows);}).catch(()=>{if(active)setRemoteSuggestions([]);});
+    return ()=>{active=false;};
+  },[privateBankProvider,current.id,selectedIndicesKey,brushedIdsKey,attemptHistoryKey]);
+  const suggestions=privateBankProvider?remoteSuggestions:localSuggestions;
   const chapters=chapterOptions?.length?chapterOptions:[...new Map(all.filter(q=>q.lectureId!=null).map(q=>[q.lectureId,{id:q.lectureId,name:q.category||String(q.lectureId)}])).values()];
   const [keyword,setKeyword]=useState(''),[filters,setFilters]=useState(defaultSearchFilters),[results,setResults]=useState([]),[searched,setSearched]=useState(false),[detail,setDetail]=useState(null);
   useEffect(()=>{const d=ref.current;if(!d.open)d.showModal();return()=>{if(d.open)d.close();};},[]);
-  function search(){setResults(searchQuestionBank(all,keyword,filters,brushedIds,favoriteIds));setSearched(true);}
+  async function search(){
+    setSearched(true);setResults([]);
+    try{
+      const next=privateBankProvider
+        ?await privateBankProvider.search({keyword,filters,brushedIds:[...brushedIds],favoriteIds:[...favoriteIds]})
+        :searchQuestionBank(all,keyword,filters,brushedIds,favoriteIds);
+      setResults(next);
+    }catch{setResults([]);}
+  }
   return <dialog ref={ref} aria-label="题库搜索与易混题对比" className="qbank-modal-panel qbank-native-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();close(onClose);}}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?(detail.id===current.id?'题目详情':'题目对比'):'题库搜索与易混题'}</span></div>
@@ -54,11 +75,11 @@ function CompareDialog({current,bank,chapterOptions,brushedIds,favoriteIds,selec
   </dialog>;
 }
 
-export function QuestionCompare({current,bank,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[],disabled=false}){
+export function QuestionCompare({current,bank,privateBankProvider,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[],disabled=false}){
   const [open,setOpen]=useState(false);
   useEffect(()=>{if(disabled)setOpen(false);},[disabled]);
   return <>
     <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title={disabled?'作答后可搜索题库 / 对比易混题':'题库搜索 / 易混题'} disabled={disabled} className={buttonClass+' min-h-9 disabled:opacity-40 disabled:cursor-not-allowed'} onClick={()=>{if(!disabled)setOpen(true);}}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
-    {open&&!disabled&&<CompareDialog current={current} bank={bank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
+    {open&&!disabled&&<CompareDialog current={current} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
   </>;
 }

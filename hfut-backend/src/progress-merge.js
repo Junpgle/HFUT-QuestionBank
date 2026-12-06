@@ -3,12 +3,21 @@ export const FIELDS=['brushedIds','memorizedIds','masteredIds','wrongIds','favor
 export const isOfficial=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!id.startsWith('custom_');
 export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHanziId(h?.questionId)??''),String(h?.timestamp??'')]);
 const validHistory=h=>h&&isOfficial(h.questionId)&&typeof h.timestamp==='string'&&Number.isFinite(Date.parse(h.timestamp));
+const isPrivateQuestionId=id=>typeof id==='string'&&id.startsWith('PRV-');
+const privateBankIdFromQuestionId=id=>typeof id==='string'?id.match(/^PRV-([a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-Q[1-9][0-9]*$/)?.[1]||null:null;
+const sanitizeHistoryEntry=raw=>{
+  const h=migrateHanziHistoryEntry(raw);
+  if(!isPrivateQuestionId(h?.questionId))return h;
+  const safe={};
+  for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  return safe;
+};
 export function normalizeProgress(input={},limit=Infinity){
   input=input||{};
   const out={};
   for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
   const map=new Map();
-  for(const raw of Array.isArray(input.history)?input.history:[]){const h=migrateHanziHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
+  for(const raw of Array.isArray(input.history)?input.history:[]){const h=sanitizeHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
   return out;
 }
@@ -24,7 +33,7 @@ export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
 }
 function canonicalOp(o){
  if(FIELDS.includes(o.field)){const key=canonicalHanziId(o.key);return {...o,key,value:o.value===null?null:key};}
- if(o.field==='history'){if(o.value!==null){const value=migrateHanziHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
+ if(o.field==='history'){if(o.value!==null){const value=sanitizeHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
  return o;
 }
 export function applyOps(input,ops,limit=Infinity){
@@ -66,6 +75,30 @@ export function observeJournal(journal,view){
 const COLS=['brushed_ids','memorized_ids','mastered_ids','wrong_ids','favorite_ids','history'];
 const parse=x=>{try{return JSON.parse(x||'[]');}catch{return [];}};
 const rowProgress=row=>normalizeProgress(Object.fromEntries([...FIELDS,'history'].map((k,i)=>[k,parse(row?.[COLS[i]])])),500);
+const containsPrivateProgress=value=>{
+  const p=normalizeProgress(value||{});
+  return FIELDS.some(field=>p[field].some(id=>isPrivateQuestionId(id)))||p.history.some(item=>isPrivateQuestionId(item.questionId));
+};
+const filterPrivateProgress=(value,allowed)=>{
+  const p=normalizeProgress(value||{});
+  for(const field of FIELDS)p[field]=p[field].filter(id=>{
+    if(!isPrivateQuestionId(id))return true;
+    const bankId=privateBankIdFromQuestionId(id);
+    return !!bankId&&allowed.has(bankId);
+  });
+  p.history=p.history.filter(item=>{
+    if(!isPrivateQuestionId(item.questionId))return true;
+    const bankId=privateBankIdFromQuestionId(item.questionId);
+    return !!bankId&&allowed.has(bankId);
+  });
+  return normalizeProgress(p);
+};
+const filterPrivateOps=(ops,allowed)=>(ops||[]).filter(o=>{
+  let questionId=o.field==='history'?(o.value===null?(()=>{try{return JSON.parse(o.key)?.[1]||'';}catch{return '';}})():o.value?.questionId):o.key;
+  if(!isPrivateQuestionId(questionId))return true;
+  const bankId=privateBankIdFromQuestionId(questionId);
+  return !!bankId&&allowed.has(bankId);
+});
 export function validateOps(ops){
   if(!Array.isArray(ops)||ops.length>15000)throw Error('无效进度增量');
   const ids=new Set();
@@ -83,10 +116,25 @@ export function validateOps(ops){
 export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
   for(let attempt=0;attempt<8;attempt++){
     const row=await db.prepare('SELECT * FROM UserProgress WHERE user_id=?').bind(uid).first();
-    const before=rowProgress(row);
-    if(!ops?.length&&!legacy)return before;
-    const after=ops?applyOps(before,ops,500):mergeLegacy(before,legacy,500);
-    if(row&&JSON.stringify(before)===JSON.stringify(after))return after;
+    const rawBefore=rowProgress(row);
+    let before=rawBefore,acceptedOps=ops,acceptedLegacy=legacy;
+    if(containsPrivateProgress(rawBefore)||ops?.some(o=>isPrivateQuestionId(o.field==='history'?(o.value===null?(()=>{try{return JSON.parse(o.key)?.[1]||'';}catch{return '';}})():o.value?.questionId):o.key))||containsPrivateProgress(legacy)){
+      const bankRows=await db.prepare(
+        'SELECT b.bank_id,CASE WHEN b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL) THEN 1 ELSE 0 END AS can_sync FROM PrivateBanks b WHERE b.is_active=1'
+      ).bind(uid,uid).all();
+      const rows=bankRows.results||[];
+      const existingBanks=new Set(rows.map(item=>String(item.bank_id)));
+      const allowed=new Set(rows.filter(item=>Number(item.can_sync)===1).map(item=>String(item.bank_id)));
+      // Keep previously synced personal progress while a grant is revoked; discard it only when the bank itself is deleted.
+      before=filterPrivateProgress(rawBefore,existingBanks);
+      if(ops)acceptedOps=filterPrivateOps(ops,allowed);
+      if(legacy)acceptedLegacy=filterPrivateProgress(legacy,allowed);
+    }
+    const storedProgress=row?Object.fromEntries([...FIELDS,'history'].map((field,i)=>[field,parse(row[COLS[i]])])):null;
+    const needsSanitize=!!row&&JSON.stringify(storedProgress)!==JSON.stringify(before);
+    if(!acceptedOps?.length&&!acceptedLegacy&&!needsSanitize)return before;
+    const after=acceptedOps?applyOps(before,acceptedOps,500):acceptedLegacy?mergeLegacy(before,acceptedLegacy,500):before;
+    if(row&&!needsSanitize&&JSON.stringify(before)===JSON.stringify(after))return after;
     const ts=new Date(Math.max(Date.now(),(Date.parse(row?.updated_at)||0)+1)).toISOString();
     const values=[...FIELDS,'history'].map(k=>JSON.stringify(after[k]));
     const result=row?await db.prepare('UPDATE UserProgress SET brushed_ids=?,memorized_ids=?,mastered_ids=?,wrong_ids=?,favorite_ids=?,history=?,updated_at=? WHERE user_id=? AND updated_at IS ?').bind(...values,ts,uid,row.updated_at).run():

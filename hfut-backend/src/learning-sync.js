@@ -7,7 +7,7 @@ async function resolveSubject(db,uid,subject){
   if(legacySubject(subject)||await registeredCommunitySubject(subject))return {valid:true,privateBankAuthorized:false};
   const bankId=privateBankIdFromSubject(subject);
   if(!bankId)return {valid:false,privateBankAuthorized:false};
-  const row=await db.prepare('SELECT 1 AS ok FROM PrivateBankGrants g JOIN PrivateBanks b ON b.bank_id=g.bank_id WHERE g.user_id=? AND g.bank_id=? AND g.revoked_at IS NULL AND b.is_active=1').bind(uid,bankId).first();
+  const row=await db.prepare('SELECT 1 AS ok FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))').bind(bankId,uid,uid).first();
   return row?{valid:true,privateBankAuthorized:true}:{valid:false,privateBankAuthorized:false};
 }
 const prefixes={...Object.fromEntries(courseQuizSubjects.map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/,microfilm:/^MICROFILM-[1-9]\d*$/,'hgdmy-sizheng':/^HGD-SIZHENG-Q\d+$/,'hgdmy-mayuan':/^HGD-MAYUAN-Q\d+$/,'hgdmy-jingang':/^HGD-JINGANG-Q\d+$/,'hgdmy-xigai':/^HGD-XIGAI-Q\d+$/,'hgdmy-xingce':/^HGD-XINGCE-Q\d+$/,'hgdmy-gongtongti':/^HGD-GONGTONGTI-Q\d+$/};

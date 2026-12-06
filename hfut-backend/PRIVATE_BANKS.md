@@ -1,36 +1,73 @@
-# Qbank 私有题库
+# Qbank 私有题库分享与管理
 
-私有题库不进入公开题库 JSON、社区题库注册表或前端构建产物。题库正文存放在现有 `hfut-db` D1 数据库中，每个题库默认占用 `PrivateBanks` 表的一行。
+私有题库面向所有登录用户开放创建和分享。题库正文不进入公开题库 JSON、社区题库注册表、前端静态资源或公开搜索结果。
 
-## 设计约束
+## 功能
 
-- 一个题库一行，`payload_json` 保存完整 JSON；前端一次读取整份题库并缓存到 IndexedDB。管理员上传时通过临时分块表绕过 D1 的 100 KB SQL 语句长度限制，拼接完成后立即清理分块，正式题库仍只有一行。
-- D1 单行大小有限，管理脚本将正文限制为 **1,750,000 UTF-8 字节**，为行元数据留出余量。超过上限的题库暂不允许上传，不会自动拆分。
-- 邀请码为随机 128 位值，数据库只保存 SHA-256 摘要；兑换次数更新与账号授权在同一个 D1 batch 中完成。
-- 授权绑定 Qbank 账号。列表和题目读取 API 只返回当前账号已解锁的题库。
-- 私有题库 API 使用 `Cache-Control: no-store`；前端缓存键包含账号 ID，避免同一设备不同账号共用缓存。
-- 私有题库读取不要求用户开启学习云同步，但仍要求完成账号协议确认。学习记录只有在用户开启云同步后才通过现有同步机制上传。
-- 私有题库读取与兑换在资源保护达到 80% 预警线时暂停；资源监控尚未就绪或不可用时也会默认关闭，优先保护现有 D1 免费额度。管理员 CLI 写入前会检查 `/api/resource-status`，达到 78% 或监控不可用时直接拒绝写入，留出上传临时分块的余量。可通过 `QBANK_API_BASE` 指定非生产 Worker API 地址。
+- 所有登录用户都可以上传 JSON、创建自己的私有题库，并更新或删除自己创建的题库。
+- 创建者可以生成动态单次邀请码或静态共享邀请码、刷新动态码、撤销邀请码、查看授权用户并撤销单个用户的访问权限。
+- 动态码每次刷新都会立即撤销旧动态码，且最多兑换一次；静态码不会自动刷新，可重复兑换，并可设置使用人数上限和有效期。
+- 私有题库仅显示在创建者和已授权用户的「私有题库」列表中。
+- 私有题库继续使用原有题目 ID 前缀和学习记录同步，不需要为每个私有题库建立单独进度表。
 
-## 部署
+## 加密设计
 
-在合并代码后，从 `hfut-backend` 目录应用迁移：
+### 上传
+
+1. 浏览器读取用户选择的 JSON 文件，在内存中校验章节、题目和题目 ID。
+2. 浏览器生成随机 AES-256-GCM 内容密钥，加密整份题库。
+3. 浏览器生成一次性 P-256 ECDH 密钥对，与代码内固定的服务端公钥派生 HKDF 密钥，将内容密钥封装后上传。
+4. Worker 使用 Cloudflare Secret Key 解开内容密钥封装并验证其格式，但不会解密题库正文。
+5. D1 只保存题库密文、密文 IV、封装后的内容密钥和上传方临时公钥等加密材料。每个题库完整正文仍然只占一行，密文以 BLOB 保存，避免 Base64 体积膨胀。
+
+### 读取
+
+1. 浏览器为本次读取生成全新的临时 ECDH 密钥对和随机会话 ID。
+2. Worker 检查账号授权，并将会话 ID 摘要写入一次性会话表；相同会话不能重复使用。
+3. Worker 使用服务端私钥重新封装内容密钥，返回密文和封装材料，不返回题库明文或原始内容密钥。
+4. 浏览器在当前页面内存中解密题库；临时私钥不导出、不写入本地存储，解密函数只允许调用一次。
+5. 页面不将私有题库正文写入 IndexedDB、localStorage、Cache API 或 Service Worker 缓存。升级时会清理旧版本遗留的私有题库明文缓存。
+
+### 安全边界
+
+- HTTPS 负责传输层加密；额外的 ECDH + HKDF + AES-GCM 应用层加密，确保能够解密 HTTPS 的代理抓包也只能看到题库密文和加密参数。
+- D1 泄露时，题库正文仍为密文；服务端私钥由 Cloudflare Secret Key 管理，不进入 Git 仓库、前端构建产物或日志。
+- 每次读取使用不同的临时客户端私钥、随机会话 ID 和派生密钥；会话 ID 只能消费一次，过期会话由 Worker 定时清理。
+- 这不是 DRM。获授权用户必须在浏览器中看到明文题目，因此仍可能通过开发者工具、内存调试、截图或复制获取题目。系统保护的是传输抓包、数据库静态数据和本地持久化缓存，不承诺阻止授权用户复制。
+
+## 密钥配置
+
+前端公钥固定在：
+
+`hfut-quiz_cf/src/utils/privateBankCrypto.js`
+
+Worker 私钥必须配置为 Cloudflare Worker 的不可导出 Secret Key 绑定：
+
+- 绑定名：`QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY`
+- 类型：`secret_key`
+- 格式：`pkcs8`
+- 算法：`{ "name": "ECDH", "namedCurve": "P-256" }`
+- 用途：`["deriveBits"]`
+
+前端固定公钥和 Worker 私钥必须来自同一密钥对。不要把私钥写入仓库、`wrangler.toml`、普通 Worker vars 或前端代码。轮换服务端密钥前，必须先用旧密钥为所有题库重新封装内容密钥，再同步更新前端公钥；否则旧题库将无法读取。
+
+## 数据库与部署
+
+迁移文件：`hfut-backend/migrations/0010_private_banks.sql`
+
+在合并并确认密钥配置后执行：
 
 ```bash
+cd hfut-backend
 npx wrangler d1 migrations apply hfut-db --remote
-```
-
-然后部署 Worker：
-
-```bash
 npm run deploy
 ```
 
-邀请码兑换已配置 Cloudflare 原生限流：每个账号/IP 组合每分钟最多 10 次。
+Worker 使用 Cloudflare 原生限流绑定 `QBANK_PRIVATE_BANK_WRITE_LIMIT`，并沿用资源保护机制：资源达到 80% 预警线时，私有题库读取和管理操作会暂停，以保护 D1 免费额度。一次性读取会话由 Worker 定时任务清理。
 
 ## 题库 JSON 格式
 
-上传文件为 UTF-8 JSON，包含题库元数据、章节和题目：
+上传 JSON 至少包含 `name`、`lectures` 和非空 `questions`：
 
 ```json
 {
@@ -40,8 +77,7 @@ npm run deploy
   "description": "仅供受邀同学使用",
   "icon": "🔒",
   "lectures": [
-    { "id": 1, "name": "第一章 操作系统概述" },
-    { "id": 2, "name": "第二章 进程管理" }
+    { "id": 1, "name": "第一章 操作系统概述" }
   ],
   "questions": [
     {
@@ -56,52 +92,6 @@ npm run deploy
 }
 ```
 
-题型沿用 Qbank 现有格式：`single`、`multiple`、`judgment`、`fill`、`big`。选择题的 `answer` 可以使用选项字母（如 `"AC"`）或下标；判断题使用布尔值；也可以直接提供现有规范中的 `rawAnswer`。
+题目 ID 首次上传时可省略，系统会生成 `PRV-题库编号-Q序号`。更新题库时应保留原题 ID，以免已产生的刷题进度和智能学习记录失去对应关系。
 
-每题的 `lectureId` 必须对应一个章节 ID；只有一个章节时可以省略。也可以用 `category` 精确匹配章节名称。可选的 `id` 必须符合 `PRV-题库ID-Q数字`，不提供时按文件顺序自动生成。更新题库时请保留原题 ID，避免用户已有的刷题和智能学习记录失去对应关系。
-
-## 管理命令
-
-先在 Cloudflare CLI 登录有权访问该账号的管理员环境：
-
-```bash
-npx wrangler login
-```
-
-上传题库（首次上传或更新都会通过同一行 upsert；更新会递增版本号）：
-
-```bash
-npm run private-banks -- upload --id os-final --file ./private/os-final.json
-```
-
-生成邀请码。默认不限兑换人数、永不过期：
-
-```bash
-npm run private-banks -- invite --bank os-final
-```
-
-限制兑换人数和有效期：
-
-```bash
-npm run private-banks -- invite --bank os-final --max-uses 30 --expires-at 2027-01-01T00:00:00Z
-```
-
-其他管理操作：
-
-```bash
-npm run private-banks -- list
-npm run private-banks -- revoke-invite --code QB-<32位十六进制>
-npm run private-banks -- revoke-user --bank os-final --user-id 123
-npm run private-banks -- disable --bank os-final
-npm run private-banks -- enable --bank os-final
-```
-
-邀请码只在创建成功时显示一次。请通过私下渠道发给目标用户，不要将邀请码或私有题库 JSON 提交到 Git 仓库。
-
-## API
-
-- `GET /api/private-banks`：列出当前账号已解锁的题库元数据。
-- `POST /api/private-banks/redeem`：提交 `{ "code": "QB-..." }` 兑换。
-- `GET /api/private-banks/:bankId`：授权后读取完整题库。
-
-智能学习同步只接受当前账号仍有授权的私有题库，并验证题目 ID 的题库前缀。更新时请保留原题 ID；允许编号不连续，以便删除题目后仍能保留其他题目的学习记录。普通刷题进度仍复用现有 `/api/sync-all`，不另建进度表。
+正文上限为 1,750,000 UTF-8 字节；最多 100 个章节、10,000 道题。超过上限时前端会拒绝上传，不会自动产生额外付费存储。

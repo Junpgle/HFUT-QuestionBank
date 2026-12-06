@@ -140,7 +140,7 @@ async function getAccessibleBank(db,uid,bankId){
   ).bind(bankId,uid,uid).first();
 }
 async function getOwnedBank(db,uid,bankId){
-  return db.prepare('SELECT * FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1').bind(bankId,uid).first();
+  return db.prepare('SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1').bind(bankId,uid).first();
 }
 async function checkRateLimit(c,scope){
   const limiter=c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT;
@@ -191,7 +191,7 @@ async function saveBank(c,bankId,updating,parsedBody=null){
   }catch(error){return send(c,{error:error.message},400);}
   const db=c.env.DB;
   try{
-    const existing=await db.prepare('SELECT * FROM PrivateBanks WHERE bank_id=?').bind(bankId).first();
+    const existing=await db.prepare('SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=?').bind(bankId).first();
     if(updating){
       if(!existing||Number(existing.owner_id)!==uid||Number(existing.is_active)!==1)return send(c,{error:'题库不存在或你没有管理权限'},404);
       if(version!==Number(existing.version)+1)return send(c,{error:'题库版本已变化，请刷新列表后重试'},409);
@@ -243,7 +243,7 @@ export function registerPrivateBankRoutes(app){
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
     try{
       const result=await c.env.DB.prepare(
-        'SELECT b.*,(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
+        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+\n        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
         'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
         'ORDER BY b.updated_at DESC'
       ).bind(uid,uid).all();

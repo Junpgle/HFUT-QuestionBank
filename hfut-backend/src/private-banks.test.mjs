@@ -323,8 +323,15 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   const set=(uid,body)=>f.call('PUT','/api/private-banks/:bankId/listing',uid,{params:{bankId:'alpha'},body});
   const trial=uid=>f.call('GET','/api/private-banks/:bankId/trial',uid,{params:{bankId:'alpha'}});
   assert.equal((await trial(undefined)).status,404);
+  assert.deepEqual((await f.call('GET','/api/private-banks/catalog',undefined)).body.banks,[]);
   assert.equal((await set(2,listing)).status,404);
   assert.equal((await set(1,listing)).status,200);
+  const catalog=await f.call('GET','/api/private-banks/catalog',undefined);
+  assert.equal(catalog.status,200);
+  assert.equal(catalog.body.banks[0].description,'公开描述');
+  assert.equal(catalog.body.banks[0].role,'locked');
+  assert.equal(catalog.body.banks[0].trialCount,30);
+  assert.equal(Object.hasOwn(catalog.body.banks[0],'trial_ciphertext'),false);
   const first=await trial(undefined);
   assert.equal(first.status,200);
   assert.equal(first.body.payload.questions.length,30);
@@ -335,6 +342,7 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   assert.equal((await f.readSession(2)).response.status,404);
   assert.equal((await set(1,{...listing,listed:false,trialEnabled:false})).status,200);
   assert.equal((await trial(undefined)).status,404);
+  assert.deepEqual((await f.call('GET','/api/private-banks/catalog',undefined)).body.banks,[]);
   payload.questions.reverse();
   const revised={...body,version:3,crypto:await encryptPrivateBankPayload(payload,'alpha',3,f.publicJwk)};
   assert.equal((await f.call('PUT','/api/private-banks/:bankId',1,{params:{bankId:'alpha'},body:revised})).status,200);

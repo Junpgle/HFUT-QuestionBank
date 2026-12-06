@@ -261,6 +261,8 @@ function App() {
     const [privateBankSummary,setPrivateBankSummary]=useState(null);
     const [privateBankProvider,setPrivateBankProvider]=useState(null);
     const privateBankWorkerRef=useRef(null);
+    const selectedSubjectRef=useRef(selectedSubject);
+    selectedSubjectRef.current=selectedSubject;
     const activePrivateBankSummary=selectedSubject?.startsWith('private-')&&privateBankSummary?.bankId===selectedSubject.slice(8)?privateBankSummary:null;
     const activePrivateBankProvider=selectedSubject?.startsWith('private-')&&privateBankProvider?.bankId===selectedSubject.slice(8)?privateBankProvider:null;
     // 题库状态
@@ -1687,6 +1689,7 @@ function App() {
     }, [syncMsg]);
     const refreshBankFromServer = async () => {
         if (!selectedSubject) return;
+        const requestedSubjectId=selectedSubject;
         const subject = getSubjectById(allSubjects, selectedSubject);
         if (!subject || (subject.privateBank && !currentUser?.id)) return;
         const cacheKey = subject.privateBank ? null : getBankCacheKey(selectedSubject);
@@ -1707,6 +1710,7 @@ function App() {
                 });
                 setBankPercent(76);setBankProgress('正在独立 Worker 中重新解密完整题库…');setBankProgressIndeterminate(true);
                 const summary=await nextWorker.load(response);
+                if(selectedSubjectRef.current!==requestedSubjectId){nextWorker.dispose();return;}
                 if(!summary?.questionCount)throw new Error('题库内容为空');
                 const previous=privateBankWorkerRef.current;
                 privateBankWorkerRef.current=nextWorker;setPrivateBankProvider(nextWorker);setPrivateBankSummary(summary);setAllQuestionBank({});
@@ -1714,7 +1718,9 @@ function App() {
                 addPrivateSubject({...response.bank,lectures:summary.chapters.map(ch=>({id:ch.id,name:ch.name}))});
                 setBankStatus('ready');setBankProgress('私有题库已更新（完整明文仅驻留独立 Worker）');setBankPercent(100);setBankProgressIndeterminate(false);
             }catch(error){
-                nextWorker?.dispose();setBankStatus('error');setErrorMsg('私有题库更新失败：'+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
+                nextWorker?.dispose();
+                if(selectedSubjectRef.current!==requestedSubjectId)return;
+                setBankStatus('error');setErrorMsg('私有题库更新失败：'+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
             }
             return;
         }

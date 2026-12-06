@@ -91,6 +91,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
         db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid),
         db.prepare('DELETE FROM AccountLearningPreferences WHERE user_id=?').bind(uid),
         db.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid),
+        db.prepare("DELETE FROM BankContributionChunks WHERE contribution_id IN (SELECT id FROM BankContributions WHERE user_id=? AND status='cancelled')").bind(uid),
         db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
       ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
@@ -109,7 +110,14 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
     try{
       const result=await c.env.DB.prepare('SELECT rowid AS export_cursor,'+cols+' FROM '+table+' WHERE '+owner+'=? AND rowid>? ORDER BY rowid LIMIT ?').bind(uid,cursor,pageSize).all();
       const rows=result.results||[];
-      return send(c,{section,items:rows.map(({export_cursor,...row})=>row),nextCursor:rows.length===pageSize?rows.at(-1).export_cursor:null});
+      let items=rows.map(({export_cursor,...row})=>row);
+      if(section==='bankContributions'&&rows.length){
+        const chunkResults=await c.env.DB.batch(rows.map(row=>c.env.DB.prepare(
+          'SELECT chunk_index,question_count,payload,payload_bytes,sha256 FROM BankContributionChunks WHERE contribution_id=? ORDER BY chunk_index'
+        ).bind(row.id)));
+        items=items.map((row,index)=>({...row,chunks:chunkResults[index]?.results||[]}));
+      }
+      return send(c,{section,items,nextCursor:rows.length===pageSize?rows.at(-1).export_cursor:null});
     }catch{return send(c,{error:'数据导出失败，请重试'},503);}
   });
   app.post('/api/account/delete',async c=>{

@@ -3,7 +3,7 @@ import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
 import {isMyBank} from '../utils/myBanks.js';
-import {Check,Copy,KeyRound,Loader2,LockKeyhole,Plus,RefreshCw,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
+import {Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
 
 const dateText=value=>value?new Date(value).toLocaleString():'永久有效';
 export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank}){
@@ -109,6 +109,7 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
     try{
       await api.deletePrivateBank(manageBank.bankId);
       setManageBank(null);setInvites([]);setGrants([]);
+      onChange?.(manageBank.id,false);
       onUnlockPrivateBank?.({...manageBank,deleted:true});
       setNotice('题库已删除。');
     }catch(err){setError(err.message||'删除题库失败');}

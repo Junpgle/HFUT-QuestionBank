@@ -184,7 +184,7 @@ app.use('/api/*', async (c, next) => {
     const privacy=authState.privacy;
     if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
     c.set('privacy',privacy);
-    const privateBankContentPath=path.startsWith('/api/private-banks');
+    const privateBankContentPath=path==='/api/private-banks'||path.startsWith('/api/private-banks/');
     if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)&&!privateBankContentPath){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
   }
   await next();

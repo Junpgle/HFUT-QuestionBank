@@ -8,6 +8,20 @@ function fixture(){
  const db={prepare(query){return {bind(...args){return {first:async()=>sql.prepare(query).get(...args),run:async()=>({meta:{changes:Number(sql.prepare(query).run(...args).changes)}})};}};}};
  return {db,sql};
 }
+test('private-bank history never persists question content locally or in the cloud progress row',async()=>{
+ const {normalizeProgress}=await import('./progress-merge.js');
+ const privateHistory={id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,questionTitle:'私密题干不能落盘',wrongOptionTexts:['私密选项'],userAnswer:'私密答案',category:'内部课程'};
+ const normalized=normalizeProgress({history:[privateHistory]});
+ assert.deepEqual(normalized.history,[{id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false}]);
+ const {db,sql}=fixture();
+ sql.prepare('INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(7,'[]','[]','[]','[]','[]',JSON.stringify([privateHistory]),'2026-12-06T10:00:00.000Z');
+ await mergeUserProgress(db,7);
+ const stored=JSON.parse(sql.prepare('SELECT history FROM UserProgress WHERE user_id=7').get().history);
+ assert.deepEqual(stored,normalized.history);
+ assert.equal(JSON.stringify(stored).includes('私密题干'),false);
+ sql.close();
+});
+
 test('concurrent devices merge rather than replace; explicit removals supported',async()=>{
  const {db,sql}=fixture();
  await Promise.all([mergeUserProgress(db,1,{ops:diffProgress({}, {brushedIds:['MG-1'],wrongIds:['MG-1']})}),mergeUserProgress(db,1,{ops:diffProgress({}, {brushedIds:['MG-2'],favoriteIds:['MG-2']})})]);

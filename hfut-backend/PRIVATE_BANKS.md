@@ -42,40 +42,29 @@
 
 `hfut-quiz_cf/src/utils/privateBankCrypto.js`
 
-**仅首次部署、尚无任何私有题库数据时**，在 `hfut-backend` 目录运行：
+生产 Worker `hfut-backend` 当前已配置 `QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY`，类型为 Cloudflare `secret_key`，算法为 P-256 ECDH，权限仅为 `deriveBits`；前端固定公钥已与该密钥对匹配。私钥由 Cloudflare 托管，不进入 Git 仓库。
 
-```bash
-npm run private-bank-key
-```
+仓库保留 `npm run private-bank-key` 作为**首次初始化或尚无任何私有题库数据时**的备用生成工具。它会生成新的 P-256 密钥对、更新前端公钥，并把 PKCS#8 私钥 Base64 写入 Git 忽略的 `private-bank-ecdh-private-key.txt`；脚本输出的后续步骤使用 `secret_text` 方式配置，Worker 代码同时兼容 `secret_key` 与 `secret_text` 两种绑定。
 
-脚本会生成 P-256 密钥对、更新前端固定公钥，并将 PKCS#8 私钥的 Base64 内容写入已被 Git 忽略的 `private-bank-ecdh-private-key.txt`。提交前端公钥变更后，再把私钥写入 Cloudflare Worker Secret：
+**当前已经配置好生产密钥，不要再运行该脚本。** 已有私有题库后禁止直接重新生成密钥或替换 Worker Secret：旧题库的内容密钥仍由旧服务端密钥封装，直接轮换会导致所有旧题库无法读取。密钥轮换必须先使用旧密钥逐条重新封装 D1 中所有题库的内容密钥，验证完成后才能同步替换新密钥与前端公钥。
 
-```bash
-cat private-bank-ecdh-private-key.txt | npx wrangler secret put QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY
-rm -f private-bank-ecdh-private-key.txt
-```
-
-Worker Secret 配置：
-
-- 绑定名：`QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY`
-- 类型：`secret_text`
-- 内容：PKCS#8 DER 私钥的 Base64 字符串
-- 算法：P-256 ECDH
-- Worker 运行时使用 WebCrypto 导入为不可导出的 CryptoKey，仅允许 `deriveBits`
-
-**绝对不要**把私钥文件、Base64 私钥、终端输出或任何私钥内容提交到 Git，也不要放入 `wrangler.toml`、普通 Worker vars 或前端代码。前端固定公钥和 Worker 私钥必须来自同一密钥对。**已有私有题库后禁止直接重新运行密钥生成脚本或替换 Worker Secret**：旧题库的内容密钥仍由旧服务端密钥封装，直接轮换会导致所有旧题库无法读取。密钥轮换必须先使用旧密钥逐条重新封装 D1 中所有题库的内容密钥，验证完成后才能同步替换新密钥与前端公钥。
+**绝对不要**把私钥文件、Base64 私钥、终端输出或任何私钥内容提交到 Git，也不要放入 `wrangler.toml`、普通 Worker vars 或前端代码。
 
 ## 数据库与部署
 
 迁移文件：`hfut-backend/migrations/0010_private_banks.sql`
 
-在合并并确认密钥配置后执行：
+生产 D1 当前已有 0001–0009 的业务表，但没有 `d1_migrations` 迁移记录表。因此不要直接运行 `wrangler d1 migrations apply`，否则 Wrangler 可能尝试重放旧迁移。PR 合并后先确认私有题库表不存在，再只执行本次 0010 SQL：
 
 ```bash
 cd hfut-backend
-npx wrangler d1 migrations apply hfut-db --remote
+npx wrangler d1 execute hfut-db --remote --command "SELECT name FROM sqlite_master WHERE type='table' AND name='PrivateBanks'"
+# 确认上一步无结果后，只执行本次迁移
+npx wrangler d1 execute hfut-db --remote --file=migrations/0010_private_banks.sql
 npm run deploy
 ```
+
+先迁移 D1，再部署 Worker；不要在 PR 合并前对生产库执行迁移。
 
 Worker 使用 Cloudflare 原生限流绑定 `QBANK_PRIVATE_BANK_WRITE_LIMIT`，并沿用资源保护机制：资源达到 80% 预警线时，私有题库读取和管理操作会暂停，以保护 D1 免费额度。一次性读取会话由 Worker 定时任务清理。
 

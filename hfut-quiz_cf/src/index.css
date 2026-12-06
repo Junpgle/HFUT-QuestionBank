@@ -603,6 +603,9 @@ html.dark .app-nav[data-scrolled='true'] { box-shadow: 0 1px 0 rgb(255 255 255 /
 /* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
 #root:has([data-app-nav]) [data-consent-notice] { position: static; }
 
+/* 等待按需加载的弹窗代码时，触发按钮显示忙碌状态。 */
+[aria-busy="true"] { cursor: progress; }
+
 /* 按压即反馈：鼠标按下缩放 .97，触屏 .98，100ms；悬停设备的鼠标悬停不抬升卡片。 */
 .qb-press {
     transition-property: color, background-color, border-color, box-shadow, opacity, scale;

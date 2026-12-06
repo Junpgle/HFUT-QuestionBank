@@ -7,9 +7,10 @@ import { Banner } from './components/ui/Banner.jsx';
 import { Button, IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
 import { Segmented } from './components/ui/Segmented.jsx';
 import { ICON_BUTTON, cn } from './components/ui/styles.js';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
+import { usePreloadedLazy } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { BankSquare } from './components/BankSquare.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
@@ -21,9 +22,19 @@ import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { useStudyTimeSummary } from './utils/studyTime';
 import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 
-const CustomUploadModal = lazy(() => import('./CustomUploadModal.jsx'));
-const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
-const ApiSettingsModal = lazy(() => import('./ApiSettingsModal.jsx'));
+// 弹窗代码按需加载，页面挂载后空闲时预取；点击时若仍在加载，先等就绪再开始打开过渡。
+const createPreloader = loader => {
+    let pending = null;
+    let ready = false;
+    const load = () => pending ||= loader()
+        .then(module => { ready = true; return module; })
+        .catch(error => { pending = null; throw error; });
+    load.isReady = () => ready;
+    return load;
+};
+const loadUploadModal = createPreloader(() => import('./CustomUploadModal.jsx'));
+const loadAiModal = createPreloader(() => import('./AIQuestionModal.jsx'));
+const loadApiSettingsModal = createPreloader(() => import('./ApiSettingsModal.jsx'));
 // 导航栏菜单项：整行可点，高度不小于 40px。
 const homeMenuItem = 'qb-press flex min-h-10 w-full min-w-0 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[.05] hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white dark:disabled:hover:bg-transparent dark:disabled:hover:text-slate-200 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-500 dark:[&_svg]:text-slate-400';
 
@@ -154,7 +165,25 @@ export const SubjectSelector = ({
     // 记住打开弹窗的触发按钮，用于关闭时反向 Morph 缩回
     const modalTriggerRef = useRef(null);
     // 从指定按钮位置展开弹窗（共享元素 Morph：按钮 → 弹窗）
-    const openModalFrom = (buttonEl, setter) => {
+    // preload / isReady 对应按需加载的弹窗：先等代码就绪再开始过渡，否则新画面里还没有弹窗，它会在过渡中途突然出现。
+    const openModalFrom = async (buttonEl, setter, preload, isReady = () => true) => {
+        if (preload && !isReady()) {
+            buttonEl.setAttribute('aria-busy', 'true');
+            try {
+                await preload();
+            } catch (error) {
+                console.error('弹窗代码加载失败', error);
+                window.alert('页面资源加载失败，请检查网络后重试。');
+                return;
+            } finally {
+                buttonEl.removeAttribute('aria-busy');
+            }
+            // 等待期间按钮可能已经被卸载（例如菜单收起），这时做不了位移动画，直接打开。
+            if (!document.contains(buttonEl)) {
+                setter(true);
+                return;
+            }
+        }
         if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setter(true);
             return;
@@ -167,6 +196,9 @@ export const SubjectSelector = ({
                 buttonEl.style.viewTransitionName = '';
                 setter(true);
             });
+            // 过渡期间 CSS 入场动画是关掉的；过渡结束、标记移除时浏览器会让它们从头播放，弹窗就会再闪一次。
+            // 这里给本次挂载的弹窗固定关掉，入场完全由视图过渡负责。
+            document.querySelectorAll('.qbank-modal-panel, .qbank-modal-backdrop').forEach(el => { el.style.animation = 'none'; });
         });
         t.finished.catch(()=>{}).finally(() => {
             buttonEl.style.viewTransitionName = '';
@@ -200,6 +232,10 @@ export const SubjectSelector = ({
             modalTriggerRef.current = null;
         });
     };
+    // 弹窗组件：首屏空闲时预取代码，点击时直接渲染；未就绪时先等加载完成再开始过渡。
+    const CustomUploadModal = usePreloadedLazy(loadUploadModal);
+    const AIQuestionModal = usePreloadedLazy(loadAiModal);
+    const ApiSettingsModal = usePreloadedLazy(loadApiSettingsModal);
     const [activeCategory, setActiveCategory] = useState('全部');
     const [isEditingOrder, setIsEditingOrder] = useState(false);
     const [editingSubject, setEditingSubject] = useState(null);
@@ -387,7 +423,7 @@ export const SubjectSelector = ({
                             </button>
                             {toolbarMenu === 'settings' && (
                                 <section id="home-settings-menu" aria-label="设置" className={menuPanel}>
-                                    <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal)} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
+                                    <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, loadApiSettingsModal)} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
                                     <button type="button" onClick={() => setThemeMode(nextModeMap[themeMode])} className={homeMenuItem}>{labelMap[themeMode] || '🌗 切换主题'}</button>
                                     <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span></button>
                                     <FullscreenButton className={homeMenuItem} size={16} withLabel/>
@@ -402,7 +438,7 @@ export const SubjectSelector = ({
                             )}
                         </div>
                         <div className="hidden items-center gap-1 lg:flex">
-                            <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal)} className={menuTrigger(false)}>
+                            <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, loadApiSettingsModal)} className={menuTrigger(false)} >
                                 <KeyRound size={16} aria-hidden="true"/>API 设置
                             </button>
                             <ThemeToggleButton mode={themeMode} onChange={setThemeMode}/>
@@ -650,7 +686,7 @@ export const SubjectSelector = ({
                             {(!categories.includes(activeCategory) || activeCategory === '全部' || activeCategory === '自建题库') && (
                                 <>
                                     <button
-                                        onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal)}
+                                        onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, loadUploadModal)}
                                         className="group relative flex min-h-[11rem] flex-col items-center justify-center rounded-card border-2 border-dashed border-slate-300 bg-white/60 p-5 text-center shadow-card transition-colors hover:border-blue-500 hover:bg-white dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500 dark:hover:bg-slate-900"
                                     >
                                         <div className={cn(cardTile, 'mb-3 bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-blue-500/15 dark:group-hover:text-blue-300')}>
@@ -660,7 +696,7 @@ export const SubjectSelector = ({
                                         <p className="mt-1 max-w-[14rem] text-[13px] leading-5 text-slate-600 dark:text-slate-400">支持 JSON 或 Excel 格式，纯离线安全使用</p>
                                     </button>
                                     <button
-                                        onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal)}
+                                        onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, loadAiModal)}
                                         className="group relative flex min-h-[11rem] flex-col items-center justify-center rounded-card border-2 border-dashed border-blue-200 bg-blue-50/50 p-5 text-center shadow-card transition-colors hover:border-blue-500 hover:bg-white dark:border-blue-900/70 dark:bg-blue-950/20 dark:hover:border-blue-500 dark:hover:bg-slate-900"
                                     >
                                         <div className={cn(cardTile, 'mb-3 bg-blue-100 text-blue-600 transition-colors group-hover:bg-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:group-hover:bg-blue-500/25')}>

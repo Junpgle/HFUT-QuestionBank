@@ -112,10 +112,23 @@ function decodeCryptoUpload(body){
   if(!Number.isSafeInteger(payloadBytes)||payloadBytes<2||payloadBytes>MAX_PAYLOAD_BYTES||ciphertext.length!==payloadBytes+16)throw new Error('加密题库大小不正确');
   return {publicKey,salt,wrapIv,wrappedKey,payloadIv,ciphertext,payloadBytes};
 }
+let cachedPrivateKeyText=null;
+let cachedPrivateKeyPromise=null;
 async function getServerPrivateKey(env){
-  const key=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
-  if(!key||key.algorithm?.name!=='ECDH'||key.algorithm?.namedCurve!=='P-256')throw new Error('私有题库加密密钥未配置');
-  return key;
+  const binding=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
+  if(binding?.algorithm?.name==='ECDH'&&binding.algorithm?.namedCurve==='P-256')return binding;
+  if(typeof binding!=='string'||binding.length>2048)throw new Error('私有题库加密密钥未配置');
+  if(binding!==cachedPrivateKeyText){
+    cachedPrivateKeyText=binding;
+    cachedPrivateKeyPromise=crypto.subtle.importKey(
+      'pkcs8',
+      fromBase64(binding),
+      {name:'ECDH',namedCurve:'P-256'},
+      false,
+      ['deriveBits']
+    );
+  }
+  return cachedPrivateKeyPromise;
 }
 async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);

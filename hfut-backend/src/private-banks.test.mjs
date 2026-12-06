@@ -47,7 +47,7 @@ function fixture(){
   const call=(method,path,uid,{body=null,params={}}={})=>{
     const headers={};
     return handlers.get(method+' '+path)({
-      env:{DB:db},
+      env:{DB:db,QBANK_PRIVATE_BANK_REDEEM_LIMIT:{limit:async()=>({success:true})}},
       get:()=>({id:uid}),
       req:{
         json:async()=>body,

@@ -3,12 +3,20 @@ export const FIELDS=['brushedIds','memorizedIds','masteredIds','wrongIds','favor
 export const isOfficial=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!id.startsWith('custom_');
 export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHanziId(h?.questionId)??''),String(h?.timestamp??'')]);
 const validHistory=h=>h&&isOfficial(h.questionId)&&typeof h.timestamp==='string'&&Number.isFinite(Date.parse(h.timestamp));
+const isPrivateQuestionId=id=>typeof id==='string'&&/^PRV-[a-z0-9-]+-Q[1-9][0-9]*$/.test(id);
+const sanitizeHistoryEntry=raw=>{
+  const h=migrateHanziHistoryEntry(raw);
+  if(!isPrivateQuestionId(h?.questionId))return h;
+  const safe={};
+  for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  return safe;
+};
 export function normalizeProgress(input={},limit=Infinity){
   input=input||{};
   const out={};
   for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
   const map=new Map();
-  for(const raw of Array.isArray(input.history)?input.history:[]){const h=migrateHanziHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
+  for(const raw of Array.isArray(input.history)?input.history:[]){const h=sanitizeHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
   return out;
 }
@@ -24,7 +32,7 @@ export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
 }
 function canonicalOp(o){
  if(FIELDS.includes(o.field)){const key=canonicalHanziId(o.key);return {...o,key,value:o.value===null?null:key};}
- if(o.field==='history'){if(o.value!==null){const value=migrateHanziHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
+ if(o.field==='history'){if(o.value!==null){const value=sanitizeHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
  return o;
 }
 export function applyOps(input,ops,limit=Infinity){
@@ -84,9 +92,10 @@ export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
   for(let attempt=0;attempt<8;attempt++){
     const row=await db.prepare('SELECT * FROM UserProgress WHERE user_id=?').bind(uid).first();
     const before=rowProgress(row);
-    if(!ops?.length&&!legacy)return before;
-    const after=ops?applyOps(before,ops,500):mergeLegacy(before,legacy,500);
-    if(row&&JSON.stringify(before)===JSON.stringify(after))return after;
+    const needsSanitize=!!row&&JSON.stringify(parse(row.history))!==JSON.stringify(before.history);
+    if(!ops?.length&&!legacy&&!needsSanitize)return before;
+    const after=ops?applyOps(before,ops,500):legacy?mergeLegacy(before,legacy,500):before;
+    if(row&&!needsSanitize&&JSON.stringify(before)===JSON.stringify(after))return after;
     const ts=new Date(Math.max(Date.now(),(Date.parse(row?.updated_at)||0)+1)).toISOString();
     const values=[...FIELDS,'history'].map(k=>JSON.stringify(after[k]));
     const result=row?await db.prepare('UPDATE UserProgress SET brushed_ids=?,memorized_ids=?,mastered_ids=?,wrong_ids=?,favorite_ids=?,history=?,updated_at=? WHERE user_id=? AND updated_at IS ?').bind(...values,ts,uid,row.updated_at).run():

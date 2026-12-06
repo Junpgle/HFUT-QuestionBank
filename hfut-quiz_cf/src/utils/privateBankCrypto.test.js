@@ -19,8 +19,8 @@ const fromB64url=value=>{
 const uploadInfo=(id,version)=>enc.encode('qbank-private-bank:upload:v1:'+id+':'+version);
 const uploadAad=(id,version)=>enc.encode('qbank-private-bank:upload-key:v1:'+id+':'+version);
 const payloadAad=(id,version)=>enc.encode('qbank-private-bank:payload:v1:'+id+':'+version);
-const downloadInfo=(id,version,session)=>enc.encode('qbank-private-bank:download:v1:'+id+':'+version+':'+session);
-const downloadAad=(id,version,session)=>enc.encode('qbank-private-bank:download-key:v1:'+id+':'+version+':'+session);
+const downloadInfo=(id,version,session,expiresAt)=>enc.encode('qbank-private-bank:download:v1:'+id+':'+version+':'+session+':'+expiresAt);
+const downloadAad=(id,version,session,expiresAt)=>enc.encode('qbank-private-bank:download-key:v1:'+id+':'+version+':'+session+':'+expiresAt);
 async function derive(privateKey,publicBytes,salt,info){
   const remote=await crypto.subtle.importKey('raw',publicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
   const bits=await crypto.subtle.deriveBits({name:'ECDH',public:remote},privateKey,256);
@@ -35,10 +35,11 @@ async function createServerResponse(upload,serverPrivate,session,bankId,version)
   const rawKey=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(upload.wrapIv),additionalData:uploadAad(bankId,version)},uploadWrap,fromB64(upload.wrappedKey));
   const clientPublic=await crypto.subtle.importKey('raw',fromB64url(session.clientPublicKey),{name:'ECDH',namedCurve:'P-256'},false,[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),wrapIv=crypto.getRandomValues(new Uint8Array(12));
-  const wrapKey=await derive(serverPrivate,fromB64url(session.clientPublicKey),salt,downloadInfo(bankId,version,session.sessionId));
-  const wrappedKey=await crypto.subtle.encrypt({name:'AES-GCM',iv:wrapIv,additionalData:downloadAad(bankId,version,session.sessionId)},wrapKey,rawKey);
+  const expiresAt=new Date(Date.now()+2*60_000).toISOString();
+  const wrapKey=await derive(serverPrivate,fromB64url(session.clientPublicKey),salt,downloadInfo(bankId,version,session.sessionId,expiresAt));
+  const wrappedKey=await crypto.subtle.encrypt({name:'AES-GCM',iv:wrapIv,additionalData:downloadAad(bankId,version,session.sessionId,expiresAt)},wrapKey,rawKey);
   return {
-    sessionId:session.sessionId,version,
+    sessionId:session.sessionId,version,expiresAt,
     wrapSalt:b64(salt),wrapIv:b64(wrapIv),wrappedKey:b64(wrappedKey),
     payloadIv:upload.payloadIv,ciphertext:upload.ciphertext,payloadBytes:upload.payloadBytes
   };

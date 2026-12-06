@@ -29,7 +29,7 @@ function requireValue(flags,key){
   if(typeof value!=='string'||!value.trim())throw new Error('缺少参数 --'+key);
   return value.trim();
 }
-async function assertPrivateWriteBudget(){
+async function assertPrivateBankBudget(){
   let response;
   try{
     response=await fetch(API_BASE+'/resource-status',{cache:'no-store'});
@@ -137,7 +137,7 @@ function splitUtf8Chunks(value,maxBytes=24000){
   return chunks;
 }
 async function upload(flags){
-  await assertPrivateWriteBudget();
+  await assertPrivateBankBudget();
   const bank=prepareBank(requireValue(flags,'id'),requireValue(flags,'file'));
   const uploadId=randomUUID();
   const chunks=splitUtf8Chunks(bank.payloadJson);
@@ -166,7 +166,7 @@ async function upload(flags){
   console.log('已上传私有题库：'+bank.name+'（'+bank.bankId+'），共 '+bank.questionCount+' 题，'+bank.payloadBytes+' 字节。');
 }
 async function createInvite(flags){
-  await assertPrivateWriteBudget();
+  await assertPrivateBankBudget();
   const bankId=requireValue(flags,'bank');
   if(!BANK_ID.test(bankId))throw new Error('--bank 格式不正确');
   const maxUses=flags['max-uses']===undefined?null:Number(flags['max-uses']);
@@ -187,7 +187,7 @@ async function createInvite(flags){
   console.log('题库：'+bankId+'；兑换次数：'+(maxUses===null?'不限':maxUses)+'；过期时间：'+(expiresAt||'永不过期'));
 }
 async function revokeInvite(flags){
-  await assertPrivateWriteBudget();
+  await assertPrivateBankBudget();
   const code=requireValue(flags,'code').replace(/\s+/g,'').toUpperCase();
   if(!/^QB-[A-F0-9]{32}$/.test(code))throw new Error('邀请码格式不正确');
   const hash=createHash('sha256').update(code).digest('hex');
@@ -195,20 +195,21 @@ async function revokeInvite(flags){
   console.log('已提交邀请码撤销操作。');
 }
 async function revokeUser(flags){
-  await assertPrivateWriteBudget();
+  await assertPrivateBankBudget();
   const bankId=requireValue(flags,'bank'),userId=Number(requireValue(flags,'user-id'));
   if(!BANK_ID.test(bankId)||!Number.isSafeInteger(userId)||userId<=0)throw new Error('--bank 或 --user-id 不合法');
   runSql('UPDATE PrivateBankGrants SET revoked_at=CURRENT_TIMESTAMP WHERE bank_id='+quote(bankId)+' AND user_id='+userId+' AND revoked_at IS NULL;');
   console.log('已提交用户私有题库权限撤销操作。');
 }
 async function setBankActive(flags,active){
-  await assertPrivateWriteBudget();
+  await assertPrivateBankBudget();
   const bankId=requireValue(flags,'bank');
   if(!BANK_ID.test(bankId))throw new Error('--bank 格式不正确');
   runSql('UPDATE PrivateBanks SET is_active='+ (active?1:0)+',updated_at=CURRENT_TIMESTAMP WHERE bank_id='+quote(bankId)+';');
   console.log((active?'已启用':'已停用')+'私有题库：'+bankId);
 }
-function listBanks(){
+async function listBanks(){
+  await assertPrivateBankBudget();
   runSql('SELECT bank_id,name,question_count,version,payload_bytes,is_active,updated_at FROM PrivateBanks ORDER BY updated_at DESC;');
 }
 function help(){
@@ -239,7 +240,7 @@ async function main(){
   else if(command==='revoke-user')await revokeUser(flags);
   else if(command==='disable')await setBankActive(flags,false);
   else if(command==='enable')await setBankActive(flags,true);
-  else if(command==='list')listBanks();
+  else if(command==='list')await listBanks();
   else help();
 }
 main().catch(error=>{

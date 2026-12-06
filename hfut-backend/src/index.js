@@ -124,7 +124,7 @@ app.use('/api/*', async (c, next) => {
     '/api/bank-contribution-jobs'
   ];
 
-  if (publicPaths.includes(path)) {
+  if (publicPaths.includes(path) || (method==='GET' && (path==='/api/private-banks/catalog' || /^\/api\/private-banks\/[a-z0-9-]{1,48}\/trial$/.test(path)))) {
     return await next();
   }
 

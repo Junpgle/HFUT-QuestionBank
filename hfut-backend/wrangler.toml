@@ -36,6 +36,13 @@ namespace_id = "2026113002"
 limit = 5
 period = 60
 
+[[ratelimits]]
+name = "QBANK_PRIVATE_BANK_REDEEM_LIMIT"
+namespace_id = "2026120601"
+[ratelimits.simple]
+limit = 10
+period = 60
+
 [triggers]
 crons = ["*/15 0-15 * * *", "0 16-23 * * *"]
 

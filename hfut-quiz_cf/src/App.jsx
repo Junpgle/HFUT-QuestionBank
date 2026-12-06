@@ -1455,10 +1455,12 @@ function App() {
                         setBankStep(16,'正在验证账号授权并准备独立解密环境…');
                         worker=createPrivateBankWorker(subject.bankId);
                         const session=await worker.createReadSession();
+                        if(cancelled){worker.dispose();return;}
                         const response=await api.getPrivateBankSession(subject.bankId,{
                             sessionId:session.sessionId,
                             clientPublicKey:session.clientPublicKey
                         });
+                        if(cancelled){worker.dispose();return;}
                         setBankStep(76,'收到完整密文，正在独立 Worker 中解密并建立本地索引…');
                         const summary=await worker.load(response);
                         if(!summary?.questionCount)throw new Error('题库内容为空');

@@ -117,6 +117,7 @@ test('题库上传后 D1 只保存密文，创建者通过一次性会话解密'
   const listed=await f.call('GET','/api/private-banks',1);
   assert.equal(listed.body.banks.length,1);
   assert.equal(listed.body.banks[0].role,'owner');
+  assert.equal(normalizePrivateBankMetadata(listed.body.banks[0]).owner,true);
   const {session,response}=await f.readSession(1);
   assert.equal(response.status,200);
   assert.equal(response.headers['Cache-Control'],'no-store');

@@ -522,14 +522,15 @@ function App() {
     const [currentMode, setCurrentMode] = useState('dashboard');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [privateActiveQuestion,setPrivateActiveQuestion]=useState(null);
+    const isQuestionMode=['quiz','memorize','mistakes','favorites'].includes(currentMode);
     const privateActiveQuestionId=questions[currentIndex]?.id;
     useEffect(()=>{
-        if(!activePrivateBankProvider||!privateActiveQuestionId){setPrivateActiveQuestion(null);return;}
+        if(!activePrivateBankProvider||!isQuestionMode||!privateActiveQuestionId){setPrivateActiveQuestion(null);return;}
         let active=true;setPrivateActiveQuestion(null);
         activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(active)setPrivateActiveQuestion(question);}).catch(()=>{if(active)setPrivateActiveQuestion(null);});
         return ()=>{active=false;};
-    },[activePrivateBankProvider,privateActiveQuestionId]);
-    const currentQuestion=activePrivateBankProvider?privateActiveQuestion:(questions[currentIndex]||null);
+    },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId]);
+    const currentQuestion=activePrivateBankProvider?(isQuestionMode?privateActiveQuestion:null):(questions[currentIndex]||null);
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});
@@ -3866,7 +3867,7 @@ function App() {
             className="h-screen flex items-center justify-center text-slate-400">题库为空</div>;
         const currentQ = currentQuestion;
         if (!currentQ) {
-            return <div className="h-screen flex items-center justify-center text-slate-400">题目索引异常，请返回重试</div>;
+            return <div className="h-screen flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div>;
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;

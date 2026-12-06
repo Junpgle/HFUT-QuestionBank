@@ -114,7 +114,7 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
     finally{setBusyId('');}
   };
   const revokeGrant=async grant=>{
-    if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？撤销后会清理该用户的云端学习进度、答题历史和智能学习记录；已经在对方打开页面中解密的题目无法远程回收。'))return;
+    if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？撤销后会立即阻止后续读取和云同步，但已同步的个人学习记录会保留，日后重新授权可继续；已经在对方打开页面中解密的题目无法远程回收。'))return;
     setBusyId('user-'+grant.userId);setError('');
     try{await api.revokePrivateBankGrant(manageBank.bankId,grant.userId);await refreshManage();}
     catch(err){setError(err.message||'撤销授权失败');}

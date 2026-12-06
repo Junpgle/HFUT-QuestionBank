@@ -4,16 +4,16 @@ import { FullscreenButton } from './components/FullscreenButton';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
 import { Banner } from './components/ui/Banner.jsx';
-import { Button, IconButton } from './components/ui/Button.jsx';
+import { Button, IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
 import { Segmented } from './components/ui/Segmented.jsx';
-import { cn } from './components/ui/styles.js';
+import { ICON_BUTTON, cn } from './components/ui/styles.js';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { BankSquare } from './components/BankSquare.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
-import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
+import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn, Clock, KeyRound } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import { displayOnlineCount, displayMetricCount } from './utils/siteMetrics';
@@ -338,7 +338,7 @@ export const SubjectSelector = ({
     if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     const currentCategory = categories.includes(activeCategory) ? activeCategory : '全部';
-    // 导航栏右侧的两个菜单：触发按钮常驻，面板从按钮下方展开，同一时间只展开一个。
+    // 导航栏右侧：数据管理始终是菜单（四个导入导出类操作）；其余设置项在宽屏直接排开，窄屏才收进「设置」菜单。同一时间只展开一个菜单。
     const menuTrigger = (open) => 'qb-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3' + (open
         ? ' bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
         : ' text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white');
@@ -379,7 +379,8 @@ export const SubjectSelector = ({
                                 </section>
                             )}
                         </div>
-                        <div className="relative">
+                        {/* 窄屏放不下，设置项才收进菜单；宽屏直接排在导航栏右侧。 */}
+                        <div className="relative lg:hidden">
                             <button type="button" aria-label="设置" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
                                 onClick={() => toggleToolbarMenu('settings')} className={menuTrigger(toolbarMenu === 'settings')}>
                                 <Settings size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span className="hidden sm:inline">设置</span><ChevronDown size={14} aria-hidden="true" className={cn('hidden sm:block transition-transform', toolbarMenu === 'settings' && 'rotate-180')}/>
@@ -400,6 +401,25 @@ export const SubjectSelector = ({
                                 </section>
                             )}
                         </div>
+                        <div className="hidden items-center gap-1 lg:flex">
+                            <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal)} className={menuTrigger(false)}>
+                                <KeyRound size={16} aria-hidden="true"/>API 设置
+                            </button>
+                            <ThemeToggleButton mode={themeMode} onChange={setThemeMode}/>
+                            <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="强制刷新：重新获取网站资源和内置题库，不删除学习记录" className={menuTrigger(false)}>
+                                <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/>{refreshing ? '正在更新…' : '强制刷新'}
+                            </button>
+                            <FullscreenButton className={ICON_BUTTON} size={18}/>
+                            {currentUser ? (
+                                <Button variant="ghost" className="!text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}}>
+                                    <LogOut size={16} aria-hidden="true"/>退出登录
+                                </Button>
+                            ) : (
+                                <Button variant="primary" size="sm" onClick={onRequireLogin}>
+                                    <LogIn size={16} aria-hidden="true"/>去登录
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 } />
             }>
@@ -417,7 +437,8 @@ export const SubjectSelector = ({
                                 ) : (
                                     <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-slate-200 bg-white py-1.5 pl-3.5 pr-1.5 text-[13px] font-semibold text-slate-700 shadow-card dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                                         <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-amber-500"/>未登录：仅可使用自定义本地题库</span>
-                                        <Button variant="primary" size="sm" onClick={onRequireLogin}>去登录</Button>
+                                        {/* 宽屏的登录入口在导航栏右侧，这里不再重复一个按钮。 */}
+                                        <Button variant="primary" size="sm" className="lg:hidden" onClick={onRequireLogin}>去登录</Button>
                                     </div>
                                 )}
                                 <div style={{'--i': 1}} className="flex items-center gap-3 sm:gap-4">

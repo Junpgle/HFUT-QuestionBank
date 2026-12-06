@@ -35,12 +35,12 @@ export function parsePrivateBank(payload,subject){
   if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||!Array.isArray(payload.questions)||!payload.questions.length)throw Error('私有题库格式不正确');
   const chapters=new Map(payload.lectures.map(ch=>[Number(ch?.id),String(ch?.name||'').trim()]));
   if(chapters.size!==meta.lectures.length||meta.lectures.some(ch=>chapters.get(ch.id)!==ch.name))throw Error('私有题库章节信息与授权信息不一致');
-  const idPattern=new RegExp('^PRV-'+meta.bankId+'-Q([1-9]\\d*)$');
+  const idPrefix='PRV-'+meta.bankId+'-Q';
   const seen=new Set(),bank={};
   for(const [index,raw] of payload.questions.entries()){
-    const match=typeof raw?.id==='string'?raw.id.match(idPattern):null;
+    const idSuffix=typeof raw?.id==='string'&&raw.id.startsWith(idPrefix)?raw.id.slice(idPrefix.length):'';
     const lectureId=Number(raw?.lectureId);
-    if(!match||seen.has(raw.id)||!chapters.has(lectureId))throw Error('私有题库包含无效或重复题目编号');
+    if(!/^[1-9][0-9]*$/.test(idSuffix)||seen.has(raw.id)||!chapters.has(lectureId))throw Error('私有题库包含无效或重复题目编号');
     seen.add(raw.id);
     const chapterName=chapters.get(lectureId);
     const normalized=normalizeQuestion({...raw,category:chapterName},index);

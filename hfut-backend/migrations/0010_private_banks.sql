@@ -61,3 +61,14 @@ BEFORE DELETE ON Users
 BEGIN
   DELETE FROM PrivateBankGrants WHERE user_id=OLD.id;
 END;
+
+-- Temporary upload staging only. Successful uploads assemble the complete payload
+-- into one PrivateBanks row and immediately delete these chunks.
+CREATE TABLE IF NOT EXISTS PrivateBankUploadChunks (
+  upload_id TEXT NOT NULL,
+  chunk_index INTEGER NOT NULL,
+  chunk_text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(upload_id,chunk_index)
+);
+CREATE INDEX IF NOT EXISTS idx_private_bank_upload_chunks_created ON PrivateBankUploadChunks(created_at);

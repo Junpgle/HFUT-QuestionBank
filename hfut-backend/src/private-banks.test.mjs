@@ -45,6 +45,8 @@ async function fixture(){
   };
   const server=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
   const publicJwk=await crypto.subtle.exportKey('jwk',server.publicKey);
+  const privatePkcs8=await crypto.subtle.exportKey('pkcs8',server.privateKey);
+  const secretText=Buffer.from(privatePkcs8).toString('base64');
   const handlers=new Map();
   registerPrivateBankRoutes({
     get:(path,handler)=>handlers.set('GET '+path,handler),
@@ -57,7 +59,7 @@ async function fixture(){
     return handlers.get(method+' '+path)({
       env:{
         DB:db,
-        QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:server.privateKey,
+        QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:secretText,
         QBANK_PRIVATE_BANK_WRITE_LIMIT:{limit:async()=>({success:true})}
       },
       get:()=>({id:uid}),

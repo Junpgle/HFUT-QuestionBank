@@ -1,28 +1,49 @@
-import { lazy, useEffect, useMemo } from 'react';
+import { lazy, useEffect } from 'react';
 
 /**
- * 懒加载组件 + 空闲预取。
+ * 弹窗代码的按需加载器：页面挂载后空闲时预取，点击时若未就绪先等它加载完。
  *
- * 为什么需要：首页两个入口点击后会做一次「共享元素」视图过渡，过渡的 DOM 更新是同步完成的。
- * 弹窗若还在加载，新画面里没有弹窗，它会在过渡中途突然出现，看起来就是一闪。
- *
- * - 组件仍是 React.lazy，首屏不加载它；
- * - 挂载后在浏览器空闲时调用 load()（幂等），代码与状态都就绪后渲染是同步的；
- * - load.isReady() 在就绪前返回 false，点击时可先等待，避免过渡先于弹窗开始。
+ * 注意不能用 React.lazy 包装弹窗：lazy 在「已就绪 / 加载中」两种状态下都会把加载结果包成
+ * Promise 再抛出，React 会因此把渲染当作挂起、下一帧才重试。弹窗于是从句柄挂载后晚一帧才出现，
+ * 共享元素过渡里就会闪一下。这里改为在挂载时就决定用哪份代码：
+ * 预取到了直接同步渲染，没预取到就等加载完成再把组件挂进页面。
  */
-export function usePreloadedLazy(load) {
-  const component = useMemo(() => lazy(() => load()), [load]);
+export function createModalLoader(loader) {
+    let state = {status: 'idle', module: null, promise: null};
 
-  useEffect(() => {
-    const start = () => { load().catch(() => {}); };
-    if (typeof requestIdleCallback === 'function') {
-      const id = requestIdleCallback(start, { timeout: 2000 });
-      return () => cancelIdleCallback(id);
-    }
-    // 不支持空闲回调的浏览器（Safari）稍后再加载。
-    const id = setTimeout(start, 800);
-    return () => clearTimeout(id);
-  }, [load]);
+    const load = () => {
+        if (state.status === 'ready') return Promise.resolve(state.module);
+        if (!state.promise) {
+            const promise = loader().then(
+                module => { state = {status: 'ready', module, promise: null}; },
+                error => { state = {status: 'idle', module: null, promise: null}; throw error; },
+            );
+            state = {status: 'loading', module: null, promise};
+        }
+        return state.promise;
+    };
 
-  return component;
+    const getModule = () => (state.status === 'ready' ? state.module : null);
+    const isReady = () => state.status === 'ready';
+
+    // 挂载后在浏览器空闲时预取，不和首屏资源抢带宽；返回取消函数供组件卸载时调用。
+    const prefetch = () => {
+        if (state.status !== 'idle') return () => {};
+        const start = () => { load().catch(() => {}); };
+        if (typeof requestIdleCallback === 'function') {
+            const id = requestIdleCallback(start, {timeout: 2000});
+            return () => cancelIdleCallback(id);
+        }
+        const id = setTimeout(start, 800);
+        return () => clearTimeout(id);
+    };
+
+    return {load, isReady, getModule, prefetch};
 }
+
+// 组件挂载后空闲时预取。
+export function useIdlePrefetch(loader) {
+    useEffect(() => loader.prefetch(), [loader]);
+}
+
+export { lazy };

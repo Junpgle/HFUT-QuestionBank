@@ -566,10 +566,9 @@ export function registerPrivateBankRoutes(app){
     if(limited)return limited;
     try{
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
-      await c.env.DB.batch([
-        c.env.DB.prepare('DELETE FROM LearningEvents WHERE subject=?').bind('private-'+bankId),
-        c.env.DB.prepare('DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?').bind(bankId,uid)
-      ]);
+      // The database deletion trigger atomically clears learning events and progress.
+      const result=await c.env.DB.prepare('DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?').bind(bankId,uid).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'题库不存在或你没有管理权限'},404);
       return send(c,{success:true});
     }catch(error){return send(c,{error:'题库删除失败，请稍后重试'},503);}
   });

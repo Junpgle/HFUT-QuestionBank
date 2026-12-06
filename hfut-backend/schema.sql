@@ -316,13 +316,21 @@ BEGIN
     memorized_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.memorized_ids) THEN UserProgress.memorized_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))<>'PRV-'||OLD.bank_id||'-Q'),'[]'),
     favorite_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.favorite_ids) THEN UserProgress.favorite_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))<>'PRV-'||OLD.bank_id||'-Q'),'[]'),
     history=COALESCE((SELECT json_group_array(json(value)) FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE json_extract(value,'$.questionId') IS NULL OR substr(json_extract(value,'$.questionId'),1,length('PRV-'||OLD.bank_id||'-Q'))<>'PRV-'||OLD.bank_id||'-Q'),'[]')
-  WHERE
+  WHERE CASE WHEN (
+    instr(COALESCE(UserProgress.brushed_ids,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.brushed_ids,''),char(92)||'u')>0
+    OR instr(COALESCE(UserProgress.wrong_ids,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.wrong_ids,''),char(92)||'u')>0
+    OR instr(COALESCE(UserProgress.mastered_ids,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.mastered_ids,''),char(92)||'u')>0
+    OR instr(COALESCE(UserProgress.memorized_ids,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.memorized_ids,''),char(92)||'u')>0
+    OR instr(COALESCE(UserProgress.favorite_ids,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.favorite_ids,''),char(92)||'u')>0
+    OR instr(COALESCE(UserProgress.history,''),'PRV-'||OLD.bank_id||'-Q')>0 OR instr(COALESCE(UserProgress.history,''),char(92)||'u')>0
+  ) THEN (
     EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.brushed_ids) THEN UserProgress.brushed_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.wrong_ids) THEN UserProgress.wrong_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.mastered_ids) THEN UserProgress.mastered_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.memorized_ids) THEN UserProgress.memorized_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.favorite_ids) THEN UserProgress.favorite_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
-    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE substr(COALESCE(json_extract(value,'$.questionId'),''),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q');
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE substr(COALESCE(json_extract(value,'$.questionId'),''),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
+  ) ELSE 0 END;
 END;
 
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete
@@ -360,3 +368,10 @@ CREATE TABLE IF NOT EXISTS BankContributionChunks (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(contribution_id,chunk_index)
 );
+
+-- D1 read optimization indexes; site totals are installed by migrations 0003 and 0012.
+CREATE INDEX IF NOT EXISTS idx_learning_events_subject ON LearningEvents(subject);
+CREATE INDEX IF NOT EXISTS idx_user_presence_last_seen ON UserPresence(last_seen);
+CREATE INDEX IF NOT EXISTS idx_private_bank_sessions_bank_user ON PrivateBankSessions(bank_id,user_id);
+CREATE INDEX IF NOT EXISTS idx_private_bank_sessions_user ON PrivateBankSessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_private_bank_grants_invite ON PrivateBankGrants(invite_id);

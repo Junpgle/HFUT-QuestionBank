@@ -114,14 +114,14 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
     finally{setBusyId('');}
   };
   const revokeGrant=async grant=>{
-    if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？'))return;
+    if(!window.confirm('确定撤销 '+(grant.username||('用户 '+grant.userId))+' 的题库访问权限吗？撤销后会清理该用户的云端学习进度、答题历史和智能学习记录；已经在对方打开页面中解密的题目无法远程回收。'))return;
     setBusyId('user-'+grant.userId);setError('');
     try{await api.revokePrivateBankGrant(manageBank.bankId,grant.userId);await refreshManage();}
     catch(err){setError(err.message||'撤销授权失败');}
     finally{setBusyId('');}
   };
   const deleteBank=async()=>{
-    if(!manageBank||!window.confirm('删除后，所有受邀用户都将无法继续读取这份题库，且无法撤销。确定删除吗？'))return;
+    if(!manageBank||!window.confirm('删除后题库不可恢复，所有受邀用户都将无法继续读取，且所有用户关联的云端学习进度、答题历史和智能学习记录都会被清理。已经在打开页面中解密的题目无法远程回收。确定删除吗？'))return;
     setBusyId('delete');setError('');
     try{
       await api.deletePrivateBank(manageBank.bankId);

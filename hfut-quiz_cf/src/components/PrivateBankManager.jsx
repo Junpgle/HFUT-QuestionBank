@@ -3,10 +3,12 @@ import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
 import {isMyBank} from '../utils/myBanks.js';
-import {Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
+import {safeGet} from '../utils/storage';
+import {getBankCacheKey} from '../config/quizConfig';
+import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X} from 'lucide-react';
 
 const dateText=value=>value?new Date(value).toLocaleString():'永久有效';
-export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank}){
+export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank}){
   const fileRef=useRef(null);
   const [uploadTarget,setUploadTarget]=useState(null);
   const [uploading,setUploading]=useState(false);
@@ -24,6 +26,9 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
   const [busyId,setBusyId]=useState('');
   const [redeemCode,setRedeemCode]=useState('');
   const [redeeming,setRedeeming]=useState(false);
+  const [localSubjectId,setLocalSubjectId]=useState('');
+  const [creatingLocal,setCreatingLocal]=useState(false);
+  const [bankTab,setBankTab]=useState('owned');
   const owned=subjects.filter(subject=>subject.privateBank&&subject.owner);
   const unlocked=subjects.filter(subject=>subject.privateBank&&!subject.owner);
   const requireLogin=()=>{if(isGuest)onRequireLogin?.();};
@@ -46,28 +51,72 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
     }catch(err){setError(err.message||'邀请码兑换失败');}
     finally{setRedeeming(false);}
   };
-  const uploadFile=async event=>{
-    const file=event.target.files?.[0];
-    event.target.value='';
-    if(!file)return;
+  const uploadSource=async(source,target=null)=>{
     setUploading(true);setError('');setNotice('');
     try{
-      if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
-      const source=JSON.parse(await file.text());
-      const bankId=uploadTarget?.bankId||crypto.randomUUID().replace(/-/g,'');
-      const version=uploadTarget?Number(uploadTarget.version)+1:1;
+      const bankId=target?.bankId||crypto.randomUUID().replace(/-/g,'');
+      const version=target?Number(target.version)+1:1;
       const prepared=preparePrivateBankUpload(source,bankId);
       const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
       const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
-      const result=uploadTarget
+      const result=target
         ?await api.updatePrivateBank(bankId,body)
         :await api.createPrivateBank(body);
       if(!result?.bank)throw new Error('服务器没有返回题库信息');
       onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
-      setNotice(uploadTarget?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
-      setUploadTarget(null);
-    }catch(err){setError(err.message||'题库上传失败');}
+      setNotice(target?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
+      return true;
+    }catch(err){setError(err.message||'题库上传失败');return false;}
     finally{setUploading(false);setUploadTarget(null);}
+  };
+  const uploadFile=async event=>{
+    const file=event.target.files?.[0];
+    event.target.value='';
+    if(!file)return;
+    try{
+      if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
+      const source=JSON.parse(await file.text());
+      await uploadSource(source,uploadTarget);
+    }catch(err){setError(err.message||'题库文件读取失败');}
+  };
+  const createFromLocal=async()=>{
+    if(isGuest){requireLogin();return;}
+    const subject=customSubjects.find(item=>item.id===localSubjectId);
+    if(!subject){setError('请先选择一份本地自定义题库');return;}
+    setCreatingLocal(true);setError('');setNotice('');
+    try{
+      const bank=await safeGet(getBankCacheKey(subject.id))||subject.questionBank;
+      if(!bank||typeof bank!=='object')throw new Error('本地题库数据不存在，请先打开题库确认已完成导入');
+      const entries=Object.entries(bank).filter(([,rows])=>Array.isArray(rows));
+      if(!entries.length)throw new Error('这份本地题库没有可上传的章节或题目');
+      const usedIds=new Set();
+      const chapters=entries.map(([key,rows])=>{
+        let id=Number(key);
+        if(!Number.isSafeInteger(id)||id<=0||usedIds.has(id)){id=1;while(usedIds.has(id))id+=1;}
+        usedIds.add(id);
+        const existing=Array.isArray(subject.lectures)?subject.lectures.find(item=>Number(item.id)===id):null;
+        const name=String(existing?.name||rows.find(item=>String(item?.category||'').trim())?.category||('章节'+id)).trim();
+        return {key,id,name};
+      });
+      const chapterByKey=new Map(chapters.map(item=>[item.key,item]));
+      const source={
+        name:subject.name,
+        shortName:subject.shortName||subject.name,
+        category:subject.category||'自建题库',
+        description:subject.description||'由本地自定义题库创建的私有副本',
+        icon:subject.icon||'🔒',
+        lectures:chapters.map(({id,name})=>({id,name})),
+        questions:chapters.flatMap(({key,id,name})=>(bank[key]||[]).map(question=>({
+          ...question,
+          lectureId:id,
+          category:String(question?.category||name)
+        })))
+      };
+      if(!source.questions.length)throw new Error('这份本地自定义题库没有题目');
+      const success=await uploadSource(source);
+      if(success)setLocalSubjectId('');
+    }catch(err){setError(err.message||'从本地题库创建失败');}
+    finally{setCreatingLocal(false);}
   };
   const openManage=async bank=>{
     setManageBank(bank);setNewCode('');setError('');setNotice('');setLoadingManage(true);
@@ -139,7 +188,7 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
   };
   const renderBank=(bank,isOwner)=>{
     const added=!isGuest&&isMyBank(bank,choices);
-    return <article key={bank.id} className="flex min-w-0 flex-col rounded-xl border border-indigo-100 bg-white p-4 dark:border-indigo-900/50 dark:bg-slate-900">
+    return <article key={bank.id} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/50">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="text-xl" aria-hidden="true">{bank.icon||'🔒'}</span>
@@ -157,29 +206,43 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
       {isOwner&&<button type="button" onClick={()=>chooseFile(bank)} disabled={uploading} className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"><Upload size={13}/> 更新题库文件</button>}
     </article>;
   };
-  return <section className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 sm:p-5 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+  const visibleBanks=bankTab==='owned'?owned:unlocked;
+  return <section className="h-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
     <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={uploadFile}/>
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300"><LockKeyhole size={20}/></div>
-        <div><h2 className="text-base font-bold text-slate-800 dark:text-slate-100">私有题库</h2><p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">自己创建、上传和管理题库，也可以通过邀请码与指定用户分享。题库正文加密存储和传输。</p></div>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300"><LockKeyhole size={20}/></div>
+        <div className="min-w-0"><h2 className="text-base font-bold text-slate-800 dark:text-slate-100">私有题库</h2><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">仅自己和获得授权的用户可见，题库正文加密存储与传输。</p></div>
       </div>
-      <button type="button" onClick={()=>chooseFile(null)} disabled={uploading} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500"><Upload size={15}/>{uploading?'正在加密上传…':'上传私有题库'}</button>
+      <button type="button" onClick={()=>chooseFile(null)} disabled={uploading||creatingLocal} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300"><Upload size={14}/>上传 JSON</button>
     </div>
+    {customSubjects.length>0&&<div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+      <div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"/><div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">从本地自定义题库创建</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">无需导出 JSON，选择已导入的题库即可生成加密私有副本。</p></div></div>
+      <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row">
+        <select aria-label="选择本地自定义题库" value={localSubjectId} onChange={event=>setLocalSubjectId(event.target.value)} disabled={isGuest||uploading||creatingLocal} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-400 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+          <option value="">选择一份本地题库</option>
+          {customSubjects.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}
+        </select>
+        <button type="button" onClick={createFromLocal} disabled={uploading||creatingLocal||(!isGuest&&!localSubjectId)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500">{creatingLocal||uploading?<Loader2 size={14} className="animate-spin"/>:<LockKeyhole size={14}/>} {isGuest?'登录后创建':creatingLocal||uploading?'正在加密…':'创建私有题库'}</button>
+      </div>
+    </div>}
     {uploading&&<p className="mt-3 text-xs text-indigo-700 dark:text-indigo-300"><Loader2 size={13} className="mr-1 inline animate-spin"/>正在本地校验、加密并上传；题库明文不会写入本地缓存。</p>}
-    {notice&&<p role="status" className="mt-3 text-xs font-medium text-emerald-700 dark:text-emerald-400">{notice}</p>}
-    {error&&<p role="alert" className="mt-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-    <form onSubmit={redeemInvite} className="mt-4 flex flex-col gap-2 rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-indigo-900/50 dark:bg-slate-900/70 sm:flex-row">
+    {notice&&<p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">{notice}</p>}
+    {error&&<p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:bg-red-950/30 dark:text-red-400">{error}</p>}
+    <form onSubmit={redeemInvite} className="mt-4 flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60 sm:flex-row">
       <input value={redeemCode} onChange={event=>setRedeemCode(event.target.value.toUpperCase())} disabled={isGuest||redeeming} placeholder={isGuest?'登录后输入私有题库邀请码':'输入 QB- 开头的邀请码'} aria-label="私有题库邀请码" autoComplete="off" spellCheck={false} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm tracking-wider text-slate-800 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"/>
       <button type="submit" disabled={redeeming||(!isGuest&&!redeemCode.trim())} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 text-xs font-bold text-white disabled:opacity-50 dark:bg-indigo-600">{redeeming?<Loader2 size={14} className="animate-spin"/>:<KeyRound size={14}/>} {isGuest?'登录后解锁':redeeming?'正在验证…':'兑换并解锁'}</button>
     </form>
-    <div className="mt-5">
-      <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">我创建的 <span className="ml-1 text-xs font-normal text-slate-400">{owned.length}</span></h3>
-      {owned.length?<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{owned.map(bank=>renderBank(bank,true))}</div>:<p className="rounded-xl border border-dashed border-indigo-200 px-3 py-4 text-center text-xs text-slate-400 dark:border-indigo-900/50">还没有创建私有题库，上传 JSON 即可开始分享。</p>}
-    </div>
-    <div className="mt-5">
-      <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">我解锁的 <span className="ml-1 text-xs font-normal text-slate-400">{unlocked.length}</span></h3>
-      {unlocked.length?<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{unlocked.map(bank=>renderBank(bank,false))}</div>:<p className="rounded-xl border border-dashed border-indigo-200 px-3 py-4 text-center text-xs text-slate-400 dark:border-indigo-900/50">尚未解锁其他人分享的私有题库。</p>}
+    <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+      <div role="tablist" aria-label="私有题库列表" className="flex border-b border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-950/60">
+        <button type="button" role="tab" aria-selected={bankTab==='owned'} onClick={()=>setBankTab('owned')} className={'min-w-0 flex-1 rounded-lg px-3 py-2 text-xs font-bold transition '+(bankTab==='owned'?'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300':'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200')}>我创建的 <span className="ml-1 tabular-nums opacity-70">{owned.length}</span></button>
+        <button type="button" role="tab" aria-selected={bankTab==='unlocked'} onClick={()=>setBankTab('unlocked')} className={'min-w-0 flex-1 rounded-lg px-3 py-2 text-xs font-bold transition '+(bankTab==='unlocked'?'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300':'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200')}>我解锁的 <span className="ml-1 tabular-nums opacity-70">{unlocked.length}</span></button>
+      </div>
+      <div role="tabpanel" className="p-2">
+        {visibleBanks.length
+          ?<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{visibleBanks.map(bank=>renderBank(bank,bankTab==='owned'))}</div>
+          :<p className="px-3 py-4 text-center text-xs text-slate-400">{bankTab==='owned'?'还没有创建私有题库，可以从本地题库创建或上传 JSON。':'尚未解锁其他人分享的私有题库，输入邀请码即可解锁。'}</p>}
+      </div>
     </div>
     {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="私有题库管理">
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">

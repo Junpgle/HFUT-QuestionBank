@@ -140,7 +140,7 @@ function createInvite(flags){
   console.log('题库：'+bankId+'；兑换次数：'+(maxUses===null?'不限':maxUses)+'；过期时间：'+(expiresAt||'永不过期'));
 }
 function revokeInvite(flags){
-  const code=requireValue(flags,'code').replace(/\\s+/g,'').toUpperCase();
+  const code=requireValue(flags,'code').replace(/\s+/g,'').toUpperCase();
   if(!/^QB-[A-F0-9]{32}$/.test(code))throw new Error('邀请码格式不正确');
   const hash=createHash('sha256').update(code).digest('hex');
   runSql('UPDATE PrivateInviteCodes SET revoked_at=CURRENT_TIMESTAMP WHERE code_hash='+quote(hash)+' AND revoked_at IS NULL;');
@@ -177,7 +177,7 @@ function help(){
     'JSON 格式：name、category、description、icon、shortName、lectures、questions。',
     '每道题须包含 type、question、options、answer（或 rawAnswer）和 lectureId。',
     '题库正文最多 1,750,000 UTF-8 字节；一个题库完整存储为 D1 一行。'
-  ].join('\\n'));
+  ].join('\n'));
 }
 
 try{

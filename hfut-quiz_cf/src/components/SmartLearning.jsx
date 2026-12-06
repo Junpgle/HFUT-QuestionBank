@@ -90,7 +90,7 @@ function estimateLearningMinutes({ids,todayIds,cards,plan,now,map,pace}){
   return seconds>0?Math.max(1,Math.round(seconds/60)):0;
 }
 
-export default function SmartLearning({subject,subjectName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[]}){
+export default function SmartLearning({subject,subjectName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
@@ -112,7 +112,7 @@ export default function SmartLearning({subject,subjectName,bank,privateBankSumma
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
   const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
-  const publicExam=publicExamWindow(subject,now);
+  const publicExam=trialMode?{date:localDay(now)}:publicExamWindow(subject,now);
   const cramQuestions=useMemo(()=>eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),[all,state.plan?.scope,exclusions]);
   const studyDay=localDay(now);
   const extra=extraDay===studyDay;
@@ -266,13 +266,13 @@ export default function SmartLearning({subject,subjectName,bank,privateBankSumma
   const locked=busy;
   const forecast=useMemo(()=>reviewForecast(ids,state.cards,state.plan,now),[ids,now,state.cards,state.plan]);
   function startCram(){
-    const window=publicExamWindow(subject);
+    const window=trialMode?{date:localDay()}:publicExamWindow(subject);
     if(!window||!cramQuestions.length||locked)return;
     // Keep any existing learning draft and plan; only leave the active view.
     setActive(false);setTask(null);setInspectId(null);setHistoryIndex(null);setCramExam(window.date);
   }
   if(cramExam){
-    return <ExamCram key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
+    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
   }
   const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
@@ -312,6 +312,7 @@ export default function SmartLearning({subject,subjectName,bank,privateBankSumma
     return (
       <SmartLearningSession
         q={displayQ}
+        trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion}
         compareBank={bank}
         privateBankProvider={privateBankProvider}
         attemptHistory={attemptHistory}
@@ -810,8 +811,9 @@ function SmartLearningSession({
   compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onExit,onDone,onSkip,cram=null,sessionKey='',
+  onAnswer,onExit,onDone,onSkip,cram=null,sessionKey='',trialMode=false,onTrialUnlock,onTrialQuestion,
 }){
+  useEffect(()=>{if(q?.id)onTrialQuestion?.(q.id);},[q?.id,onTrialQuestion]);
   useEffect(()=>{
     const onKey=e=>{
       if(busy||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
@@ -833,7 +835,7 @@ function SmartLearningSession({
   const roundComplete=!cram&&!canEarlyRecall&&!waitingToday&&!shortToday;
 
   return (
-    <div data-wide-study="learning" className="h-[100dvh] flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
+    <div data-wide-study="learning" className={(trialMode?'h-full min-h-0':'h-[100dvh]')+' flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900'}>
       {/* Desktop sidebar matching QuizSidebar */}
       <aside data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800 shrink-0 min-h-0 overflow-hidden">
         <div className="shrink-0 p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
@@ -928,6 +930,7 @@ function SmartLearningSession({
                 mobileFooter={mobileFooter}
                 q={q}
                 compareBank={compareBank}
+                onTrialUnlock={onTrialUnlock}
                 privateBankProvider={privateBankProvider}
                 attemptHistory={attemptHistory}
                 brushedIds={brushedIds}
@@ -1070,7 +1073,7 @@ function SmartLearningQuestion({
   mobileFooter,compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onDone,onSkip,
+  onAnswer,onDone,onSkip,onTrialUnlock,
 }){
   const intro=task.kind==='intro';
   const selected=answer.selected||[],inputs=answer.inputs||[],result=answer.result||null;
@@ -1089,7 +1092,7 @@ function SmartLearningQuestion({
   const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
   const isFavorited=!!favoriteIds?.has(q.id);
-  const compareAction=<QuestionCompare disabled={!show} key={q.id} current={q} bank={compareBank} privateBankProvider={privateBankProvider} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
+  const compareAction=<QuestionCompare onTrialUnlock={onTrialUnlock} disabled={!show} key={q.id} current={q} bank={compareBank} privateBankProvider={privateBankProvider} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
   const toolbarRef=useQuestionToolbarDensity(big);
   const navigateHistory=direction=>{if(busy)return;if(direction<0&&canPrev)onPrev?.();else if(direction>0&&canNext)onNext?.();};

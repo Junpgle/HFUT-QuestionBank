@@ -1,3 +1,14 @@
+// D1 CURRENT_TIMESTAMP uses UTC without a timezone suffix.
+function parsePrivateBankUpdatedAt(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const timestamp = value.trim();
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(timestamp)
+    ? timestamp.replace(' ', 'T') + 'Z'
+    : timestamp;
+  const milliseconds = Date.parse(normalized);
+  return Number.isFinite(milliseconds) ? milliseconds / 1000 : null;
+}
+
 export function sortBanksByUpdatedAt(subjects, updateTimes = {}) {
   return subjects
     .map((subject, index) => {
@@ -8,7 +19,9 @@ export function sortBanksByUpdatedAt(subjects, updateTimes = {}) {
       return {
         subject,
         index,
-        bankUpdatedAt: timestamps.length ? Math.max(...timestamps) : null,
+        bankUpdatedAt: subject.privateBank
+          ? parsePrivateBankUpdatedAt(subject.updatedAt)
+          : timestamps.length ? Math.max(...timestamps) : null,
       };
     })
     .sort((a, b) => {

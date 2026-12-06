@@ -194,7 +194,9 @@ export function resourceGuardDecision(path, method, state) {
     '/api/heartbeat',
     '/api/batchRecord'
   ]);
-  if (level >= 1 && (warningPaths.has(path) || path.startsWith('/api/private-banks'))) return { blocked: true, level, reason: 'optional_service' };
+  const privateBankPath=path.startsWith('/api/private-banks');
+  if(privateBankPath&&state?.monitorReady!==true)return {blocked:true,level:Math.max(1,level),reason:'resource_monitor_unavailable'};
+  if (level >= 1 && (warningPaths.has(path) || privateBankPath)) return { blocked: true, level, reason: 'optional_service' };
 
   const syncPaths = new Set([
     '/api/sync-all',

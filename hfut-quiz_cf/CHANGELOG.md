@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.48.1 (2026-12-06)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* 修复私有题库元数据函数未导入 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/177
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.48.0...v5.48.1
+
 ## 5.48.0 (2026-12-06)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

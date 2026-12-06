@@ -12,6 +12,11 @@ const send=(c,body,status=200)=>{
 };
 const parseJson=(raw,fallback)=>{try{return JSON.parse(raw||'');}catch{return fallback;}};
 const asBytes=value=>{
+  // D1's Worker binding returns BLOB columns as arrays of byte values.
+  if(Array.isArray(value)){
+    if(!value.every(byte=>Number.isInteger(byte)&&byte>=0&&byte<=255))throw new Error('题库二进制数据格式不正确');
+    return Uint8Array.from(value);
+  }
   if(value instanceof Uint8Array)return value;
   if(value instanceof ArrayBuffer)return new Uint8Array(value);
   if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);

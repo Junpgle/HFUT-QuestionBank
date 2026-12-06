@@ -116,6 +116,17 @@ test('private bank payload is never returned without an active grant',async()=>{
   f.sqlite.close();
 });
 
+test('revoking a grant remains possible after privacy withdrawal, but reactivation is blocked',async()=>{
+  const f=fixture();f.addBank();
+  const code='QB-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD';
+  await f.addInvite(code);
+  assert.equal((await f.call('POST','/api/private-banks/redeem',1,{body:{code}})).status,200);
+  f.sqlite.prepare('INSERT INTO AccountPrivacyWithdrawals(user_id,resumed_at) VALUES(1,NULL)').run();
+  assert.doesNotThrow(()=>f.sqlite.prepare("UPDATE PrivateBankGrants SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=1 AND bank_id='alpha'").run());
+  assert.throws(()=>f.sqlite.prepare("UPDATE PrivateBankGrants SET revoked_at=NULL WHERE user_id=1 AND bank_id='alpha'").run());
+  f.sqlite.close();
+});
+
 test('expired and revoked invite codes cannot grant access',async()=>{
   const f=fixture();f.addBank();
   await f.addInvite('QB-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',{id:'expired',expiresAt:'2000-01-01T00:00:00.000Z'});

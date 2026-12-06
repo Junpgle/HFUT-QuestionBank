@@ -3781,7 +3781,7 @@ function App() {
             className="h-screen flex items-center justify-center text-slate-400">题库为空</div>;
         const currentQ = currentQuestion;
         if (!currentQ) {
-            return <div className="h-screen flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div>;
+            return <div className="h-screen flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div>;
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;

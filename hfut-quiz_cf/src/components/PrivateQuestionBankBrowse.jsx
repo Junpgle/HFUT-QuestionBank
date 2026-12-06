@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,Search,SlidersHorizontal} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
+import {ICON_BUTTON} from './ui/styles.js';
 import {BrowseCard} from './QuestionBankBrowse.jsx';
 import {BROWSE_SORTS,buildBrowseStats,statsFor} from '../utils/browseSort.js';
 
@@ -34,7 +35,7 @@ function LazyPrivateBrowseCard({row,provider,root,showAnswers,showOptions,showAn
   return <div ref={host} data-browse-number={row.number} data-browse-id={row.id} className="min-h-[260px]" style={{contentVisibility:'auto',containIntrinsicSize:'auto 260px'}}>
     {question
       ?<BrowseCard row={{q:question,number:row.number,chapterId:row.chapterId}} groupLabel={row.groupLabel} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favorite} onToggleFavorite={onToggleFavorite} sort={sort} stats={stats}/>
-      :<div aria-busy="true" className="flex min-h-[220px] items-center gap-3 rounded-[1.5rem] border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-400 dark:border-slate-800 dark:bg-slate-900/50"><span className="h-8 w-8 shrink-0 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800"/><span>第 {row.number} 题 · 滚动到附近时从本地题库读取</span></div>}
+      :<div aria-busy="true" className="flex min-h-[220px] items-center gap-3 rounded-card border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-400 dark:border-slate-800 dark:bg-slate-900/50"><span className="h-8 w-8 shrink-0 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800"/><span>第 {row.number} 题 · 滚动到附近时从本地题库读取</span></div>}
   </div>;
 }
 
@@ -92,16 +93,16 @@ export function PrivateQuestionBankBrowse({provider,subjectName,chapterOptions=[
   const filterCount=Number(Boolean(keyword.trim()))+Number(type!=='all')+Number(chapter!=='all')+Number(status!=='all');
   return <div className="h-[100dvh] min-h-0 w-full overflow-hidden bg-slate-50 dark:bg-slate-950" data-testid="private-bank-browse">
     <header className="flex items-center gap-2 border-b border-slate-200 bg-white/90 px-3 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 sm:px-5">
-      <button type="button" onClick={onBack} aria-label="返回" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><ArrowLeft size={19}/></button>
+      <button type="button" onClick={onBack} aria-label="返回" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-blue-600 [@media(pointer:coarse)]:min-h-11 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-300"><ArrowLeft size={20} aria-hidden="true"/><span>返回</span></button>
       <div className="min-w-0 flex-1"><h1 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">题库速览</h1><p className="truncate text-xs text-slate-500 dark:text-slate-400">{subjectName} · {total} 道题</p></div>
-      <FullscreenButton/>
-      <button type="button" onClick={()=>scrollRoot?.scrollTo({top:0,behavior:'smooth'})} aria-label="回到顶部" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><ArrowUp size={18}/></button>
+      <FullscreenButton className={ICON_BUTTON} size={18}/>
+      <button type="button" onClick={()=>scrollRoot?.scrollTo({top:0,behavior:'smooth'})} aria-label="回到顶部" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 [@media(pointer:coarse)]:size-11 dark:hover:bg-slate-800"><ArrowUp size={18}/></button>
     </header>
     <div className="flex h-[calc(100%-64px)] min-h-0 flex-col">
       <section className="shrink-0 space-y-2 border-b border-slate-200 bg-white px-3 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-5">
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-[180px] flex-1"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>setKeyword(e.target.value)} placeholder="搜索题干、选项、解析或题号" className={field+' pl-9'}/></label>
-          <form onSubmit={jumpTo} className="flex shrink-0 gap-1.5"><input aria-label="跳转题号" inputMode="numeric" value={jump} onChange={e=>setJump(e.target.value)} placeholder="题号" className="w-20 min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900"/><button type="submit" disabled={!jump.trim()} className="rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white disabled:opacity-40">跳转</button></form>
+          <form onSubmit={jumpTo} className="flex shrink-0 gap-1.5"><input aria-label="跳转题号" inputMode="numeric" value={jump} onChange={e=>setJump(e.target.value)} placeholder="题号" className="w-20 min-h-10 rounded-xl border border-slate-200 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900"/><button type="submit" disabled={!jump.trim()} className="min-h-10 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-40">跳转</button></form>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <select aria-label="题型筛选" value={type} onChange={e=>setType(e.target.value)} className={field}>{TYPES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
@@ -116,11 +117,11 @@ export function PrivateQuestionBankBrowse({provider,subjectName,chapterOptions=[
           <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={showAnalysis} onChange={e=>setShowAnalysis(e.target.checked)}/>显示解析</label>
           <span className="ml-auto inline-flex items-center gap-1 text-slate-400"><SlidersHorizontal size={13}/>{filterCount?filterCount+' 项筛选':'全部题目'}</span>
         </div>
-        <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400"><span className="shrink-0 tabular-nums">{loading?'正在检索…':rows.length?('当前第 '+current+' 题 · '+rows.length+' 道匹配'):'无匹配题目'}</span><div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-500 transition-all" style={{width:progress+'%'}}/></div><span className="shrink-0 tabular-nums">{progress}%</span></div>
+        <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400"><span className="shrink-0 tabular-nums">{loading?'正在检索…':rows.length?('当前第 '+current+' 题 · '+rows.length+' 道匹配'):'无匹配题目'}</span><div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-blue-500 transition-all" style={{width:progress+'%'}}/></div><span className="shrink-0 tabular-nums">{progress}%</span></div>
       </section>
       <div ref={setScrollRoot} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5 sm:py-5">
         {error&&<div role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{error}</div>}
-        {!loading&&!error&&!rows.length&&<div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">没有符合条件的题目</div>}
+        {!loading&&!error&&!rows.length&&<div className="rounded-card border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">没有符合条件的题目</div>}
         <div ref={listRef} className="mx-auto grid w-full max-w-5xl gap-3 sm:gap-4">
           {rows.map(row=><LazyPrivateBrowseCard key={row.id} row={row} provider={provider} root={scrollRoot} showAnswers={showAnswers} showOptions={showOptions} showAnalysis={showAnalysis} favorite={favoriteIds.has(row.id)} onToggleFavorite={onToggleFavorite} sort={sort} stats={statsFor(stats,row.id)}/>)}
         </div>

@@ -22,12 +22,29 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
   const [creatingInvite,setCreatingInvite]=useState(false);
   const [newCode,setNewCode]=useState('');
   const [busyId,setBusyId]=useState('');
+  const [redeemCode,setRedeemCode]=useState('');
+  const [redeeming,setRedeeming]=useState(false);
   const owned=subjects.filter(subject=>subject.privateBank&&subject.owner);
   const unlocked=subjects.filter(subject=>subject.privateBank&&!subject.owner);
   const requireLogin=()=>{if(isGuest)onRequireLogin?.();};
   const chooseFile=target=>{
     if(isGuest){requireLogin();return;}
     setError('');setNotice('');setUploadTarget(target||null);fileRef.current?.click();
+  };
+  const redeemInvite=async event=>{
+    event?.preventDefault?.();
+    if(isGuest){requireLogin();return;}
+    const code=redeemCode.trim().replace(/\\s+/g,'').toUpperCase();
+    if(!code){setError('请先输入邀请码');return;}
+    setRedeeming(true);setError('');setNotice('');
+    try{
+      const result=await api.redeemPrivateBank(code);
+      if(!result?.bank)throw new Error('服务器没有返回题库授权信息');
+      onUnlockPrivateBank?.(result.bank);
+      setRedeemCode('');
+      setNotice(result.alreadyUnlocked?'你已经拥有这份题库的访问权限。':'兑换成功，题库已加入「我解锁的」。');
+    }catch(err){setError(err.message||'邀请码兑换失败');}
+    finally{setRedeeming(false);}
   };
   const uploadFile=async event=>{
     const file=event.target.files?.[0];
@@ -152,6 +169,10 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
     {uploading&&<p className="mt-3 text-xs text-indigo-700 dark:text-indigo-300"><Loader2 size={13} className="mr-1 inline animate-spin"/>正在本地校验、加密并上传；题库明文不会写入本地缓存。</p>}
     {notice&&<p role="status" className="mt-3 text-xs font-medium text-emerald-700 dark:text-emerald-400">{notice}</p>}
     {error&&<p role="alert" className="mt-3 text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
+    <form onSubmit={redeemInvite} className="mt-4 flex flex-col gap-2 rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-indigo-900/50 dark:bg-slate-900/70 sm:flex-row">
+      <input value={redeemCode} onChange={event=>setRedeemCode(event.target.value.toUpperCase())} disabled={isGuest||redeeming} placeholder={isGuest?'登录后输入私有题库邀请码':'输入 QB- 开头的邀请码'} aria-label="私有题库邀请码" autoComplete="off" spellCheck={false} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm tracking-wider text-slate-800 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"/>
+      <button type="submit" disabled={redeeming||(!isGuest&&!redeemCode.trim())} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 text-xs font-bold text-white disabled:opacity-50 dark:bg-indigo-600">{redeeming?<Loader2 size={14} className="animate-spin"/>:<KeyRound size={14}/>} {isGuest?'登录后解锁':redeeming?'正在验证…':'兑换并解锁'}</button>
+    </form>
     <div className="mt-5">
       <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">我创建的 <span className="ml-1 text-xs font-normal text-slate-400">{owned.length}</span></h3>
       {owned.length?<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{owned.map(bank=>renderBank(bank,true))}</div>:<p className="rounded-xl border border-dashed border-indigo-200 px-3 py-4 text-center text-xs text-slate-400 dark:border-indigo-900/50">还没有创建私有题库，上传 JSON 即可开始分享。</p>}

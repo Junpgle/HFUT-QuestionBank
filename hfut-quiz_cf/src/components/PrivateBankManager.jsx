@@ -98,7 +98,6 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         const name=String(existing?.name||rows.find(item=>String(item?.category||'').trim())?.category||('章节'+id)).trim();
         return {key,id,name};
       });
-      const chapterByKey=new Map(chapters.map(item=>[item.key,item]));
       const source={
         name:subject.name,
         shortName:subject.shortName||subject.name,

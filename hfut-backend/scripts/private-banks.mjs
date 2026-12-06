@@ -107,16 +107,44 @@ function prepareBank(bankId,file){
     hash:createHash('sha256').update(payloadJson).digest('hex')
   };
 }
+function splitUtf8Chunks(value,maxBytes=24000){
+  const bytes=Buffer.from(value,'utf8'),chunks=[];
+  let start=0;
+  while(start<bytes.length){
+    let end=Math.min(start+maxBytes,bytes.length);
+    while(end<bytes.length&&(bytes[end]&0xC0)===0x80)end--;
+    if(end===start)throw new Error('无法安全拆分题库 JSON');
+    chunks.push(bytes.subarray(start,end).toString('utf8'));
+    start=end;
+  }
+  return chunks;
+}
 function upload(flags){
   const bank=prepareBank(requireValue(flags,'id'),requireValue(flags,'file'));
-  const sql='INSERT INTO PrivateBanks(bank_id,name,short_name,category,description,icon,question_count,version,lectures_json,payload_json,payload_bytes,payload_sha256,is_active) VALUES('+
+  const uploadId=randomUUID();
+  const chunks=splitUtf8Chunks(bank.payloadJson);
+  const statements=[
+    "DELETE FROM PrivateBankUploadChunks WHERE created_at < datetime('now','-1 day');",
+    'DELETE FROM PrivateBankUploadChunks WHERE upload_id='+quote(uploadId)+';'
+  ];
+  for(let index=0;index<chunks.length;index++){
+    statements.push(
+      'INSERT INTO PrivateBankUploadChunks(upload_id,chunk_index,chunk_text) VALUES('+
+      quote(uploadId)+','+index+','+quote(chunks[index])+');'
+    );
+  }
+  const assembled="(SELECT group_concat(chunk_text,'') FROM (SELECT chunk_text FROM PrivateBankUploadChunks WHERE upload_id="+quote(uploadId)+" ORDER BY chunk_index))";
+  statements.push(
+    'INSERT INTO PrivateBanks(bank_id,name,short_name,category,description,icon,question_count,version,lectures_json,payload_json,payload_bytes,payload_sha256,is_active) VALUES('+
     [bank.bankId,bank.name,bank.shortName,bank.category,bank.description,bank.icon].map(quote).join(',')+','+
-    bank.questionCount+',1,'+quote(bank.lecturesJson)+','+quote(bank.payloadJson)+','+bank.payloadBytes+','+quote(bank.hash)+',1) '+
+    bank.questionCount+',1,'+quote(bank.lecturesJson)+','+assembled+','+bank.payloadBytes+','+quote(bank.hash)+',1) '+
     'ON CONFLICT(bank_id) DO UPDATE SET name=excluded.name,short_name=excluded.short_name,category=excluded.category,'+
     'description=excluded.description,icon=excluded.icon,question_count=excluded.question_count,version=PrivateBanks.version+1,'+
     'lectures_json=excluded.lectures_json,payload_json=excluded.payload_json,payload_bytes=excluded.payload_bytes,'+
-    'payload_sha256=excluded.payload_sha256,is_active=1,updated_at=CURRENT_TIMESTAMP;';
-  runSql(sql);
+    'payload_sha256=excluded.payload_sha256,is_active=1,updated_at=CURRENT_TIMESTAMP;'
+  );
+  statements.push('DELETE FROM PrivateBankUploadChunks WHERE upload_id='+quote(uploadId)+';');
+  runSql(statements.join('\\n'));
   console.log('已上传私有题库：'+bank.name+'（'+bank.bankId+'），共 '+bank.questionCount+' 题，'+bank.payloadBytes+' 字节。');
 }
 function createInvite(flags){
@@ -176,7 +204,7 @@ function help(){
     '',
     'JSON 格式：name、category、description、icon、shortName、lectures、questions。',
     '每道题须包含 type、question、options、answer（或 rawAnswer）和 lectureId。',
-    '题库正文最多 1,750,000 UTF-8 字节；一个题库完整存储为 D1 一行。'
+    '题库正文最多 1,750,000 UTF-8 字节；上传时临时分块，完成后完整存储为 D1 一行。'
   ].join('\n'));
 }
 

@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
+import {trialFingerprints} from '../utils/privateBankTrialProgress.js';
 import SmartLearning from './SmartLearning.jsx';
 import {PrivateBankUnlockGate} from './PrivateBankUnlockGate.jsx';
 import {QuestionCompare} from './QuestionCompare.jsx';
@@ -34,6 +35,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
   const [searchResults,setSearchResults]=useState([]),[searched,setSearched]=useState(false);
   const scrollToUnlock=useRef(false);
   const currentLearningId=useRef(null);
+  const unlockContext=useRef(null);
   const trialUser=useMemo(()=>uid?{id:uid,privacy:{cloudSync:false,shareStats:false}}:null,[uid]);
   const trialSubject='custom_trial_'+bank.bankId;
   const trialBank=useMemo(()=>rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{}),[rows]);
@@ -52,9 +54,9 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     if(!rows.some(q=>q.id===id))return;
     setProgress(prev=>{const next={...prev,[id]:correct?'right':'wrong'};writeProgress(bank.bankId,uid,next);return next;});
   };
-  const startLearning=()=>{dialog.current?.close();setLearning(true);};
+  const startLearning=()=>{unlockContext.current=null;dialog.current?.close();setLearning(true);};
   const leaveLearning=()=>{setLearning(false);};
-  const unlockFromLearning=()=>{scrollToUnlock.current=true;setLearning(false);};
+  const unlockFromLearning=context=>{if(context)unlockContext.current=context;scrollToUnlock.current=true;setLearning(false);};
   const load=async()=>{
     if(loading||rows.length)return;
     setLoading(true);setError('');
@@ -69,7 +71,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     }catch(err){setError(err.message||'试用题目读取失败');}
     finally{setLoading(false);}
   };
-  const unlock=()=>unlockRef.current?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const unlock=context=>{if(context&&typeof context.mode==='string')unlockContext.current=context;unlockRef.current?.scrollIntoView({block:'nearest',behavior:'smooth'});};
   const redeem=async e=>{
     e.preventDefault();
     if(!uid){dialog.current?.close();onClose();onRequireLogin?.();return;}
@@ -81,14 +83,25 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       // Only transfer anonymous IDs; never transfer trial plaintext.
       const prefix='PRV-'+bank.bankId+'-Q';
       const entries=Object.entries({...readProgress(bank.bankId,null),...progress}).filter(([id,v])=>id.startsWith(prefix)&&/^[1-9][0-9]*$/.test(id.slice(prefix.length))&&(v==='right'||v==='wrong'));
-      onTrialProgress?.({brushed:entries.map(([id])=>id),wrong:entries.filter(([,v])=>v==='wrong').map(([id])=>id)});
-      try{localStorage.removeItem(progressKey(bank.bankId,null));localStorage.removeItem(progressKey(bank.bankId,uid));}catch{}
-      dialog.current?.close();onUnlock?.(result.bank,{questionId:currentLearningId.current||rows[index]?.id||null,mode:learning||currentLearningId.current?'smart-learning':mode,keyword:mode==='search'?keyword:'',filters:mode==='search'?searchFilters:null,trialSubject});
+      let sampled=rows;
+      // If the user redeems without reopening the trial, recover the same
+      // immutable snapshot for safe migration; redemption itself must succeed.
+      if(!sampled.length&&bank.trialEnabled){
+        try{
+          const r=await api.getPrivateBankTrial(bank.bankId);
+          if(r?.payload?.questions?.length>0&&r.payload.questions.length<=30)sampled=Object.values(parsePrivateBank(r.payload,{...bank,questionCount:r.payload.questions.length})).flat();
+        }catch{/* leave old trial progress intact if no snapshot is available */}
+      }
+      let fingerprints={};
+      try{fingerprints=await trialFingerprints(sampled);}catch{/* fail closed for progress migration */}
+      const context=unlockContext.current||{questionId:currentLearningId.current||rows[index]?.id||null,mode:currentLearningId.current?'smart-learning':mode,keyword:mode==='search'?keyword:'',filters:mode==='search'?searchFilters:null};
+      dialog.current?.close();
+      onUnlock?.(result.bank,{...context,fingerprints,progress:{brushed:entries.map(([id])=>id),wrong:entries.filter(([,v])=>v==='wrong').map(([id])=>id)}});
     }catch(err){setError(err.message||'解锁失败');}
     finally{setRedeeming(false);}
   };
   const current=rows[index];
-  const go=i=>{if(i<0||i>=rows.length)return;setIndex(i);setSelected([]);setFill([]);setAnswered(false);setMode('practice');};
+  const go=i=>{if(i<0||i>=rows.length)return;currentLearningId.current=null;unlockContext.current=null;setIndex(i);setSelected([]);setFill([]);setAnswered(false);setMode('practice');};
   const record=correct=>{
     if(!current||answered)return;
     recordId(current.id,correct);setAnswered(true);
@@ -122,7 +135,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
       {bank.trialEnabled&&!rows.length&&<button type="button" onClick={load} disabled={loading} className={primary}>{loading?'正在读取固定试用题…':'免费试用 '+bank.trialCount+' 题（无需登录）'}</button>}
       {!!rows.length&&<>
-        <div className="flex flex-wrap items-center gap-2">{[['practice','顺序练习'],['learning','智能学习 / 突击'],['search','搜索'],['wrong','易错题'],['related','易混题'],['browse','速览']].map(([id,label])=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>{if(id==='learning'){startLearning();return;}currentLearningId.current=null;setMode(id);}} className={button+(mode===id?' !border-indigo-400 text-indigo-600 dark:text-indigo-300':'')}>{label}</button>)}<span className="ml-auto text-xs text-slate-500">已练习 {rows.filter(q=>progress[q.id]).length}/{rows.length}</span></div>
+        <div className="flex flex-wrap items-center gap-2">{[['practice','顺序练习'],['learning','智能学习 / 突击'],['search','搜索'],['wrong','易错题'],['related','易混题'],['browse','速览']].map(([id,label])=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>{if(id==='learning'){startLearning();return;}currentLearningId.current=null;unlockContext.current=null;setMode(id);}} className={button+(mode===id?' !border-indigo-400 text-indigo-600 dark:text-indigo-300':'')}>{label}</button>)}<span className="ml-auto text-xs text-slate-500">已练习 {rows.filter(q=>progress[q.id]).length}/{rows.length}</span></div>
         {mode==='practice'&&current&&<>
           <QuizQuestionPanel key={current.id} currentQ={current} isQuiz isAnswered={answered} selectedIndices={selected} fillInputs={fill} onOptionClick={clickOption} onSubmit={()=>submit(selected)} onFillInputChange={(i,v)=>setFill(prev=>{const next=[...prev];next[i]=v;return next;})} onFillSubmit={()=>record(gradeFill(parseFillAnswer(current.options?.[0],current.question).map((_,i)=>fill[i]||''),parseFillAnswer(current.options?.[0],current.question)).isCorrect)} headerAction={<QuestionCompare disabled={!answered} current={current} bank={trialBank} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favorites} onTrialUnlock={hasLocked?unlock:undefined}/>} motionIndex={index} onSwipeQuestion={d=>go(index+d)}/>
           {current.type==='big'&&!answered&&<div className="flex gap-2"><button type="button" className={button} onClick={()=>record(true)}>自评记得</button><button type="button" className={button} onClick={()=>record(false)}>自评未记住</button></div>}

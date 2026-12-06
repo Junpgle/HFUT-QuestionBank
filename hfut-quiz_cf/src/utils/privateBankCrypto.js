@@ -59,7 +59,8 @@ function assertVersion(version){
 export async function encryptPrivateBankPayload(payload,bankId,version,serverPublicJwk=SERVER_PUBLIC_KEY){
   assertBankId(bankId);assertVersion(version);
   const plain=encoder.encode(JSON.stringify(payload));
-  if(!plain.length||plain.length>MAX_PLAINTEXT_BYTES)throw new Error('题库正文超过 1,750,000 字节安全上限');
+  const payloadBytes=plain.length;
+  if(!payloadBytes||payloadBytes>MAX_PLAINTEXT_BYTES)throw new Error('题库正文超过 1,750,000 字节安全上限');
   const contentKeyBytes=randomBytes(32);
   const contentKey=await crypto.subtle.importKey('raw',contentKeyBytes,'AES-GCM',false,['encrypt']);
   const payloadIv=randomBytes(12);
@@ -89,7 +90,7 @@ export async function encryptPrivateBankPayload(payload,bankId,version,serverPub
     wrappedKey:toBase64(new Uint8Array(wrappedKey)),
     payloadIv:toBase64(payloadIv),
     ciphertext:toBase64(new Uint8Array(payloadCiphertext)),
-    payloadBytes:payload.byteLength||encoder.encode(JSON.stringify(payload)).length
+    payloadBytes
   };
 }
 export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER_PUBLIC_KEY){

@@ -190,7 +190,7 @@ test('刷新动态邀请码会立即使旧码失效，静态码不会被刷新',
   f.sqlite.close();
 });
 
-test('创建者可以查看并撤销授权，撤销后下一次读取立即失败',async()=>{
+test('创建者可以查看并撤销授权，撤销后阻止读取但保留个人学习记录',async()=>{
   const f=await fixture();await f.createBank();
   const invite=await f.createInvite('static');
   assert.equal((await f.call('POST','/api/private-banks/redeem',2,{body:{code:invite.body.code}})).status,200);

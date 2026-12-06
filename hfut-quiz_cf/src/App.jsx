@@ -116,6 +116,13 @@ import {
     destroyThemeListener
 } from './utils/theme';
 
+const sanitizePrivateHistoryEntry=item=>{
+    if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
+    const safe={};
+    for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    return safe;
+};
+
 function App() {
     const starNotice=useStarNotice();
     const initialUser = api.getCurrentUser();
@@ -1224,12 +1231,8 @@ function App() {
         setHistory(previous=>{
             let changed=false;
             const next=previous.map(item=>{
-                if(!item||!isPrivateQuestionId(item.questionId))return item;
-                const allowed=['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'];
-                if(Object.keys(item).every(key=>allowed.includes(key)))return item;
-                const safe={};
-                for(const key of allowed)if(item[key]!==undefined)safe[key]=item[key];
-                changed=true;
+                const safe=sanitizePrivateHistoryEntry(item);
+                if(safe!==item)changed=true;
                 return safe;
             });
             return changed?next:previous;
@@ -1255,7 +1258,7 @@ function App() {
         if (hydrated) safeSet('app_favoriteIds', Array.from(favoriteIds));
     }, [favoriteIds, hydrated]);
     useEffect(() => {
-        if (hydrated) safeSet('app_history', history);
+        if (hydrated) safeSet('app_history', history.map(sanitizePrivateHistoryEntry));
     }, [history, hydrated]);
     useEffect(() => {
         if (hydrated) safeSet('app_custom_notes', customNotes);

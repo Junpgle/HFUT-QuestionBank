@@ -206,8 +206,9 @@ async function saveBank(c,bankId,updating,parsedBody=null){
       wrappingKey,
       cryptoData.wrappedKey
     );
-    if(rawContentKey.byteLength!==32)return send(c,{error:'题库内容密钥无效'},400);
+    const validContentKey=rawContentKey.byteLength===32;
     new Uint8Array(rawContentKey).fill(0);
+    if(!validContentKey)return send(c,{error:'题库内容密钥无效'},400);
     const values=[
       metadata.name,metadata.shortName,metadata.category,metadata.description,metadata.icon,
       metadata.questionCount,version,cryptoData.ciphertext,cryptoData.payloadIv,cryptoData.wrappedKey,
@@ -440,29 +441,30 @@ export function registerPrivateBankRoutes(app){
         uploadKey,
         asBytes(row.wrapped_content_key)
       );
-      if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      const wrapIv=crypto.getRandomValues(new Uint8Array(12));
-      const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId,expiresAt));
-      const wrappedKey=await crypto.subtle.encrypt(
-        {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,expiresAt)},
-        sessionKey,
-        rawContentKey
-      );
-      new Uint8Array(rawContentKey).fill(0);
-      return send(c,{
-        success:true,
-        bank:bankMeta(row,uid),
-        sessionId,
-        version,
-        wrapSalt:toBase64(salt),
-        wrapIv:toBase64(wrapIv),
-        wrappedKey:toBase64(new Uint8Array(wrappedKey)),
-        payloadIv:toBase64(asBytes(row.payload_iv)),
-        ciphertext:toBase64(asBytes(row.payload_ciphertext)),
-        payloadBytes:Number(row.payload_bytes)||0,
-        expiresAt
-      });
+      try{
+        if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const wrapIv=crypto.getRandomValues(new Uint8Array(12));
+        const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId,expiresAt));
+        const wrappedKey=await crypto.subtle.encrypt(
+          {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,expiresAt)},
+          sessionKey,
+          rawContentKey
+        );
+        return send(c,{
+          success:true,
+          bank:bankMeta(row,uid),
+          sessionId,
+          version,
+          wrapSalt:toBase64(salt),
+          wrapIv:toBase64(wrapIv),
+          wrappedKey:toBase64(new Uint8Array(wrappedKey)),
+          payloadIv:toBase64(asBytes(row.payload_iv)),
+          ciphertext:toBase64(asBytes(row.payload_ciphertext)),
+          payloadBytes:Number(row.payload_bytes)||0,
+          expiresAt
+        });
+      }finally{new Uint8Array(rawContentKey).fill(0);}
     }catch(error){
       console.error('[private bank encrypted read]',error);
       if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);

@@ -419,8 +419,13 @@ export function registerPrivateBankRoutes(app){
     if(limited)return limited;
     let body;
     try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const outcome=(status,reason,body,type)=>{
+      // Never log the raw invite, hash, user ID or bank content.
+      console.info('[private bank redeem outcome]',JSON.stringify({status,reason,...(type?{type}:{})}));
+      return send(c,body,status);
+    };
     const code=normalizeCode(body?.code);
-    if(!INVITE_CODE.test(code))return send(c,{error:'邀请码格式不正确'},400);
+    if(!INVITE_CODE.test(code))return outcome(400,'invalid_format',{error:'邀请码格式不正确，请完整复制 QB- 开头的兑换码',code:'INVITE_FORMAT_INVALID'});
     try{
       const db=c.env.DB,codeHash=await hashPrivateInviteCode(code);
       const invite=await db.prepare(
@@ -428,10 +433,12 @@ export function registerPrivateBankRoutes(app){
         'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at '+
         'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1'
       ).bind(codeHash).first();
-      if(body?.expectedBankId&&invite?.bank_id!==body.expectedBankId)return send(c,{error:'邀请码不属于当前题库'},404);
-      if(!invite||invite.revoked_at||(invite.expires_at&&invite.expires_at<=new Date().toISOString()))return send(c,{error:'邀请码无效、已撤销或已过期'},404);
+      if(!invite)return outcome(404,'not_found',{error:'邀请码不存在或对应题库已关闭',code:'INVITE_NOT_FOUND'});
+      if(body?.expectedBankId&&invite.bank_id!==body.expectedBankId)return outcome(404,'wrong_bank',{error:'邀请码不属于当前题库',code:'INVITE_WRONG_BANK'},invite.invite_type);
+      if(invite.revoked_at)return outcome(404,'revoked',{error:'邀请码已撤销，请联系创建者获取新码',code:'INVITE_REVOKED'},invite.invite_type);
+      if(invite.expires_at&&invite.expires_at<=new Date().toISOString())return outcome(404,'expired',{error:'邀请码已过期，请联系创建者获取新码',code:'INVITE_EXPIRED'},invite.invite_type);
       if(Number(invite.owner_id)===uid||await getActiveGrant(db,uid,invite.bank_id)){
-        return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
+        return outcome(200,'already_unlocked',{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)},invite.invite_type);
       }
       const now=new Date().toISOString();
       const results=await db.batch([
@@ -447,10 +454,12 @@ export function registerPrivateBankRoutes(app){
         ).bind(uid,invite.bank_id,invite.invite_id,now)
       ]);
       if(Number(results?.[0]?.meta?.changes)!==1){
-        if(await getActiveGrant(db,uid,invite.bank_id))return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
-        return send(c,{error:'邀请码已失效、过期或兑换次数已用完'},409);
+        if(await getActiveGrant(db,uid,invite.bank_id))return outcome(200,'already_unlocked',{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)},invite.invite_type);
+        return outcome(409,'unavailable_or_exhausted',{error:'邀请码已失效、过期或兑换次数已用完',code:'INVITE_UNAVAILABLE'},invite.invite_type);
       }
-      return send(c,{success:true,alreadyUnlocked:false,bank:bankMeta(invite,uid)});
+      // Guard against a reported successful UPDATE without an effective grant.
+      if(!await getActiveGrant(db,uid,invite.bank_id))return outcome(503,'grant_missing',{error:'兑换未完成授权，请联系维护者',code:'INVITE_GRANT_MISSING'},invite.invite_type);
+      return outcome(200,'redeemed',{success:true,alreadyUnlocked:false,bank:bankMeta(invite,uid)},invite.invite_type);
     }catch(error){
       console.error('[private bank redeem]',error);
       return send(c,{error:'邀请码兑换暂时失败，请稍后重试'},503);

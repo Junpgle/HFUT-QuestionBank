@@ -77,7 +77,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     if(redeeming||!code.trim())return;
     setRedeeming(true);setError('');
     try{
-      const result=await api.redeemPrivateBank(code.trim(),bank.bankId);
+      const result=await api.redeemPrivateBank(code.trim().replace(/\s+/g,'').toUpperCase(),bank.bankId);
       if(result?.bank?.bankId!==bank.bankId)throw Error('邀请码不属于当前题库');
       // Only transfer anonymous IDs; never transfer trial plaintext.
       const prefix='PRV-'+bank.bankId+'-Q';

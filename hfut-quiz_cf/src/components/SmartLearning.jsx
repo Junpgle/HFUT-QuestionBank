@@ -90,7 +90,7 @@ function estimateLearningMinutes({ids,todayIds,cards,plan,now,map,pace}){
   return seconds>0?Math.max(1,Math.round(seconds/60)):0;
 }
 
-export default function SmartLearning({subject,subjectName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion}){
+export default function SmartLearning({subject,subjectName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null}){
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
@@ -259,6 +259,12 @@ export default function SmartLearning({subject,subjectName,bank,privateBankSumma
       setTask(null);
     }
   }
+  const initialQuestionHandled=useRef(false);
+  useEffect(()=>{
+    if(initialQuestionHandled.current||!initialQuestionId||!data||!state.plan||busy||active)return;
+    initialQuestionHandled.current=true;
+    if(ids.includes(initialQuestionId))start(false,initialQuestionId);
+  },[initialQuestionId,data,state.plan,busy,active,ids]);
   async function download(){try{const current=await loadLearning(user,subject);const url=URL.createObjectURL(new Blob([JSON.stringify(makeBackup(subject,current.events),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Qbank-智能学习-'+subject+'-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError('备份导出失败');}}
   async function readBackup(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>LIMIT)throw Error('备份文件超过 20 MB 上限');setBackupPreview(parseBackup(await file.text(),subject,all.map(q=>q.id)));setError('');}catch(err){setBackupPreview(null);setError(err.message||'备份格式错误');}}
   async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}

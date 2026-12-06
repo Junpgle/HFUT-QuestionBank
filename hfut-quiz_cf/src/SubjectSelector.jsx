@@ -7,13 +7,16 @@ import { Banner } from './components/ui/Banner.jsx';
 import { Button, IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
 import { Segmented } from './components/ui/Segmented.jsx';
 import { ICON_BUTTON, cn } from './components/ui/styles.js';
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { usePreloadedLazy } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
-import { BankSquare } from './components/BankSquare.jsx';
+import { BankContribution } from './components/BankContribution.jsx';
+import { PrivateBankManager } from './components/PrivateBankManager.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
+import { readSubjectFavorites, toggleSubjectFavorite, sortHomeSubjects } from './utils/subjectFavorites.js';
+import { QuestionBankBrowse } from './components/QuestionBankBrowse.jsx';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn, Clock, KeyRound } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
@@ -96,7 +99,8 @@ export const SubjectSelector = ({
     };
     const [params, setParams] = useSearchParams();
     const fromExtensionImport = params.get('import') === 'extension';
-    const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
+    // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
+    const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
         clearCustomExtensionDraft();
         setParams(previous => {
@@ -107,6 +111,9 @@ export const SubjectSelector = ({
         setShowUploadModal(false);
     };
     const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
+    // 收藏的题库排在首页最前；只保存在本机，不影响学习记录。
+    const [favorites, setFavorites] = useState(() => readSubjectFavorites());
+    const toggleFavorite = (id) => setFavorites(current => toggleSubjectFavorite(current, id));
     const changeBank = (id, added) => {
         if (isGuest) { onRequireLogin(); return; }
         const next = writeBankChoice(bankChoices, id, added);
@@ -114,41 +121,7 @@ export const SubjectSelector = ({
         setBankChoices(next);
     };
     const [initialContribution,setInitialContribution]=useState('');
-    const squareCardRef = useRef(null);
-    const squareHomeScrollRef = useRef(null);
-    const squareTransitionRef = useRef(null);
-    useLayoutEffect(() => {
-        if (inSquare || squareHomeScrollRef.current === null) return;
-        document.getElementById('root')?.scrollTo({top: squareHomeScrollRef.current, left: 0, behavior: 'instant'});
-        // 添加/移除题库可能改变广场卡片的位置，返回时仍让目标卡片可见。
-        squareCardRef.current?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
-        squareHomeScrollRef.current = null;
-    }, [inSquare]);
-    const navigateSquare = (opening) => {
-        if (squareTransitionRef.current) return;
-        if (opening) squareHomeScrollRef.current = document.getElementById('root')?.scrollTop ?? 0;
-        const update = () => setParams(previous => {
-            const next = new URLSearchParams(previous);
-            if (opening) next.set('view', 'bank-square');
-            else {next.delete('view');next.delete('contribute');}
-            return next;
-        }, {replace: !opening, flushSync: true});
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            update();
-            return;
-        }
-        // 与课程卡片进入二级首页采用同一共享元素变换机制。
-        // Router 的 flushSync 选项确保新页面在新快照捕获之前已提交。
-        const transition = document.startViewTransition(update);
-        squareTransitionRef.current = transition;
-        const clear = () => {
-            if (squareTransitionRef.current === transition) squareTransitionRef.current = null;
-        };
-        transition.finished.then(clear, clear);
-        transition.ready.catch(() => {});
-    };
-    const openSquare = () => {setInitialContribution('');navigateSquare(true);};
-    const closeSquare = () => navigateSquare(false);
+    const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('local-transition');
@@ -280,18 +253,11 @@ export const SubjectSelector = ({
                 return indexA - indexB;
             });
         } else {
-            // 默认排序：最近刷过题的排最前（降序），未刷过的排后面并保持预设相对顺序
-            list.sort((a, b) => {
-                if (a.lastBrushedTime && b.lastBrushedTime) {
-                    return new Date(b.lastBrushedTime) - new Date(a.lastBrushedTime);
-                }
-                if (a.lastBrushedTime) return -1;
-                if (b.lastBrushedTime) return 1;
-                return 0;
-            });
+            // 默认顺序：收藏的题库在前，其次最近刷过题的，未刷过的保持预设相对顺序。
+            list = sortHomeSubjects(list, favorites);
         }
         return list;
-    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest]);
+    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest, favorites]);
 
     // 2. 前移或后移题库排序 (与相邻节点位置对换)
     const handleMoveSubject = (id, direction) => {
@@ -371,7 +337,6 @@ export const SubjectSelector = ({
         'auto': '⏰ 自动切换'
     };
 
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     const currentCategory = categories.includes(activeCategory) ? activeCategory : '全部';
     // 导航栏右侧：数据管理始终是菜单（四个导入导出类操作）；其余设置项在宽屏直接排开，窄屏才收进「设置」菜单。同一时间只展开一个菜单。
@@ -532,10 +497,21 @@ export const SubjectSelector = ({
                                     <PencilLine size={16} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理 & 排序'}
                                 </Button>
                                 {isEditingOrder && <Button variant="ghost" className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300" onClick={handleResetCustomization}>恢复默认</Button>}
+                                <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, loadUploadModal)}>
+                                    <UploadCloud size={16} aria-hidden="true"/>上传题库
+                                </Button>
+                                <Button variant="secondary" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, loadAiModal)}>
+                                    <Wand2 size={16} aria-hidden="true"/>AI 出题
+                                </Button>
                             </div>
                         </div>
 
-                        <div data-home-grid className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        {publicSubjects.length > 0 && (
+                            <div className="mt-6">
+                                <QuestionBankBrowse catalog={publicSubjects} favoriteIds={favorites} onToggleFavorite={toggleFavorite}/>
+                            </div>
+                        )}
+                        <div data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                             {filteredSubjects.map(subject => {
                                 const isCustom = subject.isCustom;
                                 const isInnovation = subject.id === 'innovation';
@@ -570,14 +546,7 @@ export const SubjectSelector = ({
                                             ? 'border-slate-200/70 opacity-60'
                                             : 'cursor-pointer hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70 dark:hover:shadow-none')}
                                     >
-                                        {!isCustom && !isEditingOrder && (
-                                            <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }}
-                                                className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                                                title="移出首页（保留学习记录）" aria-label={'移出首页：' + subject.name}>
-                                                <MinusCircle size={18}/>
-                                            </button>
-                                        )}
-                                        {isCustom && currentUser && !isEditingOrder && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);navigateSquare(true);}} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={18}/></button>}
+                                        {isCustom && currentUser && !isEditingOrder && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);setSquareOpen(true);}} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={18}/></button>}
                                         {isCustom && (
                                             <button
                                                 onClick={(e) => handleDeleteCustomSubject(e, subject.id)}
@@ -660,52 +629,13 @@ export const SubjectSelector = ({
                                 );
                             })}
 
-                            <button
-                                type="button"
-                                onClick={openSquare}
-                                ref={squareCardRef}
-                                style={{ viewTransitionName: 'card-bank-square' }}
-                                className={cn(cardClass, 'flex min-h-[11rem] flex-col hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70 dark:hover:shadow-none')}
-                            >
-                                <div className="relative flex w-full flex-1 flex-col">
-                                    <div className={cn(cardTile, 'mb-4 bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300')}>
-                                        <LibraryBig size={24} aria-hidden="true"/>
+                            {squareOpen && (
+                                <section aria-label="题库分享与管理" className="col-span-full grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 md:gap-4">
+                                    <div className="flex min-w-0 flex-col rounded-card border border-slate-200/90 bg-white p-3.5 shadow-card sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+                                        <BankContribution key={params.get('contribute')==='extension'?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={params.get('contribute')==='extension'} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
                                     </div>
-                                    <h2 className="text-[17px] font-semibold leading-6 text-slate-950 dark:text-slate-50">题库广场</h2>
-                                    <p className="mt-1 text-[13px] leading-5 text-slate-600 dark:text-slate-400">浏览全部内置题库，按课程分类或标签查找并添加需要学习的题库。</p>
-                                    <div className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-400">共 {allSubjects.filter(subject => !subject.isCustom).length} 个内置题库</div>
-                                    <div className="mt-auto pt-4">
-                                        <span className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-bold text-blue-600 dark:border-slate-800 dark:text-blue-400">
-                                            浏览全部题库 <ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1"/>
-                                        </span>
-                                    </div>
-                                </div>
-                            </button>
-
-                            {/* 只有在“全部”或者“自建题库”分类下，才显示自定义本地上传及 AI 出题卡片，防止官方课程栏被无关卡片打乱 */}
-                            {(!categories.includes(activeCategory) || activeCategory === '全部' || activeCategory === '自建题库') && (
-                                <>
-                                    <button
-                                        onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, loadUploadModal)}
-                                        className="group relative flex min-h-[11rem] flex-col items-center justify-center rounded-card border-2 border-dashed border-slate-300 bg-white/60 p-5 text-center shadow-card transition-colors hover:border-blue-500 hover:bg-white dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500 dark:hover:bg-slate-900"
-                                    >
-                                        <div className={cn(cardTile, 'mb-3 bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-blue-500/15 dark:group-hover:text-blue-300')}>
-                                            <UploadCloud size={24} aria-hidden="true" />
-                                        </div>
-                                        <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">从本地上传自定义题库</h2>
-                                        <p className="mt-1 max-w-[14rem] text-[13px] leading-5 text-slate-600 dark:text-slate-400">支持 JSON 或 Excel 格式，纯离线安全使用</p>
-                                    </button>
-                                    <button
-                                        onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, loadAiModal)}
-                                        className="group relative flex min-h-[11rem] flex-col items-center justify-center rounded-card border-2 border-dashed border-blue-200 bg-blue-50/50 p-5 text-center shadow-card transition-colors hover:border-blue-500 hover:bg-white dark:border-blue-900/70 dark:bg-blue-950/20 dark:hover:border-blue-500 dark:hover:bg-slate-900"
-                                    >
-                                        <div className={cn(cardTile, 'mb-3 bg-blue-100 text-blue-600 transition-colors group-hover:bg-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:group-hover:bg-blue-500/25')}>
-                                            <Wand2 size={24} aria-hidden="true" />
-                                        </div>
-                                        <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">AI 出题并导入题库</h2>
-                                        <p className="mt-1 max-w-[14rem] text-[13px] leading-5 text-slate-600 dark:text-slate-400">独立页面填写 API 与资料，支持提示词复制和直连生成</p>
-                                    </button>
-                                </>
+                                    <PrivateBankManager subjects={allSubjects.filter(subject => subject.privateBank)} customSubjects={customSubjects} choices={bankChoices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={changeBank} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                                </section>
                             )}
                         </div>
                     </section>

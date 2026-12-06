@@ -103,7 +103,7 @@ test('without cached consent, worker outage asks for local consent and remembers
  await dialog.getByRole('checkbox').check();
  await accept.click();
  await expect(dialog).toHaveCount(0);
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
  expect(privacy).toMatchObject({version:'2026-11-29-v3',accepted:true,mode:'local',cloudSync:false,shareStats:false,localOnly:true,source:'offline-local'});
@@ -112,7 +112,7 @@ test('without cached consent, worker outage asks for local consent and remembers
  const reloadPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');
  await page.reload();
  await reloadPrivacy;
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy)).toEqual(privacy);
@@ -133,7 +133,7 @@ test('current local-only consent survives an online server response that has no 
  const serverPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');
  await page.goto(base+'/#/');
  await serverPrivacy;
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  await expect(page).not.toHaveURL(/reason=privacy/);
  await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);

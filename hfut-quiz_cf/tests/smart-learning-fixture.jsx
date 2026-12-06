@@ -13,7 +13,7 @@ import {HashRouter} from 'react-router-dom';
 import {DashboardMainContentShell} from '../src/components/DashboardMainContentShell';
 import {StudyCompletion} from '../src/components/StudyCompletion';
 import {DashboardSearchPanel} from '../src/components/DashboardSearchPanel';
-import {QuestionBankBrowse} from '../src/components/QuestionBankBrowse';
+import {QuestionBankBrowse} from '../src/components/QuestionCardList.jsx';
 import {FeatureGuide,useFeatureGuide} from '../src/components/FeatureGuide.jsx';
 import {UpdateNoticeModal} from '../src/components/UpdateNoticeModal';
 import '../src/index.css';

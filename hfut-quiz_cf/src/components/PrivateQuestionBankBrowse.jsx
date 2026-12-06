@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,Search,SlidersHorizontal} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
 import {ICON_BUTTON} from './ui/styles.js';
-import {BrowseCard} from './QuestionBankBrowse.jsx';
+import {BrowseCard} from './QuestionCardList.jsx';
 import {BROWSE_SORTS,buildBrowseStats,statsFor} from '../utils/browseSort.js';
 
 const TYPES=[['all','全部题型'],['single','单选题'],['multiple','多选题'],['judgment','判断题'],['fill','填空题'],['big','简答题']];

@@ -50,8 +50,10 @@ END;
 
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_active_update
 BEFORE UPDATE ON PrivateBankGrants
-WHEN NOT EXISTS(SELECT 1 FROM Users WHERE id=NEW.user_id AND email_verified=1)
+WHEN NEW.revoked_at IS NULL AND (
+  NOT EXISTS(SELECT 1 FROM Users WHERE id=NEW.user_id AND email_verified=1)
   OR EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals WHERE user_id=NEW.user_id AND resumed_at IS NULL)
+)
 BEGIN
   SELECT RAISE(ABORT,'account not active');
 END;

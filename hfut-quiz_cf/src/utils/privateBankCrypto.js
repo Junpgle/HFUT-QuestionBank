@@ -126,16 +126,19 @@ export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER
           wrappingKey,
           wrappedKey
         );
-        const contentKey=await crypto.subtle.importKey('raw',rawContentKey,'AES-GCM',false,['decrypt']);
-        const plaintext=await crypto.subtle.decrypt(
-          {name:'AES-GCM',iv:payloadIv,additionalData:payloadAad(bankId,version)},
-          contentKey,
-          ciphertext
-        );
-        const bytes=new Uint8Array(plaintext);
-        if(bytes.length!==payloadBytes)throw new Error('解密后的题库长度与服务端记录不一致');
-        try{return JSON.parse(new TextDecoder().decode(bytes));}
-        finally{bytes.fill(0);new Uint8Array(rawContentKey).fill(0);}
+        try{
+          const contentKey=await crypto.subtle.importKey('raw',rawContentKey,'AES-GCM',false,['decrypt']);
+          const plaintext=await crypto.subtle.decrypt(
+            {name:'AES-GCM',iv:payloadIv,additionalData:payloadAad(bankId,version)},
+            contentKey,
+            ciphertext
+          );
+          const bytes=new Uint8Array(plaintext);
+          try{
+            if(bytes.length!==payloadBytes)throw new Error('解密后的题库长度与服务端记录不一致');
+            return JSON.parse(new TextDecoder().decode(bytes));
+          }finally{bytes.fill(0);}
+        }finally{new Uint8Array(rawContentKey).fill(0);}
       }finally{
         privateKey=null;
       }

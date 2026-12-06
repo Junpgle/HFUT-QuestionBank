@@ -1198,11 +1198,11 @@ function App() {
         setHistory(previous=>{
             let changed=false;
             const next=previous.map(item=>{
-                if(!item||!String(item.questionId||'').startsWith('PRV-'))return item;
-                if(!Object.prototype.hasOwnProperty.call(item,'questionTitle')&&!Object.prototype.hasOwnProperty.call(item,'wrongOptionTexts'))return item;
-                const safe={...item};
-                delete safe.questionTitle;
-                delete safe.wrongOptionTexts;
+                if(!item||!isPrivateQuestionId(item.questionId))return item;
+                const allowed=['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'];
+                if(Object.keys(item).every(key=>allowed.includes(key)))return item;
+                const safe={};
+                for(const key of allowed)if(item[key]!==undefined)safe[key]=item[key];
                 changed=true;
                 return safe;
             });
@@ -2401,8 +2401,9 @@ function App() {
         setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
             id:attempt.attemptId,questionId:attempt.questionId,...(isPrivateQuestionId(attempt.questionId)?{}:{questionTitle:attempt.questionTitle}),...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
-            ...(source==='exam-cram'?{exam:attempt.exam}:{}),
-            objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp,
+            ...(!isPrivateQuestionId(attempt.questionId)&&source==='exam-cram'?{exam:attempt.exam}:{}),
+            objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
+            ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),timestamp:attempt.timestamp,
             ...(!isPrivateQuestionId(attempt.questionId)&&Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
         },...prev]);
         if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
@@ -3123,7 +3124,7 @@ function App() {
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
             action: 'answer',
             isCorrect,
-            userAnswer: answerText,
+            ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText}:{}),
             ...(!isPrivateQuestionId(currentQ.id)&&!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
             timestamp: new Date().toISOString(),
         }, ...prev]);
@@ -3152,7 +3153,7 @@ function App() {
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
             action: 'answer',
             isCorrect,
-            userAnswer: answerText.slice(0, 200),
+            ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText.slice(0,200)}:{}),
             timestamp: new Date().toISOString(),
         }, ...prev]);
     };
@@ -3261,7 +3262,7 @@ function App() {
         if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
-        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question}:{}),action:'answer',isCorrect:false,userAnswer:answer,timestamp:new Date().toISOString()},...prev]);
+        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()},...prev]);
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{

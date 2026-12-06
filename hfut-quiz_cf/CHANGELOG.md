@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.47.2 (2026-12-06)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 移除首页统计卡片重复缓存时间 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/171
+### 其他改动
+* 私有题库：共享管理、会话加密与 Worker 隔离 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/173
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.47.1...v5.47.2
+
 ## 5.47.1 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

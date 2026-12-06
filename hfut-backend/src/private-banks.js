@@ -15,6 +15,9 @@ const asBytes=value=>{
   if(value instanceof Uint8Array)return value;
   if(value instanceof ArrayBuffer)return new Uint8Array(value);
   if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  // D1 BLOB values may cross a runtime realm boundary, making instanceof ArrayBuffer false.
+  const tag=value&&typeof value==='object'?Object.prototype.toString.call(value):'';
+  if(tag==='[object ArrayBuffer]'||tag==='[object SharedArrayBuffer]')return new Uint8Array(value);
   if(typeof value==='string')return new TextEncoder().encode(value);
   return new Uint8Array();
 };

@@ -1,6 +1,7 @@
 import {contributionRateScope,checkContributionIp,checkContributionUser} from './contribution-rate-limit.js';
 import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
+import {registerPrivateBankRoutes} from './private-banks.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
 import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
@@ -183,7 +184,8 @@ app.use('/api/*', async (c, next) => {
     const privacy=authState.privacy;
     if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
     c.set('privacy',privacy);
-    if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+    const privateBankContentPath=path==='/api/private-banks'||path==='/api/private-banks/redeem'||/^\/api\/private-banks\/[a-z0-9-]+$/.test(path);
+    if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)&&!privateBankContentPath){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
   }
   await next();
 });
@@ -753,6 +755,7 @@ registerPasswordResetRoutes(app,{invalidateRegisteredCount});
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
 registerCorrectionRoutes(app);
 registerBankContributionRoutes(app);
+registerPrivateBankRoutes(app);
 
 export default {
   fetch(request,env,ctx){return app.fetch(request,env,ctx);},

@@ -1,11 +1,18 @@
 import {supplementBelongs} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registeredCommunitySubject,communityQuestionBelongs} from './community-registry.js';
+import {privateBankIdFromSubject,privateBankQuestionBelongs} from './private-banks.js';
 const courseQuizSubjects=["cql-xingce-2026-spring","cql-hanzi","cql-career","cql-sociology"];
 const legacySubject=s=>typeof s==='string'&&['innovation','maogai','hgdmy-maogai','english-culture','cultural-relics','microfilm',"hgdmy-sizheng","hgdmy-mayuan","hgdmy-jingang","hgdmy-xigai","hgdmy-xingce","hgdmy-gongtongti",...courseQuizSubjects].includes(s);
-const validSubject=async s=>legacySubject(s)||await registeredCommunitySubject(s);
+async function resolveSubject(db,uid,subject){
+  if(legacySubject(subject)||await registeredCommunitySubject(subject))return {valid:true,privateQuestionCount:null};
+  const bankId=privateBankIdFromSubject(subject);
+  if(!bankId)return {valid:false,privateQuestionCount:null};
+  const row=await db.prepare('SELECT b.question_count FROM PrivateBankGrants g JOIN PrivateBanks b ON b.bank_id=g.bank_id WHERE g.user_id=? AND g.bank_id=? AND g.revoked_at IS NULL AND b.is_active=1').bind(uid,bankId).first();
+  return row?{valid:true,privateQuestionCount:Number(row.question_count)}:{valid:false,privateQuestionCount:null};
+}
 const prefixes={...Object.fromEntries(courseQuizSubjects.map(id=>[id,new RegExp('^CQL-'+id.slice(4).toUpperCase()+'-\\d+$')])),innovation:/^(OLD-|L\d+-)/,maogai:/^MG-/, 'hgdmy-maogai':/^HGD-MG-/, 'english-culture':/^ENG-CUL-/, 'cultural-relics':/^RELICS-/,microfilm:/^MICROFILM-[1-9]\d*$/,'hgdmy-sizheng':/^HGD-SIZHENG-Q\d+$/,'hgdmy-mayuan':/^HGD-MAYUAN-Q\d+$/,'hgdmy-jingang':/^HGD-JINGANG-Q\d+$/,'hgdmy-xigai':/^HGD-XIGAI-Q\d+$/,'hgdmy-xingce':/^HGD-XINGCE-Q\d+$/,'hgdmy-gongtongti':/^HGD-GONGTONGTI-Q\d+$/};
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
-function clean(e,subject){
+function clean(e,subject,privateQuestionCount=null){
   if(!e||typeof e.id!=='string'||!/^[a-f0-9-]{36}$/i.test(e.id)||!Number.isSafeInteger(e.at)||e.at<1577836800000||e.at>Date.now()+86400000||!day(e.day))throw Error('无效学习事件');
   const base={id:e.id,kind:e.kind,at:e.at,day:e.day};
   if(e.kind==='plan'){
@@ -15,7 +22,13 @@ function clean(e,subject){
     if(p.startDay!==undefined&&(!day(p.startDay)||p.startDay>e.day))throw Error('无效计划起始日期');
     return {...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9,...(p.startDay?{startDay:p.startDay}:{})}};
   }
-  if(typeof e.questionId!=='string'||e.questionId.length>100||!(prefixes[subject]?.test(e.questionId)||communityQuestionBelongs(subject,e.questionId)||supplementBelongs(subject,e.questionId)))throw Error('无效题目 ID');
+  const validQuestionId=typeof e.questionId==='string'&&e.questionId.length<=100&&(
+    prefixes[subject]?.test(e.questionId)||
+    communityQuestionBelongs(subject,e.questionId)||
+    supplementBelongs(subject,e.questionId)||
+    (privateQuestionCount!==null&&privateBankQuestionBelongs(subject,e.questionId,privateQuestionCount))
+  );
+  if(!validQuestionId)throw Error('无效题目 ID');
   if(e.kind==='intro')return {...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(typeof e.relearnOf==='string'&&/^[a-f0-9-]{36}$/i.test(e.relearnOf)?{relearnOf:e.relearnOf}:{})};
   if(e.kind==='rate'&&[1,2,3,4].includes(e.rating))return {...base,questionId:e.questionId,rating:e.rating,...(e.source==='practice'?{source:'practice'}:{}),...(e.rating===1&&e.relearned===true?{relearned:true}:{})};
   throw Error('无效事件类型');
@@ -40,8 +53,9 @@ export function registerLearningRoutes(app){
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
       const body=JSON.parse(raw);subject=body.subject;after=body.after??0;
-      if(!await validSubject(subject)||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
-      items=body.events.map(e=>clean(e,subject));
+      const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
+      if(!subjectInfo.valid||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
+      items=body.events.map(e=>clean(e,subject,subjectInfo.privateQuestionCount));
     }catch{return c.json({error:'学习事件或游标无效'},400);}
     try{
       const db=c.env.DB;
@@ -56,8 +70,9 @@ export function registerLearningRoutes(app){
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
       const {subject,events}=JSON.parse(raw);
-      if(!await validSubject(subject)||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
-      const items=events.map(e=>clean(e,subject));
+      const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
+      if(!subjectInfo.valid||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
+      const items=events.map(e=>clean(e,subject,subjectInfo.privateQuestionCount));
       if(items.length)await c.env.DB.batch(insertStatements(c.env.DB,uid,subject,items));
       c.header('Cache-Control','no-store');
       return c.json({success:true,userId:uid});
@@ -66,7 +81,8 @@ export function registerLearningRoutes(app){
   app.get('/api/learning/events',async c=>{
     const uid=c.get('user')?.id,subject=c.req.query('subject'),after=Number(c.req.query('after')||0);
     if(!Number.isSafeInteger(uid)||uid<=0)return c.json({error:'请重新登录'},401);
-    if(!await validSubject(subject)||!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
+    const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
+    if(!subjectInfo.valid||!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
     try{
       const res=await c.env.DB.prepare('SELECT seq,payload FROM LearningEvents WHERE user_id=? AND subject=? AND seq>? ORDER BY seq LIMIT 201').bind(uid,subject,after).all();
       const rows=res.results||[], page=rows.slice(0,200);

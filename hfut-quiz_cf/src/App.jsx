@@ -306,6 +306,7 @@ function App() {
     // 切换题库或账号时销毁上一份私有题库 Worker，避免旧数据跨会话残留。
     useEffect(()=>{
         setAllQuestionBank({});setPrivateBankSummary(null);setPrivateBankProvider(null);
+        setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);
         const previous=privateBankWorkerRef.current;privateBankWorkerRef.current=null;previous?.dispose();
         return ()=>{const worker=privateBankWorkerRef.current;if(worker){worker.dispose();privateBankWorkerRef.current=null;}};
     },[selectedSubject,currentUser?.id]);

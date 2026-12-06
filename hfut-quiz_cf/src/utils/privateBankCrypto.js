@@ -2,8 +2,8 @@
 const SERVER_PUBLIC_KEY = Object.freeze({
   kty:'EC',
   crv:'P-256',
-  x:'FNF2TaXAorcBI3WmKHD_aoiw3s-92g-F0nDf4AJl0jQ',
-  y:'R7AuhuU3ly-jCsTnlnMy9HaPfsqGN0GAMz0sCkpg_5I',
+  x:'1DwsEBQYvreEmhfnSV4RG6UntSF4V0JXcpTpvEo8wY8',
+  y:'mLv-CjlgrzfMO1A8UMS34rlxUmeGPrAq7nVXFGoP3f4',
   ext:true
 });
 const encoder=new TextEncoder();

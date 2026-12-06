@@ -81,6 +81,7 @@ AFTER UPDATE OF revoked_at ON PrivateBankGrants
 WHEN OLD.revoked_at IS NULL AND NEW.revoked_at IS NOT NULL
 BEGIN
   DELETE FROM LearningEvents WHERE user_id=NEW.user_id AND subject='private-'||NEW.bank_id;
+  DELETE FROM PrivateBankSessions WHERE user_id=NEW.user_id AND bank_id=NEW.bank_id;
   UPDATE UserProgress
   SET
     brushed_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.brushed_ids) THEN UserProgress.brushed_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||NEW.bank_id||'-'))<>'PRV-'||NEW.bank_id||'-'),'[]'),

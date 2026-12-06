@@ -240,11 +240,20 @@ function App() {
     },[selectedSubject,privateSubjects,privateSubjectsLoaded]);
     // 私有题库旧版本曾写入 IndexedDB；升级后清理所有历史明文缓存。
     useEffect(()=>{
-        localforage.keys().then(keys=>Promise.all(keys.filter(key=>
-            String(key).startsWith('hf_private_bank_v1_') ||
-            String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-')
-        ).map(key=>localforage.removeItem(key)))).catch(error=>{
-            console.warn('清理旧版私有题库缓存或答题会话失败',error);
+        localforage.keys().then(async keys=>{
+            const removeKeys=keys.filter(key=>
+                String(key).startsWith('hf_private_bank_v1_') ||
+                String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-')
+            );
+            await Promise.all(removeKeys.map(key=>localforage.removeItem(key)));
+            const statsKeys=keys.filter(key=>String(key).startsWith('app_attempt_outbox_v1:'));
+            await Promise.all(statsKeys.map(async key=>{
+                const rows=await localforage.getItem(key)||[];
+                const safe=Array.isArray(rows)?rows.filter(item=>!String(item?.questionId||'').startsWith('PRV-')):[];
+                if(safe.length!==rows.length)await localforage.setItem(key,safe);
+            }));
+        }).catch(error=>{
+            console.warn('清理旧版私有题库缓存、答题会话或统计记录失败',error);
         });
         try{
             Object.keys(localStorage).filter(key=>
@@ -1191,7 +1200,9 @@ function App() {
             const next=previous.map(item=>{
                 if(!item||!String(item.questionId||'').startsWith('PRV-'))return item;
                 if(!Object.prototype.hasOwnProperty.call(item,'questionTitle')&&!Object.prototype.hasOwnProperty.call(item,'wrongOptionTexts'))return item;
-                const {questionTitle,wrongOptionTexts,...safe}=item;
+                const safe={...item};
+                delete safe.questionTitle;
+                delete safe.wrongOptionTexts;
                 changed=true;
                 return safe;
             });
@@ -3138,7 +3149,7 @@ function App() {
             id: crypto.randomUUID(),
             questionId: currentQ.id,
             ...hanziHistoryRevision(currentQ.id),
-            questionTitle: currentQ.question,
+            ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
             action: 'answer',
             isCorrect,
             userAnswer: answerText.slice(0, 200),

@@ -117,6 +117,9 @@ export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER
         const payloadIv=bytesEqualLength(response.payloadIv,12,'题库加密向量');
         const wrappedKey=fromBase64(response.wrappedKey);
         const ciphertext=fromBase64(response.ciphertext);
+        const payloadBytes=Number(response.payloadBytes);
+        if(!Number.isSafeInteger(payloadBytes)||payloadBytes<1||payloadBytes>MAX_PLAINTEXT_BYTES||ciphertext.length!==payloadBytes+16)throw new Error('加密题库长度校验失败');
+        if(wrappedKey.length!==48)throw new Error('内容密钥封装长度不正确');
         const wrappingKey=await deriveWrappingKey(privateKey,serverPublic,salt,downloadInfo(bankId,version,sessionId,response.expiresAt));
         const rawContentKey=await crypto.subtle.decrypt(
           {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,response.expiresAt)},
@@ -130,6 +133,7 @@ export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER
           ciphertext
         );
         const bytes=new Uint8Array(plaintext);
+        if(bytes.length!==payloadBytes)throw new Error('解密后的题库长度与服务端记录不一致');
         try{return JSON.parse(new TextDecoder().decode(bytes));}
         finally{bytes.fill(0);new Uint8Array(rawContentKey).fill(0);}
       }finally{

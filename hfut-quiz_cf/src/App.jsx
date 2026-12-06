@@ -213,6 +213,13 @@ function App() {
     const [bankPercent, setBankPercent] = useState(0);
     const [bankProgressIndeterminate, setBankProgressIndeterminate] = useState(true);
     const [errorMsg, setErrorMsg] = useState(null);
+    useEffect(()=>{
+        if(selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
+            setSelectedSubject(null);
+            setAllQuestionBank({});
+            setBankStatus('idle');
+        }
+    },[selectedSubject,privateSubjects]);
     const nonMasteryQuestionIds = useMemo(() => new Set([
         ...NON_MASTERY_QUESTION_IDS,
         ...Object.values(allQuestionBank || {}).flat().filter(q => q?.masteryEligible === false).map(q => q.id)
@@ -1241,7 +1248,7 @@ function App() {
     useEffect(() => {
         if (!selectedSubject) return;
         const subject = getSubjectById(allSubjects, selectedSubject);
-        if (!subject) return;
+        if (!subject || (subject.privateBank && !currentUser?.id)) return;
         const cacheKey = subject.privateBank
             ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
             : getBankCacheKey(selectedSubject);
@@ -1567,7 +1574,7 @@ function App() {
     const refreshBankFromServer = async () => {
         if (!selectedSubject) return;
         const subject = getSubjectById(allSubjects, selectedSubject);
-        if (!subject) return;
+        if (!subject || (subject.privateBank && !currentUser?.id)) return;
         const cacheKey = subject.privateBank
             ? 'hf_private_bank_v1_' + String(currentUser?.id || 'guest') + '_' + subject.bankId
             : getBankCacheKey(selectedSubject);

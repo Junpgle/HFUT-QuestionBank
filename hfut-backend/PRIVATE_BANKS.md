@@ -42,7 +42,7 @@
 
 `hfut-quiz_cf/src/utils/privateBankCrypto.js`
 
-首次部署或轮换密钥时，在 `hfut-backend` 目录运行：
+**仅首次部署、尚无任何私有题库数据时**，在 `hfut-backend` 目录运行：
 
 ```bash
 npm run private-bank-key
@@ -63,7 +63,7 @@ Worker Secret 配置：
 - 算法：P-256 ECDH
 - Worker 运行时使用 WebCrypto 导入为不可导出的 CryptoKey，仅允许 `deriveBits`
 
-**绝对不要**把私钥文件、Base64 私钥、终端输出或任何私钥内容提交到 Git，也不要放入 `wrangler.toml`、普通 Worker vars 或前端代码。前端固定公钥和 Worker 私钥必须来自同一密钥对。轮换服务端密钥前，必须先用旧密钥为所有题库重新封装内容密钥，再同步更新前端公钥；否则旧题库将无法读取。
+**绝对不要**把私钥文件、Base64 私钥、终端输出或任何私钥内容提交到 Git，也不要放入 `wrangler.toml`、普通 Worker vars 或前端代码。前端固定公钥和 Worker 私钥必须来自同一密钥对。**已有私有题库后禁止直接重新运行密钥生成脚本或替换 Worker Secret**：旧题库的内容密钥仍由旧服务端密钥封装，直接轮换会导致所有旧题库无法读取。密钥轮换必须先使用旧密钥逐条重新封装 D1 中所有题库的内容密钥，验证完成后才能同步替换新密钥与前端公钥。
 
 ## 数据库与部署
 

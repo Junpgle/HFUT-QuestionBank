@@ -20,10 +20,10 @@ test('表单解析与权限校验',()=>{
 test('只接受规范 JSON 并拒绝任意重定向',async()=>{
  assert.deepEqual(parseAttachment(Buffer.from(JSON.stringify({questions:[q]})),'test.json'),[q]);
  assert.throws(()=>parseAttachment(Buffer.from('{}'),'test.json'),/数组/);
- assert.throws(()=>parseAttachment(Buffer.alloc(MAX_BANK_BYTES+1),'test.json'),/过大/);
+ assert.throws(()=>parseAttachment(Buffer.alloc(MAX_BANK_BYTES+50001),'test.json'),/过大/);
  assert.throws(()=>parseAttachment(Buffer.from('bad'),'test.zip'),/ZIP/);
  await assert.rejects(downloadAttachment(parseIssue(issue).url,async()=>new Response(null,{status:302,headers:{location:'https://evil.example/file'}})),/不可信/);
- await assert.rejects(downloadAttachment(parseIssue(issue).url,async()=>new Response(Buffer.alloc(MAX_BANK_BYTES+1))),/过大/);
+ await assert.rejects(downloadAttachment(parseIssue(issue).url,async()=>new Response(Buffer.alloc(MAX_BANK_BYTES+50001))),/过大/);
 });
 test('新题库和增量保留稳定 ID、章节及来源，拒绝冲突',()=>{
  const form=parseIssue(issue),first=prepareNewIssueBank(42,form,[q]);

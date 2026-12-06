@@ -36,13 +36,20 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                 <section aria-label="题库分享与管理" className="mb-6 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
                     <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
                         <BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
-                        <div className="mt-auto pt-4">
-                            <div className="rounded-xl bg-blue-50/70 p-3 dark:bg-blue-950/25">
-                                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">公开投稿流程</p>
-                                <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">01</b>检查题目</span>
-                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">02</b>审核采纳</span>
-                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">03</b>全站可见</span>
+                        <div className="mt-4 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+                            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">公开分享流程</p>
+                            <div className="mt-3 space-y-3">
+                                <div className="flex items-start gap-3">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">01</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">选择题库</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">使用本地自定义题库，或上传 Qbank JSON。</p></div>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">02</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">检查并完善信息</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">核对题目、来源、分享许可和公开署名。</p></div>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">03</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">审核通过后公开</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">提交后进入审核流程，采纳后所有用户都能使用。</p></div>
                                 </div>
                             </div>
                         </div>

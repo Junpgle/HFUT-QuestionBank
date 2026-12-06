@@ -1,12 +1,46 @@
 const BANK_ID=/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 const INVITE_CODE=/^QB-[A-F0-9]{32}$/;
+const SESSION_ID=/^[A-Za-z0-9_-]{32}$/;
+const MAX_PAYLOAD_BYTES=1_750_000;
+const encoder=new TextEncoder();
 
 const send=(c,body,status=200)=>{
   c.header('Cache-Control','no-store');
   c.header('Pragma','no-cache');
+  c.header('Vary','Authorization');
   return c.json(body,status);
 };
 const parseJson=(raw,fallback)=>{try{return JSON.parse(raw||'');}catch{return fallback;}};
+const asBytes=value=>{
+  if(value instanceof Uint8Array)return value;
+  if(value instanceof ArrayBuffer)return new Uint8Array(value);
+  if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  if(typeof value==='string')return new TextEncoder().encode(value);
+  return new Uint8Array();
+};
+const toBase64=bytes=>{
+  const input=asBytes(bytes);
+  let binary='';
+  for(let i=0;i<input.length;i+=0x8000)binary+=String.fromCharCode(...input.subarray(i,i+0x8000));
+  return btoa(binary);
+};
+const fromBase64=value=>{
+  if(typeof value!=='string'||value.length>3_000_000||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw new Error('加密数据格式不正确');
+  const binary=atob(value);
+  return Uint8Array.from(binary,char=>char.charCodeAt(0));
+};
+const fromBase64Url=value=>{
+  if(typeof value!=='string'||!/^[A-Za-z0-9_-]{80,100}$/.test(value))throw new Error('临时公钥格式不正确');
+  const normalized=value.replace(/-/g,'+').replace(/_/g,'/');
+  const bytes=fromBase64(normalized+'='.repeat((4-normalized.length%4)%4));
+  if(bytes.length!==65||bytes[0]!==4)throw new Error('临时公钥格式不正确');
+  return bytes;
+};
+const toBase64Url=bytes=>toBase64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const uploadInfo=(bankId,version)=>encoder.encode('qbank-private-bank:upload:v1:'+bankId+':'+version);
+const uploadKeyAad=(bankId,version)=>encoder.encode('qbank-private-bank:upload-key:v1:'+bankId+':'+version);
+const downloadInfo=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download:v1:'+bankId+':'+version+':'+sessionId);
+const downloadKeyAad=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download-key:v1:'+bankId+':'+version+':'+sessionId);
 
 export function privateBankSubjectId(bankId){
   return typeof bankId==='string'&&BANK_ID.test(bankId)?'private-'+bankId:null;
@@ -23,44 +57,183 @@ export function privateBankQuestionBelongs(subject,questionId){
   return questionId.startsWith(prefix)&&/^[1-9][0-9]*$/.test(questionId.slice(prefix.length));
 }
 export async function hashPrivateInviteCode(code){
-  const bytes=new TextEncoder().encode(String(code||''));
-  const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+  const bytes=encoder.encode(String(code||''));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function hashText(value){
+  const digest=await crypto.subtle.digest('SHA-256',encoder.encode(String(value)));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
 function normalizeCode(value){
   if(typeof value!=='string'||value.length>80)return '';
   return value.trim().replace(/\s+/g,'').toUpperCase();
 }
-function bankMeta(row){
+function bankMeta(row,uid){
+  const owner=Number(row.owner_id)===Number(uid);
   return {
     id:privateBankSubjectId(row.bank_id),
     bankId:row.bank_id,
     privateBank:true,
+    owner,
+    role:owner?'owner':'unlocked',
     name:row.name,
     shortName:row.short_name||row.name,
     category:row.category||'其他',
-    description:row.description||'邀请码解锁 · 私有题库',
+    description:row.description||'私有题库 · 邀请码解锁',
     icon:row.icon||'🔒',
     questionCount:Number(row.question_count)||0,
     version:Number(row.version)||1,
-    lectures:parseJson(row.lectures_json,[])
+    updatedAt:row.updated_at||null,
+    grantCount:owner?Number(row.grant_count)||0:undefined
   };
+}
+function validateMetadata(body){
+  const raw=body?.metadata;
+  if(!raw||typeof raw!=='object')throw new Error('题库信息不完整');
+  const name=String(raw.name||'').trim();
+  const category=String(raw.category||'其他').trim();
+  const shortName=String(raw.shortName||name).trim();
+  const description=String(raw.description||'').trim();
+  const icon=String(raw.icon||'🔒').trim();
+  const questionCount=Number(raw.questionCount);
+  if(!name||name.length>100||!category||category.length>60||!shortName||shortName.length>60||description.length>300||icon.length>16)throw new Error('题库名称、分类、简介或图标不符合要求');
+  if(!Number.isSafeInteger(questionCount)||questionCount<1||questionCount>10000)throw new Error('题目数量不合法');
+  return {name,category,shortName,description,icon,questionCount};
+}
+function decodeCryptoUpload(body){
+  const raw=body?.crypto;
+  if(!raw||raw.encryptionVersion!==1)throw new Error('不支持的题库加密版本');
+  const publicKey=fromBase64Url(raw.clientPublicKey);
+  const salt=fromBase64(raw.salt),wrapIv=fromBase64(raw.wrapIv),wrappedKey=fromBase64(raw.wrappedKey);
+  const payloadIv=fromBase64(raw.payloadIv),ciphertext=fromBase64(raw.ciphertext);
+  const payloadBytes=Number(raw.payloadBytes);
+  if(salt.length!==16||wrapIv.length!==12||wrappedKey.length!==48||payloadIv.length!==12)throw new Error('加密参数长度不正确');
+  if(!Number.isSafeInteger(payloadBytes)||payloadBytes<2||payloadBytes>MAX_PAYLOAD_BYTES||ciphertext.length!==payloadBytes+16)throw new Error('加密题库大小不正确');
+  return {publicKey,salt,wrapIv,wrappedKey,payloadIv,ciphertext,payloadBytes};
+}
+async function getServerPrivateKey(env){
+  const key=env.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
+  if(!key||key.algorithm?.name!=='ECDH'||key.algorithm?.namedCurve!=='P-256')throw new Error('私有题库加密密钥未配置');
+  return key;
+}
+async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
+  const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const shared=await crypto.subtle.deriveBits({name:'ECDH',public:remotePublic},privateKey,256);
+  const material=await crypto.subtle.importKey('raw',shared,'HKDF',false,['deriveKey']);
+  new Uint8Array(shared).fill(0);
+  return crypto.subtle.deriveKey(
+    {name:'HKDF',hash:'SHA-256',salt,info},
+    material,
+    {name:'AES-GCM',length:256},
+    false,
+    ['encrypt','decrypt']
+  );
 }
 async function getActiveGrant(db,uid,bankId){
   return db.prepare('SELECT 1 AS ok FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL').bind(uid,bankId).first();
 }
-async function checkRedeemLimit(c,uid){
-  const limiter=c.env.QBANK_PRIVATE_BANK_REDEEM_LIMIT;
-  if(!limiter)return send(c,{error:'邀请码服务配置不完整，请联系维护者'},503);
+async function getAccessibleBank(db,uid,bankId){
+  return db.prepare(
+    'SELECT b.* FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+    '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
+  ).bind(bankId,uid,uid).first();
+}
+async function getOwnedBank(db,uid,bankId){
+  return db.prepare('SELECT * FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1').bind(bankId,uid).first();
+}
+async function checkRateLimit(c,scope){
+  const limiter=c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT;
+  if(!limiter)return send(c,{error:'私有题库限流服务未配置，请联系维护者'},503);
+  const uid=c.get('user')?.id;
   const ip=String(c.req.header('CF-Connecting-IP')||'unknown').slice(0,80);
   try{
-    const result=await limiter.limit({key:'qbank:private-bank:redeem:'+uid+':'+ip});
+    const result=await limiter.limit({key:'qbank:private-bank:'+scope+':'+uid+':'+ip});
     if(result?.success)return null;
     c.header('Retry-After','60');
-    return send(c,{error:'邀请码尝试过于频繁，请稍后再试'},429);
+    return send(c,{error:'操作过于频繁，请稍后再试'},429);
   }catch{
     c.header('Retry-After','60');
-    return send(c,{error:'邀请码服务暂时不可用，请稍后重试'},503);
+    return send(c,{error:'私有题库限流服务暂时不可用，请稍后重试'},503);
+  }
+}
+function inviteCode(){
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  return 'QB-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function normalizeExpiry(value){
+  if(value===null||value===undefined||value==='')return null;
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime())||date.getTime()<=Date.now())throw new Error('有效期必须是未来时间');
+  return date.toISOString();
+}
+function normalizeMaxUses(value,type){
+  if(type==='dynamic')return 1;
+  if(value===null||value===undefined||value==='')return null;
+  const count=Number(value);
+  if(!Number.isSafeInteger(count)||count<1||count>10000)throw new Error('使用人数上限须为 1 至 10000');
+  return count;
+}
+async function saveBank(c,bankId,updating){
+  const uid=c.get('user')?.id;
+  if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+  const limited=await checkRateLimit(c,'write');
+  if(limited)return limited;
+  if(!BANK_ID.test(bankId||''))return send(c,{error:'题库编号不合法'},400);
+  let body;
+  try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+  let metadata,cryptoData,version;
+  try{
+    metadata=validateMetadata(body);
+    cryptoData=decodeCryptoUpload(body);
+    version=Number(body.version);
+    if(!Number.isSafeInteger(version)||version<1)throw new Error('题库版本不合法');
+  }catch(error){return send(c,{error:error.message},400);}
+  const db=c.env.DB;
+  try{
+    const existing=await db.prepare('SELECT * FROM PrivateBanks WHERE bank_id=?').bind(bankId).first();
+    if(updating){
+      if(!existing||Number(existing.owner_id)!==uid||Number(existing.is_active)!==1)return send(c,{error:'题库不存在或你没有管理权限'},404);
+      if(version!==Number(existing.version)+1)return send(c,{error:'题库版本已变化，请刷新列表后重试'},409);
+    }else{
+      if(existing)return send(c,{error:'题库编号已存在，请重新创建'},409);
+      if(version!==1)return send(c,{error:'新题库版本必须从 1 开始'},400);
+    }
+    const privateKey=await getServerPrivateKey(c.env);
+    const wrappingKey=await deriveWrappingKey(privateKey,cryptoData.publicKey,cryptoData.salt,uploadInfo(bankId,version));
+    const rawContentKey=await crypto.subtle.decrypt(
+      {name:'AES-GCM',iv:cryptoData.wrapIv,additionalData:uploadKeyAad(bankId,version)},
+      wrappingKey,
+      cryptoData.wrappedKey
+    );
+    if(rawContentKey.byteLength!==32)return send(c,{error:'题库内容密钥无效'},400);
+    new Uint8Array(rawContentKey).fill(0);
+    const values=[
+      metadata.name,metadata.shortName,metadata.category,metadata.description,metadata.icon,
+      metadata.questionCount,version,cryptoData.ciphertext,cryptoData.payloadIv,cryptoData.wrappedKey,
+      cryptoData.publicKey,cryptoData.salt,cryptoData.wrapIv,cryptoData.payloadBytes
+    ];
+    if(updating){
+      const result=await db.prepare(
+        'UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP '+
+        'WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1'
+      ).bind(...values,bankId,uid,version-1).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'题库已被其他操作更新，请刷新后重试'},409);
+    }else{
+      await db.prepare(
+        'INSERT INTO PrivateBanks(bank_id,owner_id,name,short_name,category,description,icon,question_count,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes,is_active) '+
+        'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)'
+      ).bind(bankId,uid,...values).run();
+    }
+    const row=await db.prepare(
+      'SELECT b.*,(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.bank_id=?'
+    ).bind(bankId).first();
+    return send(c,{success:true,bank:bankMeta(row,uid)},updating?200:201);
+  }catch(error){
+    console.error('[private bank save]',error);
+    if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
+    if(String(error.name||'').includes('OperationError'))return send(c,{error:'题库密钥封装验证失败，请重新选择文件并上传'},400);
+    return send(c,{error:'私有题库保存失败，请稍后重试'},503);
   }
 }
 
@@ -70,21 +243,28 @@ export function registerPrivateBankRoutes(app){
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
     try{
       const result=await c.env.DB.prepare(
-        'SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.lectures_json '+
-        'FROM PrivateBankGrants g JOIN PrivateBanks b ON b.bank_id=g.bank_id '+
-        'WHERE g.user_id=? AND g.revoked_at IS NULL AND b.is_active=1 ORDER BY g.granted_at DESC'
-      ).bind(uid).all();
-      return send(c,{success:true,banks:(result.results||[]).map(bankMeta)});
-    }catch(e){
-      console.error('[private bank list]',e);
+        'SELECT b.*,(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
+        'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
+        'ORDER BY b.updated_at DESC'
+      ).bind(uid,uid).all();
+      return send(c,{success:true,banks:(result.results||[]).map(row=>bankMeta(row,uid))});
+    }catch(error){
+      console.error('[private bank list]',error);
       return send(c,{error:'私有题库列表暂时不可用'},503);
     }
   });
 
+  app.post('/api/private-banks',c=>{
+    const bodyPromise=c.req.json();
+    return bodyPromise.then(body=>saveBank(c,body?.bankId,false)).catch(()=>send(c,{error:'请求格式无效'},400));
+  });
+
+  app.put('/api/private-banks/:bankId',c=>saveBank(c,c.req.param('bankId'),true));
+
   app.post('/api/private-banks/redeem',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
-    const limited=await checkRedeemLimit(c,uid);
+    const limited=await checkRateLimit(c,'redeem');
     if(limited)return limited;
     let body;
     try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
@@ -93,14 +273,13 @@ export function registerPrivateBankRoutes(app){
     try{
       const db=c.env.DB,codeHash=await hashPrivateInviteCode(code);
       const invite=await db.prepare(
-        'SELECT i.invite_id,i.bank_id,i.revoked_at,i.expires_at,i.max_uses,i.used_count,'+
-        'b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.lectures_json '+
-        'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id '+
-        'WHERE i.code_hash=? AND b.is_active=1'
+        'SELECT i.invite_id,i.bank_id,i.revoked_at,i.expires_at,i.max_uses,i.used_count,i.invite_type,'+
+        'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at '+
+        'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1'
       ).bind(codeHash).first();
-      if(!invite)return send(c,{error:'邀请码无效或对应题库已停用'},404);
-      if(await getActiveGrant(db,uid,invite.bank_id)){
-        return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite)});
+      if(!invite||invite.revoked_at||(invite.expires_at&&invite.expires_at<=new Date().toISOString()))return send(c,{error:'邀请码无效、已撤销或已过期'},404);
+      if(Number(invite.owner_id)===uid||await getActiveGrant(db,uid,invite.bank_id)){
+        return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
       }
       const now=new Date().toISOString();
       const results=await db.batch([
@@ -116,36 +295,173 @@ export function registerPrivateBankRoutes(app){
         ).bind(uid,invite.bank_id,invite.invite_id,now)
       ]);
       if(Number(results?.[0]?.meta?.changes)!==1){
-        if(await getActiveGrant(db,uid,invite.bank_id)){
-          return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite)});
-        }
+        if(await getActiveGrant(db,uid,invite.bank_id))return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
         return send(c,{error:'邀请码已失效、过期或兑换次数已用完'},409);
       }
-      return send(c,{success:true,alreadyUnlocked:false,bank:bankMeta(invite)});
-    }catch(e){
-      console.error('[private bank redeem]',e);
+      return send(c,{success:true,alreadyUnlocked:false,bank:bankMeta(invite,uid)});
+    }catch(error){
+      console.error('[private bank redeem]',error);
       return send(c,{error:'邀请码兑换暂时失败，请稍后重试'},503);
     }
   });
 
-  app.get('/api/private-banks/:bankId',async c=>{
+  app.post('/api/private-banks/:bankId/invites',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'invite');
+    if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const type=body?.type;
+    if(!['dynamic','static'].includes(type))return send(c,{error:'邀请码类型不正确'},400);
+    let expiresAt,maxUses;
+    try{expiresAt=normalizeExpiry(body.expiresAt);maxUses=normalizeMaxUses(body.maxUses,type);}
+    catch(error){return send(c,{error:error.message},400);}
+    try{
+      const bank=await getOwnedBank(c.env.DB,uid,bankId);
+      if(!bank)return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const code=inviteCode(),inviteId=crypto.randomUUID(),codeHash=await hashPrivateInviteCode(code);
+      const statements=[];
+      if(type==='dynamic')statements.push(c.env.DB.prepare(
+        "UPDATE PrivateInviteCodes SET revoked_at=CURRENT_TIMESTAMP WHERE bank_id=? AND invite_type='dynamic' AND revoked_at IS NULL"
+      ).bind(bankId));
+      statements.push(c.env.DB.prepare(
+        'INSERT INTO PrivateInviteCodes(invite_id,bank_id,code_hash,invite_type,max_uses,used_count,expires_at,revoked_at) VALUES(?,?,?,?,?,0,?,NULL)'
+      ).bind(inviteId,bankId,codeHash,type,maxUses,expiresAt));
+      await c.env.DB.batch(statements);
+      return send(c,{success:true,code,invite:{id:inviteId,type,maxUses,usedCount:0,expiresAt,createdAt:new Date().toISOString()}},201);
+    }catch(error){
+      console.error('[private bank invite create]',error);
+      return send(c,{error:'邀请码创建失败，请稍后重试'},503);
+    }
+  });
+
+  app.get('/api/private-banks/:bankId/invites',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await c.env.DB.prepare(
+        'SELECT invite_id AS id,invite_type AS type,max_uses AS maxUses,used_count AS usedCount,expires_at AS expiresAt,revoked_at AS revokedAt,created_at AS createdAt '+
+        'FROM PrivateInviteCodes WHERE bank_id=? ORDER BY created_at DESC'
+      ).bind(bankId).all();
+      return send(c,{success:true,invites:result.results||[]});
+    }catch(error){return send(c,{error:'邀请码列表暂时不可用'},503);}
+  });
+
+  app.post('/api/private-banks/:bankId/invites/:inviteId/revoke',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId'),inviteId=c.req.param('inviteId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'invite');
+    if(limited)return limited;
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await c.env.DB.prepare(
+        'UPDATE PrivateInviteCodes SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE invite_id=? AND bank_id=?'
+      ).bind(inviteId,bankId).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'邀请码不存在'},404);
+      return send(c,{success:true});
+    }catch(error){return send(c,{error:'邀请码撤销失败，请稍后重试'},503);}
+  });
+
+  app.get('/api/private-banks/:bankId/grants',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await c.env.DB.prepare(
+        'SELECT g.user_id AS userId,u.username AS username,g.granted_at AS grantedAt '+
+        'FROM PrivateBankGrants g JOIN Users u ON u.id=g.user_id WHERE g.bank_id=? AND g.revoked_at IS NULL ORDER BY g.granted_at DESC'
+      ).bind(bankId).all();
+      return send(c,{success:true,grants:result.results||[]});
+    }catch(error){return send(c,{error:'授权用户列表暂时不可用'},503);}
+  });
+
+  app.delete('/api/private-banks/:bankId/grants/:userId',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId'),target=Number(c.req.param('userId'));
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'manage');
+    if(limited)return limited;
+    if(!Number.isSafeInteger(target)||target<=0)return send(c,{error:'用户编号不正确'},400);
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await c.env.DB.prepare(
+        'UPDATE PrivateBankGrants SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE bank_id=? AND user_id=? AND revoked_at IS NULL'
+      ).bind(bankId,target).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'该用户没有有效授权'},404);
+      return send(c,{success:true});
+    }catch(error){return send(c,{error:'撤销用户授权失败，请稍后重试'},503);}
+  });
+
+  app.delete('/api/private-banks/:bankId',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'manage');
+    if(limited)return limited;
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      await c.env.DB.prepare('DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?').bind(bankId,uid).run();
+      return send(c,{success:true});
+    }catch(error){return send(c,{error:'题库删除失败，请稍后重试'},503);}
+  });
+
+  app.post('/api/private-banks/:bankId/session',async c=>{
     const uid=c.get('user')?.id,bankId=c.req.param('bankId');
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
     if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const sessionId=body?.sessionId;
+    if(typeof sessionId!=='string'||!SESSION_ID.test(sessionId))return send(c,{error:'一次性会话编号不正确'},400);
+    let clientPublicKey;
+    try{clientPublicKey=fromBase64Url(body?.clientPublicKey);}
+    catch(error){return send(c,{error:error.message},400);}
     try{
-      const row=await c.env.DB.prepare(
-        'SELECT b.* FROM PrivateBanks b JOIN PrivateBankGrants g ON g.bank_id=b.bank_id '+
-        'WHERE b.bank_id=? AND b.is_active=1 AND g.user_id=? AND g.revoked_at IS NULL'
-      ).bind(bankId,uid).first();
+      const db=c.env.DB;
+      const row=await getAccessibleBank(db,uid,bankId);
       if(!row)return send(c,{error:'题库不存在或无权访问'},404);
-      const payload=parseJson(row.payload_json,null);
-      if(!payload||payload.schemaVersion!==1||!Array.isArray(payload.questions)||!Array.isArray(payload.lectures)){
-        return send(c,{error:'私有题库数据暂时不可用'},503);
-      }
-      return send(c,{success:true,bank:bankMeta(row),payload});
-    }catch(e){
-      console.error('[private bank read]',e);
-      return send(c,{error:'私有题库读取失败，请稍后重试'},503);
+      const privateKey=await getServerPrivateKey(c.env);
+      const sessionHash=await hashText(sessionId);
+      const expiresAt=new Date(Date.now()+2*60_000).toISOString();
+      const inserted=await db.prepare(
+        'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) VALUES(?,?,?,?) ON CONFLICT(session_id_hash) DO NOTHING'
+      ).bind(sessionHash,uid,bankId,expiresAt).run();
+      if(Number(inserted.meta?.changes)!==1)return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
+      const version=Number(row.version)||1;
+      const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
+      const rawContentKey=await crypto.subtle.decrypt(
+        {name:'AES-GCM',iv:asBytes(row.upload_wrap_iv),additionalData:uploadKeyAad(bankId,version)},
+        uploadKey,
+        asBytes(row.wrapped_content_key)
+      );
+      if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const wrapIv=crypto.getRandomValues(new Uint8Array(12));
+      const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId));
+      const wrappedKey=await crypto.subtle.encrypt(
+        {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId)},
+        sessionKey,
+        rawContentKey
+      );
+      new Uint8Array(rawContentKey).fill(0);
+      return send(c,{
+        success:true,
+        bank:bankMeta(row,uid),
+        sessionId,
+        version,
+        wrapSalt:toBase64(salt),
+        wrapIv:toBase64(wrapIv),
+        wrappedKey:toBase64(new Uint8Array(wrappedKey)),
+        payloadIv:toBase64(asBytes(row.payload_iv)),
+        ciphertext:toBase64(asBytes(row.payload_ciphertext)),
+        payloadBytes:Number(row.payload_bytes)||0,
+        expiresAt
+      });
+    }catch(error){
+      console.error('[private bank encrypted read]',error);
+      if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
+      return send(c,{error:'私有题库加密读取失败，请稍后重试'},503);
     }
   });
 }

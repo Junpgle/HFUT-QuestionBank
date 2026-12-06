@@ -760,9 +760,13 @@ registerPrivateBankRoutes(app);
 export default {
   fetch(request,env,ctx){return app.fetch(request,env,ctx);},
   async scheduled(controller,env,ctx){
-    const job=refreshResourceGuard(env).catch(()=>{
+    const jobs=[refreshResourceGuard(env).catch(()=>{
       console.warn('[Resource guard] Analytics refresh failed; retaining the last known protection state');
-    });
+    })];
+    if(env.DB)jobs.push(env.DB.prepare('DELETE FROM PrivateBankSessions WHERE expires_at < ?').bind(new Date().toISOString()).run().catch(()=>{
+      console.warn('[Private bank sessions] Expired session cleanup failed');
+    }));
+    const job=Promise.all(jobs);
     if(ctx?.waitUntil)ctx.waitUntil(job);else await job;
   }
 }

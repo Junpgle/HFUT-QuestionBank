@@ -6,6 +6,8 @@
 
 1. 备份 D1，先执行：
    `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0008_bank_contributions.sql`
+   再执行新增分片表迁移：
+   `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0011_bank_contribution_chunks.sql`
 2. Worker 复用现有 QBANK_CORRECTION_SECRET，确认密钥已配置后手动部署 Worker。
 3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后尝试自动启动 Bank contribution PRs；GitHub 每 10 分钟独立检查积压，手动 Run workflow 仍可立即恢复。
 4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。合并 PR 后确认 main 推送触发工作流、状态同步；仅关闭而未合并的 PR 由定时或手动检查同步。

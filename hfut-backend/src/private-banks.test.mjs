@@ -206,7 +206,7 @@ test('创建者可以查看并撤销授权，撤销后下一次读取立即失�
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE user_id=2 AND subject='private-alpha'").get().n,0);
   assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions WHERE user_id=2 AND bank_id=\'alpha\'').get().n,0);
   const progress=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=2').get();
-  for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?['L1-1']:[]);
+  for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?['L1-1',otherBankId]:[otherBankId]);
   assert.deepEqual(JSON.parse(progress.history),[]);
   assert.equal((await f.readSession(2)).response.status,404);
   assert.equal((await f.readSession(1)).response.status,200);
@@ -231,8 +231,8 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   assert.equal((await session.decrypt(response.body)).questions[0].question,'更新后的私密题干');
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'private-alpha','owner-event','{}');
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(2,'private-alpha','grantee-event','{}');
-  const privateId='PRV-alpha-Q1';
-  for(const userId of [1,2,3])f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(userId,JSON.stringify([privateId,'L1-1']),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([{id:'private-history',questionId:privateId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'public-history',questionId:'L1-1',timestamp:'2026-12-06T10:00:00.000Z'}]));
+  const privateId='PRV-alpha-Q1',otherBankId='PRV-alpha-2-Q1';
+  for(const userId of [1,2,3])f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(userId,JSON.stringify([privateId,otherBankId,'L1-1']),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([{id:'private-history',questionId:privateId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'other-bank-history',questionId:otherBankId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'public-history',questionId:'L1-1',timestamp:'2026-12-06T10:00:00.000Z'}]));
   const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
   assert.equal(deleted.status,200);
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
@@ -240,7 +240,7 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
     const progress=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=?').get(userId);
     for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?['L1-1']:[]);
     const history=JSON.parse(progress.history);
-    assert.deepEqual(history.map(item=>item.questionId),['L1-1']);
+    assert.deepEqual(history.map(item=>item.questionId),[otherBankId,'L1-1']);
   }
   assert.equal((await f.readSession(1)).response.status,404);
   f.sqlite.close();

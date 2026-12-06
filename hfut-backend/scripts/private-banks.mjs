@@ -11,7 +11,7 @@ const BACKEND_DIR=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const DATABASE='hfut-db';
 const MAX_BYTES=1_750_000;
 const BANK_ID=/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
-const API_BASE=(process.env.QBANK_API_BASE||'https://worker.junpgle.me/api').replace(/\\/+$/,'');
+const API_BASE=(process.env.QBANK_API_BASE||'https://worker.junpgle.me/api').replace(/\/+$/,'');
 const quote=value=>"'"+String(value).replace(/'/g,"''")+"'";
 
 function parseFlags(values){

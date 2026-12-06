@@ -4,7 +4,7 @@ import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registerPrivateBankRoutes} from './private-banks.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
-import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
+import {registerSiteMetricsRoutes,invalidateRegisteredCount,readOnlineCount} from './site-metrics.js';
 import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
 import { Hono } from 'hono'
@@ -334,9 +334,7 @@ app.post('/api/sync-all', async (c) => {
 
     if (writeTasks.length > 0) await c.env.DB.batch(writeTasks);
 
-    const threshold = new Date(Date.now() - 180 * 1000).toISOString();
     const readTasks = [];
-    if(guardState.level<1)readTasks.push(c.env.DB.prepare('SELECT count(*) as count FROM UserPresence WHERE last_seen > ?').bind(threshold));
     if (pullProgress && mergedProgress===null) {
       readTasks.push(c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id));
     }
@@ -349,8 +347,7 @@ app.post('/api/sync-all', async (c) => {
     const responsePayload = { success: true, statsAck: attemptStats.ack };
     responsePayload.resourceStatus=guardState;
     if(guardState.level<1){
-      const onlineRow = readResults[idx++]?.results?.[0];
-      responsePayload.onlineCount=onlineRow?.count||0;
+      responsePayload.onlineCount=await readOnlineCount(c.env.DB);
     }
 
     if (mergedProgress!==null) responsePayload.progress=mergedProgress;
@@ -544,16 +541,14 @@ app.post('/api/login', async (c) => {
     }
     // 优化 3: 登录时捎带进度数据 + 首次心跳 + 在线人数 + 版本信息
     const now = new Date().toISOString();
-    const threshold = new Date(Date.now() - 180 * 1000).toISOString();
-    const [, progressRes, onlineRes, versionRes] = await c.env.DB.batch([
+    const [, progressRes, versionRes] = await c.env.DB.batch([
       c.env.DB.prepare('INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?').bind(user.id, now, now),
       c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id),
-      c.env.DB.prepare('SELECT count(*) as count FROM UserPresence WHERE last_seen > ?').bind(threshold),
       c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'")
     ]);
 
     const progress = progressRes?.results?.[0];
-    const onlineRow = onlineRes?.results?.[0];
+    const onlineCount = await readOnlineCount(c.env.DB);
     const versionRow = versionRes?.results?.[0];
 
     return c.json({
@@ -562,7 +557,7 @@ app.post('/api/login', async (c) => {
       user: { id: user.id, username: user.username, email: user.email },
       privacy,
       initialProgress: formatProgressRow(progress),
-      onlineCount: onlineRow?.count || 0,
+      onlineCount,
       appVersion: versionRow ? { success: true, ...versionRow } : null,
       resourceStatus: guardState
     });
@@ -717,10 +712,9 @@ app.post('/api/heartbeat', async (c) => {
 });
 
 app.get('/api/onlineCount', async (c) => {
-  const threshold = new Date(Date.now() - 180 * 1000).toISOString();
-  const res = await c.env.DB.prepare('SELECT count(*) as count FROM UserPresence WHERE last_seen > ?').bind(threshold).first();
-  c.header('Cache-Control', 'public, max-age=60');
-  return c.json({ count: res.count || 0 });
+  const count = await readOnlineCount(c.env.DB);
+  c.header('Cache-Control', 'no-store');
+  return c.json({ count });
 });
 
 app.get('/api/userProgress', async (c) => {

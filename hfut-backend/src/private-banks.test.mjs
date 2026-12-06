@@ -21,6 +21,9 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
   sqlite.exec(migration);
   sqlite.exec(readFileSync(new URL('../migrations/0011_private_bank_listings.sql',import.meta.url),'utf8'));
+  sqlite.exec('CREATE TABLE UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
+  sqlite.exec(readFileSync(new URL('../migrations/0003_site_metrics.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
     new Uint8Array(buffer).set(bytes);
@@ -283,7 +286,13 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(2,'private-alpha','grantee-event','{}');
   const privateId='PRV-alpha-Q1',otherBankId='PRV-alpha-2-Q1';
   for(const userId of [1,2,3])f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(userId,JSON.stringify([privateId,otherBankId,'L1-1']),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([{id:'private-history',questionId:privateId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'other-bank-history',questionId:otherBankId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'public-history',questionId:'L1-1',timestamp:'2026-12-06T10:00:00.000Z'}]));
+  // Legacy JSON can escape ASCII characters; exact cleanup must still match.
+  f.sqlite.prepare('UPDATE UserProgress SET favorite_ids=? WHERE user_id=3').run('["\\u0050RV-alpha-Q1","PRV-alpha-2-Q1"]');
+  f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(99,'["L1-1"]','[]','[]','[]','[]','[]');
+  const unrelated=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=99').get();
   const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
+  assert.deepEqual(f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=99').get(),unrelated);
+  assert.ok(f.sqlite.prepare('EXPLAIN QUERY PLAN DELETE FROM LearningEvents WHERE subject=?').all('private-alpha').some(r=>r.detail.includes('idx_learning_events_subject')));
   assert.equal(deleted.status,200);
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
   for(const userId of [1,2,3]){

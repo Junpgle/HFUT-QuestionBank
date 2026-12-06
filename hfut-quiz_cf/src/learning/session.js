@@ -34,15 +34,10 @@ export function normalizeExclusions(value){
   return {types:[...new Set(Array.isArray(value?.types)?value.types.filter(t=>LEARNING_TYPES.includes(t)):[])],ids:[...new Set(Array.isArray(value?.ids)?value.ids.filter(id=>typeof id==='string'&&id.length>0):[])]};
 }
 export function readExclusions(user,subject){
-  if(String(subject||'').startsWith('private-')){writeExclusions(user,subject,null);return normalizeExclusions(null);}
   try{return normalizeExclusions(JSON.parse(localStorage.getItem(exclusionKey(user,subject))||'null'));}catch{return normalizeExclusions(null);}
 }
 export function writeExclusions(user,subject,value){
-  try{
-    if(String(subject||'').startsWith('private-')){localStorage.removeItem(exclusionKey(user,subject));return true;}
-    localStorage.setItem(exclusionKey(user,subject),JSON.stringify(normalizeExclusions(value)));
-    return true;
-  }catch{return false;}
+  try{localStorage.setItem(exclusionKey(user,subject),JSON.stringify(normalizeExclusions(value)));return true;}catch{return false;}
 }
 export function clearPrivateSubjectSession(user,subject){
   if(!user||typeof subject!=='string'||!subject.startsWith('private-'))return;

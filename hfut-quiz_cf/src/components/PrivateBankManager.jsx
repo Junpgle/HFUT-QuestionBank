@@ -34,7 +34,7 @@ export function PrivateBankManager({subjects=[],choices=[],isGuest=false,onRequi
   const redeemInvite=async event=>{
     event?.preventDefault?.();
     if(isGuest){requireLogin();return;}
-    const code=redeemCode.trim().replace(/\\s+/g,'').toUpperCase();
+    const code=redeemCode.trim().replace(/\s+/g,'').toUpperCase();
     if(!code){setError('请先输入邀请码');return;}
     setRedeeming(true);setError('');setNotice('');
     try{

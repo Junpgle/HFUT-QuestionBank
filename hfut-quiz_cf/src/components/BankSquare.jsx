@@ -22,19 +22,33 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const results=sortBanksByUpdatedAt(filterBanks(publicSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
-        <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
+        <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
                 <button type="button" onClick={onBack} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-sm font-bold shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
                     <ChevronLeft size={18}/> 返回首页
                 </button>
-                <header className="text-center flex flex-col items-center mb-8 mt-3">
-                    <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/30 text-white rotate-3 dark:shadow-indigo-900/20"><LibraryBig className="w-7 h-7 md:w-10 md:h-10"/></div>
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">题库广场</h1>
-                    <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm dark:text-slate-400">发现更多课程，添加到首页</p>
-                    {isGuest && <button type="button" onClick={onRequireLogin} className="mt-3 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
+                <header className="text-center flex flex-col items-center mb-6 mt-2">
+                    <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 dark:shadow-indigo-900/20 md:h-16 md:w-16"><LibraryBig className="h-6 w-6 md:h-8 md:w-8"/></div>
+                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">题库广场</h1>
+                    <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">发现更多课程，添加到首页</p>
+                    {isGuest && <button type="button" onClick={onRequireLogin} className="mt-2 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
-                <div className="mb-6"><BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/></div>
-                <PrivateBankManager subjects={privateSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                <section aria-label="题库分享与管理" className="mb-6 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+                    <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+                        <BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
+                        <div className="mt-auto pt-4">
+                            <div className="rounded-xl bg-blue-50/70 p-3 dark:bg-blue-950/25">
+                                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">公开投稿流程</p>
+                                <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">01</b>检查题目</span>
+                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">02</b>审核采纳</span>
+                                    <span><b className="mr-1 text-blue-600 dark:text-blue-400">03</b>全站可见</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                </section>
                 <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
                         <Search size={18} className="text-slate-400 shrink-0"/>

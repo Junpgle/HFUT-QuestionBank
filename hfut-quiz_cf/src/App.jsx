@@ -181,7 +181,7 @@ function App() {
     },[currentUser?.id]);
     const addPrivateSubject=raw=>{
         if(raw?.deleted&&raw?.bankId){
-            const bankId=String(raw.bankId),subjectId='private-'+bankId,prefix='PRV-'+bankId+'-';
+            const bankId=String(raw.bankId),subjectId='private-'+bankId,prefix='PRV-'+bankId+'-Q';
             setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==bankId));
             setBrushedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
             setMemorizedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));

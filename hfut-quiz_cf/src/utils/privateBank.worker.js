@@ -8,7 +8,7 @@ import {parseFillAnswer} from './fillAnswer.js';
 const banks=new Map();
 const sessions=new Map();
 const text=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
-const answerIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='number'?[q.rawAnswer]:String(q.rawAnswer??'').match(/[A-H]/gi)?.map(x=>x.toUpperCase().charCodeAt(0)-65)||[];
+const answerIndices=q=>{const raw=q.rawAnswer;const values=Array.isArray(raw)?raw:typeof raw==='number'?[raw]:typeof raw==='string'&&/^[A-H\\s,;]+$/i.test(raw)?(raw.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(raw)];return values.map(Number);};
 const validForCram=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAnswer:q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).length>0:['single','multiple','judgment'].includes(q.type)&&Array.isArray(q.options)&&answerIndices(q).length>0&&answerIndices(q).every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));
 const reference=q=>({id:q.id,type:q.type,category:q.category,lectureId:q.lectureId,masteryEligible:q.masteryEligible!==false,validForCram:Boolean(validForCram(q))});
 function requireBank(bankId){

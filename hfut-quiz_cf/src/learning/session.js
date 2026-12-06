@@ -2,10 +2,15 @@
 const key=(user,subject)=>'qbank:learning-draft:v1:'+String(user?.id??'guest')+':'+subject;
 export const cardVersion=c=>c?String(c.firstSeen)+':'+String(c.lastReview||0)+':'+String(c.reps||0)+(c.relearnedAt?':'+String(c.relearnedAt):''):'new';
 export function readDraft(user,subject){
+  if(String(subject||'').startsWith('private-')){writeDraft(user,subject,null);return null;}
   try{return JSON.parse(localStorage.getItem(key(user,subject))||'null');}catch{return null;}
 }
 export function writeDraft(user,subject,value){
-  try{if(value)localStorage.setItem(key(user,subject),JSON.stringify(value));else localStorage.removeItem(key(user,subject));return true;}catch{return false;}
+  try{
+    if(String(subject||'').startsWith('private-')){localStorage.removeItem(key(user,subject));return true;}
+    if(value)localStorage.setItem(key(user,subject),JSON.stringify(value));else localStorage.removeItem(key(user,subject));
+    return true;
+  }catch{return false;}
 }
 export function validDraft(draft,ids,cards,plan){
   const a=draft?.answer;
@@ -33,6 +38,12 @@ export function readExclusions(user,subject){
 }
 export function writeExclusions(user,subject,value){
   try{localStorage.setItem(exclusionKey(user,subject),JSON.stringify(normalizeExclusions(value)));return true;}catch{return false;}
+}
+export function clearPrivateSubjectSession(user,subject){
+  if(!user||typeof subject!=='string'||!subject.startsWith('private-'))return;
+  for(const storageKey of [key(user,subject),exclusionKey(user,subject),'qbank:learning-pace:v1:'+String(user.id)+':'+subject]){
+    try{localStorage.removeItem(storageKey);}catch{}
+  }
 }
 export function eligibleLearningQuestions(questions,scope,exclusions){
   const {types,ids}=normalizeExclusions(exclusions),blockedTypes=new Set(types),blockedIds=new Set(ids);

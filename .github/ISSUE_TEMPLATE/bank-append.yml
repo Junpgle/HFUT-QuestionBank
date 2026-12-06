@@ -40,7 +40,7 @@ body:
     id: file
     attributes:
       label: 题库文件
-      description: 拖入一份 Qbank JSON 或仅包含一份 JSON 的 ZIP（规范化后不超过 750 KB、1500 道题）。不要上传隐私信息、未授权资料或图片。
+      description: 拖入一份 Qbank JSON 或仅包含一份 JSON 的 ZIP（规范化后不超过 5 MB、2000 道题；超过 1.5 MB 自动分片）。不要上传隐私信息、未授权资料或图片。
     validations:
       required: true
   - type: input

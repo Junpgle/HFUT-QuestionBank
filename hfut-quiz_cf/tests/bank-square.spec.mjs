@@ -149,3 +149,24 @@ test('贡献题库两步弹窗支持窄屏和宽屏，保留扩展草稿及明�
  await d.getByRole('button',{name:'完成'}).click();
  await expect(d).toHaveCount(0);
 });
+
+test('题库广场并排展示公开投稿与私有题库，手机端自动上下排列',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('http://127.0.0.1:4175/#/');
+ await page.getByRole('button',{name:/题库广场/}).click();
+ const layout=page.getByRole('region',{name:'题库分享与管理'});
+ await expect(layout).toBeVisible();
+ await expect(layout.getByRole('button',{name:/贡献题库/})).toBeVisible();
+ await expect(layout.getByRole('heading',{name:'私有题库'})).toBeVisible();
+ const publicCard=layout.locator(':scope > *').nth(0);
+ const privateCard=layout.locator(':scope > *').nth(1);
+ const publicDesktop=await publicCard.boundingBox();
+ const privateDesktop=await privateCard.boundingBox();
+ expect(privateDesktop.x).toBeGreaterThan(publicDesktop.x);
+ await page.setViewportSize({width:390,height:844});
+ await expect.poll(async()=>{
+  const a=await publicCard.boundingBox(),b=await privateCard.boundingBox();
+  return Boolean(a&&b&&b.y>a.y);
+ }).toBeTruthy();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

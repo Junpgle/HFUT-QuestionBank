@@ -25,7 +25,7 @@ function RichText({value,keywords}){
     : <span className="whitespace-pre-wrap break-words"><MemoryKeywordText text={text} keywords={keywords}/></span>;
 }
 
-const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOptions,showAnalysis,favorite,onToggleFavorite,sort,stats}){
+export const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,showOptions,showAnalysis,favorite,onToggleFavorite,sort,stats}){
   const {q,number}=row;
   const [revealed,setRevealed]=useState(false);
   const visible=showAnswers||revealed;

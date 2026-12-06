@@ -1,4 +1,5 @@
 import {BankContribution} from './BankContribution.jsx';
+import {PrivateBankManager} from './PrivateBankManager.jsx';
 import {useLayoutEffect, useMemo, useState} from 'react';
 import {BookOpen, Brain, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
@@ -15,7 +16,14 @@ const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-fu
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
 
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
+// 公开分享的三步说明，放在公开投稿卡片下方。
+const SHARE_STEPS = [
+    ['选择题库', '使用本地自定义题库，或上传 Qbank JSON。'],
+    ['检查并完善信息', '核对题目、来源、分享许可和公开署名。'],
+    ['审核通过后公开', '提交后进入审核流程，采纳后所有用户都能使用。'],
+];
+
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -23,10 +31,12 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const [category,setCategory] = useState('全部');
     const [tag,setTag] = useState('全部');
     const [query,setQuery] = useState('');
-    const categories = useMemo(() => ['全部', ...new Set(subjects.map(s => s.category || '其他'))], [subjects]);
-    const tags = useMemo(() => ['全部', ...new Set(subjects.flatMap(s => getBankTags(s, aiFiles)))], [subjects]);
-    const results = sortBanksByUpdatedAt(filterBanks(subjects, {category, tag, query}, aiFiles), bankUpdateTimes);
-    const addedCount = isGuest ? 0 : subjects.filter(s => isMyBank(s,choices)).length;
+    const privateSubjects=subjects.filter(subject=>subject.privateBank);
+    const publicSubjects=subjects.filter(subject=>!subject.privateBank);
+    const categories=useMemo(()=>['全部',...new Set(publicSubjects.map(subject=>subject.category||'其他'))],[publicSubjects]);
+    const tags=useMemo(()=>['全部',...new Set(publicSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[publicSubjects]);
+    const results=sortBanksByUpdatedAt(filterBanks(publicSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
+    const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
         <AppShell nav={<NavBar back={{label: '返回首页', onClick: onBack}} />}>
             <main style={{viewTransitionName: 'card-bank-square'}} className="flex-1 pb-10">
@@ -37,7 +47,27 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     actions={isGuest && <Button variant="tinted" onClick={onRequireLogin}>登录后添加内置题库</Button>}
                 />
                 <div className="app-container space-y-4 pt-4">
-                    <BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={subjects} user={currentUser} onRequireLogin={onRequireLogin}/>
+                    {/* 公开投稿与私有题库：桌面并排，手机上下排列。两个直接子元素的位置被 e2e 用例依赖。 */}
+                    <section aria-label="题库分享与管理" className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+                        <div className="flex min-w-0 flex-col rounded-card border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+                            <BankContribution key={extensionContribution?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={extensionContribution} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
+                            <div className="mt-4 flex-1 rounded-xl bg-slate-900/[.04] p-4 dark:bg-white/[.05]">
+                                <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">公开分享流程</p>
+                                <ol className="mt-3 space-y-3">
+                                    {SHARE_STEPS.map(([title, desc], i) => (
+                                        <li key={title} className="flex items-start gap-3">
+                                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{String(i + 1).padStart(2, '0')}</span>
+                                            <div>
+                                                <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{title}</p>
+                                                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                        </div>
+                        <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                    </section>
 
                     <div className="flex flex-col gap-3">
                         <label className="flex h-12 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 shadow-card focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900">

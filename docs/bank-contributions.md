@@ -1,11 +1,13 @@
 # 社区题库投稿与通用注册表
 
-用户从题库广场选择「贡献题库」，上传 Qbank JSON 或选择已导入的本地自定义题库；Excel / Word 先走已有本地导入器。无需 GitHub 账号。学习通刷题助手 0.1.3 及以上支持一键交接：主动授权 Qbank 站点后，将题库草稿暂存于新标签页 sessionStorage（24 小时有效），自动进入投稿表单。不会自动提交、上传答题记录或预先勾选授权；也可继续手动导出 JSON。投稿支持五种题型、章节、来源、许可和自定义署名（最多 24 个字符，留空则显示为匿名用户）。当前限制 1–1500 题、规范化后 750 KB，不支持图片附件；特殊材料仍由维护者处理。直接 JSON 必须有明确答案，本地导入过的题库须对照原文件确认答案，旧导入器可能补默认值。重复题保留并报告，答案冲突禁止投稿；机器人 PR 附带现有题库同名及题干文本重合提示（非完整语义比对）。无解析可投稿；不自动猜测答案。
+用户从题库广场选择「贡献题库」，上传 Qbank JSON 或选择已导入的本地自定义题库；Excel / Word 先走已有本地导入器。无需 GitHub 账号。学习通刷题助手 0.1.3 及以上支持一键交接：主动授权 Qbank 站点后，将题库草稿暂存于新标签页 sessionStorage（24 小时有效），自动进入投稿表单。不会自动提交、上传答题记录或预先勾选授权；也可继续手动导出 JSON。投稿支持五种题型、章节、来源、许可和自定义署名（最多 24 个字符，留空则显示为匿名用户）。当前限制 1–2000 题、规范化后最多 5 MB，不支持图片附件；特殊材料仍由维护者处理。不超过 1.5 MB 的投稿继续保存在主表单行；更大的投稿自动按完整题目拆成不超过 300 KB 的 D1 分片，最多 32 片。审核任务按序读取分片，逐片及整体校验 SHA-256 后还原为原始投稿；分片写入与主记录使用同一个 D1 batch 事务，失败不会留下半套投稿。直接 JSON 必须有明确答案，本地导入过的题库须对照原文件确认答案，旧导入器可能补默认值。重复题保留并报告，答案冲突禁止投稿；机器人 PR 附带现有题库同名及题干文本重合提示（非完整语义比对）。无解析可投稿；不自动猜测答案。
 
 ## 维护者启用（后端手动部署）
 
 1. 备份 D1，先执行：
    `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0008_bank_contributions.sql`
+   再执行新增分片表迁移：
+   `cd hfut-backend && npx wrangler d1 execute hfut-db --remote --file=./migrations/0011_bank_contribution_chunks.sql`
 2. Worker 复用现有 QBANK_CORRECTION_SECRET，确认密钥已配置后手动部署 Worker。
 3. Actions 复用 QBANK_CORRECTION_SECRET 和 QBANK_CORRECTION_GITHUB_TOKEN（仅本仓库 Contents / Pull requests 读写），保留 QBANK_CONTRIBUTIONS_ENABLED=true。另创建仅本仓库 Actions: Read and write 的细粒度 PAT，将其配置为 Worker Secret `QBANK_CONTRIBUTION_DISPATCH_TOKEN` 后重新部署；不要复用有 Contents 写权限的机器人 PAT。投稿成功后尝试自动启动 Bank contribution PRs；GitHub 每 10 分钟独立检查积压，手动 Run workflow 仍可立即恢复。
 4. 先用独立测试账号提交一份无个人信息、可公开的测试题库，确认 PR 的注册表和数据正确、CI 通过；不要合并无意义测试题库。合并 PR 后确认 main 推送触发工作流、状态同步；仅关闭而未合并的 PR 由定时或手动检查同步。

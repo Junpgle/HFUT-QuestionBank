@@ -52,6 +52,7 @@ export const SubjectSelector = ({
     onImport,
     syncStatus,
     onRequireLogin,
+    onUnlockPrivateBank,
     onlineCount,
     siteMetrics,
     showStarNotice,
@@ -334,7 +335,7 @@ export const SubjectSelector = ({
         'auto': '⏰ 自动切换'
     };
 
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     const currentCategory = categories.includes(activeCategory) ? activeCategory : '全部';
     // 导航栏右侧的两个菜单：触发按钮常驻，面板从按钮下方展开，同一时间只展开一个。

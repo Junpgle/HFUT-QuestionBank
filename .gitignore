@@ -24,3 +24,6 @@ pnpm-debug.log*
 .DS_Store
 *.swp
 *.swo
+
+# Private bank ECDH deployment key (never commit)
+hfut-backend/private-bank-ecdh-private-key.txt

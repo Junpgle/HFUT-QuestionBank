@@ -38,7 +38,7 @@ export const normalizeLastSession = (raw, expectedSubjectId = null) => {
   }
 
   const subjectId = expectedSubjectId || inferred;
-  if (!subjectId) return null;
+  if (!subjectId || String(subjectId).startsWith('private-')) return null;
 
   let questions=raw.questions,currentIndex=raw.currentIndex;
   const remap=values=>Object.fromEntries(Object.entries(values||{}).map(([id,value])=>[canonicalHanziId(id),value]));
@@ -99,6 +99,7 @@ const enqueueSubjectOp = (subjectId, task) => {
 
 export const loadSubjectLastSession = async (subjectId) => {
   if (!subjectId) return null;
+  if(String(subjectId).startsWith('private-')){await removeSubjectLastSession(subjectId);return null;}
   await globalClearChain.catch(() => {});
   await (subjectChains.get(subjectId) || Promise.resolve()).catch(() => {});
   const raw = await safeGet(getLastSessionKey(subjectId), null);

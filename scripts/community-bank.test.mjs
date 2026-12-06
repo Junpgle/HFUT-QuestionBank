@@ -16,6 +16,12 @@ test('严格校验、重复检测和答案冲突',()=>{
  assert.deepEqual(inspectQuestions([q,{...q,options:[...q.options].reverse(),answer:'A'}]).duplicates,[[1,2]]);
  assert.throws(()=>validateSubmission({...form,questions:[q,{...q,answer:'A'}]}),/不同答案/);
 });
+test('1506 道题可以一次投稿，超过 2000 道仍拒绝',()=>{
+ const rows=Array.from({length:1506},(_,index)=>({...q,question:'习概融合版第 '+(index+1)+' 题'}));
+ assert.equal(inspectQuestions(rows).questions.length,1506);
+ const tooMany=Array.from({length:2001},(_,index)=>({...q,question:'超限题目 '+(index+1)}));
+ assert.throws(()=>inspectQuestions(tooMany),/题量须为 1–2000 道/);
+});
 test('通用题库保留五种题型、章节和稳定 ID',()=>{
  const {metadata,rows}=prepareCommunityBank(id,{...form,questions:[q,{type:'multiple',question:'多选',options:['一','二','三'],answer:'AC'},{type:'judgment',question:'判断',answer:false},{type:'fill',question:'填空',answer:'TCP'},{type:'big',question:'简答',answer:'参考答案'}]});
  const bank=parseCommunityBank(rows,metadata);

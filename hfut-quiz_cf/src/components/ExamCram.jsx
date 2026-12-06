@@ -10,8 +10,8 @@ const validQuestion=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAns
 
 // Only the scheduling/commit controller differs from regular smart learning.
 // The shared Session renders every question, sidebar, shortcut and action.
-export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOptions,shuffleOptions,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onSkip,onBack}){
-  const questions=useMemo(()=>new Map((questionsInScope||[]).filter(validQuestion).map(q=>[q.id,q])),[questionsInScope]);
+export function ExamCram({Session,subject,exam,questionsInScope,bank,privateBankProvider,chapterOptions,shuffleOptions,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onSkip,onBack}){
+  const questions=useMemo(()=>new Map((questionsInScope||[]).filter(q=>privateBankProvider?q.validForCram:validQuestion(q)).map(q=>[q.id,q])),[questionsInScope,privateBankProvider]);
   const ids=useMemo(()=>[...questions.keys()],[questions]);
   const idSet=useMemo(()=>new Set(ids),[ids]);
   // Keep completed attempts for this session even if shared history is refreshed.
@@ -25,8 +25,16 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [elapsed,setElapsed]=useState(0);
   const [snapshots,setSnapshots]=useState([]),[viewId,setViewId]=useState(null);
+  const [privateQuestion,setPrivateQuestion]=useState(null);
+  const displayId=viewId||qid;
+  useEffect(()=>{
+    if(!privateBankProvider||!displayId){setPrivateQuestion(null);return;}
+    let active=true;setPrivateQuestion(null);
+    privateBankProvider.getQuestion(displayId).then(question=>{if(active)setPrivateQuestion(question);}).catch(()=>{if(active)setPrivateQuestion(null);});
+    return ()=>{active=false;};
+  },[privateBankProvider,displayId]);
   const guard=useRef(false);
-  const q=questions.get(qid);
+  const q=privateBankProvider?privateQuestion:questions.get(qid);
   const metrics=useMemo(()=>summarizeCram(ids,attempts),[ids,attempts]);
   useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!!q});
   useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&document.hasFocus())setElapsed(n=>n+1);},1000);return()=>clearInterval(timer);},[]);
@@ -60,7 +68,7 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
   // Inspect completed questions without changing the pending answer or scheduling.
   const browsable=ids.filter(id=>metrics.stats.has(id)&&id!==qid);
   const viewIndex=viewId?browsable.indexOf(viewId):-1;
-  const displayQ=questions.get(viewId)||q;
+  const displayQ=privateBankProvider?privateQuestion:(questions.get(viewId)||q);
   const lastSnapshot=viewId?snapshots.find(x=>x.id===viewId):null;
   const currentStats=metrics.stats.get(displayQ?.id);
   const grid=ids.map(id=>{
@@ -70,7 +78,7 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,chapterOpti
   });
   const inspect=id=>{if(!busy)setViewId(id===qid?null:id);};
   return <Session
-    compareBank={bank} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite}
+    compareBank={bank} privateBankProvider={privateBankProvider} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite}
     chapterOptions={chapterOptions} attemptHistory={attemptHistory}
     q={displayQ} task={displayQ?{id:displayQ.id,kind:'recall'}:null}
     card={displayQ?{reps:metrics.stats.get(displayQ.id)?.count||0}:null} shuffleOptions={shuffleOptions}

@@ -1,6 +1,6 @@
 import {isContributionTarget} from './supplementIds.js';
 // 前端、Worker 和审核脚本共同使用的严格投稿契约；不猜测答案。
-export const MAX_BANK_BYTES=750000, MAX_BANK_QUESTIONS=1500;
+export const MAX_BANK_BYTES=5_000_000, MAX_BANK_SINGLE_ROW_BYTES=1_500_000, MAX_BANK_CHUNK_BYTES=300_000, MAX_BANK_QUESTIONS=2000;
 export const COMMUNITY_SUBJECT=/^community-[a-f0-9]{32}$/;
 export const COMMUNITY_QUESTION=/^COMM-([a-f0-9]{32})-Q([1-9]\d*)$/;
 export const CATEGORIES=['专业课程','公共课程','思想政治','其他'];
@@ -87,7 +87,7 @@ export function validateSubmission(b){
  const targetSubject=b.targetSubject??'';
  check(targetSubject===''||isContributionTarget(targetSubject),'增量投稿目标科目不合法');
  const submission={name,category:b.category,sourceType:b.sourceType,source,license,contributor,hasRights:true,publishConsent:true,questions:report.questions,...(githubProfile?{githubProfile,githubCoauthorConsent:true}:{}),...(targetSubject?{targetSubject}:{})};
- check(new TextEncoder().encode(JSON.stringify(submission)).length<=MAX_BANK_BYTES,'题库超过 750 KB，暂请联系维护者');
+ check(new TextEncoder().encode(JSON.stringify(submission)).length<=MAX_BANK_BYTES,'题库超过 5 MB，暂不支持投稿');
  return {submission,report};
 }
 export function prepareCommunityBank(id,b){

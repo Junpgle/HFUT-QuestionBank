@@ -294,6 +294,30 @@ BEGIN
   SELECT RAISE(ABORT,'account not active');
 END;
 
+
+-- 删除题库时清理所有用户的题目编号进度、匿名历史和智能学习事件。
+-- 题库正文不在这些表中；仅按 PRV-<bank_id>- 前缀清理关联记录。
+CREATE TRIGGER IF NOT EXISTS qbank_private_bank_delete_data
+BEFORE DELETE ON PrivateBanks
+BEGIN
+  DELETE FROM LearningEvents WHERE subject='private-'||OLD.bank_id;
+  UPDATE UserProgress
+  SET
+    brushed_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.brushed_ids) THEN UserProgress.brushed_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]'),
+    wrong_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.wrong_ids) THEN UserProgress.wrong_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]'),
+    mastered_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.mastered_ids) THEN UserProgress.mastered_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]'),
+    memorized_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.memorized_ids) THEN UserProgress.memorized_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]'),
+    favorite_ids=COALESCE((SELECT json_group_array(value) FROM json_each(CASE WHEN json_valid(UserProgress.favorite_ids) THEN UserProgress.favorite_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]'),
+    history=COALESCE((SELECT json_group_array(json(value)) FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE json_extract(value,'$.questionId') IS NULL OR substr(json_extract(value,'$.questionId'),1,length('PRV-'||OLD.bank_id||'-'))<>'PRV-'||OLD.bank_id||'-'),'[]')
+  WHERE
+    EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.brushed_ids) THEN UserProgress.brushed_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-')
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.wrong_ids) THEN UserProgress.wrong_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-')
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.mastered_ids) THEN UserProgress.mastered_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-')
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.memorized_ids) THEN UserProgress.memorized_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-')
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.favorite_ids) THEN UserProgress.favorite_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-')
+    OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE substr(COALESCE(json_extract(value,'$.questionId'),''),1,length('PRV-'||OLD.bank_id||'-'))='PRV-'||OLD.bank_id||'-');
+END;
+
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete
 BEFORE DELETE ON Users
 BEGIN

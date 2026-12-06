@@ -351,3 +351,21 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   assert.equal(f.sqlite.prepare('SELECT trial_count FROM PrivateBankListings').get().trial_count,30);
   f.sqlite.close();
 });
+
+test('永久不限人数静态共享码不受动态码刷新影响，重复兑换和创建者不消耗额度',async()=>{
+  const f=await fixture();await f.createBank();
+  const shared=await f.createInvite('static');
+  assert.equal(shared.status,201);
+  assert.equal(shared.body.invite.maxUses,null);
+  const redeem=uid=>f.call('POST','/api/private-banks/redeem',uid,{body:{code:shared.body.code,expectedBankId:'alpha'}});
+  const owner=await redeem(1);assert.equal(owner.status,200);assert.equal(owner.body.alreadyUnlocked,true);assert.equal(owner.body.bank.owner,true);
+  await f.createInvite('dynamic');await f.createInvite('dynamic');
+  const first=await redeem(2);assert.equal(first.status,200);assert.equal(first.body.alreadyUnlocked,false);
+  const repeated=await redeem(2);assert.equal(repeated.status,200);assert.equal(repeated.body.alreadyUnlocked,true);
+  const second=await redeem(3);assert.equal(second.status,200);assert.equal(second.body.alreadyUnlocked,false);
+  const row=f.sqlite.prepare("SELECT used_count,max_uses,revoked_at FROM PrivateInviteCodes WHERE invite_type='static'").get();
+  assert.equal(row.used_count,2);assert.equal(row.max_uses,null);assert.equal(row.revoked_at,null);
+  assert.equal((await f.readSession(2)).response.status,200);
+  assert.equal((await f.readSession(3)).response.status,200);
+  f.sqlite.close();
+});

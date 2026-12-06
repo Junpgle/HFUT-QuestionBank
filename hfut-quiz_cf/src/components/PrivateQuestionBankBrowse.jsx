@@ -65,6 +65,7 @@ export function PrivateQuestionBankBrowse({provider,subjectName,chapterOptions=[
     return ()=>{active=false;};
   },[provider,keyword,type,chapter,status,order,sort,favoriteList,wrongList,masteredList,historyForWorker]);
   useEffect(()=>()=>cancelAnimationFrame(frameRef.current),[]);
+  useEffect(()=>{scrollRoot?.scrollTo({top:0,behavior:'auto'});},[scrollRoot,keyword,type,chapter,status,order,sort]);
   const goTo=number=>{
     const el=listRef.current?.querySelector('[data-browse-number="'+number+'"]');
     if(el){el.scrollIntoView({block:'start',behavior:'smooth'});setCurrent(number);}

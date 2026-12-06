@@ -266,7 +266,97 @@ async function saveBank(c,bankId,updating,parsedBody=null){
   }
 }
 
+// Trial data is derived only from the authenticated owner's stored full payload.
+const trialInfo=bankId=>encoder.encode('qbank-private-bank:trial:v1:'+bankId);
+const trialAad=bankId=>encoder.encode('qbank-private-bank:trial-payload:v1:'+bankId);
+const listingMeta=row=>({listed:row.listed===1,trialEnabled:row.trial_enabled===1,trialCount:Number(row.trial_count)||0,contact:row.contact||'',creatorLabel:row.creator_label||''});
+async function buildTrialSnapshot(env,row){
+  const privateKey=await getServerPrivateKey(env),bankId=row.bank_id,version=Number(row.version);
+  const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
+  const rawKey=await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.upload_wrap_iv),additionalData:uploadKeyAad(bankId,version)},uploadKey,asBytes(row.wrapped_content_key));
+  let bytes,trialBytes;
+  try{
+    const key=await crypto.subtle.importKey('raw',rawKey,'AES-GCM',false,['decrypt']);
+    bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.payload_iv),additionalData:encoder.encode('qbank-private-bank:payload:v1:'+bankId+':'+version)},key,asBytes(row.payload_ciphertext)));
+    const payload=JSON.parse(new TextDecoder().decode(bytes));
+    if(payload.schemaVersion!==1||!Array.isArray(payload.questions)||payload.questions.length!==Number(row.question_count)||!Array.isArray(payload.lectures))throw new Error('Invalid private bank payload');
+    const questions=payload.questions.slice(0,30);
+    const ids=new Set();
+    for(const q of questions){if(!privateBankQuestionBelongs(privateBankSubjectId(bankId),q?.id)||ids.has(q.id))throw new Error('Invalid trial question ID');ids.add(q.id);}
+    const chapterIds=new Set(questions.map(q=>Number(q.lectureId)));
+    const lectures=payload.lectures.filter(ch=>chapterIds.has(Number(ch.id))).map(ch=>({id:ch.id,name:ch.name}));
+    if(!questions.length||lectures.length!==chapterIds.size)throw new Error('Invalid trial chapters');
+    trialBytes=encoder.encode(JSON.stringify({schemaVersion:1,lectures,questions}));
+    const publicKey=asBytes(row.upload_public_key),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const trialKey=await deriveWrappingKey(privateKey,publicKey,salt,trialInfo(bankId));
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:trialAad(bankId)},trialKey,trialBytes));
+    return {count:questions.length,ciphertext,iv,publicKey,salt};
+  }finally{new Uint8Array(rawKey).fill(0);bytes?.fill(0);trialBytes?.fill(0);}
+}
+function registerPrivateBankListingRoutes(app){
+  app.get('/api/private-banks/catalog',async c=>{
+    const limited=await checkRateLimit(c,'public-catalog');if(limited)return limited;
+    try{
+      const result=await c.env.DB.prepare('SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200').all();
+      return send(c,{success:true,banks:(result.results||[]).map(r=>({...bankMeta(r,undefined),owner:false,role:'locked',...listingMeta(r)}))});
+    }catch{return send(c,{error:'公开私有题库暂不可用'},503);}
+  });
+  app.get('/api/private-banks/:bankId/listing',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'listing');if(limited)return limited;
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或无管理权限'},404);
+      const row=await c.env.DB.prepare('SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      return send(c,{success:true,listing:listingMeta(row||{})});
+    }catch{return send(c,{error:'展示设置暂不可用'},503);}
+  });
+  app.put('/api/private-banks/:bankId/listing',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'listing-write');if(limited)return limited;
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式错误'},400);}
+    if(typeof body?.listed!=='boolean'||typeof body?.trialEnabled!=='boolean'||typeof body?.description!=='string'||typeof body?.contact!=='string'||typeof body?.creatorLabel!=='string'||body.description.length>300||body.contact.length>300||body.creatorLabel.length>60||body.trialEnabled&&!body.listed)return send(c,{error:'展示设置格式错误'},400);
+    try{
+      const db=c.env.DB,owned=await getOwnedBank(db,uid,bankId);
+      if(!owned)return send(c,{error:'题库不存在或无管理权限'},404);
+      const existing=await db.prepare('SELECT trial_count FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      let snapshot=null;
+      if(body.trialEnabled&&!Number(existing?.trial_count)){
+        const row=await getAccessibleBank(db,uid,bankId);
+        if(!row||Number(row.version)!==Number(owned.version))return send(c,{error:'题库已更新，请重试'},409);
+        snapshot=await buildTrialSnapshot(c.env,row);
+      }
+      const result=await db.batch([
+        db.prepare('INSERT INTO PrivateBankListings(bank_id,listed,trial_enabled,contact,creator_label,trial_count,trial_ciphertext,trial_iv,trial_public_key,trial_salt) SELECT ?,?,?,?, ?,COALESCE((SELECT NULLIF(trial_count,0) FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_ciphertext FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_iv FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_public_key FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_salt FROM PrivateBankListings WHERE bank_id=?),?) WHERE EXISTS(SELECT 1 FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1) ON CONFLICT(bank_id) DO UPDATE SET listed=excluded.listed,trial_enabled=excluded.trial_enabled,contact=excluded.contact,creator_label=excluded.creator_label,trial_count=CASE WHEN PrivateBankListings.trial_count>0 THEN PrivateBankListings.trial_count ELSE excluded.trial_count END,trial_ciphertext=COALESCE(PrivateBankListings.trial_ciphertext,excluded.trial_ciphertext),trial_iv=COALESCE(PrivateBankListings.trial_iv,excluded.trial_iv),trial_public_key=COALESCE(PrivateBankListings.trial_public_key,excluded.trial_public_key),trial_salt=COALESCE(PrivateBankListings.trial_salt,excluded.trial_salt)').bind(bankId,Number(body.listed),Number(body.trialEnabled),body.contact.trim(),body.creatorLabel.trim(),bankId,snapshot?.count||0,bankId,snapshot?.ciphertext||null,bankId,snapshot?.iv||null,bankId,snapshot?.publicKey||null,bankId,snapshot?.salt||null,bankId,uid,owned.version),
+        db.prepare('UPDATE PrivateBanks SET description=? WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1').bind(body.description.trim(),bankId,uid,owned.version)
+      ]);
+      if(Number(result[0]?.meta?.changes)!==1||Number(result[1]?.meta?.changes)!==1)return send(c,{error:'题库已更新，请重试'},409);
+      const row=await db.prepare('SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      return send(c,{success:true,listing:listingMeta(row),description:body.description.trim()});
+    }catch(error){console.error('[private bank listing save]',error?.name);return send(c,{error:'展示设置保存失败，请稍后重试'},503);}
+  });
+  app.get('/api/private-banks/:bankId/trial',async c=>{
+    const bankId=c.req.param('bankId');
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'试用不可用'},404);
+    const limited=await checkRateLimit(c,'public-trial');if(limited)return limited;
+    let bytes;
+    try{
+      const row=await c.env.DB.prepare('SELECT l.trial_count,l.trial_ciphertext,l.trial_iv,l.trial_public_key,l.trial_salt FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.bank_id=? AND l.listed=1 AND l.trial_enabled=1 AND b.is_active=1').bind(bankId).first();
+      if(!row)return send(c,{error:'该题库未开放试用'},404);
+      const key=await deriveWrappingKey(await getServerPrivateKey(c.env),asBytes(row.trial_public_key),asBytes(row.trial_salt),trialInfo(bankId));
+      bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.trial_iv),additionalData:trialAad(bankId)},key,asBytes(row.trial_ciphertext)));
+      const payload=JSON.parse(new TextDecoder().decode(bytes));
+      if(!Array.isArray(payload.questions)||payload.questions.length!==Number(row.trial_count)||payload.questions.length>30)throw new Error('Invalid trial snapshot');
+      return send(c,{success:true,payload});
+    }catch(error){console.error('[private bank trial]',error?.name);return send(c,{error:'试用暂不可用'},503);}
+    finally{bytes?.fill(0);}
+  });
+}
+
 export function registerPrivateBankRoutes(app){
+  registerPrivateBankListingRoutes(app);
   app.get('/api/private-banks',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);

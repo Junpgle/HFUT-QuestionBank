@@ -92,7 +92,6 @@ test('redeeming an invite grants only the matching account and is idempotent',as
 
   const other=await f.call('POST','/api/private-banks/redeem',2,{body:{code}});
   assert.equal(other.status,409);
-  assert.equal(f.call('GET','/api/private-banks',1).then?true:false,true);
   const list=await f.call('GET','/api/private-banks',1);
   assert.equal(list.body.banks.length,1);
   const otherList=await f.call('GET','/api/private-banks',2);

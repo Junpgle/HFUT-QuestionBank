@@ -1,11 +1,16 @@
 import {StudyTimeReport} from './components/StudyTimeReport';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
-import {FullscreenButton} from './components/FullscreenButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppShell } from './components/layout/AppShell';
+import { NavBar } from './components/layout/NavBar.jsx';
+import { PageHeader } from './components/layout/PageHeader';
+import { IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
+import { Segmented } from './components/ui/Segmented.jsx';
+import { buttonClasses, cn } from './components/ui/styles.js';
 import { api } from './api';
 import {
-  ChevronLeft, Calendar, CheckCircle, XCircle, Clock, ArrowRight, BookOpen,
-  Zap, Eye, X, MessageCircle, RefreshCw, Sun, Moon, Monitor
+  Calendar, CheckCircle, XCircle, Clock, ArrowRight, BookOpen,
+  Zap, Eye, X, MessageCircle, RefreshCw
 } from 'lucide-react';
 import './index.css';
 import {
@@ -711,7 +716,7 @@ function Report() {
         <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
             <h2 className="font-bold text-slate-800 flex items-center gap-2 dark:text-slate-100"><MessageCircle size={20} className="text-blue-600 dark:text-blue-400" />我的评论</h2>
-            <button onClick={() => setShowModal(null)} className="p-1 hover:bg-slate-100 rounded-full dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} /></button>
+            <button onClick={() => setShowModal(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {userComments.length === 0 ? <p className="text-center text-slate-400 dark:text-slate-500">暂无评论</p> : paginatedComments.map((comment) => {
@@ -771,16 +776,16 @@ function Report() {
         <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
             <h2 className="font-bold text-slate-800 flex items-center gap-2 dark:text-slate-100"><Zap size={20} className="text-yellow-600 dark:text-amber-500" />我的解析</h2>
-            <button onClick={() => setShowModal(null)} className="p-1 hover:bg-slate-100 rounded-full dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} /></button>
+            <button onClick={() => setShowModal(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {userExplList.length === 0 ? <p className="text-center text-slate-400 dark:text-slate-500">暂无解析</p> : paginated.map((exp) => {
               const normId = normalizeQuestionId(exp.questionId);
               const badge = getSubjectBadge(normId);
               return (
-                <div key={exp.id} className="bg-indigo-50 border border-indigo-200 p-4 rounded-lg space-y-2 dark:bg-indigo-950/20 dark:border-indigo-900/30">
+                <div key={exp.id} className="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-2 dark:bg-blue-950/20 dark:border-blue-900/30">
                   <div className="flex justify-between">
-                    <p className="text-sm font-medium text-indigo-900 cursor-pointer hover:text-indigo-600 dark:text-indigo-300 dark:hover:text-indigo-400" onClick={() => { openQuestion(exp.questionId); setShowModal(null); }}>
+                    <p className="text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={() => { openQuestion(exp.questionId); setShowModal(null); }}>
                       <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>
                         {badge.label}
                       </span>
@@ -788,7 +793,7 @@ function Report() {
                     </p>
                     <span className="text-xs text-amber-600 dark:text-amber-500">👍 {exp.votes}</span>
                   </div>
-                  <div className="text-sm text-indigo-900 line-clamp-3 dark:text-indigo-200"><Markdown content={exp.content} /></div>
+                  <div className="text-sm text-blue-900 line-clamp-3 dark:text-blue-200"><Markdown content={exp.content} /></div>
                   <div className="flex justify-end gap-2 text-xs">
                     <button onClick={() => handleDeleteExplanation(exp.id)} className="text-red-600 dark:text-red-400">删除</button>
                   </div>
@@ -826,43 +831,14 @@ function Report() {
     ? (currentSubjectObj?.lectures || [])
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
-  const nextModeMap = {
-    system: 'light',
-    light: 'dark',
-    dark: 'auto',
-    auto: 'system'
-  };
-
-  const getThemeIcon = () => {
-    switch (themeMode) {
-      case 'light': return <Sun size={18} className="text-amber-500" />;
-      case 'dark': return <Moon size={18} className="text-indigo-400" />;
-      case 'auto': return <Clock size={18} className="text-emerald-500" />;
-      default: return <Monitor size={18} className="text-slate-500" />;
-    }
-  };
-
-  const getThemeTitle = () => {
-    switch (themeMode) {
-      case 'light': return '主题: 极简日间 (点击切换)';
-      case 'dark': return '主题: 护眼夜间 (点击切换)';
-      case 'auto': return '主题: 自动切换 (18:00-06:00夜间, 点击切换)';
-      default: return '主题: 跟随系统 (点击切换)';
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col dark:bg-slate-950 transition-colors duration-300">
-      <div className="sticky top-0 bg-white border-b border-slate-200 z-10 px-4 py-3 flex items-center justify-between shadow-sm dark:bg-slate-900 dark:border-slate-800">
-        <button onClick={() => { window.location.hash = '/'; }} className="p-2 -ml-2 text-slate-600 hover:bg-slate-50 rounded-full flex items-center gap-1 dark:text-slate-300 dark:hover:bg-slate-800">
-          <ChevronLeft size={20} /> <span className="text-sm font-bold">返回主页</span>
-        </button>
-        <h1 className="font-bold text-slate-800 dark:text-slate-100">学习数据报表</h1>
-
-        <div className="flex items-center gap-1">
-          <FullscreenButton className="p-2 text-slate-600 hover:bg-slate-50 rounded-full dark:text-slate-300 dark:hover:bg-slate-800" />
+    <AppShell nav={
+      <NavBar actions={
+        <>
           {currentUser?.privacy?.cloudSync && (
-            <button
+            <IconButton
+              label="刷新云端数据"
+              disabled={refreshingCloud}
               onClick={async () => {
                 if (refreshingCloud) return;
                 setRefreshingCloud(true);
@@ -872,155 +848,133 @@ function Report() {
                   setRefreshingCloud(false);
                 }
               }}
-              disabled={refreshingCloud}
-              className="p-2 text-slate-600 hover:bg-slate-50 rounded-full flex items-center justify-center dark:text-slate-300 dark:hover:bg-slate-800 disabled:opacity-50"
-              title="刷新云端数据"
             >
-              <RefreshCw size={18} className={refreshingCloud ? 'animate-spin text-blue-500' : ''} />
-            </button>
+              <RefreshCw size={18} aria-hidden="true" className={refreshingCloud ? 'animate-spin text-blue-500' : undefined} />
+            </IconButton>
           )}
-          <button
-            onClick={() => {
-              const next = nextModeMap[themeMode] || 'system';
-              setThemeModeState(next);
-              setThemeMode(next);
-            }}
-            className="p-2 text-slate-600 hover:bg-slate-50 rounded-full flex items-center justify-center dark:text-slate-300 dark:hover:bg-slate-800"
-            title={getThemeTitle()}
-          >
-            {getThemeIcon()}
-          </button>
-        </div>
-      </div>
+          <ThemeToggleButton mode={themeMode} onChange={(next) => { setThemeModeState(next); setThemeMode(next); }} />
+        </>
+      } />
+    }>
+      <main className="flex-1">
+        <PageHeader title="学习数据报表" />
+        <div className="app-container grid flex-1 content-start gap-5 pb-10 lg:grid-cols-12">
+          <aside className="lg:sticky lg:top-[4.25rem] lg:col-span-4 lg:self-start">
+            <StudyTimeReport user={currentUser} subjects={allSubjects}/>
+          </aside>
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+            {/* 学科切换 */}
+            <Segmented scrollable label="学科" value={selectedSubject} onChange={(id) => { setSelectedSubject(id); setSelectedDate(null); }}
+              options={allSubjects.map((sub) => ({ value: sub.id, label: sub.shortName || sub.name, icon: <span aria-hidden="true">{sub.icon}</span> }))}/>
 
-      <div className="flex-1 max-w-3xl mx-auto w-full p-4 space-y-6">
-        <StudyTimeReport user={currentUser} subjects={allSubjects}/>
-        {/* 学科切换选项卡 */}
-        <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar dark:bg-slate-900 dark:border-slate-800">
-          {allSubjects.map((sub) => (
-            <button
-              key={sub.id}
-              onClick={() => { setSelectedSubject(sub.id); setSelectedDate(null); }}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 min-w-[100px] ${
-                selectedSubject === sub.id
-                  ? 'bg-white shadow text-blue-600 dark:bg-slate-950 dark:text-blue-400 dark:shadow-indigo-950/20'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
-              }`}
-            >
-              <span>{sub.icon}</span>
-              <span>{sub.shortName || sub.name}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* 日期选择器 */}
-        <div className="space-y-2">
-          <div className="text-xs font-semibold text-slate-500 px-2 dark:text-slate-400">选择学习记录日期 ({dates.length} 天)</div>
-          <div className="overflow-x-auto no-scrollbar -mx-4 px-4">
-            <div className="flex gap-2 w-max">
-              {dates.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => setSelectedDate(d)}
-                  className={`px-4 py-2 rounded-full text-sm font-bold transition-all border flex-shrink-0 ${selectedDate === d ? 'bg-blue-600 text-white border-blue-600 shadow-md dark:bg-blue-700 dark:border-blue-700' : 'bg-white text-slate-500 border-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800'}`}
-                >
-                  {d === new Date().toLocaleDateString() ? '今天' : d.split('/')[1] + '.' + d.split('/')[2]}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 公开互动已停止；仅可下载自己的历史贡献，不公开显示。 */}
-        {currentUser && (userComments.length>0 || userExplList.length>0) && (
-          <button type="button" className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300" onClick={()=>{
-            const data={comments:userComments,explanations:userExplList};
-            const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-            const a=document.createElement('a');a.href=url;a.download='qbank-my-historical-contributions.json';a.click();URL.revokeObjectURL(url);
-          }}>下载我的历史贡献（仅本人）</button>
-        )}
-
-        {/* 核心统计卡片 */}
-        <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-[2rem] p-6 text-white shadow-lg">
-          <div className="flex items-center gap-2 mb-6 opacity-90">
-            <Calendar size={18} /> <span className="font-bold">{selectedDate} · {currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 概览</span>
-          </div>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div><div className="text-blue-100 text-xs mb-1">刷题量</div><div className="text-3xl font-bold">{dailyStats.total}</div></div>
-            <div><div className="text-blue-100 text-xs mb-1">正确率</div><div className="text-3xl font-bold">{dailyStats.rate}%</div></div>
-            <div><div className="text-blue-100 text-xs mb-1">新掌握</div><div className="text-3xl font-bold">{dailyStats.mastered}</div></div>
-          </div>
-        </div>
-
-        {/* 章节进度 */}
-        <div>
-          <h3 className="text-slate-500 font-bold text-sm mb-3 ml-1 dark:text-slate-400">{currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 章节统计</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {activeChapters.map((l) => {
-              const total = activeBank[l.id]?.length || 0;
-              const done = [...activeBrushed].filter((id) => {
-                if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank||selectedSubject?.startsWith('custom_')) {
-                  const qDetails = getQuestionDetails(id);
-                  return qDetails && qDetails.category === l.name;
-                }
-                if (selectedSubject === 'maogai' || selectedSubject === 'english-culture' || selectedSubject === RELICS_SUBJECT_ID) {
-                  const qDetails = getQuestionDetails(id);
-                  return qDetails && qDetails.category === l.name;
-                }
-                if (selectedSubject === 'hgdmy-maogai') {
-                  return id.startsWith('HGD-MG-') || id.startsWith('HGD-MG');
-                }
-                return l.id === 99 ? id.startsWith('OLD-') : id.startsWith(`L${l.id}-`);
-              }).length;
-              const pct = total ? Math.round((done / total) * 100) : 0;
-              return (
-                <div key={l.id} className="bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
-                  <div className="flex-1 mr-4">
-                    <div className="font-bold text-slate-700 text-sm truncate dark:text-slate-300">{safeText(l.name.includes('：') ? l.name.split('：')[1] : l.name)}</div>
-                    <div className="mt-2 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden dark:bg-slate-800">
-                      <div className="h-full bg-blue-500 rounded-full dark:bg-blue-600" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-slate-800 dark:text-slate-200">{pct}%</div>
-                    <div className="text-xs text-slate-400 dark:text-slate-500">{done}/{total}</div>
-                  </div>
+            {/* 日期选择器 */}
+            <div className="space-y-2">
+              <div className="px-0.5 text-[13px] font-medium text-slate-600 dark:text-slate-400">选择学习记录日期 ({dates.length} 天)</div>
+              <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                <div className="flex w-max gap-2">
+                  {dates.map((d) => (
+                    <button key={d} type="button" aria-pressed={selectedDate === d} onClick={() => setSelectedDate(d)}
+                      className={cn('qb-press inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-semibold', selectedDate === d ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300')}>
+                      {d === new Date().toLocaleDateString() ? '今天' : d.split('/')[1] + '.' + d.split('/')[2]}
+                    </button>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 详细记录列表 */}
-        <div className="bg-white border border-slate-200 rounded-[2rem] p-4 sm:p-6 shadow-sm dark:bg-slate-900 dark:border-slate-800">
-          <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2 dark:text-slate-100"><Clock size={18} /> 详细做题记录</h3>
-          <div className="space-y-4">
-            {dailyRecords.length === 0 ? <p className="text-center text-slate-400 py-8 dark:text-slate-500">本日暂无记录</p> : dailyRecords.map((h) => (
-              <div key={h.id} onClick={() => openQuestion(h.questionId)} className="flex gap-3 pb-3 border-b border-slate-50 last:border-0 last:pb-0 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors dark:border-slate-800 dark:hover:bg-slate-800/60">
-                <div className={`mt-0.5 ${h.isCorrect ? 'text-green-500' : 'text-red-500'}`}>
-                  {h.action === 'memorize' ? <Eye size={18} className="text-purple-500 dark:text-purple-400" /> : (h.isCorrect ? <CheckCircle size={18} className="dark:text-green-400" /> : <XCircle size={18} className="dark:text-red-400" />)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-slate-800 line-clamp-2 dark:text-slate-200">{safeText(h.questionTitle)}</div>
-                  <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    {h.action === 'answer' && <span className={`px-1.5 py-0.5 rounded border ${h.isCorrect ? 'bg-green-50 border-green-200 text-green-700 dark:bg-green-950/20 dark:border-green-900/30 dark:text-green-400' : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/30 dark:text-red-400'}`}>选 {safeText(h.userAnswer)}</span>}
-                    {h.action === 'memorize' && <span className="text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-100 dark:bg-purple-950/20 dark:border-purple-900/30 dark:text-purple-400">背题模式</span>}
-                    <span className="ml-auto text-slate-400 dark:text-slate-500">{formatDate(h.timestamp).split(' ')[1]}</span>
-                  </div>
-                </div>
-                <ArrowRight size={16} className="self-center text-slate-300 dark:text-slate-600" />
               </div>
-            ))}
+            </div>
+
+            {/* 公开互动已停止；仅可下载自己的历史贡献，不公开显示。 */}
+            {currentUser && (userComments.length>0 || userExplList.length>0) && (
+              <button type="button" className={buttonClasses('secondary', 'md', 'self-start')} onClick={()=>{
+                const data={comments:userComments,explanations:userExplList};
+                const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+                const a=document.createElement('a');a.href=url;a.download='qbank-my-historical-contributions.json';a.click();URL.revokeObjectURL(url);
+              }}>下载我的历史贡献（仅本人）</button>
+            )}
+
+            {/* 核心统计 */}
+            <section className="rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <Calendar size={18} aria-hidden="true" className="text-blue-600 dark:text-blue-400" />
+                <span>{selectedDate} · {currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 概览</span>
+              </div>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div><div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">刷题量</div><div className="text-3xl font-bold leading-10 tabular-nums text-slate-950 dark:text-slate-50">{dailyStats.total}</div></div>
+                <div><div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">正确率</div><div className="text-3xl font-bold leading-10 tabular-nums text-slate-950 dark:text-slate-50">{dailyStats.rate}%</div></div>
+                <div><div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">新掌握</div><div className="text-3xl font-bold leading-10 tabular-nums text-slate-950 dark:text-slate-50">{dailyStats.mastered}</div></div>
+              </div>
+            </section>
+
+            {/* 章节进度 */}
+            <section>
+              <h2 className="mb-3 px-0.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 章节统计</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {activeChapters.map((l) => {
+                  const total = activeBank[l.id]?.length || 0;
+                  const done = [...activeBrushed].filter((id) => {
+                    if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank||selectedSubject?.startsWith('custom_')) {
+                      const qDetails = getQuestionDetails(id);
+                      return qDetails && qDetails.category === l.name;
+                    }
+                    if (selectedSubject === 'maogai' || selectedSubject === 'english-culture' || selectedSubject === RELICS_SUBJECT_ID) {
+                      const qDetails = getQuestionDetails(id);
+                      return qDetails && qDetails.category === l.name;
+                    }
+                    if (selectedSubject === 'hgdmy-maogai') {
+                      return id.startsWith('HGD-MG-') || id.startsWith('HGD-MG');
+                    }
+                    return l.id === 99 ? id.startsWith('OLD-') : id.startsWith(`L${l.id}-`);
+                  }).length;
+                  const pct = total ? Math.round((done / total) * 100) : 0;
+                  return (
+                    <div key={l.id} className="flex items-center justify-between gap-4 rounded-card border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{safeText(l.name.includes('：') ? l.name.split('：')[1] : l.name)}</div>
+                        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-blue-600/15 dark:bg-blue-400/20">
+                          <div className="h-full rounded-full bg-blue-600 transition-[width] duration-500 dark:bg-blue-400" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-lg font-bold leading-6 tabular-nums text-slate-800 dark:text-slate-100">{pct}%</div>
+                        <div className="text-xs tabular-nums text-slate-600 dark:text-slate-400">{done}/{total}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 详细记录列表 */}
+            <section className="rounded-card border border-slate-200/90 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-800 dark:text-slate-100"><Clock size={18} aria-hidden="true" className="text-blue-600 dark:text-blue-400" /> 详细做题记录</h2>
+              <div className="space-y-1">
+                {dailyRecords.length === 0 ? <p className="py-8 text-center text-sm text-slate-600 dark:text-slate-400">本日暂无记录</p> : dailyRecords.map((h) => (
+                  <button key={h.id} type="button" onClick={() => openQuestion(h.questionId)}
+                    className="qb-press flex w-full gap-3 rounded-xl border-b border-slate-100 px-2 py-2.5 text-left last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60">
+                    <span className={cn('mt-0.5 shrink-0', h.isCorrect ? 'text-green-500 dark:text-green-400' : 'text-red-500 dark:text-red-400')}>
+                      {h.action === 'memorize' ? <Eye size={18} aria-hidden="true" className="text-purple-500 dark:text-purple-400" /> : (h.isCorrect ? <CheckCircle size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium leading-6 text-slate-800 line-clamp-2 dark:text-slate-200">{safeText(h.questionTitle)}</span>
+                      <span className="mt-1 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                        {h.action === 'answer' && <span className={cn('rounded border px-1.5 py-0.5', h.isCorrect ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900/30 dark:bg-green-950/20 dark:text-green-400' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400')}>选 {safeText(h.userAnswer)}</span>}
+                        {h.action === 'memorize' && <span className="rounded border border-purple-100 bg-purple-50 px-1.5 py-0.5 text-purple-700 dark:border-purple-900/30 dark:bg-purple-950/20 dark:text-purple-400">背题模式</span>}
+                        <span className="ml-auto">{formatDate(h.timestamp).split(' ')[1]}</span>
+                      </span>
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" className="shrink-0 self-center text-slate-400" />
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
-      </div>
-
+      </main>
       {viewingQuestion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setViewingQuestion(null)}>
-          <div className="bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-card p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-start mb-4">
               <span className="text-xs px-2 py-1 bg-slate-100 text-slate-500 rounded dark:bg-slate-800 dark:text-slate-400">{safeText(viewingQuestion.id)}</span>
-              <button onClick={() => setViewingQuestion(null)} className="p-1 hover:bg-slate-100 rounded-full dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} /></button>
+              <button onClick={() => setViewingQuestion(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-6 dark:text-slate-100">{safeText(viewingQuestion.question)}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1037,8 +991,8 @@ function Report() {
                 })}
               </div>
               <div className="space-y-4">
-                <div className="bg-indigo-50 p-4 rounded-xl border border-indigo-100 dark:bg-indigo-950/20 dark:border-indigo-900/30">
-                  <div className="flex items-center gap-2 mb-2 text-indigo-900 font-bold text-sm dark:text-indigo-300"><Zap size={16} /> 解析</div>
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 dark:bg-blue-950/20 dark:border-blue-900/30">
+                  <div className="flex items-center gap-2 mb-2 text-blue-900 font-bold text-sm dark:text-blue-300"><Zap size={16} /> 解析</div>
                   <Markdown content={safeText(viewingQuestion.explanation)} />
                 </div>
 
@@ -1047,9 +1001,7 @@ function Report() {
           </div>
         </div>
       )}
-
-
-    </div>
+    </AppShell>
   );
 }
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {webcrypto} from 'node:crypto';
 globalThis.crypto??=webcrypto;
 import {
@@ -13,18 +14,30 @@ import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/
 import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
-async function fixture(){
+async function fixture({crossRealmBlobs=false}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
   sqlite.exec(migration);
+  const toCrossRealmArrayBuffer=bytes=>{
+    const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
+    new Uint8Array(buffer).set(bytes);
+    return buffer;
+  };
+  const normalizeRow=row=>{
+    if(!crossRealmBlobs||!row)return row;
+    for(const key of ['payload_ciphertext','payload_iv','wrapped_content_key','upload_public_key','upload_salt','upload_wrap_iv']){
+      if(Buffer.isBuffer(row[key])||row[key] instanceof Uint8Array)row[key]=toCrossRealmArrayBuffer(row[key]);
+    }
+    return row;
+  };
   const db={
     prepare(sql){
       return {bind(...args){
         return {
-          first:()=>sqlite.prepare(sql).get(...args)||null,
-          all:()=>({results:sqlite.prepare(sql).all(...args)}),
+          first:()=>normalizeRow(sqlite.prepare(sql).get(...args)||null),
+          all:()=>({results:sqlite.prepare(sql).all(...args).map(normalizeRow)}),
           run:()=>{
             const result=sqlite.prepare(sql).run(...args);
             return {meta:{changes:Number(result.changes)||0}};
@@ -105,6 +118,46 @@ async function fixture(){
   };
   return {sqlite,db,server,publicJwk,call,payload,createBank,createInvite,readSession};
 }
+
+test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const invalidPublicKey=new Uint8Array(65);
+  invalidPublicKey[0]=4;
+  const response=await f.call('POST','/api/private-banks/:bankId/session',1,{
+    params:{bankId:'alpha'},
+    body:{sessionId:'A'.repeat(32),clientPublicKey:Buffer.from(invalidPublicKey).toString('base64url')}
+  });
+  assert.equal(response.status,400);
+  assert.match(response.body.error,/读取公钥无效/);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions').get().n,0);
+  f.sqlite.close();
+});
+
+test('D1 跨 realm ArrayBuffer BLOB 可正常解封装并读取题库',async()=>{
+  const f=await fixture({crossRealmBlobs:true});
+  await f.createBank();
+  const {session,response}=await f.readSession(1,true);
+  assert.equal(response.status,200);
+  const payload=await session.decrypt(response.body);
+  assert.equal(payload.questions[0].question,'原始私密题干');
+  f.sqlite.close();
+});
+
+test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const invalidPublicKey=new Uint8Array(65);
+  invalidPublicKey[0]=4;
+  const response=await f.call('POST','/api/private-banks/:bankId/session',1,{
+    params:{bankId:'alpha'},
+    body:{sessionId:'A'.repeat(32),clientPublicKey:Buffer.from(invalidPublicKey).toString('base64url')}
+  });
+  assert.equal(response.status,400);
+  assert.match(response.body.error,/读取公钥无效/);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions').get().n,0);
+  f.sqlite.close();
+});
 
 test('题库上传后 D1 只保存密文，创建者通过一次性会话解密',async()=>{
   const f=await fixture();

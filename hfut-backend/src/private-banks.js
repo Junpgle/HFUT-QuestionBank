@@ -15,6 +15,9 @@ const asBytes=value=>{
   if(value instanceof Uint8Array)return value;
   if(value instanceof ArrayBuffer)return new Uint8Array(value);
   if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  // D1 BLOB values may cross a runtime realm boundary, making instanceof ArrayBuffer false.
+  const tag=value&&typeof value==='object'?Object.prototype.toString.call(value):'';
+  if(tag==='[object ArrayBuffer]'||tag==='[object SharedArrayBuffer]')return new Uint8Array(value);
   if(typeof value==='string')return new TextEncoder().encode(value);
   return new Uint8Array();
 };
@@ -127,8 +130,7 @@ async function getServerPrivateKey(env){
     );
   }finally{pkcs8.fill(0);}
 }
-async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
-  const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
+async function deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info){
   const shared=await crypto.subtle.deriveBits({name:'ECDH',public:remotePublic},privateKey,256);
   const material=await crypto.subtle.importKey('raw',shared,'HKDF',false,['deriveKey']);
   new Uint8Array(shared).fill(0);
@@ -139,6 +141,10 @@ async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
     false,
     ['encrypt','decrypt']
   );
+}
+async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
+  const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
+  return deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info);
 }
 async function getActiveGrant(db,uid,bankId){
   return db.prepare('SELECT 1 AS ok FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL').bind(uid,bankId).first();
@@ -448,24 +454,25 @@ export function registerPrivateBankRoutes(app){
     let clientPublicKey;
     try{clientPublicKey=fromBase64Url(body?.clientPublicKey);}
     catch(error){return send(c,{error:error.message},400);}
+    let stage='load-authorized-bank';
     try{
       const db=c.env.DB;
       const row=await getAccessibleBank(db,uid,bankId);
       if(!row)return send(c,{error:'题库不存在或无权访问'},404);
+      stage='load-server-private-key';
       const privateKey=await getServerPrivateKey(c.env);
+      stage='import-client-public-key';
+      let clientPublic;
+      try{
+        clientPublic=await crypto.subtle.importKey('raw',clientPublicKey,{name:'ECDH',namedCurve:'P-256'},false,[]);
+      }catch(error){
+        console.warn('[private bank session client key rejected]',error?.name||'Error',error?.message||String(error));
+        return send(c,{error:'浏览器生成的本次读取公钥无效，请刷新页面后重试'},400);
+      }
       const sessionHash=await hashText(sessionId);
       const expiresAt=new Date(Date.now()+2*60_000).toISOString();
-      const inserted=await db.prepare(
-        'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) '+
-        'SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
-        '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) '+
-        'ON CONFLICT(session_id_hash) DO NOTHING'
-      ).bind(sessionHash,uid,bankId,expiresAt,bankId,uid,uid).run();
-      if(Number(inserted.meta?.changes)!==1){
-        if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
-        return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
-      }
       const version=Number(row.version)||1;
+      stage='unwrap-upload-content-key';
       const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
       const rawContentKey=await crypto.subtle.decrypt(
         {name:'AES-GCM',iv:asBytes(row.upload_wrap_iv),additionalData:uploadKeyAad(bankId,version)},
@@ -476,12 +483,24 @@ export function registerPrivateBankRoutes(app){
         if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
         const salt=crypto.getRandomValues(new Uint8Array(16));
         const wrapIv=crypto.getRandomValues(new Uint8Array(12));
-        const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId,expiresAt));
+        stage='wrap-content-key-for-client-session';
+        const sessionKey=await deriveWrappingKeyFromPublicKey(privateKey,clientPublic,salt,downloadInfo(bankId,version,sessionId,expiresAt));
         const wrappedKey=await crypto.subtle.encrypt(
           {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,expiresAt)},
           sessionKey,
           rawContentKey
         );
+        stage='persist-one-time-session';
+        const inserted=await db.prepare(
+          'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) '+
+          'SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+          '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) '+
+          'ON CONFLICT(session_id_hash) DO NOTHING'
+        ).bind(sessionHash,uid,bankId,expiresAt,bankId,uid,uid).run();
+        if(Number(inserted.meta?.changes)!==1){
+          if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
+          return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
+        }
         return send(c,{
           success:true,
           bank:bankMeta(row,uid),
@@ -497,7 +516,7 @@ export function registerPrivateBankRoutes(app){
         });
       }finally{new Uint8Array(rawContentKey).fill(0);}
     }catch(error){
-      console.error('[private bank encrypted read]',error);
+      console.error('[private bank encrypted read]',stage,error?.name||'Error',error?.message||String(error));
       if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
       return send(c,{error:'私有题库加密读取失败，请稍后重试'},503);
     }

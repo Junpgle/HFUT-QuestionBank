@@ -128,10 +128,22 @@ function DashboardFixture(){
     </div>
   </div></HashRouter>;
 }
+const emptyHistory=[];
+const privateBrowseProvider={
+  browse:async ({options})=>{
+    const rows=bank[1].map((q,index)=>({q,id:q.id,chapterId:1,number:index+1}));
+    const result=rows.filter(({q,number})=>(options.type==='all'||q.type===options.type)&&
+      (options.chapter==='all'||options.chapter==='1')&&(!options.keyword||String(number)===options.keyword||q.question.includes(options.keyword)));
+    return {total:result.length,rows:result.map(({id,chapterId,number})=>({id,chapterId,number,groupLabel:null}))};
+  },
+  getQuestion:async id=>{window.__privateBrowseReads.push(id);return bank[1].find(q=>q.id===id)||null;}
+};
+window.__privateBrowseReads=[];
 function BrowseFixture(){
   const [favoriteIds,setFavoriteIds]=useState(new Set());
   function toggleFavorite(id){setFavoriteIds(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next;});}
-  return <div className="h-screen w-full"><QuestionBankBrowse bank={bank} subject={subject} subjectName="测试题库" user={{id:'guide-test-user'}} favoriteIds={favoriteIds} wrongIds={empty} masteredIds={empty} attemptHistory={[]} onToggleFavorite={toggleFavorite} onBack={()=>{}}/></div>;
+  const isPrivate=new URLSearchParams(location.search).has('private-browse');
+  return <div className="h-screen w-full"><QuestionBankBrowse provider={isPrivate?privateBrowseProvider:undefined} chapterOptions={[{id:1,name:'第一章'}]} bank={isPrivate?undefined:bank} subject={subject} subjectName="测试题库" user={{id:'guide-test-user'}} favoriteIds={favoriteIds} wrongIds={empty} masteredIds={empty} attemptHistory={emptyHistory} onToggleFavorite={toggleFavorite} onBack={()=>{}}/></div>;
 }
 function ContextGuidesFixture(){
   const wrongGuide=useFeatureGuide('wrong-notebook','guide-test-user');

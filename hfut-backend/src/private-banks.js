@@ -12,9 +12,17 @@ const send=(c,body,status=200)=>{
 };
 const parseJson=(raw,fallback)=>{try{return JSON.parse(raw||'');}catch{return fallback;}};
 const asBytes=value=>{
+  // D1's Worker binding returns BLOB columns as arrays of byte values.
+  if(Array.isArray(value)){
+    if(!value.every(byte=>Number.isInteger(byte)&&byte>=0&&byte<=255))throw new Error('题库二进制数据格式不正确');
+    return Uint8Array.from(value);
+  }
   if(value instanceof Uint8Array)return value;
   if(value instanceof ArrayBuffer)return new Uint8Array(value);
   if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  // D1 BLOB values may cross a runtime realm boundary, making instanceof ArrayBuffer false.
+  const tag=value&&typeof value==='object'?Object.prototype.toString.call(value):'';
+  if(tag==='[object ArrayBuffer]'||tag==='[object SharedArrayBuffer]')return new Uint8Array(value);
   if(typeof value==='string')return new TextEncoder().encode(value);
   return new Uint8Array();
 };
@@ -127,8 +135,7 @@ async function getServerPrivateKey(env){
     );
   }finally{pkcs8.fill(0);}
 }
-async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
-  const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
+async function deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info){
   const shared=await crypto.subtle.deriveBits({name:'ECDH',public:remotePublic},privateKey,256);
   const material=await crypto.subtle.importKey('raw',shared,'HKDF',false,['deriveKey']);
   new Uint8Array(shared).fill(0);
@@ -139,6 +146,10 @@ async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
     false,
     ['encrypt','decrypt']
   );
+}
+async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
+  const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
+  return deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info);
 }
 async function getActiveGrant(db,uid,bankId){
   return db.prepare('SELECT 1 AS ok FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL').bind(uid,bankId).first();
@@ -255,7 +266,125 @@ async function saveBank(c,bankId,updating,parsedBody=null){
   }
 }
 
+// Trial data is derived only from the authenticated owner's stored full payload.
+const trialInfo=bankId=>encoder.encode('qbank-private-bank:trial:v1:'+bankId);
+const trialAad=bankId=>encoder.encode('qbank-private-bank:trial-payload:v1:'+bankId);
+const listingMeta=row=>({listed:row.listed===1,trialEnabled:row.trial_enabled===1,trialCount:Number(row.trial_count)||0,contact:row.contact||'',creatorLabel:row.creator_label||''});
+// Use chapter-balanced sampling without replacement; randomize only once.
+function sampleTrialQuestions(questions){
+  const randomPool=new Uint32Array(1024);let randomIndex=randomPool.length;
+  const randomWord=()=>{if(randomIndex===randomPool.length){crypto.getRandomValues(randomPool);randomIndex=0;}return randomPool[randomIndex++];};
+  const shuffle=items=>{
+    for(let i=items.length-1;i>0;i--){
+      const bound=i+1,limit=0x100000000-(0x100000000%bound);
+      let value;do{value=randomWord();}while(value>=limit);
+      const j=value%bound;[items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  };
+  if(questions.length<=30)return [...questions];
+  const groups=new Map();
+  for(const [index,q] of questions.entries()){
+    const id=Number(q?.lectureId);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(index);
+  }
+  const buckets=shuffle([...groups.values()].map(shuffle)),chosen=[];
+  while(chosen.length<30){
+    for(const bucket of buckets){
+      if(bucket.length)chosen.push(bucket.pop());
+      if(chosen.length===30)break;
+    }
+  }
+  return chosen.sort((a,b)=>a-b).map(index=>questions[index]);
+}
+async function buildTrialSnapshot(env,row){
+  const privateKey=await getServerPrivateKey(env),bankId=row.bank_id,version=Number(row.version);
+  const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
+  const rawKey=await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.upload_wrap_iv),additionalData:uploadKeyAad(bankId,version)},uploadKey,asBytes(row.wrapped_content_key));
+  let bytes,trialBytes;
+  try{
+    const key=await crypto.subtle.importKey('raw',rawKey,'AES-GCM',false,['decrypt']);
+    bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.payload_iv),additionalData:encoder.encode('qbank-private-bank:payload:v1:'+bankId+':'+version)},key,asBytes(row.payload_ciphertext)));
+    const payload=JSON.parse(new TextDecoder().decode(bytes));
+    if(payload.schemaVersion!==1||!Array.isArray(payload.questions)||payload.questions.length!==Number(row.question_count)||!Array.isArray(payload.lectures))throw new Error('Invalid private bank payload');
+    const questions=sampleTrialQuestions(payload.questions);
+    const ids=new Set();
+    for(const q of questions){if(!privateBankQuestionBelongs(privateBankSubjectId(bankId),q?.id)||ids.has(q.id))throw new Error('Invalid trial question ID');ids.add(q.id);}
+    const chapterIds=new Set(questions.map(q=>Number(q.lectureId)));
+    const lectures=payload.lectures.filter(ch=>chapterIds.has(Number(ch.id))).map(ch=>({id:ch.id,name:ch.name}));
+    if(!questions.length||lectures.length!==chapterIds.size)throw new Error('Invalid trial chapters');
+    trialBytes=encoder.encode(JSON.stringify({schemaVersion:1,lectures,questions}));
+    const publicKey=asBytes(row.upload_public_key),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const trialKey=await deriveWrappingKey(privateKey,publicKey,salt,trialInfo(bankId));
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:trialAad(bankId)},trialKey,trialBytes));
+    return {count:questions.length,ciphertext,iv,publicKey,salt};
+  }finally{new Uint8Array(rawKey).fill(0);bytes?.fill(0);trialBytes?.fill(0);}
+}
+function registerPrivateBankListingRoutes(app){
+  app.get('/api/private-banks/catalog',async c=>{
+    const limited=await checkRateLimit(c,'public-catalog');if(limited)return limited;
+    try{
+      const result=await c.env.DB.prepare('SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200').all();
+      return send(c,{success:true,banks:(result.results||[]).map(r=>({...bankMeta(r,undefined),owner:false,role:'locked',...listingMeta(r)}))});
+    }catch{return send(c,{error:'公开私有题库暂不可用'},503);}
+  });
+  app.get('/api/private-banks/:bankId/listing',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'listing');if(limited)return limited;
+    try{
+      if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或无管理权限'},404);
+      const row=await c.env.DB.prepare('SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      return send(c,{success:true,listing:listingMeta(row||{})});
+    }catch{return send(c,{error:'展示设置暂不可用'},503);}
+  });
+  app.put('/api/private-banks/:bankId/listing',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'listing-write');if(limited)return limited;
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式错误'},400);}
+    if(typeof body?.listed!=='boolean'||typeof body?.trialEnabled!=='boolean'||typeof body?.description!=='string'||typeof body?.contact!=='string'||typeof body?.creatorLabel!=='string'||body.description.length>300||body.contact.length>300||body.creatorLabel.length>60||body.trialEnabled&&!body.listed)return send(c,{error:'展示设置格式错误'},400);
+    try{
+      const db=c.env.DB,owned=await getOwnedBank(db,uid,bankId);
+      if(!owned)return send(c,{error:'题库不存在或无管理权限'},404);
+      const existing=await db.prepare('SELECT trial_count FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      let snapshot=null;
+      if(body.trialEnabled&&!Number(existing?.trial_count)){
+        const row=await getAccessibleBank(db,uid,bankId);
+        if(!row||Number(row.version)!==Number(owned.version))return send(c,{error:'题库已更新，请重试'},409);
+        snapshot=await buildTrialSnapshot(c.env,row);
+      }
+      const result=await db.batch([
+        db.prepare('INSERT INTO PrivateBankListings(bank_id,listed,trial_enabled,contact,creator_label,trial_count,trial_ciphertext,trial_iv,trial_public_key,trial_salt) SELECT ?,?,?,?, ?,COALESCE((SELECT NULLIF(trial_count,0) FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_ciphertext FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_iv FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_public_key FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_salt FROM PrivateBankListings WHERE bank_id=?),?) WHERE EXISTS(SELECT 1 FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1) ON CONFLICT(bank_id) DO UPDATE SET listed=excluded.listed,trial_enabled=excluded.trial_enabled,contact=excluded.contact,creator_label=excluded.creator_label,trial_count=CASE WHEN PrivateBankListings.trial_count>0 THEN PrivateBankListings.trial_count ELSE excluded.trial_count END,trial_ciphertext=COALESCE(PrivateBankListings.trial_ciphertext,excluded.trial_ciphertext),trial_iv=COALESCE(PrivateBankListings.trial_iv,excluded.trial_iv),trial_public_key=COALESCE(PrivateBankListings.trial_public_key,excluded.trial_public_key),trial_salt=COALESCE(PrivateBankListings.trial_salt,excluded.trial_salt)').bind(bankId,Number(body.listed),Number(body.trialEnabled),body.contact.trim(),body.creatorLabel.trim(),bankId,snapshot?.count||0,bankId,snapshot?.ciphertext||null,bankId,snapshot?.iv||null,bankId,snapshot?.publicKey||null,bankId,snapshot?.salt||null,bankId,uid,owned.version),
+        db.prepare('UPDATE PrivateBanks SET description=? WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1').bind(body.description.trim(),bankId,uid,owned.version)
+      ]);
+      if(Number(result[0]?.meta?.changes)!==1||Number(result[1]?.meta?.changes)!==1)return send(c,{error:'题库已更新，请重试'},409);
+      const row=await db.prepare('SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?').bind(bankId).first();
+      return send(c,{success:true,listing:listingMeta(row),description:body.description.trim()});
+    }catch(error){console.error('[private bank listing save]',error?.name);return send(c,{error:'展示设置保存失败，请稍后重试'},503);}
+  });
+  app.get('/api/private-banks/:bankId/trial',async c=>{
+    const bankId=c.req.param('bankId');
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'试用不可用'},404);
+    const limited=await checkRateLimit(c,'public-trial');if(limited)return limited;
+    let bytes;
+    try{
+      const row=await c.env.DB.prepare('SELECT l.trial_count,l.trial_ciphertext,l.trial_iv,l.trial_public_key,l.trial_salt FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.bank_id=? AND l.listed=1 AND l.trial_enabled=1 AND b.is_active=1').bind(bankId).first();
+      if(!row)return send(c,{error:'该题库未开放试用'},404);
+      const key=await deriveWrappingKey(await getServerPrivateKey(c.env),asBytes(row.trial_public_key),asBytes(row.trial_salt),trialInfo(bankId));
+      bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.trial_iv),additionalData:trialAad(bankId)},key,asBytes(row.trial_ciphertext)));
+      const payload=JSON.parse(new TextDecoder().decode(bytes));
+      if(!Array.isArray(payload.questions)||payload.questions.length!==Number(row.trial_count)||payload.questions.length>30)throw new Error('Invalid trial snapshot');
+      return send(c,{success:true,payload});
+    }catch(error){console.error('[private bank trial]',error?.name);return send(c,{error:'试用暂不可用'},503);}
+    finally{bytes?.fill(0);}
+  });
+}
+
 export function registerPrivateBankRoutes(app){
+  registerPrivateBankListingRoutes(app);
   app.get('/api/private-banks',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
@@ -290,8 +419,13 @@ export function registerPrivateBankRoutes(app){
     if(limited)return limited;
     let body;
     try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const outcome=(status,reason,body,type)=>{
+      // Never log the raw invite, hash, user ID or bank content.
+      console.info('[private bank redeem outcome]',JSON.stringify({status,reason,...(type?{type}:{})}));
+      return send(c,body,status);
+    };
     const code=normalizeCode(body?.code);
-    if(!INVITE_CODE.test(code))return send(c,{error:'邀请码格式不正确'},400);
+    if(!INVITE_CODE.test(code))return outcome(400,'invalid_format',{error:'邀请码格式不正确，请完整复制 QB- 开头的兑换码',code:'INVITE_FORMAT_INVALID'});
     try{
       const db=c.env.DB,codeHash=await hashPrivateInviteCode(code);
       const invite=await db.prepare(
@@ -299,9 +433,12 @@ export function registerPrivateBankRoutes(app){
         'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at '+
         'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1'
       ).bind(codeHash).first();
-      if(!invite||invite.revoked_at||(invite.expires_at&&invite.expires_at<=new Date().toISOString()))return send(c,{error:'邀请码无效、已撤销或已过期'},404);
+      if(!invite)return outcome(404,'not_found',{error:'邀请码不存在或对应题库已关闭',code:'INVITE_NOT_FOUND'});
+      if(body?.expectedBankId&&invite.bank_id!==body.expectedBankId)return outcome(404,'wrong_bank',{error:'邀请码不属于当前题库',code:'INVITE_WRONG_BANK'},invite.invite_type);
+      if(invite.revoked_at)return outcome(404,'revoked',{error:'邀请码已撤销，请联系创建者获取新码',code:'INVITE_REVOKED'},invite.invite_type);
+      if(invite.expires_at&&invite.expires_at<=new Date().toISOString())return outcome(404,'expired',{error:'邀请码已过期，请联系创建者获取新码',code:'INVITE_EXPIRED'},invite.invite_type);
       if(Number(invite.owner_id)===uid||await getActiveGrant(db,uid,invite.bank_id)){
-        return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
+        return outcome(200,'already_unlocked',{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)},invite.invite_type);
       }
       const now=new Date().toISOString();
       const results=await db.batch([
@@ -317,10 +454,12 @@ export function registerPrivateBankRoutes(app){
         ).bind(uid,invite.bank_id,invite.invite_id,now)
       ]);
       if(Number(results?.[0]?.meta?.changes)!==1){
-        if(await getActiveGrant(db,uid,invite.bank_id))return send(c,{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)});
-        return send(c,{error:'邀请码已失效、过期或兑换次数已用完'},409);
+        if(await getActiveGrant(db,uid,invite.bank_id))return outcome(200,'already_unlocked',{success:true,alreadyUnlocked:true,bank:bankMeta(invite,uid)},invite.invite_type);
+        return outcome(409,'unavailable_or_exhausted',{error:'邀请码已失效、过期或兑换次数已用完',code:'INVITE_UNAVAILABLE'},invite.invite_type);
       }
-      return send(c,{success:true,alreadyUnlocked:false,bank:bankMeta(invite,uid)});
+      // Guard against a reported successful UPDATE without an effective grant.
+      if(!await getActiveGrant(db,uid,invite.bank_id))return outcome(503,'grant_missing',{error:'兑换未完成授权，请联系维护者',code:'INVITE_GRANT_MISSING'},invite.invite_type);
+      return outcome(200,'redeemed',{success:true,alreadyUnlocked:false,bank:bankMeta(invite,uid)},invite.invite_type);
     }catch(error){
       console.error('[private bank redeem]',error);
       return send(c,{error:'邀请码兑换暂时失败，请稍后重试'},503);
@@ -427,10 +566,9 @@ export function registerPrivateBankRoutes(app){
     if(limited)return limited;
     try{
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
-      await c.env.DB.batch([
-        c.env.DB.prepare('DELETE FROM LearningEvents WHERE subject=?').bind('private-'+bankId),
-        c.env.DB.prepare('DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?').bind(bankId,uid)
-      ]);
+      // The database deletion trigger atomically clears learning events and progress.
+      const result=await c.env.DB.prepare('DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?').bind(bankId,uid).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'题库不存在或你没有管理权限'},404);
       return send(c,{success:true});
     }catch(error){return send(c,{error:'题库删除失败，请稍后重试'},503);}
   });
@@ -448,24 +586,25 @@ export function registerPrivateBankRoutes(app){
     let clientPublicKey;
     try{clientPublicKey=fromBase64Url(body?.clientPublicKey);}
     catch(error){return send(c,{error:error.message},400);}
+    let stage='load-authorized-bank';
     try{
       const db=c.env.DB;
       const row=await getAccessibleBank(db,uid,bankId);
       if(!row)return send(c,{error:'题库不存在或无权访问'},404);
+      stage='load-server-private-key';
       const privateKey=await getServerPrivateKey(c.env);
+      stage='import-client-public-key';
+      let clientPublic;
+      try{
+        clientPublic=await crypto.subtle.importKey('raw',clientPublicKey,{name:'ECDH',namedCurve:'P-256'},false,[]);
+      }catch(error){
+        console.warn('[private bank session client key rejected]',error?.name||'Error',error?.message||String(error));
+        return send(c,{error:'浏览器生成的本次读取公钥无效，请刷新页面后重试'},400);
+      }
       const sessionHash=await hashText(sessionId);
       const expiresAt=new Date(Date.now()+2*60_000).toISOString();
-      const inserted=await db.prepare(
-        'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) '+
-        'SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
-        '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) '+
-        'ON CONFLICT(session_id_hash) DO NOTHING'
-      ).bind(sessionHash,uid,bankId,expiresAt,bankId,uid,uid).run();
-      if(Number(inserted.meta?.changes)!==1){
-        if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
-        return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
-      }
       const version=Number(row.version)||1;
+      stage='unwrap-upload-content-key';
       const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
       const rawContentKey=await crypto.subtle.decrypt(
         {name:'AES-GCM',iv:asBytes(row.upload_wrap_iv),additionalData:uploadKeyAad(bankId,version)},
@@ -476,12 +615,24 @@ export function registerPrivateBankRoutes(app){
         if(rawContentKey.byteLength!==32)return send(c,{error:'题库密钥数据损坏'},503);
         const salt=crypto.getRandomValues(new Uint8Array(16));
         const wrapIv=crypto.getRandomValues(new Uint8Array(12));
-        const sessionKey=await deriveWrappingKey(privateKey,clientPublicKey,salt,downloadInfo(bankId,version,sessionId,expiresAt));
+        stage='wrap-content-key-for-client-session';
+        const sessionKey=await deriveWrappingKeyFromPublicKey(privateKey,clientPublic,salt,downloadInfo(bankId,version,sessionId,expiresAt));
         const wrappedKey=await crypto.subtle.encrypt(
           {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,expiresAt)},
           sessionKey,
           rawContentKey
         );
+        stage='persist-one-time-session';
+        const inserted=await db.prepare(
+          'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) '+
+          'SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+          '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) '+
+          'ON CONFLICT(session_id_hash) DO NOTHING'
+        ).bind(sessionHash,uid,bankId,expiresAt,bankId,uid,uid).run();
+        if(Number(inserted.meta?.changes)!==1){
+          if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
+          return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
+        }
         return send(c,{
           success:true,
           bank:bankMeta(row,uid),
@@ -497,7 +648,7 @@ export function registerPrivateBankRoutes(app){
         });
       }finally{new Uint8Array(rawContentKey).fill(0);}
     }catch(error){
-      console.error('[private bank encrypted read]',error);
+      console.error('[private bank encrypted read]',stage,error?.name||'Error',error?.message||String(error));
       if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
       return send(c,{error:'私有题库加密读取失败，请稍后重试'},503);
     }

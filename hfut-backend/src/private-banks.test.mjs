@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {webcrypto} from 'node:crypto';
 globalThis.crypto??=webcrypto;
 import {
@@ -13,18 +14,34 @@ import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/
 import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
-async function fixture(){
+async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
   sqlite.exec(migration);
+  sqlite.exec(readFileSync(new URL('../migrations/0011_private_bank_listings.sql',import.meta.url),'utf8'));
+  sqlite.exec('CREATE TABLE UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
+  sqlite.exec(readFileSync(new URL('../migrations/0003_site_metrics.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
+  const toCrossRealmArrayBuffer=bytes=>{
+    const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
+    new Uint8Array(buffer).set(bytes);
+    return buffer;
+  };
+  const normalizeRow=row=>{
+    if((!crossRealmBlobs&&!d1ArrayBlobs)||!row)return row;
+    for(const key of ['payload_ciphertext','payload_iv','wrapped_content_key','upload_public_key','upload_salt','upload_wrap_iv','trial_ciphertext','trial_iv','trial_public_key','trial_salt']){
+      if(Buffer.isBuffer(row[key])||row[key] instanceof Uint8Array)row[key]=d1ArrayBlobs?Array.from(row[key]):toCrossRealmArrayBuffer(row[key]);
+    }
+    return row;
+  };
   const db={
     prepare(sql){
-      return {bind(...args){
+      return {all:()=>({results:sqlite.prepare(sql).all().map(normalizeRow)}),bind(...args){
         return {
-          first:()=>sqlite.prepare(sql).get(...args)||null,
-          all:()=>({results:sqlite.prepare(sql).all(...args)}),
+          first:()=>normalizeRow(sqlite.prepare(sql).get(...args)||null),
+          all:()=>({results:sqlite.prepare(sql).all(...args).map(normalizeRow)}),
           run:()=>{
             const result=sqlite.prepare(sql).run(...args);
             return {meta:{changes:Number(result.changes)||0}};
@@ -105,6 +122,41 @@ async function fixture(){
   };
   return {sqlite,db,server,publicJwk,call,payload,createBank,createInvite,readSession};
 }
+
+test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const invalidPublicKey=new Uint8Array(65);
+  invalidPublicKey[0]=4;
+  const response=await f.call('POST','/api/private-banks/:bankId/session',1,{
+    params:{bankId:'alpha'},
+    body:{sessionId:'A'.repeat(32),clientPublicKey:Buffer.from(invalidPublicKey).toString('base64url')}
+  });
+  assert.equal(response.status,400);
+  assert.match(response.body.error,/读取公钥无效/);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions').get().n,0);
+  f.sqlite.close();
+});
+
+test('D1 Worker 返回普通字节数组时可完整解封装并读取私有题库',async()=>{
+  const f=await fixture({d1ArrayBlobs:true});
+  const created=await f.createBank();
+  assert.equal(created.result.status,201);
+  const {session,response}=await f.readSession(1,true);
+  assert.equal(response.status,200);
+  assert.equal((await session.decrypt(response.body)).questions[0].question,'原始私密题干');
+  f.sqlite.close();
+});
+
+test('D1 跨 realm ArrayBuffer BLOB 可正常解封装并读取题库',async()=>{
+  const f=await fixture({crossRealmBlobs:true});
+  await f.createBank();
+  const {session,response}=await f.readSession(1,true);
+  assert.equal(response.status,200);
+  const payload=await session.decrypt(response.body);
+  assert.equal(payload.questions[0].question,'原始私密题干');
+  f.sqlite.close();
+});
 
 test('题库上传后 D1 只保存密文，创建者通过一次性会话解密',async()=>{
   const f=await fixture();
@@ -234,7 +286,13 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(2,'private-alpha','grantee-event','{}');
   const privateId='PRV-alpha-Q1',otherBankId='PRV-alpha-2-Q1';
   for(const userId of [1,2,3])f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(userId,JSON.stringify([privateId,otherBankId,'L1-1']),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([privateId,otherBankId]),JSON.stringify([{id:'private-history',questionId:privateId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'other-bank-history',questionId:otherBankId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'public-history',questionId:'L1-1',timestamp:'2026-12-06T10:00:00.000Z'}]));
+  // Legacy JSON can escape ASCII characters; exact cleanup must still match.
+  f.sqlite.prepare('UPDATE UserProgress SET favorite_ids=? WHERE user_id=3').run('["\\u0050RV-alpha-Q1","PRV-alpha-2-Q1"]');
+  f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(99,'["L1-1"]','[]','[]','[]','[]','[]');
+  const unrelated=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=99').get();
   const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
+  assert.deepEqual(f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=99').get(),unrelated);
+  assert.ok(f.sqlite.prepare('EXPLAIN QUERY PLAN DELETE FROM LearningEvents WHERE subject=?').all('private-alpha').some(r=>r.detail.includes('idx_learning_events_subject')));
   assert.equal(deleted.status,200);
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
   for(const userId of [1,2,3]){
@@ -259,5 +317,64 @@ test('题库元数据与解密后的题目章节一致，题目编号必须归�
   const invalid={...payload,questions:[{...payload.questions[0],id:'PRV-beta-Q1'}]};
   assert.throws(()=>parsePrivateBank(invalid,meta),/编号/);
   assert.equal(await hashPrivateInviteCode('QB-0123456789ABCDEF0123456789ABCDEF')===await hashPrivateInviteCode('QB-0123456789ABCDEF0123456789ABCDEF'),true);
+  f.sqlite.close();
+});
+
+test('私有题库公开试用按章节随机固定30题，未授权者不能读取完整正文，关闭重开和更新不换题',async()=>{
+  const f=await fixture({d1ArrayBlobs:true});
+  const seed=await f.createBank();
+  const payload=f.payload();
+  payload.lectures=[{id:1,name:'第一章'},{id:2,name:'第二章'},{id:3,name:'第三章'}];
+  payload.questions=Array.from({length:35},(_,i)=>({...payload.questions[0],lectureId:i<25?1:i<30?2:3,id:'PRV-alpha-Q'+(i+1),question:'原始题'+(i+1)}));
+  const body={...seed.body,version:2,metadata:{...seed.body.metadata,questionCount:35},crypto:await encryptPrivateBankPayload(payload,'alpha',2,f.publicJwk)};
+  assert.equal((await f.call('PUT','/api/private-banks/:bankId',1,{params:{bankId:'alpha'},body})).status,200);
+  const listing={listed:true,trialEnabled:true,description:'公开描述',contact:'联系创建者',creatorLabel:'测试'};
+  const set=(uid,body)=>f.call('PUT','/api/private-banks/:bankId/listing',uid,{params:{bankId:'alpha'},body});
+  const trial=uid=>f.call('GET','/api/private-banks/:bankId/trial',uid,{params:{bankId:'alpha'}});
+  assert.equal((await trial(undefined)).status,404);
+  {const hidden=await f.call('GET','/api/private-banks/catalog',undefined);assert.equal(hidden.status,200);assert.deepEqual(hidden.body.banks,[]);}
+  assert.equal((await set(2,listing)).status,404);
+  assert.equal((await set(1,listing)).status,200);
+  const catalog=await f.call('GET','/api/private-banks/catalog',undefined);
+  assert.equal(catalog.status,200);
+  assert.equal(catalog.body.banks[0].description,'公开描述');
+  assert.equal(catalog.body.banks[0].role,'locked');
+  assert.equal(catalog.body.banks[0].trialCount,30);
+  assert.equal(Object.hasOwn(catalog.body.banks[0],'trial_ciphertext'),false);
+  const first=await trial(undefined);
+  assert.equal(first.status,200);
+  assert.equal(first.body.payload.questions.length,30);
+  assert.equal(new Set(first.body.payload.questions.map(q=>q.id)).size,30);
+  assert.deepEqual([...new Set(first.body.payload.questions.map(q=>q.lectureId))].sort(),[1,2,3]);
+  assert.equal(first.body.payload.questions.filter(q=>q.lectureId===1).length,20);
+  assert.deepEqual((await trial(2)).body.payload,first.body.payload);
+  assert.equal((await f.readSession(2)).response.status,404);
+  assert.equal((await set(1,{...listing,listed:false,trialEnabled:false})).status,200);
+  assert.equal((await trial(undefined)).status,404);
+  {const hidden=await f.call('GET','/api/private-banks/catalog',undefined);assert.equal(hidden.status,200);assert.deepEqual(hidden.body.banks,[]);}
+  payload.questions.reverse();
+  const revised={...body,version:3,crypto:await encryptPrivateBankPayload(payload,'alpha',3,f.publicJwk)};
+  assert.equal((await f.call('PUT','/api/private-banks/:bankId',1,{params:{bankId:'alpha'},body:revised})).status,200);
+  assert.equal((await set(1,listing)).status,200);
+  assert.deepEqual((await trial(3)).body.payload,first.body.payload);
+  assert.equal(f.sqlite.prepare('SELECT trial_count FROM PrivateBankListings').get().trial_count,30);
+  f.sqlite.close();
+});
+
+test('永久不限人数静态共享码不受动态码刷新影响，重复兑换和创建者不消耗额度',async()=>{
+  const f=await fixture();await f.createBank();
+  const shared=await f.createInvite('static');
+  assert.equal(shared.status,201);
+  assert.equal(shared.body.invite.maxUses,null);
+  const redeem=uid=>f.call('POST','/api/private-banks/redeem',uid,{body:{code:shared.body.code,expectedBankId:'alpha'}});
+  const owner=await redeem(1);assert.equal(owner.status,200);assert.equal(owner.body.alreadyUnlocked,true);assert.equal(owner.body.bank.owner,true);
+  await f.createInvite('dynamic');await f.createInvite('dynamic');
+  const first=await redeem(2);assert.equal(first.status,200);assert.equal(first.body.alreadyUnlocked,false);
+  const repeated=await redeem(2);assert.equal(repeated.status,200);assert.equal(repeated.body.alreadyUnlocked,true);
+  const second=await redeem(3);assert.equal(second.status,200);assert.equal(second.body.alreadyUnlocked,false);
+  const row=f.sqlite.prepare("SELECT used_count,max_uses,revoked_at FROM PrivateInviteCodes WHERE invite_type='static'").get();
+  assert.equal(row.used_count,2);assert.equal(row.max_uses,null);assert.equal(row.revoked_at,null);
+  assert.equal((await f.readSession(2)).response.status,200);
+  assert.equal((await f.readSession(3)).response.status,200);
   f.sqlite.close();
 });

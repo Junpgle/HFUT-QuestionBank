@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
+import {PrivateBankUnlockGate} from './PrivateBankUnlockGate.jsx';
 import {useModalExit} from '../utils/studyMotion';
-import { ICON_BUTTON } from './ui/styles.js';
 import {ArrowLeft,Search,X} from 'lucide-react';
 import {DashboardSearchPanel} from './DashboardSearchPanel';
 import {MemoryKeywordText} from './MemoryKeywordText';
@@ -9,7 +9,7 @@ import {getQuestionTypeLabel} from '../utils/questionType';
 import {parseFillAnswer} from '../utils/fillAnswer';
 import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
 
-const buttonClass='shrink-0 min-h-10 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold border transition-all bg-slate-50 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-blue-300 dark:hover:border-blue-800/60';
+const buttonClass='shrink-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition-all bg-slate-50 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-blue-300 dark:hover:border-blue-800/60';
 const empty=new Set();
 function Preview({question,label}){
   const answers=answerTexts(question);
@@ -28,7 +28,7 @@ function Preview({question,label}){
     {question.explanation&&<div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-sm leading-relaxed"><div className="mb-1 text-xs font-bold text-slate-500">解析</div><Markdown content={question.explanation} memoryKeywords={question.memoryKeywords}/></div>}
   </article>;
 }
-function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose}){
+function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose,onTrialUnlock}){
   const {panelRef:ref,close}=useModalExit();
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
@@ -58,10 +58,10 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
       setResults(next);
     }catch{setResults([]);}
   }
-  return <dialog ref={ref} aria-label="题库搜索与易混题对比" className="qbank-modal-panel qbank-native-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[90dvh] overflow-y-auto rounded-card bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();close(onClose);}}>
+  return <dialog ref={ref} aria-label="题库搜索与易混题对比" className="qbank-modal-panel qbank-native-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();close(onClose);}}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className={ICON_BUTTON} aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?(detail.id===current.id?'题目详情':'题目对比'):'题库搜索与易混题'}</span></div>
-      <button type="button" aria-label="关闭题库搜索" onClick={()=>close(onClose)} className={ICON_BUTTON}><X size={20}/></button>
+      <div className="flex items-center gap-2 font-bold min-w-0">{detail?<button type="button" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="返回搜索结果" onClick={()=>setDetail(null)}><ArrowLeft size={18}/></button>:<Search size={19} className="text-blue-600"/>}<span>{detail?(detail.id===current.id?'题目详情':'题目对比'):'题库搜索与易混题'}</span></div>
+      <button type="button" aria-label="关闭题库搜索" onClick={()=>close(onClose)} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
     </div>
     <div className="p-4 md:p-6">
       {detail?<div key={detail.id} className={detail.id===current.id?'animate-enter grid gap-4':'animate-enter grid md:grid-cols-2 gap-4'}><Preview question={current} label="当前题目"/>{detail.id!==current.id&&<Preview question={detail} label="对比题目"/>}</div>:<>
@@ -69,18 +69,20 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
         <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">{suggestions.some(x=>x.matched)?'优先匹配本次错选':suggestions.some(x=>x.historicalCount)?'根据历史错选推荐':'本地相似度推荐'}</span></div>
           {suggestions.length?suggestions.map(({question:q,reason,matched,historicalCount})=><button key={q.id} type="button" onClick={()=>setDetail(q)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"><div className="text-sm font-semibold line-clamp-2">{q.question}</div><div className={'mt-1 text-xs '+(matched||historicalCount?'font-semibold text-amber-700 dark:text-amber-400':'text-slate-500 dark:text-slate-400')}>{reason} · {q.category}</div></button>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
+          {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，发现更多相似题目" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'related',questionId:current.id});}}/>}
         </section>
         <DashboardSearchPanel embedded open searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={chapters} performSearch={search} searchResults={results} showSearchResults={searched} setSearchResults={setResults} setShowSearchResults={setSearched} openSearchQuestion={i=>setDetail(results[i])} favoriteIds={favoriteIds}/>
+        {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'search',keyword,filters,questionId:current.id});}}/>}
       </>}
     </div>
   </dialog>;
 }
 
-export function QuestionCompare({current,bank,privateBankProvider,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[],disabled=false}){
+export function QuestionCompare({current,bank,privateBankProvider,chapterOptions,brushedIds=empty,favoriteIds=empty,selectedIndices=[],attemptHistory=[],disabled=false,onTrialUnlock}){
   const [open,setOpen]=useState(false);
   useEffect(()=>{if(disabled)setOpen(false);},[disabled]);
   return <>
-    <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title={disabled?'作答后可搜索题库 / 对比易混题':'题库搜索 / 易混题'} disabled={disabled} className={buttonClass+' disabled:opacity-40 disabled:cursor-not-allowed'} onClick={()=>{if(!disabled)setOpen(true);}}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
-    {open&&!disabled&&<CompareDialog current={current} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
+    <button type="button" data-question-compare aria-label="题库搜索 / 易混题" title={disabled?'作答后可搜索题库 / 对比易混题':'题库搜索 / 易混题'} disabled={disabled} className={buttonClass+' min-h-9 disabled:opacity-40 disabled:cursor-not-allowed'} onClick={()=>{if(!disabled)setOpen(true);}}><Search size={15} aria-hidden="true"/><span className="hidden sm:inline">搜题</span></button>
+    {open&&!disabled&&<CompareDialog onTrialUnlock={onTrialUnlock} current={current} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={selectedIndices} attemptHistory={attemptHistory} onClose={()=>setOpen(false)}/>}
   </>;
 }

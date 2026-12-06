@@ -4,33 +4,50 @@ export const chinaDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().sl
 export function isLocalMetricsOrigin(origin){
   try{const url=new URL(origin);return ['http:','https:'].includes(url.protocol)&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&url.origin===origin;}catch{return false;}
 }
-const registeredCache=new WeakMap();
+// A D1-backed snapshot avoids per-isolate WeakMap cache misses. Refresh at most once
+// per minute globally, using a conditional UPDATE so concurrent refreshes cannot rescan.
+const ONLINE_TTL=60000;
+const onlineSelect='SELECT online_count,online_refreshed_at FROM SiteMetricTotals WHERE id=1';
+const firstRow=r=>r?.results?.[0];
+function requireTotals(row){
+  if(!row)throw Error('SiteMetricTotals missing; apply migration 0012');
+  return row;
+}
+async function resolveOnlineCount(db,row,now){
+  requireTotals(row);
+  if(Number(row.online_refreshed_at)>now-ONLINE_TTL)return Number(row.online_count);
+  const threshold=new Date(now-180000).toISOString();
+  const [,snapshot]=await db.batch([
+    db.prepare('UPDATE SiteMetricTotals SET online_count=(SELECT COUNT(*) FROM UserPresence WHERE last_seen>?),online_refreshed_at=? WHERE id=1 AND online_refreshed_at<=?').bind(threshold,now,now-ONLINE_TTL),
+    db.prepare(onlineSelect)
+  ]);
+  return Number(requireTotals(firstRow(snapshot)).online_count);
+}
+export async function readOnlineCount(db,now=Date.now()){
+  const [snapshot]=await db.batch([db.prepare(onlineSelect)]);
+  return resolveOnlineCount(db,firstRow(snapshot),now);
+}
 async function collectMetrics(db,now,visitId=null){
-  const day=chinaDay(now),threshold=new Date(now-180000).toISOString();
-  const cached=registeredCache.get(db),useCached=cached&&now<cached.until;
-  const statements=[];
+  const day=chinaDay(now),statements=[];
   if(visitId)statements.push(db.prepare('INSERT INTO SitePageViews(visit_id,day) VALUES(?,?) ON CONFLICT(visit_id) DO NOTHING').bind(visitId,day));
   const offset=statements.length;
-  // Scan one aggregate row per day, not the per-visit receipt table.
-  statements.push(db.prepare('SELECT COALESCE(SUM(page_views),0) AS total_views, COALESCE(SUM(CASE WHEN day=? THEN page_views ELSE 0 END),0) AS today_views, (SELECT value FROM SystemConfig WHERE key=\'historical_page_views_estimate\') AS historical_estimate FROM SiteDailyMetrics').bind(day),
-    db.prepare('SELECT COUNT(*) AS count FROM UserPresence WHERE last_seen>?').bind(threshold));
-  if(!useCached)statements.push(db.prepare('SELECT COUNT(*) AS count FROM Users WHERE email_verified=1'));
+  statements.push(db.prepare("SELECT t.registered_count,t.measured_page_views,t.online_count,t.online_refreshed_at,COALESCE(d.page_views,0) AS today_views,(SELECT value FROM SystemConfig WHERE key='historical_page_views_estimate') AS historical_estimate FROM SiteMetricTotals t LEFT JOIN SiteDailyMetrics d ON d.day=? WHERE t.id=1").bind(day));
   const result=await db.batch(statements);
-  const registered=useCached?cached.count:Number(result[offset+2]?.results?.[0]?.count||0);
-  if(!useCached)registeredCache.set(db,{count:registered,until:now+300000});
-  const row=result[offset]?.results?.[0]||{};
+  const row=requireTotals(firstRow(result[offset]));
   const rawEstimate=Number(row.historical_estimate??0);
   const historicalPageViewsEstimate=Number.isSafeInteger(rawEstimate)&&rawEstimate>=0?rawEstimate:0;
-  const measuredPageViews=Number(row.total_views||0);
+  const measuredPageViews=Number(row.measured_page_views);
   // Keep inferred history separate from measured page-view receipts.
-  return {day,pageViews:Number(row.today_views||0),totalPageViews:measuredPageViews+historicalPageViewsEstimate,measuredPageViews,historicalPageViewsEstimate,registeredCount:registered,onlineCount:Number(result[offset+1]?.results?.[0]?.count||0)};
+  return {day,pageViews:Number(row.today_views),totalPageViews:measuredPageViews+historicalPageViewsEstimate,measuredPageViews,historicalPageViewsEstimate,registeredCount:Number(row.registered_count),onlineCount:await resolveOnlineCount(db,row,now)};
 }
 export function recordSiteVisit(db,id,now=Date.now()){
   if(typeof id!=='string'||!uuid.test(id))return Promise.reject(Error('invalid visit id'));
   return collectMetrics(db,now,id);
 }
 export function readSiteMetrics(db,now=Date.now()){return collectMetrics(db,now);}
-export function invalidateRegisteredCount(db){registeredCache.delete(db);}
+// Existing verification/deletion/reset call sites remain compatible; SQLite triggers
+// already update the shared counter in the same transaction as the account change.
+export function invalidateRegisteredCount(_db){}
 export function registerSiteMetricsRoutes(app){
   app.get('/api/site-metrics',async c=>{
     c.header('Cache-Control','no-store');

@@ -1,3 +1,4 @@
+import {matchTrialFingerprints} from './privateBankTrialProgress.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from './questionSearch.js';
@@ -66,6 +67,7 @@ async function handle(type,bankId,payload){
   const entry=requireBank(bankId);
   const all=entry.all;
   if(type==='summary')return entry.summary;
+  if(type==='matchTrialFingerprints')return matchTrialFingerprints(entry.byId,payload.fingerprints);
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
   if(type==='getQuestions'){
     const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];

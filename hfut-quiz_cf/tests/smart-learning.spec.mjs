@@ -1272,3 +1272,32 @@ test('ordinary mobile quiz quick card synchronizes choices and is hidden in memo
   await page.goto(url+'?wide-quiz=memorize&mobile-layout=1');
   await expect(quick).toHaveCount(0);
 });
+
+test('私有题库完整速览复用目录、设置与按需正文读取，支持跨越试用题量和阅读位置记忆',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(url+'?browse=1&private-browse=1&large=1');
+  const browse=page.getByTestId('bank-browse');
+  await expect(browse).toHaveAttribute('data-private-browse','true');
+  const directory=page.locator('#browse-directory');
+  await expect(directory).toBeVisible();
+  await expect(page.locator('#browse-settings')).toBeVisible();
+  await expect(directory.getByRole('button',{name:'第 100 题',exact:true})).toHaveCount(1);
+  await expect(page.getByText('测试单选：首题',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>new Set(window.__privateBrowseReads).size)).toBeLessThan(100);
+  await directory.getByRole('spinbutton',{name:'跳转题号'}).fill('80');
+  await directory.getByRole('button',{name:'跳转',exact:true}).click();
+  await expect(page.getByText('测试题 80',{exact:true})).toBeVisible();
+  await expect(directory.getByRole('button',{name:'第 80 题',exact:true})).toHaveAttribute('aria-current','true');
+  await page.reload();
+  await expect(directory.getByRole('button',{name:/继续第 80 题/})).toBeVisible();
+  await page.getByRole('combobox',{name:'筛选题型'}).selectOption('multiple');
+  await expect(directory.getByRole('button',{name:'第 2 题',exact:true})).toHaveCount(1);
+  await expect(directory.getByRole('button',{name:'第 100 题',exact:true})).toHaveCount(0);
+  await page.setViewportSize({width:390,height:844});
+  await expect(directory).toBeHidden();
+  await page.getByRole('button',{name:'题目目录',exact:true}).click();
+  await expect(directory).toBeVisible();
+  await page.getByRole('button',{name:'关闭目录',exact:true}).click();
+  await page.getByRole('button',{name:'筛选与阅读设置',exact:true}).click();
+  await expect(page.locator('#browse-settings')).toBeVisible();
+});

@@ -1,5 +1,37 @@
 # Changelog
 
+## 5.49.1 (2026-12-06)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: 题库广场私有题库按更新时间统一排序 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/187
+* fix: 私有题库速览复用完整版阅读界面 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/188
+* fix: 补齐私有题库续学与数据报表 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/190
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.49.0...v5.49.1
+
+## 5.49.0 (2026-12-06)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 私有题库广场公开展示与固定随机试用 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/181
+* feat: 完善私有题库试用智能学习、突击与解锁衔接 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/183
+### 问题修复
+* fix: 修复 D1 字节数组导致的私有题库解密失败 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/180
+* fix: 完善静态邀请码兑换反馈与授权校验 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/184
+* fix: 精简私有题库管理界面并折叠失效邀请码 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/185
+* fix: 降低 D1 站点统计和私有题库删除读取量 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/186
+### 其他改动
+* 诊断并修复私有题库读取会话公钥异常 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/179
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.48.1...v5.49.0
+
 ## 5.48.1 (2026-12-06)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

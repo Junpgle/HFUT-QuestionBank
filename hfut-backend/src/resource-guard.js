@@ -194,7 +194,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/heartbeat',
     '/api/batchRecord'
   ]);
-  if (level >= 1 && warningPaths.has(path)) return { blocked: true, level, reason: 'optional_service' };
+  if (level >= 1 && (warningPaths.has(path) || path.startsWith('/api/private-banks'))) return { blocked: true, level, reason: 'optional_service' };
 
   const syncPaths = new Set([
     '/api/sync-all',

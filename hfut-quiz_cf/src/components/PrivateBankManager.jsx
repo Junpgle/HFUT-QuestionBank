@@ -55,6 +55,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const uploadSource=async(source,target=null)=>{
     setUploading(true);setError('');setNotice('');
     try{
+      if(new Blob([JSON.stringify(source)]).size>1_750_000)throw new Error('题库内容超过 1,750,000 字节安全上限');
       const bankId=target?.bankId||crypto.randomUUID().replace(/-/g,'');
       const version=target?Number(target.version)+1:1;
       const prepared=preparePrivateBankUpload(source,bankId);
@@ -79,7 +80,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
       const source=JSON.parse(await file.text());
       await uploadSource(source,uploadTarget);
-    }catch(err){setError(err.message||'题库文件读取失败');}
+    }catch(err){setUploadTarget(null);setError(err.message||'题库文件读取失败');}
   };
   const createFromLocal=async()=>{
     if(isGuest){requireLogin();return;}

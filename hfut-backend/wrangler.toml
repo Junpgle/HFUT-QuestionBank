@@ -43,6 +43,9 @@ namespace_id = "2026120601"
 limit = 5
 period = 60
 
+[secrets]
+required = ["QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY"]
+
 [triggers]
 crons = ["*/15 0-15 * * *", "0 16-23 * * *"]
 

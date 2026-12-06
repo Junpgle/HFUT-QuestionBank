@@ -37,7 +37,7 @@ limit = 5
 period = 60
 
 [[ratelimits]]
-name = "QBANK_PRIVATE_BANK_REDEEM_LIMIT"
+name = "QBANK_PRIVATE_BANK_WRITE_LIMIT"
 namespace_id = "2026120601"
 [ratelimits.simple]
 limit = 10

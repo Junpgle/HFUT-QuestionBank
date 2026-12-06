@@ -3,16 +3,6 @@ export function cn(...parts) {
   return parts.filter(Boolean).join(' ');
 }
 
-// 四态循环与原有顺序一致：跟随系统 → 极简日间 → 护眼夜间 → 自动切换。
-export const THEME_CYCLE = { system: 'light', light: 'dark', dark: 'auto', auto: 'system' };
-
-export const THEME_TITLES = {
-  light: '主题: 极简日间 (点击切换)',
-  dark: '主题: 护眼夜间 (点击切换)',
-  auto: '主题: 自动切换 (18:00-06:00夜间, 点击切换)',
-  system: '主题: 跟随系统 (点击切换)',
-};
-
 // 按压即反馈；主按钮在明暗两种主题下都用 blue-600 保证白字对比度不低于 4.5:1。
 const BUTTON_BASE = 'qb-press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-950';
 

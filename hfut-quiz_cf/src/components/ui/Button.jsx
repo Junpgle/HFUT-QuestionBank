@@ -1,5 +1,6 @@
-import { Clock, Monitor, Moon, Sun } from 'lucide-react';
-import { ICON_BUTTON, THEME_CYCLE, THEME_TITLES, buttonClasses, cn } from './styles.js';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Clock, Monitor, Moon, Sun } from 'lucide-react';
+import { ICON_BUTTON, buttonClasses, cn } from './styles.js';
 
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...props }) {
   return (
@@ -26,11 +27,78 @@ export function IconButton({ label, className = '', type = 'button', children, .
   );
 }
 
+const THEME_OPTIONS = [
+  {value: 'system', label: '跟随系统', hint: '与设备外观一致', Icon: Monitor},
+  {value: 'light', label: '极简日间', hint: '始终使用浅色', Icon: Sun},
+  {value: 'dark', label: '护眼夜间', hint: '始终使用深色', Icon: Moon},
+  {value: 'auto', label: '自动切换', hint: '18:00–06:00 夜间', Icon: Clock},
+];
+
+// 主题菜单：触发按钮显示当前主题的图标与名称，展开后选择模式，当前模式打勾。
 export function ThemeToggleButton({ mode, onChange }) {
-  const Icon = mode === 'light' ? Sun : mode === 'dark' ? Moon : mode === 'auto' ? Clock : Monitor;
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const current = THEME_OPTIONS.find(option => option.value === mode) || THEME_OPTIONS[0];
+  const CurrentIcon = current.Icon;
+  // 点菜单以外的地方或按 Esc 收起，Esc 后把焦点还给触发按钮。
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const onKeyDown = event => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
   return (
-    <IconButton label={THEME_TITLES[mode] || THEME_TITLES.system} onClick={() => onChange(THEME_CYCLE[mode] || 'system')}>
-      <Icon size={18} aria-hidden="true" />
-    </IconButton>
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? 'theme-menu' : undefined}
+        title={`主题：${current.label}`}
+        onClick={() => setOpen(value => !value)}
+        className={cn(
+          'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
+          open ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
+        )}
+      >
+        <CurrentIcon size={18} aria-hidden="true" />
+        <span className="sr-only">{current.label}</span>
+      </button>
+      {open && (
+        <div id="theme-menu" role="menu" aria-label="主题" className="app-menu absolute right-0 top-full z-[80] mt-2 w-48 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+          {THEME_OPTIONS.map(({value, label, hint, Icon}) => (
+            <button
+              key={value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={value === mode}
+              onClick={() => { setOpen(false); if (value !== mode) onChange(value); }}
+              className={cn(
+                'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
+                value === mode ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'text-slate-700 hover:bg-slate-900/[.05] dark:text-slate-200 dark:hover:bg-white/10',
+              )}
+            >
+              <Icon size={16} aria-hidden="true" className="shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{hint}</span>
+              </span>
+              {value === mode && <Check size={16} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

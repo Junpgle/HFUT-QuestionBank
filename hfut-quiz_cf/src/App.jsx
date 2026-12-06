@@ -72,6 +72,7 @@ import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {
     normalizeLastSession,
     shouldPersistSession,
+    LAST_SESSION_KEY_PREFIX,
     loadSubjectLastSession,
     saveSubjectLastSession,
     removeSubjectLastSession,
@@ -239,11 +240,17 @@ function App() {
     },[selectedSubject,privateSubjects,privateSubjectsLoaded]);
     // 私有题库旧版本曾写入 IndexedDB；升级后清理所有历史明文缓存。
     useEffect(()=>{
-        localforage.keys().then(keys=>Promise.all(keys.filter(key=>String(key).startsWith('hf_private_bank_v1_')).map(key=>localforage.removeItem(key)))).catch(error=>{
-            console.warn('清理旧版私有题库缓存失败',error);
+        localforage.keys().then(keys=>Promise.all(keys.filter(key=>
+            String(key).startsWith('hf_private_bank_v1_') ||
+            String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-')
+        ).map(key=>localforage.removeItem(key)))).catch(error=>{
+            console.warn('清理旧版私有题库缓存或答题会话失败',error);
         });
         try{
-            Object.keys(localStorage).filter(key=>key.startsWith('hf_private_bank_v1_')).forEach(key=>localStorage.removeItem(key));
+            Object.keys(localStorage).filter(key=>
+                key.startsWith('hf_private_bank_v1_') ||
+                key.startsWith(LAST_SESSION_KEY_PREFIX+'private-')
+            ).forEach(key=>localStorage.removeItem(key));
         }catch{}
     },[]);
     // 切换题库或账号时清空内存中的上一份题库，避免旧题库继续挂在 React 状态中。
@@ -284,6 +291,11 @@ function App() {
 
     const setSubjectLastSession = (subjectId, session) => {
         if (!subjectId) return;
+        if (String(subjectId).startsWith('private-')) {
+            removeSubjectLastSession(subjectId).catch(console.error);
+            setLastSessions(prev=>{const next={...prev};delete next[subjectId];return next;});
+            return;
+        }
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
@@ -558,11 +570,12 @@ function App() {
     const statsOwnerRef=useRef(null);
     const statsWriteRef=useRef(Promise.resolve());
     const statsKey=uid=>'app_attempt_outbox_v1:'+uid;
+    const isPrivateQuestionId=questionId=>typeof questionId==='string'&&questionId.startsWith('PRV-');
     const writeStats=(uid,add=[],ack=[])=>{
         const run=async()=>{
             const old=await localforage.getItem(statsKey(uid))||[];
             const removed=new Set(ack);
-            const merged=[...new Map([...old,...add].filter(x=>x?.attemptId&&!removed.has(x.attemptId)).map(x=>[x.attemptId,x])).values()];
+            const merged=[...new Map([...old,...add].filter(x=>x?.attemptId&&!removed.has(x.attemptId)&&!isPrivateQuestionId(x.questionId)).map(x=>[x.attemptId,x])).values()];
             await localforage.setItem(statsKey(uid),merged);
             return merged;
         };
@@ -1170,6 +1183,21 @@ function App() {
             setBankStatus('idle');
         }
     };
+    // 私有题库的题干与选项不得进入本地历史记录；清理旧版本可能留下的明文。
+    useEffect(()=>{
+        if(!hydrated)return;
+        setHistory(previous=>{
+            let changed=false;
+            const next=previous.map(item=>{
+                if(!item||!String(item.questionId||'').startsWith('PRV-'))return item;
+                if(!Object.prototype.hasOwnProperty.call(item,'questionTitle')&&!Object.prototype.hasOwnProperty.call(item,'wrongOptionTexts'))return item;
+                const {questionTitle,wrongOptionTexts,...safe}=item;
+                changed=true;
+                return safe;
+            });
+            return changed?next:previous;
+        });
+    },[hydrated]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));
@@ -1216,7 +1244,7 @@ function App() {
     useEffect(() => {
         if (!hydrated) return;
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
-        if (!targetSubjectId) return;
+        if (!targetSubjectId || String(targetSubjectId).startsWith('private-')) return;
         if (!shouldPersistSession({ mode: currentMode, questions, currentIndex, answerResults })) return;
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
@@ -2344,7 +2372,7 @@ function App() {
     };
     // ✅ 提交问题结果 (推入缓冲池，攒够 40 题随 sync-all 合并上报)
     const submitQuestionResult = async (questionId,isCorrect,questionTitle,category,userAnswer='',attemptId=crypto.randomUUID())=>{
-        if(!questionId||questionId.startsWith('custom_')||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
+        if(!questionId||questionId.startsWith('custom_')||isPrivateQuestionId(questionId)||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
         const uid=currentUser.id;
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
         if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
@@ -2360,11 +2388,11 @@ function App() {
         const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
         applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
         setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
-            id:attempt.attemptId,questionId:attempt.questionId,questionTitle:attempt.questionTitle,...hanziHistoryRevision(attempt.questionId),
+            id:attempt.attemptId,questionId:attempt.questionId,...(isPrivateQuestionId(attempt.questionId)?{}:{questionTitle:attempt.questionTitle}),...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
             ...(source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,userAnswer:attempt.userAnswer,timestamp:attempt.timestamp,
-            ...(Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
+            ...(!isPrivateQuestionId(attempt.questionId)&&Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
         },...prev]);
         if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
     };
@@ -3081,11 +3109,11 @@ function App() {
             id: crypto.randomUUID(),
             questionId: currentQ.id,
             ...hanziHistoryRevision(currentQ.id),
-            questionTitle: currentQ.question,
+            ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
             action: 'answer',
             isCorrect,
             userAnswer: answerText,
-            ...(!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
+            ...(!isPrivateQuestionId(currentQ.id)&&!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
             timestamp: new Date().toISOString(),
         }, ...prev]);
     };
@@ -3124,7 +3152,7 @@ function App() {
             id: crypto.randomUUID(),
             questionId: questions[currentIndex].id,
             ...hanziHistoryRevision(questions[currentIndex].id),
-            questionTitle: questions[currentIndex].question,
+            ...(!isPrivateQuestionId(questions[currentIndex].id)?{questionTitle:questions[currentIndex].question}:{}),
             action: 'memorize',
             timestamp: new Date().toISOString(),
         }, ...prev]);
@@ -3222,7 +3250,7 @@ function App() {
         if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
-        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),questionTitle:q.question,action:'answer',isCorrect:false,userAnswer:answer,timestamp:new Date().toISOString()},...prev]);
+        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question}:{}),action:'answer',isCorrect:false,userAnswer:answer,timestamp:new Date().toISOString()},...prev]);
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{

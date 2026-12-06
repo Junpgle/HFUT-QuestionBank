@@ -244,7 +244,8 @@ export function registerPrivateBankRoutes(app){
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
     try{
       const result=await c.env.DB.prepare(
-        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+\n        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
+        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+
+        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
         'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
         'ORDER BY b.updated_at DESC'
       ).bind(uid,uid).all();

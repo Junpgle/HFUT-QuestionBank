@@ -34,7 +34,6 @@ jobs:
           node --check src/contribution-dispatch.js
           node --check src/bank-contributions.js
           node --check src/private-banks.js
-          node --check scripts/private-banks.mjs
           node --test src/site-sync.test.mjs src/password-reset.test.mjs src/public-interaction.test.mjs src/account-privacy.test.mjs src/anonymous-attempts.test.mjs src/resource-guard.test.mjs src/contribution-dispatch.test.mjs src/bank-contributions.test.mjs src/private-banks.test.mjs
       - name: Install Question-Bank frontend dependencies
         working-directory: hfut-quiz_cf

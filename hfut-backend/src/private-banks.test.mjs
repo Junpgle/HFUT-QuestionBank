@@ -16,7 +16,7 @@ const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',impo
 async function fixture(){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
-  sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT);");
+  sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
   sqlite.exec(migration);
   const db={
@@ -221,9 +221,17 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   assert.equal((await session.decrypt(response.body)).questions[0].question,'更新后的私密题干');
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'private-alpha','owner-event','{}');
   f.sqlite.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(2,'private-alpha','grantee-event','{}');
+  const privateId='PRV-alpha-Q1';
+  for(const userId of [1,2,3])f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(userId,JSON.stringify([privateId,'L1-1']),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([privateId]),JSON.stringify([{id:'private-history',questionId:privateId,timestamp:'2026-12-06T10:00:00.000Z',isCorrect:true},{id:'public-history',questionId:'L1-1',timestamp:'2026-12-06T10:00:00.000Z'}]));
   const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
   assert.equal(deleted.status,200);
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
+  for(const userId of [1,2,3]){
+    const progress=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=?').get(userId);
+    for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?['L1-1']:[]);
+    const history=JSON.parse(progress.history);
+    assert.deepEqual(history.map(item=>item.questionId),['L1-1']);
+  }
   assert.equal((await f.readSession(1)).response.status,404);
   f.sqlite.close();
 });

@@ -227,7 +227,7 @@ async function saveBank(c,bankId,updating,parsedBody=null){
     }
     const row=await db.prepare(
         'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+
-        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
+        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.bank_id=?'
     ).bind(bankId).first();
     return send(c,{success:true,bank:bankMeta(row,uid)},updating?200:201);
   }catch(error){

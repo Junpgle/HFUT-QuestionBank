@@ -149,6 +149,12 @@ async function getAccessibleBank(db,uid,bankId){
     '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
   ).bind(bankId,uid,uid).first();
 }
+async function hasAccessibleBank(db,uid,bankId){
+  return db.prepare(
+    'SELECT 1 AS ok FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+    '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
+  ).bind(bankId,uid,uid).first();
+}
 async function getOwnedBank(db,uid,bankId){
   return db.prepare('SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1').bind(bankId,uid).first();
 }
@@ -441,9 +447,15 @@ export function registerPrivateBankRoutes(app){
       const sessionHash=await hashText(sessionId);
       const expiresAt=new Date(Date.now()+2*60_000).toISOString();
       const inserted=await db.prepare(
-        'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) VALUES(?,?,?,?) ON CONFLICT(session_id_hash) DO NOTHING'
-      ).bind(sessionHash,uid,bankId,expiresAt).run();
-      if(Number(inserted.meta?.changes)!==1)return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
+        'INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) '+
+        'SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+        '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) '+
+        'ON CONFLICT(session_id_hash) DO NOTHING'
+      ).bind(sessionHash,uid,bankId,expiresAt,bankId,uid,uid).run();
+      if(Number(inserted.meta?.changes)!==1){
+        if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
+        return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
+      }
       const version=Number(row.version)||1;
       const uploadKey=await deriveWrappingKey(privateKey,asBytes(row.upload_public_key),asBytes(row.upload_salt),uploadInfo(bankId,version));
       const rawContentKey=await crypto.subtle.decrypt(

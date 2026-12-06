@@ -36,7 +36,7 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
   useEffect(()=>{
     if(!privateBankProvider){setRemoteSuggestions([]);return;}
     let active=true;
-    privateBankProvider.related({questionId:current.id,selectedIndices,brushedIds:[...brushedIds],attemptHistory:attemptHistory.map(item=>({questionId:item.questionId,action:item.action,isCorrect:item.isCorrect,objectiveCorrect:item.objectiveCorrect,wrongOptionTexts:item.wrongOptionTexts,timestamp:item.timestamp}))})
+    privateBankProvider.related({questionId:current.id,selectedIndices,brushedIds:[...brushedIds],attemptHistory:attemptHistory.map(item=>({questionId:item.questionId,action:item.action,isCorrect:item.isCorrect,objectiveCorrect:item.objectiveCorrect,timestamp:item.timestamp}))})
       .then(rows=>{if(active)setRemoteSuggestions(rows);}).catch(()=>{if(active)setRemoteSuggestions([]);});
     return ()=>{active=false;};
   },[privateBankProvider,current.id,selectedIndices,brushedIds,attemptHistory]);

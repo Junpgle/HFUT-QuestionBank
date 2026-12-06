@@ -33,8 +33,8 @@ const bytesEqualLength=(value,length,label)=>{
 const uploadInfo=(bankId,version)=>encoder.encode('qbank-private-bank:upload:v1:'+bankId+':'+version);
 const uploadKeyAad=(bankId,version)=>encoder.encode('qbank-private-bank:upload-key:v1:'+bankId+':'+version);
 const payloadAad=(bankId,version)=>encoder.encode('qbank-private-bank:payload:v1:'+bankId+':'+version);
-const downloadInfo=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download:v1:'+bankId+':'+version+':'+sessionId);
-const downloadKeyAad=(bankId,version,sessionId)=>encoder.encode('qbank-private-bank:download-key:v1:'+bankId+':'+version+':'+sessionId);
+const downloadInfo=(bankId,version,sessionId,expiresAt)=>encoder.encode('qbank-private-bank:download:v1:'+bankId+':'+version+':'+sessionId+':'+expiresAt);
+const downloadKeyAad=(bankId,version,sessionId,expiresAt)=>encoder.encode('qbank-private-bank:download-key:v1:'+bankId+':'+version+':'+sessionId+':'+expiresAt);
 async function importServerPublicKey(jwk=SERVER_PUBLIC_KEY){
   return crypto.subtle.importKey('jwk',jwk,{name:'ECDH',namedCurve:'P-256'},false,[]);
 }
@@ -110,14 +110,16 @@ export async function createPrivateBankReadSession(bankId,serverPublicJwk=SERVER
       try{
         if(response?.sessionId!==sessionId)throw new Error('解密会话不匹配');
         const version=Number(response.version);assertVersion(version);
+        const expiresAt=Date.parse(response.expiresAt);
+        if(!Number.isFinite(expiresAt)||expiresAt<=Date.now())throw new Error('本次解密会话已过期，请重新读取题库');
         const salt=bytesEqualLength(response.wrapSalt,16,'会话盐');
         const wrapIv=bytesEqualLength(response.wrapIv,12,'密钥封装向量');
         const payloadIv=bytesEqualLength(response.payloadIv,12,'题库加密向量');
         const wrappedKey=fromBase64(response.wrappedKey);
         const ciphertext=fromBase64(response.ciphertext);
-        const wrappingKey=await deriveWrappingKey(privateKey,serverPublic,salt,downloadInfo(bankId,version,sessionId));
+        const wrappingKey=await deriveWrappingKey(privateKey,serverPublic,salt,downloadInfo(bankId,version,sessionId,response.expiresAt));
         const rawContentKey=await crypto.subtle.decrypt(
-          {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId)},
+          {name:'AES-GCM',iv:wrapIv,additionalData:downloadKeyAad(bankId,version,sessionId,response.expiresAt)},
           wrappingKey,
           wrappedKey
         );

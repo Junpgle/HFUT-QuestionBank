@@ -400,8 +400,40 @@ export const api = {
     return await this.request('/private-banks/redeem', 'POST', { code });
   },
 
-  async getPrivateBank(bankId) {
-    return await this.request('/private-banks/' + encodeURIComponent(bankId));
+  async createPrivateBank(payload) {
+    return await this.request('/private-banks', 'POST', payload);
+  },
+
+  async updatePrivateBank(bankId, payload) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId), 'PUT', payload);
+  },
+
+  async getPrivateBankSession(bankId, session) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session);
+  },
+
+  async createPrivateBankInvite(bankId, options) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/invites', 'POST', options);
+  },
+
+  async getPrivateBankInvites(bankId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/invites');
+  },
+
+  async revokePrivateBankInvite(bankId, inviteId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/invites/' + encodeURIComponent(inviteId) + '/revoke', 'POST', {});
+  },
+
+  async getPrivateBankGrants(bankId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/grants');
+  },
+
+  async revokePrivateBankGrant(bankId, userId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/grants/' + encodeURIComponent(userId), 'DELETE');
+  },
+
+  async deletePrivateBank(bankId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId), 'DELETE');
   },
 
   // 聚合同步（心跳 + 进度双向同步 + 统计 + 版本检查）

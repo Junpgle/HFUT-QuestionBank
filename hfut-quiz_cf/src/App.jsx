@@ -530,7 +530,7 @@ function App() {
         activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(active)setPrivateActiveQuestion(question);}).catch(()=>{if(active)setPrivateActiveQuestion(null);});
         return ()=>{active=false;};
     },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId]);
-    const currentQuestion=activePrivateBankProvider?(isQuestionMode?privateActiveQuestion:null):(questions[currentIndex]||null);
+    const currentQuestion=isQuestionMode?(activePrivateBankProvider?privateActiveQuestion:(questions[currentIndex]||null)):null;
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});

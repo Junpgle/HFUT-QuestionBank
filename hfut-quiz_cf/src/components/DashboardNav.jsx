@@ -34,7 +34,7 @@ function SyncStatus({ syncMsg, syncStatus }) {
 }
 
 // 课程主页导航栏右侧操作区：沿用原页头的同步状态、主题、全屏与搜索。
-export function DashboardNavActions({ syncMsg, syncStatus, themeMode, setThemeMode, currentUser, onToggleSearch }) {
+export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggleSearch }) {
   const searchGuide = useFeatureGuide('search', currentUser?.id, { autoShow: true });
   const toggleSearch = () => {
     searchGuide.dismiss();
@@ -47,8 +47,6 @@ export function DashboardNavActions({ syncMsg, syncStatus, themeMode, setThemeMo
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}
-      <ThemeToggleButton mode={themeMode} onChange={setThemeMode} />
-      <FullscreenButton className={ICON_BUTTON} size={18} />
       <div className="relative">
         <button type="button" aria-label="搜索题目" title="搜索题目" onClick={toggleSearch} className={ICON_BUTTON}>
           <Search size={18} aria-hidden="true" />

@@ -15,11 +15,9 @@ import {
   Layers3,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { api } from './api';
-import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
 import { PageHeader } from './components/layout/PageHeader';
@@ -27,12 +25,6 @@ import { Button } from './components/ui/Button.jsx';
 import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
-
-const projectLinks = [
-  { label: 'GitHub 仓库', href: 'https://github.com/Junpgle/HFUT-QuestionBank' },
-  { label: '使用指南', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/usage.md' },
-  { label: '更新日志', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/CHANGELOG.md' },
-];
 
 const features = [
   {
@@ -238,7 +230,7 @@ function ResourceStatusSection() {
         : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200';
 
   return (
-    <section aria-labelledby="resource-status-heading">
+    <section className="qbank-reveal" aria-labelledby="resource-status-heading">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading
           id="resource-status-heading"
@@ -408,21 +400,11 @@ function ResourceStatusSection() {
 
 export default function AboutPage() {
   return (
-    <AppShell
-      nav={<NavBar />}
-      footerLinks={projectLinks.map(link => ({ ...link, external: true, icon: <ExternalLink size={14} aria-hidden="true" /> }))}
-    >
+    <AppShell nav={<NavBar />}>
       <main className="flex-1">
         <PageHeader
-          meta={(
-            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-card dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              <Sparkles size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400" />
-              合工大综合刷题系统
-              <span className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs dark:bg-white/10">v{CURRENT_APP_VERSION}</span>
-            </span>
-          )}
           title="关于 Qbank"
-          subtitle="面向合工大课程的在线刷题与智能记忆学习工具。"
+          subtitle="面向合工大课程的在线刷题与智能记忆学习工具。个人非官方开源学习工具，与合肥工业大学无隶属关系。"
           actions={(
             <>
               <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('primary', 'md')}>
@@ -443,7 +425,7 @@ export default function AboutPage() {
         />
         <div className="app-container flex flex-col gap-10 pb-10 pt-6 sm:gap-14">
 
-        <section aria-labelledby="about-project-heading">
+        <section className="qbank-reveal" aria-labelledby="about-project-heading">
           <SectionHeading
             id="about-project-heading"
             title="主要功能"
@@ -461,7 +443,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="rounded-card border border-blue-200/80 bg-blue-50 p-5 sm:p-7 dark:border-blue-900/50 dark:bg-blue-950/20" aria-labelledby="answer-principle-heading">
+        <section className="qbank-reveal rounded-card border border-blue-200/80 bg-blue-50 p-5 sm:p-7 dark:border-blue-900/50 dark:bg-blue-950/20" aria-labelledby="answer-principle-heading">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
               <ShieldCheck size={22} aria-hidden="true" />
@@ -475,7 +457,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="maintainer-heading">
+        <section className="qbank-reveal" aria-labelledby="maintainer-heading">
           <SectionHeading id="maintainer-heading" title="项目维护" />
           <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="flex min-w-0 items-center gap-4">
@@ -501,7 +483,7 @@ export default function AboutPage() {
           </article>
         </section>
 
-        <section id="contributors" className="scroll-mt-24" aria-labelledby="contributors-heading">
+        <section id="contributors" className="qbank-reveal scroll-mt-24" aria-labelledby="contributors-heading">
           <SectionHeading
             id="contributors-heading"
             title="社区题库贡献者"
@@ -557,7 +539,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="upstream-heading">
+        <section className="qbank-reveal" aria-labelledby="upstream-heading">
           <SectionHeading
             id="upstream-heading"
             title="上游题库来源作者"
@@ -595,7 +577,7 @@ export default function AboutPage() {
           <ResourceStatusSection />
         </div>
 
-        <section className="rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <section className="qbank-reveal rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-7 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
               <Heart size={19} aria-hidden="true" />

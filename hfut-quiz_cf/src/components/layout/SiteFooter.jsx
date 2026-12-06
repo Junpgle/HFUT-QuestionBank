@@ -1,12 +1,12 @@
-import { BookOpen, Github } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { PrivacyLinks } from '../PrivacyLinks.jsx';
 import { cn } from '../ui/styles.js';
 
-// 首页底部原有的三个链接；隐私与账号链接由 PrivacyLinks 提供。
+// 全站统一页脚链接：四个页面用的是同一组内容，以「关于」页为准。
 const DEFAULT_LINKS = [
-  { href: '#/report', label: '数据报表' },
-  { href: '#/introduce', label: '产品介绍' },
-  { href: 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank', label: 'GitHub', external: true, icon: <Github size={14} aria-hidden="true" /> },
+  { label: 'GitHub 仓库', href: 'https://github.com/Junpgle/HFUT-QuestionBank', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
+  { label: '使用指南', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/usage.md', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
+  { label: '更新日志', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/CHANGELOG.md', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
 ];
 
 const FOOTER_LINK = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-slate-600 outline-none transition-colors hover:bg-slate-900/[.05] hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-blue-300';
@@ -28,7 +28,7 @@ export function SiteFooter({ links = DEFAULT_LINKS, account = true, linksTitle, 
         </div>
         <div className="flex min-w-0 flex-col gap-1 sm:items-end">
           {linksTitle && <p className="mb-1 text-sm font-bold text-slate-800 dark:text-slate-100">{linksTitle}</p>}
-          <nav aria-label="页脚链接" className="flex flex-wrap gap-x-1 gap-y-0">
+          {links.length > 0 && <nav aria-label="页脚链接" className="flex flex-wrap gap-x-1 gap-y-0">
             {links.map((link) => (
               <a
                 key={link.label}
@@ -41,7 +41,7 @@ export function SiteFooter({ links = DEFAULT_LINKS, account = true, linksTitle, 
                 {link.icon}
               </a>
             ))}
-          </nav>
+          </nav>}
           <PrivacyLinks account={account} className="justify-start sm:justify-end" />
         </div>
       </div>

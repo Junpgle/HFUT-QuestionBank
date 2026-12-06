@@ -55,12 +55,12 @@ async function fixture(){
     put:(path,handler)=>handlers.set('PUT '+path,handler),
     delete:(path,handler)=>handlers.set('DELETE '+path,handler)
   });
-  const call=(method,path,uid,{body=null,params={}}={})=>{
+  const call=(method,path,uid,{body=null,params={},secretKeyBinding=false}={})=>{
     const headers={};
     return handlers.get(method+' '+path)({
       env:{
         DB:db,
-        QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:secretText,
+        QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:secretKeyBinding?server.privateKey:secretText,
         QBANK_PRIVATE_BANK_WRITE_LIMIT:{limit:async()=>({success:true})}
       },
       get:()=>({id:uid}),
@@ -94,11 +94,12 @@ async function fixture(){
       body:{type,...options}
     });
   };
-  const readSession=async(uid=1)=>{
+  const readSession=async(uid=1,secretKeyBinding=false)=>{
     const session=await createPrivateBankReadSession('alpha',publicJwk);
     const response=await call('POST','/api/private-banks/:bankId/session',uid,{
       params:{bankId:'alpha'},
-      body:{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey}
+      body:{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey},
+      secretKeyBinding
     });
     return {session,response};
   };
@@ -119,7 +120,7 @@ test('题库上传后 D1 只保存密文，创建者通过一次性会话解密'
   assert.equal(listed.body.banks.length,1);
   assert.equal(listed.body.banks[0].role,'owner');
   assert.equal(normalizePrivateBankMetadata(listed.body.banks[0]).owner,true);
-  const {session,response}=await f.readSession(1);
+  const {session,response}=await f.readSession(1,true);
   assert.equal(response.status,200);
   assert.equal(response.headers['Cache-Control'],'no-store');
   const payload=await session.decrypt(response.body);

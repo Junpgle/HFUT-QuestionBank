@@ -208,7 +208,7 @@ test('创建者可以查看并撤销授权，撤销后下一次读取立即失�
   assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankSessions WHERE user_id=2 AND bank_id=\'alpha\'').get().n,0);
   const progress=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=2').get();
   for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?[otherBankId,'L1-1']:[otherBankId]);
-  assert.deepEqual(JSON.parse(progress.history),[]);
+  assert.deepEqual(JSON.parse(progress.history).map(item=>item.questionId),[otherBankId,'L1-1']);
   assert.equal((await f.readSession(2)).response.status,404);
   assert.equal((await f.readSession(1)).response.status,200);
   f.sqlite.close();
@@ -239,7 +239,7 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
   for(const userId of [1,2,3]){
     const progress=f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=?').get(userId);
-    for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?['L1-1']:[]);
+    for(const field of ['brushed_ids','wrong_ids','mastered_ids','memorized_ids','favorite_ids'])assert.deepEqual(JSON.parse(progress[field]),field==='brushed_ids'?[otherBankId,'L1-1']:[otherBankId]);
     const history=JSON.parse(progress.history);
     assert.deepEqual(history.map(item=>item.questionId),[otherBankId,'L1-1']);
   }

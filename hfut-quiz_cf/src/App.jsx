@@ -1706,10 +1706,12 @@ function App() {
             try{
                 nextWorker=createPrivateBankWorker(subject.bankId);
                 const session=await nextWorker.createReadSession();
+                if(selectedSubjectRef.current!==requestedSubjectId){nextWorker.dispose();return;}
                 const response=await api.getPrivateBankSession(subject.bankId,{
                     sessionId:session.sessionId,
                     clientPublicKey:session.clientPublicKey
                 });
+                if(selectedSubjectRef.current!==requestedSubjectId){nextWorker.dispose();return;}
                 setBankPercent(76);setBankProgress('正在独立 Worker 中重新解密完整题库…');setBankProgressIndeterminate(true);
                 const summary=await nextWorker.load(response);
                 if(selectedSubjectRef.current!==requestedSubjectId){nextWorker.dispose();return;}

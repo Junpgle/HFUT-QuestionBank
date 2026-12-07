@@ -389,6 +389,57 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           :<p className="px-3 py-4 text-center text-xs text-slate-400">{bankTab==='owned'?'还没有创建私有题库，可以从本地题库创建或上传 JSON。':'尚未解锁其他人分享的私有题库，输入邀请码即可解锁。'}</p>}
       </div>
     </div>
+    {pendingUpload&&<div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="题库更新预检">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+        <header className="shrink-0 border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0"><h3 className="text-base font-bold text-slate-800 dark:text-slate-100">更新前映射预检</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{pendingUpload.target?.name||'私有题库'} · v{pendingUpload.target?.version} → v{pendingUpload.version}</p></div>
+            <button type="button" onClick={cancelPendingUpload} disabled={uploading} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800" aria-label="关闭预检"><X size={18}/></button>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">旧版本只在独立 Worker 内解密和匹配。以下仅展示映射结果，不会把旧题库正文发送到服务器。</p>
+        </header>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              ['完全匹配',pendingUpload.report.matchedSameAnswer,'text-emerald-600 dark:text-emerald-400'],
+              ['答案修订',pendingUpload.report.matchedAnswerChanged,'text-amber-600 dark:text-amber-400'],
+              ['新增题目',pendingUpload.report.newQuestions,'text-indigo-600 dark:text-indigo-400'],
+              ['匹配歧义',pendingUpload.report.ambiguousCount,'text-red-600 dark:text-red-400'],
+              ['旧题未匹配',pendingUpload.report.removedQuestions,'text-slate-700 dark:text-slate-200'],
+              ['新题库题量',pendingUpload.report.newQuestionCount,'text-slate-700 dark:text-slate-200']
+            ].map(([label,value,color])=><div key={label} className="rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800"><p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p><p className={'mt-1 text-xl font-bold tabular-nums '+color}>{value}</p></div>)}
+          </div>
+          {(pendingUpload.report.ambiguousCount>0||pendingUpload.report.unmatchableCount>0)&&<div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+            <strong>为防止学习进度串题，本次更新已禁止提交。</strong>
+            <p className="mt-1">有 {pendingUpload.report.ambiguousCount} 道题存在重复内容导致的身份匹配歧义，另有 {pendingUpload.report.unmatchableCount} 道题无法建立有效身份。请先整理 JSON，确保重复题目可区分后重新上传。</p>
+          </div>}
+          <section className="space-y-2">
+            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">章节编号映射</h4>
+            <div className="max-h-32 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-800">
+              {pendingUpload.report.chapterMappings.map(chapter=><div key={chapter.fromId} className="flex items-center justify-between gap-2 text-[11px]"><span className="min-w-0 truncate text-slate-600 dark:text-slate-300">{chapter.oldName?chapter.oldName+' → ':''}{chapter.name}</span><span className="shrink-0 tabular-nums text-slate-500">ID {chapter.id}{chapter.reused?' · 保留':' · 新建'}</span></div>)}
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">章节同名时优先保留原 ID；章节改名时依据已匹配题目建立唯一映射；合并或拆分无法确认时使用新 ID。</p>
+          </section>
+          <section className="space-y-2">
+            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">题目映射示例（前 10 题）</h4>
+            <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              {pendingUpload.report.previewRows.map(row=><div key={row.number} className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 border-b border-slate-100 px-3 py-2 last:border-b-0 dark:border-slate-800">
+                <span className="text-[11px] text-slate-400">第 {row.number} 题</span>
+                <div className="min-w-0">
+                  <p className="break-all font-mono text-[10px] text-slate-600 dark:text-slate-300">{row.previousId||'无旧编号'} → {row.nextId}</p>
+                  <p className={'mt-0.5 text-[10px] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
+                </div>
+              </div>)}
+            </div>
+          </section>
+          {pendingUpload.report.matchedAnswerChanged>0&&<p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">答案修订的题目会保留收藏、已刷记录和历史；旧错题、掌握、背诵及连续答对状态会在用户下次打开新版本时重置。</p>}
+        </div>
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+          <button type="button" onClick={cancelPendingUpload} disabled={uploading} className="min-h-10 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300">取消更新</button>
+          <button type="button" onClick={confirmPendingUpload} disabled={uploading||pendingUpload.report.ambiguousCount>0||pendingUpload.report.unmatchableCount>0} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{uploading?<Loader2 size={14} className="animate-spin"/>:<ShieldCheck size={14}/>} {uploading?'正在加密上传…':'确认并加密更新'}</button>
+        </footer>
+      </div>
+    </div>}
     {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="私有题库管理">
       <div className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
         <header className="shrink-0 border-b border-slate-100 px-4 pt-4 dark:border-slate-800 sm:px-5">

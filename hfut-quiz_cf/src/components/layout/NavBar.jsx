@@ -286,18 +286,18 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
         {/* 左侧品牌与主导航独立成块；题库首页在品牌下方展示欢迎语和版本号。 */}
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
-          <a
-            href="#/"
-            aria-label="返回首页"
-            onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
-            className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <BookOpen size={16} aria-hidden="true" />
-            </span>
-            <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
-          </a>
-          {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
+            <a
+              href="#/"
+              aria-label="返回首页"
+              onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+              className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
+                <BookOpen size={16} aria-hidden="true" />
+              </span>
+              <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
+            </a>
+            {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
           </div>
 
           {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}

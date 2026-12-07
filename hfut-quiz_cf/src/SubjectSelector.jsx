@@ -244,7 +244,7 @@ export const SubjectSelector = ({
         return () => window.removeEventListener('keydown', onKey);
     }, [guestPrompt]);
     const [isEditingOrder, setIsEditingOrder] = useState(false);
-    // 首页标题区的站点统计：宽屏竖排在右侧，窄屏横排在标题下方。
+    // 首页标题区的站点统计：宽屏竖排在右侧，窄屏自动换行显示在标题下方。
     const homeStats = [
         {icon: User, label: '在线', value: displayOnlineCount(onlineCount ?? siteMetrics?.onlineCount), title: '最近3分钟有活动的登录账号（显示下限为1）'},
         {icon: Eye, label: '累计浏览量', value: siteMetrics?.totalPageViews ?? null, title: '自统计功能上线以来的页面浏览次数，含游客'},
@@ -423,7 +423,7 @@ export const SubjectSelector = ({
                                 </div>
                                 <p style={{'--i': 2}} className="max-w-2xl text-[17px] font-medium leading-snug text-slate-700 sm:text-xl dark:text-slate-200">{motto}</p>
                                 {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
-                                <div style={{'--i': 4}} className="stats-line no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-full sm:flex-wrap sm:px-0 xl:hidden">
+                                <div style={{'--i': 4}} className="stats-line -mx-4 flex w-[calc(100%+2rem)] flex-wrap gap-2 px-4 sm:mx-0 sm:w-full sm:px-0 xl:hidden">
                                     {homeStats.map(({icon:Icon,label,value,title})=>(
                                         <span key={label} title={title} className={pillClass}>
                                             <Icon size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>

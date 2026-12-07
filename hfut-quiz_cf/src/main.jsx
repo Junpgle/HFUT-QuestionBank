@@ -1,6 +1,8 @@
 import {FullscreenButton} from './components/FullscreenButton';
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import localforage from 'localforage';
+import { startupIntroductionDestination } from './utils/studyNavigation.js';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
@@ -26,7 +28,7 @@ if (startupUrl.searchParams.has(REFRESH_PARAM)) {
   window.history.replaceState(window.history.state, '', startupUrl.href);
 }
 
-// 根路径始终进入个人首页，游客也能看到登录、导入与题库广场入口。
+// 仅在冷启动根路径分流新游客；站内导航回首页不会再次触发。
 
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {
@@ -75,7 +77,31 @@ const prefetchRouteChunks = () => {
   else window.setTimeout(load, 1200);
 };
 
-const router = createHashRouter([
+async function startApp() {
+  // 本地数据库不可用或超时则留在首页，避免阻塞启动或误判已有记录。
+  try {
+    const currentUrl = new URL(window.location.href);
+    if (!safeMode && !currentUrl.search && ['', '#', '#/'].includes(currentUrl.hash) && !localStorage.getItem('auth_token')) {
+      let timer;
+      const destination = await Promise.race([
+        startupIntroductionDestination({
+          hash: currentUrl.hash,
+          search: currentUrl.search,
+          safeMode,
+          storage: localStorage,
+          progressStore: localforage,
+          smartStore: localforage.createInstance({ name: 'qbank-smart-learning', storeName: 'learning_v1' }),
+        }),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 1500); }),
+      ]).finally(() => clearTimeout(timer));
+      if (destination && window.location.href === currentUrl.href && !localStorage.getItem('auth_token')) {
+        currentUrl.hash = destination;
+        window.history.replaceState(window.history.state, '', currentUrl.href);
+      }
+    }
+  } catch { /* 访问本地存储失败时保留原路径 */ }
+
+  const router = createHashRouter([
   {
     element: <AppLayout />,
     errorElement: <RouteError />,
@@ -110,4 +136,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 );
 
-prefetchRouteChunks();
+  prefetchRouteChunks();
+}
+
+startApp();

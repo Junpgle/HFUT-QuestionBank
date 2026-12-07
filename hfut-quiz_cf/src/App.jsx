@@ -352,6 +352,20 @@ function App() {
     ]), [allQuestionBank,activePrivateBankSummary]);
     useEffect(() => {
         if (!nonMasteryQuestionIds.size) return;
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>{
+                const mastered=(prev.mastered||[]).filter(id=>!nonMasteryQuestionIds.has(id));
+                let correctStreaks=prev.correctStreaks||{},changed=mastered.length!==(prev.mastered||[]).length;
+                for(const id of nonMasteryQuestionIds){
+                    if(Object.prototype.hasOwnProperty.call(correctStreaks,id)){
+                        if(correctStreaks===prev.correctStreaks)correctStreaks={...correctStreaks};
+                        delete correctStreaks[id];changed=true;
+                    }
+                }
+                return changed?{...prev,mastered,correctStreaks}:prev;
+            });
+            return;
+        }
         setMasteredIds(prev => {
             const next = new Set(Array.from(prev).filter(id => !nonMasteryQuestionIds.has(id)));
             return next.size === prev.size ? prev : next;
@@ -366,7 +380,7 @@ function App() {
             }
             return next;
         });
-    }, [nonMasteryQuestionIds]);
+    }, [nonMasteryQuestionIds,activeTrialSubject]);
     // 学习数据
     // 动态计算当前选中学科下的错题数量，实现错题卡片学科隔离
     const currentWrongCount = useMemo(() => {

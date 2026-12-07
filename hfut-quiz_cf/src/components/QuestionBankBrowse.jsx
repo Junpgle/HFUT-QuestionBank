@@ -109,7 +109,7 @@ export const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,sho
   </article>;
 });
 
-// Only nearby cards hold plaintext. The full private bank remains in its Worker.
+// Only virtual rows near the viewport hold plaintext. The full private bank remains in its Worker.
 function LazyPrivateBrowseCard({row,provider,scrollRef,...cardProps}){
   const host=useRef(null);
   const [question,setQuestion]=useState(null);
@@ -329,7 +329,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       const noise=makeBrowseClipboardNoise(selection.toString().length);
       try{
         event.clipboardData?.setData('text/plain',noise);
-        event.clipboardData?.setData('text/html',noise);
+        event.clipboardData?.setData('text/html','<span>'+noise+'</span>');
       }catch{/* clipboard permissions vary by browser */}
     };
     document.addEventListener('copy',protectClipboard,true);

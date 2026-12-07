@@ -10,9 +10,9 @@ function fixture(){
 }
 test('private-bank history never persists question content locally or in the cloud progress row',async()=>{
  const {normalizeProgress}=await import('./progress-merge.js');
- const privateHistory={id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,questionTitle:'私密题干不能落盘',wrongOptionTexts:['私密选项'],userAnswer:'私密答案',category:'内部课程'};
+ const privateHistory={id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,answerRevisionVersion:3,questionTitle:'私密题干不能落盘',wrongOptionTexts:['私密选项'],userAnswer:'私密答案',category:'内部课程'};
  const normalized=normalizeProgress({history:[privateHistory]});
- assert.deepEqual(normalized.history,[{id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false}]);
+ assert.deepEqual(normalized.history,[{id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,answerRevisionVersion:3}]);
  const {db,sql}=fixture();
  sql.prepare('INSERT INTO PrivateBanks(bank_id,owner_id,is_active) VALUES(?,?,1)').run('alpha',7);
  sql.prepare('INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(7,'[]','[]','[]','[]','[]',JSON.stringify([privateHistory]),'2026-12-06T10:00:00.000Z');

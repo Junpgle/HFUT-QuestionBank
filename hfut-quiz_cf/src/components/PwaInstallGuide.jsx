@@ -77,7 +77,7 @@ export function PwaInstallGuide() {
   return (
     <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={event => { event.preventDefault(); close(); }}
-      className="qbank-modal-panel fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-card border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-6">
+      className="qbank-modal-panel fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto overscroll-contain rounded-card border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-6">
       <header className="flex items-start gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><BookOpen size={25} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">

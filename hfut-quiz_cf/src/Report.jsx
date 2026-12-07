@@ -1,6 +1,7 @@
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {StudyTimeReport} from './components/StudyTimeReport';
+import { useStudyTimeSummary } from './utils/studyTime';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
@@ -78,6 +79,7 @@ const getSubjectBadge = (questionId) => {
 function Report() {
   const [themeMode, setThemeModeState] = useState(getThemeMode());
   const [currentUser] = useState(() => api.getCurrentUser());
+  const studyTimeSummary = useStudyTimeSummary(currentUser);
 
   useEffect(() => {
     applyTheme(getThemeMode());
@@ -422,6 +424,38 @@ function Report() {
     return new Set([...remote, ...local].map(normalizeQuestionId));
   }, [data, localProgress]);
 
+  const studyTimeSubjectIds = useMemo(() => {
+    const ids = new Set();
+    Object.values(studyTimeSummary?.days || {}).forEach((day) => {
+      Object.keys(day?.subjects || {}).forEach((id) => ids.add(id));
+    });
+    return ids;
+  }, [studyTimeSummary]);
+
+  // 只保留确实存在学习记录、学习时长或本人历史贡献的课程。
+  const subjectsWithData = useMemo(() => {
+    const ids = new Set(studyTimeSubjectIds);
+    const addQuestionSubject = (questionId) => {
+      const subjectId = getQuestionSubjectId(normalizeQuestionId(questionId));
+      if (subjectId) ids.add(subjectId);
+    };
+
+    mergedHistory.forEach((record) => addQuestionSubject(record.questionId));
+    normalizedBrushed.forEach(addQuestionSubject);
+    userComments.forEach((comment) => addQuestionSubject(comment.questionId));
+    userExplList.forEach((explanation) => addQuestionSubject(explanation.questionId));
+
+    return allSubjects.filter((subject) => ids.has(subject.id));
+  }, [allSubjects, mergedHistory, normalizedBrushed, studyTimeSubjectIds, userComments, userExplList]);
+
+  useEffect(() => {
+    if (!ready || !subjectsWithData.length) return;
+    if (!subjectsWithData.some((subject) => subject.id === selectedSubject)) {
+      setSelectedSubject(subjectsWithData[0].id);
+      setSelectedDate(null);
+    }
+  }, [ready, subjectsWithData, selectedSubject]);
+
   const matchesSubject = (questionId) => {
     const qid = String(questionId || '');
     if (!currentUser&&(!selectedSubject||!selectedSubject.startsWith('custom_')))return false;
@@ -709,12 +743,12 @@ function Report() {
           <div className="text-left">
             <div className="font-bold text-slate-800 dark:text-slate-200">我的评论</div>
             <div className="text-sm text-slate-500 dark:text-slate-400">
-              {currentUser ? `共 ${userComments.length} 条` : '登录后查看'}
+              {!currentUser ? '登录后查看' : currentUser.privacy?.cloudSync ? `共 ${userComments.length} 条` : '开启云同步后查看'}
             </div>
           </div>
         </div>
         <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-          {currentUser ? userComments.length : '-'}
+          {currentUser?.privacy?.cloudSync ? userComments.length : '-'}
         </div>
       </div>
     </button>
@@ -738,12 +772,12 @@ function Report() {
           <div className="text-left">
             <div className="font-bold text-slate-800 dark:text-slate-200">我的解析</div>
             <div className="text-sm text-slate-500 dark:text-slate-400">
-              {currentUser ? `共 ${userExplList.length} 条` : '登录后查看'}
+              {!currentUser ? '登录后查看' : currentUser.privacy?.cloudSync ? `共 ${userExplList.length} 条` : '开启云同步后查看'}
             </div>
           </div>
         </div>
         <div className="text-2xl font-bold text-yellow-600 dark:text-amber-500">
-          {currentUser ? userExplList.length : '-'}
+          {currentUser?.privacy?.cloudSync ? userExplList.length : '-'}
         </div>
       </div>
     </button>
@@ -762,37 +796,19 @@ function Report() {
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {userComments.length === 0 ? <p className="text-center text-slate-400 dark:text-slate-500">暂无评论</p> : paginatedComments.map((comment) => {
-              const isEditing = editingCommentId === comment.id;
               const normId = normalizeQuestionId(comment.questionId);
               const badge = getSubjectBadge(normId);
               return (
                 <div key={comment.id} className="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-2 dark:bg-slate-950 dark:border-slate-800">
-                  <div className="flex justify-between">
-                    <p className="text-sm font-medium text-slate-700 cursor-pointer hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" onClick={() => { openQuestion(comment.questionId); setShowModal(null); }}>
-                      <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>
-                        {badge.label}
-                      </span>
+                  <div className="flex justify-between gap-3">
+                    <p className="min-w-0 text-sm font-medium text-slate-700 cursor-pointer hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" onClick={() => { openQuestion(comment.questionId); setShowModal(null); }}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
                       ID: {normId}
                     </p>
-                    <span className="text-xs text-amber-600 dark:text-amber-500">👍 {comment.likes}</span>
+                    <span className="shrink-0 text-xs text-amber-600 dark:text-amber-500">👍 {comment.likes || 0}</span>
                   </div>
-                  {isEditing ? (
-                    <div className="space-y-2">
-                      <textarea value={editingCommentContent} onChange={(e) => setEditingCommentContent(e.target.value)} className="w-full p-2 border rounded text-sm dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200" />
-                      <div className="flex justify-end gap-2 text-xs">
-                        <button onClick={() => handleUpdateComment(comment.id)} className="text-blue-600 dark:text-blue-400">保存</button>
-                        <button onClick={() => setEditingCommentId(null)} className="text-slate-500 dark:text-slate-400">取消</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex justify-between items-end">
-                      <p className="text-sm text-slate-600 dark:text-slate-300">{comment.content}</p>
-                      <div className="flex gap-2 text-xs">
-                        <button onClick={() => { setEditingCommentId(comment.id); setEditingCommentContent(comment.content); }} className="text-blue-600 dark:text-blue-400">编辑</button>
-                        <button onClick={() => handleDeleteComment(comment.id)} className="text-red-600 dark:text-red-400">删除</button>
-                      </div>
-                    </div>
-                  )}
+                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{comment.content}</p>
+                  <div className="text-xs text-slate-400 dark:text-slate-500">{formatDate(comment.createdAt)}</div>
                 </div>
               );
             })}
@@ -826,19 +842,15 @@ function Report() {
               const badge = getSubjectBadge(normId);
               return (
                 <div key={exp.id} className="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-2 dark:bg-blue-950/20 dark:border-blue-900/30">
-                  <div className="flex justify-between">
-                    <p className="text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={() => { openQuestion(exp.questionId); setShowModal(null); }}>
-                      <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>
-                        {badge.label}
-                      </span>
+                  <div className="flex justify-between gap-3">
+                    <p className="min-w-0 text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={() => { openQuestion(exp.questionId); setShowModal(null); }}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
                       ID: {normId}
                     </p>
-                    <span className="text-xs text-amber-600 dark:text-amber-500">👍 {exp.votes}</span>
+                    <span className="shrink-0 text-xs text-amber-600 dark:text-amber-500">👍 {exp.votes || 0}</span>
                   </div>
-                  <div className="text-sm text-blue-900 line-clamp-3 dark:text-blue-200"><Markdown content={exp.content} /></div>
-                  <div className="flex justify-end gap-2 text-xs">
-                    <button onClick={() => handleDeleteExplanation(exp.id)} className="text-red-600 dark:text-red-400">删除</button>
-                  </div>
+                  <div className="text-sm text-blue-900 dark:text-blue-200"><Markdown content={exp.content} /></div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500">{formatDate(exp.createdAt)}</div>
                 </div>
               );
             })}
@@ -863,7 +875,7 @@ function Report() {
     );
   }
 
-  const currentSubjectObj = allSubjects.find((sub) => sub.id === selectedSubject);
+  const currentSubjectObj = subjectsWithData.find((sub) => sub.id === selectedSubject);
 
   const activeBank = selectedSubject?.startsWith('private-')?{}:currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (customBanks[selectedSubject] || {})
@@ -905,9 +917,24 @@ function Report() {
             <StudyTimeReport user={currentUser} subjects={allSubjects}/>
           </aside>
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {renderMyCommentsSection()}
+              {renderMyExplanationsSection()}
+            </div>
+
+            {currentUser && (userComments.length > 0 || userExplList.length > 0) && (
+              <button type="button" className={buttonClasses('secondary', 'md', 'self-start')} onClick={() => {
+                const data = { comments: userComments, explanations: userExplList };
+                const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+                const a = document.createElement('a'); a.href = url; a.download = 'qbank-my-historical-contributions.json'; a.click(); URL.revokeObjectURL(url);
+              }}>下载我的历史贡献（仅本人）</button>
+            )}
+
+            {subjectsWithData.length > 0 ? (
+              <>
             {/* 学科切换 */}
             <Segmented scrollable label="学科" value={selectedSubject} onChange={(id) => { setSelectedSubject(id); setSelectedDate(null); }}
-              options={allSubjects.map((sub) => ({ value: sub.id, label: sub.shortName || sub.name, icon: <span aria-hidden="true">{sub.icon}</span> }))}/>
+              options={subjectsWithData.map((sub) => ({ value: sub.id, label: sub.shortName || sub.name, icon: <span aria-hidden="true">{sub.icon}</span> }))}/>
 
             {/* 日期选择器 */}
             <div className="space-y-2">
@@ -923,15 +950,6 @@ function Report() {
                 </div>
               </div>
             </div>
-
-            {/* 公开互动已停止；仅可下载自己的历史贡献，不公开显示。 */}
-            {currentUser && (userComments.length>0 || userExplList.length>0) && (
-              <button type="button" className={buttonClasses('secondary', 'md', 'self-start')} onClick={()=>{
-                const data={comments:userComments,explanations:userExplList};
-                const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-                const a=document.createElement('a');a.href=url;a.download='qbank-my-historical-contributions.json';a.click();URL.revokeObjectURL(url);
-              }}>下载我的历史贡献（仅本人）</button>
-            )}
 
             {/* 核心统计 */}
             <section className="rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
@@ -1008,9 +1026,17 @@ function Report() {
                 ))}
               </div>
             </section>
+              </>
+            ) : (
+              <section className="rounded-card border border-slate-200/90 bg-white p-6 text-center text-sm text-slate-500 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                暂无课程学习数据。完成答题或产生学习时长后，对应课程会显示在这里。
+              </section>
+            )}
           </div>
         </div>
       </main>
+      {showModal === 'comments' && renderCommentsModal()}
+      {showModal === 'explanations' && renderExplanationsModal()}
       {viewingQuestion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setViewingQuestion(null)}>
           <div className="bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-card p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>

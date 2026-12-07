@@ -579,7 +579,7 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 .app-nav-brand-meta { display: none; }
 @media (min-width: 1024px) {
     #app-nav-host:has(.app-nav--with-meta) { height: 76px; }
-    .app-nav--with-meta > .app-container { height: 68px; }
+    .app-nav.app-nav--with-meta > .app-container { height: 68px; }
     .app-nav--with-meta .app-nav-primary--with-meta { height: 64px; align-items: center; }
     .app-nav--with-meta .app-nav-brand--with-meta { gap: 0; }
     .app-nav--with-meta .app-nav-brand-meta { display: block; white-space: nowrap; }

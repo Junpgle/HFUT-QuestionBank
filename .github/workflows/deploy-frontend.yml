@@ -165,7 +165,7 @@ jobs:
                 import {readFileSync} from "node:fs";
                 const expected=readFileSync("hfut-quiz_cf/dist/index.html","utf8");
                 const actual=readFileSync(process.env.RUNNER_TEMP+"/qbank-domain.html","utf8");
-                const assets=[...expected.matchAll(/(?:src|href)="([^"]*assets\\/[^"]+)"/g)].map(x=>x[1]);
+                const assets=[...expected.matchAll(/(?:src|href)="([^"]*assets\/[^"]+)"/g)].map(x=>x[1]);
                 if(!assets.length || !assets.every(x=>actual.includes(x))) process.exit(1);
               '; then
                 assets_match=true
@@ -182,12 +182,12 @@ jobs:
           done
           if [ "$status" = "403" ]; then
             echo "::warning::Custom domain returned HTTP 403 to the CI client; security filtering may be involved. Production commit, domain alias and deployed assets were verified via Cloudflare and the deployment URL. Verify the custom domain in a normal browser."
-            printf '### Custom domain check\\nHTTP 403 for the CI client. Verified production deployment: %s\\nManual browser verification required.\\n' "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+            printf '### Custom domain check\nHTTP 403 for the CI client. Verified production deployment: %s\nManual browser verification required.\n' "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
           elif [ "$assets_match" = true ]; then
             echo "Custom domain returned HTTP 200 with the released assets."
           else
             echo "::warning::Custom domain returned HTTP 200 but did not serve the released assets after five checks. The production deployment URL and Cloudflare domain alias were verified separately; edge cache propagation or security filtering may be involved. Verify the custom domain in a normal browser."
-            printf '### Custom domain check\\nHTTP 200, but the released asset graph was not visible after five checks. Verified production deployment: %s\\nThis is non-blocking; manually verify the custom domain in a normal browser.\\n' "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+            printf '### Custom domain check\nHTTP 200, but the released asset graph was not visible after five checks. Verified production deployment: %s\nThis is non-blocking; manually verify the custom domain in a normal browser.\n' "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Sync production version notice to D1
         if: vars.QBANK_VERSION_CONFIG_SYNC_ENABLED == 'true'

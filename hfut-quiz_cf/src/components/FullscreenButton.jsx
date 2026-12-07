@@ -11,7 +11,7 @@ const canFullscreen=()=>Boolean(
 const defaultClass='inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-blue-400';
 const fallbackClass='fixed z-40 qbank-fixed-corner';
 
-export function FullscreenButton({className=defaultClass,size=18,withLabel=false,fallback=false}){
+export function FullscreenButton({className=defaultClass,size=18,withLabel=false,fallback=false,menuItem=false}){
   const [active,setActive]=useState(activeFullscreen);
   const [supported,setSupported]=useState(canFullscreen);
   const [pending,setPending]=useState(false);
@@ -70,8 +70,8 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
   };
   const label=active?'退出全屏':'全屏';
   return (
-    <button type="button" data-fullscreen-control={fallback?'fallback':'inline'}
-      aria-label={label} aria-pressed={active} title={supported?label:'当前浏览器不支持网页全屏'}
+    <button type="button" data-fullscreen-control={menuItem?'menu':fallback?'fallback':'inline'}
+      role={menuItem?'menuitem':undefined} aria-label={label} aria-pressed={menuItem?undefined:active} title={supported?label:'当前浏览器不支持网页全屏'}
       disabled={pending||(!supported&&!active)} aria-busy={pending} onClick={toggle}
       className={className+(fallback?' '+fallbackClass:'')+' shrink-0 disabled:opacity-40 disabled:cursor-not-allowed'}>
       {active?<Minimize size={size} aria-hidden="true" className={justToggled?'qbank-result-icon':undefined}/>:<Maximize size={size} aria-hidden="true" className={justToggled?'qbank-result-icon':undefined}/>}

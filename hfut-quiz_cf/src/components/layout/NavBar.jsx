@@ -296,7 +296,7 @@ export function NavDataMenu({ dataMenu, compact = false }) {
 export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
 
 // 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
-function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = false }) {
+function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreenInMenu = false, compact = false }) {
   const nav = useNavActions();
   const { pathname, search } = useLocation();
   const [open, setOpen] = useState(false);
@@ -348,6 +348,9 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = 
             </button>
           )}
           {extraItems}
+          {fullscreenInMenu && (
+            <FullscreenButton className={NAV_MENU_ITEM_CLASS} size={16} withLabel menuItem />
+          )}
           {showCompactActions && (
             <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
               <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -378,17 +381,15 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = 
   );
 }
 
-// 导航栏按可用宽度收纳低频入口：宽屏外露主题/GitHub，窄屏收进设置；全屏始终快捷可用。
-function NavStandardActions({ settingsItems, compact = false }) {
-  const [wide, setWide] = useState(() => (
-    typeof window !== 'undefined' &&
-    Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
+// 宽屏外露全屏、主题/GitHub；窄屏全屏与其他低频操作收进设置。
+function useNavMedia(query) {
+  const [matches, setMatches] = useState(() => (
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches)
   ));
-
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const media = window.matchMedia('(min-width: 1024px)');
-    const update = () => setWide(media.matches);
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
     update();
     if (media.addEventListener) {
       media.addEventListener('change', update);
@@ -396,14 +397,20 @@ function NavStandardActions({ settingsItems, compact = false }) {
     }
     media.addListener(update);
     return () => media.removeListener(update);
-  }, []);
+  }, [query]);
+  return matches;
+}
+
+function NavStandardActions({ settingsItems, compact = false }) {
+  const wide = useNavMedia('(min-width: 1024px)');
+  const fullscreenInline = useNavMedia('(min-width: 900px)');
 
   return (
     <>
       {wide && <NavThemeMenu compact={compact} />}
-      <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />
+      {fullscreenInline && <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />}
       {wide && <GitHubLink compact={compact} />}
-      <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} compact={compact} />
+      <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} fullscreenInMenu={!fullscreenInline} compact={compact} />
     </>
   );
 }

@@ -109,12 +109,16 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     await expect(navBar).toBeHidden();
     await expect(buttonGroup).toBeVisible();
 
-    // 手机端仅显示三个紧凑按钮，靠左排列且不产生横向溢出。
+    // 手机端全屏收纳进设置，外露按钮靠左排列且不产生横向溢出。
     await page.setViewportSize({width:390,height:844});
     await expect(buttons).toHaveCount(3);
     await expect(homeActions.getByRole('button',{name:'数据管理'})).toBeVisible();
-    await expect(homeActions.locator('[data-fullscreen-control="inline"]')).toBeVisible();
-    await expect(homeActions.getByRole('button',{name:'设置'})).toBeVisible();
+    await expect(homeActions.locator('[data-fullscreen-control="inline"]')).toHaveCount(0);
+    const mobileSettings=homeActions.getByRole('button',{name:'设置'});
+    await expect(mobileSettings).toBeVisible();
+    await mobileSettings.click();
+    await expect(homeActions.getByRole('menuitem',{name:'全屏',exact:true})).toBeVisible();
+    await mobileSettings.click();
     await expect(homeActions.locator('button[title^="主题："]')).toHaveCount(0);
     await expect(homeActions.getByRole('link',{name:'GitHub 开源仓库'})).toHaveCount(0);
     const mobile=await page.evaluate(()=>{

@@ -713,6 +713,11 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
     expect(controls.every(control=>control.height===44&&control.radius==='22px')).toBeTruthy();
   }
   await page.setViewportSize({width:768,height:844});
+  await expect(header.locator('[data-fullscreen-control="inline"]')).toHaveCount(0);
+  const settings=header.getByRole('button',{name:'设置',exact:true});
+  await settings.click();
+  await expect(header.getByRole('menuitem',{name:'全屏',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
   await toggle.click();
   const menu=header.locator('#compact-bank-navigation');
   await expect(menu.getByRole('link',{name:'首页',exact:true})).toBeVisible();
@@ -732,6 +737,9 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
   await expect(toggle).toBeHidden();
   await expect(header.getByRole('navigation',{name:'主导航'}).getByRole('link',{name:'首页',exact:true})).toBeVisible();
   await expect(bank).toBeVisible();
+  await expect(header.locator('[data-fullscreen-control="inline"]')).toBeVisible();
+  await settings.click();
+  await expect(header.getByRole('menuitem',{name:'全屏',exact:true})).toHaveCount(0);
 });
 
 test('课程页与更新弹窗共享安全区且内部内容可滚动',async({page})=>{

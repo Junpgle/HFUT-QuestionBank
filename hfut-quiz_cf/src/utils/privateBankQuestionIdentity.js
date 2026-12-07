@@ -66,57 +66,53 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
   for(const [identity,newIndices] of newGroups){
     const oldRows=oldGroups.get(identity)||[];
     if(!oldRows.length)continue;
-    const oldByAnswer=new Map(),newByAnswer=new Map();
-    for(const question of oldRows){
-      const answer=privateBankAnswerIdentity(question);
-      if(answer)addToGroup(oldByAnswer,answer,question);
-    }
-    for(const index of newIndices){
-      const answer=privateBankAnswerIdentity(incomingQuestions[index]);
-      if(answer)addToGroup(newByAnswer,answer,index);
-    }
     const usedOld=new Set(),usedNew=new Set();
-    const matchPair=(old,index,answerChanged)=>{
+    const matchPair=(old,index)=>{
       usedOld.add(old);usedNew.add(index);
       result[index]={
         previousId:old.id,
         status:'matched',
-        answerChanged,
+        answerChanged:privateBankAnswerIdentity(old)!==privateBankAnswerIdentity(incomingQuestions[index]),
         previousLectureId:Number(old.lectureId)||null,
         previousAnswerChangedAtVersion:versionOf(old)
       };
     };
-    const pairByCategory=(oldPool,newPool,answerChanged,allowDuplicatePairs)=>{
-      const oldByCategory=new Map(),newByCategory=new Map();
-      for(const question of oldPool)addToGroup(oldByCategory,normalize(question.category),question);
-      for(const index of newPool)addToGroup(newByCategory,normalize(incomingQuestions[index].category),index);
-      for(const [category,newGroup] of newByCategory){
-        const oldGroup=oldByCategory.get(category)||[];
-        if(!oldGroup.length)continue;
-        if(!allowDuplicatePairs&&(oldGroup.length!==1||newGroup.length!==1))continue;
-        oldGroup.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-        newGroup.sort((a,b)=>a-b);
-        const count=Math.min(oldGroup.length,newGroup.length);
-        for(let i=0;i<count;i++)matchPair(oldGroup[i],newGroup[i],answerChanged);
+    const pairGroups=(oldPool,newPool,keyOf)=>{
+      const oldByKey=new Map(),newByKey=new Map();
+      for(const question of oldPool)addToGroup(oldByKey,keyOf(question),question);
+      for(const index of newPool)addToGroup(newByKey,keyOf(incomingQuestions[index]),index);
+      for(const [key,newRowsForKey] of newByKey){
+        const oldRowsForKey=oldByKey.get(key)||[];
+        if(!oldRowsForKey.length)continue;
+        oldRowsForKey.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+        newRowsForKey.sort((a,b)=>a-b);
+        const count=Math.min(oldRowsForKey.length,newRowsForKey.length);
+        for(let i=0;i<count;i++)matchPair(oldRowsForKey[i],newRowsForKey[i]);
       }
     };
-    // Prefer chapter-name matches for repeated questions so a reorder cannot
-    // silently move one duplicate's learning record into another chapter.
-    for(const [answer,newRows] of newByAnswer){
-      const oldMatches=oldByAnswer.get(answer)||[];
-      pairByCategory(oldMatches,newRows,false,true);
-      const oldRemaining=oldMatches.filter(question=>!usedOld.has(question));
-      const newRemaining=newRows.filter(index=>!usedNew.has(index));
-      if(oldRemaining.length===1&&newRemaining.length===1)matchPair(oldRemaining[0],newRemaining[0],false);
-      else if(oldRemaining.length&&newRemaining.length)for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
-    }
+    // First pair exact answer revisions within the same chapter. This avoids
+    // mapping identical duplicate questions across chapters by array position.
+    pairGroups(
+      oldRows,
+      newIndices,
+      question=>JSON.stringify([privateBankAnswerIdentity(question),normalize(question.category)])
+    );
     let oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     let newRemaining=newIndices.filter(index=>!usedNew.has(index));
-    pairByCategory(oldRemaining,newRemaining,true,false);
+    // If a chapter is unchanged but the answer is corrected, chapter context
+    // can still uniquely identify the old question.
+    pairGroups(
+      oldRemaining,
+      newRemaining,
+      question=>normalize(question.category)
+    );
     oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     newRemaining=newIndices.filter(index=>!usedNew.has(index));
-    if(oldRemaining.length===1&&newRemaining.length===1)matchPair(oldRemaining[0],newRemaining[0],true);
-    else if(oldRemaining.length&&newRemaining.length)for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
+    // A single remaining pair is safe even if the chapter was renamed.
+    if(oldRemaining.length===1&&newRemaining.length===1)matchPair(oldRemaining[0],newRemaining[0]);
+    else if(oldRemaining.length&&newRemaining.length){
+      for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
+    }
   }
   return result;
 }

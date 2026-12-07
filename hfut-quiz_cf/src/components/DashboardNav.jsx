@@ -66,7 +66,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   );
 }
 
-// 页头原有的欢迎语、贡献者与版本号，改为内容区顶部的一行说明；手机上同步状态也放在这里。
+// 题库页品牌区下方的欢迎信息、贡献者与版本号；窄屏时作为独立页头行显示。
 export function DashboardMeta({ className = '', user, contributor, appVersion, syncMsg, syncStatus }) {
   const displayName = user?.username || '游客';
   return (

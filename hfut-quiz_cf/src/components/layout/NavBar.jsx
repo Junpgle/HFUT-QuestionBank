@@ -49,7 +49,7 @@ function NavTabs() {
             viewTransition
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'inline-flex h-9 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
+              'inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
               isActive
                 ? 'bg-slate-900/[.07] text-slate-950 dark:bg-white/[.12] dark:text-white'
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',

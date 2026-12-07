@@ -3981,6 +3981,7 @@ function App({active=true}) {
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
                         favoriteIds={effectiveFavoriteIds}
+                        privateBankProvider={activePrivateBankProvider}
                         mobileOnly
                     />
                     <DashboardSearchPanel
@@ -3999,6 +4000,7 @@ function App({active=true}) {
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
                         favoriteIds={effectiveFavoriteIds}
+                        privateBankProvider={activePrivateBankProvider}
                         desktopOnly
                     />
                     {activeTrialSubject&&isSearchOpen&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}

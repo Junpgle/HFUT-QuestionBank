@@ -1,9 +1,10 @@
-import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navigateStudyPage } from '../../utils/studyNavigation.js';
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, RefreshCw, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Database, Download, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, RefreshCw, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
+import { getInstallMode, openPwaInstall, subscribeInstallMode } from '../../utils/pwaInstall.js';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
 import { useNavActions } from './NavActionsContext.jsx';
@@ -298,6 +299,7 @@ export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center g
 // 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
 function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreenInMenu = false, compact = false }) {
   const nav = useNavActions();
+  const installMode = useSyncExternalStore(subscribeInstallMode, getInstallMode, getInstallMode);
   const { pathname, search } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [pathname, search]);
@@ -348,6 +350,11 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
             </button>
           )}
           {extraItems}
+          {installMode !== 'none' && (
+            <button type="button" role="menuitem" onClick={() => { close(); openPwaInstall(); }} className={NAV_MENU_ITEM_CLASS}>
+              <Download size={16} aria-hidden="true" /><span>安装 Qbank</span>
+            </button>
+          )}
           {fullscreenInMenu && (
             <FullscreenButton className={NAV_MENU_ITEM_CLASS} size={16} withLabel menuItem />
           )}

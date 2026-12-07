@@ -12,6 +12,8 @@ import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
 import {AppLayout} from './components/layout/AppLayout.jsx';
+import {PwaInstallGuide} from './components/PwaInstallGuide.jsx';
+import {initializePwaInstall} from './utils/pwaInstall.js';
 import {StudyHomeRoute} from './components/StudyRoutes.jsx';
 
 // 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
@@ -37,6 +39,7 @@ try {
 } catch {}
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
+initializePwaInstall(!preview && !safeMode);
 if (!preview && !safeMode) registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {
@@ -128,6 +131,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {safeMode && <div role="status" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs text-center p-2">安全启动模式 · 学习数据保留 · 暂不启用离线缓存 <a className="underline" href="./#/">返回普通模式</a></div>}
     <RouterProvider router={router} />
     <FullscreenButton fallback />
+    {!preview && !safeMode && <PwaInstallGuide />}
   </React.StrictMode>
 );
 

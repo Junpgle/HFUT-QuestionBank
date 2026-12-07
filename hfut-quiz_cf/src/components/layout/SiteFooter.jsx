@@ -4,6 +4,8 @@ import { cn } from '../ui/styles.js';
 
 // 全站统一页脚链接：四个页面用的是同一组内容，以「关于」页为准。
 const DEFAULT_LINKS = [
+  { label: '产品介绍', href: '#/introduce' },
+  { label: '关于 Qbank', href: '#/about' },
   { label: 'GitHub 仓库', href: 'https://github.com/Junpgle/HFUT-QuestionBank', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
   { label: '使用指南', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/usage.md', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
   { label: '更新日志', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/CHANGELOG.md', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },

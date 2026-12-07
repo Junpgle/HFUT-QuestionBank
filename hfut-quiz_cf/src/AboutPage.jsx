@@ -10,6 +10,7 @@ import {
   Code2,
   Database,
   ExternalLink,
+  ChevronDown,
   Github,
   Heart,
   Layers3,
@@ -18,10 +19,9 @@ import {
   Users,
 } from 'lucide-react';
 import { api } from './api';
+import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
-import { PageHeader } from './components/layout/PageHeader';
-import { Button } from './components/ui/Button.jsx';
 import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
@@ -29,27 +29,31 @@ import { groupCommunityContributors, summarizeCommunityBanks } from './utils/com
 const features = [
   {
     icon: Brain,
-    title: '智能记忆学习',
-    description: '考试计划、主动回忆与间隔复习。',
-    tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
+    title: '智能学习',
+    description: '根据考试日期制定每日学习计划，通过主动回忆、间隔复习与考前突击，把精力用在尚未掌握的题目上。',
+    tone: 'bg-blue-600 text-white',
+    detail: ['考试计划', '间隔复习', '无限突击'],
   },
   {
     icon: BookOpen,
-    title: '多模式题目练习',
-    description: '刷题、背题、错题与收藏。',
-    tone: 'bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
+    title: '自在练习',
+    description: '顺序练习、背题、错题攻坚与题库搜索，按自己的节奏复习。',
+    tone: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    detail: ['多模式练习', 'AI 解析'],
   },
   {
     icon: Layers3,
-    title: '开放题库与自定义导入',
-    description: '题库广场、个人题库及 Qbank Collector。',
-    tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+    title: '开放题库',
+    description: '在题库广场发现公开题库，也可导入、投稿或通过邀请码分享私有题库。',
+    tone: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    detail: ['题库广场', '自定义导入', '私有题库'],
   },
   {
     icon: ShieldCheck,
-    title: '本地优先与可选同步',
-    description: '本地学习与跨设备进度同步。',
-    tone: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+    title: '本地优先',
+    description: '学习记录可保存在本地，按需开启云同步，跨设备继续学习。',
+    tone: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    detail: ['本地学习', '可选云同步'],
   },
 ];
 
@@ -182,10 +186,11 @@ function formatBeijingTime(value) {
   }).format(date);
 }
 
-function SectionHeading({ title, id }) {
+function SectionHeading({ title, id, description }) {
   return (
-    <div className="mb-5 sm:mb-6">
-      <h2 id={id} className="text-xl font-semibold tracking-[-0.01em] text-slate-950 dark:text-slate-50 sm:text-2xl">{title}</h2>
+    <div className="min-w-0">
+      <h2 id={id} className="text-xl font-bold tracking-tight text-slate-950 dark:text-slate-50 sm:text-2xl">{title}</h2>
+      {description && <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>}
     </div>
   );
 }
@@ -231,16 +236,17 @@ function ResourceStatusSection() {
 
   return (
     <section className="qbank-reveal" aria-labelledby="resource-status-heading">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <SectionHeading
           id="resource-status-heading"
           title="后端资源状态"
+          description="公开监控用量与自动保护策略，了解当前服务情况。"
         />
         <button
           type="button"
           onClick={refreshResourceStatus}
           disabled={resourceLoading}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-600 disabled:cursor-wait disabled:opacity-60 sm:mb-8 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-400"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-600 disabled:cursor-wait disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-400"
         >
           <RefreshCw size={15} className={resourceLoading ? 'animate-spin' : ''} aria-hidden="true" />
           重新读取
@@ -256,7 +262,7 @@ function ResourceStatusSection() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <span className={'inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-extrabold ' + levelTone}>
-                <span className="font-mono">L{level}</span>
+                <span className="font-mono">{resourceStatus ? "L" + level : "—"}</span>
                 {monitorReady ? currentLevel.label : resourceStatus ? '监控未就绪 · ' + currentLevel.label : '状态未知'}
               </span>
               {resourceStatus?.stale && (
@@ -275,6 +281,8 @@ function ResourceStatusSection() {
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                 读取失败，显示上次监控快照。
               </p>
+            ) : resourceLoading && !resourceStatus ? (
+              <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">正在读取最近一次监控快照…</p>
             ) : !monitorReady ? (
               <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                 监控暂不可用，按保守保护等级展示。
@@ -375,7 +383,7 @@ function ResourceStatusSection() {
 
       <div className="mt-5">
         <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-slate-100">资源保护等级与影响</h3>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
           {RESOURCE_LEVELS.map(item => {
             const active = !!resourceStatus && level === item.level && (monitorReady || level > 0);
             return (
@@ -402,48 +410,70 @@ export default function AboutPage() {
   return (
     <AppShell nav={<NavBar />}>
       <main className="flex-1">
-        <PageHeader
-          title="关于 Qbank"
-          subtitle="面向合工大课程的在线刷题与智能记忆学习工具。个人非官方开源学习工具，与合肥工业大学无隶属关系。"
-          actions={(
-            <>
-              <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('primary', 'md')}>
-                <Github size={17} aria-hidden="true" />
-                GitHub 开源仓库
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-              <Button onClick={() => document.getElementById('contributors')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                <Heart size={16} aria-hidden="true" />
-                致谢贡献者
-              </Button>
-              <Button onClick={() => document.getElementById('resource-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                <Activity size={16} aria-hidden="true" />
-                运行状态
-              </Button>
-            </>
-          )}
-        />
-        <div className="app-container flex flex-col gap-10 pb-10 pt-6 sm:gap-14">
-
-        <section className="qbank-reveal" aria-labelledby="about-project-heading">
-          <SectionHeading
-            id="about-project-heading"
-            title="主要功能"
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            {features.map(({ icon: Icon, title, description, tone }) => (
-              <article key={title} className="rounded-card border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900">
-                <div className={'mb-4 flex h-11 w-11 items-center justify-center rounded-xl ' + tone}>
-                  <Icon size={21} aria-hidden="true" />
+        <div className="app-container flex flex-col gap-8 pb-10 pt-5 sm:gap-12 sm:pt-9">
+          <section aria-labelledby="about-title" className="app-rise relative isolate overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 p-5 shadow-card sm:p-8 lg:p-10 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-36 -z-10 h-96 w-96 rounded-full bg-blue-400/10 blur-3xl dark:bg-blue-500/15" />
+            <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-10">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-16 sm:w-16">
+                    <BookOpen size={30} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">开源学习工具</p>
+                    <h1 id="about-title" className="text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl dark:text-slate-50">关于 Qbank</h1>
+                  </div>
+                  <span className="rounded-md bg-slate-900/[.06] px-2 py-1 font-mono text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">v{CURRENT_APP_VERSION}</span>
                 </div>
-                <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{title}</h3>
-                <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">{description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+                <p className="mt-6 text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">让每一次复习，<br className="hidden sm:block" />都更接近真正掌握。</p>
+                <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">从整理题库到智能记忆学习，Qbank 希望让合工大同学更方便地发现、练习与分享学习资料，把时间留给真正需要复习的知识。</p>
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <a href="#/" className={buttonClasses('primary', 'md')}><BookOpen size={16} aria-hidden="true" />开始学习<ArrowUpRight size={14} aria-hidden="true" /></a>
+                  <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'md')}><Github size={17} aria-hidden="true" />GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
+                </div>
+                <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
+              </div>
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white/80 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-slate-900/70">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200"><Users size={17} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />社区共建</div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                    <p className="text-2xl font-bold tracking-tight tabular-nums text-slate-950 dark:text-slate-50">{formatCount(communitySummary.bankCount)}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">套社区题库</p>
+                  </div>
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                    <p className="text-2xl font-bold tracking-tight tabular-nums text-slate-950 dark:text-slate-50">{formatCount(communitySummary.questionCount)}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">道社区题目</p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">感谢 {communityContributors.length} 位社区题库贡献者（不含维护者）与每一位参与者。</p>
+                <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-800">
+                  <button type="button" className={buttonClasses('ghost', 'sm', 'min-w-0 !px-1')} onClick={() => document.getElementById('contributors')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Heart aria-hidden="true" />贡献者<ChevronDown aria-hidden="true" /></button>
+                  <button type="button" className={buttonClasses('ghost', 'sm', 'min-w-0 !px-1')} onClick={() => document.getElementById('resource-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Activity aria-hidden="true" />运行状态<ChevronDown aria-hidden="true" /></button>
+                </div>
+              </div>
+            </div>
+          </section>
 
-        <section className="qbank-reveal rounded-card border border-blue-200/80 bg-blue-50 p-5 sm:p-7 dark:border-blue-900/50 dark:bg-blue-950/20" aria-labelledby="answer-principle-heading">
+          <section className="qbank-reveal space-y-4" aria-labelledby="about-project-heading">
+            <SectionHeading id="about-project-heading" title="为学习而设计" description="从找到题库，到把知识真正记住。" />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, description, tone, detail }, index) => (
+                <article key={title} className={'flex min-w-0 flex-col justify-between gap-4 rounded-card border p-5 shadow-card sm:p-6 ' + (index === 0 ? 'border-blue-200 bg-gradient-to-br from-blue-50 to-white sm:col-span-2 lg:col-span-1 lg:row-span-2 dark:border-blue-900/70 dark:from-blue-950/45 dark:to-slate-900' : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900') + (index === 3 ? ' lg:col-span-2' : '')}>
+                  <div>
+                    <div className={'mb-4 flex h-11 w-11 items-center justify-center rounded-xl ' + tone}><Icon size={22} aria-hidden="true" /></div>
+                    <h3 className={'font-bold tracking-tight text-slate-950 dark:text-slate-50 ' + (index === 0 ? 'text-2xl sm:text-3xl' : 'text-lg')}>{title}</h3>
+                    <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">{description}</p>
+                  </div>
+                  {index === 0 && <div aria-hidden="true" className="my-2 grid gap-2">
+                    {['学习新题', '主动回忆', '间隔复习'].map((step, i) => <div key={step} className="flex items-center gap-3 rounded-xl border border-blue-100 bg-white/80 p-3 dark:border-blue-900/70 dark:bg-slate-900/60"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">{i + 1}</span><span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{step}</span>{i < 2 && <ChevronDown size={16} className="ml-auto text-blue-400" />}</div>)}
+                  </div>}
+                  <div className="flex flex-wrap gap-1.5">{detail.map(item => <span key={item} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{item}</span>)}</div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+        <section className="qbank-reveal rounded-card border border-slate-200/80 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="answer-principle-heading">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
               <ShieldCheck size={22} aria-hidden="true" />
@@ -457,8 +487,8 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="qbank-reveal" aria-labelledby="maintainer-heading">
-          <SectionHeading id="maintainer-heading" title="项目维护" />
+        <section className="qbank-reveal space-y-4" aria-labelledby="maintainer-heading">
+          <SectionHeading id="maintainer-heading" title="项目维护" description="由学生发起、开发与维护的开源项目。" />
           <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="flex min-w-0 items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white dark:bg-slate-700">
@@ -483,37 +513,23 @@ export default function AboutPage() {
           </article>
         </section>
 
-        <section id="contributors" className="qbank-reveal scroll-mt-24" aria-labelledby="contributors-heading">
+        <section id="contributors" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="contributors-heading">
           <SectionHeading
             id="contributors-heading"
             title="社区题库贡献者"
+            description="每一份题库背后，都有同学的整理、校对与分享。"
           />
-          <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{communitySummary.bankCount}</p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">套已收录题库</p>
-            </div>
-            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatCount(communitySummary.questionCount)}</p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">道社区题目</p>
-            </div>
-            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{communityContributors.length}</p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">位社区贡献者（不含维护者）</p>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {communityContributors.map(contributor => {
               const profileUrl = communityProfileUrls[contributor.displayName];
               return (
-                <article key={contributor.displayName} className="flex h-full flex-col rounded-card border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                <article key={contributor.displayName} className="flex min-w-0 flex-col rounded-card border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
-                      <Users size={20} aria-hidden="true" />
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300" aria-hidden="true">
+                      {Array.from(contributor.displayName.trim())[0]?.toLocaleUpperCase() || "?"}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-extrabold text-slate-950 dark:text-slate-50">{contributor.displayName}</h3>
+                      <h3 className="break-words text-base font-bold text-slate-950 dark:text-slate-50">{contributor.displayName}</h3>
                       {profileUrl ? (
                         <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
                           GitHub 主页 <ExternalLink size={11} aria-hidden="true" />
@@ -525,30 +541,34 @@ export default function AboutPage() {
                     <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{contributor.banks.length} 套题库</span>
                     <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{formatCount(contributor.questionCount)} 题</span>
                   </div>
-                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <details className="group mt-3 border-t border-slate-100 pt-2 dark:border-slate-800">
+                    <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden">查看贡献题库<ChevronDown size={15} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+                    <div className="mt-1 space-y-1">
                     {contributor.banks.map(bank => (
                       <a key={bank.id} href={communityBankUrl(bank.file)} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 rounded-lg px-2 py-2 text-xs transition-colors hover:bg-blue-50 dark:hover:bg-blue-950/30">
                         <span className="min-w-0 font-medium leading-5 text-slate-700 dark:text-slate-200">{bank.name}</span>
                         <span className="shrink-0 whitespace-nowrap tabular-nums text-slate-400">{formatCount(bank.questionCount)} 题</span>
                       </a>
                     ))}
-                  </div>
+                    </div>
+                  </details>
                 </article>
               );
             })}
           </div>
         </section>
 
-        <section className="qbank-reveal" aria-labelledby="upstream-heading">
+        <section className="qbank-reveal space-y-4" aria-labelledby="upstream-heading">
           <SectionHeading
             id="upstream-heading"
             title="上游题库来源作者"
+            description="感谢提供原始资料与题库修订的作者，保留来源和署名。"
           />
           <div className="grid gap-3 md:grid-cols-2">
             {upstreamSourceAuthors.map(author => (
-              <article key={author.displayName} className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/85">
+              <article key={author.displayName} className="rounded-card border border-slate-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-slate-700">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                     <Github size={20} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -577,7 +597,7 @@ export default function AboutPage() {
           <ResourceStatusSection />
         </div>
 
-        <section className="qbank-reveal rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <section className="qbank-reveal rounded-card border border-blue-100 bg-blue-50/70 p-5 sm:p-7 dark:border-blue-900/40 dark:bg-blue-950/25">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
               <Heart size={19} aria-hidden="true" />

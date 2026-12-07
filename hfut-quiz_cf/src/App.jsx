@@ -2522,12 +2522,16 @@ function App() {
                 scheduleLearningSync(currentUser,pending.subjectId).catch(()=>{});
                 if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
                 setBrushedIds(prev=>new Set([...prev,...progress.brushed]));
-                setWrongIds(prev=>new Set([...prev,...progress.wrong]));
+                setWrongIds(prev=>new Set([...prev,...progress.wrong.filter(id=>!progress.mastered.includes(id))]));
+                setFavoriteIds(prev=>new Set([...prev,...progress.favorites]));
+                setMasteredIds(prev=>new Set([...prev,...progress.mastered.filter(id=>!nonMasteryQuestionIds.has(id))]));
+                setMemorizedIds(prev=>new Set([...prev,...progress.memorized]));
+                setCorrectStreaks(prev=>({...prev,...Object.fromEntries(Object.entries(progress.correctStreaks).filter(([id])=>!nonMasteryQuestionIds.has(id)))}));
             }
             if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
             if(pending.mode==='search'){
                 const filters=pending.filters||{lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false};
-                const results=await provider.search({keyword:pending.keyword||'',filters,brushedIds:[...new Set([...brushedIds,...progress.brushed])],favoriteIds:[...favoriteIds]});
+                const results=await provider.search({keyword:pending.keyword||'',filters,brushedIds:[...new Set([...brushedIds,...progress.brushed])],favoriteIds:[...new Set([...favoriteIds,...progress.favorites])]});
                 if(cancelled)return;
                 setSearchKeyword(pending.keyword||'');setSearchFilters(filters);setIsSearchOpen(true);setSearchResults(results);setShowSearchResults(true);
             }else if(pending.mode==='smart-learning'){

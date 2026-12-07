@@ -296,7 +296,10 @@ function App() {
     const updateTrialProgress=mutate=>{
         setTrialProgress(previous=>{
             const next=typeof mutate==='function'?mutate(previous||emptyPrivateBankTrialProgress()):mutate;
-            if(activeTrialSubject)writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,next);
+            if(activeTrialSubject){
+                writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,next);
+                if(currentUser?.id)writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+            }
             return next;
         });
     };
@@ -3559,6 +3562,7 @@ function App() {
             trialCount:rows.length
         };
         const localProgress=writePrivateBankTrialProgress(bank.bankId,currentUser?.id,progress||readPrivateBankTrialProgress(bank.bankId,currentUser?.id));
+        if(currentUser?.id)writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
         trialCurrentQuestionIdRef.current=null;
         setTrialSubject(subject);setTrialProgress(localProgress);setShowTrialUnlock(false);setTrialUnlockContext(null);
         runTransition(()=>{
@@ -4304,6 +4308,7 @@ function App() {
                 onUnlock={resumeTrialAfterUnlock}
                 unlockOnly
                 initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
+                initialProgress={trialProgress}
                 initialContext={trialUnlockContext}
             />}
             <AutoMasterNoticeToast

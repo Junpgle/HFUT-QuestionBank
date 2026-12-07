@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, Info, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
@@ -11,10 +11,10 @@ import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.
 export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
 // 导航页签：手机上用更短的写法，保证单行排下。
 const TABS = [
-  { to: '#/', label: '题库' },
-  { to: '#/report', label: '数据' },
-  { to: '#/account', label: '账号' },
-  { to: '#/about', label: '关于' },
+  { to: '#/', label: '题库', icon: BookOpen },
+  { to: '#/report', label: '数据', icon: Database },
+  { to: '#/account', label: '账号', icon: KeyRound },
+  { to: '#/about', label: '关于', icon: Info },
 ];
 
 const CRUMB_BUTTON = 'qb-press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white';
@@ -36,10 +36,10 @@ function useNavPlacement(anchorRef, threshold = 100) {
           window.getComputedStyle(document.documentElement).getPropertyValue('--qbank-safe-top'),
         ) || 0;
         const floating = rect.bottom <= safeTop + 1;
-        const top = floating ? safeTop : rect.top;
+        // 完整导航始终固定在安全区顶部；按钮仍在视口内时只显示页面内的独立导航按钮。
+        const top = safeTop;
         setPlacement(current => (
-          current.ready && current.floating === floating &&
-          current.top !== null && Math.abs(current.top - top) < 0.5
+          current.ready && current.floating === floating && current.top === top
             ? current
             : { top, floating, ready: true }
         ));
@@ -63,9 +63,9 @@ function useNavPlacement(anchorRef, threshold = 100) {
     viewport.addEventListener('scroll', scheduleMeasure, { passive: true });
     window.addEventListener('resize', scheduleMeasure);
     let observer;
-    if (anchorRef?.current?.parentElement && typeof ResizeObserver !== 'undefined') {
+    if (anchorRef?.current && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(scheduleMeasure);
-      observer.observe(anchorRef.current.parentElement);
+      observer.observe(anchorRef.current);
     }
     return () => {
       viewport.removeEventListener('scroll', scheduleMeasure);
@@ -75,6 +75,38 @@ function useNavPlacement(anchorRef, threshold = 100) {
     };
   }, [anchorRef, threshold]);
   return placement;
+}
+
+function HomeNavButtons({ anchorRef }) {
+  const { pathname } = useLocation();
+  const active = `#${pathname === '/' ? '/' : pathname}`;
+  return (
+    <div ref={anchorRef} data-home-nav-buttons className="app-container py-3 sm:py-4">
+      <nav aria-label="首页快捷导航" className="grid grid-cols-4 gap-1.5 sm:gap-3">
+        {TABS.map((tab) => {
+          const isActive = tab.to === active;
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to.replace(/^#/, '')}
+              viewTransition
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'qb-press inline-flex h-12 min-w-0 items-center justify-center gap-1 rounded-xl border px-1 text-xs font-semibold shadow-card outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:gap-2 sm:px-4 sm:text-sm',
+                isActive
+                  ? 'border-blue-600 bg-blue-600 text-white shadow-[0_6px_16px_rgb(37_99_235/0.18)] hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600'
+                  : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
+              )}
+            >
+              <Icon size={16} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
 }
 
 function NavTabs() {
@@ -316,9 +348,7 @@ export function NavBar({ floatingAfterAnchor = false, ...props }) {
   const anchorRef = useRef(null);
   return (
     <>
-      {floatingAfterAnchor && (
-        <div ref={anchorRef} data-app-nav-anchor className="app-nav-anchor" aria-hidden="true" />
-      )}
+      {floatingAfterAnchor && <HomeNavButtons anchorRef={anchorRef} />}
       <NavPortal>
         <NavBarContent {...props} anchorRef={floatingAfterAnchor ? anchorRef : null} />
       </NavPortal>
@@ -332,7 +362,7 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
   const isDetail = Boolean(back || title);
   const navStyle = anchorRef ? {
     '--app-nav-top': `${placement.top ?? 0}px`,
-    visibility: placement.ready ? 'visible' : 'hidden',
+    visibility: placement.ready && placement.floating ? 'visible' : 'hidden',
   } : undefined;
   return (
     <header data-app-nav data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')} style={navStyle}>

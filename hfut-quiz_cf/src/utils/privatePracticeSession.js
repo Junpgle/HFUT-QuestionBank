@@ -4,7 +4,7 @@ const key=(userId,subjectId)=>PREFIX+encodeURIComponent(String(userId))+':'+enco
 // Only persist question IDs and numeric option indices, never question text or typed answers.
 export function sanitizePrivatePractice(raw,subjectId,version){
   if(!raw||!subjectId?.startsWith('private-')||!modes.has(raw.mode)||!Number.isSafeInteger(raw.currentIndex)||!Array.isArray(raw.questions)||raw.currentIndex<0||raw.currentIndex>=raw.questions.length)return null;
-  if(raw.subjectId!==subjectId||!Number.isSafeInteger(Number(raw.version))||Number(raw.version)<1||!Number.isSafeInteger(Number(version))||Number(version)<1)return null;
+  if(raw.subjectId!==subjectId||!Number.isSafeInteger(Number(raw.version))||Number(raw.version)<1||!Number.isSafeInteger(Number(version))||Number(version)<1||Number(raw.version)>Number(version))return null;
   const prefix='PRV-'+subjectId.slice(8)+'-Q';
   const ids=raw.questions.map(q=>q?.id);
   if(ids.some(id=>typeof id!=='string'||!id.startsWith(prefix)||! /^[1-9][0-9]*$/.test(id.slice(prefix.length)))||new Set(ids).size!==ids.length)return null;

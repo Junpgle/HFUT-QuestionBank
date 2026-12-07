@@ -73,6 +73,13 @@ async function handle(type,bankId,payload){
     const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];
     return ids.map(id=>entry.byId.get(id)).filter(Boolean);
   }
+  if(type==='getQuestionSummaries'){
+    const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,100):[];
+    return ids.map(id=>{
+      const question=entry.byId.get(id);
+      return question?{id:question.id,question:question.question,category:question.category,lectureId:question.lectureId}:null;
+    }).filter(Boolean);
+  }
   if(type==='selectQuiz'){
     let source=all;
     const config=payload.config||{};

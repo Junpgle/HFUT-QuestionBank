@@ -3752,26 +3752,19 @@ function App({active=true}) {
         <div className="flex h-full flex-col">
             <PageNav
                 layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
-                brandMeta={
-                    <DashboardMeta className="text-xs leading-4" user={currentUser} contributor={currentSubject?.contributor} />
-                }
-                title={
-                    <>
-                        <h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">{currentSubject?.shortName || currentSubject?.name || '刷题系统'}</h1>
-                        <Button variant="secondary" size="sm" onClick={switchSubject}>切换</Button>
-                    </>
-                }
+                currentBank={{
+                    name: currentSubject?.shortName || currentSubject?.name || '刷题系统',
+                    fullName: currentSubject?.name,
+                    onSwitch: switchSubject,
+                }}
                 actions={<DashboardNavActions syncMsg={syncMsg} syncStatus={syncStatus} themeMode={themeMode} setThemeMode={setThemeMode} currentUser={currentUser} onToggleSearch={() => setIsSearchOpen(!isSearchOpen)} />}
             />
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <div className="lg:hidden">
-                    <div className="flex items-center justify-between gap-2 px-3 pt-3">
-                        <h1 className="min-w-0 truncate text-lg font-semibold">{currentSubject?.shortName || currentSubject?.name || '刷题系统'}</h1>
-                        <Button variant="secondary" size="sm" onClick={switchSubject}>切换</Button>
-                    </div>
-                    <DashboardMeta className="mt-2 mb-4 pl-3" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                <div className="mb-3 shrink-0">
+                    <h1 className="sr-only">{currentSubject?.name || currentSubject?.shortName || '刷题系统'}</h1>
+                    <DashboardMeta user={currentUser} contributor={currentSubject?.contributor} syncMsg={syncMsg} syncStatus={syncStatus} />
                 </div>
             }
             searchPanel={

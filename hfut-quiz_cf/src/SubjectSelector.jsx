@@ -308,8 +308,8 @@ export const SubjectSelector = ({
                 <main className="flex-1">
                     {/* Hero：状态、标识、格言与站点统计，之后直接进入提醒与题库列表。 */}
                     <section data-home-hero className="relative">
-                        {/* 向上延伸到导航栏后面（54px 留白），避免顶部出现一条换色的横带。 */}
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[54px] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
+                        {/* 向上延伸至统一导航占位，避免顶部出现换色横带。 */}
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(-1*var(--qbank-nav-offset))] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
                         <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
                             <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                             <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">

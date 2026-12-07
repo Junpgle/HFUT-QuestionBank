@@ -118,7 +118,7 @@ function ToolbarFixture(){
 function DashboardFixture(){
   const [show,setShow]=useState(false);
   return <HashRouter><div className="flex h-full flex-col">
-    <NavBar fullscreen={false} title={<><h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">测试课程</h1><Button variant="secondary" size="sm">切换</Button></>}
+    <NavBar fullscreen={false} activeTab="/square" currentBank={{name:'测试课程',fullName:'测试课程完整名称',onSwitch:()=>{}}}
       actions={<DashboardNavActions currentUser={{username:'测试用户'}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>}/>
     <div className="min-h-0 flex-1">
     <DashboardPage>

@@ -7,6 +7,11 @@
 /* 全站唯一安全区：系统栏留在应用滚动视口之外，路由不再重复扣除。
    CSS 变量也供固定控件、原生顶层弹窗及自动化测试使用。 */
 :root {
+    /* 全局悬浮顶栏的统一几何尺寸，内外圆角保持同心。 */
+    --qbank-nav-control: 44px;
+    --qbank-nav-inset: 3px;
+    --qbank-nav-height: calc(var(--qbank-nav-control) + var(--qbank-nav-inset) + var(--qbank-nav-inset) + 2px);
+    --qbank-nav-offset: calc(8px + var(--qbank-nav-height));
     --qbank-motion-press: 100ms;
     --qbank-motion-feedback: 160ms;
     --qbank-motion-content: 200ms;
@@ -595,8 +600,8 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     body:has(.app-nav--with-meta) #root .dashboard-viewport { padding-top: 6rem; }
 }
 
-/* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
-#root .qbank-scroll-fade { padding-top: 54px; }
+/* 导航栏固定在 #root 之外，页面内容统一预留顶栏尺寸。 */
+#root .qbank-scroll-fade { padding-top: var(--qbank-nav-offset); }
 body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { height: 100%; }
 @media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .4rem; font-size: .8125rem; } }
 @media (max-width: 359px) {
@@ -613,7 +618,7 @@ body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { h
     top: 0;
     left: 0;
     right: 0;
-    height: 54px;
+    height: var(--qbank-nav-offset);
     z-index: 40;
     pointer-events: none;
 }
@@ -654,7 +659,7 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     width: 100%;
     max-width: 80rem;
     margin-inline: auto;
-    height: 46px;
+    height: var(--qbank-nav-height);
     padding-block: 0;
     display: flex;
     align-items: center;
@@ -667,9 +672,11 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     position: relative;
     display: flex;
     align-items: center;
-    height: 46px;
+    box-sizing: border-box;
+    height: var(--qbank-nav-height);
     border: 1px solid transparent;
-    border-radius: 100px;
+    border-radius: calc(var(--qbank-nav-height) / 2);
+    padding: var(--qbank-nav-inset);
     background: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -679,12 +686,12 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     flex: 0 1 auto;
     min-width: 0;
     gap: .5rem;
-    padding: 4px 10px 4px 12px;
+    padding: var(--qbank-nav-inset);
 }
 .app-nav-tools {
     flex: 0 0 auto;
     gap: .25rem;
-    padding: 4px 6px;
+    padding: var(--qbank-nav-inset);
 }
 /* 手机端左侧导航占据剩余空间，页签可在自己的区域内横向滚动；工具区保持独立。 */
 @media (max-width: 767px) {
@@ -692,14 +699,90 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     .app-nav-primary {
         flex: 1 1 0%;
         gap: .25rem;
-        padding: 4px 5px;
+        padding: var(--qbank-nav-inset);
     }
     .app-nav-tools {
         gap: 0;
-        padding: 4px 2px;
+        padding: var(--qbank-nav-inset);
     }
 }
-/* 滚动后两块分别出现极淡底色、毛玻璃与细边框。 */
+/* 顶栏内的按钮与外胶囊统一尺寸；菜单浮层和首页独立快捷按钮不受影响。
+   relative 包装层用 flex 消除 inline-flex 按钮的基线留白，确保图标按钮真正垂直居中。 */
+.app-nav .app-nav-tools > div {
+    display: flex;
+    align-items: center;
+}
+.app-nav .app-nav-brand > a,
+.app-nav .app-nav-tabs [aria-label='主导航'] > a,
+.app-nav .app-nav-bank > button,
+.app-nav .app-nav-bank-toggle,
+.app-nav .app-nav-tools > :is(button, a),
+.app-nav .app-nav-tools > div > button,
+.app-nav .app-nav-tools [data-nav-sync-status],
+.app-nav .app-nav-crumb {
+    box-sizing: border-box;
+    height: var(--qbank-nav-control);
+    border-radius: calc(var(--qbank-nav-control) / 2);
+}
+.app-nav .app-nav-bank-toggle,
+.app-nav .app-nav-tools > :is(button, a),
+.app-nav .app-nav-tools > div > button {
+    width: var(--qbank-nav-control);
+}
+.app-nav .app-nav-brand > a { padding-inline: .5rem; }
+.app-nav--with-bank .app-nav-primary { flex: 0 0 auto; }
+.app-nav--with-bank .app-nav-bank {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(26rem, 40%);
+    margin-inline: auto;
+    animation: app-nav-bank-enter .2s ease-out both;
+}
+.app-nav--with-bank .app-nav-tools { margin-left: 0; }
+.app-nav--with-bank[data-scrolled='false'] .app-nav-block {
+    background: rgb(255 255 255 / .45);
+    border-color: rgb(15 23 42 / .07);
+}
+html.dark .app-nav--with-bank[data-scrolled='false'] .app-nav-block {
+    background: rgb(15 23 42 / .45);
+    border-color: rgb(255 255 255 / .09);
+}
+body:has(.app-nav--with-bank) #root .dashboard-viewport {
+    padding-top: calc(var(--qbank-nav-offset) + .75rem);
+}
+@keyframes app-nav-bank-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-nav-bank { animation: none; }
+}
+/* 题库页宽度不足时将全站页签折叠为浮层，三段顶栏仍保持单行。 */
+.app-nav-bank-compact { display: none; }
+@media (max-width: 899px) {
+    .app-nav--with-bank > .app-container {
+        gap: .375rem;
+    }
+    .app-nav--with-bank .app-nav-primary {
+        flex: 0 0 auto;
+    }
+    .app-nav--with-bank .app-nav-primary > .app-nav-brand,
+    .app-nav--with-bank .app-nav-primary > .app-nav-tabs { display: none; }
+    .app-nav--with-bank .app-nav-bank-compact { display: flex; align-items: center; }
+    .app-nav--with-bank .app-nav-bank {
+        flex: 1 1 auto;
+        max-width: 26rem;
+    }
+    .app-nav--with-bank .app-nav-bank > button { padding-inline: .5rem; gap: .375rem; }
+    .app-nav--with-bank .app-nav-tools { gap: 0; }
+    .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
+}
+@media (max-width: 479px) {
+    .app-nav--with-bank > .app-container { padding-inline: .5rem; }
+    .app-nav--with-bank .app-nav-bank-icon { display: none; }
+    .app-nav--with-bank .app-nav-bank > button { padding-inline: .25rem; gap: .25rem; }
+}
+/* 滚动后各胶囊分别出现极淡底色、毛玻璃与细边框。 */
 .app-nav[data-scrolled='true'] .app-nav-block {
     background: rgb(255 255 255 / 0.28);
     border-color: rgb(0 0 0 / 0.1);

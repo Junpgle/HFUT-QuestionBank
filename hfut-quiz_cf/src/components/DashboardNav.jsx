@@ -13,6 +13,7 @@ function SyncStatus({ syncMsg, syncStatus }) {
   return (
     <span
       aria-live="polite"
+      data-nav-sync-status
       className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-card dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
     >
       {Icon && (
@@ -43,7 +44,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   return (
     <>
       {syncMsg && (
-        <span className="hidden sm:inline-flex">
+        <span className="hidden min-w-0 max-w-[9rem] min-[900px]:inline-flex">
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}
@@ -66,7 +67,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   );
 }
 
-// 题库页品牌区下方的欢迎信息、贡献者与版本号；窄屏时作为独立页头行显示。
+// 题库内容区的欢迎信息、贡献者与可选版本号；窄屏同步状态也在此展示。
 export function DashboardMeta({ className = '', user, contributor, appVersion, syncMsg, syncStatus }) {
   const displayName = user?.username || '游客';
   return (
@@ -79,7 +80,7 @@ export function DashboardMeta({ className = '', user, contributor, appVersion, s
         </span>
       )}
       {syncMsg && (
-        <span className="sm:hidden">
+        <span className="min-[900px]:hidden">
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}

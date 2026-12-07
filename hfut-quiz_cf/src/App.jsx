@@ -3287,75 +3287,60 @@ function App() {
         if (normalizedSelection.length === 0) return;
         const currentQ = currentQuestion;
         if(!claimQuizAnswer(currentQ))return;
-        // 1. 判定对错
         const correctSet = new Set(normalizeAnswerIndices(currentQ.rawAnswer));
         const userSet = new Set(normalizedSelection);
         const isCorrect = correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x));
-        const answerText = [...normalizedSelection]
-            .sort((a, b) => a - b)
-            .map(i => String.fromCharCode(65 + i))
-            .join('');
-        // 2. 更新基础交互状态
+        const answerText = [...normalizedSelection].sort((a,b)=>a-b).map(i=>String.fromCharCode(65+i)).join('');
         setIsAnswered(true);
         setSelectedIndices(normalizedSelection);
-        setSelectedByQuestion(prev => ({...prev, [currentQ.id]: normalizedSelection}));
-        setShowExplanation(true); // 💡 这一步会触发我们之前写的 useEffect，自动去加载互动数据
-        // 3. 更新统计数据 (本地 Set 操作)
-        applyResultStats(currentQ.id, isCorrect);
-        // 4. 提交到缓冲区 (由 flushStats 批量发送，不会导致 API 爆炸)
-        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, answerText);
-        // 5. 记录本地历史
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQ.id,
-            ...hanziHistoryRevision(currentQ.id),
+        setSelectedByQuestion(prev=>({...prev,[currentQ.id]:normalizedSelection}));
+        setShowExplanation(true);
+        applyResultStats(currentQ.id,isCorrect);
+        submitQuestionResult(currentQ.id,isCorrect,currentQ.question,currentQ.category,answerText);
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action: 'answer',
-            isCorrect,
+            action:'answer',isCorrect,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText}:{}),
             ...(!isPrivateQuestionId(currentQ.id)&&!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            timestamp:new Date().toISOString()
+        });
     };
     const submitFillAnswer = ({usedHint = false} = {}) => {
         if (isAnswered) return;
         const currentQ = currentQuestion;
         if (!currentQ) return;
         const blanks = parseFillAnswer(currentQ.options?.[0], currentQ.question);
-        const inputs = blanks.map((_, i) => String(fillInputs[i] || '').trim());
-        if (inputs.every(v => !v)||!claimQuizAnswer(currentQ)) return;
-        const {isCorrect} = gradeFill(inputs, blanks);
-        const answerText = inputs.join('；');
-        setIsAnswered(true);
-        setFillInputs(inputs);
-        setFillInputsByQuestion(prev => ({...prev, [currentQ.id]: inputs}));
-        setSelectedIndices([]);
-        setSelectedByQuestion(prev => ({...prev, [currentQ.id]: []}));
+        const inputs = blanks.map((_,i)=>String(fillInputs[i]||'').trim());
+        if(inputs.every(v=>!v)||!claimQuizAnswer(currentQ))return;
+        const {isCorrect}=gradeFill(inputs,blanks);
+        const answerText=inputs.join('；');
+        setIsAnswered(true);setFillInputs(inputs);
+        setFillInputsByQuestion(prev=>({...prev,[currentQ.id]:inputs}));
+        setSelectedIndices([]);setSelectedByQuestion(prev=>({...prev,[currentQ.id]:[]}));
         setShowExplanation(true);
-        applyResultStats(currentQ.id, isCorrect, {countMastered: !usedHint});
-        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, 'Unknown');
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQ.id,
-            ...hanziHistoryRevision(currentQ.id),
+        applyResultStats(currentQ.id,isCorrect,{countMastered:!usedHint});
+        submitQuestionResult(currentQ.id,isCorrect,currentQ.question,currentQ.category,'Unknown');
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action: 'answer',
-            isCorrect,
+            action:'answer',isCorrect,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText.slice(0,200)}:{}),
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            timestamp:new Date().toISOString()
+        });
     };
     const handleMemorizeCheck = () => {
         if(completionPendingRef.current||!currentQuestion)return;
-        setMemorizedIds(prev => new Set(prev).add(currentQuestion.id));
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQuestion.id,
-            ...hanziHistoryRevision(currentQuestion.id),
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>({...prev,memorized:[...new Set([...(prev.memorized||[]),currentQuestion.id])]}));
+        }else{
+            setMemorizedIds(prev=>new Set(prev).add(currentQuestion.id));
+        }
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQuestion.id,...hanziHistoryRevision(currentQuestion.id),
             ...(!isPrivateQuestionId(currentQuestion.id)?{questionTitle:currentQuestion.question}:{}),
-            action: 'memorize',
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            action:'memorize',timestamp:new Date().toISOString()
+        });
         nextQuestion();
     };
     const startMode = (mode) => {

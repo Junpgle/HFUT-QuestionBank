@@ -95,6 +95,19 @@ test('重复题目的剩余匹配存在歧义时不猜测 ID',()=>{
   assert.equal(match.status,'ambiguous');
 });
 
+test('同章节内多个重复题同时改答案时不按顺序猜测',()=>{
+  const old=[
+    q('PRV-bank-Q1',{type:'fill',question:'填空题题干',options:['旧答案甲'],rawAnswer:[0]}),
+    q('PRV-bank-Q2',{type:'fill',question:'填空题题干',options:['旧答案乙'],rawAnswer:[0]})
+  ];
+  const incoming=[
+    q('new-1',{type:'fill',question:'填空题题干',options:['新答案甲'],rawAnswer:[0]}),
+    q('new-2',{type:'fill',question:'填空题题干',options:['新答案乙'],rawAnswer:[0]})
+  ];
+  const matches=matchPrivateBankQuestions(old,incoming);
+  assert.equal(matches.every(match=>match.status==='ambiguous'&&!match.previousId),true);
+});
+
 test('章节重命名时按匹配题目沿用旧章节 ID',()=>{
   const oldChapters=[{id:1,name:'第一章'},{id:2,name:'第二章'}];
   const incomingChapters=[{id:8,name:'导论'},{id:9,name:'第二章'}];

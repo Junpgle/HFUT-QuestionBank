@@ -94,7 +94,7 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.doesNotMatch(smart,/getQuestions\(/);
   assert.match(lazyQuestion,/provider\.getQuestion\(questionId\)/);
   assert.match(lazyQuestion,/IntersectionObserver/);
-  assert.match(copyProtection,/clipboardData\?\.setData\('text\\/plain',noise\)/);
+  assert.match(copyProtection,/clipboardData\?\.setData\('text\/plain',noise\)/);
 });
 
 

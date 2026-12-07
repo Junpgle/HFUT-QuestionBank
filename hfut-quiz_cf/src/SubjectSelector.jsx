@@ -12,8 +12,6 @@ import { useSearchParams } from 'react-router-dom';
 import { createModalLoader, useIdlePrefetch } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { BankSquare } from './components/BankSquare.jsx';
-import { BankContribution } from './components/BankContribution.jsx';
-import { PrivateBankManager } from './components/PrivateBankManager.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
 import mottos from './data/mottos.json';
@@ -100,8 +98,6 @@ export const SubjectSelector = ({
         transition.ready.catch(() => {});
     };
     const closeSquare = () => navigateSquare(false);
-    // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
-    const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
         clearCustomExtensionDraft();
         setParams(previous => {
@@ -572,7 +568,7 @@ export const SubjectSelector = ({
                                                 </button>
                                             )}
                                             {isCustom && currentUser && (
-                                                <button type="button" onClick={e => { e.stopPropagation(); setInitialContribution(subject.id); setSquareOpen(true); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
+                                                <button type="button" onClick={e => { e.stopPropagation(); setInitialContribution(subject.id); navigateSquare(true); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
                                                     <UploadCloud size={18} aria-hidden="true"/>
                                                 </button>
                                             )}
@@ -649,14 +645,7 @@ export const SubjectSelector = ({
                                 );
                             })}
 
-                            {squareOpen && (
-                                <section aria-label="题库分享与管理" className="col-span-full grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 md:gap-4">
-                                    <div className="flex min-w-0 flex-col rounded-card border border-slate-200/90 bg-white p-3.5 shadow-card sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-                                        <BankContribution key={params.get('contribute')==='extension'?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={params.get('contribute')==='extension'} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
-                                    </div>
-                                    <PrivateBankManager subjects={allSubjects.filter(subject => subject.privateBank)} customSubjects={customSubjects} choices={bankChoices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={changeBank} onUnlockPrivateBank={onUnlockPrivateBank}/>
-                                </section>
-                            )}
+
                         </div>
                     </section>
                 </main>

@@ -3511,7 +3511,7 @@ function App() {
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <DashboardMeta className="mt-8 mb-6 pl-3 md:hidden" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                <DashboardMeta className="mt-8 mb-6 pl-3 lg:hidden" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
             }
             searchPanel={
                 <>

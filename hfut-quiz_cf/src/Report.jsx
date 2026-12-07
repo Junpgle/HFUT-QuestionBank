@@ -911,9 +911,7 @@ function Report() {
         <PageHeader title="学习数据报表" />
         <div className="app-container grid flex-1 content-start gap-5 pb-10 lg:grid-cols-12">
           <aside className="flex min-w-0 flex-col gap-3 lg:col-span-4 lg:self-start">
-            <div className="lg:sticky lg:top-[4.25rem]">
-              <StudyTimeReport user={currentUser} subjects={allSubjects}/>
-            </div>
+            <StudyTimeReport user={currentUser} subjects={allSubjects}/>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {renderMyCommentsSection()}
               {renderMyExplanationsSection()}

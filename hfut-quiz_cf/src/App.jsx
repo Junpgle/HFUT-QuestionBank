@@ -1,5 +1,5 @@
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
-import {filterTrialProgress} from './utils/privateBankTrialProgress.js';
+import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress} from './utils/privateBankTrialProgress.js';
 import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
@@ -56,6 +56,8 @@ import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.jsx';
+import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
+import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
 import {clearPrivateSubjectSession} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
@@ -265,7 +267,13 @@ function App() {
     const [showApiSettingsModal, setShowApiSettingsModal] = useState(false);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const lastSelectedSubjectRef = useRef(null);
-    const currentSubject = getSubjectById(allSubjects, selectedSubject);
+    const [trialSubject,setTrialSubject]=useState(null);
+    const [trialProgress,setTrialProgress]=useState(null);
+    const [showTrialUnlock,setShowTrialUnlock]=useState(false);
+    const [trialUnlockContext,setTrialUnlockContext]=useState(null);
+    const trialCurrentQuestionIdRef=useRef(null);
+    const activeTrialSubject=trialSubject?.id===selectedSubject?trialSubject:null;
+    const currentSubject = activeTrialSubject || getSubjectById(allSubjects, selectedSubject);
     // 私有题库的完整明文只由独立 Worker 持有；React 仅接收题目元数据与当前展示题。
     const [privateBankSummary,setPrivateBankSummary]=useState(null);
     const [privateBankProvider,setPrivateBankProvider]=useState(null);

@@ -58,6 +58,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       const mastered=new Set([...(guest.mastered||[]),...(own.mastered||[]),...(progress.mastered||[])]);
       const memorized=new Set([...(guest.memorized||[]),...(own.memorized||[]),...(progress.memorized||[])]);
       const correctStreaks={...(guest.correctStreaks||{}),...(own.correctStreaks||{}),...(progress.correctStreaks||{})};
+      const historyById=new Map([...(guest.history||[]),...(own.history||[]),...(progress.history||[])].filter(item=>item?.id).map(item=>[item.id,item]));
       let sampled=rows;
       if(!sampled.length&&bank.trialEnabled){
         try{
@@ -77,7 +78,8 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       const brushed=Object.keys(answers).filter(id=>id.startsWith('PRV-'+bank.bankId+'-Q'));
       const resumeProgress={
         brushed,wrong:brushed.filter(id=>wrongSet.has(id)),
-        favorites:[...favorites],mastered:[...mastered],memorized:[...memorized],correctStreaks
+        favorites:[...favorites],mastered:[...mastered],memorized:[...memorized],correctStreaks,
+        history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
       };
       dialog.current?.close();
       onUnlock?.(result.bank,{...context,fingerprints,progress:resumeProgress});

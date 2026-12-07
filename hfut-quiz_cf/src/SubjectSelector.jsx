@@ -74,7 +74,37 @@ export const SubjectSelector = ({
     const fromExtensionImport = params.get('import') === 'extension';
     // 独立路由 /?view=bank-square：直接渲染公开题库广场，与首页的投稿入口共用同一套组件。
     const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
-    const closeSquare = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); next.delete('contribute'); return next; }, { replace: true });
+    const squareTransitionName = 'card-bank-square';
+    const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const updateSquareRoute = (open) => setParams(previous => {
+        const next = new URLSearchParams(previous);
+        if (open) next.set('view', 'bank-square');
+        else {
+            next.delete('view');
+            next.delete('contribute');
+        }
+        return next;
+    }, { replace: !open });
+
+    // 返回时让完整广场容器 Morph 回首页的题库广场入口。
+    const closeSquare = () => {
+        const update = () => updateSquareRoute(false);
+        if (!document.startViewTransition || prefersReducedMotion()) {
+            update();
+            return;
+        }
+        document.documentElement.classList.add('local-transition');
+        const transition = document.startViewTransition(() => {
+            flushSync(update);
+            const trigger = document.querySelector('[data-bank-square-trigger]');
+            if (trigger) trigger.style.viewTransitionName = squareTransitionName;
+        });
+        transition.finished.catch(() => {}).finally(() => {
+            const trigger = document.querySelector('[data-bank-square-trigger]');
+            if (trigger) trigger.style.viewTransitionName = '';
+            document.documentElement.classList.remove('local-transition');
+        });
+    };
     // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
     const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
@@ -94,12 +124,28 @@ export const SubjectSelector = ({
         setBankChoices(next);
     };
     const [initialContribution,setInitialContribution]=useState('');
-    const openSquare = () => {
-        setInitialContribution('');
-        setParams(previous => {
-            const next = new URLSearchParams(previous);
-            next.set('view', 'bank-square');
-            return next;
+    // 点击入口时以按钮为起点，Morph 展开到题库广场的完整容器。
+    const openSquare = (event) => {
+        const trigger = event?.currentTarget;
+        const update = () => {
+            setInitialContribution('');
+            updateSquareRoute(true);
+        };
+        if (!trigger || !document.startViewTransition || prefersReducedMotion()) {
+            update();
+            return;
+        }
+        document.documentElement.classList.add('local-transition');
+        trigger.style.viewTransitionName = squareTransitionName;
+        const transition = document.startViewTransition(() => {
+            flushSync(() => {
+                trigger.style.viewTransitionName = '';
+                update();
+            });
+        });
+        transition.finished.catch(() => {}).finally(() => {
+            trigger.style.viewTransitionName = '';
+            document.documentElement.classList.remove('local-transition');
         });
     };
     const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
@@ -439,7 +485,7 @@ export const SubjectSelector = ({
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
                     <section className="app-container pb-10 pt-4 sm:pt-6">
                         <div className="flex flex-wrap items-center justify-end gap-2">
-                            <Button size="sm" variant="secondary" onClick={openSquare} title="浏览公开题库、私有题库与投稿管理">
+                            <Button size="sm" variant="secondary" onClick={openSquare} data-bank-square-trigger="true" title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场
                             </Button>
                             <Button size="sm" variant="secondary" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>

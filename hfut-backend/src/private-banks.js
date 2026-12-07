@@ -592,12 +592,10 @@ export function registerPrivateBankRoutes(app){
       const ack=[],rows=[],seen=new Set();
       const prefix='PRV-'+bankId+'-Q';
       for(const item of body.results.slice(0,100)){
-        if(!item||typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||typeof item.questionId!=='string'||typeof item.isCorrect!=='boolean')continue;
+        if(!item||typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||typeof item.questionId!=='string'||item.questionId.length>160||typeof item.isCorrect!=='boolean')continue;
         if(seen.has(item.attemptId))continue;
         seen.add(item.attemptId);
-        if(!item.questionId.startsWith(prefix))continue;
-        const questionNumber=Number(item.questionId.slice(prefix.length));
-        if(!Number.isSafeInteger(questionNumber)||questionNumber<1||questionNumber>Number(bank.question_count))continue;
+        if(!item.questionId.startsWith(prefix)||!/^[1-9][0-9]*$/.test(item.questionId.slice(prefix.length)))continue;
         ack.push(item.attemptId);
         if(enabled&&item.statsEpoch===privacy.statsEpoch)rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
       }

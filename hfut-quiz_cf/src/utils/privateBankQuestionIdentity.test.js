@@ -4,6 +4,7 @@ import {
   matchPrivateBankQuestionIds,
   matchPrivateBankQuestions,
   privateBankQuestionIdentity,
+  privateBankAnswerChangedQuestionIds,
   reconcilePrivateBankChapters
 } from './privateBankQuestionIdentity.js';
 
@@ -31,12 +32,13 @@ test('选项顺序改变但正确答案文本不变时仍匹配',()=>{
 });
 
 test('答案修正不改变题目身份，但会标记答案版本变化',()=>{
-  const old=[q('PRV-bank-Q1',{answerChangedAtVersion:2})];
+  const old=[q('PRV-bank-Q1',{answerChangedAtVersion:2,answerChangedAt:'2026-12-07T12:00:00.000Z'})];
   const [match]=matchPrivateBankQuestions(old,[q('temporary-1',{rawAnswer:[1]})]);
   assert.equal(match.previousId,'PRV-bank-Q1');
   assert.equal(match.status,'matched');
   assert.equal(match.answerChanged,true);
   assert.equal(match.previousAnswerChangedAtVersion,2);
+  assert.equal(match.previousAnswerChangedAt,'2026-12-07T12:00:00.000Z');
 });
 
 test('题干或选择题选项实质变化时不继承旧 ID',()=>{
@@ -101,13 +103,12 @@ test('章节合并或拆分存在歧义时分配新 ID，不复用错误章节',
   assert.equal(result.mapping.every(row=>!row.reused),true);
 });
 
-test('按用户上次见过的题库版本识别需要重置答案状态的题目',async()=>{
+test('按用户上次见过的题库版本识别需要重置答案状态的题目',()=>{
   const questions=[
     {id:'PRV-bank-Q1',answerChangedAtVersion:1},
     {id:'PRV-bank-Q2',answerChangedAtVersion:2},
     {id:'PRV-bank-Q3',answerChangedAtVersion:4}
   ];
-  const {privateBankAnswerChangedQuestionIds}=await import('./privateBankQuestionIdentity.js');
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,1)],['PRV-bank-Q2','PRV-bank-Q3']);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,2)],['PRV-bank-Q3']);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,4)],[]);

@@ -3510,8 +3510,7 @@ function App() {
             searchPanel={
                 <DashboardSearchPanel
                     open={isSearchOpen}
-                    searchSectionRef={searchSectionRef}
-                    searchKeyword={searchKeyword}
+                                        searchKeyword={searchKeyword}
                     setSearchKeyword={setSearchKeyword}
                     searchFilters={searchFilters}
                     setSearchFilters={setSearchFilters}
@@ -3524,6 +3523,7 @@ function App() {
                     openSearchQuestion={openSearchQuestion}
                     setIsSearchOpen={setIsSearchOpen}
                     favoriteIds={favoriteIds}
+                    mobileOnly
                 />
             }
             resetModal={
@@ -3537,6 +3537,26 @@ function App() {
         >
             <DashboardMainContentShell>
                     <DashboardMeta className="lg:col-span-12 mt-8" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                    <div className="lg:col-span-12">
+                        <DashboardSearchPanel
+                            open={isSearchOpen}
+                            searchSectionRef={searchSectionRef}
+                            searchKeyword={searchKeyword}
+                            setSearchKeyword={setSearchKeyword}
+                            searchFilters={searchFilters}
+                            setSearchFilters={setSearchFilters}
+                            chapterOptions={getSubjectChapterOptions(currentSubject)}
+                            performSearch={performSearch}
+                            searchResults={searchResults}
+                            showSearchResults={showSearchResults}
+                            setSearchResults={setSearchResults}
+                            setShowSearchResults={setShowSearchResults}
+                            openSearchQuestion={openSearchQuestion}
+                            setIsSearchOpen={setIsSearchOpen}
+                            favoriteIds={favoriteIds}
+                            desktopOnly
+                        />
+                    </div>
                     <div className="flex flex-col gap-3 lg:col-span-12">
                     <ExamUpdateReminder />
                     <CloudSyncNotice user={currentUser} />
@@ -3575,22 +3595,6 @@ function App() {
                                     <h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-slate-50">开始新的练习</h2>
                                     <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">自定义你的刷题计划</p>
                                 </div>
-                            </div>
-                            {/* 学习方式入口放在最前：桌面和手机首屏都能直接开始 */}
-                            <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3">
-                                {[
-                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,action:()=>setCurrentMode('smart-learning')},
-                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,action:()=>setCurrentMode('browse')},
-                                    {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,action:()=>generateAndStartQuiz('quiz')},
-                                    {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,action:()=>generateAndStartQuiz('memorize')},
-                                ].map(({id,title,subtitle,icon:ModeIcon,action})=>(
-                                    <button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
-                                            className={buttonClasses(id==='quiz'?'primary':id==='memorize'?'tinted':'secondary','lg','h-auto min-h-[5.25rem] flex-col gap-1 px-3 py-3 text-center [&_svg]:size-6')}>
-                                        <ModeIcon aria-hidden="true"/>
-                                        <span className="text-base font-bold leading-tight">{title}</span>
-                                        <span className={cn('text-xs font-medium leading-4', id==='quiz' ? 'text-blue-100' : id==='memorize' ? 'text-blue-700/80 dark:text-blue-300/80' : 'text-slate-500 dark:text-slate-400')}>{subtitle}</span>
-                                    </button>
-                                ))}
                             </div>
                             {bankStatus === 'loading' && (
                                 <div className="mt-4" role="status">
@@ -3681,6 +3685,22 @@ function App() {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            {/* 学习入口位于练习参数之后：宽屏一行，窄屏 2×2 */}
+                            <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                {[
+                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,action:()=>setCurrentMode('smart-learning')},
+                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,action:()=>setCurrentMode('browse')},
+                                    {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,action:()=>generateAndStartQuiz('quiz')},
+                                    {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,action:()=>generateAndStartQuiz('memorize')},
+                                ].map(({id,title,subtitle,icon:ModeIcon,action})=>(
+                                    <button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
+                                            className={buttonClasses(id==='quiz'?'primary':id==='memorize'?'tinted':'secondary','lg','h-auto min-h-[5.25rem] flex-col gap-1 px-3 py-3 text-center [&_svg]:size-6')}>
+                                        <ModeIcon aria-hidden="true"/>
+                                        <span className="text-base font-bold leading-tight">{title}</span>
+                                        <span className={cn('text-xs font-medium leading-4', id==='quiz' ? 'text-blue-100' : id==='memorize' ? 'text-blue-700/80 dark:text-blue-300/80' : 'text-slate-500 dark:text-slate-400')}>{subtitle}</span>
+                                    </button>
+                                ))}
                             </div>
                             {bankStatus === 'ready' && (
                                 <div className="mt-4 text-center">

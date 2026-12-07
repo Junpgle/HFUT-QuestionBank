@@ -72,7 +72,8 @@ const checkStorage=async()=>{
 const home=async version=>{
   // 添加无业务含义的 hash 查询参数，明确进入题库根路由并绕过游客首次访问介绍页的分流。
   // PWA 测试关注的是同源升级和本地数据保留，不测试首次访问落地页策略。
-  await expect(page.getByText('HFUT 刷题系统',{exact:true})).toBeVisible({timeout:20000});
+  const homeHeading=page.locator('h1:visible').filter({hasText:'HFUT 刷题系统'}).first();
+  await expect(homeHeading).toBeVisible({timeout:20000});
   await expect(page.getByText('v'+version,{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText('PWA 升级测试题库',{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);

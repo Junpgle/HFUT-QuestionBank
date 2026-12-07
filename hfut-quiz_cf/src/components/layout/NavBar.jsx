@@ -10,7 +10,7 @@ import { useNavActions } from './NavActionsContext.jsx';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
 
 export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
-// 导航页签：手机上用更短的写法，保证单行排下。
+// 导航页签：宽窄屏共用同一标签，窄屏通过间距适配。
 const TABS = [
   { to: '#/', label: '首页', icon: House },
   { to: '#/square', label: '题库', icon: BookOpen },
@@ -156,8 +156,7 @@ function NavTabs({ activeTab, onHome }) {
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',
             )}
           >
-            <span className="sm:hidden">{tab.short || tab.label}</span>
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span>{tab.label}</span>
           </Link>
         );
       })}

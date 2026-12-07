@@ -3,12 +3,14 @@ const base='http://127.0.0.1:4175';
 async function setup(page,accepted=false){
  const calls=[];
  let status={version:'2026-11-29-v3',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:'2026-11-29',terms_accepted_at:'2026-11-29 01:00:00'}};
- await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
+ await page.addInitScript(()=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
   calls.push({path,method:req.method()});
+  // 独立模拟应用版本接口，不返回隐私协议版本而误触发更新弹窗。
+  if(path==='/api/SystemConfig')return route.fulfill({json:{success:true,value:'0.0.0'},headers});
   if(path==='/api/account/privacy'&&req.method()==='POST'){
    const b=req.postDataJSON();if(!status.accountAccepted){expect(b.consent).toBe(true);expect(b.transferConsent).toBe(true);}status={...status,accepted:true,accountAccepted:true,mode:b.mode,cloudSync:b.mode==='cloud',shareStats:b.shareStats,state:'accepted'};
   }

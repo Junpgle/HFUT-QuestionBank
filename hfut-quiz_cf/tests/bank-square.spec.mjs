@@ -12,9 +12,10 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     // 预先标记考前提醒为已读，避免弹窗遮挡后续操作。
     await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));localStorage.setItem('qbank_exam_reminder_dismissed','1');});
     await page.route('https://worker.junpgle.me/api/**',async route=>{
-        const req=route.request();
+        const req=route.request(),path=new URL(req.url()).pathname;
         const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+        if(path==='/api/SystemConfig')return route.fulfill({json:{success:true,value:'0.0.0'},headers});
         const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:cloudSync?'cloud':null,cloudSync,shareStats:cloudSync,state:'accepted'};
         await route.fulfill({json:{success:true,...privacy,privacy},headers});
     });
@@ -463,6 +464,7 @@ test('全局导航在普通路由间保留同一 DOM 节点，品牌进入关于
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/report');
+    await expect(page.getByRole('heading',{name:'学习数据报表'})).toBeVisible();
     const nav=page.locator('[data-app-nav]');
     await expect(nav).toBeVisible();
     await nav.evaluate(el => { el.dataset.mountProbe='same-node'; });

@@ -131,7 +131,7 @@ body {
     background-color: transparent;
     color: #1e293b;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
 /* --- 全局暗色模式美化 --- */

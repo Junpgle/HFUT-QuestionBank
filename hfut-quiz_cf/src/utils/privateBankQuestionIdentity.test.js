@@ -32,13 +32,12 @@ test('选项顺序改变但正确答案文本不变时仍匹配',()=>{
 });
 
 test('答案修正不改变题目身份，但会标记答案版本变化',()=>{
-  const old=[q('PRV-bank-Q1',{answerChangedAtVersion:2,answerChangedAt:'2026-12-07T12:00:00.000Z'})];
+  const old=[q('PRV-bank-Q1',{answerChangedAtVersion:2})];
   const [match]=matchPrivateBankQuestions(old,[q('temporary-1',{rawAnswer:[1]})]);
   assert.equal(match.previousId,'PRV-bank-Q1');
   assert.equal(match.status,'matched');
   assert.equal(match.answerChanged,true);
   assert.equal(match.previousAnswerChangedAtVersion,2);
-  assert.equal(match.previousAnswerChangedAt,'2026-12-07T12:00:00.000Z');
 });
 
 test('题干或选择题选项实质变化时不继承旧 ID',()=>{

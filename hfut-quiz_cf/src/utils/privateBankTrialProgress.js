@@ -68,6 +68,7 @@ export function filterTrialProgress(progress,matchedIds){
     favorites:filter(progress?.favorites),
     mastered:filter(progress?.mastered),
     memorized:filter(progress?.memorized),
-    correctStreaks:Object.fromEntries(Object.entries(progress?.correctStreaks||{}).filter(([id,value])=>ids.has(id)&&Number.isSafeInteger(Number(value))&&Number(value)>0))
+    correctStreaks:Object.fromEntries(Object.entries(progress?.correctStreaks||{}).filter(([id,value])=>ids.has(id)&&Number.isSafeInteger(Number(value))&&Number(value)>0)),
+    history:(Array.isArray(progress?.history)?progress.history:[]).filter(item=>item&&ids.has(item.questionId)).slice(0,500)
   };
 }

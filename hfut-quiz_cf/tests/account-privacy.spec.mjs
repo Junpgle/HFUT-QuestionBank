@@ -26,7 +26,7 @@ test('全局导航移除重复首页页签并恢复账号入口',async({page})=>
  const account=nav.getByRole('link',{name:'账号',exact:true});
  await expect(account).toHaveAttribute('href','#/account');
  await account.click();
- await expect(page).toHaveURL(/#\\/account/);
+ await expect(page).toHaveURL(/#\/account/);
  await expect(page.getByRole('heading',{name:'账号与数据'})).toBeVisible();
 });
 

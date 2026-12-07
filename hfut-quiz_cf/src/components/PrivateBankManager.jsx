@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {formatInviteTimestamp,groupInvites} from '../utils/privateBankInviteView.js';
 import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
+import {createPrivateBankWorker} from '../utils/privateBankWorkerClient.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
 import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
@@ -64,11 +65,45 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   };
   const uploadSource=async(source,target=null,fallbackName='')=>{
     setUploading(true);setError('');setNotice('');
+    let previousBankWorker=null;
     try{
       if(new Blob([JSON.stringify(source)]).size>1_750_000)throw new Error('题库内容超过 1,750,000 字节安全上限');
       const bankId=target?.bankId||crypto.randomUUID().replace(/-/g,'');
       const version=target?Number(target.version)+1:1;
       const prepared=preparePrivateBankUpload(source,bankId,fallbackName);
+      if(target){
+        setNotice('正在读取旧版本并核对题目，保护已有学习进度…');
+        previousBankWorker=createPrivateBankWorker(bankId);
+        const session=await previousBankWorker.createReadSession();
+        const oldResponse=await api.getPrivateBankSession(bankId,{
+          sessionId:session.sessionId,
+          clientPublicKey:session.clientPublicKey
+        });
+        if(Number(oldResponse?.bank?.version)!==Number(target.version))throw new Error('题库版本已变化，请刷新题库列表后重新更新');
+        const oldSummary=await previousBankWorker.load(oldResponse);
+        if(!oldSummary?.questionCount||!Array.isArray(oldSummary.questionIds))throw new Error('无法读取旧版题库，已取消更新以保护用户学习进度');
+        const matchedIds=await previousBankWorker.matchQuestionIds(prepared.payload.questions);
+        if(!Array.isArray(matchedIds)||matchedIds.length!==prepared.payload.questions.length)throw new Error('题目映射校验失败，已取消更新以保护用户学习进度');
+        const existingIds=new Set(oldSummary.questionIds);
+        const assignedIds=new Set();
+        const createFreshId=()=>{
+          for(let attempt=0;attempt<20;attempt++){
+            const random=crypto.getRandomValues(new Uint32Array(2));
+            const suffix=((BigInt(random[0])<<32n)|BigInt(random[1])).toString();
+            const id='PRV-'+bankId+'-Q'+suffix;
+            if(!existingIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
+          }
+          throw new Error('无法生成新的题目编号，请稍后重试');
+        };
+        prepared.payload.questions=prepared.payload.questions.map((question,index)=>{
+          const previousId=matchedIds[index];
+          const id=previousId&&existingIds.has(previousId)&&!assignedIds.has(previousId)
+            ?(assignedIds.add(previousId),previousId)
+            :createFreshId();
+          return {...question,id};
+        });
+        if(new Set(prepared.payload.questions.map(question=>question.id)).size!==prepared.payload.questions.length)throw new Error('题目编号出现冲突，已取消更新');
+      }
       const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
       const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
       const result=target
@@ -77,10 +112,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       if(!result?.bank)throw new Error('服务器没有返回题库信息');
       onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
       setBankTab('owned');
-      setNotice(target?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
+      setNotice(target?'题库已加密更新；已按题目内容保留原编号，未匹配的新题使用独立编号。':'题库已加密上传，已加入「我创建的」。');
       return true;
     }catch(err){setError(err.message||'题库上传失败');return false;}
-    finally{setUploading(false);setUploadTarget(null);}
+    finally{previousBankWorker?.dispose();setUploading(false);setUploadTarget(null);}
   };
   const uploadFile=async event=>{
     const file=event.target.files?.[0];

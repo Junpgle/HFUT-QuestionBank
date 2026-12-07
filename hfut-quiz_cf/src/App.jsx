@@ -814,6 +814,7 @@ function App({active=true}) {
                 if(!item||typeof item.bankId!=='string'||!/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/.test(item.bankId)||
                     typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||
                     typeof item.questionId!=='string'||!item.questionId.startsWith('PRV-'+item.bankId+'-Q')||
+                    !/^[1-9][0-9]*$/.test(item.questionId.slice(('PRV-'+item.bankId+'-Q').length))||
                     !Number.isSafeInteger(Number(item.version))||Number(item.version)<1||
                     typeof item.isCorrect!=='boolean'||typeof item.statsEpoch!=='string')return null;
                 return {bankId:item.bankId,version:Number(item.version),attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch};
@@ -2821,7 +2822,8 @@ function App({active=true}) {
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
         if(isPrivateQuestionId(questionId)){
             const bankId=selectedSubject?.startsWith('private-')?selectedSubject.slice(8):null;
-            if(activeTrialSubject||!bankId||!questionId.startsWith('PRV-'+bankId+'-Q'))return;
+            const questionPrefix=bankId?'PRV-'+bankId+'-Q':'';
+            if(activeTrialSubject||!bankId||!questionId.startsWith(questionPrefix)||!/^[1-9][0-9]*$/.test(questionId.slice(questionPrefix.length)))return;
             if(privateStatsBuffer.current.some(item=>item.attemptId===attemptId))return;
             const bankVersion=Number(activePrivateBankSummary?.version);
             if(!Number.isSafeInteger(bankVersion)||bankVersion<1)return;

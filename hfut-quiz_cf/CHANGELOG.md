@@ -1,5 +1,34 @@
 # Changelog
 
+## 6.0.0 (2026-12-07)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 统一全站界面外壳、导航与信息层级 by @SaltGardenia in https://github.com/Junpgle/HFUT-QuestionBank/pull/191
+* feat: 将 dev 分支完整合入 main by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/215
+### 问题修复
+* fix(ui): 修复 PR #191 的入口、排序与 PWA 回归 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/192
+* fix(deps): 按关联工具链分组更新依赖 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/207
+* fix(ui): 防止页面切换时顶栏闪回默认状态 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/217
+### 工程与维护
+* chore(deps): 接入 Dependabot 自动依赖更新 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/201
+### 其他改动
+* feat(nav): 悬浮顶栏拆分为左右两块并对齐内容 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/193
+* fix(nav): 移除首页页签并恢复账号入口 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/194
+* feat(home): 首页导航移入 Hero 留白并在滚出后吸顶 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/198
+* feat: 免费试用复用完整题库主页 UI by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/199
+* refactor: 统一全局导航与独立题库广场 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/200
+* refactor: 学习工作区常驻与页面无重载切换 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/212
+* feat: 题库首页采用三段式悬浮导航 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/213
+* feat: 新增全站 PWA 安装引导与设置入口 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/214
+
+## New Contributors
+* @dependabot[bot] made their first contribution in https://github.com/Junpgle/HFUT-QuestionBank/pull/202
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v5.49.1...v6.0.0
+
 ## 5.49.1 (2026-12-06)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

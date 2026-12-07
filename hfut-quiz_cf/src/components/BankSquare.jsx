@@ -7,6 +7,7 @@ import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'luc
 import {getBankTags, isMyBank} from '../utils/myBanks.js';
 import {filterByFacets, toggleInSet} from '../utils/bankFacets.js';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
+import {useScrollReveal} from './layout/useScrollReveal.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
@@ -14,6 +15,8 @@ const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-fu
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
+    // 独立题库广场不经过 AppShell，因此需要在本页启动卡片滚动浮出观察器。
+    useScrollReveal();
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});

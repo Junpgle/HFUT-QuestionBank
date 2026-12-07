@@ -654,6 +654,10 @@ function App({active=true}) {
 
     // 交互状态
     const [quizConfig, setQuizConfig] = useState({lectureId: 0, count: 20, type: 'all', filter: 'all'});
+    const [showMobilePracticeFilters, setShowMobilePracticeFilters] = useState(false);
+    const [mobileDraftQuizConfig, setMobileDraftQuizConfig] = useState(null);
+    const [mobileDraftThreshold, setMobileDraftThreshold] = useState(2);
+    const [mobileDraftCustomThreshold, setMobileDraftCustomThreshold] = useState('2');
     const [questions, setQuestions] = useState([]);
     const [syncStatus, setSyncStatus] = useState(null);
     const [syncMsg, setSyncMsg] = useState("");
@@ -3922,6 +3926,22 @@ function App({active=true}) {
             {renderSubjectSelectionModal()}
         </>
     );
+    const openMobilePracticeFilters = () => {
+        setMobileDraftQuizConfig({...quizConfig});
+        setMobileDraftThreshold(masterThreshold);
+        setMobileDraftCustomThreshold(String(masterThreshold));
+        setShowMobilePracticeFilters(true);
+    };
+    const applyMobilePracticeFilters = () => {
+        if (!mobileDraftQuizConfig) return;
+        setQuizConfig({...mobileDraftQuizConfig});
+        const parsedThreshold = Number.parseInt(mobileDraftCustomThreshold, 10);
+        handleMasterThresholdChange(Number.isFinite(parsedThreshold) && parsedThreshold >= 1 ? parsedThreshold : mobileDraftThreshold);
+        setShowMobilePracticeFilters(false);
+    };
+    const mobileQuizCountLabel = quizConfig.count === 'all' ? '全部题目' : `${quizConfig.count} 道题`;
+    const mobileQuizTypeLabel = ({all:'全部题型',single:'单选',multiple:'多选',judgment:'判断',fill:'填空',big:'简答'})[quizConfig.type] || '全部题型';
+    const mobileQuizFilterLabel = ({all:'随机',new:'未做',unmastered:'未掌握',mastered:'已掌握',wrong:'错题',favorite:'收藏'})[quizConfig.filter] || '随机';
     const renderDashboard = () => (
         <div className="flex flex-1 flex-col">
             <PageNav
@@ -4051,7 +4071,7 @@ function App({active=true}) {
                             {bankStatus === 'error' && errorMsg && (
                                 <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">{errorMsg}</p>
                             )}
-                            <div data-dashboard-config className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 md:grid-cols-2 md:gap-5 dark:border-slate-800">
+                            <div data-dashboard-config className="mt-5 hidden grid-cols-1 gap-4 border-t border-slate-100 pt-5 md:grid md:grid-cols-2 md:gap-5 dark:border-slate-800">
                                 <div className="md:col-span-2">
                                     <label htmlFor="quiz-lecture-select" className={FIELD_LABEL}>题库章节</label>
                                     <select id="quiz-lecture-select" value={quizConfig.lectureId} onChange={e => setQuizConfig({
@@ -4127,7 +4147,98 @@ function App({active=true}) {
                                     </div>
                                 </div>
                             </div>
-                            {/* 学习入口位于练习参数之后：宽屏一行，窄屏 2×2 */}
+                            <div className="mt-4 space-y-3 md:hidden">
+                                <div>
+                                    <label htmlFor="quiz-lecture-select-mobile" className={FIELD_LABEL}>题库章节</label>
+                                    <select id="quiz-lecture-select-mobile" value={quizConfig.lectureId} onChange={e => setQuizConfig({...quizConfig, lectureId:Number(e.target.value)})} className={SELECT_CLASS}>
+                                        <option value={0}>📚 综合练习（所有章节）</option>
+                                        {getSubjectChapterOptions(currentSubject).map(l => <option key={l.id} value={l.id}>{l.name} ({activePrivateBankSummary?.chapters.find(ch=>Number(ch.id)===Number(l.id))?.count ?? allQuestionBank[l.id]?.length ?? 0}题)</option>)}
+                                    </select>
+                                </div>
+                                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-700 dark:bg-slate-950/45">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">当前练习条件</span>
+                                        <span className="text-[11px] text-slate-500 dark:text-slate-400">可随时调整</span>
+                                    </div>
+                                    <div className="mt-2.5 flex flex-wrap gap-2">
+                                        {[mobileQuizCountLabel,mobileQuizTypeLabel,mobileQuizFilterLabel,`自动掌握 ${masterThreshold} 遍`].map(label => (
+                                            <span key={label} className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">{label}</span>
+                                        ))}
+                                    </div>
+                                    <button type="button" onClick={openMobilePracticeFilters} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-300">
+                                        <Settings size={16} aria-hidden="true"/>调整筛选条件
+                                    </button>
+                                </div>
+                            </div>
+                            {showMobilePracticeFilters && (
+                                <div className="fixed inset-0 z-[150] flex items-end bg-slate-950/55 backdrop-blur-[2px] md:hidden" onClick={() => setShowMobilePracticeFilters(false)}>
+                                    <section role="dialog" aria-modal="true" aria-labelledby="mobile-practice-filter-title" className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={event => event.stopPropagation()}>
+                                        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
+                                            <div className="min-w-0">
+                                                <h3 id="mobile-practice-filter-title" className="text-base font-bold text-slate-900 dark:text-slate-100">调整筛选条件</h3>
+                                                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">修改后应用，练习入口保持在页面下方</p>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-3">
+                                                <button type="button" onClick={() => {
+                                                    setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),count:20,type:'all',filter:'all'}));
+                                                    setMobileDraftThreshold(2);
+                                                    setMobileDraftCustomThreshold('2');
+                                                }} className="text-sm font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300">重置</button>
+                                                <button type="button" aria-label="关闭筛选面板" onClick={() => setShowMobilePracticeFilters(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"><X size={18} aria-hidden="true"/></button>
+                                            </div>
+                                        </div>
+                                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
+                                            <div>
+                                                <div className={FIELD_LABEL}>题目数量</div>
+                                                <Segmented label="题目数量" value={mobileDraftQuizConfig?.count ?? quizConfig.count} onChange={count => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),count}))} options={[10,20,50,'all'].map(n => ({value:n,label:n==='all'?'全部':n}))}/>
+                                            </div>
+                                            <div>
+                                                <div className={FIELD_LABEL}>题目类型</div>
+                                                <Segmented wrapOnMobile label="题目类型" value={mobileDraftQuizConfig?.type ?? quizConfig.type} onChange={type => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),type}))} options={[
+                                                    {value:'all',label:'全部'},{value:'single',label:'单选'},{value:'multiple',label:'多选'},{value:'judgment',label:'判断'},{value:'fill',label:'填空'},{value:'big',label:'简答'},
+                                                ]}/>
+                                            </div>
+                                            <div>
+                                                <div className={FIELD_LABEL}>练习模式</div>
+                                                <Segmented wrapOnMobile label="练习模式" value={mobileDraftQuizConfig?.filter ?? quizConfig.filter} onChange={filter => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),filter}))} options={[
+                                                    {value:'all',label:'随机'},{value:'new',label:'未做'},{value:'unmastered',label:'未掌握'},{value:'mastered',label:'已掌握'},{value:'wrong',label:'错题'},{value:'favorite',label:'收藏'},
+                                                ]}/>
+                                            </div>
+                                            <details className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-950/45">
+                                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    <span>高级设置 · 自动掌握阈值</span>
+                                                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{mobileDraftThreshold} 遍</span>
+                                                </summary>
+                                                <div className="mt-3">
+                                                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                                                        <span className="text-xs text-slate-600 dark:text-slate-400">连续答对指定次数后自动掌握，答错重置</span>
+                                                    </div>
+                                                    <div role="group" aria-label="自动掌握阈值" className={cn(SEGMENT_TRACK,'mt-2 flex-wrap')}>
+                                                        {[1,2,3,5].map(n => (
+                                                            <button key={n} type="button" onClick={() => {setMobileDraftThreshold(n);setMobileDraftCustomThreshold(String(n));}} aria-pressed={mobileDraftThreshold===n} className={segmentedItem(mobileDraftThreshold===n,cn('flex-1',mobileDraftThreshold===n&&'!text-emerald-700 dark:!text-emerald-400'))}>{n===2?'2遍(默认)':`${n}遍`}</button>
+                                                        ))}
+                                                        <div className="flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 dark:border-slate-700 dark:bg-slate-900">
+                                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">自定义</span>
+                                                            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label="自定义自动掌握遍数" value={mobileDraftCustomThreshold} onChange={event => {
+                                                                const digits = event.target.value.replace(/[^0-9]/g,'');
+                                                                setMobileDraftCustomThreshold(digits);
+                                                                const parsed = Number.parseInt(digits,10);
+                                                                if (digits && parsed >= 1) setMobileDraftThreshold(clampMasterThreshold(parsed));
+                                                            }} className="w-10 border-b border-slate-300 bg-transparent text-center text-base font-bold text-slate-800 outline-none focus:border-green-500 dark:border-slate-700 dark:text-slate-100"/>
+                                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">遍</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </div>
+                                        <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-slate-800 dark:bg-slate-900">
+                                            <button type="button" onClick={() => setShowMobilePracticeFilters(false)} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">取消</button>
+                                            <button type="button" onClick={applyMobilePracticeFilters} disabled={!mobileDraftQuizConfig || bankStatus!=='ready'} className="min-h-11 rounded-xl bg-blue-600 px-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">应用筛选条件</button>
+                                        </div>
+                                    </section>
+                                </div>
+                            )}
+                            {/* 四个学习入口全部保留：手机端 2×2，宽屏端一行 */}
                             <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                                 {[
                                     {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>runTransition(()=>setCurrentMode('smart-learning'),{animateNavCenter:true})},

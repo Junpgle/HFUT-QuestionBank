@@ -2,7 +2,6 @@ import {privacyRedirect} from './utils/privacyNavigation.js';
 import { clearAllInteractionCaches } from './utils/threadCache';
 
 import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
-import {createTimedRequestCache} from './utils/requestCache.js';
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE);
@@ -16,10 +15,6 @@ const PRIVACY_POLICY_VERSION = '2026-11-29-v3';
 
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
-// Shared across route/component remounts; auth-scoped list and public catalog have separate TTLs.
-const privateBankListCache=createTimedRequestCache(60_000);
-const privateBankCatalogCache=createTimedRequestCache(5*60_000);
-const invalidatePrivateBankCaches=()=>{privateBankListCache.invalidate();privateBankCatalogCache.invalidate();};
 
 // Session-only fallback used when the Worker cannot verify stored privacy consent.
 // It never writes a fabricated consent record to localStorage.
@@ -193,7 +188,6 @@ export const api = {
     const data = await this.request('/login', 'POST', { username, password });
     if (data.token) {
       clearAllInteractionCaches();
-      invalidatePrivateBankCaches();
       localStorage.setItem('auth_token', data.token);
       localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
       cloudSyncPausedForSession = data.privacy?.accepted !== true || data.privacy?.cloudSync !== true;
@@ -205,7 +199,6 @@ export const api = {
     const data = await this.request('/login', 'POST', { username, password });
     if (data.token) {
       clearAllInteractionCaches();
-      invalidatePrivateBankCaches();
       localStorage.setItem('auth_token', data.token);
       localStorage.setItem('user_info', JSON.stringify({...data.user,privacy:data.privacy}));
       cloudSyncPausedForSession = data.privacy?.accepted !== true || data.privacy?.cloudSync !== true;
@@ -279,7 +272,6 @@ export const api = {
   logout() {
     cloudSyncPausedForSession=false;
     clearAllInteractionCaches();
-    invalidatePrivateBankCaches();
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
     window.location.hash = '/';
@@ -401,8 +393,8 @@ export const api = {
   },
 
   // 私有题库：只返回当前账号已解锁的题库；题目正文单独按授权读取。
-  async getPrivateBankCatalog({force=false}={}) {
-    return privateBankCatalogCache.get('public-catalog',()=>this.request('/private-banks/catalog','GET',null,{skipAuth:true,cache:'no-store'}),{force});
+  async getPrivateBankCatalog() {
+    return this.request('/private-banks/catalog','GET',null,{skipAuth:true,cache:'no-store'});
   },
   async getPrivateBankTrial(bankId) {
     return this.request('/private-banks/'+encodeURIComponent(bankId)+'/trial','GET',null,{skipAuth:true,cache:'no-store'});
@@ -411,35 +403,35 @@ export const api = {
     return this.request('/private-banks/'+encodeURIComponent(bankId)+'/listing');
   },
   async savePrivateBankListing(bankId,body) {
-    const result=await this.request('/private-banks/'+encodeURIComponent(bankId)+'/listing','PUT',body);
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return this.request('/private-banks/'+encodeURIComponent(bankId)+'/listing','PUT',body);
   },
-  async getPrivateBanks({force=false}={}) {
-    const token=getToken()||'guest';
-    return privateBankListCache.get(token,()=>this.request('/private-banks'),{force});
+  async getPrivateBanks() {
+    return await this.request('/private-banks');
   },
 
   async redeemPrivateBank(code,expectedBankId) {
-    const result=await this.request('/private-banks/redeem', 'POST', { code,expectedBankId });
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return await this.request('/private-banks/redeem', 'POST', { code,expectedBankId });
   },
 
   async createPrivateBank(payload) {
-    const result=await this.request('/private-banks', 'POST', payload);
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return await this.request('/private-banks', 'POST', payload);
   },
 
   async updatePrivateBank(bankId, payload) {
-    const result=await this.request('/private-banks/' + encodeURIComponent(bankId), 'PUT', payload);
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return await this.request('/private-banks/' + encodeURIComponent(bankId), 'PUT', payload);
   },
 
   async getPrivateBankSession(bankId, session) {
     return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session);
+  },
+
+  // Private-bank aggregate stats: only opaque question IDs and answer correctness are submitted.
+  async submitPrivateBankStats(bankId, results, options = {}) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/attempts', 'POST', { results }, options);
+  },
+
+  async getPrivateBankRanking(bankId, limit = 20) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/ranking?limit=' + encodeURIComponent(limit));
   },
 
   async createPrivateBankInvite(bankId, options) {
@@ -459,15 +451,11 @@ export const api = {
   },
 
   async revokePrivateBankGrant(bankId, userId) {
-    const result=await this.request('/private-banks/' + encodeURIComponent(bankId) + '/grants/' + encodeURIComponent(userId), 'DELETE');
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/grants/' + encodeURIComponent(userId), 'DELETE');
   },
 
   async deletePrivateBank(bankId) {
-    const result=await this.request('/private-banks/' + encodeURIComponent(bankId), 'DELETE');
-    if(result?.success)invalidatePrivateBankCaches();
-    return result;
+    return await this.request('/private-banks/' + encodeURIComponent(bankId), 'DELETE');
   },
 
   // 聚合同步（心跳 + 进度双向同步 + 统计 + 版本检查）

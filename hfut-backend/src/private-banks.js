@@ -632,7 +632,7 @@ export function registerPrivateBankRoutes(app){
         'SELECT question_id,COUNT(*) AS total_attempts,SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) AS error_count,COUNT(DISTINCT user_hash) AS user_count '+
         'FROM PrivateBankAttemptReceipts WHERE bank_id=? GROUP BY question_id '+
         'HAVING SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)>0 '+
-        'ORDER BY error_count DESC,(1.0*error_count/NULLIF(total_attempts,0)) DESC,total_attempts DESC LIMIT ?'
+        'ORDER BY SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) DESC,(1.0*SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0)) DESC,COUNT(*) DESC LIMIT ?'
       ).bind(bankId,limit).all();
       return send(c,{success:true,ranking:(result.results||[]).map((item,index)=>({
         rank:index+1,

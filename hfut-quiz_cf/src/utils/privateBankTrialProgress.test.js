@@ -16,7 +16,7 @@ test('固定试用 ID 相同但正文或答案变更时不迁移记录',async()=
     correctStreaks:{[rows[0].id]:2,[rows[1].id]:3}
   },matched),{
     brushed:[rows[0].id],wrong:[rows[0].id],favorites:[rows[0].id],mastered:[rows[0].id],
-    memorized:[rows[0].id],correctStreaks:{[rows[0].id]:2}
+    memorized:[rows[0].id],correctStreaks:{[rows[0].id]:2},history:[]
   });
 });
 test('试用指纹最多30题，只有稳定的哈希，不包含题目文本',async()=>{

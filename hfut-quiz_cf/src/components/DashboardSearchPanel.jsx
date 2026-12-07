@@ -52,7 +52,7 @@ export function DashboardSearchPanel({
   return (
     <>
       {/* 桌面端保留原有布局；手机端改用独立全屏搜索层。 */}
-      <section id={embedded || mobileOnly ? undefined : "search-panel"} ref={mobileOnly ? undefined : searchSectionRef} className={`${embedded ? 'block' : mobileOnly ? 'hidden' : 'hidden md:block'} ${desktopOnly ? 'mb-0' : 'mb-6 md:mb-8'} rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
+      <section id={embedded || mobileOnly ? undefined : "search-panel"} ref={mobileOnly ? undefined : searchSectionRef} className={`${embedded ? 'block' : mobileOnly ? 'hidden' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-bold"><Search size={18} className="text-blue-600" /><span>题目搜索</span></div>
           {!embedded && <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>}

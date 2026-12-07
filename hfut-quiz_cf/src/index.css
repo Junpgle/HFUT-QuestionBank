@@ -803,9 +803,22 @@ body:has([data-app-nav]) #root [data-consent-notice] { position: static; }
 .qbank-reveal-stagger.is-visible > *:nth-child(6) { transition-delay: .2s; }
 .qbank-reveal-stagger.is-visible > *:nth-child(7) { transition-delay: .24s; }
 .qbank-reveal-stagger.is-visible > *:nth-child(n+8) { transition-delay: .28s; }
+
+/* 题库广场卡片逐张触发，避免长列表整体提前完成动画。 */
+.qbank-bank-card-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-bank-card-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .qbank-reveal,
-    .qbank-reveal-stagger > * {
+    .qbank-reveal-stagger > *,
+    .qbank-bank-card-reveal {
         opacity: 1 !important;
         transform: none !important;
         transition: none !important;

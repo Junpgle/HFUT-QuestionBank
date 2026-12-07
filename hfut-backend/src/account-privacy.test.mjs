@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {Hono} from 'hono';
 import bcrypt from 'bcryptjs';
-import {registerAccountPrivacyRoutes,validConsent,POLICY_VERSION,readPrivacyStatus,isAccountRightsPath} from './account-privacy.js';
+import {registerAccountPrivacyRoutes,validConsent,POLICY_VERSION,privacyStatus,readPrivacyStatus,isAccountRightsPath} from './account-privacy.js';
 
 function setup(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
@@ -44,6 +44,7 @@ function setup(){
  return {db,call,invalidated};
 }
 test('consent requires explicit separate consent and exact version',()=>{assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true,transferConsent:true}),true);assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true}),false);assert.equal(validConsent({policyVersion:'old',consent:true,transferConsent:true}),false);});
+test('v3 consent is outdated under v4 and disables cloud sync and statistics until re-confirmed',()=>{const status=privacyStatus({policy_version:'2026-11-29-v3',terms_accepted_at:'2026-11-29 01:00:00',transfer_accepted_at:'2026-11-29 01:00:00',mode:'cloud',share_stats:1,stats_epoch:'old-epoch'});assert.equal(status.version,POLICY_VERSION);assert.equal(status.state,'outdated');assert.equal(status.accountAccepted,false);assert.equal(status.accepted,false);assert.equal(status.cloudSync,false);assert.equal(status.shareStats,false);});
 test('account deletion requires authentication, explicit confirmation and password; cleans only target account',async()=>{
  const {db,call}=setup();
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'},0)).status,401);

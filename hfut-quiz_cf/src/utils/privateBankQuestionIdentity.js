@@ -179,3 +179,10 @@ export function reconcilePrivateBankChapters(existingChapters,incomingChapters,i
     mapping:nextChapters.map(chapter=>({fromId:Number(chapter.id),...mapping.get(Number(chapter.id))}))
   };
 }
+
+export function privateBankAnswerChangedQuestionIds(questions,seenVersion){
+  const previousVersion=Math.max(0,Number(seenVersion)||0);
+  return new Set((Array.isArray(questions)?questions:[])
+    .filter(question=>typeof question?.id==='string'&&Number(question.answerChangedAtVersion||1)>previousVersion)
+    .map(question=>question.id));
+}

@@ -13,7 +13,6 @@ function requireApiBase() {
 }
 
 const getToken = () => localStorage.getItem('auth_token');
-// Shared with the consent gate and displayed policy page.
 
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();

@@ -485,6 +485,7 @@ function App() {
         if (!questionId) return;
         if (!effectiveFavoriteIds.has(questionId)) favoriteGuide.showOnce();
         if(activeTrialSubject){
+            if(!currentSubjectQids.has(questionId))return;
             updateTrialProgress(prev=>{
                 const favorites=new Set(prev.favorites||[]);
                 if(favorites.has(questionId))favorites.delete(questionId);else favorites.add(questionId);
@@ -2608,7 +2609,7 @@ function App() {
             ...(!isPrivateQuestionId(attempt.questionId)?{questionTitle:attempt.questionTitle}:{}),
             ...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
-            ...(!isPrivateQuestionId(attempt.questionId)&&source==='exam-cram'?{exam:attempt.exam}:{}),
+            ...((activeTrialSubject||!isPrivateQuestionId(attempt.questionId))&&source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
             ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),
             timestamp:attempt.timestamp,
@@ -3254,12 +3255,15 @@ function App() {
     };
     const appendHistoryEntry=entry=>{
         if(activeTrialSubject){
+            if(!currentSubjectQids.has(entry.questionId))return;
             const safe={
                 id:String(entry.id||crypto.randomUUID()).slice(0,80),
                 questionId:entry.questionId,
                 action:entry.action==='memorize'?'memorize':'answer',
                 ...(typeof entry.isCorrect==='boolean'?{isCorrect:entry.isCorrect}:{}),
                 ...(typeof entry.source==='string'?{source:entry.source.slice(0,32)}:{}),
+                ...(entry.source==='exam-cram'&&typeof entry.exam==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(entry.exam)?{exam:entry.exam}:{}),
+                ...(typeof entry.objectiveCorrect==='boolean'?{objectiveCorrect:entry.objectiveCorrect}:{}),
                 timestamp:entry.timestamp||new Date().toISOString()
             };
             updateTrialProgress(prev=>prev.history?.some(item=>item.id===safe.id)?prev:{...prev,history:[safe,...(prev.history||[])].slice(0,500)});

@@ -11,9 +11,9 @@ import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.
 export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
 // 导航页签：手机上用更短的写法，保证单行排下。
 const TABS = [
-  { to: '#/introduce', label: '首页' },
   { to: '#/', label: '题库' },
   { to: '#/report', label: '数据' },
+  { to: '#/account', label: '账号' },
   { to: '#/about', label: '关于' },
 ];
 

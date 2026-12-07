@@ -17,6 +17,19 @@ async function setup(page,accepted=false){
  });
  return calls;
 }
+test('全局导航移除重复首页页签并恢复账号入口',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await setup(page,true);
+ await page.goto(base+'/#/');
+ const nav=page.getByRole('navigation',{name:'主导航'});
+ await expect(nav.getByRole('link',{name:'首页',exact:true})).toHaveCount(0);
+ const account=nav.getByRole('link',{name:'账号',exact:true});
+ await expect(account).toHaveAttribute('href','#/account');
+ await account.click();
+ await expect(page).toHaveURL(/#\/account/);
+ await expect(page.getByRole('heading',{name:'账号与数据'})).toBeVisible();
+});
+
 test('automatic redirect explains why; consent controls share one dialog on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await setup(page);

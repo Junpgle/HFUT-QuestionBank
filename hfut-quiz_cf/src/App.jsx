@@ -3493,6 +3493,7 @@ function App() {
         }
         runTransition(() => {
             setSelectedSubject(null);
+            setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
             setBankStatus('idle');
             setCurrentMode('dashboard');

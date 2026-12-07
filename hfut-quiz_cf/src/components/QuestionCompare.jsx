@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {useLazyPrivateQuestion} from '../utils/useLazyPrivateQuestion.js';
 import {useModalExit} from '../utils/studyMotion';
 import { ICON_BUTTON } from './ui/styles.js';
@@ -9,6 +9,7 @@ import {MemoryKeywordText} from './MemoryKeywordText';
 import {Markdown} from './Markdown';
 import {getQuestionTypeLabel} from '../utils/questionType';
 import {parseFillAnswer} from '../utils/fillAnswer';
+import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
 
 function RelatedSuggestion({suggestion,provider,scrollRef,onOpen}){
   const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?suggestion.question.id:null,scrollRef,'240px 0px');
@@ -27,7 +28,6 @@ function RelatedSuggestion({suggestion,provider,scrollRef,onOpen}){
     )}
   </div>;
 }
-import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
 
 const buttonClass='shrink-0 min-h-10 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold border transition-all bg-slate-50 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-blue-300 dark:hover:border-blue-800/60';
 const empty=new Set();
@@ -50,7 +50,6 @@ function Preview({question,label}){
 }
 function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose,onTrialUnlock}){
   const {panelRef:ref,close}=useModalExit();
-  const suggestionsRef=useRef(null);
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
   const localSuggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds,attemptHistory}),[current,candidates,selectedIndices,brushedIds,attemptHistory]);
@@ -87,9 +86,9 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
     <div className="p-4 md:p-6">
       {detail?<div key={detail.id} className={detail.id===current.id?'animate-enter grid gap-4':'animate-enter grid md:grid-cols-2 gap-4'}><Preview question={current} label="当前题目"/>{detail.id!==current.id&&<Preview question={detail} label="对比题目"/>}</div>:<>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
-        <section ref={suggestionsRef} className="mb-5 space-y-2" aria-label="可能混淆的题目">
+        <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">{suggestions.some(x=>x.matched)?'优先匹配本次错选':suggestions.some(x=>x.historicalCount)?'根据历史错选推荐':'本地相似度推荐'}</span></div>
-          {suggestions.length?suggestions.map(suggestion=><RelatedSuggestion key={suggestion.question.id} suggestion={suggestion} provider={privateBankProvider} scrollRef={suggestionsRef} onOpen={setDetail}/>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
+          {suggestions.length?suggestions.map(suggestion=><RelatedSuggestion key={suggestion.question.id} suggestion={suggestion} provider={privateBankProvider} scrollRef={ref} onOpen={setDetail}/>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}
           {onTrialUnlock&&<PrivateBankUnlockGate label="解锁全部题库，发现更多相似题目" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'related',questionId:current.id});}}/>}
         </section>
         <DashboardSearchPanel embedded open searchKeyword={keyword} setSearchKeyword={setKeyword} searchFilters={filters} setSearchFilters={setFilters} chapterOptions={chapters} performSearch={search} searchResults={results} showSearchResults={searched} setSearchResults={setResults} setShowSearchResults={setSearched} openSearchQuestion={param=>setDetail(typeof param==='number'?results[param]:param)} favoriteIds={favoriteIds} privateBankProvider={privateBankProvider}/>

@@ -376,3 +376,35 @@ test('首页与题库广场通过共享容器双向 Morph 过渡', async ({page}
     expect(closing.old.some(item => item.tagName === 'MAIN')).toBeTruthy();
     expect(closing.next.some(item => item.tagName === 'BUTTON' && item.isTrigger)).toBeTruthy();
 });
+
+
+test('首页自定义题库投稿入口跳转题库广场，分享管理区不嵌入首页', async ({page}) => {
+    await page.setViewportSize({width:1440,height:900});
+    await page.addInitScript(() => {
+        localStorage.setItem('custom_subjects_list', JSON.stringify([{
+            id:'custom-share-entry-test',
+            name:'本地测试题库',
+            shortName:'本地测试题库',
+            icon:'📚',
+            category:'自建题库',
+            isCustom:true,
+            lectures:[{id:1,name:'第一章'}],
+        }]));
+    });
+    await mockSignedInApi(page);
+    await page.goto('http://127.0.0.1:4175/#/');
+
+    const layout = page.getByRole('region',{name:'题库分享与管理'});
+    await expect(layout).toHaveCount(0);
+    const contribution = page.getByRole('button',{name:'贡献题库：本地测试题库',exact:true});
+    await expect(contribution).toBeVisible();
+
+    await contribution.click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    await expect(layout).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeVisible();
+    expect(new URL(page.url()).hash).toContain('view=bank-square');
+
+    await page.getByRole('button',{name:'返回首页',exact:true}).click();
+    await expect(layout).toHaveCount(0);
+});

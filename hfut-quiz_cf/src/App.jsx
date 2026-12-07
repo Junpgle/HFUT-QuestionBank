@@ -1431,22 +1431,23 @@ function App({active=true}) {
             if(cancelled)return;
             const candidateIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
             const questionsById=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));
-            const studiedAfterCorrection=new Set((Array.isArray(history)?history:[])
-                .filter(item=>item&&['answer','memorize'].includes(item.action)&&typeof item.questionId==='string')
-                .filter(item=>{
-                    const requiredVersion=Number(questionsById.get(item.questionId)?.answerChangedAtVersion||1);
-                    const recordedVersion=Number(item.answerRevisionVersion);
-                    return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
-                })
-                .map(item=>item.questionId));
-            const changedIds=new Set([...candidateIds].filter(id=>!studiedAfterCorrection.has(id)));
-            if(changedIds.size){
-                const keepUnchanged=previous=>new Set([...previous].filter(id=>!changedIds.has(id)));
-                setWrongIds(keepUnchanged);
-                setMasteredIds(keepUnchanged);
-                setMemorizedIds(keepUnchanged);
-                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!changedIds.has(id))));
+            const historyAfterRevision=(Array.isArray(history)?history:[]).filter(item=>{
+                if(!item||!['answer','memorize'].includes(item.action)||typeof item.questionId!=='string')return false;
+                const requiredVersion=Number(questionsById.get(item.questionId)?.answerChangedAtVersion||1);
+                const recordedVersion=Number(item.answerRevisionVersion);
+                return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
+            });
+            const answeredAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='answer').map(item=>item.questionId));
+            const memorizedAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='memorize').map(item=>item.questionId));
+            const resetAnswerIds=new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id)));
+            const resetMemorizedIds=new Set([...candidateIds].filter(id=>!memorizedAfterCorrection.has(id)));
+            const keepUnchanged=ids=>previous=>new Set([...previous].filter(id=>!ids.has(id)));
+            if(resetAnswerIds.size){
+                setWrongIds(keepUnchanged(resetAnswerIds));
+                setMasteredIds(keepUnchanged(resetAnswerIds));
+                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!resetAnswerIds.has(id))));
             }
+            if(resetMemorizedIds.size)setMemorizedIds(keepUnchanged(resetMemorizedIds));
             await safeSet(storageKey,version);
         })().catch(error=>console.warn('私有题库答案修订进度迁移失败',error));
         return ()=>{

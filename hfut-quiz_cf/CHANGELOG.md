@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.2.0 (2026-12-07)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 升级隐私政策并强制重新确认授权 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/225
+### 问题修复
+* fix: 私有题库 JSON 导入与学习进度映射 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/220
+### 工程与维护
+* test: 修正隐私政策重新确认浏览器测试 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/227
+### 其他改动
+* security(backend)：收紧私有题库 Worker 明文数据出口 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/224
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.1.0...v6.2.0
+
 ## 6.1.0 (2026-12-07)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

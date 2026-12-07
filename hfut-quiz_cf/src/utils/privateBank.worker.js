@@ -5,6 +5,7 @@ import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from
 import {buildBrowseStats,browseComparator,arrangeBrowseRows} from './browseSort.js';
 import {eligibleLearningQuestions} from '../learning/session.js';
 import {parseFillAnswer} from './fillAnswer.js';
+import {toPrivateQuestionReference} from './privateBankReferences.js';
 
 const banks=new Map();
 const sessions=new Map();

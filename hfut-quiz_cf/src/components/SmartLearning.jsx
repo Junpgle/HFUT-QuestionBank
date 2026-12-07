@@ -297,7 +297,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const viewing=historyIndex!==null?history[historyIndex]:null;
     const inspectedEvent=inspectedQ?(state.byQuestion[inspectedQ.id]||[]).at(-1):null;
     const displayTask=inspectedQ?{id:inspectedQ.id,kind:inspectedEvent?.kind==='intro'?'intro':'recall'}:viewing?viewing.task:task;
-    const displayQ=privateBankProvider?privateDisplayQuestion:(inspectedQ||viewing?.q||q);
+    const displayQ=displayTask?(privateBankProvider?(privateDisplayQuestion?.id===displayTask.id?privateDisplayQuestion:null):(inspectedQ||viewing?.q||q)):null;
     const displayAnswer=inspectedQ?{}:viewing?viewing.answer:(draft?.answer||{});
     const isHistory=Boolean(inspectedQ||viewing);
     const returnCurrent=()=>{setInspectId(null);setHistoryIndex(null);};
@@ -897,7 +897,7 @@ function SmartLearningSession({
   const modeLabel=cram?'无限突击':'智能学习';
   const sessionTitle=shortName?`${shortName}-${modeLabel}`:modeLabel;
   const waitingToday=waitUntil!=null&&localDay(waitUntil)===localDay(now)&&waitUntil>now;
-  const questionMotionKey=q?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id+':'+sessionKey):'waiting';
+  const questionMotionKey=q&&task?((isHistory?'hist:'+historyPos+':':'')+task.kind+':'+q.id+':'+sessionKey):'waiting';
   const questionMotionRef=useQuestionMotion(q?questionMotionKey:null,isHistory&&historyPos?Number(historyPos.split('/')[0]):undefined);
   const questionScrollRef=useQuestionScrollReset(questionMotionKey);
   const [mobileFooter,setMobileFooter]=useState(null);
@@ -1026,7 +1026,7 @@ function SmartLearningSession({
               </div>
             )}
 
-            {q?(
+            {q&&task?(
               <SmartLearningQuestion
                 key={questionMotionKey}
                 mobileFooter={mobileFooter}

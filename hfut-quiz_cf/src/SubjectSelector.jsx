@@ -557,6 +557,11 @@ export const SubjectSelector = ({
                                             <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
                                                 <Settings size={18} aria-hidden="true"/>
                                             </button>
+                                            {!isCustom && currentUser && (
+                                                <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400" title="移出首页（保留学习记录）" aria-label={'移出首页：' + subject.name}>
+                                                    <MinusCircle size={18} aria-hidden="true"/>
+                                                </button>
+                                            )}
                                             {isCustom && currentUser && (
                                                 <button type="button" onClick={e => { e.stopPropagation(); setInitialContribution(subject.id); setSquareOpen(true); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
                                                     <UploadCloud size={18} aria-hidden="true"/>

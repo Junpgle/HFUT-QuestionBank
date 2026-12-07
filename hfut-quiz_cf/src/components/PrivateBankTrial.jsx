@@ -54,6 +54,10 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       const own=readPrivateBankTrialProgress(bank.bankId,uid);
       const answers={...guest.answers,...own.answers,...progress.answers};
       const wrongSet=new Set([...(guest.wrong||[]),...(own.wrong||[]),...(progress.wrong||[])]);
+      const favorites=new Set([...(guest.favorites||[]),...(own.favorites||[]),...(progress.favorites||[])]);
+      const mastered=new Set([...(guest.mastered||[]),...(own.mastered||[]),...(progress.mastered||[])]);
+      const memorized=new Set([...(guest.memorized||[]),...(own.memorized||[]),...(progress.memorized||[])]);
+      const correctStreaks={...(guest.correctStreaks||{}),...(own.correctStreaks||{}),...(progress.correctStreaks||{})};
       let sampled=rows;
       if(!sampled.length&&bank.trialEnabled){
         try{
@@ -71,7 +75,10 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
         ?initialContext
         :{mode:'dashboard',questionId:null};
       const brushed=Object.keys(answers).filter(id=>id.startsWith('PRV-'+bank.bankId+'-Q'));
-      const resumeProgress={brushed,wrong:brushed.filter(id=>wrongSet.has(id))};
+      const resumeProgress={
+        brushed,wrong:brushed.filter(id=>wrongSet.has(id)),
+        favorites:[...favorites],mastered:[...mastered],memorized:[...memorized],correctStreaks
+      };
       dialog.current?.close();
       onUnlock?.(result.bank,{...context,fingerprints,progress:resumeProgress});
     }catch(err){setError(err.message||'解锁失败');}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, Info, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
@@ -17,6 +17,7 @@ const TABS = [
   { to: '#/about', label: '关于', icon: Info },
 ];
 
+const HOME_ICON_BUTTON = 'qb-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm outline-none transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300';
 const CRUMB_BUTTON = 'qb-press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white';
 
 // 普通页面滚动超过阈值后显示悬浮底色；首页则跟随文档中的导航占位，
@@ -78,30 +79,41 @@ function useNavPlacement(anchorRef, threshold = 100) {
   return placement;
 }
 
-function HomeNavButtons({ anchorRef }) {
-  // 首页本身就是题库入口，因此这里只保留其他三个页面的快捷入口。
+function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
+  // 首页本身就是题库入口，因此左侧只保留其他三个页面的快捷入口。
   const homeTabs = TABS.filter(tab => tab.to !== '#/');
+  // 右侧复用全局工具，只将首页这一组按钮压缩为独立小按钮。
+  const compactLeadActions = isValidElement(leadActions)
+    ? cloneElement(leadActions, { compact: true })
+    : leadActions;
   return (
     <div ref={anchorRef} data-home-nav-buttons className="app-container py-2.5 sm:py-3">
-      <nav aria-label="首页快捷导航" className="flex flex-wrap items-center gap-2">
-        {homeTabs.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <Link
-              key={tab.to}
-              to={tab.to.replace(/^#/, '')}
-              viewTransition
-              className={cn(
-                'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
-                'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
-              )}
-            >
-              <Icon size={15} className="shrink-0" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <nav aria-label="首页快捷导航" className="flex flex-wrap items-center gap-2">
+          {homeTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to.replace(/^#/, '')}
+                viewTransition
+                className={cn(
+                  'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
+                  'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
+                )}
+              >
+                <Icon size={15} className="shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div data-home-nav-actions className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          {compactLeadActions}
+          <NavStandardActions settingsItems={settingsItems} compact />
+          {actions}
+        </div>
+      </div>
     </div>
   );
 }
@@ -137,7 +149,7 @@ function NavTabs() {
 }
 
 // GitHub 入口：只显示图标，新窗口打开。
-export function GitHubLink() {
+export function GitHubLink({ compact = false }) {
   return (
     <a
       href={GITHUB_URL}
@@ -145,15 +157,15 @@ export function GitHubLink() {
       rel="noopener noreferrer"
       aria-label="GitHub 开源仓库"
       title="GitHub 开源仓库"
-      className={ICON_BUTTON + ' no-underline'}
+      className={(compact ? HOME_ICON_BUTTON : ICON_BUTTON) + ' no-underline'}
     >
-      <Github size={18} aria-hidden="true" />
+      <Github size={compact ? 16 : 18} aria-hidden="true" />
     </a>
   );
 }
 
 // 主题菜单：所有页面共用本机记录，切换后与其它入口同步。
-function NavThemeMenu() {
+function NavThemeMenu({ compact = false }) {
   const [mode, setMode] = useState(() => getThemeMode());
   useEffect(() => {
     const sync = () => setMode(getThemeMode());
@@ -161,11 +173,11 @@ function NavThemeMenu() {
     return () => window.removeEventListener('app_theme_changed', sync);
   }, []);
   const change = next => { applyThemeMode(next); setMode(next); };
-  return <ThemeToggleButton mode={mode} onChange={change} />;
+  return <ThemeToggleButton mode={mode} onChange={change} compact={compact} />;
 }
 
 // 数据管理下拉：云端备份、云端恢复、导出、导入。只在提供数据的页面（首页）显示。
-export function NavDataMenu({ dataMenu }) {
+export function NavDataMenu({ dataMenu, compact = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -211,7 +223,7 @@ export function NavDataMenu({ dataMenu }) {
 export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
 
 // 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
-function NavSettingsMenu({ settingsItems, showCompactActions = false }) {
+function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = false }) {
   const nav = useNavActions();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -292,7 +304,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false }) {
 }
 
 // 导航栏按可用宽度收纳低频入口：宽屏外露主题/GitHub，窄屏收进设置；全屏始终快捷可用。
-function NavStandardActions({ settingsItems }) {
+function NavStandardActions({ settingsItems, compact = false }) {
   const [wide, setWide] = useState(() => (
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
@@ -313,10 +325,10 @@ function NavStandardActions({ settingsItems }) {
 
   return (
     <>
-      {wide && <NavThemeMenu />}
-      <FullscreenButton className={ICON_BUTTON} size={18} />
-      {wide && <GitHubLink />}
-      <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} />
+      {wide && <NavThemeMenu compact={compact} />}
+      <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />
+      {wide && <GitHubLink compact={compact} />}
+      <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} compact={compact} />
     </>
   );
 }
@@ -345,7 +357,7 @@ export function NavBar({ floatingAfterAnchor = false, ...props }) {
   const anchorRef = useRef(null);
   return (
     <>
-      {floatingAfterAnchor && <HomeNavButtons anchorRef={anchorRef} />}
+      {floatingAfterAnchor && <HomeNavButtons anchorRef={anchorRef} leadActions={props.leadActions} actions={props.actions} settingsItems={props.settingsItems} />}
       <NavPortal>
         <NavBarContent {...props} anchorRef={floatingAfterAnchor ? anchorRef : null} />
       </NavPortal>

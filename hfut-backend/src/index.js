@@ -12,7 +12,7 @@ import { cors } from 'hono/cors'
 import { isQbankPrPreviewOrigin } from './preview-origin.js'
 import { sign, verify } from 'hono/jwt'
 import bcrypt from 'bcryptjs'
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
 import {registerStudyTimeRoutes} from './study-time.js';
@@ -53,7 +53,7 @@ const allowedOrigins = new Set([
 function isLocalOrigin(origin) {
   try {
     const url = new URL(origin)
-    return url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]'
+    return (url.protocol === 'http:' || url.protocol === 'https:') && (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]')
   } catch {
     return false
   }
@@ -202,14 +202,19 @@ function verifyLegacyPassword(plainPassword, salt, targetHash) {
       hash.update(value);
       value = hash.digest();
     }
-    return value.toString('base64') === targetHash;
+    const actual = value.toString('base64');
+    if (typeof targetHash !== 'string' || actual.length !== targetHash.length) return false;
+    return timingSafeEqual(Buffer.from(actual, 'utf8'), Buffer.from(targetHash, 'utf8'));
   } catch (e) {
     return false;
   }
 }
 
 function generateCode() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  const sample = new Uint32Array(1);
+  const ceiling = Math.floor(0x100000000 / 1000000) * 1000000;
+  do { crypto.getRandomValues(sample); } while (sample[0] >= ceiling);
+  return String(sample[0] % 1000000).padStart(6, '0');
 }
 
 async function getOptionalUserId(c) {
@@ -294,6 +299,12 @@ function buildStatsStatements(db, results) {
 // ==========================================
 // 优化 1: 同步全家桶 (合并心跳 + 进度双向同步 + 答题统计 + 版本检查 + 人数统计)
 app.post('/api/sync-all', async (c) => {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
   try {
     const user = c.get('user');
     let {
@@ -303,7 +314,7 @@ app.post('/api/sync-all', async (c) => {
       stats = null,
       pullProgress = false,
       checkVersion = false
-    } = await c.req.json();
+    } = body || {};
     const privacy=c.get('privacy');
     const guardState=await readResourceGuardState(c.env);
     if(guardState.level>=1){heartbeat=false;stats=null;checkVersion=false;}
@@ -365,7 +376,8 @@ app.post('/api/sync-all', async (c) => {
     c.header('Cache-Control','no-store');
     return c.json(responsePayload);
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error('[SyncAll Error]', e?.message || e);
+    return c.json({ error: '同步服务暂不可用' }, 500);
   }
 });
 
@@ -377,22 +389,33 @@ app.get('/api/resource-status', async (c) => {
 
 app.get('/api/SystemConfig', async (c) => {
   const key = c.req.query('key');
-  const data = await c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = ?").bind(key).first();
-  c.header('Cache-Control', 'public, max-age=300');
-  return c.json({ success: true, ...data });
+  if (key !== 'app_version') return c.json({ error: '无效配置项' }, 400);
+  try {
+    const data = await c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = ?").bind(key).first();
+    c.header('Cache-Control', 'public, max-age=300');
+    return c.json({ success: true, ...(data || {}) });
+  } catch (e) {
+    console.error('[SystemConfig Error]', e?.message || e);
+    return c.json({ error: '配置服务暂不可用' }, 503);
+  }
 });
 
 // 批量提交统计
 app.post('/api/batchRecord', async (c) => {
+  let results;
   try {
-    const { results } = await c.req.json();
+    ({ results } = await c.req.json());
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
+  try {
     const attemptStats=prepareAnonymousStats(c.env.DB,results,c.get('privacy').shareStats,c.get('privacy').statsEpoch);
     const batch=attemptStats.statements;
     if(batch.length)await c.env.DB.batch(batch);
     return c.json({success:true,statsAck:attemptStats.ack});
   } catch (e) {
-    console.error('[BatchRecord Error]', e.message);
-    return c.json({ error: e.message }, 500);
+    console.error('[BatchRecord Error]', e?.message || e);
+    return c.json({ error: '统计上报暂不可用' }, 500);
   }
 });
 
@@ -402,8 +425,14 @@ app.post('/api/batchRecord', async (c) => {
 
 // 1. 注册接口
 app.post('/api/register', async (c) => {
+  let body;
   try {
-    const { username, password, email, policyVersion, consent, transferConsent } = await c.req.json();
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
+  try {
+    const { username, password, email, policyVersion, consent, transferConsent } = body || {};
     if (!validConsent({policyVersion,consent,transferConsent})) return c.json({error:'请阅读并同意当前隐私政策、服务条款及单独的境外处理说明'},400);
     const cleanUsername = String(username || '').trim();
     const cleanEmail = String(email || '').trim();
@@ -412,8 +441,8 @@ app.post('/api/register', async (c) => {
     if (cleanUsername.length < 2 || cleanUsername.length > 32) {
       return c.json({ error: '用户名长度需在 2 到 32 个字符之间' }, 400);
     }
-    if (rawPassword.length < 6) {
-      return c.json({ error: '密码长度至少为 6 位' }, 400);
+    if (rawPassword.length < 6 || rawPassword.length > 128) {
+      return c.json({ error: '密码长度需在 6 到 128 位之间' }, 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return c.json({ error: '请输入有效的电子邮箱' }, 400);
@@ -423,15 +452,19 @@ app.post('/api/register', async (c) => {
     const matches = await c.env.DB.prepare('SELECT id, username, email, email_verified, code_expires_at FROM Users WHERE username = ? OR lower(email) = lower(?)').bind(cleanUsername, cleanEmail).all();
     if(matches.results.length>1)return c.json({error:'用户名或邮箱已被使用'},400);
     const exist=matches.results[0];
-    const code = generateCode();
-    const expiresAt = Date.now() + 15 * 60 * 1000;
-    const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     if (exist) {
       if (exist.email_verified === 1 || exist.username !== cleanUsername || String(exist.email).toLowerCase() !== cleanEmail.toLowerCase()) return c.json({ error: '用户名或邮箱已被使用' }, 400);
       if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1000) {
         return c.json({ error: '验证码发送过于频繁，请 1 分钟后再试' }, 429);
       }
+    }
+
+    const code = generateCode();
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+    const passwordHash = await bcrypt.hash(rawPassword, 10);
+
+    if (exist) {
       const saved=await c.env.DB.batch([
         c.env.DB.prepare('UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0').bind(passwordHash, code, expiresAt, exist.id),
         consentStatement(c.env.DB,cleanUsername,cleanEmail,code)
@@ -481,8 +514,14 @@ app.post('/api/register', async (c) => {
 
 // 2. 邮箱验证接口
 app.post('/api/verify-email', async (c) => {
+  let body;
   try {
-    const { email, code } = await c.req.json();
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
+  try {
+    const { email, code } = body || {};
     if(typeof email!=='string'||typeof code!=='string'||!/^\d{6}$/.test(code))return c.json({error:'请输入有效邮箱和六位验证码'},400);
     const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2').bind(email.trim()).all();
     const user=users.results.length===1?users.results[0]:null;
@@ -501,15 +540,25 @@ app.post('/api/verify-email', async (c) => {
 
     return c.json({ success: true, message: '账号已激活' });
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error('[VerifyEmail Error]', e?.message || e);
+    return c.json({ error: '验证服务暂不可用' }, 500);
   }
 });
 
 // 登录
 app.post('/api/login', async (c) => {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
   try {
     // 保留 username 请求字段，兼容现有网页和扩展客户端。
-    const { username, password } = await c.req.json();
+    const { username, password } = body || {};
+    if (typeof password !== 'string' || password.length > 128) {
+      return c.json({ error: '用户名、邮箱或密码格式无效' }, 400);
+    }
     const isLegacy = user => user.is_legacy == 1 || (user.salt && user.salt.length > 5);
     const user = await authenticateLoginIdentifier(c.env.DB, username, password, async (candidate, secret) => {
       const hash = candidate.password_hash || candidate.password;
@@ -575,35 +624,45 @@ app.post('/api/login', async (c) => {
 // 获取我的评论列表
 app.get('/api/user/comments', async (c) => {
   c.header('Cache-Control','no-store');
-  const user = c.get('user');
-  const { results } = await c.env.DB.prepare(`
-    SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
-  `).bind(user.id).all();
+  try {
+    const user = c.get('user');
+    const { results } = await c.env.DB.prepare(`
+      SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
+    `).bind(user.id).all();
 
-  return c.json(results.map(r => ({
-    id: r.id,
-    questionId: r.question_id,
-    content: r.content,
-    likes: r.likes,
-    createdAt: r.created_at
-  })));
+    return c.json(results.map(r => ({
+      id: r.id,
+      questionId: r.question_id,
+      content: r.content,
+      likes: r.likes,
+      createdAt: r.created_at
+    })));
+  } catch (e) {
+    console.error('[UserComments Error]', e?.message || e);
+    return c.json({ error: '暂时无法读取评论' }, 503);
+  }
 });
 
 // 获取我的解析列表
 app.get('/api/user/explanations', async (c) => {
   c.header('Cache-Control','no-store');
-  const user = c.get('user');
-  const { results } = await c.env.DB.prepare(`
-    SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
-  `).bind(user.id).all();
+  try {
+    const user = c.get('user');
+    const { results } = await c.env.DB.prepare(`
+      SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
+    `).bind(user.id).all();
 
-  return c.json(results.map(r => ({
-    id: r.id,
-    questionId: r.question_id,
-    content: r.content,
-    votes: r.votes,
-    createdAt: r.created_at
-  })));
+    return c.json(results.map(r => ({
+      id: r.id,
+      questionId: r.question_id,
+      content: r.content,
+      votes: r.votes,
+      createdAt: r.created_at
+    })));
+  } catch (e) {
+    console.error('[UserExplanations Error]', e?.message || e);
+    return c.json({ error: '暂时无法读取解析' }, 503);
+  }
 });
 
 // 报表页 3 合 1 聚合接口 (进度 + 我的评论 + 我的解析)
@@ -636,7 +695,8 @@ app.get('/api/user/report-bundle', async (c) => {
       }))
     });
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error('[ReportBundle Error]', e?.message || e);
+    return c.json({ error: '个人报告暂不可用' }, 500);
   }
 });
 
@@ -644,12 +704,16 @@ app.get('/api/user/report-bundle', async (c) => {
 // 📊 其他系统路由
 // ==========================================
 
+const parseOptionStats = raw => { try { return raw ? JSON.parse(raw) : {}; } catch { return {}; } };
+
 app.get('/api/getWrongQuestionRanking', async (c) => {
   try {
-    const limit = parseInt(c.req.query('limit') || '20');
+    const rawLimit = Number.parseInt(c.req.query('limit') || '20', 10);
+    const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 20;
     const subject = c.req.query('subject');
 
-    let querySql = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
+    const baseSql = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%' AND question_id NOT LIKE 'PRV-%'";
+    let querySql = baseSql;
     let params = [];
 
     if (subject === 'maogai') {
@@ -677,9 +741,8 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
     }
 
     if(isContributionTarget(subject)){
-      const base="SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%'";
-      const filter=querySql.slice(base.length).replace(/^ AND /,'');
-      if(filter){querySql=base+' AND (('+filter+') OR question_id GLOB ?)';params.push('SUP-'+subject+'-*-Q[0-9]*');}
+      const filter=querySql.slice(baseSql.length).replace(/^ AND /,'');
+      if(filter){querySql=baseSql+' AND (('+filter+') OR question_id GLOB ?)';params.push('SUP-'+subject+'-*-Q[0-9]*');}
     }
     querySql += ' ORDER BY error_count DESC LIMIT ?';
     params.push(limit);
@@ -696,46 +759,70 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
         errorCount: item.error_count,
         totalAttempts: item.total_attempts,
         errorRate: item.total_attempts > 0 ? Math.round((item.error_count / item.total_attempts) * 100) : 0,
-        optionStats: item.option_stats ? JSON.parse(item.option_stats) : {}
+        optionStats: parseOptionStats(item.option_stats)
       }))
     });
   } catch (e) {
-    return c.json({ success: false, error: e.message }, 500);
+    console.error('[WrongRanking Error]', e?.message || e);
+    return c.json({ success: false, error: '排行榜暂不可用' }, 500);
   }
 });
 
 app.post('/api/heartbeat', async (c) => {
-  const user = c.get('user');
-  const now = new Date().toISOString();
-  await c.env.DB.prepare('INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?').bind(user.id, now, now).run();
-  return c.json({ ok: true });
+  try {
+    const user = c.get('user');
+    const now = new Date().toISOString();
+    await c.env.DB.prepare('INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?').bind(user.id, now, now).run();
+    return c.json({ ok: true });
+  } catch (e) {
+    console.error('[Heartbeat Error]', e?.message || e);
+    return c.json({ error: '心跳更新暂不可用' }, 503);
+  }
 });
 
 app.get('/api/onlineCount', async (c) => {
-  const count = await readOnlineCount(c.env.DB);
-  c.header('Cache-Control', 'no-store');
-  return c.json({ count });
+  try {
+    const count = await readOnlineCount(c.env.DB);
+    c.header('Cache-Control', 'no-store');
+    return c.json({ count });
+  } catch (e) {
+    console.error('[OnlineCount Error]', e?.message || e);
+    return c.json({ error: '在线人数暂不可用' }, 503);
+  }
 });
 
 app.get('/api/userProgress', async (c) => {
   c.header('Cache-Control','no-store');
-  const user = c.get('user');
-  const res = await c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id).first();
-  if (!res) return c.json({ found: false });
-  return c.json({
-    found: true,
-    progress: formatProgressRow(res)
-  });
+  try {
+    const user = c.get('user');
+    const res = await c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id).first();
+    if (!res) return c.json({ found: false });
+    return c.json({
+      found: true,
+      progress: formatProgressRow(res)
+    });
+  } catch (e) {
+    console.error('[UserProgress Error]', e?.message || e);
+    return c.json({ error: '进度读取暂不可用' }, 503);
+  }
 });
 
 app.post('/api/secureSync', async (c) => {
+  let d;
+  try {
+    d = await c.req.json();
+  } catch {
+    return c.json({ error: '无效请求' }, 400);
+  }
   try{
     const user=c.get('user');
-    const d=await c.req.json();
     const progress=await mergeUserProgress(c.env.DB,user.id,{legacy:d});
     c.header('Cache-Control','no-store');
     return c.json({success:true,progress});
-  }catch(e){return c.json({error:e.message},500);}
+  }catch(e){
+    console.error('[SecureSync Error]', e?.message || e);
+    return c.json({error:'进度同步暂不可用'},500);
+  }
 });
 
 app.post('/api/recoverOutageStats', async (c) => c.json({ success: true }));
@@ -745,8 +832,9 @@ registerSiteSyncRoutes(app)
 registerLearningRoutes(app);
 registerStudyTimeRoutes(app);
 registerSiteMetricsRoutes(app);
-registerPasswordResetRoutes(app,{invalidateRegisteredCount});
-registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount});
+const invalidateAuthState = uid => authStateCache.delete(String(uid));
+registerPasswordResetRoutes(app,{invalidateRegisteredCount,invalidateAuthState});
+registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount,invalidateAuthState});
 registerCorrectionRoutes(app);
 registerBankContributionRoutes(app);
 registerPrivateBankRoutes(app);

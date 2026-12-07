@@ -18,7 +18,12 @@ function setup({deliver=async()=>({data:{id:'unit-mail'}})}={}) {
         async function first(){
           if(normalized.startsWith('SELECT requests FROM PasswordResetIpRate'))return ipRate.get(args[0])||null;
           if(normalized.startsWith('SELECT last_sent_at,window_start,window_count FROM PasswordResetRequests'))return resets.get(args[0])||null;
-          if(normalized.startsWith('SELECT code_hash,expires_at,attempts FROM PasswordResetRequests'))return resets.get(args[0])||null;
+          if(normalized.startsWith('UPDATE PasswordResetRequests SET attempts=attempts+1')){
+            const [id,now,max]=args,row=resets.get(id);
+            if(!row||row.expires_at<=now||row.attempts>=max)return null;
+            row.attempts++;
+            return {code_hash:row.code_hash,expires_at:row.expires_at,attempts:row.attempts};
+          }
           throw Error('unexpected first: '+normalized);
         }
         async function all(){
@@ -56,13 +61,13 @@ function setup({deliver=async()=>({data:{id:'unit-mail'}})}={}) {
           if(normalized.startsWith('DELETE FROM AccountConsents')){
             const [id,uid,email,resetId,expected,now,limit]=args;
             const row=resets.get(resetId),user=users.find(u=>u.id===uid&&u.email.toLowerCase()===email.toLowerCase());
-            const valid=id===uid&&uid===resetId&&user&&Number(user.email_verified||0)===0&&row?.code_hash===expected&&row.expires_at>now&&row.attempts<limit;
+            const valid=id===uid&&uid===resetId&&user&&Number(user.email_verified||0)===0&&row?.code_hash===expected&&row.expires_at>now&&row.attempts<=limit;
             return {meta:{changes:valid&&consents.delete(id)?1:0}};
           }
           if(normalized.startsWith('UPDATE Users SET password_hash')){
             const [newHash,id,email,resetId,expected,now,limit]=args;
             const row=resets.get(resetId),user=users.find(u=>u.id===id);
-            if(user&&user.email.toLowerCase()===email.toLowerCase()&&row&&id===resetId&&row.code_hash===expected&&row.expires_at>now&&row.attempts<limit){
+            if(user&&user.email.toLowerCase()===email.toLowerCase()&&row&&id===resetId&&row.code_hash===expected&&row.expires_at>now&&row.attempts<=limit){
               Object.assign(user,{password_hash:newHash,email_verified:1,verification_code:null,code_expires_at:null});user.token_version++;
               return {meta:{changes:1}};
             }
@@ -142,7 +147,9 @@ test('at most five failed code attempts; cannot brute force a 6 digit code',asyn
   await f.call('request',{email:'member@example.test'});
   const real=f.mailedCode();
   let bad='000000';if(bad===real)bad='000001';
-  for(let i=0;i<5;i++)assert.equal((await f.call('confirm',{email:'member@example.test',code:bad,newPassword:'new-secure-password'})).status,400);
+  for(let i=0;i<4;i++)assert.equal((await f.call('confirm',{email:'member@example.test',code:bad,newPassword:'new-secure-password'})).status,400);
+  const fifthWrong=await f.call('confirm',{email:'member@example.test',code:bad,newPassword:'new-secure-password'});
+  assert.equal(fifthWrong.status,400);
   const locked=await f.call('confirm',{email:'member@example.test',code:real,newPassword:'new-secure-password'});
   assert.equal(locked.status,400);
   assert.equal(f.users[0].token_version,0);

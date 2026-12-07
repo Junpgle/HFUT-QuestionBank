@@ -1,4 +1,4 @@
-import { AlertCircle, ChevronLeft, LogIn } from 'lucide-react';
+import { AlertCircle, LogIn } from 'lucide-react';
 import { AuthLayout } from './layout/AuthLayout.jsx';
 import { Button } from './ui/Button.jsx';
 import { FIELD_LABEL, INPUT_CLASS } from './ui/styles.js';
@@ -8,7 +8,7 @@ const LINK = 'inline-flex min-h-9 items-center justify-center gap-1 rounded-lg p
 // 登录卡片放在全局外壳里；onClose 用于从首页「去登录」进入后原路返回。
 export function LoginScreen({ brushedCount, username, password, authLoading, authError, onUsernameChange, onPasswordChange, onSubmit, onClose }) {
   return (
-    <AuthLayout title="欢迎回来" description="登录 Qbank，继续你的学习。" icon={LogIn} footerAccount={false} onHome={onClose}>
+    <AuthLayout title="欢迎回来" description="登录 Qbank，继续你的学习。" icon={LogIn} footerAccount={false} onHome={onClose} back={onClose ? { label: '返回', onClick: onClose } : undefined}>
           {brushedCount > 0 && <p className="mb-5 rounded-xl bg-blue-50 px-3.5 py-2.5 text-xs text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">本地已有 {brushedCount} 道题的学习记录</p>}
 
           <form onSubmit={onSubmit} className="space-y-4 md:space-y-5">
@@ -38,13 +38,6 @@ export function LoginScreen({ brushedCount, username, password, authLoading, aut
             还没有账号？
             <a href="#/register" className={LINK}>注册新账号</a>
           </div>
-
-          {onClose && (
-            <Button variant="ghost" className="mt-4 w-full" onClick={onClose}>
-              <ChevronLeft size={16} aria-hidden="true" />
-              返回
-            </Button>
-          )}
     </AuthLayout>
   );
 }

@@ -1,5 +1,6 @@
 import {shouldFocusCorrections} from './utils/correctionAdoptionNotice.js';
 import { AppShell } from './components/layout/AppShell';
+import { PageNav } from './components/layout/AppLayout.jsx';
 
 import {BankContributionHistory} from './components/BankContribution.jsx';
 import {useEffect,useRef,useState} from 'react';
@@ -8,7 +9,7 @@ import {api} from './api';
 import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
 import localforage from 'localforage';
-import {ArrowLeft,ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
+import {ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
 
 const surface='min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
 const action='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
@@ -108,9 +109,11 @@ export default function AccountPrivacy(){
  const stateLabel=status?(accepted?(cloud?'云同步':'本地学习'):(labels[status.state]||'待确认')):'待核实';
  const reason=status?.accountAccepted&&!status?.mode?'请先选择学习数据保存方式。':status?.state==='withdrawn'?'你此前已撤回隐私授权，账号云服务目前处于暂停状态。':status?.state==='outdated'?'隐私政策与服务条款已更新，你此前确认的版本需要重新确认。':'你的账号尚未确认当前版本的隐私政策与服务条款。';
  const goBack=()=>{window.location.hash=nav.required&&accepted?nav.returnTo:'/';};
- return <AppShell><main className="app-container w-full flex-1 pb-8 pt-5 text-slate-800 dark:text-slate-100 sm:pt-9">
+ const canGoBack=!(nav.required&&!accepted&&user&&!deleted);
+ const backLabel=nav.required&&accepted&&nav.returnTo==='/report'?'返回原页面':'返回首页';
+ return <AppShell><PageNav back={canGoBack?{label:backLabel,onClick:goBack}:undefined}/><main className="app-container w-full flex-1 pb-8 pt-5 text-slate-800 dark:text-slate-100 sm:pt-9">
  <div className="space-y-5 sm:space-y-6">
- <header className="flex flex-wrap items-center justify-between gap-3">{nav.required&&!accepted&&user&&!deleted?<span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400"><ShieldCheck size={17}/>隐私协议确认</span>:<button onClick={goBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400"><ArrowLeft size={17}/>{nav.required&&accepted&&nav.returnTo==='/report'?'返回原页面':'返回首页'}</button>}<span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Qbank / ACCOUNT</span></header>
+ <header className="flex flex-wrap items-center justify-between gap-3">{!canGoBack?<span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400"><ShieldCheck size={17}/>隐私协议确认</span>:<span/>}<span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Qbank / ACCOUNT</span></header>
  <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">账号与数据</h1><p className={subtle+' mt-1'}>管理个人资料、隐私授权与学习数据。</p></div>
  {deleted?<section className={surface+' p-6 space-y-4'}><h2 className="flex items-center gap-2 text-base font-semibold text-emerald-600"><CheckCircle2 size={22}/>账号已注销</h2><p className={subtle}>云端账号及关联个人明细已删除，旧令牌已失效。其他设备的本地副本及导出文件请自行清除。</p>{localWarning&&<p role="alert" className="text-sm text-amber-600">{localWarning}</p>}<a href="#/" onClick={()=>setTimeout(()=>window.location.reload(),0)} className={primary}>返回首页</a></section>:!user?<section className={surface+' p-6 space-y-4'}><h2 className="font-semibold">尚未登录</h2><p className={subtle}>登录后即可管理隐私授权和个人数据。</p><a href="#/" className={primary}>返回首页</a></section>:<>
  {(nav.required||status&&!accepted)&&<section aria-label={nav.required?'自动跳转原因':'隐私授权提示'} className="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/70 dark:bg-blue-950/30 sm:p-5">

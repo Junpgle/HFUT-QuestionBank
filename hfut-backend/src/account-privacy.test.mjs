@@ -17,6 +17,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0009_study_time.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
@@ -34,12 +35,13 @@ function setup(){
  const adapter={prepare(sql){return {bind(...args){return {sql,async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){const result=db.prepare(sql).run(...args);return {meta:{changes:Number(result.changes)}};}};}};},async batch(stmts){db.exec('BEGIN');try{const out=[];for(const s of stmts)out.push(/^\s*SELECT/i.test(s.sql)?await s.all():await s.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}};
  const app=new Hono();
  app.use('*',async(c,next)=>{const uid=Number(c.req.header('X-Test-User'));if(uid)c.set('user',{id:uid,token_version:0});await next();});
- registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword:()=>false});
+ const invalidated=[];
+ registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword:()=>false,invalidateAuthState:uid=>invalidated.push(uid)});
  async function call(path,body,uid=1){
   const res=await app.request('http://test/api/account/'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Test-User':String(uid)},...(body===undefined?{}:{body:JSON.stringify(body)})},{DB:adapter});
   return {status:res.status,data:await res.json()};
  }
- return {db,call};
+ return {db,call,invalidated};
 }
 test('consent requires explicit separate consent and exact version',()=>{assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true,transferConsent:true}),true);assert.equal(validConsent({policyVersion:POLICY_VERSION,consent:true}),false);assert.equal(validConsent({policyVersion:'old',consent:true,transferConsent:true}),false);});
 test('account deletion requires authentication, explicit confirmation and password; cleans only target account',async()=>{
@@ -130,5 +132,18 @@ test('撤回账号授权时取消投稿并清理尚未处理的题库分片',asy
  assert.equal(result.status,200);
  assert.equal(db.prepare('SELECT status FROM BankContributions WHERE id=?').get('withdraw-contribution').status,'cancelled');
  assert.equal(db.prepare('SELECT count(*) n FROM BankContributionChunks WHERE contribution_id=?').get('withdraw-contribution').n,0);
+ db.close();
+});
+
+test('本地模式拥有私有题库且有作答记录时仍可顺利注销账号',async()=>{
+ const {db,call,invalidated}=setup();
+ assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'local',shareStats:false})).status,200);
+ db.prepare('INSERT INTO PrivateBanks(bank_id,owner_id,name,category,question_count,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run('alpha',1,'本地私有','专业课程',1,1,new Uint8Array([1]),new Uint8Array(12),new Uint8Array(48),new Uint8Array(65),new Uint8Array(16),new Uint8Array(12),1);
+ db.prepare('UPDATE UserProgress SET brushed_ids=? WHERE user_id=2').run('["PRV-alpha-Q1","L1-1"]');
+ db.prepare('INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,updated_at) VALUES(?,?,?,CURRENT_TIMESTAMP)').run(2,'local',0);
+ assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
+ assert.equal(db.prepare('SELECT count(*) n FROM Users WHERE id=1').get().n,0);
+ assert.deepEqual(JSON.parse(db.prepare('SELECT brushed_ids FROM UserProgress WHERE user_id=2').get().brushed_ids),['L1-1']);
+ assert.ok(invalidated.includes(1));
  db.close();
 });

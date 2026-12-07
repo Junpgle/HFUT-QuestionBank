@@ -44,7 +44,7 @@ function resetReplyError(c){
   return noStore(c,{error:'验证码错误、已过期或尝试次数过多，请重新申请'},400);
 }
 
-export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCount=()=>{}}={}){
+export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCount=()=>{},invalidateAuthState=()=>{}}={}){
   // Request a verification code by bound email. Always respond identically
   // for unknown, ambiguous, pending and verified accounts to avoid enumeration.
   app.post('/api/password-reset/request',async c=>{
@@ -141,14 +141,11 @@ export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCo
       if(users.results.length!==1)return resetReplyError(c);
       const id=users.results[0].id,now=Date.now();
       const row=await c.env.DB.prepare(
-        'SELECT code_hash,expires_at,attempts FROM PasswordResetRequests WHERE user_id=?'
-      ).bind(id).first();
-      if(!row||row.expires_at<=now||row.attempts>=MAX_GUESSES)return resetReplyError(c);
+        'UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND expires_at>? AND attempts<? RETURNING code_hash,expires_at,attempts'
+      ).bind(id,now,MAX_GUESSES).first();
+      if(!row||row.expires_at<=now)return resetReplyError(c);
       const expected=await hmac(c.env.JWT_SECRET,'password-reset-code:'+id+':'+code);
       if(!sameHash(row.code_hash,expected)){
-        await c.env.DB.prepare(
-          'UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND code_hash=? AND attempts<?'
-        ).bind(id,row.code_hash,MAX_GUESSES).run();
         return resetReplyError(c);
       }
 
@@ -157,7 +154,7 @@ export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCo
       // are atomic. Updating token_version revokes old JWTs on subsequent calls.
       const confirmedAt=Date.now();
       const proof=`EXISTS (SELECT 1 FROM PasswordResetRequests
-        WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?)`;
+        WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<=?)`;
       // An unverified registration may have been initiated by another person.
       // Require fresh privacy consent after recovery; never inherit it.
       const result=await c.env.DB.batch([
@@ -178,6 +175,7 @@ export function registerPasswordResetRoutes(app,{sendMail,invalidateRegisteredCo
         ).bind(id,expected)
       ]);
       if(result[1]?.meta?.changes!==1)return resetReplyError(c);
+      invalidateAuthState(id);
       if(Number(users.results[0].email_verified||0)===0)invalidateRegisteredCount(c.env.DB);
       return noStore(c,{success:true,message:'邮箱已验证，密码已修改成功，请使用新密码重新登录；如尚未完成隐私授权，请在登录后确认。'});
     }catch(err){

@@ -3,7 +3,7 @@ export const anonymousAnswerKey=value=>value==='忘记了'?'忘记了':typeof va
 export function prepareAnonymousStats(db,results,enabled=true,epoch=null){
  const ack=[],rows=[],seen=new Set();
  for(const x of (Array.isArray(results)?results.slice(0,100):[])){
-  if(!x||typeof x.questionId!=='string'||!x.questionId||x.questionId.length>160||x.questionId.startsWith('custom_'))continue;
+  if(!x||typeof x.questionId!=='string'||!x.questionId||x.questionId.length>160||x.questionId.startsWith('custom_')||x.questionId.startsWith('PRV-'))continue;
   // Old clients without per-attempt IDs cannot guarantee idempotence. Do not accept them.
   if(!validAttemptId(x.attemptId)||typeof x.isCorrect!=='boolean')continue;
   if(seen.has(x.attemptId))continue;seen.add(x.attemptId);ack.push(x.attemptId);

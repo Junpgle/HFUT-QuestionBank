@@ -43,6 +43,7 @@ test('automatic redirect explains why; consent controls share one dialog on mobi
  await page.goto(base+'/#/report');
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
  await expect(page).toHaveURL(/reason=privacy/);
+ await expect(page.locator('[data-app-nav] .app-nav-back')).toHaveCount(0);
  await expect(page.getByText('学习数据保存方式',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'查看并管理授权'}).click();
  const d=page.getByRole('dialog');await expect(d).toBeVisible();
@@ -53,10 +54,15 @@ test('automatic redirect explains why; consent controls share one dialog on mobi
  await d.getByRole('button',{name:'保存授权设置'}).click();
  await expect(page.getByRole('heading',{name:'隐私授权已完成'})).toBeVisible();
  await expect(page.getByRole('link',{name:'继续学习'})).toHaveAttribute('href','#/report');
+ const navBack=page.locator('[data-app-nav]').getByRole('button',{name:'返回原页面',exact:true});
+ await expect(navBack).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await navBack.click();
+ await expect(page).toHaveURL(/#\/report/);
 });
 test('manual account visit on desktop has no redirect notice, withdrawal and deletion dialogs',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await setup(page,true);await page.goto(base+'/#/account');
+ await expect(page.locator('[data-app-nav]').getByRole('button',{name:'返回首页',exact:true})).toBeVisible();
  await expect(page.getByText('云同步',{exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
  await page.getByRole('button',{name:'管理授权',exact:true}).click();

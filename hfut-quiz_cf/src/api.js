@@ -289,7 +289,8 @@ export const api = {
 
   getCurrentUser() {
     const userStr = localStorage.getItem('user_info');
-    return userStr ? JSON.parse(userStr) : null;
+    if (!userStr) return null;
+    try { return JSON.parse(userStr); } catch { return null; }
   },
 
   getCachedPrivacyConsent() {

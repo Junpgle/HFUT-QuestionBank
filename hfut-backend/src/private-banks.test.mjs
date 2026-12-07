@@ -378,3 +378,34 @@ test('永久不限人数静态共享码不受动态码刷新影响，重复兑�
   assert.equal((await f.readSession(3)).response.status,200);
   f.sqlite.close();
 });
+
+test('本地模式或已撤回授权用户的学习记录不阻塞私有题库删除',async()=>{
+  const f=await fixture();
+  f.sqlite.exec('CREATE TABLE IF NOT EXISTS AccountConsents(user_id INTEGER PRIMARY KEY,policy_version TEXT,terms_accepted_at TEXT,transfer_accepted_at TEXT);');
+  f.sqlite.exec('CREATE TABLE IF NOT EXISTS UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
+  f.sqlite.exec('CREATE TABLE IF NOT EXISTS SiteSyncState(user_id INTEGER PRIMARY KEY,payload TEXT);');
+  f.sqlite.exec('CREATE TABLE IF NOT EXISTS QuestionStats(question_id TEXT PRIMARY KEY,question_title TEXT,category TEXT,error_count INTEGER,total_attempts INTEGER,option_stats TEXT);');
+  f.sqlite.exec('CREATE TABLE IF NOT EXISTS QuestionAttemptReceipts(user_id INTEGER,attempt_id TEXT PRIMARY KEY,question_id TEXT,is_correct INTEGER);');
+  f.sqlite.exec('DROP TABLE IF EXISTS AccountPrivacyWithdrawals;');
+  f.sqlite.exec(readFileSync(new URL('../migrations/0005_privacy_lifecycle.sql',import.meta.url),'utf8'));
+  f.sqlite.exec(readFileSync(new URL('../migrations/0006_learning_privacy_modes.sql',import.meta.url),'utf8'));
+  f.sqlite.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
+  await f.createBank();
+  for(const uid of [2,3]){
+    f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(uid,'["PRV-alpha-Q1","L1-1"]','["PRV-alpha-Q1"]','[]','[]','[]','[{"id":"h1","questionId":"PRV-alpha-Q1","timestamp":"2026-12-06T10:00:00.000Z"}]');
+  }
+  f.sqlite.prepare('INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,updated_at) VALUES(?,?,?,CURRENT_TIMESTAMP)').run(2,'local',0);
+  f.sqlite.prepare("INSERT INTO AccountPrivacyWithdrawals(user_id,scope,withdrawn_at,resumed_at) VALUES(3,'all',CURRENT_TIMESTAMP,NULL)").run();
+  for(const uid of [2,3]){
+    assert.throws(()=>f.sqlite.prepare('UPDATE UserProgress SET history=? WHERE user_id=?').run('[]',uid));
+  }
+  const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
+  assert.equal(deleted.status,200);
+  for(const uid of [2,3]){
+    const row=f.sqlite.prepare('SELECT brushed_ids,wrong_ids,history FROM UserProgress WHERE user_id=?').get(uid);
+    assert.deepEqual(JSON.parse(row.brushed_ids),['L1-1']);
+    assert.deepEqual(JSON.parse(row.wrong_ids),[]);
+    assert.deepEqual(JSON.parse(row.history),[]);
+  }
+  f.sqlite.close();
+});

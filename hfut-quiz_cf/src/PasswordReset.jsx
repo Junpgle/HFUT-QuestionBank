@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { api } from './api';
 import { AuthLayout, AuthSteps } from './components/layout/AuthLayout.jsx';
 import { INPUT_CLASS, buttonClasses } from './components/ui/styles.js';
@@ -61,6 +61,7 @@ export default function PasswordReset() {
       description="通过绑定邮箱安全地重置账号密码。"
       icon={step===3?ShieldCheck:KeyRound}
       footerAccount={false}
+      back={{ label: '返回登录页', onClick: () => { window.location.hash = '/?login=1'; } }}
       progress={<AuthSteps steps={['填写邮箱', '验证并重置', '完成']} current={step} />}
     >
         {error&&<p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
@@ -100,12 +101,12 @@ export default function PasswordReset() {
               onClick={()=>{setStep(1);setCode('');setPassword('');setConfirm('');setMessage('');setError('');}}>修改邮箱地址</button>
           </form>
         )}
-        {step===3&&<p className="text-center text-sm text-slate-700 dark:text-slate-300 mb-5">
-          新密码已生效，邮箱已完成验证。您可以使用用户名或绑定邮箱及新密码重新登录 Question-Bank 网页；已启用独立云同步的扩展也需要重新登录。如尚未完成隐私授权，请按登录后的提示确认。
-        </p>}
-        <a href="#/?login=1" className="mt-7 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
-          <ArrowLeft size={17}/> 返回 Question-Bank 登录页
-        </a>
+        {step===3&&<div className="space-y-5">
+          <p className="text-center text-sm text-slate-700 dark:text-slate-300">
+            新密码已生效，邮箱已完成验证。您可以使用用户名或绑定邮箱及新密码重新登录 Question-Bank 网页；已启用独立云同步的扩展也需要重新登录。如尚未完成隐私授权，请按登录后的提示确认。
+          </p>
+          <a href="#/?login=1" className={button}>前往登录</a>
+        </div>}
     </AuthLayout>
   );
 }

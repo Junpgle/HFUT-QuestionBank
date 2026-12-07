@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { UserPlus, Mail, Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { UserPlus, Mail, Loader2, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { api } from './api';
 import { AuthLayout, AuthSteps } from './components/layout/AuthLayout.jsx';
 import { INPUT_CLASS, buttonClasses } from './components/ui/styles.js';
@@ -75,6 +75,9 @@ const Register = () => {
             icon={step === 1 ? UserPlus : Mail}
             wideForm={step === 1}
             footerAccount={false}
+            back={step === 2
+                ? { label: '返回修改注册信息', onClick: () => setStep(1) }
+                : { label: '返回登录页', onClick: () => { window.location.hash = '/?login=1'; } }}
             progress={<AuthSteps steps={['填写账号信息', '验证邮箱']} current={step} />}
         >
                 {message.text && (
@@ -137,10 +140,6 @@ const Register = () => {
                             >
                                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                                 {countdown > 0 ? `${countdown}秒后可重新发送` : '没有收到邮件？点击重发'}
-                            </button>
-
-                            <button type="button" onClick={() => setStep(1)} className="w-full flex items-center justify-center gap-2 text-sm text-slate-600 hover:text-slate-950 transition-colors dark:text-slate-400 dark:hover:text-white">
-                                <ArrowLeft size={16} /> 信息填错了？返回修改
                             </button>
                         </div>
                     </form>

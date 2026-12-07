@@ -171,6 +171,17 @@ test('贡献题库两步弹窗支持窄屏和宽屏，保留扩展草稿及明�
  await expect(d).toHaveCount(0);
 });
 
+test('首页题库广场入口可打开完整广场和私有题库管理', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await mockSignedInApi(page);
+    await page.goto('http://127.0.0.1:4175/#/');
+    await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'私有题库',exact:true})).toBeVisible();
+    expect(new URL(page.url()).hash).toContain('view=bank-square');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+
 test('扩展投稿入口仍展示公开投稿与私有题库，手机端上下排列', async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('http://127.0.0.1:4175/#/');

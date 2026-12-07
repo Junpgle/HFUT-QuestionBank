@@ -135,42 +135,98 @@ export function NavDataMenu({ dataMenu }) {
   );
 }
 
-// 全站标准入口：右侧所有页面保持一致。缺少某项数据时不渲染，避免出现无效按钮。
-function NavStandardActions() {
+// 设置菜单内所有操作共用同一套行样式，页面可追加自己的专属操作。
+export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
+
+// 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
+function NavSettingsMenu({ settingsItems }) {
   const nav = useNavActions();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const onKeyDown = event => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+  const close = () => setOpen(false);
+  const extraItems = typeof settingsItems === 'function' ? settingsItems({ close }) : settingsItems;
   return (
-    <>
-      {nav?.refresh && (
-        <button type="button" onClick={nav.refresh} aria-label="强制刷新" title="强制刷新：重新获取网站资源和内置题库，不删除学习记录" className={ICON_BUTTON}>
-          <RefreshCw size={18} aria-hidden="true" />
-        </button>
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label="设置"
+        title="设置"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? 'nav-settings-menu' : undefined}
+        onClick={() => setOpen(value => !value)}
+        className={ICON_BUTTON}
+      >
+        <Settings size={18} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="nav-settings-menu" role="menu" aria-label="设置" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+          {nav?.openApiSettings && (
+            <button type="button" role="menuitem" onClick={event => { close(); nav.openApiSettings(event.currentTarget); }} className={NAV_MENU_ITEM_CLASS}>
+              <KeyRound size={16} aria-hidden="true" /><span>API 设置</span>
+            </button>
+          )}
+          {nav?.refresh && (
+            <button type="button" role="menuitem" onClick={() => { close(); nav.refresh(); }} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
+              <RefreshCw size={16} aria-hidden="true" /><span>强制刷新</span>
+            </button>
+          )}
+          {extraItems}
+          <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
+            <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+              <span>主题</span>
+              <NavThemeMenu />
+            </div>
+            <FullscreenButton className={NAV_MENU_ITEM_CLASS} size={16} withLabel />
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
+              <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
+            </a>
+          </div>
+          {nav?.account && (
+            <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
+              {nav.account.user ? (
+                <button type="button" role="menuitem" onClick={() => { close(); nav.account.logout(); }} className={NAV_MENU_ITEM_CLASS + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}>
+                  <LogOut size={16} aria-hidden="true" /><span>退出登录</span>
+                </button>
+              ) : (
+                <button type="button" role="menuitem" onClick={() => { close(); nav.account.login(); }} className={NAV_MENU_ITEM_CLASS + ' text-blue-700 dark:text-blue-300'}>
+                  <LogIn size={16} aria-hidden="true" /><span>登录</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       )}
-      {nav?.openApiSettings && (
-        <button type="button" onClick={event => nav.openApiSettings(event.currentTarget)} aria-label="API 设置" className={ICON_BUTTON}>
-          <KeyRound size={18} aria-hidden="true" />
-        </button>
-      )}
-      <NavThemeMenu />
-      <FullscreenButton className={ICON_BUTTON} size={18} />
-      <GitHubLink />
-      {/* 登录/退出固定在最右侧。 */}
-      {nav?.account && (nav.account.user ? (
-        <Button variant="ghost" className="!rounded-full !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40" onClick={nav.account.logout}>
-          <LogOut size={16} aria-hidden="true" />退出登录
-        </Button>
-      ) : (
-        <Button variant="primary" size="sm" className="!rounded-full" onClick={nav.account.login}>
-          <LogIn size={16} aria-hidden="true" />登录
-        </Button>
-      ))}
-    </>
+    </div>
   );
+}
+
+// 全站导航栏只显示一个设置入口；具体操作按页面能力填充到菜单中。
+function NavStandardActions({ settingsItems }) {
+  return <NavSettingsMenu settingsItems={settingsItems} />;
 }
 
 /**
  * 全局导航栏：所有页面显示同一组页签与同一组右侧入口，页面切换时导航栏不变。
  * - 详情页在桌面端把返回键与标题追加在页签之后；手机端隐藏页签，用返回键回退。
- * - 右侧标准入口（刷新、API 设置、主题、全屏、GitHub、登录）由外层统一提供；leadActions 放在最左侧（如首页的数据管理），actions 追加在最后。
+ * - 右侧标准操作统一收纳在设置菜单；leadActions 放在最左侧（如首页的数据管理），settingsItems 追加页面专属操作，actions 保留少量高频快捷入口。
  */
 // 导航栏渲染到 body 下的挂载点：#root 是滚动容器，放在它内部的背景模糊取不到页面内容。
 function NavPortal({ children }) {
@@ -195,7 +251,7 @@ export function NavBar(props) {
   );
 }
 
-function NavBarContent({ title, back, actions, leadActions }) {
+function NavBarContent({ title, back, actions, leadActions, settingsItems }) {
   const scrolled = useScrolled();
   const isDetail = Boolean(back || title);
   return (
@@ -238,7 +294,7 @@ function NavBarContent({ title, back, actions, leadActions }) {
         {/* 右侧工具独立悬浮；不再与品牌导航连成一条长胶囊。 */}
         <div className="app-nav-block app-nav-tools relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           {leadActions}
-          <NavStandardActions />
+          <NavStandardActions settingsItems={settingsItems} />
           {actions}
         </div>
       </div>

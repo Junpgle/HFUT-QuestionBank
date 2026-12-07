@@ -100,7 +100,7 @@ async function handle(type,bankId,payload){
       selectedIndices:payload.selectedIndices||[],
       brushedIds:new Set(payload.brushedIds||[]),
       attemptHistory:payload.attemptHistory||[]
-    });
+    }).map(({question,...suggestion})=>({...suggestion,question:reference(question)}));
   }
   if(type==='browse'){
     const options=payload.options||{};

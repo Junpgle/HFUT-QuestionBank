@@ -66,3 +66,17 @@ test('reject unknown fields and custom IDs before write',()=>{
 });
 
 test('Hanzi alias canonicalization on backend avoids resurrecting removed favorite',async()=>{const {normalizeProgress,applyOps}=await import('./progress-merge.js');assert.deepEqual(normalizeProgress({brushedIds:['CQL-HANZI-62','CQL-HANZI-99']}).brushedIds,['CQL-HANZI-99']);assert.deepEqual(applyOps({favoriteIds:['CQL-HANZI-9']},[{field:'favoriteIds',key:'CQL-HANZI-255',value:null}]).favoriteIds,[]);});
+
+test('private answer revision markers survive duplicate history normalization and cloud merges',async()=>{
+ const {normalizeProgress,mergeLegacy}=await import('./progress-merge.js');
+ const base={id:'private-attempt',questionId:'PRV-alpha-Q1',timestamp:'2026-12-07T10:00:00.000Z',action:'answer',isCorrect:true};
+ const revised={...base,answerRevisionVersion:4};
+ for(const history of [[base,revised],[revised,base]]){
+  const normalized=normalizeProgress({history});
+  assert.equal(normalized.history.length,1);
+  assert.equal(normalized.history[0].answerRevisionVersion,4);
+ }
+ const merged=mergeLegacy({history:[{...base,answerRevisionVersion:5}]},{history:[base]});
+ assert.equal(merged.history.length,1);
+ assert.equal(merged.history[0].answerRevisionVersion,5);
+});

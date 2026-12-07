@@ -201,6 +201,8 @@ try{
     blockNormalAssets=true;
     await page.getByRole('button',{name:'安全启动（保留学习数据）'}).click();
     await page.waitForURL(/\/safe\.html/);
+    // 安全启动页同样保留游客落地页分流；用测试查询参数明确进入题库根路由。
+    await page.goto(base+'safe.html#/?pwa=upgrade-test');
     await home(newVersion);
     await expect(page.getByText(/安全启动模式/)).toBeVisible();
     await checkStorage();

@@ -3,20 +3,21 @@ import {PrivateBankManager} from './PrivateBankManager.jsx';
 import {PrivateBankTrial} from './PrivateBankTrial.jsx';
 import {api} from '../api.js';
 import {useEffect, useLayoutEffect, useMemo, useState} from 'react';
-import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
-import {filterBanks, getBankTags, isMyBank} from '../utils/myBanks.js';
+import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig, Star} from 'lucide-react';
+import {getBankTags, isMyBank} from '../utils/myBanks.js';
+import {filterByFacets, toggleInSet} from '../utils/bankFacets.js';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,favoriteIds=[],onToggleFavorite}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
     }, []);
-    const [category,setCategory] = useState('全部');
-    const [tag,setTag] = useState('全部');
-    const [query,setQuery] = useState('');
+    // 搜索、分类和标签放在同一个状态对象中；重置时一次性清空，避免多选条件残留。
+    const [filters,setFilters] = useState({query:'',categories:[],tags:[]});
+    const {query,categories,tags} = filters;
     const [catalog,setCatalog]=useState([]);
     const [catalogRevision,setCatalogRevision]=useState(0);
     const [catalogError,setCatalogError]=useState('');
@@ -29,9 +30,26 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const privateSubjects=subjects.filter(subject=>subject.privateBank);
     const publicSubjects=subjects.filter(subject=>!subject.privateBank);
     const squareSubjects=[...publicSubjects,...catalog.map(s=>({...s,totalCount:s.questionCount,tags:['私有题库',...(s.trialEnabled?['免费试用']:[])]}))];
-    const categories=useMemo(()=>['全部',...new Set(squareSubjects.map(subject=>subject.category||'其他'))],[squareSubjects]);
-    const tags=useMemo(()=>['全部',...new Set(squareSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[squareSubjects]);
-    const results=sortBanksByUpdatedAt(filterBanks(squareSubjects,{category,tag,query},aiFiles),bankUpdateTimes);
+    const categoryOptions=useMemo(()=>[...new Set(squareSubjects.map(subject=>subject.category||'其他'))],[squareSubjects]);
+    const tagOptions=useMemo(()=>[...new Set(squareSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[squareSubjects]);
+    const filteredSubjects=useMemo(
+        ()=>filterByFacets(squareSubjects,{categories,tags,query,aiFiles}),
+        [squareSubjects,categories,tags,query]
+    );
+    // 更新时间仍是默认顺序；收藏题库置顶，且按最近收藏顺序排列。
+    const results=useMemo(()=>{
+        const updated=sortBanksByUpdatedAt(filteredSubjects,bankUpdateTimes);
+        return [...updated].sort((a,b)=>{
+            const indexA=favoriteIds.indexOf(a.id);
+            const indexB=favoriteIds.indexOf(b.id);
+            if(indexA<0&&indexB<0)return 0;
+            if(indexA<0)return 1;
+            if(indexB<0)return -1;
+            return indexB-indexA;
+        });
+    },[filteredSubjects,favoriteIds]);
+    const filtersActive=Boolean(query.trim())||categories.length>0||tags.length>0;
+    const resetFilters=()=>setFilters({query:'',categories:[],tags:[]});
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
         <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -69,56 +87,91 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank} onListingChanged={()=>setCatalogRevision(v=>v+1)}/>
                 </section>
                 <div className="mb-6 space-y-3">
-                    <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
-                        <Search size={18} className="text-slate-400 shrink-0"/>
-                        <input aria-label="搜索题库" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索题库名称、分类或标签" className="w-full min-w-0 bg-transparent outline-none text-sm text-slate-800 dark:text-slate-100"/>
+                    <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <Search size={18} className="shrink-0 text-slate-400"/>
+                        <input aria-label="搜索题库" value={query}
+                            onChange={event=>setFilters(current=>({...current,query:event.target.value}))}
+                            placeholder="搜索题库名称、分类或标签"
+                            className="w-full min-w-0 bg-transparent text-sm text-slate-800 outline-none dark:text-slate-100"/>
                     </div>
-                    <div aria-label="课程分类" className="flex gap-1.5 overflow-x-auto max-w-full no-scrollbar p-1.5 bg-white/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800 rounded-2xl shadow-sm">
-                        {categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)} className={'shrink-0 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all '+(category===c?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>{c}</button>)}
-                    </div>
-                    <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2 px-1">
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-1">标签</span>
-                        {tags.map(t => (
-                            <button key={t} type="button" aria-pressed={tag===t} onClick={()=>setTag(t)}
-                                className={'rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 '+(tag===t?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-400':'bg-white/70 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:border-blue-900')}>
-                                {t}
-                            </button>
+                    <div role="group" aria-label="课程分类筛选" className="flex max-w-full gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white/70 p-1.5 shadow-sm no-scrollbar dark:border-slate-800 dark:bg-slate-900/60">
+                        <button type="button" aria-pressed={categories.length===0}
+                            onClick={()=>setFilters(current=>({...current,categories:[]}))}
+                            className={'shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm '+(categories.length===0?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>全部</button>
+                        {categoryOptions.map(category=>(
+                            <button key={category} type="button" aria-pressed={categories.includes(category)}
+                                onClick={()=>setFilters(current=>({...current,categories:toggleInSet(current.categories,category)}))}
+                                className={'shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm '+(categories.includes(category)?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>{category}</button>
                         ))}
                     </div>
-                    <div className="flex justify-end px-1">
-                        <span className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">共 {results.length} 个 · 已添加 {addedCount} 个</span>
+                    <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2 px-1">
+                        <span className="mr-1 shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">标签</span>
+                        <button type="button" aria-pressed={tags.length===0}
+                            onClick={()=>setFilters(current=>({...current,tags:[]}))}
+                            className={'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors '+(tags.length===0?'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-400':'border-slate-200 bg-white/70 text-slate-500 hover:border-blue-200 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400')}>全部</button>
+                        {tagOptions.map(tagOption=>(
+                            <button key={tagOption} type="button" aria-pressed={tags.includes(tagOption)}
+                                onClick={()=>setFilters(current=>({...current,tags:toggleInSet(current.tags,tagOption)}))}
+                                className={'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors '+(tags.includes(tagOption)?'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-400':'border-slate-200 bg-white/70 text-slate-500 hover:border-blue-200 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400')}>{tagOption}</button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Star size={14} aria-hidden="true" className="text-amber-500"/>
+                            {favoriteIds.length ? ('已收藏 ' + favoriteIds.length + ' 个，收藏的排在最前') : '点卡片上的收藏按钮，常看的题库会排在最前'}
+                        </span>
+                        <span aria-live="polite" className="tabular-nums">
+                            共 {results.length} 个 · 已添加 {addedCount} 个
+                            {filtersActive&&<button type="button" onClick={resetFilters} className="ml-2 min-h-8 rounded-lg px-2 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800">重置筛选</button>}
+                        </span>
                     </div>
                 </div>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
                 {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);onBack?.();onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);
-                        const added=!isGuest && isMyBank(subject,choices);
+                        const added=!isGuest&&isMyBank(subject,choices);
                         const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;
-                        return <article key={subject.id} className="group relative overflow-hidden flex flex-col bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-sm border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl transition-all dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:shadow-none">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 blur-2xl dark:bg-blue-950/20 pointer-events-none"/>
-                            <div className="relative flex items-center justify-between gap-2 mb-3 sm:mb-4">
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center bg-indigo-100 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"><Icon size={22}/></div>
-                                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                    {updateBadge&&<span className="px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60">{updateBadge}</span>}
-                                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">{subject.totalCount>0?subject.totalCount+' 题':subject.category}</span>
+                        const favorited=favoriteIds.includes(subject.id);
+                        const questionCount=Number(subject.totalCount??subject.questionCount??0);
+                        return <article key={subject.id} className={'flex min-w-0 flex-col rounded-2xl border bg-white p-3.5 text-left shadow-sm sm:p-4 dark:bg-slate-900 '+(favorited?'border-amber-200/80 dark:border-amber-900/50':'border-slate-200/90 dark:border-slate-800')}>
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
+                                <div className="flex shrink-0 flex-col items-end gap-1">
+                                    {updateBadge&&<span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">{updateBadge}</span>}
+                                    <button type="button" onClick={()=>onToggleFavorite?.(subject.id)} aria-pressed={favorited}
+                                        aria-label={(favorited?'取消收藏：':'收藏：')+subject.name} title={favorited?'取消收藏':'收藏'}
+                                        className={'qb-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 '+(favorited?'text-amber-500 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40':'text-slate-400 hover:bg-slate-100 hover:text-amber-500 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-amber-400')}>
+                                        <Star size={18} aria-hidden="true" className={favorited?'fill-amber-400':undefined}/>
+                                    </button>
                                 </div>
                             </div>
-                            <h2 className="relative text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-slate-100">{subject.name}</h2>
-                            <p className="relative mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>
-                            {subject.contributor&&<p className="relative mt-2 text-xs text-slate-500 dark:text-slate-400">贡献者：{subject.contributor}</p>}
-                            <div className="relative flex flex-wrap gap-1.5 mt-3 mb-5">
-                                {getBankTags(subject,aiFiles).map(t=><span key={t} className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
+                            <h2 className="mt-2.5 break-words text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName||subject.name}</h2>
+                            <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                                {subject.description||subject.category||'内置题库'}{questionCount>0?' · '+questionCount+' 道题':''}
+                            </p>
+                            {subject.contributor&&<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">贡献者：{subject.contributor}</p>}
+                            <div className="mb-3 mt-2 flex flex-wrap gap-1.5">
+                                {getBankTags(subject,aiFiles).map(tag=><span key={tag} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{tag}</span>)}
                             </div>
-                            {subject.privateBank&&!authorized?<div className="relative mt-auto space-y-2"><p className="text-xs text-slate-500">{subject.creatorLabel?'创建者：'+subject.creatorLabel:'邀请制题库'} · {subject.trialEnabled?'固定 '+subject.trialCount+' 题试用':'需邀请码'}</p><button type="button" onClick={()=>setTrialBank(subject)} className="w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-bold text-white">{subject.trialEnabled?'免费试用 / 解锁':'查看解锁方式'}</button></div>:<button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name} className={'relative mt-auto w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
-                                {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到首页'}
-                            </button>}
+                            {subject.privateBank&&!authorized
+                                ? <div className="mt-auto space-y-2">
+                                    <p className="text-xs text-slate-500">{subject.creatorLabel?'创建者：'+subject.creatorLabel:'邀请制题库'} · {subject.trialEnabled?'固定 '+subject.trialCount+' 题试用':'需邀请码'}</p>
+                                    <button type="button" onClick={()=>setTrialBank(subject)} className="w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-bold text-white">{subject.trialEnabled?'免费试用 / 解锁':'查看解锁方式'}</button>
+                                </div>
+                                : <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name}
+                                    className={'mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all sm:text-sm '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
+                                    {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到首页'}
+                                </button>}
                         </article>;
                     })}
                 </div>
-                {!results.length && <div className="text-center py-14 text-sm text-slate-500 dark:text-slate-400">没有符合条件的题库</div>}
+                {!results.length && <div className="flex flex-col items-center gap-3 py-14 text-center text-sm text-slate-500 dark:text-slate-400">
+                    <p>没有符合条件的题库</p>
+                    {filtersActive&&<button type="button" onClick={resetFilters} className="min-h-9 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">重置筛选</button>}
+                </div>}
             </div>
         </main>
     );

@@ -37,22 +37,25 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     await expect(homeActions.getByRole('button',{name:'设置'})).toBeVisible();
 
     const initial=await page.evaluate(()=>{
-        const hero=document.querySelector('[data-home-hero]');
         const group=document.querySelector('[data-home-nav-buttons]');
-        const nav=document.querySelector('[data-home-nav-buttons] nav');
-        const heroRect=hero.getBoundingClientRect();
+        const nav=group.querySelector('[data-home-nav-pages]');
+        const motto=document.querySelector('[data-home-motto]');
+        const mottoRect=motto.getBoundingClientRect();
         const groupRect=group.getBoundingClientRect();
         const navRect=nav.getBoundingClientRect();
         const actionsRect=group.querySelector('[data-home-nav-actions]').getBoundingClientRect();
         const style=getComputedStyle(group);
         const buttonRects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
-            heroBottom:heroRect.bottom,
+            mottoBottom:mottoRect.bottom,
+            groupInsideHero:Boolean(group.closest('[data-home-hero]')),
             groupTop:groupRect.top,
             groupBottom:groupRect.bottom,
             navLeft:navRect.left,
             navRight:navRect.right,
+            navBottom:navRect.bottom,
             actionsLeft:actionsRect.left,
+            actionsTop:actionsRect.top,
             actionsRight:actionsRect.right,
             groupLeft:groupRect.left+parseFloat(style.paddingLeft),
             groupRight:groupRect.right-parseFloat(style.paddingRight),
@@ -60,13 +63,16 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
             navWidth:navRect.width,
         };
     });
-    expect(initial.groupTop).toBeGreaterThanOrEqual(initial.heroBottom-1);
+    expect(initial.groupInsideHero).toBeTruthy();
+    expect(initial.groupTop).toBeGreaterThanOrEqual(initial.mottoBottom);
+    expect(initial.groupTop-initial.mottoBottom).toBeLessThanOrEqual(20);
     expect(initial.groupBottom).toBeGreaterThan(0);
     expect(Math.abs(initial.navLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(initial.actionsLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
     expect(initial.navRight).toBeLessThan(initial.groupRight);
-    // 工具按钮紧跟页面入口，不能被 justify-between 推到页面最右侧。
-    expect(initial.actionsLeft).toBeGreaterThanOrEqual(initial.navRight);
-    expect(initial.actionsLeft-initial.navRight).toBeLessThanOrEqual(20);
+    // 第二排工具紧跟第一排页面入口，行间距不超过 8px（允许 2px 测量误差）。
+    expect(initial.actionsTop).toBeGreaterThanOrEqual(initial.navBottom);
+    expect(initial.actionsTop-initial.navBottom).toBeLessThanOrEqual(10);
     expect(initial.actionsRight-initial.groupLeft).toBeLessThan(620);
     expect(initial.navWidth).toBeLessThan(360);
     expect(initial.buttonHeights.every(height=>height<=40)).toBeTruthy();
@@ -103,10 +109,15 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     await expect(homeActions.getByRole('link',{name:'GitHub 开源仓库'})).toHaveCount(0);
     const mobile=await page.evaluate(()=>{
         const group=document.querySelector('[data-home-nav-buttons]');
-        const nav=group.querySelector('nav');
+        const nav=group.querySelector('[data-home-nav-pages]');
+        const actions=group.querySelector('[data-home-nav-actions]');
+        const navRect=nav.getBoundingClientRect();
+        const actionsRect=actions.getBoundingClientRect();
         const rects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
-            navLeft:nav.getBoundingClientRect().left,
+            navLeft:navRect.left,
+            actionsLeft:actionsRect.left,
+            rowGap:actionsRect.top-navRect.bottom,
             buttonLeft:rects[0].left,
             buttonRight:rects.at(-1).right,
             scrollWidth:document.documentElement.scrollWidth,
@@ -116,6 +127,9 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
         };
     });
     expect(mobile.buttonLeft).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(mobile.actionsLeft-mobile.navLeft)).toBeLessThanOrEqual(1);
+    expect(mobile.rowGap).toBeGreaterThanOrEqual(0);
+    expect(mobile.rowGap).toBeLessThanOrEqual(10);
     expect(mobile.buttonRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.widths.every(width=>width<130)).toBeTruthy();

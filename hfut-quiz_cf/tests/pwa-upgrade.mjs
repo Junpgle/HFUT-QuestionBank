@@ -70,7 +70,14 @@ const checkStorage=async()=>{
   assert.equal(await page.evaluate(()=>localStorage.getItem('pwa-ci-sentinel')),'keep','localStorage 被清空');
 };
 const home=async version=>{
-  await expect(page.getByText('HFUT 刷题系统',{exact:true})).toBeVisible({timeout:20000});
+  // 游客根路径会按产品设计进入介绍页；升级测试需要显式进入题库页验证本地学习数据。
+  const homeTitle=page.getByText('HFUT 刷题系统',{exact:true});
+  if(!await homeTitle.isVisible().catch(()=>false)){
+    const bankTab=page.getByRole('link',{name:'题库',exact:true});
+    await expect(bankTab).toBeVisible({timeout:20000});
+    await bankTab.click();
+  }
+  await expect(homeTitle).toBeVisible({timeout:20000});
   await expect(page.getByText('v'+version,{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText('PWA 升级测试题库',{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);

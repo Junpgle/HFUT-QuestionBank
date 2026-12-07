@@ -288,7 +288,7 @@ function App() {
     const [allQuestionBank, setAllQuestionBank] = useState({});
     // 试用进度独立保存在本机，不进入账号级进度日志或云同步。
     const effectiveBrushedIds=activeTrialSubject?new Set(Object.keys(trialProgress?.answers||{})):brushedIds;
-    const effectiveWrongIds=activeTrialSubject?new Set(Object.entries(trialProgress?.answers||{}).filter(([,value])=>value==='wrong').map(([id])=>id)):wrongIds;
+    const effectiveWrongIds=activeTrialSubject?new Set(Array.isArray(trialProgress?.wrong)?trialProgress.wrong:Object.entries(trialProgress?.answers||{}).filter(([,value])=>value==='wrong').map(([id])=>id)):wrongIds;
     const effectiveMasteredIds=activeTrialSubject?new Set(trialProgress?.mastered||[]):masteredIds;
     const effectiveMemorizedIds=activeTrialSubject?new Set(trialProgress?.memorized||[]):memorizedIds;
     const effectiveFavoriteIds=activeTrialSubject?new Set(trialProgress?.favorites||[]):favoriteIds;
@@ -447,7 +447,15 @@ function App() {
 
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
-        if (!favoriteIds.has(questionId)) favoriteGuide.showOnce();
+        if (!effectiveFavoriteIds.has(questionId)) favoriteGuide.showOnce();
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>{
+                const favorites=new Set(prev.favorites||[]);
+                if(favorites.has(questionId))favorites.delete(questionId);else favorites.add(questionId);
+                return {...prev,favorites:[...favorites]};
+            });
+            return;
+        }
         setFavoriteIds(prev => {
             const next = new Set(prev);
             if (next.has(questionId)) next.delete(questionId);
@@ -458,7 +466,16 @@ function App() {
 
     const toggleMastered = (questionId) => {
         if (!questionId || nonMasteryQuestionIds.has(questionId)) return;
-        const currentlyMastered = masteredIds.has(questionId);
+        const currentlyMastered = effectiveMasteredIds.has(questionId);
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>{
+                const mastered=new Set(prev.mastered||[]),wrong=new Set(prev.wrong||[]),streaks={...(prev.correctStreaks||{})};
+                if(currentlyMastered){mastered.delete(questionId);delete streaks[questionId];}
+                else{mastered.add(questionId);wrong.delete(questionId);}
+                return {...prev,mastered:[...mastered],wrong:[...wrong],correctStreaks:streaks};
+            });
+            return;
+        }
         setMasteredIds(prev => {
             const next = new Set(prev);
             if (currentlyMastered) next.delete(questionId);

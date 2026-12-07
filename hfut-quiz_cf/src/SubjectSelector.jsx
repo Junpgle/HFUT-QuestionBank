@@ -484,18 +484,18 @@ export const SubjectSelector = ({
 
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
                     <section className="app-container pb-10 pt-4 sm:pt-6">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                            <Button size="sm" variant="secondary" onClick={openSquare} data-bank-square-trigger="true" title="浏览公开题库、私有题库与投稿管理">
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-wrap lg:items-center lg:justify-end">
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场
                             </Button>
-                            <Button size="sm" variant="secondary" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
-                                <PencilLine size={15} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
+                                <PencilLine size={16} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
                             </Button>
-                            {isEditingOrder && <Button size="sm" variant="ghost" onClick={handleResetCustomization}>恢复默认</Button>}
-                            <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
+                            {isEditingOrder && <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={handleResetCustomization}>恢复默认</Button>}
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
                                 <UploadCloud size={16} aria-hidden="true"/>上传题库
                             </Button>
-                            <Button variant="secondary" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
                                 <Wand2 size={16} aria-hidden="true"/>AI 出题
                             </Button>
                         </div>

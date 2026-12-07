@@ -1427,7 +1427,7 @@ function App({active=true}) {
         let cancelled=false;
         (async()=>{
             const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
-            const seenVersion=Math.max(0,Number(await safeGet(storageKey,0))||0);
+            const seenVersion=Math.max(1,Number(await safeGet(storageKey,1))||1);
             if(cancelled)return;
             const candidateIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
             const questionsById=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));

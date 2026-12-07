@@ -12,36 +12,54 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     });
 };
 
-test('悬浮导航拆分为主导航与工具区，桌面端与页面内容容器对齐', async ({page}) => {
+test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌面端与内容容器对齐', async ({page}) => {
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
+    const navBar=page.locator('[data-app-nav]');
+    const anchor=page.locator('[data-app-nav-anchor]');
     const primary=page.locator('.app-nav-primary');
     const tools=page.locator('.app-nav-tools');
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
-    const desktop=await page.evaluate(()=>{
-        const nav=document.querySelector('.app-nav-primary');
+    await expect(anchor).toHaveCount(1);
+    const initial=await page.evaluate(()=>{
+        const nav=document.querySelector('[data-app-nav]');
+        const anchor=document.querySelector('[data-app-nav-anchor]');
+        const primary=document.querySelector('.app-nav-primary');
         const tools=document.querySelector('.app-nav-tools');
-        const content=document.querySelector('#root .app-container');
-        const navRect=nav.getBoundingClientRect();
-        const toolsRect=tools.getBoundingClientRect();
-        const contentRect=content.getBoundingClientRect();
-        const style=getComputedStyle(content);
+        const content=document.querySelector('#root [data-home-hero] .app-container');
+        const navRect=nav.getBoundingClientRect(), anchorRect=anchor.getBoundingClientRect();
+        const primaryRect=primary.getBoundingClientRect(), toolsRect=tools.getBoundingClientRect();
+        const contentRect=content.getBoundingClientRect(), style=getComputedStyle(content);
         return {
-            navLeft:navRect.left,
-            navRight:navRect.right,
-            toolsLeft:toolsRect.left,
-            toolsRight:toolsRect.right,
+            navTop:navRect.top, anchorTop:anchorRect.top, scrolled:nav.dataset.scrolled,
+            navLeft:primaryRect.left, navRight:primaryRect.right,
+            toolsLeft:toolsRect.left, toolsRight:toolsRect.right,
             contentLeft:contentRect.left+parseFloat(style.paddingLeft),
             contentRight:contentRect.right-parseFloat(style.paddingRight),
         };
     });
-    expect(Math.abs(desktop.navLeft-desktop.contentLeft)).toBeLessThanOrEqual(1);
-    expect(desktop.navRight).toBeLessThan(desktop.toolsLeft);
-    expect(desktop.toolsRight).toBeLessThanOrEqual(desktop.contentRight+1);
-
-    // 手机端仍保留两个独立区域，主导航收缩时在自身范围内滚动，不撑宽页面。
+    expect(initial.navTop).toBeGreaterThan(100);
+    expect(Math.abs(initial.navTop-initial.anchorTop)).toBeLessThanOrEqual(1);
+    expect(initial.scrolled).toBe('false');
+    expect(Math.abs(initial.navLeft-initial.contentLeft)).toBeLessThanOrEqual(1);
+    expect(initial.navRight).toBeLessThan(initial.toolsLeft);
+    expect(initial.toolsRight).toBeLessThanOrEqual(initial.contentRight+1);
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        const rect=document.querySelector('[data-app-nav-anchor]').getBoundingClientRect();
+        root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'auto'});
+    });
+    await expect(navBar).toHaveAttribute('data-scrolled','true');
+    expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+    await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
+    await expect(navBar).toHaveAttribute('data-scrolled','false');
+    const returned=await page.evaluate(()=>({
+        navTop:document.querySelector('[data-app-nav]').getBoundingClientRect().top,
+        anchorTop:document.querySelector('[data-app-nav-anchor]').getBoundingClientRect().top,
+    }));
+    expect(Math.abs(returned.navTop-returned.anchorTop)).toBeLessThanOrEqual(1);
     await page.setViewportSize({width:390,height:844});
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
@@ -54,31 +72,29 @@ test('悬浮导航拆分为主导航与工具区，桌面端与页面内容容�
     expect(mobile.toolsRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
 });
-
-test('内置题库直接铺在首页，搜索与标签筛选可用，收藏的排在最前', async ({page}) => {
-    await page.setViewportSize({width:390,height:640});
-    // 未登录访问根路径会被分流到介绍页，这里用已登录态验证题库页本身。
+test('题库广场支持搜索筛选与添加到首页，添加结果在首页持久保留', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
-    const list = page.getByTestId('home-square-panel');
-    await expect(list).toBeVisible();
-    // 不再跳转到单独页面：仍停留在首页，内置题库直接铺开。
-    expect(new URL(page.url()).hash).toBe('#/');
-    // 卡片带 role=button，按结构定位更稳。
-    const cards = list.locator('article');
-    await expect(cards.first()).toBeVisible();
-    const tag = list.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
+    const homeCards=page.locator('[data-home-grid] > [role="button"]');
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    const initialCount=await homeCards.count();
+    await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    const tag=page.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
-    await expect(cards).toHaveCount(3);
-    // 收藏后排在列表最前。
-    const articles = cards;
-    const lastName = await articles.last().locator('h3').innerText();
-    await articles.last().getByRole('button',{name:/^收藏：/}).click();
-    await expect(cards.first().locator('h3')).toHaveText(lastName);
-    await expect(cards.first().getByRole('button',{name:/^取消收藏：/})).toHaveAttribute('aria-pressed','true');
+    const addButton=page.getByRole('button',{name:/^添加到首页：/}).first();
+    await expect(addButton).toBeVisible();
+    const addedLabel=await addButton.getAttribute('aria-label');
+    await addButton.click();
+    await expect(page.getByRole('button',{name:addedLabel.replace('添加到首页：','移出首页：')})).toBeVisible();
+    await page.getByRole('button',{name:'返回首页',exact:true}).click();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(homeCards).toHaveCount(initialCount+1);
     await page.reload();
-    await expect(page.getByTestId('home-square-panel').locator('article').first().locator('h3')).toHaveText(lastName);
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(homeCards).toHaveCount(initialCount+1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
@@ -134,7 +150,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const root = page.locator('#root');
-    await expect(page.getByTestId('home-square-panel')).toBeVisible();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
     const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
         for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
             document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');
@@ -143,7 +159,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await applyInsets(59,0,34,0);
     await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
-    await expect(page.getByTestId('home-square-panel')).toBeVisible();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
     await page.setViewportSize({width:844,height:390});
     await applyInsets(0,59,21,59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);

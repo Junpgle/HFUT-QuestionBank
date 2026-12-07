@@ -596,6 +596,7 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 
 /* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
 #root .qbank-scroll-fade { padding-top: 54px; }
+.app-nav-anchor { width: 100%; height: 54px; flex: 0 0 54px; pointer-events: none; }
 /* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。
    z-index 高于页面内容、低于所有弹窗（z-100 起），弹窗打开时导航栏会被遮罩盖住，
    不会在顶部露出半条。
@@ -631,7 +632,7 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
        未滚动时完全透明；滚动后出现半透明底色、模糊与下边框，三项各以 0.3s ease 过渡。 */
     /* 渲染在 #root 之外的挂载点里，固定定位；因此背景模糊能取到滚动内容。 */
     position: fixed;
-    top: var(--qbank-safe-top);
+    top: var(--app-nav-top, var(--qbank-safe-top));
     left: var(--qbank-safe-left);
     right: var(--qbank-safe-right);
     z-index: 40;

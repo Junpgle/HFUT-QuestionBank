@@ -6,7 +6,7 @@ const validId=(bankId,id)=>{
   return typeof id==='string'&&id.startsWith(prefix)&&/^[1-9][0-9]*$/.test(id.slice(prefix.length));
 };
 export function emptyPrivateBankTrialProgress(){
-  return {version:2,answers:{},favorites:[],mastered:[],memorized:[],correctStreaks:{},history:[]};
+  return {version:2,answers:{},wrong:[],favorites:[],mastered:[],memorized:[],correctStreaks:{},history:[]};
 }
 function normalizePrivateBankTrialProgress(raw,bankId){
   const empty=emptyPrivateBankTrialProgress();
@@ -27,6 +27,7 @@ function normalizePrivateBankTrialProgress(raw,bankId){
   return {
     version:2,
     answers,
+    wrong:ids(raw.wrong).length?ids(raw.wrong):Object.entries(answers).filter(([,value])=>value==='wrong').map(([id])=>id),
     favorites:ids(raw.favorites),
     mastered:ids(raw.mastered),
     memorized:ids(raw.memorized),

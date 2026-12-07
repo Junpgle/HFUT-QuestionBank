@@ -65,14 +65,16 @@ test('estimated history is added once and kept separate from measured visits',as
  sql.close();
 });
 
-test('online snapshot is shared by DB wrappers and refreshes only after 60 seconds',async()=>{
+test('online snapshot is shared by DB wrappers and refreshes only after three minutes',async()=>{
  const {db,sql,statements}=fixture(),t=Date.parse('2026-11-28T15:59:59Z');
  const peer={...db};
  assert.equal(await readOnlineCount(db,t),1);
  sql.prepare('INSERT INTO UserPresence VALUES(?,?)').run(2,new Date(t+1000).toISOString());
+ // Keep the first account active so the refreshed count includes both users.
+ sql.prepare('UPDATE UserPresence SET last_seen=? WHERE user_id=1').run(new Date(t+120000).toISOString());
  assert.equal(await readOnlineCount(peer,t+1000),1);
- assert.equal((await readSiteMetrics(peer,t+59000)).onlineCount,1);
- assert.equal(await readOnlineCount(peer,t+60000),2);
+ assert.equal((await readSiteMetrics(peer,t+179999)).onlineCount,1);
+ assert.equal(await readOnlineCount(peer,t+180000),2);
  assert.equal(statements.filter(q=>q.includes('COUNT(*) FROM UserPresence')).length,2);
  assert.ok(sql.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM UserPresence WHERE last_seen>?").all('').some(r=>r.detail.includes('idx_user_presence_last_seen')));
  sql.close();

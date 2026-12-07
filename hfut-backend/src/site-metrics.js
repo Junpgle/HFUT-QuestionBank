@@ -4,9 +4,9 @@ export const chinaDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().sl
 export function isLocalMetricsOrigin(origin){
   try{const url=new URL(origin);return ['http:','https:'].includes(url.protocol)&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&url.origin===origin;}catch{return false;}
 }
-// A D1-backed snapshot avoids per-isolate WeakMap cache misses. Refresh at most once
-// per minute globally, using a conditional UPDATE so concurrent refreshes cannot rescan.
-const ONLINE_TTL=60000;
+// A D1-backed snapshot avoids per-isolate WeakMap cache misses. A three-minute
+// refresh interval is sufficient for the online indicator and avoids repeated scans.
+const ONLINE_TTL=180000;
 const onlineSelect='SELECT online_count,online_refreshed_at FROM SiteMetricTotals WHERE id=1';
 const firstRow=r=>r?.results?.[0];
 function requireTotals(row){

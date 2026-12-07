@@ -30,6 +30,31 @@ test('concurrent mounts share a visit receipt; failed visits retry safely and la
  assert.equal(siteMetricsDay(Date.parse('2026-11-28T16:00:00Z')),'2026-11-29');
 });
 
+test('fresh persisted metrics skip read-only fetches across remounts; forced refresh bypasses the cache',async()=>{
+ const old=globalThis.localStorage,store=new Map();
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}});
+ try{
+  const initial={day:'2026-11-28',pageViews:8,totalPageViews:20,registeredCount:4,onlineCount:2};
+  cacheSiteMetrics(initial);
+  let reads=0;
+  const api={
+   readSiteMetrics:async()=>{reads++;return {...initial,pageViews:9,totalPageViews:21};},
+   recordSiteVisit:async()=>{throw Error('read-only refresh must not record a visit');}
+  };
+  const cached=await loadSiteMetrics(api,{readOnly:true});
+  assert.equal(reads,0);
+  assert.equal(cached.cached,true);
+  assert.equal(cached.totalPageViews,20);
+  const refreshed=await loadSiteMetrics(api,{readOnly:true,force:true});
+  assert.equal(reads,1);
+  assert.equal(refreshed.cached,false);
+  assert.equal(refreshed.totalPageViews,21);
+ }finally{
+  if(old===undefined)delete globalThis.localStorage;
+  else Object.defineProperty(globalThis,'localStorage',{configurable:true,value:old});
+ }
+});
+
 test('online count distinguishes unavailable data from a real zero; totals format safely',()=>{
  for(const value of [null,undefined,-1,NaN,'7'])assert.equal(displayOnlineCount(value),null);
  assert.equal(displayOnlineCount(0),1);

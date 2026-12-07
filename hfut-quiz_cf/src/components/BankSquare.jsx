@@ -32,7 +32,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
         if(!active) { setTrialBank(null); return; }
         if(catalogCache.current.revision===catalogRevision && Date.now()-catalogCache.current.checkedAt<5*60_000)return;
         let live=true;
-        api.getPrivateBankCatalog().then(r=>{
+        api.getPrivateBankCatalog({force:catalogRevision>0}).then(r=>{
             if(live){catalogCache.current={revision:catalogRevision,checkedAt:Date.now()};setCatalog(r?.banks||[]);setCatalogError('');}
         }).catch(()=>{if(live)setCatalogError('公开私有题库暂不可用');});
         return ()=>{live=false;};

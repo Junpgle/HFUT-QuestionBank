@@ -17,7 +17,7 @@ const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-fu
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
     // 独立题库广场不经过 AppShell，因此需要在本页启动卡片滚动浮出观察器。
     // 题库列表高度较大，顶部接近视口时就触发，避免等整张长列表露出后才显示第一行。
-    useScrollReveal({ threshold: 0.01, rootMargin: '0px 0px 180px 0px' });
+    useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 140px 0px' });
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
@@ -130,7 +130,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                 </section>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
                 {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);onBack?.();onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
-                <div className="qbank-reveal-stagger qbank-reveal grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);
                         const added=!isGuest&&isMyBank(subject,choices);
@@ -141,7 +141,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                         const descriptionText=questionCount>0&&!String(description).includes(String(questionCount))
                             ? description+' · '+questionCount+' 道题'
                             : description;
-                        return <article key={subject.id} className="flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+                        return <article key={subject.id} className="qbank-bank-card-reveal flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
                                 <div className="flex shrink-0 flex-col items-end gap-1">

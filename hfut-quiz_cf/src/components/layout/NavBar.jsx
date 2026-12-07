@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, KeyRound, Loader2, LogIn, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
-import { Button, ThemeToggleButton } from '../ui/Button.jsx';
+import { ThemeToggleButton } from '../ui/Button.jsx';
 import { useNavActions } from './NavActionsContext.jsx';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
 

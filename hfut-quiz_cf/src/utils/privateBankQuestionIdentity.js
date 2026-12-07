@@ -1,4 +1,4 @@
-const normalize=value=>String(value??'').normalize('NFKC').replace(/\\s+/gu,' ').trim();
+const normalize=value=>String(value??'').normalize('NFKC').replace(/\s+/gu,' ').trim();
 
 // Match the same question across private-bank versions. Chapter names, explanation
 // text and option order are deliberately excluded; answer meaning is compared by text.

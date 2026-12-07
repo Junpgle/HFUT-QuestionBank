@@ -23,10 +23,10 @@ function readableDate(value){
  const d=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');
  return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(d);
 }
-function Row({icon:Icon,title,description,children,dangerous=false}){
- return <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+function Row({icon:Icon,title,description,children,dangerous=false,stackedAtDesktop=false}){
+ return <div className={'flex min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 '+(stackedAtDesktop?'lg:flex-col lg:items-stretch':'')}>
   <div className="flex min-w-0 items-start gap-3"><div className={'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl '+(dangerous?'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400':'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}><Icon size={19}/></div><div className="min-w-0"><h3 className={'text-sm font-semibold '+(dangerous?'text-red-600 dark:text-red-400':'text-slate-800 dark:text-slate-100')}>{title}</h3><p className={subtle}>{description}</p></div></div>
-  <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[52px] sm:pl-0">{children}</div>
+  <div className={'flex shrink-0 flex-wrap items-center gap-2 pl-[52px] sm:pl-0 '+(stackedAtDesktop?'lg:pl-[52px]':'')}>{children}</div>
  </div>;
 }
 function Section({title,children}){
@@ -121,6 +121,7 @@ export default function AccountPrivacy(){
  <aside className="space-y-4">
  <section className={surface+' overflow-hidden'}><div className="h-16 bg-blue-600"/><div className="px-5 pb-5"><div className="-mt-7 mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-blue-100 text-xl font-bold text-blue-700 dark:border-slate-900 dark:bg-blue-950 dark:text-blue-300">{String(user.username||'Q').slice(0,1).toUpperCase()}</div><p className="break-words text-lg font-bold">{user.username}</p><p className="mt-2 flex items-start gap-2 text-sm text-slate-500 dark:text-slate-400"><Mail size={16} className="mt-0.5 shrink-0"/><span className="min-w-0 break-all">{user.email}</span></p><div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800"><button type="button" onClick={()=>api.logout()} className={secondary+' w-full'}><LogOut size={16}/>退出登录</button></div></div></section>
  <section className={surface+' p-5'}><div className="flex items-center gap-3"><div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl '+(accepted?'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{accepted?<Cloud size={20}/>:<CloudOff size={20}/>}</div><div><h2 className="text-sm font-semibold">云服务状态</h2><p className="text-xs text-slate-500 dark:text-slate-400">{cloud?'正常可用':status?'已关闭':'正在核实'}</p></div></div><p className={subtle+' mt-3'}>{cloud?'学习记录可在已登录设备间同步。':accepted?'在线题库可用，学习记录仅保存在当前设备。':'确认账号协议后可选择本地学习或云同步。'}</p></section>
+ <Section title="账号操作"><Row stackedAtDesktop icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row stackedAtDesktop icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
  </aside>
  <div className="min-w-0 space-y-5">
  <Section title="隐私与安全">
@@ -133,7 +134,7 @@ export default function AccountPrivacy(){
  <Row icon={UserRound} title="学习数据报表" description={accepted?'查看'+(cloud?'云端及本地':'本地')+'学习记录':'确认账号协议后可查看学习报表，仍可下载个人数据。'}>{accepted&&<a href="#/report" className={secondary}>查看报表<ChevronRight size={15}/></a>}</Row>
  </Section>
  {accepted&&<><CorrectionHistory focusOnOpen={focusCorrections}/><BankContributionHistory/></>}
- <Section title="账号操作"><Row icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
+
  </div></div>
  </>}
  <footer className="py-3 text-center text-xs text-slate-400">Qbank · 个人非官方开源学习工具</footer>

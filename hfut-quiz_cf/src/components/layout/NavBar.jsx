@@ -82,13 +82,13 @@ function useNavPlacement(anchorRef, threshold = 100) {
 function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
   // 首页本身就是题库入口，因此左侧只保留其他三个页面的快捷入口。
   const homeTabs = TABS.filter(tab => tab.to !== '#/');
-  // 右侧复用全局工具，只将首页这一组按钮压缩为独立小按钮。
+  // 工具按钮紧跟页面入口，集中在左侧；不把它们推到页面最右端。
   const compactLeadActions = isValidElement(leadActions)
     ? cloneElement(leadActions, { compact: true })
     : leadActions;
   return (
     <div ref={anchorRef} data-home-nav-buttons className="app-container py-2.5 sm:py-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
         <nav aria-label="首页快捷导航" className="flex flex-wrap items-center gap-2">
           {homeTabs.map((tab) => {
             const Icon = tab.icon;

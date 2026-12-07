@@ -9,6 +9,8 @@ const sanitizeHistoryEntry=raw=>{
   if(!isPrivateQuestionId(h?.questionId))return h;
   const safe={};
   for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  const answerRevisionVersion=Number(h.answerRevisionVersion);
+  if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
   return safe;
 };
 export function normalizeProgress(input={},limit=Infinity){

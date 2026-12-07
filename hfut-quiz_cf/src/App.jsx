@@ -3498,7 +3498,7 @@ function App() {
             <NavBar
                 fullscreen={false}
                 brandMeta={
-                    <DashboardMeta className="text-xs leading-4" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} />
+                    <DashboardMeta className="text-xs leading-4" user={currentUser} contributor={currentSubject?.contributor} />
                 }
                 title={
                     <>

@@ -5,6 +5,7 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
+import {privateBankAnswerChangedQuestionIds} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -1425,9 +1426,7 @@ function App({active=true}) {
             const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
             const seenVersion=Math.max(0,Number(await safeGet(storageKey,0))||0);
             if(cancelled)return;
-            const changedIds=new Set((activePrivateBankSummary.questions||[])
-                .filter(question=>Number(question.answerChangedAtVersion||1)>seenVersion)
-                .map(question=>question.id));
+            const changedIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
             if(changedIds.size){
                 const keepUnchanged=previous=>new Set([...previous].filter(id=>!changedIds.has(id)));
                 setWrongIds(keepUnchanged);

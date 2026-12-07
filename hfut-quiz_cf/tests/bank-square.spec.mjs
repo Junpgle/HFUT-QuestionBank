@@ -16,7 +16,7 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
         const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
         if(path==='/api/SystemConfig')return route.fulfill({json:{success:true,value:'0.0.0'},headers});
-        const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:cloudSync?'cloud':null,cloudSync,shareStats:cloudSync,state:'accepted'};
+        const privacy={version:'2026-12-07-v4',accepted:true,accountAccepted:true,mode:cloudSync?'cloud':null,cloudSync,shareStats:cloudSync,state:'accepted'};
         await route.fulfill({json:{success:true,...privacy,privacy},headers});
     });
 };
@@ -342,7 +342,7 @@ test('贡献题库两步弹窗支持窄屏和宽屏，保留扩展草稿及明�
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
-  const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};
+  const privacy={version:'2026-12-07-v4',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};
   if(path==='/api/bank-contributions'&&req.method()==='POST'){submitted.push(req.postDataJSON());return route.fulfill({json:{success:true,id:'test'},headers});}
   await route.fulfill({json:{success:true,...privacy,privacy},headers});
  });

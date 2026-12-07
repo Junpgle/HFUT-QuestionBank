@@ -3713,8 +3713,7 @@ function App() {
                         <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>openTrialUnlock({mode:'dashboard'})} className="min-h-9 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">解锁完整题库</button><button type="button" onClick={switchSubject} className="min-h-9 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200">退出试用</button></div>
                     </section>}
                     <div className="flex flex-col gap-3 lg:col-span-12">
-                    <ExamUpdateReminder />
-                    <CloudSyncNotice user={currentUser} />
+                    {!activeTrialSubject&&<><ExamUpdateReminder /><CloudSyncNotice user={currentUser}/></>}
                     {selectedSubject === 'cql-hanzi' && (
                         <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
                             <div className="flex items-start gap-3">

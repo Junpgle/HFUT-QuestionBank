@@ -247,7 +247,7 @@ export default function LandingPage() {
                         <div><h2 id="start-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">从这里开始</h2><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">选择适合你的方式，不必一次完成所有设置。</p></div>
                         <div className="grid gap-3 md:grid-cols-3">
                             {[
-                                { icon: Layers, title: '发现题库', text: '浏览题库广场，选择感兴趣的课程。', href: '#/?view=bank-square', action: '打开题库广场' },
+                                { icon: Layers, title: '发现题库', text: '浏览题库广场，选择感兴趣的课程。', href: '#/square', action: '打开题库广场' },
                                 { icon: Brain, title: '开始学习', text: '打开题库，按自己的进度练习或制定智能学习计划。', href: '#/', action: '进入题库' },
                                 { icon: Users, title: account.loggedIn ? '管理账号' : '创建账号', text: '按需开启云同步，方便在不同设备之间继续学习。', href: account.loggedIn ? '#/account' : '#/register', action: account.loggedIn ? '查看账号' : '立即注册' },
                             ].map(({ icon: Icon, title, text, href, action }) => <article key={title} className={CARD + ' flex flex-col gap-3 p-5'}><Icon size={24} className="text-blue-600 dark:text-blue-400" aria-hidden="true" /><h3 className="font-bold text-slate-950 dark:text-slate-50">{title}</h3><p className="flex-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{text}</p><a href={href} className={buttonClasses('secondary', 'md', 'w-full')} >{action}<ArrowRight aria-hidden="true" /></a></article>)}

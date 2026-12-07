@@ -59,7 +59,6 @@ function useNavPlacement(anchorRef, threshold = 100) {
         measure();
       });
     };
-
     measure();
     viewport.addEventListener('scroll', scheduleMeasure, { passive: true });
     window.addEventListener('resize', scheduleMeasure);
@@ -93,7 +92,7 @@ function NavTabs() {
             viewTransition
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'inline-flex h-9 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
+              'inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
               isActive
                 ? 'bg-slate-900/[.07] text-slate-950 dark:bg-white/[.12] dark:text-white'
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',
@@ -327,7 +326,7 @@ export function NavBar({ floatingAfterAnchor = false, ...props }) {
   );
 }
 
-function NavBarContent({ title, back, actions, leadActions, settingsItems, anchorRef }) {
+function NavBarContent({ title, back, actions, leadActions, settingsItems, brandMeta, anchorRef }) {
   const placement = useNavPlacement(anchorRef);
   const scrolled = placement.floating;
   const isDetail = Boolean(back || title);
@@ -336,21 +335,24 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, ancho
     visibility: placement.ready ? 'visible' : 'hidden',
   } : undefined;
   return (
-    <header data-app-nav data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className="app-nav" style={navStyle}>
+    <header data-app-nav data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')} style={navStyle}>
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
-        {/* 左侧品牌与主导航独立成块，并与页面内容容器共用同一条左边界。 */}
-        <div className="app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3">
-          <a
-            href="#/"
-            aria-label="返回首页"
-            onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
-            className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <BookOpen size={16} aria-hidden="true" />
-            </span>
-            <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
-          </a>
+        {/* 左侧品牌与主导航独立成块；题库首页在品牌下方展示欢迎语和版本号。 */}
+        <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
+          <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
+            <a
+              href="#/"
+              aria-label="返回首页"
+              onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+              className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
+                <BookOpen size={16} aria-hidden="true" />
+              </span>
+              <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
+            </a>
+            {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
+          </div>
 
           {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
           <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex flex-1 items-center md:flex-none'}>

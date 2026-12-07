@@ -77,13 +77,13 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         previousAnswerChangedAtVersion:versionOf(old)
       };
     };
-    const pairGroups=(oldPool,newPool,keyOf)=>{
+    const pairGroups=(oldPool,newPool,keyOf,onlyUnique=false)=>{
       const oldByKey=new Map(),newByKey=new Map();
       for(const question of oldPool)addToGroup(oldByKey,keyOf(question),question);
       for(const index of newPool)addToGroup(newByKey,keyOf(incomingQuestions[index]),index);
       for(const [key,newRowsForKey] of newByKey){
         const oldRowsForKey=oldByKey.get(key)||[];
-        if(!oldRowsForKey.length)continue;
+        if(!oldRowsForKey.length||(onlyUnique&&(oldRowsForKey.length!==1||newRowsForKey.length!==1)))continue;
         oldRowsForKey.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
         newRowsForKey.sort((a,b)=>a-b);
         const count=Math.min(oldRowsForKey.length,newRowsForKey.length);
@@ -104,7 +104,8 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
     pairGroups(
       oldRemaining,
       newRemaining,
-      question=>normalize(question.category)
+      question=>normalize(question.category),
+      true
     );
     oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     newRemaining=newIndices.filter(index=>!usedNew.has(index));

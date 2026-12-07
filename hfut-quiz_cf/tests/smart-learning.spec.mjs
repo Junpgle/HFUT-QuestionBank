@@ -684,6 +684,7 @@ test('status actions adapt to actual toolbar width and briefly reveal feedback a
 
  
 test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:390,height:844});
   await page.goto(url+'?dashboard');
   const header=page.locator('[data-app-nav]');
@@ -712,11 +713,11 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await page.locator('.dashboard-viewport').click({position:{x:20,y:130}});
+  await page.mouse.click(700,350);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await toggle.click();
   await menu.getByRole('link',{name:'数据',exact:true}).click();
-  await expect(page).toHaveURL(/#\\/report$/);
+  await expect.poll(()=>new URL(page.url()).hash).toBe('#/report');
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await page.setViewportSize({width:1280,height:800});
   await expect(toggle).toBeHidden();

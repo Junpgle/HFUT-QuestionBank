@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
 import { PageHeader } from './components/layout/PageHeader';
-import { IconButton } from './components/ui/Button.jsx';
+import { IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
 import { Segmented } from './components/ui/Segmented.jsx';
 import { buttonClasses, cn } from './components/ui/styles.js';
 import { api } from './api';

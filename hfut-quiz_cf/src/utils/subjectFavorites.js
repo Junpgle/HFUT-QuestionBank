@@ -1,4 +1,4 @@
-// 题库收藏：只影响首页题库卡片的先后顺序，不涉及后端与学习记录。
+// 题库收藏：影响题库广场排序和首页已添加题库的先后顺序，不涉及后端与学习记录。
 export const SUBJECT_FAVORITES_KEY = 'hf_subject_favorites';
 
 export function readSubjectFavorites(storage = globalThis.localStorage) {

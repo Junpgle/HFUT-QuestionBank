@@ -149,4 +149,5 @@ test('按用户上次见过的题库版本识别需要重置答案状态的题�
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,1)],['PRV-bank-Q2','PRV-bank-Q3']);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,2)],['PRV-bank-Q3']);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,4)],[]);
+  assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,undefined)],['PRV-bank-Q2','PRV-bank-Q3']);
 });

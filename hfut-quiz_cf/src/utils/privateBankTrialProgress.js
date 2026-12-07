@@ -61,6 +61,13 @@ export async function matchTrialFingerprints(byId,fingerprints){
   return results.filter(Boolean);
 }
 export function filterTrialProgress(progress,matchedIds){
-  const ids=new Set(matchedIds);
-  return {brushed:[...new Set((progress?.brushed||[]).filter(id=>ids.has(id)))],wrong:[...new Set((progress?.wrong||[]).filter(id=>ids.has(id)))]};
+  const ids=new Set(matchedIds),filter=value=>[...new Set((Array.isArray(value)?value:[]).filter(id=>ids.has(id)))];
+  return {
+    brushed:filter(progress?.brushed),
+    wrong:filter(progress?.wrong),
+    favorites:filter(progress?.favorites),
+    mastered:filter(progress?.mastered),
+    memorized:filter(progress?.memorized),
+    correctStreaks:Object.fromEntries(Object.entries(progress?.correctStreaks||{}).filter(([id,value])=>ids.has(id)&&Number.isSafeInteger(Number(value))&&Number(value)>0))
+  };
 }

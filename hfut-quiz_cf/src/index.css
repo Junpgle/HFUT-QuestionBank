@@ -30,6 +30,14 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+
+/* 全站桌面缩放：以根字号统一放大 rem 尺寸，覆盖导航、题库、答题、数据、账号与设置等页面。
+   使用流式上限避免超宽屏元素过大；移动端保持原有 16px 紧凑尺寸。 */
+@media (min-width: 768px) {
+    html {
+        font-size: clamp(16px, 1.1vw, 18.5px);
+    }
+}
 #root {
     position: fixed;
     top: var(--qbank-safe-top);

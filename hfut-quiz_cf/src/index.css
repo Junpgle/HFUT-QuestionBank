@@ -575,6 +575,19 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     .app-container { padding-inline: 1.5rem; }
 }
 
+/* 题库首页将欢迎语与版本号放入品牌区下方，导航整体加高并为页面内容预留等量空间。 */
+@media (min-width: 768px) {
+    #app-nav-host:has(.app-nav--with-meta) { height: 76px; }
+    .app-nav--with-meta > .app-container { height: 68px; }
+    .app-nav--with-meta .app-nav-primary--with-meta { height: 64px; align-items: center; }
+    .app-nav--with-meta .app-nav-brand--with-meta { gap: 0; }
+    .app-nav--with-meta .app-nav-brand-meta { display: block; white-space: nowrap; }
+    body:has(.app-nav--with-meta) #root .dashboard-viewport { padding-top: 6rem; }
+}
+@media (max-width: 767px) {
+    .app-nav-brand-meta { display: none; }
+}
+
 /* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
 #root .qbank-scroll-fade { padding-top: 54px; }
 /* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。

@@ -100,7 +100,7 @@ export const SUBJECTS = [
     shortName: '文物精品',
     category: '公共课程',
     icon: '🏺',
-    description: '254 道题，涵盖考古遗址、青铜器、玉器、古代音乐与天文历法，附完整解析',
+    description: '255 道题，涵盖考古遗址、青铜器、玉器、古代音乐与天文历法，附完整解析',
     file: 'cultural-relics.json',
     tags: ['综合自测', '慕课', 'AI 解析'],
     lectures: RELICS_CHAPTERS,

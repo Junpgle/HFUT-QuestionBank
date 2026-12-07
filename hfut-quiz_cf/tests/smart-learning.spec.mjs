@@ -683,6 +683,109 @@ test('status actions adapt to actual toolbar width and briefly reveal feedback a
 });
 
  
+test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'?dashboard');
+  const header=page.locator('[data-app-nav]');
+  const bank=header.locator('[data-current-bank]');
+  const back=header.getByRole('button',{name:'返回上一级',exact:true});
+  const toggle=header.getByRole('button',{name:/主导航/});
+  const switcher=bank.getByRole('button',{name:'切换题库：测试课程完整名称'});
+  await expect(back).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(switcher).toBeVisible();
+  await expect(switcher).toHaveAttribute('aria-expanded','false');
+  for(const width of [320,390,768,900,1280]){
+    await page.setViewportSize({width,height:844});
+    const primary=await header.locator('.app-nav-primary').boundingBox();
+    const middle=await bank.boundingBox();
+    const tools=await header.locator('.app-nav-tools').boundingBox();
+    expect(Math.abs(primary.y-middle.y)).toBeLessThan(1);
+    expect(Math.abs(tools.y-middle.y)).toBeLessThan(1);
+    expect(primary.x+primary.width).toBeLessThanOrEqual(middle.x);
+    expect(middle.x+middle.width).toBeLessThanOrEqual(tools.x);
+    expect(tools.x+tools.width).toBeLessThanOrEqual(width);
+    const geometry=await header.locator('.app-nav-block').evaluateAll(nodes=>nodes.map(el=>{
+      const style=getComputedStyle(el);
+      return {height:el.getBoundingClientRect().height,radius:style.borderTopLeftRadius,padding:style.paddingTop};
+    }));
+    expect(geometry).toEqual(Array(3).fill({height:52,radius:'26px',padding:'3px'}));
+    const controls=await header.locator('.app-nav-brand > a, .app-nav-bank > button, .app-nav-bank-back, .app-nav-bank-toggle, .app-nav-tabs nav > a, .app-nav-tools > button, .app-nav-tools > a, .app-nav-tools > div > button, .app-nav-tools [data-nav-sync-status]').evaluateAll(nodes=>nodes.filter(el=>el.getClientRects().length).map(el=>{
+      const rect=el.getBoundingClientRect(),outer=el.closest('.app-nav-block').getBoundingClientRect();
+      return {height:rect.height,radius:getComputedStyle(el).borderTopLeftRadius,centerError:Math.abs((rect.top+rect.height/2)-(outer.top+outer.height/2))};
+    }));
+    expect(controls.length).toBeGreaterThan(2);
+    expect(controls.every(control=>control.height===44&&control.radius==='22px'&&control.centerError<1)).toBeTruthy();
+  }
+  // 窄屏下验证独立返回按钮与快捷切换题库下拉菜单交互。
+  await page.setViewportSize({width:390,height:844});
+  const fixtureRoot=page.locator('[data-bank-back-count]');
+  await expect(fixtureRoot).toHaveAttribute('data-bank-back-count','0');
+  await switcher.click();
+  await expect(fixtureRoot).toHaveAttribute('data-bank-back-count','0');
+  await expect(switcher).toHaveAttribute('aria-expanded','true');
+  const bankMenu=header.locator('#nav-bank-switcher-menu');
+  await expect(bankMenu).toBeVisible();
+  await expect(bankMenu.getByRole('menuitemradio',{name:'测试课程'})).toHaveAttribute('aria-checked','true');
+  await expect(bankMenu.getByRole('menuitem',{name:'前往题库广场'})).toBeVisible();
+  const narrowMenuBox=await bankMenu.boundingBox();
+  expect(narrowMenuBox.x).toBeGreaterThanOrEqual(0);
+  expect(narrowMenuBox.x+narrowMenuBox.width).toBeLessThanOrEqual(390);
+  await bankMenu.getByRole('menuitemradio',{name:'文物精品'}).click();
+  await expect(bankMenu).toHaveCount(0);
+  const switchedTrigger=bank.getByRole('button',{name:'切换题库：文物精品与中国文化'});
+  await expect(switchedTrigger).toBeVisible();
+  await switchedTrigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(bankMenu).toBeVisible();
+  await expect(bankMenu.getByRole('menuitemradio',{name:'测试课程'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(bankMenu).toHaveCount(0);
+  await expect(switchedTrigger).toBeFocused();
+  await switchedTrigger.click();
+  await expect(bankMenu).toBeVisible();
+  await page.mouse.click(350,400);
+  await expect(bankMenu).toHaveCount(0);
+  await back.click();
+  await expect(fixtureRoot).toHaveAttribute('data-bank-back-count','1');
+  await page.setViewportSize({width:768,height:844});
+  await expect(header.locator('[data-fullscreen-control="inline"]')).toHaveCount(0);
+  const settings=header.getByRole('button',{name:'设置',exact:true});
+  await settings.click();
+  await expect(header.getByRole('menuitem',{name:'全屏',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await toggle.click();
+  const menu=header.locator('#compact-bank-navigation');
+  await expect(menu.getByRole('link',{name:'首页',exact:true})).toBeVisible();
+  await expect(menu.getByRole('link',{name:'题库',exact:true})).toHaveAttribute('aria-current','page');
+  await expect(menu.getByRole('link',{name:'账号',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page.mouse.click(700,350);
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();
+  await menu.getByRole('link',{name:'数据',exact:true}).click();
+  await expect.poll(()=>new URL(page.url()).hash).toBe('#/report');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await page.setViewportSize({width:1280,height:800});
+  await expect(toggle).toBeHidden();
+  await expect(back).toBeVisible();
+  await expect(header.getByRole('navigation',{name:'主导航'}).getByRole('link',{name:'首页',exact:true})).toBeVisible();
+  await expect(bank).toBeVisible();
+  await switchedTrigger.click();
+  const desktopMenuBox=await bankMenu.boundingBox();
+  expect(desktopMenuBox.x).toBeGreaterThanOrEqual(0);
+  expect(desktopMenuBox.x+desktopMenuBox.width).toBeLessThanOrEqual(1280);
+  await page.keyboard.press('Escape');
+  await expect(header.locator('[data-fullscreen-control="inline"]')).toBeVisible();
+  await settings.click();
+  await expect(header.getByRole('menuitem',{name:'全屏',exact:true})).toHaveCount(0);
+});
+
 test('课程页与更新弹窗共享安全区且内部内容可滚动',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(url+'?dashboard');
@@ -693,11 +796,13 @@ test('课程页与更新弹窗共享安全区且内部内容可滚动',async({pa
   const header=page.locator('header').first();
   const search=page.getByTitle('搜索题目');
   await expect(search).toBeVisible();
-  await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(75);
-  const scroll=page.locator('.dashboard-viewport > .overflow-y-auto');
+  // 全局导航栏紧贴安全区顶部（原课程页头在安全区下方再留 16px 内边距）。
+  await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(59);
+  const scroll=page.locator('#root');
   await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
   await scroll.evaluate(el=>el.scrollTop=500);
   await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await expect(header).toHaveAttribute('data-scrolled','true');
   await search.click();
   const modal=page.getByRole('dialog');
   await expect(modal).toBeVisible();

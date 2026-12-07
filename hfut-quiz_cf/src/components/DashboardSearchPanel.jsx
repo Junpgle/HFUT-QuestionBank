@@ -21,8 +21,10 @@ export function DashboardSearchPanel({
   setIsSearchOpen,
   favoriteIds,
   embedded = false,
+  desktopOnly = false,
+  mobileOnly = false,
 }) {
-  const resultRef=useResultReflow(searchResults,open&&showSearchResults);
+  const resultRef=useResultReflow(searchResults,open&&showSearchResults&&!mobileOnly);
   const [mobileFiltersOpen,setMobileFiltersOpen]=useState(false);
   if (!open) return null;
 
@@ -50,7 +52,7 @@ export function DashboardSearchPanel({
   return (
     <>
       {/* 桌面端保留原有布局；手机端改用独立全屏搜索层。 */}
-      <section id={embedded ? undefined : "search-panel"} ref={searchSectionRef} className={`${embedded ? 'block' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
+      <section id={embedded || mobileOnly ? undefined : "search-panel"} ref={mobileOnly ? undefined : searchSectionRef} className={`${embedded ? 'block' : mobileOnly ? 'hidden' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-bold"><Search size={18} className="text-blue-600" /><span>题目搜索</span></div>
           {!embedded && <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>}
@@ -69,7 +71,7 @@ export function DashboardSearchPanel({
         {showSearchResults && <div ref={resultRef} className="relative mt-4 space-y-2 max-h-80 overflow-y-auto">{searchResults.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">暂无结果</p> : searchResults.map((res, idx) => <button key={res.id??idx} data-qbank-result-key={res.id??idx} onClick={() => openSearchQuestion(idx)} className="w-full text-left p-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition flex flex-col gap-1 group"><div className="text-slate-800 dark:text-slate-100 font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition flex items-start justify-between gap-2"><span>{res.question}</span>{favoriteIds?.has(res.id) && <Star size={14} aria-label="已收藏" className="shrink-0 mt-1 fill-amber-400 text-amber-500" />}</div>{matchingOptions(res, searchKeyword).map((option, i) => <span key={i} className="text-xs text-blue-600 dark:text-blue-400 break-words">匹配选项：{option}</span>)}<div className="flex items-center justify-between"><span className="text-[12px] text-slate-500 dark:text-slate-400">{res.category} · {getQuestionTypeLabel(res.type)}</span><span className="text-blue-600 dark:text-blue-400 text-xs font-medium opacity-0 group-hover:opacity-100 transition">查看详情 →</span></div></button>)}</div>}
       </section>
 
-      {!embedded && <section
+      {!embedded && !desktopOnly && <section
         id="search-panel-mobile"
         role="dialog"
         aria-modal="true"
@@ -110,7 +112,7 @@ export function DashboardSearchPanel({
           >
             <SlidersHorizontal size={16} className="shrink-0 text-slate-500"/>
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">筛选条件</span>
-            {activeFilterLabels.length>0&&<span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{activeFilterLabels.length} 项</span>}
+            {activeFilterLabels.length>0&&<span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{activeFilterLabels.length} 项</span>}
             <span className="min-w-0 flex-1 truncate text-right text-xs text-slate-500 dark:text-slate-400">{activeFilterLabels.join(' · ')||'全部题目'}</span>
             <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${mobileFiltersOpen?'rotate-180':''}`}/>
           </button>
@@ -171,7 +173,7 @@ export function DashboardSearchPanel({
                       {favoriteIds?.has(res.id)&&<Star size={15} aria-label="已收藏" className="mt-0.5 shrink-0 fill-amber-400 text-amber-500"/>}
                     </div>
                     {matchingOptions(res,searchKeyword).slice(0,2).map((option,i)=><span key={i} className="line-clamp-2 text-xs text-blue-600 dark:text-blue-400">匹配选项：{option}</span>)}
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="min-w-0 truncate">{res.category} · {getQuestionTypeLabel(res.type)}</span>
                       <span className="shrink-0 font-medium text-blue-600 dark:text-blue-400">查看题目 →</span>
                     </div>

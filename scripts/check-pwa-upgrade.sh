@@ -45,7 +45,7 @@ fi
 work=$(mktemp -d)
 trap 'git worktree remove --force "$work/previous" 2>/dev/null || true; rm -rf "$work"; rm -f "$root/hfut-quiz_cf/tests/pwa-upgrade-ci.mjs"' EXIT
 git worktree add --detach "$work/previous" "$base_ref"
-old_version=$(node -p "require('$work/previous/hfut-quiz_cf/package.json').version")
+old_version=$(node -p 'require(process.argv[1]).version' "$work/previous/hfut-quiz_cf/package.json")
 echo "PWA upgrade baseline: $base_ref ($old_version) -> $candidate ($new_version)"
 (
   cd "$work/previous/hfut-quiz_cf"

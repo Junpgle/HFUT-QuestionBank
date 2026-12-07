@@ -304,9 +304,14 @@ BEGIN
   DELETE FROM PrivateBankSessions WHERE user_id=NEW.user_id AND bank_id=NEW.bank_id;
 END;
 
+CREATE TABLE IF NOT EXISTS InternalPrivateBankScrub (
+  bank_id TEXT PRIMARY KEY
+);
+
 CREATE TRIGGER IF NOT EXISTS qbank_private_bank_delete_data
 BEFORE DELETE ON PrivateBanks
 BEGIN
+  INSERT OR IGNORE INTO InternalPrivateBankScrub(bank_id) VALUES(OLD.bank_id);
   DELETE FROM LearningEvents WHERE subject='private-'||OLD.bank_id;
   UPDATE UserProgress
   SET
@@ -331,6 +336,7 @@ BEGIN
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.favorite_ids) THEN UserProgress.favorite_ids ELSE '[]' END) WHERE substr(CAST(value AS TEXT),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
     OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(UserProgress.history) THEN UserProgress.history ELSE '[]' END) WHERE substr(COALESCE(json_extract(value,'$.questionId'),''),1,length('PRV-'||OLD.bank_id||'-Q'))='PRV-'||OLD.bank_id||'-Q')
   ) ELSE 0 END;
+  DELETE FROM InternalPrivateBankScrub WHERE bank_id=OLD.bank_id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete

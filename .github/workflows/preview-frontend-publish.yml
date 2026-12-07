@@ -163,7 +163,7 @@ jobs:
           npm run build
           test -f dist/index.html
           echo 'ready=true' >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.build.outputs.ready == 'true'
         with:
           name: qbank-prepared-preview
@@ -173,7 +173,7 @@ jobs:
 
   publish:
     needs: [identify, prepare]
-    if: always() && needs.identify.outputs.eligible == 'true' && (needs.identify.outputs.mode == 'artifact' || (needs.prepare.result == 'success' && needs.prepare.outputs.ready == 'true'))
+    if: (!cancelled()) && needs.identify.outputs.eligible == 'true' && (needs.identify.outputs.mode == 'artifact' || (needs.prepare.result == 'success' && needs.prepare.outputs.ready == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: frontend-preview
@@ -184,14 +184,14 @@ jobs:
     outputs:
       published: ${{ steps.deploy.outputs.published }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: needs.identify.outputs.mode == 'artifact'
         with:
           name: qbank-frontend-preview
           path: ${{ runner.temp }}/qbank-preview
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: needs.identify.outputs.mode != 'artifact'
         with:
           name: qbank-prepared-preview
@@ -201,7 +201,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/qbank-preview"
           test -f index.html
-          test -z "$(find . -type l -o -name _worker.js -o -name _routes.json -o -name functions)"
+          test -z "$(find . -type l -o -name _worker.js -o -name _routes.json -o -name _redirects -o -name functions)"
           printf '/*\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: frame-ancestors '\''none'\''\n' > _headers
       - uses: actions/setup-node@v4
         with:
@@ -230,7 +230,7 @@ jobs:
 
   comment:
     needs: [identify, prepare, publish]
-    if: always() && needs.identify.outputs.number != ''
+    if: (!cancelled()) && needs.identify.outputs.number != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read

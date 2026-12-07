@@ -8,13 +8,15 @@ const canFullscreen=()=>Boolean(
   (document.fullscreenEnabled!==false&&document.documentElement.requestFullscreen)||
   (document.webkitFullscreenEnabled!==false&&document.documentElement.webkitRequestFullscreen)
 );
-const defaultClass='inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-blue-400';
+const defaultClass='inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-blue-400';
 const fallbackClass='fixed z-40 qbank-fixed-corner';
 
-export function FullscreenButton({className=defaultClass,size=18,withLabel=false,fallback=false}){
+export function FullscreenButton({className=defaultClass,size=18,withLabel=false,fallback=false,menuItem=false}){
   const [active,setActive]=useState(activeFullscreen);
   const [supported,setSupported]=useState(canFullscreen);
   const [pending,setPending]=useState(false);
+  // 图标动画只在按钮自身切换全屏状态时播放；切页重新挂载时不重播，避免看起来在闪。
+  const [justToggled,setJustToggled]=useState(false);
   const animationRef=useRef(null),frameRef=useRef(null),mounted=useRef(true);
   useEffect(()=>{
     const sync=()=>{setActive(activeFullscreen());setSupported(canFullscreen());};
@@ -51,7 +53,7 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
       window.alert('当前浏览器无法切换全屏，请尝试浏览器的全屏功能。');
     }finally{
       fullscreenPending=false;
-      if(mounted.current){setPending(false);setActive(activeFullscreen());}
+      if(mounted.current){setPending(false);setActive(activeFullscreen());setJustToggled(activeFullscreen()!==wasActive);}
       if(mounted.current&&before&&panel?.isConnected&&activeFullscreen()!==wasActive&&motionAllowed())frameRef.current=requestAnimationFrame(()=>{
         if(!panel.isConnected||!panel.animate||!motionAllowed())return;
         if(panel.getAnimations?.().some(a=>a.id==='qbank-wide-hand-swap'))return;
@@ -68,11 +70,11 @@ export function FullscreenButton({className=defaultClass,size=18,withLabel=false
   };
   const label=active?'退出全屏':'全屏';
   return (
-    <button type="button" data-fullscreen-control={fallback?'fallback':'inline'}
-      aria-label={label} aria-pressed={active} title={supported?label:'当前浏览器不支持网页全屏'}
+    <button type="button" data-fullscreen-control={menuItem?'menu':fallback?'fallback':'inline'}
+      role={menuItem?'menuitem':undefined} aria-label={label} aria-pressed={menuItem?undefined:active} title={supported?label:'当前浏览器不支持网页全屏'}
       disabled={pending||(!supported&&!active)} aria-busy={pending} onClick={toggle}
       className={className+(fallback?' '+fallbackClass:'')+' shrink-0 disabled:opacity-40 disabled:cursor-not-allowed'}>
-      {active?<Minimize size={size} aria-hidden="true" className="qbank-result-icon"/>:<Maximize size={size} aria-hidden="true" className="qbank-result-icon"/>}
+      {active?<Minimize size={size} aria-hidden="true" className={justToggled?'qbank-result-icon':undefined}/>:<Maximize size={size} aria-hidden="true" className={justToggled?'qbank-result-icon':undefined}/>}
       {withLabel&&label}
     </button>
   );

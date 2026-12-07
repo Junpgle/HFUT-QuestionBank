@@ -36,6 +36,12 @@ export function registerStudyTimeRoutes(app){
       const res=await db.prepare('SELECT day,payload FROM StudyTimeDays WHERE user_id=? AND day<? ORDER BY day DESC LIMIT ?').bind(uid,before,PAGE+1).all();
       const data=res.results||[],rows=data.slice(0,PAGE).map(row=>({day:row.day,spans:JSON.parse(row.payload)}));
       return c.json({success:true,userId:uid,updated,rows,nextBefore:data.length>PAGE?rows.at(-1).day:null});
-    }catch(e){console.warn('[Study time] sync failed',e.message);return c.json({error:'学习时长云同步暂不可用'},503);}
+    }catch(e){
+      const msg=String(e?.message||'');
+      if(msg.includes('额度'))return c.json({error:msg},413);
+      if(msg.includes('并发'))return c.json({error:msg},409);
+      console.warn('[Study time] sync failed',e.message);
+      return c.json({error:'学习时长云同步暂不可用'},503);
+    }
   });
 }

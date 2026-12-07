@@ -48,9 +48,11 @@ function mergeMetrics(a,b) {
     const seconds={...first.seconds};
     for(const [device,value] of Object.entries(second.seconds))
       seconds[device]=Math.max(seconds[device]||0,value);
+    const secondEntries=Object.entries(seconds);
+    const cappedSeconds=secondEntries.length>30?Object.fromEntries(secondEntries.sort((x,y)=>y[1]-x[1]).slice(0,30)):seconds;
     const questions=[...new Set([...first.questions,...second.questions])].sort();
     if(questions.length>3000)throw new Error('每日题目统计超出额度');
-    out[day]={seconds,questions};
+    out[day]={seconds:cappedSeconds,questions};
   }
   return out;
 }
@@ -192,7 +194,9 @@ export function registerSiteSyncRoutes(app) {
   });
   app.delete('/api/site-sync', async c => {
     let id;try{id=userId(c);}catch{return send(c,{error:'请重新登录'},401);}
-    await c.env.DB.prepare('DELETE FROM SiteSyncState WHERE user_id=?').bind(id).run();
-    return send(c,{success:true});
+    try{
+      await c.env.DB.prepare('DELETE FROM SiteSyncState WHERE user_id=?').bind(id).run();
+      return send(c,{success:true});
+    }catch(err){console.error('[Site Sync delete]',err);return send(c,{error:'清除云端记录暂不可用'},503);}
   });
 }

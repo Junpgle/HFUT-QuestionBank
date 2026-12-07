@@ -120,7 +120,6 @@ export function collectReleaseSourceAuthors({
 
 export function appendSourceAuthors(body,sourceAuthors){
  const names=[...new Set((sourceAuthors||[]).map(sourceAuthorName).filter(Boolean))];
- if(!names.length)return String(body||'').trim();
  const lines=String(body||'').split(/\r?\n/);
  const start=lines.findIndex(line=>line.trim()==='### 题库来源作者');
  if(start>=0){
@@ -129,6 +128,7 @@ export function appendSourceAuthors(body,sourceAuthors){
   lines.splice(start,end-start);
  }
  const base=lines.join('\n').trim();
+ if(!names.length)return base;
  const section=[
   '### 题库来源作者',
   '',

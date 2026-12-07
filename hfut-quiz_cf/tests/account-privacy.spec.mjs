@@ -3,12 +3,14 @@ const base='http://127.0.0.1:4175';
 async function setup(page,accepted=false){
  const calls=[];
  let status={version:'2026-11-29-v3',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:'2026-11-29',terms_accepted_at:'2026-11-29 01:00:00'}};
- await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
+ await page.addInitScript(()=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
   calls.push({path,method:req.method()});
+  // 独立模拟应用版本接口，不返回隐私协议版本而误触发更新弹窗。
+  if(path==='/api/SystemConfig')return route.fulfill({json:{success:true,value:'0.0.0'},headers});
   if(path==='/api/account/privacy'&&req.method()==='POST'){
    const b=req.postDataJSON();if(!status.accountAccepted){expect(b.consent).toBe(true);expect(b.transferConsent).toBe(true);}status={...status,accepted:true,accountAccepted:true,mode:b.mode,cloudSync:b.mode==='cloud',shareStats:b.shareStats,state:'accepted'};
   }
@@ -17,12 +19,31 @@ async function setup(page,accepted=false){
  });
  return calls;
 }
+test('首页快捷导航与全局导航均保留账号入口',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await setup(page,true);
+ await page.goto(base+'/#/');
+ const home=page.getByRole('navigation',{name:'首页快捷导航'});
+ await expect(home).toBeVisible();
+ const account=home.getByRole('link',{name:'账号',exact:true});
+ await expect(account).toHaveAttribute('href','#/account');
+ await account.click();
+ await expect(page).toHaveURL(/#\/account/);
+ await expect(page.getByRole('heading',{name:'账号与数据'})).toBeVisible();
+ const nav=page.getByRole('navigation',{name:'主导航'});
+ await expect(nav.getByRole('link',{name:'账号',exact:true})).toHaveAttribute('href','#/account');
+ await expect(nav.getByRole('link',{name:'首页',exact:true})).toHaveAttribute('href','#/');
+ await expect(nav.getByRole('link',{name:'题库',exact:true})).toHaveAttribute('href','#/square');
+ await expect(nav.getByRole('link',{name:'关于',exact:true})).toHaveCount(0);
+});
+
 test('automatic redirect explains why; consent controls share one dialog on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await setup(page);
  await page.goto(base+'/#/report');
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
  await expect(page).toHaveURL(/reason=privacy/);
+ await expect(page.locator('[data-app-nav] .app-nav-back')).toHaveCount(0);
  await expect(page.getByText('学习数据保存方式',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'查看并管理授权'}).click();
  const d=page.getByRole('dialog');await expect(d).toBeVisible();
@@ -33,10 +54,15 @@ test('automatic redirect explains why; consent controls share one dialog on mobi
  await d.getByRole('button',{name:'保存授权设置'}).click();
  await expect(page.getByRole('heading',{name:'隐私授权已完成'})).toBeVisible();
  await expect(page.getByRole('link',{name:'继续学习'})).toHaveAttribute('href','#/report');
+ const navBack=page.locator('[data-app-nav]').getByRole('button',{name:'返回原页面',exact:true});
+ await expect(navBack).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await navBack.click();
+ await expect(page).toHaveURL(/#\/report/);
 });
 test('manual account visit on desktop has no redirect notice, withdrawal and deletion dialogs',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await setup(page,true);await page.goto(base+'/#/account');
+ await expect(page.locator('[data-app-nav]').getByRole('button',{name:'返回首页',exact:true})).toBeVisible();
  await expect(page.getByText('云同步',{exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);
  await page.getByRole('button',{name:'管理授权',exact:true}).click();
@@ -62,6 +88,8 @@ test('privacy status outage falls back to local learning, keeps online banks ava
  await page.addInitScript(()=>{
   localStorage.setItem('auth_token','test-token');
   localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+  // 考前提醒会遮挡页面，这里视为已读。
+  localStorage.setItem('qbank_exam_reminder_dismissed','1');
  });
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
@@ -103,7 +131,7 @@ test('without cached consent, worker outage asks for local consent and remembers
  await dialog.getByRole('checkbox').check();
  await accept.click();
  await expect(dialog).toHaveCount(0);
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
  expect(privacy).toMatchObject({version:'2026-11-29-v3',accepted:true,mode:'local',cloudSync:false,shareStats:false,localOnly:true,source:'offline-local'});
@@ -112,7 +140,7 @@ test('without cached consent, worker outage asks for local consent and remembers
  const reloadPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');
  await page.reload();
  await reloadPrivacy;
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy)).toEqual(privacy);
@@ -133,7 +161,7 @@ test('current local-only consent survives an online server response that has no 
  const serverPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');
  await page.goto(base+'/#/');
  await serverPrivacy;
- await expect(page.getByRole('heading',{name:'题库广场'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  await expect(page).not.toHaveURL(/reason=privacy/);
  await expect(page.getByRole('dialog',{name:'离线授权确认'})).toHaveCount(0);

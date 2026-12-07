@@ -8,11 +8,16 @@ on:
       - .github/workflows/build-site-sync.yml
   workflow_dispatch:
 
+concurrency:
+  group: build-site-sync
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   build-and-test:
+    if: github.repository == 'Junpgle/HFUT-QuestionBank'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

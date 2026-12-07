@@ -49,15 +49,18 @@ export function registerLearningRoutes(app){
     const uid=c.get('user')?.id;
     c.header('Cache-Control','no-store');
     if(!Number.isSafeInteger(uid)||uid<=0)return c.json({error:'请重新登录'},401);
-    let subject,after,items;
+    let subject,after,body;
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
-      const body=JSON.parse(raw);subject=body.subject;after=body.after??0;
-      const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
-      if(!subjectInfo.valid||!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
-      items=body.events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));
+      body=JSON.parse(raw);subject=body.subject;after=body.after??0;
+      if(!Number.isSafeInteger(after)||after<0||!Array.isArray(body.events)||body.events.length>50)throw Error('无效同步请求');
     }catch{return c.json({error:'学习事件或游标无效'},400);}
     try{
+      const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
+      if(!subjectInfo.valid)return c.json({error:'学习事件或游标无效'},400);
+      let items;
+      try{items=body.events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));}
+      catch{return c.json({error:'学习事件或游标无效'},400);}
       const db=c.env.DB;
       const select=selectPage(db,uid,subject,after);
       const res=items.length?(await db.batch([...insertStatements(db,uid,subject,items),select])).at(-1):await select.all();
@@ -67,23 +70,30 @@ export function registerLearningRoutes(app){
   app.post('/api/learning/events',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return c.json({error:'请重新登录'},401);
+    let subject,events;
     try{
       const raw=await c.req.text();if(raw.length>80000)return c.json({error:'请求过大'},413);
-      const {subject,events}=JSON.parse(raw);
+      ({subject,events}=JSON.parse(raw));
+      if(!Array.isArray(events)||events.length>50)throw Error('无效事件数');
+    }catch(e){console.error('[learning upload]',e);return c.json({error:'学习事件格式无效'},400);}
+    try{
       const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
-      if(!subjectInfo.valid||!Array.isArray(events)||events.length>50)throw Error('无效科目或事件数');
-      const items=events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));
+      if(!subjectInfo.valid)return c.json({error:'无效科目'},400);
+      let items;
+      try{items=events.map(e=>clean(e,subject,subjectInfo.privateBankAuthorized));}
+      catch(e){console.error('[learning upload]',e);return c.json({error:'学习事件无效'},400);}
       if(items.length)await c.env.DB.batch(insertStatements(c.env.DB,uid,subject,items));
       c.header('Cache-Control','no-store');
       return c.json({success:true,userId:uid});
-    }catch(e){console.error('[learning upload]',e);return c.json({error:'学习事件上传失败'},400);}
+    }catch(e){console.error('[learning upload]',e);return c.json({error:'学习事件上传暂不可用'},503);}
   });
   app.get('/api/learning/events',async c=>{
     const uid=c.get('user')?.id,subject=c.req.query('subject'),after=Number(c.req.query('after')||0);
     if(!Number.isSafeInteger(uid)||uid<=0)return c.json({error:'请重新登录'},401);
-    const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
-    if(!subjectInfo.valid||!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
+    if(!Number.isSafeInteger(after)||after<0)return c.json({error:'无效科目或游标'},400);
     try{
+      const subjectInfo=await resolveSubject(c.env.DB,uid,subject);
+      if(!subjectInfo.valid)return c.json({error:'无效科目或游标'},400);
       const res=await c.env.DB.prepare('SELECT seq,payload FROM LearningEvents WHERE user_id=? AND subject=? AND seq>? ORDER BY seq LIMIT 201').bind(uid,subject,after).all();
       const rows=res.results||[], page=rows.slice(0,200);
       c.header('Cache-Control','no-store');

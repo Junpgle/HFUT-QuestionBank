@@ -2,6 +2,10 @@
 # 在可信 main 工作流中运行，不直接推送 main。
 set -euo pipefail
 kind="$1"; title="$2"; shift 2
+if [[ ! "$kind" =~ ^[a-z0-9-]+$ ]]; then
+  echo "Invalid kind: $kind" >&2
+  exit 1
+fi
 if git diff --quiet -- "$@"; then
   echo '文档已是最新。'
   exit 0

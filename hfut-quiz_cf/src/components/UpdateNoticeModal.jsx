@@ -43,7 +43,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
         aria-modal="true"
         aria-labelledby={titleId}
         style={{ viewTransitionName: 'update-notice-modal' }}
-        className="qbank-modal-panel relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
+        className="qbank-modal-panel relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-card border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-blue-100 opacity-50 blur-2xl dark:bg-blue-950/30" />
         <header className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-5">

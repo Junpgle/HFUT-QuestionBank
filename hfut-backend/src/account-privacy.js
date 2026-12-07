@@ -44,7 +44,7 @@ export function consentStatement(db,username,email,code){
     ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
       terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION,username,email,code);
 }
-export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount=()=>{}}){
+export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount=()=>{},invalidateAuthState=()=>{}}){
   const send=(c,body,status=200)=>{c.header('Cache-Control','no-store');return c.json(body,status);};
   const id=c=>c.get('user')?.id;
   const validId=uid=>Number.isSafeInteger(uid)&&uid>0;
@@ -73,6 +73,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
       if(body.mode==='local')statements.push(db.prepare('DELETE FROM UserPresence WHERE user_id=?').bind(uid));
       const results=await db.batch(statements);
       if(results[index].meta.changes!==1)return send(c,{error:'账号不存在'},401);
+      invalidateAuthState(uid);
       return send(c,{success:true,...await readPrivacyStatus(db,uid)});
     }catch{return send(c,{error:'保存协议状态失败'},503);}
   });
@@ -95,6 +96,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
         db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
       ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
+      invalidateAuthState(uid);
       return send(c,{success:true,...await readPrivacyStatus(db,uid)});
     }catch{return send(c,{error:'撤回未确认成功，请重试'},503);}
   });
@@ -142,6 +144,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
       // performs all associated deletions in this single atomic statement.
       const result=await db.prepare('DELETE FROM Users WHERE id=? AND email_verified=1 AND password_hash=? AND token_version=?').bind(uid,user.password_hash,user.token_version||0).run();
       if(result.meta.changes!==1)return send(c,{error:'账号状态已变化，请重新登录后重试'},409);
+      invalidateAuthState(uid);
       invalidateRegisteredCount(db);
       return send(c,{success:true});
     }catch(e){console.error('[Account deletion] operation failed');return send(c,{error:'注销未确认完成，请重试或联系维护者'},503);}

@@ -7,6 +7,11 @@
 /* 全站唯一安全区：系统栏留在应用滚动视口之外，路由不再重复扣除。
    CSS 变量也供固定控件、原生顶层弹窗及自动化测试使用。 */
 :root {
+    /* 全局悬浮顶栏的统一几何尺寸，内外圆角保持同心。 */
+    --qbank-nav-control: 44px;
+    --qbank-nav-inset: 3px;
+    --qbank-nav-height: calc(var(--qbank-nav-control) + var(--qbank-nav-inset) + var(--qbank-nav-inset) + 2px);
+    --qbank-nav-offset: calc(8px + var(--qbank-nav-height));
     --qbank-motion-press: 100ms;
     --qbank-motion-feedback: 160ms;
     --qbank-motion-content: 200ms;
@@ -30,6 +35,15 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+
+/* 全站桌面按 110% 浏览器缩放的视觉比例调整基础字号。
+   通过放大 rem 基准让字体、间距、控件和容器尺寸随样式自然增长；
+   不使用 CSS zoom / transform，不改变 #root 的滚动视口与文档流。 */
+@media (min-width: 1024px) {
+    html {
+        font-size: 110%;
+    }
+}
 #root {
     position: fixed;
     top: var(--qbank-safe-top);
@@ -41,7 +55,14 @@ html, body {
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-padding-top: 1rem;
+    /* 显式层叠层级：页面内容与弹窗都在这一层。导航栏挂载点用更低的层级（z-5），
+       这样弹窗（z-100 及以上）能盖住导航栏，而导航栏仍在页面内容之上。 */
+    z-index: 10;
+    /* 页面底色放在滚动容器上，而不是 body：导航栏渲染在 body 下，
+       胶囊的 backdrop-filter 需要取到 #root 里滚过的内容才看得到模糊。 */
+    background-color: #f1f5f9;
 }
+html.dark #root { background-color: #020617; }
 /* 页面全高采用可用视口，不再直接使用包含系统栏的物理屏幕高度。 */
 #root .h-screen { height: var(--qbank-safe-height); }
 #root .min-h-screen { min-height: var(--qbank-safe-height); }
@@ -100,13 +121,15 @@ dialog:modal {
 }
 
 /* 与系统栏主题色一致的视口底色，供支持边到边显示的浏览器使用。 */
-html { background-color: #f8fafc; color-scheme: light; }
-html.dark { background-color: #020617; color-scheme: dark; }
+/* 页面底色统一由 #root 提供（见 #root 规则）：html/body 保持透明，
+   否则导航胶囊的毛玻璃只会取到这两层的纯色，看不到滚动内容。 */
+html { background-color: transparent; color-scheme: light; }
+html.dark { background-color: transparent; color-scheme: dark; }
 
 /* 课程主页只保留业务布局间距，安全区由根视口处理。 */
 .dashboard-viewport {
     box-sizing: border-box;
-    height: var(--qbank-safe-height);
+    min-height: 0;
     --dashboard-padding-x: 1rem;
     --dashboard-padding-y: 1rem;
     padding: var(--dashboard-padding-y) var(--dashboard-padding-x);
@@ -115,23 +138,27 @@ html.dark { background-color: #020617; color-scheme: dark; }
     .dashboard-viewport { --dashboard-padding-x: 1.5rem; --dashboard-padding-y: 1.5rem; }
 }
 
+/* 分组样式：中性底色 + 卡片表面，不再使用整页渐变。 */
+/* body 保持透明：页面底色由 #root 提供，否则导航栏的毛玻璃取不到页面内容。 */
 body {
-    background-image: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-    background-attachment: fixed;
+    background-color: transparent;
     color: #1e293b;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
-/* --- 全局暗色模式美化 (Light/Dark Silk Transitions) --- */
+/* --- 全局暗色模式美化 --- */
 html.dark body {
-    background-image: linear-gradient(135deg, #0b0f19 0%, #020617 100%);
-    background-attachment: fixed;
+    background-color: transparent;
     color: #f1f5f9;
 }
 
-body, .bg-white, .bg-slate-50, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .border, .border-slate-200, .border-slate-100, .glass-card {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+/* 主题切换时的柔和过渡：只在切换的 350ms 内生效，平时不拖慢悬停与按压反馈。 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, fill 0.3s ease, stroke 0.3s ease !important;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -286,9 +313,13 @@ html { overscroll-behavior-x: none; }
 @media (min-width: 768px) and (any-pointer: coarse) {
   .wide-hand-toggle { display: inline-flex; min-height: 40px; }
   [data-wide-study]:has([data-wide-hand="left"]) { flex-direction: row-reverse; }
-  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar] {
+  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar]:not([data-floating-sidebar]) {
     border-right-width: 0;
     border-left-width: 1px;
+  }
+  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar][data-floating-sidebar] {
+    margin-left: 0;
+    margin-right: 0.75rem;
   }
   [data-wide-study-grid]:has([data-wide-hand="left"]) > :first-child {
     grid-column: 2 / span 2;
@@ -311,6 +342,8 @@ html { overscroll-behavior-x: none; }
   [data-wide-study="learning"] [data-wide-study-actions] { padding: 0.75rem; }
   [data-wide-study="learning"] [data-wide-study-actions] kbd { display: none; }
   [data-wide-study="learning"] [data-wide-study-actions] > :first-child { flex-wrap: wrap; }
+  /* 侧栏很窄时退出按钮只留图标，名称仍由 aria-label 提供。 */
+  [data-quiz-exit-label] { display: none; }
 }
 
 
@@ -344,7 +377,8 @@ html { overscroll-behavior-x: none; }
 
 
 /* Keep answer toolbar geometry stable: compact feedback floats outside normal flow. */
-.question-status-button { gap: 0; position: relative; min-height: 36px; }
+.question-status-button { gap: 0; position: relative; min-height: 40px; }
+@media (pointer: coarse) { .question-status-button { min-height: 44px; } }
 .question-status-button > svg { flex-shrink: 0; }
 .question-status-label {
   display: inline-block;
@@ -357,9 +391,10 @@ html { overscroll-behavior-x: none; }
   text-align: center;
 }
 [data-question-favorite] .question-status-label { width: 3em; }
+/* 折叠为纯图标时保持 44px 见方的点击区域；图标含义由点击后的浮层文字说明。 */
 [data-question-toolbar-compact="true"] .question-status-button {
-  width: 42px;
-  min-width: 42px;
+  width: 44px;
+  min-width: 44px;
   justify-content: center;
   padding-inline: 0;
 }
@@ -384,11 +419,22 @@ html { overscroll-behavior-x: none; }
   color: #fff;
 }
 [data-question-toolbar-compact="true"] [data-question-compare] {
-  width: 42px;
-  min-width: 42px;
-  min-height: 36px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
   padding-inline: 0;
 }
+@media (pointer: coarse) {
+  [data-question-toolbar-compact="true"] [data-question-compare] { min-height: 44px; }
+}
+/* 划词翻译在折叠状态下同样只留图标，名称由 aria-label 提供。 */
+[data-question-toolbar-compact="true"] [data-question-translate] {
+  width: 44px;
+  min-width: 44px;
+  padding-inline: 0;
+  justify-content: center;
+}
+[data-question-toolbar-compact="true"] [data-question-translate] > span { display: none; }
 [data-question-toolbar-compact="true"] [data-question-compare] > span { display: none; }
 [data-question-toolbar-measure] {
   position: fixed !important;
@@ -533,4 +579,599 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     margin-block: 0;
     height: calc(var(--correction-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
   }
+}
+
+/* --- 应用外壳：页面容器、半透明导航、菜单与按压反馈 --- */
+.app-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+    .app-container { padding-inline: 1.5rem; }
+}
+
+/* 题库首页在宽屏下将欢迎语与版本号放入品牌区下方，导航整体加高并为内容预留等量空间。 */
+.app-nav-brand-meta { display: none; }
+@media (min-width: 1024px) {
+    #app-nav-host:has(.app-nav--with-meta) { height: 76px; }
+    .app-nav.app-nav--with-meta > .app-container { height: 68px; }
+    .app-nav--with-meta .app-nav-primary--with-meta { height: 64px; align-items: center; }
+    .app-nav--with-meta .app-nav-brand--with-meta { gap: 0; }
+    .app-nav--with-meta .app-nav-brand-meta { display: block; white-space: nowrap; }
+    body:has(.app-nav--with-meta) #root .dashboard-viewport { padding-top: 6rem; }
+}
+
+/* 导航栏固定在 #root 之外，页面内容统一预留顶栏尺寸。 */
+#root .qbank-scroll-fade { padding-top: var(--qbank-nav-offset); }
+body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { height: 100%; }
+@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .625rem; font-size: .8125rem; } }
+@media (max-width: 359px) {
+    .app-nav [aria-label='主导航'] a { padding-inline: .25rem; font-size: .75rem; }
+    .app-nav .app-nav-primary { gap: .125rem; }
+}
+/* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。
+   z-index 高于页面内容、低于所有弹窗（z-100 起），弹窗打开时导航栏会被遮罩盖住，
+   不会在顶部露出半条。
+   高度只留导航栏自身：铺满全屏会让胶囊的 backdrop-filter 以整个视口为采样区域，
+   页面一滚动，模糊就蔓延到胶囊以外的整屏内容。 */
+#app-nav-host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--qbank-nav-offset);
+    z-index: 40;
+    pointer-events: none;
+}
+#app-nav-host > * { pointer-events: auto; }
+/* 有真正的模态弹窗打开时导航栏让位：否则它按 DOM 顺序排在 #root 之后，
+   会浮在遮罩之上。桌面端的移动搜索层虽然 display:none，仍在 DOM 中且带 aria-modal，
+   不能因此误隐藏全局导航栏。 */
+body:has(.qbank-modal-backdrop:not(.qbank-browse-backdrop)) #app-nav-host,
+body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #app-nav-host {
+    z-index: 0;
+    pointer-events: none;
+}
+/* 手机搜索是全屏弹层，仍按模态层处理；桌面端不受隐藏的手机 DOM 影响。 */
+@media (max-width: 767px) {
+    body:has([data-qbank-mobile-search]) #app-nav-host {
+        z-index: 0;
+        pointer-events: none;
+    }
+}
+.app-nav {
+    /* 参照 DeepSeek 官网：固定顶部、透明的外层，内容区是一条悬浮胶囊。
+       未滚动时完全透明；滚动后出现半透明底色、模糊与下边框，三项各以 0.3s ease 过渡。 */
+    /* 渲染在 #root 之外的挂载点里，固定定位；因此背景模糊能取到滚动内容。 */
+    position: fixed;
+    top: var(--app-nav-top, var(--qbank-safe-top));
+    left: var(--qbank-safe-left);
+    right: var(--qbank-safe-right);
+    z-index: 40;
+    padding-top: 8px;
+    background: transparent;
+    box-shadow: none;
+    transition: box-shadow var(--qbank-motion-feedback) ease;
+    pointer-events: none;
+}
+.app-nav[data-anchor-mode='true'] {
+    opacity: 0;
+    translate: 0 -10px;
+    visibility: hidden;
+    transition: opacity 200ms var(--qbank-motion-ease), translate 220ms var(--qbank-motion-ease), visibility 0s linear 220ms;
+}
+.app-nav[data-anchor-mode='true'][data-anchor-visible='false'] > .app-container,
+.app-nav[data-anchor-mode='true'][data-anchor-visible='false'] .app-nav-block {
+    pointer-events: none;
+}
+.app-nav[data-anchor-mode='true'][data-anchor-visible='true'] {
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+    transition: opacity 240ms var(--qbank-motion-ease), translate 260ms var(--qbank-motion-ease), visibility 0s;
+}
+.app-nav > .app-container {
+    pointer-events: auto;
+    position: relative;
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    height: var(--qbank-nav-height);
+    padding-block: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+/* 左侧主导航与右侧工具区各自拥有独立的悬浮表面。 */
+.app-nav-block {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--qbank-nav-height);
+    border: 1px solid transparent;
+    border-radius: calc(var(--qbank-nav-height) / 2);
+    padding: var(--qbank-nav-inset);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease, box-shadow .3s ease;
+}
+.app-nav-primary {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: .5rem;
+    padding: var(--qbank-nav-inset);
+}
+.app-nav-tools {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    gap: .25rem;
+    padding: var(--qbank-nav-inset);
+}
+/* 手机端左侧导航按内容贴合，空间不足时收缩并在页签区域内横向滚动；工具区保持独立。 */
+@media (max-width: 767px) {
+    .app-nav > .app-container { gap: .375rem; }
+    .app-nav-primary {
+        flex: 0 1 auto;
+        gap: .25rem;
+        padding: var(--qbank-nav-inset);
+    }
+    .app-nav-tools {
+        gap: 0;
+        padding: var(--qbank-nav-inset);
+    }
+}
+/* 顶栏内的按钮与外胶囊统一尺寸；菜单浮层和首页独立快捷按钮不受影响。
+   relative 包装层用 flex 消除 inline-flex 按钮的基线留白，确保图标按钮真正垂直居中。 */
+.app-nav .app-nav-tools > div {
+    display: flex;
+    align-items: center;
+}
+.app-nav-sync-slot {
+    grid-template-columns: 0fr;
+    align-items: center;
+    max-width: 9rem;
+    margin-inline: -.125rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: grid-template-columns 240ms var(--qbank-motion-ease), margin-inline 240ms var(--qbank-motion-ease), opacity 180ms ease, visibility 0s linear 240ms;
+}
+.app-nav-sync-slot[data-open='true'] {
+    grid-template-columns: 1fr;
+    margin-inline: 0;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: grid-template-columns 260ms var(--qbank-motion-ease), margin-inline 260ms var(--qbank-motion-ease), opacity 200ms ease 40ms, visibility 0s;
+}
+.app-nav-sync-slot > span {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+}
+.app-nav .app-nav-brand > a,
+.app-nav .app-nav-tabs [aria-label='主导航'] > a,
+.app-nav .app-nav-bank > button,
+.app-nav .app-nav-back,
+.app-nav .app-nav-bank-back,
+.app-nav .app-nav-bank-toggle,
+.app-nav .app-nav-tools > :is(button, a),
+.app-nav .app-nav-tools > div > button,
+.app-nav .app-nav-tools [data-nav-sync-status] {
+    box-sizing: border-box;
+    height: var(--qbank-nav-control);
+    border-radius: calc(var(--qbank-nav-control) / 2);
+}
+.app-nav .app-nav-back,
+.app-nav .app-nav-bank-back,
+.app-nav .app-nav-bank-toggle,
+.app-nav .app-nav-tools > :is(button, a),
+.app-nav .app-nav-tools > div > button {
+    width: var(--qbank-nav-control);
+}
+.app-nav .app-nav-tabs [aria-label='主导航'] > a {
+    min-width: var(--qbank-nav-control);
+    justify-content: center;
+}
+.app-nav-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    height: var(--qbank-nav-control);
+    border-radius: calc(var(--qbank-nav-control) / 2);
+    background: rgb(15 23 42 / 0.07);
+    pointer-events: none;
+}
+html.dark .app-nav-tab-indicator {
+    background: rgb(255 255 255 / 0.12);
+}
+.app-nav-tab-indicator[data-animate='true'] {
+    transition: transform 260ms var(--qbank-motion-ease), width 260ms var(--qbank-motion-ease), opacity 180ms ease;
+}
+.app-nav .app-nav-brand > a { padding-inline: .375rem .75rem; }
+@media (max-width: 639px) {
+    .app-nav .app-nav-brand > a {
+        width: var(--qbank-nav-control);
+        padding-inline: 0;
+    }
+}
+.app-nav--with-bank .app-nav-primary { flex: 0 0 auto; }
+.app-nav--with-bank .app-nav-bank {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(26rem, 40%);
+    margin-inline: auto;
+    animation: app-nav-bank-enter .2s ease-out both;
+}
+.app-nav--with-bank .app-nav-center-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(44rem, 58%);
+    margin-inline: auto;
+}
+.app-nav--with-bank .app-nav-center-group > .app-nav-bank {
+    margin-inline: 0;
+    max-width: none;
+}
+.app-nav--with-bank .app-nav-center-extra {
+    flex: 0 0 auto;
+    animation: app-nav-bank-enter .2s ease-out both;
+}
+@media (max-width: 1023px) {
+    .app-nav--with-bank .app-nav-center-extra { display: none; }
+}
+.app-nav--with-bank .app-nav-tools { margin-left: 0; }
+.app-nav--with-bank[data-scrolled='false'] .app-nav-block {
+    background: rgb(255 255 255 / .45);
+    border-color: rgb(15 23 42 / .07);
+}
+html.dark .app-nav--with-bank[data-scrolled='false'] .app-nav-block {
+    background: rgb(15 23 42 / .45);
+    border-color: rgb(255 255 255 / .09);
+}
+body:has(.app-nav--with-bank) #root .dashboard-viewport {
+    padding-top: calc(var(--qbank-nav-offset) + .375rem);
+}
+.app-nav .app-nav-back {
+    overflow: hidden;
+    animation: app-nav-back-enter 220ms var(--qbank-motion-ease) both;
+}
+.app-nav .app-nav-back > svg {
+    animation: app-nav-back-icon-enter 220ms var(--qbank-motion-ease) both;
+}
+.app-nav--with-bank .app-nav-bank > button > *,
+.app-nav--with-bank .app-nav-title-pill > div > * {
+    animation: app-nav-bank-content-enter 220ms var(--qbank-motion-ease) both;
+}
+@keyframes app-nav-back-enter {
+    from {
+        width: 0;
+        margin-right: -.25rem;
+        opacity: 0;
+    }
+    to {
+        width: var(--qbank-nav-control);
+        margin-right: 0;
+        opacity: 1;
+    }
+}
+@keyframes app-nav-back-icon-enter {
+    from {
+        opacity: 0;
+        transform: translateX(-6px) scale(.75);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes app-nav-bank-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes app-nav-bank-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-nav[data-anchor-mode='true'],
+    .app-nav-tab-indicator[data-animate='true'],
+    .app-nav-sync-slot {
+        transition: none;
+    }
+    .app-nav-bank,
+    .app-nav--with-bank .app-nav-center-extra,
+    .app-nav .app-nav-back,
+    .app-nav .app-nav-back > svg,
+    .app-nav--with-bank .app-nav-bank > button > *,
+    .app-nav--with-bank .app-nav-title-pill > div > * {
+        animation: none;
+    }
+}
+/* 题库页宽度不足时将全站页签折叠为浮层，三段顶栏仍保持单行。 */
+.app-nav-bank-compact { display: none; }
+@media (max-width: 899px) {
+    .app-nav--with-bank > .app-container {
+        gap: .375rem;
+    }
+    .app-nav--with-bank .app-nav-primary {
+        flex: 0 0 auto;
+    }
+    .app-nav--with-bank .app-nav-primary > .app-nav-brand,
+    .app-nav--with-bank .app-nav-primary > .app-nav-tabs { display: none; }
+    .app-nav--with-bank .app-nav-bank-compact { display: flex; align-items: center; }
+    .app-nav--with-bank .app-nav-bank {
+        flex: 1 1 auto;
+        max-width: 26rem;
+    }
+    .app-nav--with-bank .app-nav-center-group {
+        flex: 1 1 auto;
+        max-width: 26rem;
+    }
+    .app-nav--with-bank .app-nav-center-group > .app-nav-bank {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+    .app-nav--with-bank .app-nav-bank > button,
+    .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .5rem; gap: .375rem; }
+    .app-nav--with-bank .app-nav-tools { gap: 0; }
+    .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
+}
+@media (max-width: 479px) {
+    .app-nav--with-bank > .app-container { padding-inline: .5rem; }
+    .app-nav--with-bank .app-nav-bank-icon { display: none; }
+    .app-nav--with-bank .app-nav-bank > button,
+    .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .25rem; gap: .25rem; }
+}
+/* 滚动后及全屏滚动容器页面上，各胶囊分别出现极淡底色、毛玻璃与细边框。 */
+.app-nav[data-scrolled='true'] .app-nav-block,
+.app-nav[data-layout-mode='full'] .app-nav-block {
+    background: rgb(255 255 255 / 0.28);
+    border-color: rgb(0 0 0 / 0.1);
+    box-shadow: 0 6px 20px rgb(15 23 42 / 0.035);
+    -webkit-backdrop-filter: blur(30px) saturate(1.2);
+    backdrop-filter: blur(30px) saturate(1.2);
+}
+html.dark .app-nav[data-scrolled='true'] .app-nav-block,
+html.dark .app-nav[data-layout-mode='full'] .app-nav-block {
+    background: rgb(15 23 42 / 0.4);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+    -webkit-backdrop-filter: blur(30px) saturate(1.2);
+    backdrop-filter: blur(30px) saturate(1.2);
+}
+/* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。
+   view-transition-name 只在过渡进行中（html.local-transition）才挂上：
+   常驻该属性会让 backdrop-filter 失效。 */
+html.local-transition .app-nav { view-transition-name: app-nav; }
+::view-transition-group(app-nav) {
+    z-index: 5;
+}
+html.qbank-nav-center-transition .app-nav [data-current-bank],
+html.qbank-nav-center-transition .app-nav [data-nav-title] {
+    view-transition-name: app-nav-center;
+}
+::view-transition-group(app-nav-center) {
+    z-index: 6;
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.2, 1.24, .32, 1);
+}
+::view-transition-old(app-nav-center) {
+    animation: 140ms cubic-bezier(.4, 0, 1, 1) both qbank-nav-center-out;
+}
+::view-transition-new(app-nav-center) {
+    animation: 360ms cubic-bezier(.2, 1.3, .32, 1) both qbank-nav-center-in;
+}
+@keyframes qbank-nav-center-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(.97); }
+}
+@keyframes qbank-nav-center-in {
+    0% { opacity: 0; transform: scale(.94) translateY(4px); }
+    68% { opacity: 1; transform: scale(1.025) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .app-nav-block { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .app-nav[data-scrolled='true'] .app-nav-block { background: rgb(255 255 255 / 0.95); }
+    html.dark .app-nav[data-scrolled='true'] .app-nav-block { background: rgb(2 6 23 / 0.95); }
+}
+@media (prefers-contrast: more) {
+    .app-nav[data-scrolled='true'] .app-nav-block { border-color: currentColor; }
+}
+
+/* 下拉框统一箭头：用背景图而不是浏览器默认样式，明暗主题一致。 */
+.qb-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+/* 外壳页的全屏入口在导航栏或设置菜单里，不再叠加右下角悬浮按钮。 */
+/* 导航栏渲染在 #root 之外的挂载点里，因此用 body 判断页面是否已有导航。 */
+body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-fullscreen-control="fallback"] { display: none; }
+/* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
+body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-consent-notice] { position: static; }
+
+/* 等待按需加载的弹窗代码时，触发按钮显示忙碌状态。 */
+[aria-busy="true"] { cursor: progress; }
+
+/* 按压即反馈：鼠标按下缩放 .97，触屏 .98，100ms；悬停设备的鼠标悬停不抬升卡片。 */
+.qb-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: var(--qbank-motion-press);
+    transition-timing-function: ease-out;
+}
+@media (hover: hover) {
+    .qb-press:active:not(:disabled) { scale: .97; }
+}
+@media (pointer: coarse) {
+    .qb-press:active:not(:disabled) { scale: .98; }
+}
+
+/* Hero 与分区的进入：一次性错落淡入，位移不超过 6px，结束后不留 transform。 */
+.app-rise > * {
+    animation: app-rise var(--qbank-motion-page) var(--qbank-motion-ease) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes app-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+/* 菜单从触发按钮一角展开（缩放 + 透明度），关闭沿用原路的反向时序。 */
+.app-menu {
+    transform-origin: var(--menu-origin, top right);
+    animation: app-menu-in var(--qbank-motion-expand) var(--qbank-motion-ease) both;
+}
+@keyframes app-menu-in {
+    from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .qb-press:active:not(:disabled) { scale: 1; }
+    .app-rise > * { animation: app-fade 120ms ease both !important; animation-delay: 0ms !important; }
+    .app-menu { animation: app-fade 120ms ease both !important; }
+}
+@keyframes app-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 滚动浮出：进入视口时从下方轻轻浮起并淡入，离开视口复位，可反复触发。
+   参数与 saltgardenia.github.io 一致：位移 14px、0.55s，缓出曲线 (.22,1,.36,1)。 */
+.qbank-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+/* 一组内容依次浮出：子项逐个延迟 40ms。 */
+.qbank-reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-reveal-stagger.is-visible > * {
+    opacity: 1;
+    transform: none;
+}
+.qbank-reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 0s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(2) { transition-delay: .04s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(3) { transition-delay: .08s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(4) { transition-delay: .12s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(5) { transition-delay: .16s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(6) { transition-delay: .2s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(7) { transition-delay: .24s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(n+8) { transition-delay: .28s; }
+
+/* 题库广场卡片逐张触发，避免长列表整体提前完成动画。 */
+.qbank-bank-card-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-bank-card-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qbank-reveal,
+    .qbank-reveal-stagger > *,
+    .qbank-bank-card-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* 普通导航不再捕获整页快照；广场共享容器仍然 Morph，根背景和导航保持静止。 */
+html.qbank-tab-transition .app-nav { view-transition-name: app-nav; }
+html.qbank-tab-transition::view-transition-old(root) { animation: none !important; opacity: 0; }
+html.qbank-tab-transition::view-transition-new(root) { animation: none !important; opacity: 1; }
+html.qbank-tab-transition::view-transition-group(app-nav),
+html.qbank-tab-transition::view-transition-old(app-nav),
+html.qbank-tab-transition::view-transition-new(app-nav) { animation: none !important; }
+html.qbank-tab-transition::view-transition-old(app-nav) { opacity: 0; }
+html.qbank-tab-transition::view-transition-new(app-nav) { opacity: 1; }
+/* 回访已有内容不再播放首屏入场动画，滚动到新区域仍正常渐显。 */
+[data-route-revisit="true"] .app-rise > * { animation: none !important; opacity: 1; transform: none; }
+
+/* --- 产品介绍页 (/introduce) 专属视觉表面 --- */
+:root {
+    --in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --in-oklab: in oklab;
+    }
+}
+
+.intro-hero-surface {
+    background-color: #ffffff;
+    background-image:
+        radial-gradient(62% 72% at 92% 10%, rgb(59 130 246 / 0.14), transparent 70%),
+        radial-gradient(48% 58% at 10% 96%, rgb(99 102 241 / 0.08), transparent 72%),
+        radial-gradient(circle, rgb(148 163 184 / 0.16) 1px, transparent 1.2px),
+        linear-gradient(135deg var(--in-oklab), #ffffff 0%, #f8fbff 55%, #eff6ff 100%);
+    background-size: auto, auto, 22px 22px, auto;
+}
+html.dark .intro-hero-surface {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(62% 72% at 92% 10%, rgb(59 130 246 / 0.2), transparent 70%),
+        radial-gradient(48% 58% at 10% 96%, rgb(56 189 248 / 0.12), transparent 72%),
+        radial-gradient(circle, rgb(148 163 184 / 0.12) 1px, transparent 1.2px),
+        linear-gradient(135deg var(--in-oklab), #0f172a 0%, #0f172a 55%, #111c3a 100%);
+    background-size: auto, auto, 22px 22px, auto;
+}
+
+.intro-bento-hero {
+    background-color: #eff6ff;
+    background-image:
+        radial-gradient(85% 65% at 100% 0%, rgb(59 130 246 / 0.14), transparent 70%),
+        radial-gradient(circle, rgb(59 130 246 / 0.12) 1px, transparent 1.2px),
+        linear-gradient(160deg var(--in-oklab), #eff6ff 0%, #f8fbff 48%, #ffffff 100%);
+    background-size: auto, 20px 20px, auto;
+}
+html.dark .intro-bento-hero {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(85% 65% at 100% 0%, rgb(59 130 246 / 0.22), transparent 70%),
+        radial-gradient(circle, rgb(96 165 250 / 0.1) 1px, transparent 1.2px),
+        linear-gradient(160deg var(--in-oklab), rgb(23 37 84 / 0.55) 0%, #0f172a 65%, #0f172a 100%);
+    background-size: auto, 20px 20px, auto;
+}
+
+.intro-cta-banner {
+    background-color: #ffffff;
+    background-image:
+        radial-gradient(60% 100% at 100% 50%, rgb(59 130 246 / 0.11), transparent 72%),
+        linear-gradient(120deg var(--in-oklab), #ffffff 0%, #f8fafc 55%, #eff6ff 100%);
+}
+html.dark .intro-cta-banner {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(60% 100% at 100% 50%, rgb(59 130 246 / 0.18), transparent 72%),
+        linear-gradient(120deg var(--in-oklab), #0f172a 0%, #0f172a 55%, #111c38 100%);
 }

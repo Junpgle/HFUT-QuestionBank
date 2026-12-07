@@ -52,7 +52,7 @@ function CorrectionForm({question,user}){
     <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
       <h2 className="font-semibold text-base">提交题目勘误</h2>
-      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="-m-1 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
     </header>
     <div data-testid="correction-form-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-3 px-4 py-3 text-sm">
     <fieldset className="space-y-2"><legend className="font-medium">勘误类型</legend><div className="grid grid-cols-2 gap-2">{Object.entries(CORRECTION_TYPES).map(([k,label])=><label key={k} className={'flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer '+(kind===k?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input type="radio" name="correction-kind" checked={kind===k} onChange={()=>{setKind(k);setConsent(false);}} disabled={busy}/>{label}</label>)}</div></fieldset>
@@ -98,7 +98,7 @@ export function CorrectionHistory({focusOnOpen=false}={}){
   {error&&<p role="alert" className="text-xs text-red-600">{error}</p>}
   {items===null&&!error?<p className="text-xs text-slate-500">加载中…</p>:items?.length===0?<p className="text-xs text-slate-500">暂无勘误</p>:items?.map(r=><div key={r.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1">
    <p className="text-sm line-clamp-2">{r.stem}</p><p className="text-xs text-slate-500">{r.question_id} · {CORRECTION_TYPES[r.kind]||'解析勘误'} · {statuses[r.status]||r.status} · {r.contributor}</p>
-   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{try{const result=await api.request('/question-corrections/cancel','POST',{id:r.id});if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);}}}>撤回</button>}</div>
+   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{setBusy(true);try{const result=await api.request('/question-corrections/cancel','POST',{id:r.id});if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);setBusy(false);}}}>撤回</button>}</div>
   </div>)}
  </section>;
 }

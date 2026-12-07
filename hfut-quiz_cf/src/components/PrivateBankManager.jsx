@@ -12,6 +12,7 @@ const dateText=value=>value?formatInviteTimestamp(value):'永久有效';
 const inviteStatusLabel={active:'可兑换',used:'已用完',expired:'已过期',revoked:'已撤销'};
 export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank,onListingChanged}){
   const fileRef=useRef(null);
+  const manageReqRef=useRef(0);
   const [uploadTarget,setUploadTarget]=useState(null);
   const [uploading,setUploading]=useState(false);
   const [notice,setNotice]=useState('');
@@ -129,7 +130,9 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     }catch(err){setError(err.message||'从本地题库创建失败');}
     finally{setCreatingLocal(false);}
   };
+  const closeManage=()=>{manageReqRef.current++;setManageBank(null);};
   const openManage=async bank=>{
+    const reqId=++manageReqRef.current;
     setManageBank(bank);setManageTab('invites');setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
     try{
       const [inviteResult,grantResult,listingResult]=await Promise.all([
@@ -137,11 +140,12 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         api.getPrivateBankGrants(bank.bankId),
         api.getPrivateBankListing(bank.bankId).catch(()=>null)
       ]);
+      if(reqId!==manageReqRef.current)return;
       if(listingResult?.listing)setListing({...listingResult.listing,description:bank.description||''});
       setInvites(inviteResult?.invites||[]);
       setGrants(grantResult?.grants||[]);
-    }catch(err){setError(err.message||'读取题库管理信息失败');}
-    finally{setLoadingManage(false);}
+    }catch(err){if(reqId===manageReqRef.current)setError(err.message||'读取题库管理信息失败');}
+    finally{if(reqId===manageReqRef.current)setLoadingManage(false);}
   };
   const saveListing=async()=>{
     if(!manageBank||!listing||savingListing)return;
@@ -286,7 +290,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         <header className="shrink-0 border-b border-slate-100 px-4 pt-4 dark:border-slate-800 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0"><h3 className="text-base font-bold text-slate-800 dark:text-slate-100">管理私有题库</h3><p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{manageBank.name} · v{manageBank.version} · {manageBank.questionCount??0} 题</p></div>
-            <button type="button" onClick={()=>setManageBank(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
+            <button type="button" onClick={closeManage} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="关闭"><X size={18}/></button>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950" aria-label="管理分类">
             {[[ 'invites','邀请码',KeyRound,groupedInvites.active.length],['grants','已授权',Users,grants.length],['settings','展示设置',Settings2,null]].map(([id,label,Icon,count])=><button key={id} type="button" aria-pressed={manageTab===id} onClick={()=>setManageTab(id)} className={'flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-bold transition '+(manageTab===id?'bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-300':'text-slate-500 dark:text-slate-400')}><Icon size={14} className="shrink-0"/><span>{label}</span>{count!==null&&<span className="tabular-nums">{count}</span>}</button>)}
@@ -345,7 +349,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         </div>
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
           <div className="min-w-0 flex-1 text-xs">{error?<p role="alert" className="break-words text-red-600 dark:text-red-400">{error}</p>:notice?<p role="status" className="break-words text-emerald-600 dark:text-emerald-400">{notice}</p>:null}</div>
-          <button type="button" onClick={()=>setManageBank(null)} className="shrink-0 rounded-lg bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">完成</button>
+          <button type="button" onClick={closeManage} className="shrink-0 rounded-lg bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">完成</button>
         </footer>
       </div>
     </div>}

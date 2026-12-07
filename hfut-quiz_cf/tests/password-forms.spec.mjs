@@ -14,8 +14,11 @@ async function mockApi(page){
   return calls;
 }
 test('registration requires two matching masked passwords before sending verification email',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
   const calls=await mockApi(page);
   await page.goto(base+'/#/register');
+  await expect(page.locator('[data-app-nav]').getByRole('button',{name:'返回登录页',exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.getByPlaceholder('设置用户名').fill('test-user');
   await page.getByPlaceholder('接收激活邮件').fill('member@example.test');
   const password=page.locator('#register-password'),confirm=page.locator('#register-confirm-password');
@@ -35,10 +38,18 @@ test('registration requires two matching masked passwords before sending verific
   await submit.click();
   await expect(page.getByRole('heading',{name:'验证您的邮箱'})).toBeVisible();
   expect(calls.filter(c=>c.path==='/api/register')).toHaveLength(1);
+  const stepBack=page.locator('[data-app-nav]').getByRole('button',{name:'返回修改注册信息',exact:true});
+  await expect(stepBack).toBeVisible();
+  await stepBack.click();
+  await expect(submit).toBeVisible();
 });
 test('password reset masks both inputs and refuses a mismatched confirmation',async({page})=>{
+  await page.setViewportSize({width:320,height:720});
   const calls=await mockApi(page);
   await page.goto(base+'/#/reset-password');
+  const navBack=page.locator('[data-app-nav]').getByRole('button',{name:'返回登录页',exact:true});
+  await expect(navBack).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.getByLabel('绑定邮箱').fill('member@example.test');
   await page.getByRole('button',{name:'发送验证码'}).click();
   await page.getByLabel('邮件验证码').fill('123456');
@@ -57,4 +68,6 @@ test('password reset masks both inputs and refuses a mismatched confirmation',as
   await submit.click();
   await expect(page.getByText(/新密码已生效/)).toBeVisible();
   expect(calls.filter(c=>c.path==='/api/password-reset/confirm')).toHaveLength(1);
+  await navBack.click();
+  await expect(page).toHaveURL(/login=1/);
 });

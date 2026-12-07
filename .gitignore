@@ -27,3 +27,6 @@ pnpm-debug.log*
 
 # Private bank ECDH deployment key (never commit)
 hfut-backend/private-bank-ecdh-private-key.txt
+
+# Playwright 运行产物
+hfut-quiz_cf/test-results/

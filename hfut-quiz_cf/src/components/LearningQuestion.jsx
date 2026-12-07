@@ -4,7 +4,7 @@ import {Markdown} from './Markdown';
 import {parseFillAnswer,gradeFill} from '../utils/fillAnswer';
 import {getQuestionTypeLabel} from '../utils/questionType';
 const box='bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6';
-const primary='min-h-12 rounded-xl px-3 py-3 font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50';
+const primary='min-h-12 rounded-xl px-3 py-3 font-bold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50';
 const secondary='min-h-12 rounded-xl px-3 py-3 font-semibold border border-slate-300 dark:border-slate-700 disabled:opacity-50';
 const correct=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):[];
 export default function LearningQuestion({q,task,busy,answer,onAnswer,onDone}){
@@ -23,13 +23,13 @@ export default function LearningQuestion({q,task,busy,answer,onAnswer,onDone}){
   const ratings=result==='wrong'||result==='forgot'?[[1,'重新学习']]:[[1,'忘记 / 蒙对'],[2,'模糊'],[3,'记得'],[4,'很熟悉']];
   const Icon=intro?BookOpen:task.kind==='review'?History:Brain;
   return <section className="space-y-3">
-    <div className="flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-indigo-300"><Icon size={19}/>{intro?'学习新题':task.kind==='review'?'间隔复习':'即时巩固'}<span className="ml-auto text-slate-500 font-normal">{getQuestionTypeLabel(q.type)}题</span></div>
+    <div className="flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-300"><Icon size={19}/>{intro?'学习新题':task.kind==='review'?'间隔复习':'即时巩固'}<span className="ml-auto text-slate-500 font-normal">{getQuestionTypeLabel(q.type)}题</span></div>
     <article className={box}>
       <p className="text-xs text-slate-500 mb-3">{q.category}</p>
       <h2 className="font-bold text-lg sm:text-2xl leading-relaxed break-words">{q.question}</h2>
       {!big&&!fill&&<div className="grid gap-2 mt-4">{(q.options||[]).map((o,i)=>{
         const right=show&&correct(q).includes(i),wrong=show&&selected.includes(i)&&!right,chosen=!show&&selected.includes(i);
-        return <button type="button" key={i} disabled={show||busy} aria-pressed={selected.includes(i)} onClick={()=>multiple?change({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]}):submit([i])} className={'min-h-12 text-left rounded-xl border p-3 sm:p-4 flex gap-3 items-start break-words '+(right?'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200':wrong?'bg-rose-50 border-rose-500 dark:bg-rose-950/40 dark:text-rose-200':chosen?'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40':'border-slate-200 dark:border-slate-700')}>
+        return <button type="button" key={i} disabled={show||busy} aria-pressed={selected.includes(i)} onClick={()=>multiple?change({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]}):submit([i])} className={'min-h-12 text-left rounded-xl border p-3 sm:p-4 flex gap-3 items-start break-words '+(right?'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200':wrong?'bg-rose-50 border-rose-500 dark:bg-rose-950/40 dark:text-rose-200':chosen?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}>
           <span className="font-bold shrink-0">{String.fromCharCode(65+i)}.</span><span className="flex-1 min-w-0">{o}</span>{right&&<CheckCircle2 size={19} className="text-emerald-600 shrink-0"/>}{wrong&&<XCircle size={19} className="text-rose-600 shrink-0"/>}
         </button>;
       })}</div>}

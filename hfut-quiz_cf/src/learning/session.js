@@ -2,12 +2,12 @@
 const key=(user,subject)=>'qbank:learning-draft:v1:'+String(user?.id??'guest')+':'+subject;
 export const cardVersion=c=>c?String(c.firstSeen)+':'+String(c.lastReview||0)+':'+String(c.reps||0)+(c.relearnedAt?':'+String(c.relearnedAt):''):'new';
 export function readDraft(user,subject){
-  if(String(subject||'').startsWith('private-')){writeDraft(user,subject,null);return null;}
+  if((String(subject||'').startsWith('private-')||String(subject||'').startsWith('custom_trial_'))){writeDraft(user,subject,null);return null;}
   try{return JSON.parse(localStorage.getItem(key(user,subject))||'null');}catch{return null;}
 }
 export function writeDraft(user,subject,value){
   try{
-    if(String(subject||'').startsWith('private-')){localStorage.removeItem(key(user,subject));return true;}
+    if((String(subject||'').startsWith('private-')||String(subject||'').startsWith('custom_trial_'))){localStorage.removeItem(key(user,subject));return true;}
     if(value)localStorage.setItem(key(user,subject),JSON.stringify(value));else localStorage.removeItem(key(user,subject));
     return true;
   }catch{return false;}

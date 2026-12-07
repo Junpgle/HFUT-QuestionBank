@@ -1,29 +1,32 @@
 import {shouldFocusCorrections} from './utils/correctionAdoptionNotice.js';
+import { AppShell } from './components/layout/AppShell';
+import { PageNav } from './components/layout/AppLayout.jsx';
+
 import {BankContributionHistory} from './components/BankContribution.jsx';
 import {useEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
 import {api} from './api';
 import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
-import {applyTheme,getThemeMode,initThemeListener,destroyThemeListener} from './utils/theme';
 import localforage from 'localforage';
-import {ArrowLeft,ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
+import {ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
 
-const surface='min-w-0 rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900';
+const surface='min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
 const action='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
 const secondary=action+' border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 const primary=action+' bg-blue-600 text-white hover:bg-blue-700';
 const danger=action+' bg-red-600 text-white hover:bg-red-700';
-const subtle='text-sm leading-6 text-slate-500 dark:text-slate-400';
+const subtle='text-sm leading-6 text-slate-600 dark:text-slate-400';
 const labels={accepted:'已授权',withdrawn:'已暂停',outdated:'待重新确认',pending:'待确认'};
 function readableDate(value){
  if(!value)return '—';
  const d=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');
  return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(d);
 }
-function Row({icon:Icon,title,description,children,dangerous=false}){
- return <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+function Row({icon:Icon,title,description,children,dangerous=false,stackedAtDesktop=false}){
+ return <div className={'flex min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 '+(stackedAtDesktop?'lg:flex-col lg:items-stretch':'')}>
   <div className="flex min-w-0 items-start gap-3"><div className={'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl '+(dangerous?'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400':'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}><Icon size={19}/></div><div className="min-w-0"><h3 className={'text-sm font-semibold '+(dangerous?'text-red-600 dark:text-red-400':'text-slate-800 dark:text-slate-100')}>{title}</h3><p className={subtle}>{description}</p></div></div>
-  <div className="flex shrink-0 flex-wrap items-center gap-2 pl-[52px] sm:pl-0">{children}</div>
+  <div className={'flex shrink-0 flex-wrap items-center gap-2 pl-[52px] sm:pl-0 '+(stackedAtDesktop?'lg:pl-[52px]':'')}>{children}</div>
  </div>;
 }
 function Section({title,children}){
@@ -33,7 +36,7 @@ function Modal({title,children,onClose,busy}){
  const ref=useRef(null);
  useEffect(()=>{const d=ref.current;d.showModal();return()=>{if(d.open)d.close();};},[]);
  return <dialog ref={ref} aria-labelledby="account-dialog-title" onCancel={e=>{e.preventDefault();if(!busy)onClose();}} onClick={e=>{if(e.target===ref.current&&!busy)onClose();}} className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
- <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800"><h2 id="account-dialog-title" className="text-base font-bold">{title}</h2><button type="button" aria-label="关闭" disabled={busy} onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18}/></button></div>
+ <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800"><h2 id="account-dialog-title" className="text-base font-bold">{title}</h2><button type="button" aria-label="关闭" disabled={busy} onClick={onClose} className="-my-1.5 h-10 w-10 shrink-0 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18}/></button></div>
  <div className="space-y-4 p-5">{children}</div></dialog>;
 }
 export default function AccountPrivacy(){
@@ -45,7 +48,6 @@ export default function AccountPrivacy(){
  const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[withdrawConfirm,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
  const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(false),[clearLocal,setClearLocal]=useState(false),[deleted,setDeleted]=useState(false),[localWarning,setLocalWarning]=useState('');
  const [retry,setRetry]=useState(0);
- useEffect(()=>{applyTheme(getThemeMode());initThemeListener();return destroyThemeListener;},[]);
  useEffect(()=>{
   let active=true;
   if(user){
@@ -94,7 +96,10 @@ export default function AccountPrivacy(){
  async function remove(e){
   e.preventDefault();if(!user||busy||!password||!confirm)return;setBusy('delete');setError('');
   try{const result=await api.deleteAccount(password);if(!result?.success)throw Error('未确认云端注销成功，请重新登录核实或联系维护者');
+   // 先释放常驻学习状态与同步任务，再清除本机数据，防止旧状态重新写入。
+   flushSync(()=>window.dispatchEvent(new Event('qbank:reset-workspace')));
    setDeleted(true);setModal('');setPassword('');localStorage.removeItem('auth_token');localStorage.removeItem('user_info');
+   window.dispatchEvent(new Event('app_user_changed'));
    try{if(clearLocal){await localforage.clear();await localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'}).clear();localStorage.clear();sessionStorage.clear();}else{localStorage.removeItem('app_thread_cache_v1');sessionStorage.removeItem('app_report_bundle_cache_v1');}}
    catch{setLocalWarning('云端账号已注销，但本机数据清除未全部确认，请在浏览器设置中清除本站数据。');}
   }catch(e){setError(e.message||'注销未确认成功');}finally{setBusy('');}
@@ -104,9 +109,11 @@ export default function AccountPrivacy(){
  const stateLabel=status?(accepted?(cloud?'云同步':'本地学习'):(labels[status.state]||'待确认')):'待核实';
  const reason=status?.accountAccepted&&!status?.mode?'请先选择学习数据保存方式。':status?.state==='withdrawn'?'你此前已撤回隐私授权，账号云服务目前处于暂停状态。':status?.state==='outdated'?'隐私政策与服务条款已更新，你此前确认的版本需要重新确认。':'你的账号尚未确认当前版本的隐私政策与服务条款。';
  const goBack=()=>{window.location.hash=nav.required&&accepted?nav.returnTo:'/';};
- return <main className="min-h-screen w-full bg-slate-50/80 px-4 pb-8 pt-5 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-8 sm:pt-9">
- <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
- <header className="flex flex-wrap items-center justify-between gap-3">{nav.required&&!accepted&&user&&!deleted?<span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400"><ShieldCheck size={17}/>隐私协议确认</span>:<button onClick={goBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400"><ArrowLeft size={17}/>{nav.required&&accepted&&nav.returnTo==='/report'?'返回原页面':'返回首页'}</button>}<span className="text-xs font-semibold tracking-wide text-slate-400">Qbank / ACCOUNT</span></header>
+ const canGoBack=!(nav.required&&!accepted&&user&&!deleted);
+ const backLabel=nav.required&&accepted&&nav.returnTo==='/report'?'返回原页面':'返回首页';
+ return <AppShell><PageNav back={canGoBack?{label:backLabel,onClick:goBack}:undefined}/><main className="app-container w-full flex-1 pb-8 pt-5 text-slate-800 dark:text-slate-100 sm:pt-9">
+ <div className="space-y-5 sm:space-y-6">
+ <header className="flex flex-wrap items-center justify-between gap-3">{!canGoBack?<span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400"><ShieldCheck size={17}/>隐私协议确认</span>:<span/>}<span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Qbank / ACCOUNT</span></header>
  <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">账号与数据</h1><p className={subtle+' mt-1'}>管理个人资料、隐私授权与学习数据。</p></div>
  {deleted?<section className={surface+' p-6 space-y-4'}><h2 className="flex items-center gap-2 text-base font-semibold text-emerald-600"><CheckCircle2 size={22}/>账号已注销</h2><p className={subtle}>云端账号及关联个人明细已删除，旧令牌已失效。其他设备的本地副本及导出文件请自行清除。</p>{localWarning&&<p role="alert" className="text-sm text-amber-600">{localWarning}</p>}<a href="#/" onClick={()=>setTimeout(()=>window.location.reload(),0)} className={primary}>返回首页</a></section>:!user?<section className={surface+' p-6 space-y-4'}><h2 className="font-semibold">尚未登录</h2><p className={subtle}>登录后即可管理隐私授权和个人数据。</p><a href="#/" className={primary}>返回首页</a></section>:<>
  {(nav.required||status&&!accepted)&&<section aria-label={nav.required?'自动跳转原因':'隐私授权提示'} className="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/70 dark:bg-blue-950/30 sm:p-5">
@@ -116,8 +123,9 @@ export default function AccountPrivacy(){
  {message&&<div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300"><CheckCircle2 size={18} className="shrink-0"/>{message}</div>}
  <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start">
  <aside className="space-y-4">
- <section className={surface+' overflow-hidden'}><div className="h-16 bg-gradient-to-r from-blue-600 to-indigo-600"/><div className="px-5 pb-5"><div className="-mt-7 mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-blue-100 text-xl font-bold text-blue-700 dark:border-slate-900 dark:bg-blue-950 dark:text-blue-300">{String(user.username||'Q').slice(0,1).toUpperCase()}</div><p className="break-words text-lg font-bold">{user.username}</p><p className="mt-2 flex items-start gap-2 text-sm text-slate-500 dark:text-slate-400"><Mail size={16} className="mt-0.5 shrink-0"/><span className="min-w-0 break-all">{user.email}</span></p><div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800"><button type="button" onClick={()=>api.logout()} className={secondary+' w-full'}><LogOut size={16}/>退出登录</button></div></div></section>
+ <section className={surface+' overflow-hidden'}><div className="h-16 bg-blue-600"/><div className="px-5 pb-5"><div className="-mt-7 mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-blue-100 text-xl font-bold text-blue-700 dark:border-slate-900 dark:bg-blue-950 dark:text-blue-300">{String(user.username||'Q').slice(0,1).toUpperCase()}</div><p className="break-words text-lg font-bold">{user.username}</p><p className="mt-2 flex items-start gap-2 text-sm text-slate-500 dark:text-slate-400"><Mail size={16} className="mt-0.5 shrink-0"/><span className="min-w-0 break-all">{user.email}</span></p><div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800"><button type="button" onClick={()=>api.logout()} className={secondary+' w-full'}><LogOut size={16}/>退出登录</button></div></div></section>
  <section className={surface+' p-5'}><div className="flex items-center gap-3"><div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl '+(accepted?'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{accepted?<Cloud size={20}/>:<CloudOff size={20}/>}</div><div><h2 className="text-sm font-semibold">云服务状态</h2><p className="text-xs text-slate-500 dark:text-slate-400">{cloud?'正常可用':status?'已关闭':'正在核实'}</p></div></div><p className={subtle+' mt-3'}>{cloud?'学习记录可在已登录设备间同步。':accepted?'在线题库可用，学习记录仅保存在当前设备。':'确认账号协议后可选择本地学习或云同步。'}</p></section>
+ <Section title="账号操作"><Row stackedAtDesktop icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row stackedAtDesktop icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
  </aside>
  <div className="min-w-0 space-y-5">
  <Section title="隐私与安全">
@@ -130,7 +138,7 @@ export default function AccountPrivacy(){
  <Row icon={UserRound} title="学习数据报表" description={accepted?'查看'+(cloud?'云端及本地':'本地')+'学习记录':'确认账号协议后可查看学习报表，仍可下载个人数据。'}>{accepted&&<a href="#/report" className={secondary}>查看报表<ChevronRight size={15}/></a>}</Row>
  </Section>
  {accepted&&<><CorrectionHistory focusOnOpen={focusCorrections}/><BankContributionHistory/></>}
- <Section title="账号操作"><Row icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
+
  </div></div>
  </>}
  <footer className="py-3 text-center text-xs text-slate-400">Qbank · 个人非官方开源学习工具</footer>
@@ -143,5 +151,5 @@ export default function AccountPrivacy(){
  {error&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" className={secondary} disabled={!!busy} onClick={close}>取消</button><button className={primary} type="submit" disabled={!!busy||!choice||(offlineUnavailable&&choice!=='local')||(!status?.accountAccepted&&(!consent||(!(offlineUnavailable&&choice==='local')&&!transferConsent)))}>{busy==='privacy'?'保存中…':offlineUnavailable?'仅保存本地授权':'保存授权设置'}</button></div>
  </form></Modal>}
  {modal==='delete'&&<Modal title="永久注销账号" onClose={close} busy={!!busy}><form onSubmit={remove} className="space-y-4"><div className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/40 dark:text-red-300"><p className="font-semibold">此操作不可恢复</p>账号、学习记录、扩展同步、历史贡献及关联明细将被删除。匿名统计和服务商周期内保留的备份不在即时删除范围内，请先备份。</div><label className="block text-sm font-medium">当前密码<input autoComplete="current-password" type="password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 block min-h-11 w-full rounded-xl border border-slate-200 bg-transparent px-3 outline-none focus:ring-2 focus:ring-red-500 dark:border-slate-700"/></label><a href="#/reset-password" className="text-xs text-blue-600 underline dark:text-blue-400">忘记密码？通过邮箱找回</a><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>我确认永久注销当前账号，了解云端数据无法恢复。</label><label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" className="mt-1.5" checked={clearLocal} onChange={e=>setClearLocal(e.target.checked)}/>同时清空本浏览器所有 Qbank 本地数据（包括其他账号数据、自定义题库及备注；非必选）。</label>{error&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className={secondary} type="button" disabled={!!busy} onClick={close}>取消</button><button className={danger} type="submit" disabled={!!busy||!password||!confirm}>{busy==='delete'?'处理中…':'永久注销账号'}</button></div></form></Modal>}
- </main>;
+ </main></AppShell>;
 }

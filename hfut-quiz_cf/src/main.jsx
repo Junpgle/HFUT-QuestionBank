@@ -1,15 +1,20 @@
 import {FullscreenButton} from './components/FullscreenButton';
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import localforage from 'localforage';
+import { startupIntroductionDestination } from './utils/studyNavigation.js';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
-import {ConsentGate} from './components/ConsentGate.jsx';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
+import {AppLayout} from './components/layout/AppLayout.jsx';
+import {PwaInstallGuide} from './components/PwaInstallGuide.jsx';
+import {initializePwaInstall} from './utils/pwaInstall.js';
+import {StudyHomeRoute} from './components/StudyRoutes.jsx';
 
 // 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
 try { applyTheme(getThemeMode()); } catch { applyTheme(THEME_MODES.SYSTEM); }
@@ -24,6 +29,8 @@ if (startupUrl.searchParams.has(REFRESH_PARAM)) {
   window.history.replaceState(window.history.state, '', startupUrl.href);
 }
 
+// 仅在冷启动根路径分流新游客；站内导航回首页不会再次触发。
+
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {
   localStorage.removeItem('app_thread_cache_v1');
@@ -32,6 +39,7 @@ try {
 } catch {}
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
+initializePwaInstall(!preview && !safeMode);
 if (!preview && !safeMode) registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {
@@ -53,21 +61,68 @@ const PasswordReset = lazy(() => import('./PasswordReset.jsx'));
 const PrivacyPage = lazy(() => import('./PrivacyPage.jsx'));
 const AccountPrivacy = lazy(() => import('./AccountPrivacy.jsx'));
 
+// 页面按需加载，根布局保持挂载。
 const withSuspense = (element) => (
   <Suspense fallback={<RouteLoading />}>{element}</Suspense>
 );
 
-const router = createHashRouter([
-  { path: '/', element: withSuspense(<ConsentGate><App /></ConsentGate>), errorElement: <RouteError /> },
-  { path: '/report', element: withSuspense(<ConsentGate><Report /></ConsentGate>), errorElement: <RouteError /> },
-  { path: '/introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
-  { path: '/about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
-  { path: '/register', element: withSuspense(<Register />), errorElement: <RouteError /> },
-  { path: '/reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
-  { path: '/privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },
-  { path: '/terms', element: withSuspense(<PrivacyPage terms />), errorElement: <RouteError /> },
-  { path: '/account', element: withSuspense(<AccountPrivacy />), errorElement: <RouteError /> },
-  { path: '*', element: <RouteError /> },
+// 顶部导航的三个页面在空闲时预加载：切换时不必再等 chunk，也就不会闪出全屏加载页。
+const prefetchRouteChunks = () => {
+  const load = () => {
+    Promise.allSettled([
+      import('./Introduce.jsx'),
+      import('./Report.jsx'),
+      import('./AboutPage.jsx'),
+      import('./AccountPrivacy.jsx'),
+      import('./App.jsx'),
+    ]);
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 2500 });
+  else window.setTimeout(load, 1200);
+};
+
+async function startApp() {
+  // 本地数据库不可用或超时则留在首页，避免阻塞启动或误判已有记录。
+  try {
+    const currentUrl = new URL(window.location.href);
+    if (!safeMode && !currentUrl.search && ['', '#', '#/'].includes(currentUrl.hash) && !localStorage.getItem('auth_token')) {
+      let timer;
+      const destination = await Promise.race([
+        startupIntroductionDestination({
+          hash: currentUrl.hash,
+          search: currentUrl.search,
+          safeMode,
+          storage: localStorage,
+          progressStore: localforage,
+          smartStore: localforage.createInstance({ name: 'qbank-smart-learning', storeName: 'learning_v1' }),
+        }),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 1500); }),
+      ]).finally(() => clearTimeout(timer));
+      if (destination && window.location.href === currentUrl.href && !localStorage.getItem('auth_token')) {
+        currentUrl.hash = destination;
+        window.history.replaceState(window.history.state, '', currentUrl.href);
+      }
+    }
+  } catch { /* 访问本地存储失败时保留原路径 */ }
+
+  const router = createHashRouter([
+  {
+    element: <AppLayout StudyComponent={App} ReportComponent={Report} />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <StudyHomeRoute /> },
+      { path: 'square', element: <></> },
+      { path: 'report', element: <></> },
+      { path: 'introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
+      { path: 'about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
+      { path: 'register', element: withSuspense(<Register />), errorElement: <RouteError /> },
+      { path: 'reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
+      { path: 'privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },
+      { path: 'terms', element: withSuspense(<PrivacyPage terms />), errorElement: <RouteError /> },
+      { path: 'account', element: withSuspense(<AccountPrivacy />), errorElement: <RouteError /> },
+      { path: '*', element: <RouteError /> },
+    ],
+  },
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -76,5 +131,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     {safeMode && <div role="status" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs text-center p-2">安全启动模式 · 学习数据保留 · 暂不启用离线缓存 <a className="underline" href="./#/">返回普通模式</a></div>}
     <RouterProvider router={router} />
     <FullscreenButton fallback />
+    {!preview && !safeMode && <PwaInstallGuide />}
   </React.StrictMode>
 );
+
+  prefetchRouteChunks();
+}
+
+startApp();

@@ -90,3 +90,11 @@ test('source-author release section is idempotent and remains separate from comm
 });
 
 test('new teacher revision credits both providers, ordinary maintenance does not',()=>{const old={id:'cql-hanzi',questionCount:262,sourceAuthor:'gforoosge'};const current={id:'cql-hanzi',questionCount:228,sourceAuthors:['加勒比水稻','gforoosge'],revisionSource:'2026-12-04 16:36'};assert.deepEqual(collectReleaseSourceAuthors({previousCourseBanks:[old],currentCourseBanks:[current]}),['加勒比水稻','gforoosge']);assert.deepEqual(collectReleaseSourceAuthors({previousCourseBanks:[current],currentCourseBanks:[current]}),[]);});
+
+test('appendSourceAuthors strips stale section when sourceAuthors is empty',()=>{
+ const existing='## release\n\n### 题库来源作者\n\n- OldAuthor\n\n### Features\n\n- Fix';
+ const cleaned=appendSourceAuthors(existing,[]);
+ assert.equal(cleaned.includes('### 题库来源作者'),false);
+ assert.equal(cleaned.includes('OldAuthor'),false);
+ assert.match(cleaned,/### Features/);
+});

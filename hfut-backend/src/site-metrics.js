@@ -65,7 +65,9 @@ export function registerSiteMetricsRoutes(app){
     if(!allowedOrigins.has(origin))return c.json({error:'不支持的访问来源'},403);
     const len=Number(c.req.header('Content-Length')||0);
     if(len>64)return c.json({error:'请求过大'},413);
-    const id=(await c.req.text()).trim();
+    const raw=await c.req.text();
+    if(raw.length>64)return c.json({error:'请求过大'},413);
+    const id=raw.trim();
     if(!uuid.test(id))return c.json({error:'无效访问标识'},400);
     try{return c.json({success:true,...await recordSiteVisit(c.env.DB,id)});}
     catch(e){console.error('[site metrics]',e);return c.json({error:'站点统计暂不可用'},503);}

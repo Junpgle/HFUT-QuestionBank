@@ -1,5 +1,13 @@
 import {test, expect} from '@playwright/test';
 
+const seedHomeCards = async (page,count=24) => {
+    await page.addInitScript(n=>{
+        localStorage.setItem('custom_subjects_list',JSON.stringify(Array.from({length:n},(_,i)=>({
+            id:'custom-ci-home-'+i,name:'测试题库 '+(i+1),shortName:'测试题库 '+(i+1),icon:'📚',category:'自建题库',isCustom:true,lectures:[{id:1,name:'第一章'}]
+        }))));
+    },count);
+};
+
 const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     // 预先标记考前提醒为已读，避免弹窗遮挡后续操作。
     await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));localStorage.setItem('qbank_exam_reminder_dismissed','1');});
@@ -13,6 +21,7 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
 };
 
 test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async ({page}) => {
+    await seedHomeCards(page);
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
@@ -138,6 +147,7 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
 });
 
 test('首页导航菜单展开时始终覆盖下方题库卡片', async ({page}) => {
+    await seedHomeCards(page,4);
     await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
@@ -148,6 +158,7 @@ test('首页导航菜单展开时始终覆盖下方题库卡片', async ({page})
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('menuitem',{name:'API 设置'})).toBeVisible();
 
+    await expect(page.locator('[data-home-grid] > [role="button"]').first()).toBeVisible();
     const stacking=await page.evaluate(()=>{
         const hero=document.querySelector('[data-home-hero]');
         const left=hero.querySelector('.app-rise > div');
@@ -177,7 +188,8 @@ test('题库广场支持搜索筛选与添加到首页，添加结果在首页�
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const homeCards=page.locator('[data-home-grid] > [role="button"]');
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(homeCards).toHaveCount(0);
     const initialCount=await homeCards.count();
     await page.getByRole('button',{name:'题库广场',exact:true}).click();
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
@@ -207,17 +219,17 @@ test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', as
     const data = page.getByRole('button',{name:'数据管理',exact:true});
     const settings = page.getByRole('button',{name:'设置',exact:true});
     await expect(data).toBeVisible();
-    await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toHaveCount(0);
     await data.click();
     // 数据管理菜单项使用 role=menuitem。
     await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toBeVisible();
     await expect(page.getByRole('menuitem',{name:'云端备份',exact:true})).toBeDisabled();
     await settings.click();
     await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toHaveCount(0);
-    await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toBeVisible();
+    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(settings).toHaveAttribute('aria-expanded','false');
-    await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
@@ -250,7 +262,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const root = page.locator('#root');
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
     const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
         for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
             document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');
@@ -259,7 +271,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await applyInsets(59,0,34,0);
     await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
     await page.setViewportSize({width:844,height:390});
     await applyInsets(0,59,21,59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);
@@ -441,6 +453,8 @@ test('首页自定义题库投稿入口跳转题库广场，分享管理区不�
     await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeVisible();
     expect(new URL(page.url()).hash).toContain('view=bank-square');
 
+    await page.getByRole('dialog',{name:'贡献题库'}).getByRole('button',{name:'关闭贡献题库'}).click();
+    await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeHidden();
     await page.getByRole('button',{name:'返回首页',exact:true}).click();
     await expect(layout).toHaveCount(0);
 });

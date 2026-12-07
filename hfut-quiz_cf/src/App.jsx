@@ -370,7 +370,7 @@ function App() {
     // 学习数据
     // 动态计算当前选中学科下的错题数量，实现错题卡片学科隔离
     const currentWrongCount = useMemo(() => {
-        if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>wrongIds.has(id)).length;
+        if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>effectiveWrongIds.has(id)).length;
         if (!allQuestionBank) return 0;
         const currentQs = Object.values(allQuestionBank).flat();
         return currentQs.filter(q => effectiveWrongIds.has(q.id)).length;
@@ -3669,7 +3669,7 @@ function App() {
                         favoriteIds={effectiveFavoriteIds}
                         desktopOnly
                     />
-                    {activeTrialSubject&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}
+                    {activeTrialSubject&&isSearchOpen&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}
                 </>
             }
             resetModal={

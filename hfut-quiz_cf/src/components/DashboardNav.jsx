@@ -43,7 +43,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   return (
     <>
       {syncMsg && (
-        <span className="hidden sm:inline-flex">
+        <span className="hidden min-w-0 max-w-[9rem] sm:inline-flex">
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}
@@ -66,7 +66,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   );
 }
 
-// 题库页品牌区下方的欢迎信息、贡献者与版本号；窄屏时作为独立页头行显示。
+// 题库内容区的欢迎信息、贡献者与可选版本号；窄屏同步状态也在此展示。
 export function DashboardMeta({ className = '', user, contributor, appVersion, syncMsg, syncStatus }) {
   const displayName = user?.username || '游客';
   return (

@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useSt
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navigateStudyPage } from '../../utils/studyNavigation.js';
-import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
@@ -375,7 +375,7 @@ export function NavBar({ anchorRef = null, ...props }) {
   return <NavPortal><NavBarContent {...props} anchorRef={anchorRef} /></NavPortal>;
 }
 
-function NavBarContent({ title, back, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
+function NavBarContent({ title, back, currentBank, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
   const placement = useNavPlacement(anchorRef);
   const scrolled = placement.floating;
   const isDetail = Boolean(back || title);
@@ -384,9 +384,9 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
     visibility: placement.ready && placement.floating ? 'visible' : 'hidden',
   } : undefined;
   return (
-    <header data-app-nav data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')} style={navStyle}>
+    <header data-app-nav data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta', currentBank && 'app-nav--with-bank')} style={navStyle}>
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
-        {/* 左侧品牌与主导航独立成块；题库首页在品牌下方展示欢迎语和版本号。 */}
+        {/* 左侧全站导航独立成块；当前题库由中间胶囊承载。 */}
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
             <Link
@@ -423,6 +423,22 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
             </>
           )}
         </div>
+
+        {currentBank && (
+          <div className="app-nav-block app-nav-bank" data-current-bank>
+            <button
+              type="button"
+              onClick={() => currentBank.onSwitch()}
+              title={currentBank.fullName || currentBank.name}
+              aria-label={`切换题库：${currentBank.fullName || currentBank.name}`}
+              className="qb-press flex h-9 w-full min-w-0 items-center justify-center gap-2 rounded-full px-3 text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              <BookOpen size={16} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <span className="min-w-0 truncate text-sm font-semibold sm:text-[15px]">{currentBank.name}</span>
+              <ChevronDown size={15} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {/* 右侧工具独立悬浮；不再与品牌导航连成一条长胶囊。 */}
         <div className="app-nav-block app-nav-tools relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">

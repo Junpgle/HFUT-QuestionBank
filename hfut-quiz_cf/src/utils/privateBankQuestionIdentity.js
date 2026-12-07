@@ -89,7 +89,8 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
           status:'matched',
           answerChanged:false,
           previousLectureId:Number(old.lectureId)||null,
-          previousAnswerChangedAtVersion:versionOf(old)
+          previousAnswerChangedAtVersion:versionOf(old),
+          previousAnswerChangedAt:typeof old.answerChangedAt==='string'?old.answerChangedAt:null
         };
       }
     }
@@ -102,7 +103,8 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         status:'matched',
         answerChanged:true,
         previousLectureId:Number(old.lectureId)||null,
-        previousAnswerChangedAtVersion:versionOf(old)
+        previousAnswerChangedAtVersion:versionOf(old),
+        previousAnswerChangedAt:typeof old.answerChangedAt==='string'?old.answerChangedAt:null
       };
     }else if(oldRemaining.length&&newRemaining.length){
       for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};

@@ -2550,14 +2550,17 @@ function App() {
         if(!attempt)return;
         const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
         applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
-        setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
-            id:attempt.attemptId,questionId:attempt.questionId,...(isPrivateQuestionId(attempt.questionId)?{}:{questionTitle:attempt.questionTitle}),...hanziHistoryRevision(attempt.questionId),
+        appendHistoryEntry({
+            id:attempt.attemptId,questionId:attempt.questionId,
+            ...(!isPrivateQuestionId(attempt.questionId)?{questionTitle:attempt.questionTitle}:{}),
+            ...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
             ...(!isPrivateQuestionId(attempt.questionId)&&source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
-            ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),timestamp:attempt.timestamp,
+            ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),
+            timestamp:attempt.timestamp,
             ...(!isPrivateQuestionId(attempt.questionId)&&Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
-        },...prev]);
+        });
         if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
     };
     const getQuestionDetails = (questionId) => {
@@ -3206,10 +3209,10 @@ function App() {
                 ...(typeof entry.source==='string'?{source:entry.source.slice(0,32)}:{}),
                 timestamp:entry.timestamp||new Date().toISOString()
             };
-            updateTrialProgress(prev=>({...prev,history:[safe,...(prev.history||[])].slice(0,500)}));
+            updateTrialProgress(prev=>prev.history?.some(item=>item.id===safe.id)?prev:{...prev,history:[safe,...(prev.history||[])].slice(0,500)});
             return;
         }
-        setHistory(prev=>[entry,...prev]);
+        setHistory(prev=>prev.some(item=>item.id===entry.id)?prev:[entry,...prev]);
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
@@ -3435,7 +3438,7 @@ function App() {
         if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
-        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()},...prev]);
+        appendHistoryEntry({id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()});
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{

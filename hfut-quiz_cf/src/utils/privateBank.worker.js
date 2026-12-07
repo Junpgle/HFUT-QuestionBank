@@ -21,6 +21,7 @@ function makeSummary(bankId,subject,bank){
   const all=Object.values(bank).flat().filter(q=>q?.id);
   return {
     bankId,
+    version:Math.max(1,Number(subject.version)||1),
     questionCount:all.length,
     questionIds:all.map(q=>q.id),
     nonMasteryIds:all.filter(q=>q.masteryEligible===false).map(q=>q.id),

@@ -449,9 +449,9 @@ function NavBarContent({ title, back, currentBank, actions, leadActions, setting
   } : undefined;
   return (
     <header data-app-nav data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta', currentBank && 'app-nav--with-bank')} style={navStyle}>
-      <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
+      <div className="app-container flex items-center justify-between gap-2 sm:gap-3">
         {/* 左侧全站导航独立成块；当前题库由中间胶囊承载。 */}
-        <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
+        <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 md:flex-none', brandMeta && 'app-nav-primary--with-meta')}>
           {currentBank && <CompactBankNavigation activeTab={activeTab} onHome={onHome} />}
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
             <Link
@@ -478,7 +478,7 @@ function NavBarContent({ title, back, currentBank, actions, leadActions, setting
             <>
               <ChevronRight size={14} className="hidden shrink-0 text-slate-400 lg:block dark:text-slate-500" aria-hidden="true" />
               {back ? (
-                <button type="button" onClick={back.onClick} className={CRUMB_BUTTON + ' hidden lg:inline-flex'}>
+                <button type="button" onClick={back.onClick} className={CRUMB_BUTTON + ' app-nav-crumb hidden lg:inline-flex'}>
                   <ChevronLeft size={16} aria-hidden="true" />
                   {back.label}
                 </button>

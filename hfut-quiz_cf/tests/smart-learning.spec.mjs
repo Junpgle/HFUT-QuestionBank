@@ -708,9 +708,12 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
       return {height:el.getBoundingClientRect().height,radius:style.borderTopLeftRadius,padding:style.paddingTop};
     }));
     expect(geometry).toEqual(Array(3).fill({height:52,radius:'26px',padding:'3px'}));
-    const controls=await header.locator('.app-nav-bank > button, .app-nav-bank-toggle, .app-nav-tabs nav > a, .app-nav-tools > button, .app-nav-tools > a, .app-nav-tools > div > button').evaluateAll(nodes=>nodes.filter(el=>el.getClientRects().length).map(el=>({height:el.getBoundingClientRect().height,radius:getComputedStyle(el).borderTopLeftRadius})));
+    const controls=await header.locator('.app-nav-brand > a, .app-nav-bank > button, .app-nav-bank-toggle, .app-nav-tabs nav > a, .app-nav-tools > button, .app-nav-tools > a, .app-nav-tools > div > button, .app-nav-tools [data-nav-sync-status]').evaluateAll(nodes=>nodes.filter(el=>el.getClientRects().length).map(el=>{
+      const rect=el.getBoundingClientRect(),outer=el.closest('.app-nav-block').getBoundingClientRect();
+      return {height:rect.height,radius:getComputedStyle(el).borderTopLeftRadius,centerError:Math.abs((rect.top+rect.height/2)-(outer.top+outer.height/2))};
+    }));
     expect(controls.length).toBeGreaterThan(2);
-    expect(controls.every(control=>control.height===44&&control.radius==='22px')).toBeTruthy();
+    expect(controls.every(control=>control.height===44&&control.radius==='22px'&&control.centerError<1)).toBeTruthy();
   }
   await page.setViewportSize({width:768,height:844});
   await expect(header.locator('[data-fullscreen-control="inline"]')).toHaveCount(0);

@@ -13,6 +13,7 @@ function SyncStatus({ syncMsg, syncStatus }) {
   return (
     <span
       aria-live="polite"
+      data-nav-sync-status
       className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-card dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
     >
       {Icon && (

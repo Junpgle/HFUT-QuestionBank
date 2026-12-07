@@ -74,7 +74,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
     put:(path,handler)=>handlers.set('PUT '+path,handler),
     delete:(path,handler)=>handlers.set('DELETE '+path,handler)
   });
-  const call=(method,path,uid,{body=null,params={},secretKeyBinding=false,privacy={shareStats:true,statsEpoch:'epoch-1'}}={})=>{
+  const call=(method,path,uid,{body=null,params={},query={},secretKeyBinding=false,privacy={shareStats:true,statsEpoch:'epoch-1'}}={})=>{
     const headers={};
     return handlers.get(method+' '+path)({
       env:{
@@ -87,6 +87,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
       req:{
         json:async()=>body,
         param:key=>params[key],
+        query:key=>query[key]??null,
         header:key=>key==='CF-Connecting-IP'?'127.0.0.1':null
       },
       header:(key,value)=>{headers[key]=value;},

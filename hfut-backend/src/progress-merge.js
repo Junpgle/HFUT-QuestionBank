@@ -30,6 +30,12 @@ export function normalizeProgress(input={},limit=Infinity){
     let selected=!previous.hanziLegacyQuestionId&&h.hanziLegacyQuestionId?h:previous;
     const revision=Math.max(previousRevision,nextRevision);
     if(revision>0&&Number(selected.answerRevisionVersion)!==revision)selected={...selected,answerRevisionVersion:revision};
+    const countMastered=previous.countMastered===false||h.countMastered===false
+      ?false
+      :previous.countMastered===true||h.countMastered===true
+        ?true
+        :undefined;
+    if(typeof countMastered==='boolean'&&selected.countMastered!==countMastered)selected={...selected,countMastered};
     map.set(key,selected);
   }
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);

@@ -613,47 +613,84 @@ body:has([role='dialog'][aria-modal='true']) #app-nav-host {
 }
 .app-nav > .app-container {
     pointer-events: auto;
-}
-.app-nav > .app-container {
     position: relative;
-    max-width: 980px;
+    width: 100%;
+    max-width: 80rem;
     margin-inline: auto;
     height: 46px;
-    padding: 4px 6px 4px 16px;
-    border-radius: 100px;
+    padding-block: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+/* 左侧主导航与右侧工具区各自拥有独立的悬浮表面。 */
+.app-nav-block {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 46px;
     border: 1px solid transparent;
+    border-radius: 100px;
     background: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+    transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease, box-shadow .3s ease;
 }
-/* 滚动后：极淡的底色 + 30px 高斯模糊 + 细边框；底色要薄，否则会把模糊效果盖掉。 */
-.app-nav[data-scrolled='true'] > .app-container {
+.app-nav-primary {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: .5rem;
+    padding: 4px 10px 4px 12px;
+}
+.app-nav-tools {
+    flex: 0 0 auto;
+    gap: .25rem;
+    padding: 4px 6px;
+}
+/* 手机端左侧导航占据剩余空间，页签可在自己的区域内横向滚动；工具区保持独立。 */
+@media (max-width: 767px) {
+    .app-nav > .app-container { gap: .375rem; }
+    .app-nav-primary {
+        flex: 1 1 0%;
+        gap: .25rem;
+        padding: 4px 5px;
+    }
+    .app-nav-tools {
+        gap: 0;
+        padding: 4px 2px;
+    }
+}
+/* 滚动后两块分别出现极淡底色、毛玻璃与细边框。 */
+.app-nav[data-scrolled='true'] .app-nav-block {
     background: rgb(255 255 255 / 0.28);
     border-color: rgb(0 0 0 / 0.1);
+    box-shadow: 0 6px 20px rgb(15 23 42 / 0.035);
     -webkit-backdrop-filter: blur(30px) saturate(1.2);
     backdrop-filter: blur(30px) saturate(1.2);
 }
-html.dark .app-nav[data-scrolled='true'] > .app-container {
+html.dark .app-nav[data-scrolled='true'] .app-nav-block {
     background: rgb(15 23 42 / 0.4);
     border-color: rgb(255 255 255 / 0.1);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
     -webkit-backdrop-filter: blur(30px) saturate(1.2);
     backdrop-filter: blur(30px) saturate(1.2);
 }
 /* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。
    view-transition-name 只在过渡进行中（html.local-transition）才挂上：
-   常驻该属性会让胶囊的 backdrop-filter 失效，导致毛玻璃完全不生效。 */
+   常驻该属性会让 backdrop-filter 失效。 */
 html.local-transition .app-nav { view-transition-name: app-nav; }
 ::view-transition-group(app-nav) {
     z-index: 5;
 }
 @media (prefers-reduced-transparency: reduce) {
-    .app-nav > .app-container { -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .app-nav[data-scrolled='true'] > .app-container { background: rgb(255 255 255 / 0.95); }
-    html.dark .app-nav[data-scrolled='true'] > .app-container { background: rgb(2 6 23 / 0.95); }
+    .app-nav-block { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .app-nav[data-scrolled='true'] .app-nav-block { background: rgb(255 255 255 / 0.95); }
+    html.dark .app-nav[data-scrolled='true'] .app-nav-block { background: rgb(2 6 23 / 0.95); }
 }
 @media (prefers-contrast: more) {
-    .app-nav[data-scrolled='true'] > .app-container { border-color: currentColor; }
+    .app-nav[data-scrolled='true'] .app-nav-block { border-color: currentColor; }
 }
 
 /* 下拉框统一箭头：用背景图而不是浏览器默认样式，明暗主题一致。 */

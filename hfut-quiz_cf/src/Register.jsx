@@ -113,7 +113,7 @@ const Register = () => {
                         <button disabled={loading||!consent||!transferConsent||!formData.confirmPassword||formData.password!==formData.confirmPassword} className={buttonClasses('primary', 'lg', 'w-full')}>
                             {loading ? <Loader2 className="animate-spin" size={20} /> : '注册并发送验证码'}
                         </button>
-                        <a href="#/" className="mt-4 block rounded-lg py-2 text-center text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
+                        <a href="#/?login=1" className="mt-4 block rounded-lg py-2 text-center text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
                             已有账号？ <span className="underline underline-offset-2">返回登录</span>
                         </a>
                     </form>

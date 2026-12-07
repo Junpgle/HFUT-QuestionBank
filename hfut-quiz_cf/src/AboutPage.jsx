@@ -21,7 +21,6 @@ import {
 import { api } from './api';
 import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { AppShell } from './components/layout/AppShell';
-import { NavBar } from './components/layout/NavBar.jsx';
 import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
@@ -408,7 +407,7 @@ function ResourceStatusSection() {
 
 export default function AboutPage() {
   return (
-    <AppShell nav={<NavBar />}>
+    <AppShell>
       <main className="flex-1">
         <div className="app-container flex flex-col gap-8 pb-10 pt-5 sm:gap-12 sm:pt-9">
           <section aria-labelledby="about-title" className="app-rise relative isolate overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 p-5 shadow-card sm:p-8 lg:p-10 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">

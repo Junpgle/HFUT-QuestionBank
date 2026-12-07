@@ -4,7 +4,6 @@ import {
     Clock, Github, Layers, Search, ShieldCheck, Users,
 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
-import { NavBar } from './components/layout/NavBar.jsx';
 import { buttonClasses } from './components/ui/styles.js';
 
 const CARD = 'min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
@@ -191,7 +190,7 @@ export default function LandingPage() {
     });
 
     return (
-        <AppShell nav={<NavBar />}>
+        <AppShell>
             <main className="flex-1">
                 <section className="app-container pt-5 sm:pt-9" aria-labelledby="intro-heading">
                     <div className="app-rise relative isolate overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 p-5 shadow-card sm:p-8 lg:p-10 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">

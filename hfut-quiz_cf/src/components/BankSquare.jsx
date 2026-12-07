@@ -3,7 +3,7 @@ import {PrivateBankManager} from './PrivateBankManager.jsx';
 import {PrivateBankTrial} from './PrivateBankTrial.jsx';
 import {api} from '../api.js';
 import {useEffect, useLayoutEffect, useMemo, useState} from 'react';
-import {BookOpen, Brain, ChevronLeft, Check, Plus, Search, LibraryBig} from 'lucide-react';
+import {BookOpen, Brain, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {getBankTags, isMyBank} from '../utils/myBanks.js';
 import {filterByFacets, toggleInSet} from '../utils/bankFacets.js';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
@@ -14,7 +14,7 @@ const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __Q
 const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
-export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,onTrialStart}) {
+export function BankSquare({subjects, choices, isGuest, onChange, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,onTrialStart}) {
     // 独立题库广场不经过 AppShell，因此需要在本页启动卡片滚动浮出观察器。
     // 题库列表高度较大，顶部接近视口时就触发，避免等整张长列表露出后才显示第一行。
     useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
@@ -52,11 +52,8 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
     const resetFilters=()=>setFilters({query:'',categories:[],tags:[]});
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
     return (
-        <main style={{viewTransitionName: 'card-bank-square'}} className="min-h-screen w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main style={{viewTransitionName: 'card-bank-square'}} className="flex-1 w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
-                <button type="button" onClick={onBack} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 rounded-xl text-sm font-bold shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
-                    <ChevronLeft size={18}/> 返回首页
-                </button>
                 <header className="text-center flex flex-col items-center mb-6 mt-2">
                     <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 dark:shadow-indigo-900/20 md:h-16 md:w-16"><LibraryBig className="h-6 w-6 md:h-8 md:w-8"/></div>
                     <h1 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">题库广场</h1>
@@ -129,7 +126,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     </div>
                 </section>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
-                {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onStartTrial={trial=>{setTrialBank(null);onBack?.();onTrialStart?.(trial);}} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);onBack?.();onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
+                {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onStartTrial={trial=>{setTrialBank(null);onTrialStart?.(trial);}} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id || 'private-'+raw.bankId,true);setTrialBank(null);onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);

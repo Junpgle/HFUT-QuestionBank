@@ -37,7 +37,12 @@ import {StudyCompletion} from './components/StudyCompletion';
 import {ResetConfirmModal} from './components/ResetConfirmModal';
 import {UpdateNoticeModal} from './components/UpdateNoticeModal';
 import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
-import {NavBar} from './components/layout/NavBar.jsx';
+import {NavDataMenu} from './components/layout/NavBar.jsx';
+import {PageNav} from './components/layout/AppLayout.jsx';
+import {AppShell} from './components/layout/AppShell.jsx';
+import {BankSquare} from './components/BankSquare.jsx';
+import {Outlet, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
+import {readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {Button, IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
 import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
@@ -134,12 +139,37 @@ const sanitizePrivateHistoryEntry=item=>{
 };
 
 function App() {
+    const {pathname} = useLocation();
+    const navigate = useNavigate();
+    const [routeParams, setRouteParams] = useSearchParams();
+    const inSquare = pathname === '/square';
     const starNotice=useStarNotice();
     const initialUser = api.getCurrentUser();
     const [currentUser, setCurrentUser] = useState(initialUser);
     const wrongGuide=useFeatureGuide('wrong-notebook',currentUser?.id);
     const favoriteGuide=useFeatureGuide('favorite-notebook',currentUser?.id);
-    const [showLoginScreen, setShowLoginScreen] = useState(false);
+    const [showLoginScreen, setShowLoginScreen] = useState(() => routeParams.get('login') === '1' && !initialUser);
+    useEffect(() => {
+        if (routeParams.get('login') !== '1') return;
+        if (!currentUser) setShowLoginScreen(true);
+        setRouteParams(previous => { const next = new URLSearchParams(previous); next.delete('login'); return next; }, {replace:true});
+    }, [routeParams, currentUser, setRouteParams]);
+    const previousStudyPath = useRef(pathname);
+    useLayoutEffect(() => {
+        if (previousStudyPath.current !== pathname) {
+            previousStudyPath.current = pathname;
+            setShowLoginScreen(!currentUser && routeParams.get('login') === '1');
+        }
+    }, [pathname, currentUser, routeParams]);
+    const importInputRef = useRef(null);
+    const [bankChoiceState, setBankChoiceState] = useState(() => ({ owner: currentUser?.id, choices: readBankChoices(currentUser?.id) }));
+    const bankChoices = bankChoiceState.owner === currentUser?.id ? bankChoiceState.choices : readBankChoices(currentUser?.id);
+    const changeBank = (id, added) => {
+        if (!currentUser) { setShowLoginScreen(true); return; }
+        const next = writeBankChoice(bankChoices, id, added);
+        try { localStorage.setItem('hf_my_banks_v1:' + currentUser.id, JSON.stringify(next)); } catch (error) { console.warn('题库列表保存失败', error); }
+        setBankChoiceState({owner: currentUser.id, choices: next});
+    };
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [authLoading, setAuthLoading] = useState(false);
@@ -3525,7 +3555,7 @@ function App() {
         window.addEventListener('keydown',onKey);
         return ()=>window.removeEventListener('keydown',onKey);
     });
-    const switchSubject = () => {
+    const switchSubject = (animate = true) => {
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
@@ -3549,7 +3579,7 @@ function App() {
                 updatedAt: Date.now()
             });
         }
-        runTransition(() => {
+        const reset = () => {
             setSelectedSubject(null);
             setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
@@ -3565,8 +3595,12 @@ function App() {
             setIsAnswered(false);
             setShowExplanation(false);
             setQuizConfig(prev => ({ ...prev, lectureId: 0 }));
-        });
+        };
+        if (animate === false) reset(); else runTransition(reset);
     };
+    useLayoutEffect(() => {
+        if (inSquare && selectedSubject) switchSubject(false);
+    }, [inSquare]);
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
         invalidateBanks: () => Promise.all([
@@ -3603,6 +3637,7 @@ function App() {
             setIsAnswered(false);setShowExplanation(false);setSearchKeyword('');setSearchResults([]);
             setShowSearchResults(false);setIsSearchOpen(false);setViewingRankQuestion(null);
             setQuizConfig({lectureId:0,count:20,type:'all',filter:'all'});setSearchFilters({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
+            if (inSquare) navigate('/', {replace:true, flushSync:true});
         });
     };
     const resumeTrialAfterUnlock=(raw,resume)=>{
@@ -3614,6 +3649,7 @@ function App() {
         setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
         setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setViewingRankQuestion(null);setSearchResults([]);setShowSearchResults(false);setIsSearchOpen(false);
         setSelectedSubject('private-'+raw.bankId);
+        if (inSquare) navigate('/', {replace:true, flushSync:true});
     };
     const openTrialUnlock=context=>{
         if(!activeTrialSubject)return;
@@ -3629,6 +3665,39 @@ function App() {
         });
         setShowTrialUnlock(true);
     };
+    const logout = () => {
+        if (!window.confirm('确定要退出当前账号登录吗？')) return;
+        api.logout();
+        setCurrentUser(null);
+        setShowLoginScreen(false);
+        if (selectedSubject) switchSubject(false);
+    };
+    const appNavActions = {
+        refresh: handleAppRefresh,
+        account: { user: currentUser, login: () => setShowLoginScreen(true), logout },
+    };
+    const appNavLeadActions = <NavDataMenu dataMenu={{
+        sync: () => handleManualSync(),
+        restore: () => handleManualRestore(),
+        exportData: handleExportProgress,
+        importData: () => importInputRef.current?.click(),
+        syncing: syncStatus === 'uploading',
+        restoring: syncStatus === 'downloading',
+        cloudSync: Boolean(currentUser?.privacy?.cloudSync),
+    }} />;
+    const renderBankSquare = () => (
+        <AppShell>
+            <PageNav navActions={appNavActions} leadActions={appNavLeadActions} />
+            <BankSquare key={String(currentUser?.id ?? 'guest')} subjects={allSubjects.filter(s => !s.isCustom)}
+                choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
+                onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}
+                onTrialStart={startPrivateBankTrial}
+                onTrialResume={resumeTrialAfterUnlock}
+                currentUser={currentUser} customSubjects={customSubjects}
+                initialContribution={routeParams.get('subject') || ''} extensionContribution={routeParams.get('contribute') === 'extension'} />
+            {renderSubjectSelectionModal()}
+        </AppShell>
+    );
     const renderSubjectSelector = () => (
         <>
             <SubjectSelector
@@ -3652,22 +3721,13 @@ function App() {
                 setCustomSubjects={setCustomSubjects}
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
-                onUnlockPrivateBank={addPrivateSubject}
-                onTrialResume={resumeTrialAfterUnlock}
-                onTrialStart={startPrivateBankTrial}
                 currentUser={currentUser}
-                syncStatus={syncStatus}
                 onForceRefresh={handleAppRefresh}
-                onManualSync={() => handleManualSync()}
-                onManualRestore={() => handleManualRestore()}
-                onExport={handleExportProgress}
-                onImport={handleImportProgress}
                 onRequireLogin={() => setShowLoginScreen(true)}
-                onLogout={() => {
-                    api.logout();
-                    setCurrentUser(null);
-                    setShowLoginScreen(false);
-                }}
+                bankChoices={bankChoices}
+                changeBank={changeBank}
+                navActions={appNavActions}
+                navLeadActions={appNavLeadActions}
                 onlineCount={onlineCount}
                 siteMetrics={siteMetrics}
                 showStarNotice={starNotice.show}
@@ -3678,8 +3738,8 @@ function App() {
     );
     const renderDashboard = () => (
         <div className="flex h-full flex-col">
-            <NavBar
-                fullscreen={false}
+            <PageNav
+                layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
                 brandMeta={
                     <DashboardMeta className="text-xs leading-4" user={currentUser} contributor={currentSubject?.contributor} />
                 }
@@ -3694,7 +3754,13 @@ function App() {
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <DashboardMeta className="mt-8 mb-6 pl-3 lg:hidden" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                <div className="lg:hidden">
+                    <div className="flex items-center justify-between gap-2 px-3 pt-3">
+                        <h1 className="min-w-0 truncate text-lg font-semibold">{currentSubject?.shortName || currentSubject?.name || '刷题系统'}</h1>
+                        <Button variant="secondary" size="sm" onClick={switchSubject}>切换</Button>
+                    </div>
+                    <DashboardMeta className="mt-2 mb-4 pl-3" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                </div>
             }
             searchPanel={
                 <>
@@ -4210,8 +4276,9 @@ function App() {
     );
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => (
-        <div className="flex h-full flex-col">
-            <NavBar
+        <div className="flex h-full flex-col pt-[60px]">
+            <PageNav
+                layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
                 title={<h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">全站易错榜</h1>}
                 back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
                 actions={
@@ -4223,6 +4290,7 @@ function App() {
                     </IconButton>
                 }
             />
+            <div className="flex items-center justify-between gap-2 px-4 py-2 lg:hidden"><h1 className="text-lg font-semibold">全站易错榜</h1><Button variant="secondary" size="sm" onClick={() => setCurrentMode('dashboard')}>返回课程</Button></div>
             <RankingPage
                 wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
                 onOpenQuestion={openRankingQuestion}
@@ -4288,7 +4356,7 @@ function App() {
         );
     };
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
-    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
+    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(!inSquare&&hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
     if(!hydrated)return hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
@@ -4301,10 +4369,9 @@ function App() {
     ) : (
         <LoadingProgress title="正在恢复本地学习数据" detail={hydrationProgress.detail} progress={hydrationProgress.percent}/>
     );
-    return (
-        <>
-        {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
+    const home = !inSquare && (!selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
+            {!['dashboard','ranking'].includes(currentMode) && <PageNav hidden layoutMode="full" />}
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning
                 onInitialQuestionHandled={()=>setTrialLearningResume(null)}
@@ -4398,7 +4465,11 @@ function App() {
                 </div>
             )}
         </div>
-        )}
+    ));
+    return (
+        <>
+        {!currentUser && showLoginScreen ? renderLoginScreen() : <Outlet context={{home, square:inSquare ? renderBankSquare() : null}} />}
+        <input ref={importInputRef} type="file" accept=".json,application/json" hidden onChange={handleImportProgress} />
         {studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
         <UpdateNoticeModal
             open={showUpdateModal}

@@ -2,17 +2,17 @@ import { CorrectionAdoptionNotice } from './components/CorrectionAdoptionNotice.
 import { ExamUpdateReminder } from './components/ExamUpdateReminder.jsx';
 import { shouldAutoShowExamReminder } from './components/examReminder.js';
 import { AppShell } from './components/layout/AppShell';
-import { NavBar, NavDataMenu, NAV_MENU_ITEM_CLASS } from './components/layout/NavBar.jsx';
+import { PageNav } from './components/layout/AppLayout.jsx';
+import { navigateStudyPage } from './utils/studyNavigation.js';
 import { Banner } from './components/ui/Banner.jsx';
 import { Button, IconButton } from './components/ui/Button.jsx';
 import { cn } from './components/ui/styles.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createModalLoader, useIdlePrefetch } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
-import { BankSquare } from './components/BankSquare.jsx';
-import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
+import { isMyBank } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
@@ -40,17 +40,12 @@ export const SubjectSelector = ({
     safeSet, 
     getBankCacheKey,
     currentUser,
-    onLogout,
-    onManualSync,
-    onManualRestore,
     onForceRefresh,
-    onExport,
-    syncStatus,
     onRequireLogin,
-    onUnlockPrivateBank,
-    onTrialProgress,
-    onTrialResume,
-    onTrialStart,
+    bankChoices,
+    changeBank,
+    navActions,
+    navLeadActions,
     onlineCount,
     siteMetrics,
     showStarNotice,
@@ -59,7 +54,6 @@ export const SubjectSelector = ({
     const isGuest = !currentUser;
     const {days:studyDays}=useStudyTimeSummary(currentUser);
     const todayStudyTime=studyDays[localDateKey()]?.total||0;
-    const importInputRef = useRef(null);
     const [refreshing, setRefreshing] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const handleRefresh = async () => {
@@ -71,34 +65,8 @@ export const SubjectSelector = ({
     };
     const [params, setParams] = useSearchParams();
     const fromExtensionImport = params.get('import') === 'extension';
-    // 独立路由 /?view=bank-square：直接渲染公开题库广场，与首页的投稿入口共用同一套组件。
-    const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
-    const squareTransitionRef = useRef(null);
-    const navigateSquare = (opening) => {
-        if (squareTransitionRef.current) return;
-        // React Router 必须使用自己的 flushSync 导航选项，确保新页面在 View Transition 新快照前提交。
-        const update = () => setParams(previous => {
-            const next = new URLSearchParams(previous);
-            if (opening) next.set('view', 'bank-square');
-            else {
-                next.delete('view');
-                next.delete('contribute');
-            }
-            return next;
-        }, { replace: !opening, flushSync: true });
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            update();
-            return;
-        }
-        const transition = document.startViewTransition(update);
-        squareTransitionRef.current = transition;
-        const clear = () => {
-            if (squareTransitionRef.current === transition) squareTransitionRef.current = null;
-        };
-        transition.finished.then(clear, clear);
-        transition.ready.catch(() => {});
-    };
-    const closeSquare = () => navigateSquare(false);
+    const navigate = useNavigate();
+    const openSquare = () => navigateStudyPage(navigate, '/square');
     const closeExtensionImport = () => {
         clearCustomExtensionDraft();
         setParams(previous => {
@@ -108,20 +76,6 @@ export const SubjectSelector = ({
         }, {replace:true});
         setShowUploadModal(false);
     };
-    const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
-    const changeBank = (id, added) => {
-        if (isGuest) { onRequireLogin(); return; }
-        const next = writeBankChoice(bankChoices, id, added);
-        try { localStorage.setItem('hf_my_banks_v1:' + currentUser.id, JSON.stringify(next)); } catch (err) { console.warn('题库列表保存失败', err); }
-        setBankChoices(next);
-    };
-    const [initialContribution,setInitialContribution]=useState('');
-    // 首页入口与广场根容器始终使用同一个 view-transition-name，由浏览器自动完成双向 Morph。
-    const openSquare = () => {
-        setInitialContribution('');
-        navigateSquare(true);
-    };
-    const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('local-transition');
@@ -348,9 +302,6 @@ export const SubjectSelector = ({
     const cardTile = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl';
     const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
 
-    // 独立路由的公开题库广场。
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} onTrialStart={onTrialStart} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
-
     return (
         <>
             <AppShell>
@@ -370,47 +321,21 @@ export const SubjectSelector = ({
                                     </div>
                                 ) : null}
                                 <div style={{'--i': 1}} className="flex items-center gap-3 sm:gap-4">
-                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
+                                    <Link to="/about" viewTransition aria-label="关于 Qbank" title="关于 Qbank" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
                                         <BookOpen size={26} className="sm:h-7 sm:w-7" aria-hidden="true"/>
-                                    </span>
+                                    </Link>
                                     <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <span className="text-[2rem] font-bold leading-[1.05] tracking-[-0.02em] text-slate-950 sm:text-5xl dark:text-slate-50">HFUT 刷题系统</span>
                                         <span title={`当前版本 v${CURRENT_APP_VERSION}`} className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">v{CURRENT_APP_VERSION}</span>
                                     </h1>
                                 </div>
                                 <p data-home-motto style={{'--i': 2}} className="max-w-2xl text-[17px] font-medium leading-snug text-slate-700 sm:text-xl dark:text-slate-200">{motto}</p>
-                                <NavBar floatingAfterAnchor leadActions={
-                    // 数据管理只在首页有完整的题库与进度数据，放在快捷工具第二排。
-                    <NavDataMenu dataMenu={{
-                        sync: () => onManualSync(),
-                        restore: () => onManualRestore(),
-                        exportData: onExport,
-                        importData: () => importInputRef.current?.click(),
-                        syncing: syncStatus === 'uploading',
-                        restoring: syncStatus === 'downloading',
-                        cloudSync: Boolean(currentUser?.privacy?.cloudSync),
-                    }}/>
-                } settingsItems={({ close }) => (
-                    <>
-                        <button type="button" role="menuitem" onClick={event => { close(); openModalFrom(event.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)); }} className={NAV_MENU_ITEM_CLASS}>
-                            <Settings size={16} aria-hidden="true"/><span>API 设置</span>
-                        </button>
-                        <button type="button" role="menuitem" onClick={() => { close(); handleRefresh(); }} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
-                            <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span>
-                        </button>
-                        <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
-                            {currentUser ? (
-                                <button type="button" role="menuitem" onClick={() => { close(); if (window.confirm('确定要退出当前账号登录吗？')) onLogout(); }} className={NAV_MENU_ITEM_CLASS + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}>
-                                    <LogOut size={16} aria-hidden="true"/><span>退出登录</span>
-                                </button>
-                            ) : (
-                                <button type="button" role="menuitem" onClick={() => { close(); onRequireLogin(); }} className={NAV_MENU_ITEM_CLASS}>
-                                    <LogIn size={16} aria-hidden="true"/><span>去登录</span>
-                                </button>
-                            )}
-                        </div>
-                    </>
-                )} />
+                                <PageNav floatingAfterAnchor leadActions={navLeadActions} navActions={{
+                                    ...navActions,
+                                    refresh: handleRefresh,
+                                    refreshing,
+                                    openApiSettings: element => openModalFrom(element, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)),
+                                }} />
 
                                 {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
                                 <div style={{'--i': 4}} className="stats-line -mx-4 flex w-[calc(100%+2rem)] flex-wrap gap-2 px-4 sm:mx-0 sm:w-full sm:px-0 xl:hidden">
@@ -569,7 +494,7 @@ export const SubjectSelector = ({
                                                 </button>
                                             )}
                                             {isCustom && currentUser && (
-                                                <button type="button" onClick={e => { e.stopPropagation(); setInitialContribution(subject.id); navigateSquare(true); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
+                                                <button type="button" onClick={e => { e.stopPropagation(); navigateStudyPage(navigate, '/square?subject=' + encodeURIComponent(subject.id)); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
                                                     <UploadCloud size={18} aria-hidden="true"/>
                                                 </button>
                                             )}

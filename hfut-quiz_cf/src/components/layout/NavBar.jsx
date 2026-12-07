@@ -1,7 +1,8 @@
 import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, Info, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { navigateStudyPage } from '../../utils/studyNavigation.js';
+import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
@@ -9,12 +10,12 @@ import { useNavActions } from './NavActionsContext.jsx';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
 
 export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
-// 导航页签：手机上用更短的写法，保证单行排下。
+// 导航页签：宽窄屏共用同一标签，窄屏通过间距适配。
 const TABS = [
-  { to: '#/', label: '题库', icon: BookOpen },
+  { to: '#/', label: '首页', icon: House },
+  { to: '#/square', label: '题库', icon: BookOpen },
   { to: '#/report', label: '数据', icon: Database },
   { to: '#/account', label: '账号', icon: KeyRound },
-  { to: '#/about', label: '关于', icon: Info },
 ];
 
 const HOME_ICON_BUTTON = 'qb-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm outline-none transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300';
@@ -79,9 +80,10 @@ function useNavPlacement(anchorRef, threshold = 100) {
   return placement;
 }
 
-function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
+export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
   // 首页本身就是题库入口，因此第一排只保留数据、账号、关于。
   const homeTabs = TABS.filter(tab => tab.to !== '#/');
+  const navigate = useNavigate();
   const compactLeadActions = isValidElement(leadActions)
     ? cloneElement(leadActions, { compact: true })
     : leadActions;
@@ -96,6 +98,7 @@ function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
                 key={tab.to}
                 to={tab.to.replace(/^#/, '')}
                 viewTransition
+                onClick={event => { if (tab.to === '#/square' && isPlainClick(event)) { event.preventDefault(); navigateStudyPage(navigate, '/square'); } }}
                 className={cn(
                   'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
                   'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
@@ -117,9 +120,14 @@ function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
   );
 }
 
-function NavTabs() {
+function isPlainClick(event) {
+  return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
+}
+
+function NavTabs({ activeTab, onHome }) {
   const { pathname } = useLocation();
-  const active = `#${pathname === '/' ? '/' : pathname}`;
+  const navigate = useNavigate();
+  const active = '#' + (activeTab || pathname);
   return (
     <nav aria-label="主导航" className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
       {TABS.map((tab) => {
@@ -130,6 +138,16 @@ function NavTabs() {
             to={tab.to.replace(/^#/, '')}
             // 页面之间用视图过渡衔接：旧的淡出、新的淡入并轻微上移，不再硬切闪一下。
             viewTransition
+            onClick={event => {
+              if (!isPlainClick(event)) return;
+              if (tab.to === '#/' && onHome && pathname === '/') {
+                event.preventDefault();
+                onHome();
+              } else if ((pathname === '/square' && tab.to === '#/') || (pathname === '/' && tab.to === '#/square')) {
+                event.preventDefault();
+                navigateStudyPage(navigate, tab.to.slice(1));
+              }
+            }}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
               'inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
@@ -138,8 +156,7 @@ function NavTabs() {
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',
             )}
           >
-            <span className="sm:hidden">{tab.short || tab.label}</span>
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span>{tab.label}</span>
           </Link>
         );
       })}
@@ -175,7 +192,7 @@ function NavThemeMenu({ compact = false }) {
   return <ThemeToggleButton mode={mode} onChange={change} compact={compact} />;
 }
 
-// 数据管理下拉：云端备份、云端恢复、导出、导入。只在提供数据的页面（首页）显示。
+// 数据管理下拉：云端备份、云端恢复、导出、导入。仅在有完整学习数据的页面显示。
 export function NavDataMenu({ dataMenu, compact = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -224,7 +241,9 @@ export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center g
 // 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
 function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = false }) {
   const nav = useNavActions();
+  const { pathname, search } = useLocation();
   const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [pathname, search]);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   useEffect(() => {
@@ -267,8 +286,8 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = 
             </button>
           )}
           {nav?.refresh && (
-            <button type="button" role="menuitem" onClick={() => { close(); nav.refresh(); }} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
-              <RefreshCw size={16} aria-hidden="true" /><span>强制刷新</span>
+            <button type="button" role="menuitem" onClick={() => { close(); nav.refresh(); }} disabled={nav.refreshing} aria-busy={nav.refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
+              <RefreshCw size={16} aria-hidden="true" className={nav.refreshing ? 'animate-spin' : undefined} /><span>{nav.refreshing ? '正在更新…' : '强制刷新'}</span>
             </button>
           )}
           {extraItems}
@@ -334,7 +353,7 @@ function NavStandardActions({ settingsItems, compact = false }) {
 
 /**
  * 全局导航栏：所有页面显示同一组页签与同一组右侧入口，页面切换时导航栏不变。
- * - 详情页在桌面端把返回键与标题追加在页签之后；手机端隐藏页签，用返回键回退。
+ * - 详情页始终保留主导航；窄屏把课程标题和返回操作移入页面内容。
  * - 右侧高频入口始终外露；主题与 GitHub 根据屏幕宽度自适应外露或收进设置菜单，settingsItems 追加页面专属操作。
  */
 // 导航栏渲染到 body 下的挂载点：#root 是滚动容器，放在它内部的背景模糊取不到页面内容。
@@ -352,61 +371,54 @@ function NavPortal({ children }) {
   return host ? createPortal(children, host) : null;
 }
 
-export function NavBar({ floatingAfterAnchor = false, ...props }) {
-  const anchorRef = useRef(null);
-  return (
-    <>
-      {floatingAfterAnchor && <HomeNavButtons anchorRef={anchorRef} leadActions={props.leadActions} actions={props.actions} settingsItems={props.settingsItems} />}
-      <NavPortal>
-        <NavBarContent {...props} anchorRef={floatingAfterAnchor ? anchorRef : null} />
-      </NavPortal>
-    </>
-  );
+export function NavBar({ anchorRef = null, ...props }) {
+  return <NavPortal><NavBarContent {...props} anchorRef={anchorRef} /></NavPortal>;
 }
 
-function NavBarContent({ title, back, actions, leadActions, settingsItems, brandMeta, anchorRef }) {
+function NavBarContent({ title, back, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
   const placement = useNavPlacement(anchorRef);
   const scrolled = placement.floating;
   const isDetail = Boolean(back || title);
-  const navStyle = anchorRef ? {
+  const navStyle = hidden ? { display: 'none' } : anchorRef ? {
     '--app-nav-top': `${placement.top ?? 0}px`,
     visibility: placement.ready && placement.floating ? 'visible' : 'hidden',
   } : undefined;
   return (
-    <header data-app-nav data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')} style={navStyle}>
+    <header data-app-nav data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')} style={navStyle}>
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
         {/* 左侧品牌与主导航独立成块；题库首页在品牌下方展示欢迎语和版本号。 */}
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
-            <a
-              href="#/"
-              aria-label="返回首页"
-              onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+            <Link
+              to="/about"
+              viewTransition
+              aria-label="关于 Qbank"
+              title="关于 Qbank"
               className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
                 <BookOpen size={16} aria-hidden="true" />
               </span>
               <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
-            </a>
+            </Link>
             {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
           </div>
 
-          {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
-          <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex flex-1 items-center md:flex-none'}>
-            <NavTabs />
+          {/* 所有普通页面保留四个主导航页签。 */}
+          <div className="min-w-0 flex flex-1 items-center md:flex-none">
+            <NavTabs activeTab={activeTab} onHome={onHome} />
           </div>
 
           {isDetail && (back || title) && (
             <>
-              <ChevronRight size={14} className="hidden shrink-0 text-slate-400 md:block dark:text-slate-500" aria-hidden="true" />
+              <ChevronRight size={14} className="hidden shrink-0 text-slate-400 lg:block dark:text-slate-500" aria-hidden="true" />
               {back ? (
-                <button type="button" onClick={back.onClick} className={CRUMB_BUTTON}>
+                <button type="button" onClick={back.onClick} className={CRUMB_BUTTON + ' hidden lg:inline-flex'}>
                   <ChevronLeft size={16} aria-hidden="true" />
                   {back.label}
                 </button>
               ) : (
-                <div className="flex min-w-0 items-center gap-2">{title}</div>
+                <div className="hidden min-w-0 items-center gap-2 lg:flex">{title}</div>
               )}
             </>
           )}

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { NavActionsProvider } from './NavActionsContext.jsx';
 import { forceAppReload } from '../../utils/appUpdate.js';
 import { api } from '../../api.js';
@@ -10,6 +11,7 @@ const ApiSettingsModal = lazy(() => import('../../ApiSettingsModal.jsx'));
  * 题库相关的数据管理只在首页可用，这里不显示。
  */
 export function StandaloneNavActions({ children }) {
+  const navigate = useNavigate();
   const [user, setUser] = useState(() => api.getCurrentUser());
   const [showApiSettings, setShowApiSettings] = useState(false);
   useEffect(() => {
@@ -26,10 +28,10 @@ export function StandaloneNavActions({ children }) {
     openApiSettings: () => setShowApiSettings(true),
     account: {
       user,
-      login: () => { window.location.hash = '#/'; },
-      logout: () => { api.logout(); setUser(null); window.location.hash = '#/'; },
+      login: () => navigate('/?login=1'),
+      logout: () => { if (!window.confirm('确定要退出当前账号登录吗？')) return; api.logout(); setUser(null); navigate('/'); },
     },
-  }), [user]);
+  }), [user, navigate]);
   return (
     <NavActionsProvider value={value}>
       {children}

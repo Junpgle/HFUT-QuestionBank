@@ -12,9 +12,10 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     // 预先标记考前提醒为已读，避免弹窗遮挡后续操作。
     await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));localStorage.setItem('qbank_exam_reminder_dismissed','1');});
     await page.route('https://worker.junpgle.me/api/**',async route=>{
-        const req=route.request();
+        const req=route.request(),path=new URL(req.url()).pathname;
         const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+        if(path==='/api/SystemConfig')return route.fulfill({json:{success:true,value:'0.0.0'},headers});
         const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:cloudSync?'cloud':null,cloudSync,shareStats:cloudSync,state:'accepted'};
         await route.fulfill({json:{success:true,...privacy,privacy},headers});
     });
@@ -34,8 +35,8 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
 
     await expect(buttonGroup).toBeVisible();
     await expect(buttons).toHaveCount(3);
-    await expect(buttons).toHaveText(['数据','账号','关于']);
-    await expect(buttonGroup.getByRole('link',{name:'题库'})).toHaveCount(0);
+    await expect(buttons).toHaveText(['题库','数据','账号']);
+    await expect(buttonGroup.getByRole('link',{name:'题库'})).toHaveAttribute('href','#/square');
     await expect(navBar).toBeHidden();
     const homeActions=page.locator('[data-home-nav-actions]');
     await expect(homeActions).toBeVisible();
@@ -201,7 +202,7 @@ test('题库广场支持搜索筛选与添加到首页，添加结果在首页�
     const addedLabel=await addButton.getAttribute('aria-label');
     await addButton.click();
     await expect(page.getByRole('button',{name:addedLabel.replace('添加到首页：','移出首页：')})).toBeVisible();
-    await page.getByRole('button',{name:'返回首页',exact:true}).click();
+    await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
     await expect(page.locator('[data-home-grid]')).toBeVisible();
     await expect(homeCards).toHaveCount(initialCount+1);
     await page.reload();
@@ -349,7 +350,7 @@ test('首页题库广场入口可打开完整广场和私有题库管理', async
     await page.getByRole('button',{name:'题库广场',exact:true}).click();
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
     await expect(page.getByRole('heading',{name:'私有题库',exact:true})).toBeVisible();
-    expect(new URL(page.url()).hash).toContain('view=bank-square');
+    expect(new URL(page.url()).hash).toContain('/square');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
@@ -416,7 +417,7 @@ test('首页与题库广场通过共享容器双向 Morph 过渡', async ({page}
     expect(opening.old.some(item => item.tagName === 'BUTTON' && item.isTrigger)).toBeTruthy();
     expect(opening.next.some(item => item.tagName === 'MAIN')).toBeTruthy();
 
-    await page.getByRole('button', {name: '返回首页', exact: true}).click();
+    await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
     await expect(trigger).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.__qbankViewTransitions.length)).toBe(2);
 
@@ -451,10 +452,39 @@ test('首页自定义题库投稿入口跳转题库广场，分享管理区不�
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
     await expect(layout).toBeVisible();
     await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeVisible();
-    expect(new URL(page.url()).hash).toContain('view=bank-square');
+    expect(new URL(page.url()).hash).toContain('/square');
 
     await page.getByRole('dialog',{name:'贡献题库'}).getByRole('button',{name:'关闭贡献题库'}).click();
     await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeHidden();
-    await page.getByRole('button',{name:'返回首页',exact:true}).click();
+    await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
     await expect(layout).toHaveCount(0);
+});
+
+test('全局导航在普通路由间保留同一 DOM 节点，品牌进入关于，旧广场链接兼容', async ({page}) => {
+    await page.setViewportSize({width:1440,height:900});
+    await mockSignedInApi(page);
+    await page.goto('http://127.0.0.1:4175/#/report');
+    await expect(page.getByRole('heading',{name:'学习数据报表'})).toBeVisible();
+    const nav=page.locator('[data-app-nav]');
+    await expect(nav).toBeVisible();
+    await nav.evaluate(el => { el.dataset.mountProbe='same-node'; });
+    await expect(nav.getByRole('navigation',{name:'主导航'}).getByRole('link')).toHaveText(['首页','题库','数据','账号']);
+    await nav.getByRole('link',{name:'题库',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await expect(nav.getByRole('link',{name:'题库',exact:true})).toHaveAttribute('aria-current','page');
+    await nav.getByRole('link',{name:'账号',exact:true}).click();
+    await expect(page).toHaveURL(/#\/account/);
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await nav.getByRole('link',{name:'关于 Qbank'}).click();
+    await expect(page).toHaveURL(/#\/about/);
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
+    await nav.getByRole('link',{name:'首页',exact:true}).click();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await page.goto('http://127.0.0.1:4175/#/?view=bank-square');
+    await expect(page).toHaveURL(/#\/square$/);
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    await expect(page.locator('[data-app-nav]')).toHaveCount(1);
 });

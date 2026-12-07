@@ -3196,9 +3196,45 @@ function App() {
         }
         return [];
     };
+    const appendHistoryEntry=entry=>{
+        if(activeTrialSubject){
+            const safe={
+                id:String(entry.id||crypto.randomUUID()).slice(0,80),
+                questionId:entry.questionId,
+                action:entry.action==='memorize'?'memorize':'answer',
+                ...(typeof entry.isCorrect==='boolean'?{isCorrect:entry.isCorrect}:{}),
+                ...(typeof entry.source==='string'?{source:entry.source.slice(0,32)}:{}),
+                timestamp:entry.timestamp||new Date().toISOString()
+            };
+            updateTrialProgress(prev=>({...prev,history:[safe,...(prev.history||[])].slice(0,500)}));
+            return;
+        }
+        setHistory(prev=>[entry,...prev]);
+    };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
         if (!isCorrect) wrongGuide.showOnce();
+        if(activeTrialSubject){
+            setAnswerResults(prev=>({...prev,[questionId]:isCorrect?'correct':'wrong'}));
+            updateTrialProgress(prev=>{
+                const answers={...(prev.answers||{}),[questionId]:isCorrect?'right':'wrong'};
+                const wrong=new Set(prev.wrong||[]),mastered=new Set(prev.mastered||[]),correctStreaks={...(prev.correctStreaks||{})};
+                if(isCorrect){
+                    wrong.delete(questionId);
+                    if(masteryEligible&&countMastered){
+                        const nextCount=(correctStreaks[questionId]||0)+1;
+                        correctStreaks[questionId]=nextCount;
+                        if(nextCount>=masterThreshold)mastered.add(questionId);
+                    }
+                }else if(masteryEligible){
+                    wrong.add(questionId);mastered.delete(questionId);delete correctStreaks[questionId];
+                }else{
+                    wrong.add(questionId);
+                }
+                return {...prev,answers,wrong:[...wrong],mastered:[...mastered],correctStreaks};
+            });
+            return;
+        }
         // Source-conflict questions do not feed automatic memory/mastery evidence.
         if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));

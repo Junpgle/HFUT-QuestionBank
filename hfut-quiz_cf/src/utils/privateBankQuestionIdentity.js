@@ -207,3 +207,24 @@ export function privateBankAnswerChangedQuestionIds(questions,seenVersion){
     .filter(question=>typeof question?.id==='string'&&Number(question.answerChangedAtVersion||1)>previousVersion)
     .map(question=>question.id));
 }
+
+export function getPrivateBankAnswerRevisionResets(questions,history,seenVersion){
+  const candidateIds=privateBankAnswerChangedQuestionIds(questions,seenVersion);
+  const questionsById=new Map((Array.isArray(questions)?questions:[]).map(question=>[question.id,question]));
+  const historyAfterRevision=(Array.isArray(history)?history:[]).filter(item=>{
+    if(!item||!['answer','memorize'].includes(item.action)||typeof item.questionId!=='string')return false;
+    const requiredVersion=Number(questionsById.get(item.questionId)?.answerChangedAtVersion||1);
+    const recordedVersion=Number(item.answerRevisionVersion);
+    return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
+  });
+  const answeredAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='answer').map(item=>item.questionId));
+  const masteryEvidenceAfterCorrection=new Set(historyAfterRevision
+    .filter(item=>item.action==='answer'&&item.countMastered!==false)
+    .map(item=>item.questionId));
+  const memorizedAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='memorize').map(item=>item.questionId));
+  return {
+    resetWrongIds:new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id))),
+    resetMasteryIds:new Set([...candidateIds].filter(id=>questionsById.get(id)?.masteryEligible===false||!masteryEvidenceAfterCorrection.has(id))),
+    resetMemorizedIds:new Set([...candidateIds].filter(id=>!memorizedAfterCorrection.has(id)))
+  };
+}

@@ -699,14 +699,41 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
         padding: 4px 2px;
     }
 }
-/* 题库主页三段式导航：全站导航和工具宽度独立，题库名可收缩，不撑开左右胶囊。 */
+/* 题库主页三段式导航共享几何尺寸：外层 52px，内层 44px，3px 内距 + 1px 描边。 */
+:root {
+    --qbank-bank-nav-control: 44px;
+    --qbank-bank-nav-inset: 3px;
+    --qbank-bank-nav-height: calc(var(--qbank-bank-nav-control) + 2 * (var(--qbank-bank-nav-inset) + 1px));
+    --qbank-bank-nav-offset: calc(8px + var(--qbank-bank-nav-height));
+}
+#app-nav-host:has(.app-nav--with-bank) { height: var(--qbank-bank-nav-offset); }
+.app-nav--with-bank > .app-container,
+.app-nav--with-bank .app-nav-block { height: var(--qbank-bank-nav-height); }
+.app-nav--with-bank .app-nav-block {
+    border-radius: calc(var(--qbank-bank-nav-height) / 2);
+    padding: var(--qbank-bank-nav-inset);
+}
 .app-nav--with-bank .app-nav-primary { flex: 0 0 auto; }
+.app-nav--with-bank .app-nav-brand > a,
+.app-nav--with-bank .app-nav-tabs [aria-label='主导航'] > a,
+.app-nav--with-bank .app-nav-bank > button,
+.app-nav--with-bank .app-nav-bank-toggle,
+.app-nav--with-bank .app-nav-tools > :is(button, a),
+.app-nav--with-bank .app-nav-tools > div > button {
+    height: var(--qbank-bank-nav-control);
+    border-radius: calc(var(--qbank-bank-nav-control) / 2);
+}
+.app-nav--with-bank .app-nav-bank-toggle,
+.app-nav--with-bank .app-nav-tools > :is(button, a),
+.app-nav--with-bank .app-nav-tools > div > button {
+    width: var(--qbank-bank-nav-control);
+}
+.app-nav--with-bank .app-nav-brand > a { padding-inline: .5rem; }
 .app-nav--with-bank .app-nav-bank {
     flex: 0 1 auto;
     min-width: 0;
     max-width: min(26rem, 40%);
     margin-inline: auto;
-    padding: 4px;
     animation: app-nav-bank-enter .2s ease-out both;
 }
 .app-nav--with-bank .app-nav-tools { margin-left: 0; }
@@ -719,11 +746,11 @@ html.dark .app-nav--with-bank[data-scrolled='false'] .app-nav-block {
     border-color: rgb(255 255 255 / .09);
 }
 body:has(.app-nav--with-bank) #root .dashboard-viewport {
-    padding-top: calc(54px + .75rem);
+    padding-top: calc(var(--qbank-bank-nav-offset) + .75rem);
 }
 @keyframes app-nav-bank-enter {
-    from { opacity: 0; transform: translateY(-3px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .app-nav-bank { animation: none; }
@@ -736,19 +763,16 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
     }
     .app-nav--with-bank .app-nav-primary {
         flex: 0 0 auto;
-        padding: 0 2px;
     }
     .app-nav--with-bank .app-nav-primary > .app-nav-brand,
     .app-nav--with-bank .app-nav-primary > .app-nav-tabs { display: none; }
     .app-nav--with-bank .app-nav-bank-compact { display: block; }
-    .app-nav--with-bank .app-nav-bank-toggle { width: 40px; height: 40px; }
-    .app-nav--with-bank .app-nav-bank {
+     .app-nav--with-bank .app-nav-bank {
         flex: 1 1 auto;
         max-width: 26rem;
-        padding: 2px;
     }
     .app-nav--with-bank .app-nav-bank > button { padding-inline: .5rem; gap: .375rem; }
-    .app-nav--with-bank .app-nav-tools { padding-inline: 2px; gap: 0; }
+    .app-nav--with-bank .app-nav-tools { gap: 0; }
     .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
 }
 @media (max-width: 479px) {

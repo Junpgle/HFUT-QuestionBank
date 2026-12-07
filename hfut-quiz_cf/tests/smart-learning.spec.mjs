@@ -693,7 +693,7 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(bank.getByRole('button',{name:'切换题库：测试课程完整名称'})).toBeVisible();
-  for(const width of [320,390,768]){
+  for(const width of [320,390,768,900,1280]){
     await page.setViewportSize({width,height:844});
     const primary=await header.locator('.app-nav-primary').boundingBox();
     const middle=await bank.boundingBox();
@@ -703,7 +703,16 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
     expect(primary.x+primary.width).toBeLessThanOrEqual(middle.x);
     expect(middle.x+middle.width).toBeLessThanOrEqual(tools.x);
     expect(tools.x+tools.width).toBeLessThanOrEqual(width);
+    const geometry=await header.locator('.app-nav-block').evaluateAll(nodes=>nodes.map(el=>{
+      const style=getComputedStyle(el);
+      return {height:el.getBoundingClientRect().height,radius:style.borderTopLeftRadius,padding:style.paddingTop};
+    }));
+    expect(geometry).toEqual(Array(3).fill({height:52,radius:'26px',padding:'3px'}));
+    const controls=await header.locator('.app-nav-bank > button, .app-nav-bank-toggle, .app-nav-tabs nav > a, .app-nav-tools > button, .app-nav-tools > a, .app-nav-tools > div > button').evaluateAll(nodes=>nodes.filter(el=>el.getClientRects().length).map(el=>({height:el.getBoundingClientRect().height,radius:getComputedStyle(el).borderTopLeftRadius})));
+    expect(controls.length).toBeGreaterThan(2);
+    expect(controls.every(control=>control.height===44&&control.radius==='22px')).toBeTruthy();
   }
+  await page.setViewportSize({width:768,height:844});
   await toggle.click();
   const menu=header.locator('#compact-bank-navigation');
   await expect(menu.getByRole('link',{name:'首页',exact:true})).toBeVisible();

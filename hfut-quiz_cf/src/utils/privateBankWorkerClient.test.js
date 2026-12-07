@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createPrivateBankWorker} from './privateBankWorkerClient.js';
+import {toPrivateQuestionReference} from './privateBankReferences.js';
 
 const OriginalWorker=globalThis.Worker;
 class MockWorker{
@@ -32,9 +33,6 @@ test('private bank client routes read, decrypt and question operations through a
   const question=await client.getQuestion('PRV-bank-a-Q1');
   assert.equal(question.operation,'getQuestion');
   assert.equal(worker.messages[2].payload.questionId,'PRV-bank-a-Q1');
-  const summaries=await client.getQuestionSummaries(['PRV-bank-a-Q1']);
-  assert.equal(summaries.operation,'getQuestionSummaries');
-  assert.deepEqual(worker.messages[3].payload.questionIds,['PRV-bank-a-Q1']);
   client.dispose();
   assert.equal(worker.terminated,true);
 });
@@ -48,19 +46,21 @@ test('disposing the private Worker rejects pending calls and prevents reuse',asy
 });
 
 test('private question plaintext is owned by the Worker and not the App bank state',async()=>{
-  const [app,worker,browse,smart]=await Promise.all([
+  const [app,worker,browse,smart,client,searchPanel,compare,lazyQuestion,copyProtection]=await Promise.all([
     readFile(new URL('../App.jsx',import.meta.url),'utf8'),
     readFile(new URL('./privateBank.worker.js',import.meta.url),'utf8'),
     readFile(new URL('../components/QuestionBankBrowse.jsx',import.meta.url),'utf8'),
-    readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8')
+    readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8'),
+    readFile(new URL('./privateBankWorkerClient.js',import.meta.url),'utf8'),
+    readFile(new URL('../components/DashboardSearchPanel.jsx',import.meta.url),'utf8'),
+    readFile(new URL('../components/QuestionCompare.jsx',import.meta.url),'utf8'),
+    readFile(new URL('./useLazyPrivateQuestion.js',import.meta.url),'utf8'),
+    readFile(new URL('./privateQuestionCopy.js',import.meta.url),'utf8')
   ]);
   assert.match(worker,/createPrivateBankReadSession/);
   assert.match(worker,/session\.decrypt\(payload\.response\)/);
   assert.match(worker,/searchQuestionBank/);
   assert.match(worker,/groupSimilarQuestions/);
-  const summaryHandler=worker.slice(worker.indexOf("if(type==='getQuestionSummaries')"),worker.indexOf("if(type==='selectQuiz')"));
-  assert.match(summaryHandler,/question:question\.question/);
-  assert.doesNotMatch(summaryHandler,/options:|answer:|explanation:/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
   assert.match(app,/完整明文仅驻留独立 Worker/);
@@ -80,6 +80,29 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(browseHandler,/id:row\.q\.id/);
   assert.doesNotMatch(browseHandler,/question:q\.question|options:q\.options|explanation:q\.explanation/);
   assert.match(smart,/privateBankSummary\?\.questions/);
+  const searchHandler=worker.slice(worker.indexOf("if(type==='search')"),worker.indexOf("if(type==='related')"));
+  const relatedHandler=worker.slice(worker.indexOf("if(type==='related')"),worker.indexOf("if(type==='browse')"));
+  assert.match(searchHandler,/return results\.map\(reference\)/);
+  assert.match(relatedHandler,/question:reference\(question\)/);
+  assert.doesNotMatch(worker,/if\(type==='getQuestions'\)|if\(type==='getQuestionSummaries'\)/);
+  assert.doesNotMatch(client,/getQuestions:|getQuestionSummaries:/);
+  assert.match(searchPanel,/useLazyPrivateQuestion/);
+  assert.match(searchPanel,/blockPrivateQuestionCopy/);
+  assert.match(compare,/useLazyPrivateQuestion/);
+  assert.match(compare,/blockPrivateQuestionCopy/);
+  assert.match(smart,/useLazyPrivateQuestion/);
+  assert.doesNotMatch(smart,/getQuestions\(/);
+  assert.match(lazyQuestion,/provider\.getQuestion\(questionId\)/);
+  assert.match(lazyQuestion,/IntersectionObserver/);
+  assert.match(copyProtection,/clipboardData\?\.setData\('text\\/plain',noise\)/);
+});
+
+
+test('private question references never expose question plaintext',()=>{
+  const question={id:'PRV-bank-a-Q1',type:'single',category:'第一章',lectureId:1,masteryEligible:true,question:'完整题干不应离开 Worker',options:['选项A','选项B'],rawAnswer:[0],explanation:'完整解析不应离开 Worker',memoryKeywords:['关键词']};
+  const reference=toPrivateQuestionReference(question,true);
+  assert.deepEqual(reference,{id:question.id,type:question.type,category:question.category,lectureId:question.lectureId,masteryEligible:true,validForCram:true});
+  for(const field of ['question','options','rawAnswer','explanation','memoryKeywords'])assert.equal(Object.hasOwn(reference,field),false);
 });
 
 test.after(()=>{

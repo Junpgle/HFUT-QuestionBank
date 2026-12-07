@@ -63,9 +63,10 @@ function useNavPlacement(anchorRef, threshold = 100) {
     viewport.addEventListener('scroll', scheduleMeasure, { passive: true });
     window.addEventListener('resize', scheduleMeasure);
     let observer;
-    if (anchorRef?.current && typeof ResizeObserver !== 'undefined') {
+    if (anchorRef?.current?.parentElement && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(scheduleMeasure);
-      observer.observe(anchorRef.current);
+      // Hero 内容高度变化时也重新测量，避免按钮组位置改变后吸顶时机滞后。
+      observer.observe(anchorRef.current.parentElement);
     }
     return () => {
       viewport.removeEventListener('scroll', scheduleMeasure);

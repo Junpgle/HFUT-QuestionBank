@@ -23,7 +23,8 @@ test('试用指纹最多30题，只有稳定的哈希，不包含题目文本',a
 
 test('试用进度只保存在本机并按题库 ID 隔离',()=>{
   const values=new Map();
-  globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))}});
   const key='qbank-private-trial-progress:alpha:guest';
   values.set(key,JSON.stringify({'PRV-alpha-Q1':'wrong','PRV-other-Q1':'right','invalid':'wrong'}));
   const migrated=readPrivateBankTrialProgress('alpha',null);
@@ -41,4 +42,5 @@ test('试用进度只保存在本机并按题库 ID 隔离',()=>{
   assert.equal(saved.history[0].questionTitle,undefined);
   assert.deepEqual(readPrivateBankTrialProgress('alpha',null),saved);
   assert.deepEqual(readPrivateBankTrialProgress('beta',null),emptyPrivateBankTrialProgress());
+  if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;
 });

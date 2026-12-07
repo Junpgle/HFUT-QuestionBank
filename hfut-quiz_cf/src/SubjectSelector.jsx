@@ -415,6 +415,37 @@ export const SubjectSelector = ({
                     </>
                 )} />
 
+                                {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
+                                <div style={{'--i': 4}} className="stats-line -mx-4 flex w-[calc(100%+2rem)] flex-wrap gap-2 px-4 sm:mx-0 sm:w-full sm:px-0 xl:hidden">
+                                    {homeStats.map(({icon:Icon,label,value,title})=>(
+                                        <span key={label} title={title} className={pillClass}>
+                                            <Icon size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                            <span>{label}：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                        </span>
+                                    ))}
+                                    <a href="#/report" title="查看每日学习时长" className={pillClass}>
+                                        <Clock size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                        <span>今日学习：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                    </a>
+                                </div>
+                            </div>
+                            {/* 宽屏：统计信息竖排在标题右侧 */}
+                            <div style={{'--i': 4}} className="hidden shrink-0 flex-col gap-2 xl:flex">
+                                {homeStats.map(({icon:Icon,label,value,title})=>(
+                                    <span key={label} title={title} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                        <Icon size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                        <span>{label}：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                    </span>
+                                ))}
+                                <a href="#/report" title="查看每日学习时长" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300">
+                                    <Clock size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                    <span>今日学习：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                </a>
+                            </div>
+                            </div>
+                        </div>
+                    </section>
+
                     {/* 提醒与通知：考前提醒改为进入页面时的弹窗，这里只放其余通知。 */}
                     <div className="app-container mt-0 flex flex-col gap-3 sm:mt-4 xl:flex-row xl:items-stretch">
                         <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
@@ -631,36 +662,7 @@ export const SubjectSelector = ({
                 </main>
             </AppShell>
             <ExamUpdateReminder open={showExamReminder} onClose={() => setShowExamReminder(false)}/>
-                                {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
-                                <div style={{'--i': 4}} className="stats-line -mx-4 flex w-[calc(100%+2rem)] flex-wrap gap-2 px-4 sm:mx-0 sm:w-full sm:px-0 xl:hidden">
-                                    {homeStats.map(({icon:Icon,label,value,title})=>(
-                                        <span key={label} title={title} className={pillClass}>
-                                            <Icon size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                            <span>{label}：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
-                                        </span>
-                                    ))}
-                                    <a href="#/report" title="查看每日学习时长" className={pillClass}>
-                                        <Clock size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                        <span>今日学习：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
-                                    </a>
-                                </div>
-                            </div>
-                            {/* 宽屏：统计信息竖排在标题右侧 */}
-                            <div style={{'--i': 4}} className="hidden shrink-0 flex-col gap-2 xl:flex">
-                                {homeStats.map(({icon:Icon,label,value,title})=>(
-                                    <span key={label} title={title} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                                        <Icon size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                        <span>{label}：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
-                                    </span>
-                                ))}
-                                <a href="#/report" title="查看每日学习时长" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300">
-                                    <Clock size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                    <span>今日学习：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
-                                </a>
-                            </div>
-                            </div>
-                        </div>
-                    </section>
+
 
                     
             {/* 未登录时点击内置题库的提示：直接引导登录，不常驻在页面上。 */}

@@ -74,38 +74,32 @@ export const SubjectSelector = ({
     const fromExtensionImport = params.get('import') === 'extension';
     // 独立路由 /?view=bank-square：直接渲染公开题库广场，与首页的投稿入口共用同一套组件。
     const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
-    const squareTransitionName = 'card-bank-square';
-    const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const updateSquareRoute = (open) => setParams(previous => {
-        const next = new URLSearchParams(previous);
-        if (open) next.set('view', 'bank-square');
-        else {
-            next.delete('view');
-            next.delete('contribute');
-        }
-        return next;
-    }, { replace: !open });
-
-    // 返回时让完整广场容器 Morph 回首页的题库广场入口。
-    const closeSquare = (event) => {
-        const update = () => updateSquareRoute(false);
-        // 只有用户点击“返回首页”时才做反向 Morph；解锁后自动返回等程序化导航直接切换，避免与后续页面跳转抢占过渡。
-        if (!event?.currentTarget || !document.startViewTransition || prefersReducedMotion()) {
+    const squareTransitionRef = useRef(null);
+    const navigateSquare = (opening) => {
+        if (squareTransitionRef.current) return;
+        // React Router 必须使用自己的 flushSync 导航选项，确保新页面在 View Transition 新快照前提交。
+        const update = () => setParams(previous => {
+            const next = new URLSearchParams(previous);
+            if (opening) next.set('view', 'bank-square');
+            else {
+                next.delete('view');
+                next.delete('contribute');
+            }
+            return next;
+        }, { replace: !opening, flushSync: true });
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             update();
             return;
         }
-        document.documentElement.classList.add('local-transition');
-        const transition = document.startViewTransition(() => {
-            flushSync(update);
-            const trigger = document.querySelector('[data-bank-square-trigger]');
-            if (trigger) trigger.style.viewTransitionName = squareTransitionName;
-        });
-        transition.finished.catch(() => {}).finally(() => {
-            const trigger = document.querySelector('[data-bank-square-trigger]');
-            if (trigger) trigger.style.viewTransitionName = '';
-            document.documentElement.classList.remove('local-transition');
-        });
+        const transition = document.startViewTransition(update);
+        squareTransitionRef.current = transition;
+        const clear = () => {
+            if (squareTransitionRef.current === transition) squareTransitionRef.current = null;
+        };
+        transition.finished.then(clear, clear);
+        transition.ready.catch(() => {});
     };
+    const closeSquare = () => navigateSquare(false);
     // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
     const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
@@ -125,29 +119,10 @@ export const SubjectSelector = ({
         setBankChoices(next);
     };
     const [initialContribution,setInitialContribution]=useState('');
-    // 点击入口时以按钮为起点，Morph 展开到题库广场的完整容器。
-    const openSquare = (event) => {
-        const trigger = event?.currentTarget;
-        const update = () => {
-            setInitialContribution('');
-            updateSquareRoute(true);
-        };
-        if (!trigger || !document.startViewTransition || prefersReducedMotion()) {
-            update();
-            return;
-        }
-        document.documentElement.classList.add('local-transition');
-        trigger.style.viewTransitionName = squareTransitionName;
-        const transition = document.startViewTransition(() => {
-            flushSync(() => {
-                trigger.style.viewTransitionName = '';
-                update();
-            });
-        });
-        transition.finished.catch(() => {}).finally(() => {
-            trigger.style.viewTransitionName = '';
-            document.documentElement.classList.remove('local-transition');
-        });
+    // 首页入口与广场根容器始终使用同一个 view-transition-name，由浏览器自动完成双向 Morph。
+    const openSquare = () => {
+        setInitialContribution('');
+        navigateSquare(true);
     };
     const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
     const runLocalTransition = (callback) => {
@@ -486,7 +461,7 @@ export const SubjectSelector = ({
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
                     <section className="app-container pb-10 pt-4 sm:pt-6">
                         <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-wrap lg:items-center lg:justify-end">
-                            <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" title="浏览公开题库、私有题库与投稿管理">
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" style={{ viewTransitionName: 'card-bank-square' }} title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场
                             </Button>
                             <Button size="md" variant="secondary" className="w-full lg:w-auto" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>

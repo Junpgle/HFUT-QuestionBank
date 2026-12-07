@@ -20,8 +20,18 @@ function createPageChromeStore() {
   return {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     getSnapshot: () => snapshot,
-    publish(owner, routeKey, props) { snapshot = { owner, routeKey, props }; notify(); },
-    clear(owner) { if (snapshot?.owner === owner) { snapshot = null; notify(); } },
+    publish(owner, props) { snapshot = { owner, props }; notify(); },
+    clear(owner) {
+      if (snapshot?.owner !== owner) return;
+      const previous = snapshot;
+      // PageNav 通常会在同一次 React 提交中由新页面接手。延后清理到微任务，
+      // 让新 owner 有机会先发布，避免全局顶栏短暂退回默认状态再重新出现。
+      Promise.resolve().then(() => {
+        if (snapshot !== previous) return;
+        snapshot = null;
+        notify();
+      });
+    },
   };
 }
 const PageChromeContext = createContext(null);
@@ -31,20 +41,19 @@ export function useHasPageChrome() {
 }
 function usePageChrome() {
   const store = useContext(PageChromeContext);
-  const { key } = useLocation();
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  return snapshot?.routeKey === key ? snapshot.props : EMPTY_CHROME;
+  // 页面切换期间保留上一份配置，等新页面发布后再替换，避免导航栏闪回默认布局。
+  return snapshot?.props ?? EMPTY_CHROME;
 }
 
 // 首页小按钮组是同一套导航配置的内联投影，不创建第二个悬浮导航。
 export function PageNav({ floatingAfterAnchor = false, navActions, ...props }) {
   const store = useContext(PageChromeContext);
-  const { key } = useLocation();
   const owner = useRef(Symbol('page-chrome'));
   const anchorRef = useRef(null);
   const defaults = useNavActions();
   useLayoutEffect(() => {
-    store.publish(owner.current, key, { ...props, navActions, anchorRef: floatingAfterAnchor ? anchorRef : null });
+    store.publish(owner.current, { ...props, navActions, anchorRef: floatingAfterAnchor ? anchorRef : null });
   });
   useLayoutEffect(() => {
     const token = owner.current;

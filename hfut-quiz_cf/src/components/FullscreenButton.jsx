@@ -8,7 +8,7 @@ const canFullscreen=()=>Boolean(
   (document.fullscreenEnabled!==false&&document.documentElement.requestFullscreen)||
   (document.webkitFullscreenEnabled!==false&&document.documentElement.webkitRequestFullscreen)
 );
-const defaultClass='inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-blue-400';
+const defaultClass='inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-blue-400';
 const fallbackClass='fixed z-40 qbank-fixed-corner';
 
 export function FullscreenButton({className=defaultClass,size=18,withLabel=false,fallback=false}){

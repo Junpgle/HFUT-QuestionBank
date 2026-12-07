@@ -1410,6 +1410,38 @@ function App({active=true}) {
             return changed?next:previous;
         });
     },[hydrated]);
+    // 答案修订后，只清理依赖旧答案的状态；收藏、已刷记录和历史继续保留。
+    const privateAnswerRevisionChecksRef=useRef(new Set());
+    useEffect(()=>{
+        if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready')return;
+        const bankId=activePrivateBankSummary.bankId;
+        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const uid=String(currentUser.id);
+        const checkKey=uid+':'+bankId+':'+version;
+        if(privateAnswerRevisionChecksRef.current.has(checkKey))return;
+        privateAnswerRevisionChecksRef.current.add(checkKey);
+        let cancelled=false;
+        (async()=>{
+            const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
+            const seenVersion=Math.max(0,Number(await safeGet(storageKey,0))||0);
+            if(cancelled)return;
+            const changedIds=new Set((activePrivateBankSummary.questions||[])
+                .filter(question=>Number(question.answerChangedAtVersion||1)>seenVersion)
+                .map(question=>question.id));
+            if(changedIds.size){
+                const keepUnchanged=previous=>new Set([...previous].filter(id=>!changedIds.has(id)));
+                setWrongIds(keepUnchanged);
+                setMasteredIds(keepUnchanged);
+                setMemorizedIds(keepUnchanged);
+                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!changedIds.has(id))));
+            }
+            await safeSet(storageKey,version);
+        })().catch(error=>console.warn('私有题库答案修订进度迁移失败',error));
+        return ()=>{
+            cancelled=true;
+            privateAnswerRevisionChecksRef.current.delete(checkKey);
+        };
+    },[hydrated,journalReady,currentUser?.id,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));

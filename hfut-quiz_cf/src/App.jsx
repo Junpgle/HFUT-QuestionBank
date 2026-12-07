@@ -3497,6 +3497,9 @@ function App() {
         <div className="flex h-full flex-col">
             <NavBar
                 fullscreen={false}
+                brandMeta={
+                    <DashboardMeta className="text-xs leading-4" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} />
+                }
                 title={
                     <>
                         <h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">{currentSubject?.shortName || currentSubject?.name || '刷题系统'}</h1>
@@ -3508,7 +3511,7 @@ function App() {
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <DashboardMeta className="mt-8 mb-6 pl-3" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                <DashboardMeta className="mt-8 mb-6 pl-3 md:hidden" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
             }
             searchPanel={
                 <>

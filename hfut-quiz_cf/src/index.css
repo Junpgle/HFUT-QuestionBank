@@ -589,12 +589,20 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     pointer-events: none;
 }
 #app-nav-host > * { pointer-events: auto; }
-/* 有弹窗打开时导航栏让位：否则它按 DOM 顺序排在 #root 之后，会浮在遮罩之上，
-   页面顶部露出一条导航栏。这里把它压到遮罩下面，随遮罩一起变暗。 */
+/* 有真正的模态弹窗打开时导航栏让位：否则它按 DOM 顺序排在 #root 之后，
+   会浮在遮罩之上。桌面端的移动搜索层虽然 display:none，仍在 DOM 中且带 aria-modal，
+   不能因此误隐藏全局导航栏。 */
 body:has(.qbank-modal-backdrop) #app-nav-host,
-body:has([role='dialog'][aria-modal='true']) #app-nav-host {
+body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #app-nav-host {
     z-index: 0;
     pointer-events: none;
+}
+/* 手机搜索是全屏弹层，仍按模态层处理；桌面端不受隐藏的手机 DOM 影响。 */
+@media (max-width: 767px) {
+    body:has([data-qbank-mobile-search]) #app-nav-host {
+        z-index: 0;
+        pointer-events: none;
+    }
 }
 .app-nav {
     /* 参照 DeepSeek 官网：固定顶部、透明的外层，内容区是一条悬浮胶囊。

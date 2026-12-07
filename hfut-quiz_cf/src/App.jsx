@@ -814,8 +814,9 @@ function App({active=true}) {
                 if(!item||typeof item.bankId!=='string'||!/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/.test(item.bankId)||
                     typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||
                     typeof item.questionId!=='string'||!item.questionId.startsWith('PRV-'+item.bankId+'-Q')||
+                    !Number.isSafeInteger(Number(item.version))||Number(item.version)<1||
                     typeof item.isCorrect!=='boolean'||typeof item.statsEpoch!=='string')return null;
-                return {bankId:item.bankId,attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch};
+                return {bankId:item.bankId,version:Number(item.version),attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch};
             };
             const merged=[...new Map([...old,...add].map(normalize).filter(x=>x&&!removed.has(x.attemptId)).map(x=>[x.attemptId,x])).values()];
             await localforage.setItem(privateStatsKey(uid),merged);
@@ -986,7 +987,7 @@ function App({active=true}) {
                 if(String(api.getCurrentUser()?.id)!==String(uid))return;
                 const batch=items.slice(offset,offset+100);
                 try{
-                    const payload=batch.map(({attemptId,questionId,isCorrect,statsEpoch})=>({attemptId,questionId,isCorrect,statsEpoch}));
+                    const payload=batch.map(({version,attemptId,questionId,isCorrect,statsEpoch})=>({version,attemptId,questionId,isCorrect,statsEpoch}));
                     const response=await api.submitPrivateBankStats(bankId,payload,keepalive?{keepalive:true}:{});
                     if(!response?.success||!Array.isArray(response.statsAck))throw Error('私有题库统计未获服务器确认');
                     const ack=response.statsAck.filter(id=>batch.some(item=>item.attemptId===id));
@@ -2822,7 +2823,9 @@ function App({active=true}) {
             const bankId=selectedSubject?.startsWith('private-')?selectedSubject.slice(8):null;
             if(activeTrialSubject||!bankId||!questionId.startsWith('PRV-'+bankId+'-Q'))return;
             if(privateStatsBuffer.current.some(item=>item.attemptId===attemptId))return;
-            const attempt={bankId,attemptId,questionId,isCorrect:!!isCorrect,statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
+            const bankVersion=Number(activePrivateBankSummary?.version);
+            if(!Number.isSafeInteger(bankVersion)||bankVersion<1)return;
+            const attempt={bankId,version:bankVersion,attemptId,questionId,isCorrect:!!isCorrect,statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
             privateStatsBuffer.current.push(attempt);
             try{
                 const saved=await writePrivateStats(uid,[attempt]);

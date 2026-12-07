@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 const base='http://127.0.0.1:4175';
-async function setup(page,accepted=false){
+async function setup(page,accepted=false,cachedVersion=null){
  const calls=[];
  let status={version:'2026-12-07-v4',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:accepted?'2026-12-07-v4':'2026-11-29-v3',terms_accepted_at:'2026-11-29 01:00:00'}};
- await page.addInitScript(cachedVersion=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');const user={id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'};if(cachedVersion)user.privacy={version:cachedVersion,accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};localStorage.setItem('user_info',JSON.stringify(user));},arguments[2]||null);
+ await page.addInitScript(cachedVersion=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');const user={id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'};if(cachedVersion)user.privacy={version:cachedVersion,accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};localStorage.setItem('user_info',JSON.stringify(user));},cachedVersion||null);
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};

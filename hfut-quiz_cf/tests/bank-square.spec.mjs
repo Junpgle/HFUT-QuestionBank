@@ -19,7 +19,7 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
 
     const navBar=page.locator('[data-app-nav]');
     const buttonGroup=page.locator('[data-home-nav-buttons]');
-    const buttons=buttonGroup.getByRole('link');
+    const buttons=buttonGroup.locator('[data-home-nav-pages]').getByRole('link');
     const primary=page.locator('.app-nav-primary');
     const tools=page.locator('.app-nav-tools');
 

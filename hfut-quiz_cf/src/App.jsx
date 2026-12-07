@@ -3473,8 +3473,6 @@ function App() {
                     setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setSelectedSubject('private-'+raw.bankId);
                 }}
                 currentUser={currentUser}
-                themeMode={themeMode}
-                setThemeMode={setThemeMode}
                 syncStatus={syncStatus}
                 onForceRefresh={handleAppRefresh}
                 onManualSync={() => handleManualSync()}

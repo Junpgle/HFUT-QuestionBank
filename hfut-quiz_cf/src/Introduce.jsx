@@ -11,6 +11,7 @@ const CARD = 'min-w-0 rounded-card border border-slate-200/90 bg-white shadow-ca
 const sections = [
     { id: 'features', label: '核心功能' },
     { id: 'product', label: '体验演示' },
+    { id: 'all-features', label: '全部功能' },
     { id: 'reviews', label: '开始使用' },
 ];
 const features = [
@@ -19,6 +20,19 @@ const features = [
     { icon: Search, title: '快速检索', description: '按关键词查找题目，结合章节、题型筛选与易错易混题，集中复习相关知识。' },
     { icon: BarChart3, title: '学习数据', description: '回顾学习进度、掌握情况与学习时长，了解自己已经完成了什么。' },
     { icon: ShieldCheck, title: '本地优先', description: '学习记录可保存在当前设备，登录后按需使用云同步，跨设备继续学习。' },
+];
+
+const featureCatalog = [
+    { icon: Brain, title: "智能记忆与考试计划", items: [["考试日期与目标保持率","设置考试时间、复习范围、目标保持率和考前预留时间。"],["每日学习任务","自动安排新题、到期复习与每日学习量。"],["首次学习与主动回忆","先学习答案，再进行独立回忆检测与重新巩固。"],["间隔复习","基于 FSRS 记忆模型与短时学习策略安排后续复习。"],["无限突击","考前集中强化，沿用智能学习的答题界面。"],["考试范围排除","按题型或单题跳过、恢复，自动调整学习计划。"],["记忆热力图与预测","查看章节稳定率、跨天回忆情况与考试日保持率预测。"],["学习草稿与备份","恢复未提交的答题草稿，支持智能学习记录 JSON 备份与合并。"]] },
+    { icon: BookOpen, title: "练习与掌握管理", items: [["刷题与背题","按章节、学习状态等筛选，支持顺序或乱序练习。"],["五种题型","单选、多选、判断、填空与简答。"],["填空提示与容错","支持多空、等价答案匹配及逐字提示。"],["错题攻坚","自动归集答错的题目，开展专项练习。"],["题目收藏","普通练习与智能学习共用收藏，可集中复习。"],["自动与手动掌握","设置连续答对次数阈值，也可手动管理掌握状态。"],["继续上次学习","保存练习位置和进度，随时接着学。"],["题库速览","连续阅读整库，支持答案揭晓、解析开关、题号跳转及阅读位置恢复。"]] },
+    { icon: Search, title: "知识检索与辅助理解", items: [["全文搜索","关键词检索，结合章节、题型和学习状态筛选。"],["易混题推荐与对比","利用本地相似度发现易混题，并比较答案和解析。"],["相似题聚合","在题库速览中将相似题集中浏览，不丢失未归组题目。"],["记忆关键词高亮","答案揭晓后突出题干、答案与解析中的关键内容。"],["AI 辅助解析","查看已有题目解析，帮助理解原题答案。"],["个人备注","记录易错点、口诀与理解，仅保存在本机。"],["离线划词翻译","英语国家社会与文化题库提供离线词典与划词翻译。"]] },
+    { icon: Layers, title: "开放题库与导入", items: [["题库广场","发现内置、社区与公开展示的私有题库，按分类或标签浏览。"],["我的题库","从广场添加需要学习的题库，管理首页课程。"],["自定义导入","离线解析 Excel、Word、JSON 文件，预览后确认导入。"],["AI 出题","配置自定义 OpenAI 兼容接口生成题目。"],["Qbank Collector","配套浏览器扩展，导入学习通、雨课堂已完成的个人自测资料。"],["题库投稿","提交整理的题库供审核，保留贡献者署名。"],["自定义题库管理","在本机管理自定义课程，支持学习、搜索及易混题推荐。"]] },
+    { icon: ShieldCheck, title: "私有题库与授权", items: [["创建与管理私有题库","将自定义题库转为私有题库，管理描述和分享权限。"],["邀请码解锁","通过有效邀请码获取完整题库访问权限。"],["动态与静态邀请码","支持单次使用的动态码，以及可重复使用的静态码；可管理和撤销邀请码。"],["固定随机免费试用","创建者启用试用后，可体验固定抽取的题目，解锁后衔接学习。"],["完整学习体验","解锁后可使用速览、搜索、练习、智能学习及续学。"],["加密与隔离","私有题库采用加密会话读取和独立 Worker 处理，不提供普通整库导出。"]] },
+    { icon: Users, title: "社区共建与反馈", items: [["题目勘误","对原题答案或内容提出修正建议。"],["勘误采纳通知","勘误获采纳时可收到提醒，查看个人贡献。"],["贡献者与来源署名","查看社区题库贡献者、上游作者及原始来源。"],["历史贡献管理","查看历史评论和解析；公开评论与贡献解析已停止新增。"],["考前题库更新提醒","重要题库修订及考前核对学习通的提醒。"]] },
+    { icon: BarChart3, title: "学习数据与统计", items: [["科目学习概览","查看刷题量、掌握度、错题、收藏及学习进度。"],["每日学习时长","记录有效学习时长，回顾每日学习情况。"],["数据报表","集中查看学习记录及有学习数据的课程。"],["全站易错榜","内置题库支持查看同科目高频错题。"],["站点统计","展示累计浏览量、注册人数与在线人数，支持缓存兜底。"]] },
+    { icon: ShieldCheck, title: "账号、同步与数据权利", items: [["邮箱验证与密码找回","注册邮箱验证，通过绑定邮箱重置密码。"],["仅本地或云同步","登录后可选择本地学习或授权云同步。"],["自动与手动同步","同步支持的题库进度、错题、收藏、智能学习及学习时长。"],["数据导入导出","支持本地学习记录备份及符合条件的题库导出。"],["云端备份与恢复","启用云同步后可手动备份或合并恢复进度。"],["个人数据与隐私设置","管理同步授权、统计贡献、下载个人数据及删除账号。"]] },
+    { icon: Clock, title: "多设备与交互体验", items: [["响应式布局","适配电脑、平板及手机的页面与答题布局。"],["键盘快捷键","使用键盘选择答案、提交、翻题和返回。"],["移动端快捷答题卡","手机底部快速选择答案，方便单手操作。"],["浅色、深色与跟随系统","按偏好切换外观。"],["全屏模式","减少界面干扰，专注阅读或练习。"],["PWA 与离线缓存","支持安装到设备及使用已缓存的本地学习资源。"]] },
+    { icon: Github, title: "更新与系统保障", items: [["版本更新提示","检查新版本并提醒更新。"],["强制刷新","重新获取应用资源及内置题库，保留学习记录。"],["安全启动与恢复","应用资源加载异常时提供恢复入口。"],["资源状态与自动保护","公开后端监控快照，按资源风险自动分级保护。"],["开源与使用文档","查看源码、使用指南、导入规范与贡献说明。"]] },
 ];
 
 const demoOptions = [
@@ -108,6 +122,61 @@ function FeatureCard({ icon: Icon, title, description, className = '' }) {
     );
 }
 
+function FeatureCatalog() {
+    const [query, setQuery] = useState('');
+    const keyword = query.trim().toLocaleLowerCase();
+    const total = featureCatalog.reduce((sum, group) => sum + group.items.length, 0);
+    const visibleGroups = featureCatalog.map(group => ({
+        ...group,
+        items: group.items.filter(([name, description]) =>
+            !keyword || (group.title + ' ' + name + ' ' + description).toLocaleLowerCase().includes(keyword)
+        ),
+    })).filter(group => group.items.length);
+    const count = visibleGroups.reduce((sum, group) => sum + group.items.length, 0);
+
+    return (
+        <section id="all-features" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="all-features-heading">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0">
+                    <h2 id="all-features-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">探索全部功能</h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{featureCatalog.length} 大类 · {total} 项功能与使用能力，找到适合自己的学习方式。</p>
+                </div>
+                <div className="flex w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20 lg:w-80 dark:border-slate-700 dark:bg-slate-900">
+                    <Search size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
+                    <input type="search" aria-label="搜索全部功能" placeholder="搜索功能，例如：错题、同步" value={query} onChange={event => setQuery(event.target.value)} className="h-11 w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100" />
+                </div>
+            </div>
+            {keyword && <p role="status" className="text-sm text-slate-500 dark:text-slate-400">找到 {count} 项相关功能</p>}
+            {visibleGroups.length ? (
+                <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {visibleGroups.map(({ icon: Icon, title, items }) => (
+                        <article key={title} className={CARD + ' p-4 sm:p-5'}>
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20} aria-hidden="true" /></span>
+                                <div className="min-w-0 flex-1"><h3 className="text-base font-bold text-slate-950 dark:text-slate-50">{title}</h3><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{items.length} 项功能</p></div>
+                            </div>
+                            <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                                {items.map(([name, description]) => (
+                                    <li key={name} className="flex items-start gap-2.5 py-2.5">
+                                        <CheckCircle size={15} className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                                        <div className="min-w-0"><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{name}</p><p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</p></div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </article>
+                    ))}
+                </div>
+            ) : (
+                <div className={CARD + ' px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400'}>没有匹配的功能，请尝试其他关键词。 <button type="button" onClick={() => setQuery('')} className="font-semibold text-blue-600 hover:underline dark:text-blue-400">清除搜索</button></div>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+                <p className="min-w-0">部分功能受题库类型、登录状态、同步授权及后端服务状态限制；自定义题库与跳过设置仅保存在本机。</p>
+                <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/usage.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline dark:text-blue-400">完整使用指南<ArrowRight size={14} aria-hidden="true" /></a>
+            </div>
+        </section>
+    );
+}
+
 export default function LandingPage() {
     const [account] = useState(() => {
         try {
@@ -172,6 +241,8 @@ export default function LandingPage() {
                             <PracticeDemo />
                         </div>
                     </section>
+
+                    <FeatureCatalog />
 
                     <section id="reviews" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="start-heading">
                         <div><h2 id="start-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">从这里开始</h2><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">选择适合你的方式，不必一次完成所有设置。</p></div>

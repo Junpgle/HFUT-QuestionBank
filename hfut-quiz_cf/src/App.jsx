@@ -1,5 +1,5 @@
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
-import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress} from './utils/privateBankTrialProgress.js';
+import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,mergeBoundTrialProgress} from './utils/privateBankTrialProgress.js';
 import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
@@ -59,7 +59,7 @@ import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.
 import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
-import {clearPrivateSubjectSession} from './learning/session.js';
+import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
@@ -299,7 +299,7 @@ function App() {
             const next=typeof mutate==='function'?mutate(previous||emptyPrivateBankTrialProgress()):mutate;
             if(activeTrialSubject){
                 writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,next);
-                if(currentUser?.id)writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+                // Guest records are consumed only when a merged snapshot was successfully saved.
             }
             return next;
         });
@@ -405,7 +405,7 @@ function App() {
         if(!activeTrialSubject||bankStatus!=='ready')return null;
         const subjectId='private-'+activeTrialSubject.bankId;
         const rows=Object.values(allQuestionBank).flat();
-        const saved=readPrivatePractice('trial:'+String(currentUser?.id??'guest'),subjectId,activeTrialSubject.version||1);
+        const saved=readPrivatePractice('trial:'+String(currentUser?.id??'guest')+':'+activeTrialSubject.snapshotKey,subjectId,1);
         const restored=restorePrivatePractice(saved,{questions:rows});
         return restored?{...restored,subjectId:activeTrialSubject.id}:null;
     },[activeTrialSubject,bankStatus,allQuestionBank,currentUser?.id,privatePracticeRevision]);
@@ -416,8 +416,8 @@ function App() {
         if(String(subjectId).startsWith('trial-')){
             if(activeTrialSubject?.id!==subjectId)return;
             const privateId='private-'+activeTrialSubject.bankId;
-            const uid='trial:'+String(currentUser?.id??'guest');
-            if(session)writePrivatePractice(uid,privateId,activeTrialSubject.version||1,{...session,subjectId:privateId});
+            const uid='trial:'+String(currentUser?.id??'guest')+':'+activeTrialSubject.snapshotKey;
+            if(session)writePrivatePractice(uid,privateId,1,{...session,subjectId:privateId});
             else clearPrivatePractice(uid,privateId);
             setPrivatePracticeRevision(v=>v+1);
             return;
@@ -2396,14 +2396,18 @@ function App() {
         // 清空 input 确保同一个文件能多次触发
         event.target.value = '';
     };
-    const performReset = () => {
+    const performReset = async () => {
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
         }
         if(activeTrialSubject){
-            const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,emptyPrivateBankTrialProgress());
-            writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+            try{
+                const subject=activeTrialSubject.learningSubject;
+                await updateLearning(trialUser,subject,()=>({events:[],cursor:0}));
+                writeDraft(trialUser,subject,null);writeExclusions(trialUser,subject,null);
+            }catch(error){setSyncMsg('试用学习进度重置失败，请重试');setSyncStatus('error');return;}
+            const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,{...emptyPrivateBankTrialProgress(),fingerprints:trialProgress?.fingerprints||{}});
             setTrialProgress(empty);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
             setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setCurrentIndex(0);
             setSubjectLastSession(selectedSubject,null);setShowResetModal(false);setSyncMsg('试用进度已重置');setSyncStatus('success');
@@ -2537,9 +2541,9 @@ function App() {
             const progress=filterTrialProgress(pending.progress,matched);
             const matchedSet=new Set(matched);
             if(matched.length){
-                const trialSubject='custom_trial_'+provider.bankId;
-                // Import only validated metadata events, never draft answers or question text.
-                const [guest,own]=await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]);
+                const trialSubject=pending.learningSubject;
+                // Only load events belonging to the original verified snapshot.
+                const [guest,own]=trialSubject?.startsWith('custom_trial_'+provider.bankId+'_')?await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]):[{events:[]},{events:[]}];
                 const trialEvents=unionEvents(guest.events,own.events).filter(e=>e.kind==='plan'||matchedSet.has(e.questionId));
                 const validated=parseBackup(JSON.stringify(makeBackup(pending.subjectId,trialEvents)),pending.subjectId,matched);
                 if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
@@ -3267,6 +3271,8 @@ function App() {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
         if (!isCorrect) wrongGuide.showOnce();
         if(activeTrialSubject){
+            if(!currentSubjectQids.has(questionId))return;
+            if(masteryEligible&&source!=='smart-learning'&&source!=='exam-cram')recordPractice(trialUser,activeTrialSubject.learningSubject,questionId,isCorrect,!countMastered).catch(error=>console.warn('试用智能学习记录写入失败',error));
             setAnswerResults(prev=>({...prev,[questionId]:isCorrect?'correct':'wrong'}));
             updateTrialProgress(prev=>{
                 const answers={...(prev.answers||{}),[questionId]:isCorrect?'right':'wrong'};
@@ -3563,8 +3569,8 @@ function App() {
             ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))
         ]),
     });
-    const startPrivateBankTrial=({bank,bankData,rows,progress})=>{
-        if(!bank?.bankId||!Array.isArray(rows)||!rows.length||rows.length>30)return;
+    const startPrivateBankTrial=({bank,bankData,rows,progress,snapshotKey})=>{
+        if(!bank?.bankId||!Array.isArray(rows)||!rows.length||rows.length>30||!snapshotKey)return;
         const grouped=bankData&&Object.keys(bankData).length?bankData:rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{});
         const chapterOptions=[...new Map(rows.map(q=>[q.lectureId,{id:q.lectureId,name:q.category||('章节 '+q.lectureId)}])).values()];
         const subject={
@@ -3574,6 +3580,8 @@ function App() {
             isCustom:true,
             privateBank:false,
             trialOnly:true,
+            snapshotKey,
+            learningSubject:'custom_trial_'+bank.bankId+'_'+snapshotKey,
             questionBank:grouped,
             lectures:chapterOptions.map(ch=>({id:ch.id,name:ch.name})),
             questionCount:rows.length,
@@ -3581,7 +3589,7 @@ function App() {
             trialCount:rows.length
         };
         const localProgress=writePrivateBankTrialProgress(bank.bankId,currentUser?.id,progress||readPrivateBankTrialProgress(bank.bankId,currentUser?.id));
-        if(currentUser?.id)writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
+        if(currentUser?.id&&JSON.stringify(readPrivateBankTrialProgress(bank.bankId,currentUser.id))===JSON.stringify(localProgress))writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
         trialCurrentQuestionIdRef.current=null;
         setTrialSubject(subject);setTrialProgress(localProgress);setShowTrialUnlock(false);setTrialUnlockContext(null);
         runTransition(()=>{
@@ -4163,6 +4171,12 @@ function App() {
                     if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
                     lastHeartbeatAtRef.current = Date.now();
                     loginProgressRef.current=res.privacy?.cloudSync?{uid:res.user.id,progress:res.initialProgress||{}}:null;
+                    if(activeTrialSubject){
+                        const merged=mergeBoundTrialProgress(trialProgress,readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id),trialProgress?.fingerprints||{});
+                        const saved=writePrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id,merged);
+                        setTrialProgress(saved);if(JSON.stringify(readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id))===JSON.stringify(saved))writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+                        setShowTrialUnlock(true);
+                    }
                     setCurrentUser(res.user);
                     if (res.onlineCount !== undefined) {
                         setOnlineCount(res.onlineCount);
@@ -4292,7 +4306,7 @@ function App() {
                 onInitialQuestionHandled={()=>setTrialLearningResume(null)}
                 initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null}
                 key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
-                subject={activeTrialSubject?'custom_trial_'+activeTrialSubject.bankId:selectedSubject}
+                subject={activeTrialSubject?activeTrialSubject.learningSubject:selectedSubject}
                 subjectName={activeTrialSubject?activeTrialSubject.name+' · 免费试用':(currentSubject?.name||selectedSubject)}
                 bank={allQuestionBank}
                 privateBankSummary={activePrivateBankSummary}

@@ -277,14 +277,15 @@ export function NavBar(props) {
   );
 }
 
-function NavBarContent({ title, back, actions, leadActions, settingsItems }) {
+function NavBarContent({ title, back, actions, leadActions, settingsItems, brandMeta }) {
   const scrolled = useScrolled();
   const isDetail = Boolean(back || title);
   return (
-    <header data-app-nav data-scrolled={scrolled ? 'true' : 'false'} className="app-nav">
+    <header data-app-nav data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta')}>
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
-        {/* 左侧品牌与主导航独立成块，并与页面内容容器共用同一条左边界。 */}
-        <div className="app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3">
+        {/* 左侧品牌与主导航独立成块；题库首页在品牌下方展示欢迎语和版本号。 */}
+        <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
+          <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
           <a
             href="#/"
             aria-label="返回首页"
@@ -296,6 +297,8 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems }) {
             </span>
             <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
           </a>
+          {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
+          </div>
 
           {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
           <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex flex-1 items-center md:flex-none'}>

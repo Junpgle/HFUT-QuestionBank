@@ -1426,7 +1426,16 @@ function App({active=true}) {
             const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
             const seenVersion=Math.max(0,Number(await safeGet(storageKey,0))||0);
             if(cancelled)return;
-            const changedIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
+            const candidateIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
+            const questionsById=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));
+            const studiedAfterCorrection=new Set((Array.isArray(history)?history:[])
+                .filter(item=>item&&['answer','memorize'].includes(item.action)&&typeof item.questionId==='string'&&Number.isFinite(Date.parse(item.timestamp)))
+                .filter(item=>{
+                    const changedAt=Date.parse(questionsById.get(item.questionId)?.answerChangedAt||'');
+                    return Number.isFinite(changedAt)&&Date.parse(item.timestamp)>=changedAt;
+                })
+                .map(item=>item.questionId));
+            const changedIds=new Set([...candidateIds].filter(id=>!studiedAfterCorrection.has(id)));
             if(changedIds.size){
                 const keepUnchanged=previous=>new Set([...previous].filter(id=>!changedIds.has(id)));
                 setWrongIds(keepUnchanged);
@@ -1440,7 +1449,7 @@ function App({active=true}) {
             cancelled=true;
             privateAnswerRevisionChecksRef.current.delete(checkKey);
         };
-    },[hydrated,journalReady,currentUser?.id,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus]);
+    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus,history,syncStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));

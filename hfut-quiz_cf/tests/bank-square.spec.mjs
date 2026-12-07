@@ -12,65 +12,82 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     });
 };
 
-test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌面端与内容容器对齐', async ({page}) => {
+test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async ({page}) => {
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
+
     const navBar=page.locator('[data-app-nav]');
-    const anchor=page.locator('[data-app-nav-anchor]');
+    const buttonGroup=page.locator('[data-home-nav-buttons]');
+    const buttons=buttonGroup.getByRole('link');
     const primary=page.locator('.app-nav-primary');
     const tools=page.locator('.app-nav-tools');
-    await expect(primary).toBeVisible();
-    await expect(tools).toBeVisible();
-    await expect(anchor).toHaveCount(1);
+
+    await expect(buttonGroup).toBeVisible();
+    await expect(buttons).toHaveCount(4);
+    await expect(buttons.nth(0)).toHaveAttribute('aria-current','page');
+    await expect(navBar).toBeHidden();
+
     const initial=await page.evaluate(()=>{
-        const nav=document.querySelector('[data-app-nav]');
-        const anchor=document.querySelector('[data-app-nav-anchor]');
-        const primary=document.querySelector('.app-nav-primary');
-        const tools=document.querySelector('.app-nav-tools');
-        const content=document.querySelector('#root [data-home-hero] .app-container');
-        const navRect=nav.getBoundingClientRect(), anchorRect=anchor.getBoundingClientRect();
-        const primaryRect=primary.getBoundingClientRect(), toolsRect=tools.getBoundingClientRect();
-        const contentRect=content.getBoundingClientRect(), style=getComputedStyle(content);
+        const hero=document.querySelector('[data-home-hero]');
+        const group=document.querySelector('[data-home-nav-buttons]');
+        const nav=document.querySelector('[data-home-nav-buttons] nav');
+        const heroRect=hero.getBoundingClientRect();
+        const groupRect=group.getBoundingClientRect();
+        const navRect=nav.getBoundingClientRect();
+        const style=getComputedStyle(group);
         return {
-            navTop:navRect.top, anchorTop:anchorRect.top, scrolled:nav.dataset.scrolled,
-            navLeft:primaryRect.left, navRight:primaryRect.right,
-            toolsLeft:toolsRect.left, toolsRight:toolsRect.right,
-            contentLeft:contentRect.left+parseFloat(style.paddingLeft),
-            contentRight:contentRect.right-parseFloat(style.paddingRight),
+            heroBottom:heroRect.bottom,
+            groupTop:groupRect.top,
+            groupBottom:groupRect.bottom,
+            navLeft:navRect.left,
+            navRight:navRect.right,
+            groupLeft:groupRect.left+parseFloat(style.paddingLeft),
+            groupRight:groupRect.right-parseFloat(style.paddingRight),
         };
     });
-    expect(initial.navTop).toBeGreaterThan(100);
-    expect(Math.abs(initial.navTop-initial.anchorTop)).toBeLessThanOrEqual(1);
-    expect(initial.scrolled).toBe('false');
-    expect(Math.abs(initial.navLeft-initial.contentLeft)).toBeLessThanOrEqual(1);
-    expect(initial.navRight).toBeLessThan(initial.toolsLeft);
-    expect(initial.toolsRight).toBeLessThanOrEqual(initial.contentRight+1);
+    expect(initial.groupTop).toBeGreaterThanOrEqual(initial.heroBottom-1);
+    expect(initial.groupBottom).toBeGreaterThan(0);
+    expect(Math.abs(initial.navLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(initial.navRight-initial.groupRight)).toBeLessThanOrEqual(1);
+
+    // 独立按钮组完全滚出顶部后，才显示原有完整悬浮导航。
     await page.evaluate(()=>{
         const root=document.getElementById('root');
-        const rect=document.querySelector('[data-app-nav-anchor]').getBoundingClientRect();
+        const rect=document.querySelector('[data-home-nav-buttons]').getBoundingClientRect();
         root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'auto'});
     });
     await expect(navBar).toHaveAttribute('data-scrolled','true');
-    expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
-    await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
-    await expect(navBar).toHaveAttribute('data-scrolled','false');
-    const returned=await page.evaluate(()=>({
-        navTop:document.querySelector('[data-app-nav]').getBoundingClientRect().top,
-        anchorTop:document.querySelector('[data-app-nav-anchor]').getBoundingClientRect().top,
-    }));
-    expect(Math.abs(returned.navTop-returned.anchorTop)).toBeLessThanOrEqual(1);
-    await page.setViewportSize({width:390,height:844});
+    await expect(navBar).toBeVisible();
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
+    expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+
+    // 回到顶部，完整悬浮导航隐藏，页面内独立按钮恢复显示。
+    await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
+    await expect(navBar).toBeHidden();
+    await expect(buttonGroup).toBeVisible();
+
+    // 手机端四个按钮等宽排列，不产生横向溢出。
+    await page.setViewportSize({width:390,height:844});
+    await expect(buttons).toHaveCount(4);
     const mobile=await page.evaluate(()=>{
-        const a=document.querySelector('.app-nav-primary').getBoundingClientRect();
-        const b=document.querySelector('.app-nav-tools').getBoundingClientRect();
-        return {primaryRight:a.right,toolsLeft:b.left,toolsRight:b.right,scrollWidth:document.documentElement.scrollWidth,innerWidth};
+        const group=document.querySelector('[data-home-nav-buttons]');
+        const rects=[...group.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
+        return {
+            groupRight:group.getBoundingClientRect().right,
+            buttonLeft:rects[0].left,
+            buttonRight:rects.at(-1).right,
+            scrollWidth:document.documentElement.scrollWidth,
+            innerWidth,
+            widths:rects.map(rect=>rect.width),
+        };
     });
-    expect(mobile.primaryRight).toBeLessThanOrEqual(mobile.toolsLeft);
-    expect(mobile.toolsRight).toBeLessThanOrEqual(mobile.innerWidth);
+    expect(mobile.buttonLeft).toBeGreaterThanOrEqual(0);
+    expect(mobile.buttonRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
+    expect(Math.max(...mobile.widths)-Math.min(...mobile.widths)).toBeLessThanOrEqual(1);
+    await expect(navBar).toBeHidden();
 });
 test('题库广场支持搜索筛选与添加到首页，添加结果在首页持久保留', async ({page}) => {
     await page.setViewportSize({width:390,height:844});

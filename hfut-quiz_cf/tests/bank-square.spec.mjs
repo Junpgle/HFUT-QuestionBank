@@ -496,3 +496,18 @@ test('全局导航在普通路由间保留同一 DOM 节点，品牌进入介绍
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
     await expect(page.locator('[data-app-nav]')).toHaveCount(1);
 });
+
+test('无记录的新游客冷启动进入介绍页，站内仍可返回学习首页', async ({page}) => {
+    await page.goto('http://127.0.0.1:4175/#/');
+    await expect(page).toHaveURL(/#\/introduce$/);
+    await expect(page.getByRole('heading',{name:/复习有计划/})).toBeVisible();
+    await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
+});
+test('未登录但已有本地题库的游客冷启动保留首页', async ({page}) => {
+    await seedHomeCards(page);
+    await page.goto('http://127.0.0.1:4175/#/');
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
+});

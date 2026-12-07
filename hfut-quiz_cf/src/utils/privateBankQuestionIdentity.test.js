@@ -63,6 +63,31 @@ test('重复且答案相同的题目按出现次数一对一匹配',()=>{
   ]);
 });
 
+test('重复题分布在不同章节时优先按章节名映射，不依赖题目顺序',()=>{
+  const old=[
+    q('PRV-bank-Q1',{category:'第一章',lectureId:1}),
+    q('PRV-bank-Q2',{category:'第二章',lectureId:2})
+  ];
+  const incoming=[
+    q('new-1',{category:'第二章',lectureId:2}),
+    q('new-2',{category:'第一章',lectureId:1})
+  ];
+  assert.deepEqual(matchPrivateBankQuestionIds(old,incoming),['PRV-bank-Q2','PRV-bank-Q1']);
+});
+
+test('跨章节重复题同时改名且无法消歧时阻止自动继承',()=>{
+  const old=[
+    q('PRV-bank-Q1',{category:'第一章',lectureId:1}),
+    q('PRV-bank-Q2',{category:'第二章',lectureId:2})
+  ];
+  const incoming=[
+    q('new-1',{category:'导论 A',lectureId:8}),
+    q('new-2',{category:'导论 B',lectureId:9})
+  ];
+  const matches=matchPrivateBankQuestions(old,incoming);
+  assert.equal(matches.every(match=>match.status==='ambiguous'&&!match.previousId),true);
+});
+
 test('重复题目的剩余匹配存在歧义时不猜测 ID',()=>{
   const old=[q('PRV-bank-Q1'),q('PRV-bank-Q2',{rawAnswer:[1]})];
   const [match]=matchPrivateBankQuestions(old,[q('new-1',{rawAnswer:[0,1]})]);

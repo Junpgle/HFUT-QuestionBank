@@ -6,7 +6,7 @@ const validId=(bankId,id)=>{
   return typeof id==='string'&&id.startsWith(prefix)&&/^[1-9][0-9]*$/.test(id.slice(prefix.length));
 };
 export function emptyPrivateBankTrialProgress(){
-  return {version:2,answers:{},wrong:[],favorites:[],mastered:[],memorized:[],correctStreaks:{},history:[]};
+  return {version:2,answers:{},wrong:[],favorites:[],mastered:[],memorized:[],correctStreaks:{},history:[],fingerprints:{}};
 }
 function normalizePrivateBankTrialProgress(raw,bankId){
   const empty=emptyPrivateBankTrialProgress();
@@ -32,7 +32,8 @@ function normalizePrivateBankTrialProgress(raw,bankId){
     mastered:ids(raw.mastered),
     memorized:ids(raw.memorized),
     correctStreaks,
-    history
+    history,
+    fingerprints:Object.fromEntries(Object.entries(raw.fingerprints||{}).filter(([id,hash])=>validId(bankId,id)&&typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash)).slice(0,30))
   };
 }
 export function readPrivateBankTrialProgress(bankId,uid){
@@ -41,7 +42,11 @@ export function readPrivateBankTrialProgress(bankId,uid){
 }
 export function writePrivateBankTrialProgress(bankId,uid,progress){
   const safe=normalizePrivateBankTrialProgress(progress,bankId);
-  try{localStorage.setItem(progressKey(bankId,uid),JSON.stringify(safe));}catch{/* storage may be unavailable */}
+  try{
+    const key=progressKey(bankId,uid),old=readPrivateBankTrialProgress(bankId,uid);
+    if(!Object.keys(old.fingerprints).length&&(Object.keys(old.answers).length||old.history.length||old.favorites.length||old.mastered.length||old.memorized.length)&&!localStorage.getItem(key+':legacy'))localStorage.setItem(key+':legacy',JSON.stringify(old));
+    localStorage.setItem(key,JSON.stringify(safe));
+  }catch{/* storage may be unavailable */}
   return safe;
 }
 export async function trialQuestionFingerprint(q){
@@ -71,4 +76,38 @@ export function filterTrialProgress(progress,matchedIds){
     correctStreaks:Object.fromEntries(Object.entries(progress?.correctStreaks||{}).filter(([id,value])=>ids.has(id)&&Number.isSafeInteger(Number(value))&&Number(value)>0)),
     history:(Array.isArray(progress?.history)?progress.history:[]).filter(item=>item&&ids.has(item.questionId)).slice(0,500)
   };
+}
+
+/** Only retain records from the snapshot in which the question was actually studied. */
+export function bindTrialProgress(progress,fingerprints){
+  const hashes=progress?.fingerprints||{};
+  const ids=new Set(Object.keys(fingerprints||{}).filter(id=>hashes[id]===fingerprints[id]));
+  const keep=values=>(values||[]).filter(id=>ids.has(id));
+  return {
+    ...emptyPrivateBankTrialProgress(),fingerprints:{...fingerprints},
+    answers:Object.fromEntries(Object.entries(progress?.answers||{}).filter(([id])=>ids.has(id))),
+    wrong:keep(progress?.wrong),favorites:keep(progress?.favorites),mastered:keep(progress?.mastered),memorized:keep(progress?.memorized),
+    correctStreaks:Object.fromEntries(Object.entries(progress?.correctStreaks||{}).filter(([id])=>ids.has(id))),
+    history:(progress?.history||[]).filter(item=>ids.has(item.questionId))
+  };
+}
+export function mergeBoundTrialProgress(guest,own,fingerprints){
+  const a=bindTrialProgress(guest,fingerprints),b=bindTrialProgress(own,fingerprints);
+  const ownAnswered=new Set(Object.keys(b.answers));
+  const union=(x,y)=>[...new Set([...x,...y])];
+  const history=new Map([...a.history,...b.history].filter(item=>item.id).map(item=>[item.id,item]));
+  return {...b,answers:{...a.answers,...b.answers},
+    wrong:union(a.wrong.filter(id=>!ownAnswered.has(id)),b.wrong),
+    favorites:union(a.favorites,b.favorites),
+    mastered:union(a.mastered.filter(id=>!ownAnswered.has(id)),b.mastered),
+    memorized:union(a.memorized,b.memorized),
+    correctStreaks:{...Object.fromEntries(Object.entries(a.correctStreaks).filter(([id])=>!ownAnswered.has(id))),...b.correctStreaks},
+    history:[...history.values()].sort((x,y)=>Date.parse(y.timestamp)-Date.parse(x.timestamp)).slice(0,500)};
+}
+// Snapshot-specific learning and practice keys prevent reused IDs from restoring old answers.
+// The full list is sorted so server ordering alone cannot invalidate a session.
+export async function trialSnapshotKey(fingerprints){
+  const bytes=new TextEncoder().encode(JSON.stringify(Object.entries(fingerprints||{}).sort(([a],[b])=>a.localeCompare(b))));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }

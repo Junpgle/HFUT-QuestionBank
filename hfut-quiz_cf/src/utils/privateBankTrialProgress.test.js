@@ -10,7 +10,14 @@ test('固定试用 ID 相同但正文或答案变更时不迁移记录',async()=
   const full=new Map([[rows[0].id,{...rows[0],explanation:'修改解析'}],[rows[1].id,question(2,1)],[rows[2].id,{...rows[2],question:'更换题目'}]]);
   const matched=await matchTrialFingerprints(full,hashes);
   assert.deepEqual(matched,[rows[0].id]);
-  assert.deepEqual(filterTrialProgress({brushed:rows.map(q=>q.id),wrong:[rows[0].id,rows[1].id]},matched),{brushed:[rows[0].id],wrong:[rows[0].id]});
+  assert.deepEqual(filterTrialProgress({
+    brushed:rows.map(q=>q.id),wrong:[rows[0].id,rows[1].id],
+    favorites:[rows[0].id,rows[2].id],mastered:[rows[0].id],memorized:[rows[0].id,rows[3].id],
+    correctStreaks:{[rows[0].id]:2,[rows[1].id]:3}
+  },matched),{
+    brushed:[rows[0].id],wrong:[rows[0].id],favorites:[rows[0].id],mastered:[rows[0].id],
+    memorized:[rows[0].id],correctStreaks:{[rows[0].id]:2}
+  });
 });
 test('试用指纹最多30题，只有稳定的哈希，不包含题目文本',async()=>{
   const rows=Array.from({length:35},(_,i)=>question(i+1));

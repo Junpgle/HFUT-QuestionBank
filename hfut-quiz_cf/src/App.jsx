@@ -2385,6 +2385,7 @@ function App() {
         }
         if(activeTrialSubject){
             const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,emptyPrivateBankTrialProgress());
+            writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
             setTrialProgress(empty);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
             setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setCurrentIndex(0);
             setSubjectLastSession(selectedSubject,null);setShowResetModal(false);setSyncMsg('试用进度已重置');setSyncStatus('success');

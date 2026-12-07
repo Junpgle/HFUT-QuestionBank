@@ -91,7 +91,7 @@ async function handle(type,bankId,payload){
   }
   if(type==='search'){
     const results=searchQuestionBank(all,payload.keyword||'',payload.filters||{},new Set(payload.brushedIds||[]),new Set(payload.favoriteIds||[]));
-    return results;
+    return results.map(reference);
   }
   if(type==='related'){
     const current=entry.byId.get(payload.questionId);

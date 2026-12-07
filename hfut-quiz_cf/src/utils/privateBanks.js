@@ -36,7 +36,7 @@ export function normalizePrivateBankMetadata(raw){
 export function preparePrivateBankUpload(source,bankId,fallbackName=''){
   if(!source||typeof source!=='object'||Array.isArray(source)||!Array.isArray(source.questions)||!source.questions.length)throw Error('JSON 须包含非空题目数组');
   if(source.lectures!=null&&!Array.isArray(source.lectures))throw Error('章节字段必须是数组');
-  const name=String(source.name||fallbackName||'').trim();
+  const name=String(source.name||'').trim()||String(fallbackName||'').trim();
   const category=String(source.category||'其他').trim();
   if(!name||name.length>100||category.length>60)throw Error('题库名称或分类不合法');
   const sourceLectures=Array.isArray(source.lectures)?source.lectures:[];

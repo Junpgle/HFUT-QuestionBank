@@ -390,10 +390,10 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
             <Link
-              to="/about"
+              to="/introduce"
               viewTransition
-              aria-label="关于 Qbank"
-              title="关于 Qbank"
+              aria-label="Qbank 产品介绍"
+              title="Qbank 产品介绍"
               className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">

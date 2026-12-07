@@ -136,6 +136,42 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     expect(mobile.heights.every(height=>height<=40)).toBeTruthy();
     await expect(navBar).toBeHidden();
 });
+
+test('首页导航菜单展开时始终覆盖下方题库卡片', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await mockSignedInApi(page);
+    await page.goto('http://127.0.0.1:4175/#/');
+
+    const settings=page.locator('[data-home-nav-actions]').getByRole('button',{name:'设置'});
+    await settings.click();
+    const menu=page.locator('[data-home-nav-actions]').getByRole('menu',{name:'设置'});
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem',{name:'API 设置'})).toBeVisible();
+
+    const stacking=await page.evaluate(()=>{
+        const hero=document.querySelector('[data-home-hero]');
+        const left=hero.querySelector('.app-rise > div');
+        const menu=document.querySelector('[data-home-nav-actions] [role="menu"][aria-label="设置"]');
+        const card=document.querySelector('[data-home-grid] > [role="button"]');
+        const menuRect=menu.getBoundingClientRect();
+        const cardRect=card.getBoundingClientRect();
+        const leftEdge=Math.max(menuRect.left,cardRect.left);
+        const rightEdge=Math.min(menuRect.right,cardRect.right);
+        const topEdge=Math.max(menuRect.top,cardRect.top);
+        const bottomEdge=Math.min(menuRect.bottom,cardRect.bottom);
+        const overlaps=rightEdge>leftEdge&&bottomEdge>topEdge;
+        const x=overlaps?(leftEdge+rightEdge)/2:(menuRect.left+menuRect.right)/2;
+        const y=overlaps?(topEdge+bottomEdge)/2:(menuRect.top+menuRect.bottom)/2;
+        return {
+            leftZIndex:getComputedStyle(left).zIndex,
+            overlaps,
+            menuOwnsPoint:menu.contains(document.elementFromPoint(x,y)),
+        };
+    });
+    expect(stacking.leftZIndex).toBe('50');
+    expect(stacking.menuOwnsPoint).toBeTruthy();
+});
+
 test('题库广场支持搜索筛选与添加到首页，添加结果在首页持久保留', async ({page}) => {
     await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);

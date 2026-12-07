@@ -95,6 +95,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
         favorites:[...favorites],mastered:[...mastered],memorized:[...memorized],correctStreaks,
         history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
       };
+      writePrivateBankTrialProgress(bank.bankId,uid,{...progress,answers,wrong:resumeProgress.wrong,...resumeProgress});
       if(uid)writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
       dialog.current?.close();
       onUnlock?.(result.bank,{...context,fingerprints,progress:resumeProgress});

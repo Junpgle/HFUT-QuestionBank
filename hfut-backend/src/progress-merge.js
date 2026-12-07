@@ -9,7 +9,8 @@ const sanitizeHistoryEntry=raw=>{
   const h=migrateHanziHistoryEntry(raw);
   if(!isPrivateQuestionId(h?.questionId))return h;
   const safe={};
-  for(const key of ['id','questionId','timestamp','action','isCorrect','countMastered','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  if(typeof h.countMastered==='boolean')safe.countMastered=h.countMastered;
   const answerRevisionVersion=Number(h.answerRevisionVersion);
   if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
   return safe;

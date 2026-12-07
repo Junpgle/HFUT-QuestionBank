@@ -1,12 +1,11 @@
 import { CorrectionAdoptionNotice } from './components/CorrectionAdoptionNotice.jsx';
 import { ExamUpdateReminder } from './components/ExamUpdateReminder.jsx';
 import { shouldAutoShowExamReminder } from './components/examReminder.js';
-import { FullscreenButton } from './components/FullscreenButton';
 import { AppShell } from './components/layout/AppShell';
-import { NavBar, NavDataMenu } from './components/layout/NavBar.jsx';
+import { NavBar, NavDataMenu, NAV_MENU_ITEM_CLASS } from './components/layout/NavBar.jsx';
 import { Banner } from './components/ui/Banner.jsx';
-import { Button, IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
-import { ICON_BUTTON, cn } from './components/ui/styles.js';
+import { Button, IconButton } from './components/ui/Button.jsx';
+import { cn } from './components/ui/styles.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
@@ -29,9 +28,6 @@ import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 const uploadModal = createModalLoader(() => import('./CustomUploadModal.jsx'));
 const aiModal = createModalLoader(() => import('./AIQuestionModal.jsx'));
 const apiSettingsModal = createModalLoader(() => import('./ApiSettingsModal.jsx'));
-// 导航栏菜单项：整行可点，高度不小于 40px。
-const homeMenuItem = 'qb-press flex min-h-10 w-full min-w-0 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[.05] hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white dark:disabled:hover:bg-transparent dark:disabled:hover:text-slate-200 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-500 dark:[&_svg]:text-slate-400';
-
 export const SubjectSelector = ({ 
     allSubjects, 
     showUploadModal, 
@@ -65,19 +61,7 @@ export const SubjectSelector = ({
     const isGuest = !currentUser;
     const {days:studyDays}=useStudyTimeSummary(currentUser);
     const todayStudyTime=studyDays[localDateKey()]?.total||0;
-    const [toolbarMenu, setToolbarMenu] = useState(null);
     const importInputRef = useRef(null);
-    const toggleToolbarMenu = (menu) => setToolbarMenu(previous => previous === menu ? null : menu);
-    // 点击菜单与触发按钮之外的位置时收起菜单，符合常见的下拉习惯。
-    useEffect(() => {
-        if (!toolbarMenu) return undefined;
-        const onPointerDown = (event) => {
-            if (event.target.closest?.('[aria-controls^="home-"], [id^="home-"][id$="-menu"]')) return;
-            setToolbarMenu(null);
-        };
-        document.addEventListener('pointerdown', onPointerDown);
-        return () => document.removeEventListener('pointerdown', onPointerDown);
-    }, [toolbarMenu]);
     const [refreshing, setRefreshing] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const handleRefresh = async () => {
@@ -340,10 +324,6 @@ export const SubjectSelector = ({
         return mottos[seed % mottos.length];
     }, []);
     // 导航栏右侧：数据管理始终是菜单；设置入口在所有屏幕尺寸统一收进「设置」菜单。主题由导航栏外部入口独立控制。
-    const menuTrigger = (open) => 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40' + (open
-        ? ' bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
-        : ' text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white');
-    const menuPanel = 'app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95';
     // 首页四类卡片共用的卡片外观：统一圆角、发丝边框，按压有反馈，悬停不再抬升。
     const cardClass = 'qb-press group relative overflow-hidden rounded-card border bg-white p-4 text-left sm:p-5 shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-900';
     const cardTile = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl';
@@ -366,36 +346,27 @@ export const SubjectSelector = ({
                         restoring: syncStatus === 'downloading',
                         cloudSync: Boolean(currentUser?.privacy?.cloudSync),
                     }}/>
-                } actions={
-                    <div className="flex items-center gap-0.5 sm:gap-1" onKeyDown={e => {
-                        if (e.key === 'Escape' && toolbarMenu) {
-                            const trigger = e.currentTarget.querySelector('[aria-expanded="true"]');
-                            setToolbarMenu(null);
-                            trigger?.focus();
-                        }
-                    }}>
-                        <div className="relative">
-                            <button type="button" aria-label="设置" title="设置" aria-haspopup="menu" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
-                                onClick={() => toggleToolbarMenu('settings')} className={menuTrigger(toolbarMenu === 'settings')}>
-                                <Settings size={18} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/>
-                            </button>
-                            {toolbarMenu === 'settings' && (
-                                <section id="home-settings-menu" role="menu" aria-label="设置" className={menuPanel}>
-                                    <button type="button" role="menuitem" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule))} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
-                                    <button type="button" role="menuitem" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span></button>
-                                    <FullscreenButton className={homeMenuItem} size={16} withLabel/>
-                                    <div className="my-1.5 border-t border-slate-100 dark:border-slate-800">
-                                        {currentUser ? (
-                                            <button type="button" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}} className={homeMenuItem + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}><LogOut size={16} aria-hidden="true"/><span>退出登录</span></button>
-                                        ) : (
-                                            <button type="button" onClick={onRequireLogin} className={homeMenuItem}><LogIn size={16} aria-hidden="true"/><span>去登录</span></button>
-                                        )}
-                                    </div>
-                                </section>
+                } settingsItems={({ close }) => (
+                    <>
+                        <button type="button" role="menuitem" onClick={event => { close(); openModalFrom(event.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)); }} className={NAV_MENU_ITEM_CLASS}>
+                            <Settings size={16} aria-hidden="true"/><span>API 设置</span>
+                        </button>
+                        <button type="button" role="menuitem" onClick={() => { close(); handleRefresh(); }} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
+                            <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span>
+                        </button>
+                        <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
+                            {currentUser ? (
+                                <button type="button" role="menuitem" onClick={() => { close(); if (window.confirm('确定要退出当前账号登录吗？')) onLogout(); }} className={NAV_MENU_ITEM_CLASS + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}>
+                                    <LogOut size={16} aria-hidden="true"/><span>退出登录</span>
+                                </button>
+                            ) : (
+                                <button type="button" role="menuitem" onClick={() => { close(); onRequireLogin(); }} className={NAV_MENU_ITEM_CLASS}>
+                                    <LogIn size={16} aria-hidden="true"/><span>去登录</span>
+                                </button>
                             )}
                         </div>
-                    </div>
-                } />
+                    </>
+                )} />
             }>
                 <main className="flex-1">
                     {/* Hero：状态、标识、格言与站点统计，之后直接进入提醒与题库列表。 */}

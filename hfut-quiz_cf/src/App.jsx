@@ -4025,6 +4025,7 @@ function App() {
                         total={questions.length}
                         onExit={exitToDashboard}
                     />
+                    {activeTrialSubject&&<div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                         className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
@@ -4038,11 +4039,11 @@ function App() {
                                     isAnswered={isAnswered}
                                     selectedIndices={selectedIndices}
                                     fillInputs={fillInputs}
-                                    isFavorited={favoriteIds.has(currentQ.id)}
+                                    isFavorited={effectiveFavoriteIds.has(currentQ.id)}
                                     onToggleFavorite={() => toggleFavorite(currentQ.id)}
-                                    isMastered={currentQ.masteryEligible === false ? false : masteredIds.has(currentQ.id)}
+                                    isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(currentQ.id)}
                                     onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
-                                    correctStreak={currentQ.masteryEligible === false ? 0 : (correctStreaks[currentQ.id] || 0)}
+                                    correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
                                     masterThreshold={masterThreshold}
                                     onOptionClick={handleOptionClick}
                                     onSubmit={submitAnswer}
@@ -4052,7 +4053,7 @@ function App() {
                                         return n;
                                     })}
                                     onFillSubmit={submitFillAnswer}
-                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
+                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
                                 />
                                 <QuizNavControls
                                     currentIndex={currentIndex}

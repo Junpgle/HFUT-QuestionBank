@@ -695,7 +695,7 @@ function App({active=true}) {
         let active=true;
         let inFlight=false;
         let lastAttemptAt=0;
-        const refreshInterval=5*60_000;
+        const refreshInterval=3*60_000;
         const load=({force=false,immediate=false}={})=>{
             if(!active||inFlight||document.visibilityState==='hidden'||navigator.onLine===false)return;
             if(api.isCloudSyncPaused?.()){
@@ -703,11 +703,11 @@ function App({active=true}) {
                 return;
             }
             const now=Date.now();
-            const minimumInterval=immediate?0:force?60_000:refreshInterval;
+            const minimumInterval=immediate?0:force?3*60_000:refreshInterval;
             if(now-lastAttemptAt<minimumInterval)return;
             lastAttemptAt=now;
             inFlight=true;
-            loadSiteMetrics(api,{readOnly:!production}).then(data=>{
+            loadSiteMetrics(api,{readOnly:!production,force}).then(data=>{
                 if(active){setSiteMetrics(data);if(data.onlineCount!==null)setOnlineCount(data.onlineCount);}
             }).catch(err=>{
                 if(active){
@@ -716,7 +716,7 @@ function App({active=true}) {
                 }
             }).finally(()=>{inFlight=false;});
         };
-        const handleOnline=()=>load({immediate:true});
+        const handleOnline=()=>load({immediate:true,force:true});
         const handleFocus=()=>load({force:true});
         const handleVisibility=()=>{if(document.visibilityState==='visible')load({force:true});};
         if(navigator.onLine!==false)load();

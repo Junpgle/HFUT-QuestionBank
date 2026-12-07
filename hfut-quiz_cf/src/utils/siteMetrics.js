@@ -2,6 +2,7 @@
 const CACHE_KEY='qbank:site-metrics:last-success:v2';
 const OLD_CACHE_KEY='qbank:site-metrics:last-success:v1';
 let visitId,request,visitRecorded=false;
+const CACHE_TTL_MS=2*60_000;
 const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 function normalize(data){
   if(!data||typeof data!=='object')return null;
@@ -30,10 +31,16 @@ export function cacheSiteMetrics(raw){
   try{globalThis.localStorage?.setItem(CACHE_KEY,JSON.stringify(data));}catch{}
   return {...data,cached:false};
 }
-export function loadSiteMetrics(api,{readOnly=false}={}){
+export function loadSiteMetrics(api,{readOnly=false,force=false}={}){
   if(request)return request;
   if(!readOnly&&!visitId)visitId=crypto.randomUUID();
   const shouldRecordVisit=!readOnly&&!visitRecorded;
+  // The first production visit must still be recorded once per document.
+  // Subsequent reads can reuse the persisted snapshot across component remounts.
+  if(!shouldRecordVisit&&!force){
+    const cached=readSiteMetricsCache(),age=Date.now()-Number(cached?.fetchedAt);
+    if(cached&&Number.isFinite(age)&&age>=0&&age<CACHE_TTL_MS)return cached;
+  }
   request=(shouldRecordVisit?api.recordSiteVisit(visitId):api.readSiteMetrics()).then(data=>{
     const fresh=cacheSiteMetrics(data);
     if(!fresh)throw Error('站点统计响应异常或后端尚未更新');

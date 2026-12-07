@@ -14,7 +14,7 @@ import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/
 import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
-async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
+async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
@@ -24,6 +24,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   sqlite.exec('CREATE TABLE UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
   sqlite.exec(readFileSync(new URL('../migrations/0003_site_metrics.sql',import.meta.url),'utf8'));
   sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
+  if(progressIndex)sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
     new Uint8Array(buffer).set(bytes);
@@ -293,6 +294,7 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
   const deleted=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
   assert.deepEqual(f.sqlite.prepare('SELECT * FROM UserProgress WHERE user_id=99').get(),unrelated);
   assert.ok(f.sqlite.prepare('EXPLAIN QUERY PLAN DELETE FROM LearningEvents WHERE subject=?').all('private-alpha').some(r=>r.detail.includes('idx_learning_events_subject')));
+  assert.ok(f.sqlite.prepare('EXPLAIN QUERY PLAN SELECT user_id FROM PrivateBankProgressRefs WHERE bank_id=?').all('alpha').some(r=>r.detail.includes('SEARCH PrivateBankProgressRefs USING PRIMARY KEY (bank_id=?)')));
   assert.equal(deleted.status,200);
   assert.equal(f.sqlite.prepare("SELECT count(*) AS n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
   for(const userId of [1,2,3]){
@@ -302,6 +304,43 @@ test('只有创建者可以更新或删除题库，更新后版本递增',async(
     assert.deepEqual(history.map(item=>item.questionId).sort(),[otherBankId,'L1-1'].sort());
   }
   assert.equal((await f.readSession(1)).response.status,404);
+  f.sqlite.close();
+});
+
+test('私有题库进度索引可回填旧 JSON 并跟踪后续变更',async()=>{
+  const f=await fixture({progressIndex:false});
+  f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)')
+    .run(10,'["PRV-alpha-Q1"]','["PRV-beta-Q2"]','[]','[]','["\\u0050RV-alpha-Q1"]','[{"id":"history","questionId":"PRV-gamma-Q3"}]');
+  f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)')
+    .run(11,'["L1-1"]','[]','[]','[]','[]','[]');
+
+  const migrationText=readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8');
+  f.sqlite.exec(migrationText);
+  assert.deepEqual(
+    f.sqlite.prepare('SELECT bank_id,user_id FROM PrivateBankProgressRefs ORDER BY bank_id,user_id').all().map(row=>[row.bank_id,row.user_id]),
+    [['alpha',10],['beta',10],['gamma',10]]
+  );
+
+  f.sqlite.prepare("UPDATE UserProgress SET brushed_ids=?,wrong_ids='[]',favorite_ids='[]',history='[]' WHERE user_id=10")
+    .run('["PRV-delta-Q4"]');
+  assert.deepEqual(
+    f.sqlite.prepare('SELECT bank_id,user_id FROM PrivateBankProgressRefs ORDER BY bank_id,user_id').all().map(row=>[row.bank_id,row.user_id]),
+    [['delta',10]]
+  );
+
+  f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)')
+    .run(12,'["PRV-epsilon-Q5"]','[]','[]','[]','[]','[]');
+  assert.deepEqual(
+    f.sqlite.prepare('SELECT bank_id,user_id FROM PrivateBankProgressRefs ORDER BY bank_id,user_id').all().map(row=>[row.bank_id,row.user_id]),
+    [['delta',10],['epsilon',12]]
+  );
+  assert.ok(f.sqlite.prepare('EXPLAIN QUERY PLAN SELECT user_id FROM PrivateBankProgressRefs WHERE bank_id=?').all('delta')
+    .some(row=>row.detail.includes('SEARCH PrivateBankProgressRefs USING PRIMARY KEY (bank_id=?)')));
+
+  // The migration is safe to re-run and does not duplicate references.
+  f.sqlite.exec(migrationText);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankProgressRefs').get().n,2);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankProgressIndexState').get().n,1);
   f.sqlite.close();
 });
 
@@ -390,6 +429,7 @@ test('本地模式或已撤回授权用户的学习记录不阻塞私有题库�
   f.sqlite.exec(readFileSync(new URL('../migrations/0005_privacy_lifecycle.sql',import.meta.url),'utf8'));
   f.sqlite.exec(readFileSync(new URL('../migrations/0006_learning_privacy_modes.sql',import.meta.url),'utf8'));
   f.sqlite.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
+  f.sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   await f.createBank();
   for(const uid of [2,3]){
     f.sqlite.prepare('INSERT INTO UserProgress(user_id,brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history) VALUES(?,?,?,?,?,?,?)').run(uid,'["PRV-alpha-Q1","L1-1"]','["PRV-alpha-Q1"]','[]','[]','[]','[{"id":"h1","questionId":"PRV-alpha-Q1","timestamp":"2026-12-06T10:00:00.000Z"}]');

@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.1.0 (2026-12-07)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 精简手机端题库练习筛选界面 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/218
+* feat: 题库速览防复制与虚拟列表 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/222
+* feat: 私有题库内部易错榜 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/223
+### 性能优化
+* perf: 降低私有题库删除与前端重复请求的 D1 消耗 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/221
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.0.0...v6.1.0
+
 ## 6.0.0 (2026-12-07)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

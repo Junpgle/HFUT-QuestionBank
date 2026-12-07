@@ -26,7 +26,7 @@ export function buttonClasses(variant = 'secondary', size = 'md', className = ''
 }
 
 // 图标按钮：40×40，触屏 44×44。FullscreenButton 不接受 children 之外的封装，直接复用这段类名。
-export const ICON_BUTTON = 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11';
+export const ICON_BUTTON = 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11';
 
 // 分段控件：灰色轨道 + 白色滑块。单独导出，便于需要自定义内容的分组（如自动掌握阈值）复用同一外观。
 export const SEGMENT_TRACK = 'flex min-w-0 items-center gap-1 rounded-xl bg-slate-900/[.05] p-1 dark:bg-white/[.08]';

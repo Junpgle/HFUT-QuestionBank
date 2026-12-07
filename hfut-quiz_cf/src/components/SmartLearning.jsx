@@ -30,15 +30,6 @@ import {
 } from 'lucide-react';
 import MemoryReport from './MemoryReport';
 
-function ExcludedQuestionRow({item,provider,scrollRef,disabled,onRestore}){
-  const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?item.id:null,scrollRef,'160px 0px');
-  const label=provider?(question?.question||(error?item.id+' · 读取失败':item.id+' · '+(item.category||'私有题目')+' · 滚动到附近时读取')):item.question;
-  return <div ref={provider?hostRef:undefined} className="flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
-    <span className="min-w-0 flex-1 text-xs leading-relaxed break-words">{label}</span>
-    {provider&&error&&<button type="button" onClick={retry} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">重试</button>}
-    <button type="button" disabled={disabled} onClick={onRestore} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">恢复</button>
-  </div>;
-}
 import {ExamCram} from './ExamCram';
 import {publicExamWindow} from '../learning/examCram';
 import {Markdown} from './Markdown';
@@ -56,6 +47,16 @@ import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
 import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
 import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEvents,scheduleLearningSync,subscribeLearning,importLearning} from '../learning/store';
+
+function ExcludedQuestionRow({item,provider,scrollRef,disabled,onRestore}){
+  const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?item.id:null,scrollRef,'160px 0px');
+  const label=provider?(question?.question||(error?item.id+' · 读取失败':item.id+' · '+(item.category||'私有题目')+' · 滚动到附近时读取')):item.question;
+  return <div ref={provider?hostRef:undefined} className="flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
+    <span className="min-w-0 flex-1 text-xs leading-relaxed break-words">{label}</span>
+    {provider&&error&&<button type="button" onClick={retry} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">重试</button>}
+    <button type="button" disabled={disabled} onClick={onRestore} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">恢复</button>
+  </div>;
+}
 
 const surface='rounded-card border border-slate-200/90 bg-white p-4 sm:p-6 shadow-card dark:border-slate-800 dark:bg-slate-900';
 const btnSecondary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600';

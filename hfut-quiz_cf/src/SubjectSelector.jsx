@@ -479,7 +479,7 @@ export const SubjectSelector = ({
                     <div className="app-container mt-4 flex flex-col gap-3 xl:flex-row xl:items-stretch">
                         <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
                         {showStarNotice && (
-                            <Banner role="status" tone="info" icon={Star} className="w-full min-w-0 flex-1"
+                            <Banner role="status" tone="info" icon={Star} className="w-full min-w-0 xl:flex-1"
                                 actions={<IconButton label="关闭 GitHub Star 通知" onClick={onDismissStarNotice} className="-mr-2 -mt-1 h-9 w-9 text-slate-400 hover:bg-blue-50 hover:text-slate-700 dark:hover:bg-blue-900/50 dark:hover:text-slate-200 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10"><X size={16} aria-hidden="true"/></IconButton>}>
                                 <span className="block text-sm leading-6">觉得有用？欢迎来 <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">GitHub Star</a>！</span>
                             </Banner>

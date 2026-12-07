@@ -7,6 +7,7 @@ import { FullscreenButton } from '../FullscreenButton';
 import { getInstallMode, openPwaInstall, subscribeInstallMode } from '../../utils/pwaInstall.js';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
+import { useViewportMenuStyle } from '../ui/useViewportMenuStyle.js';
 import { useNavActions } from './NavActionsContext.jsx';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
 
@@ -90,7 +91,7 @@ export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems 
     : leadActions;
   return (
     <div ref={anchorRef} data-home-nav-buttons className="w-full min-w-0">
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
         <nav aria-label="首页快捷导航" data-home-nav-pages className="flex flex-wrap items-center gap-2">
           {homeTabs.map((tab) => {
             const Icon = tab.icon;
@@ -111,6 +112,7 @@ export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems 
             );
           })}
         </nav>
+        <span aria-hidden="true" className="hidden h-5 w-px bg-slate-200 sm:block dark:bg-slate-700/80" />
         <div data-home-nav-actions className="flex flex-wrap items-center gap-1 sm:gap-1.5">
           {compactLeadActions}
           <NavStandardActions settingsItems={settingsItems} compact />
@@ -174,6 +176,8 @@ function CompactBankNavigation({ activeTab, onHome }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuStyle = useViewportMenuStyle({ open, rootRef, menuRef, preferredAlign: 'left' });
   const { key } = useLocation();
   useEffect(() => { setOpen(false); }, [key]);
   useEffect(() => {
@@ -210,7 +214,7 @@ function CompactBankNavigation({ activeTab, onHome }) {
         <Menu size={20} aria-hidden="true" />
       </button>
       {open && (
-        <div id="compact-bank-navigation" className="app-menu absolute left-0 top-full z-[80] mt-2 w-44 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+        <div ref={menuRef} id="compact-bank-navigation" style={menuStyle} className="app-menu absolute top-full z-[80] mt-2 w-44 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
           <Link to="/introduce" viewTransition onClick={close} aria-label="Qbank 产品介绍" className="mb-1 flex items-center gap-2 rounded-lg border-b border-slate-100 px-2 py-2 text-sm font-bold text-slate-900 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:text-slate-100 dark:hover:bg-slate-800">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white"><BookOpen size={16} aria-hidden="true" /></span>
             <span>Qbank</span>
@@ -255,6 +259,8 @@ export function NavDataMenu({ dataMenu, compact = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuStyle = useViewportMenuStyle({ open, rootRef, menuRef, preferredAlign: compact ? 'left' : 'right' });
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
@@ -277,7 +283,7 @@ export function NavDataMenu({ dataMenu, compact = false }) {
         <Database size={compact ? 16 : 18} aria-hidden="true" />
       </button>
       {open && (
-        <div role="menu" aria-label="数据管理" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+        <div ref={menuRef} role="menu" aria-label="数据管理" style={menuStyle} className="app-menu absolute top-full z-[80] mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
           <button type="button" role="menuitem" onClick={() => { setOpen(false); dataMenu.sync(); }} disabled={dataMenu.syncing || !dataMenu.cloudSync} className={item}>
             {dataMenu.syncing ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <UploadCloud size={16} aria-hidden="true" />}<span>云端备份</span>
           </button>
@@ -305,6 +311,8 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
   useEffect(() => { setOpen(false); }, [pathname, search]);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuStyle = useViewportMenuStyle({ open, rootRef, menuRef, preferredAlign: compact ? 'left' : 'right' });
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
@@ -338,7 +346,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
         <Settings size={compact ? 16 : 18} aria-hidden="true" />
       </button>
       {open && (
-        <div id="nav-settings-menu" role="menu" aria-label="设置" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+        <div ref={menuRef} id="nav-settings-menu" role="menu" aria-label="设置" style={menuStyle} className="app-menu absolute top-full z-[80] mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
           {nav?.openApiSettings && (
             <button type="button" role="menuitem" onClick={event => { close(); nav.openApiSettings(event.currentTarget); }} className={NAV_MENU_ITEM_CLASS}>
               <KeyRound size={16} aria-hidden="true" /><span>API 设置</span>

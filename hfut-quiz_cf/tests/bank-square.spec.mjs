@@ -62,6 +62,7 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
             groupTop:groupRect.top,
             groupBottom:groupRect.bottom,
             navLeft:navRect.left,
+            navTop:navRect.top,
             navRight:navRect.right,
             navBottom:navRect.bottom,
             actionsLeft:actionsRect.left,
@@ -78,12 +79,11 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     expect(initial.groupTop-initial.mottoBottom).toBeLessThanOrEqual(20);
     expect(initial.groupBottom).toBeGreaterThan(0);
     expect(Math.abs(initial.navLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
-    expect(Math.abs(initial.actionsLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
     expect(initial.navRight).toBeLessThan(initial.groupRight);
-    // 第二排工具紧跟第一排页面入口，行间距不超过 8px（允许 2px 测量误差）。
-    expect(initial.actionsTop).toBeGreaterThanOrEqual(initial.navBottom);
-    expect(initial.actionsTop-initial.navBottom).toBeLessThanOrEqual(10);
-    expect(initial.actionsRight-initial.groupLeft).toBeLessThan(620);
+    // 宽屏下页面入口与工具按钮同在一行。
+    expect(Math.abs(initial.actionsTop-initial.navTop)).toBeLessThanOrEqual(4);
+    expect(initial.actionsLeft).toBeGreaterThan(initial.navRight);
+    expect(initial.actionsRight-initial.groupLeft).toBeLessThan(680);
     expect(initial.navWidth).toBeLessThan(360);
     expect(initial.buttonHeights.every(height=>height<=40)).toBeTruthy();
 

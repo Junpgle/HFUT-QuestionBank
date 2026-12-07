@@ -197,7 +197,7 @@ export const SubjectSelector = ({
         return () => window.removeEventListener('keydown', onKey);
     }, [guestPrompt]);
     const [isEditingOrder, setIsEditingOrder] = useState(false);
-    // 首页标题区的站点统计：宽屏竖排在右侧，窄屏自动换行显示在标题下方。
+    // 首页标题区的站点统计：宽屏为右侧 2×2 指标网格，窄屏自动换行显示在标题下方。
     const homeStats = [
         {icon: User, label: '在线', value: displayOnlineCount(onlineCount ?? siteMetrics?.onlineCount), title: '最近3分钟有活动的登录账号（显示下限为1）'},
         {icon: Eye, label: '累计浏览量', value: siteMetrics?.totalPageViews ?? null, title: '自统计功能上线以来的页面浏览次数，含游客'},
@@ -311,7 +311,7 @@ export const SubjectSelector = ({
                         {/* 向上延伸至统一导航占位，避免顶部出现换色横带。 */}
                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(-1*var(--qbank-nav-offset))] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
                         <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
-                            <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                            <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
                             <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
                                 {currentUser ? (
@@ -351,17 +351,24 @@ export const SubjectSelector = ({
                                     </a>
                                 </div>
                             </div>
-                            {/* 宽屏：统计信息竖排在标题右侧 */}
-                            <div style={{'--i': 4}} className="hidden shrink-0 flex-col gap-2 xl:flex">
+                            {/* 宽屏：统计信息以 2×2 指标卡片排列在标题右侧，并与左侧底部对齐 */}
+                            <div data-home-stats-grid style={{'--i': 4}} className="hidden shrink-0 gap-2.5 xl:grid xl:w-[356px] xl:grid-cols-2">
                                 {homeStats.map(({icon:Icon,label,value,title})=>(
-                                    <span key={label} title={title} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                                        <Icon size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                        <span>{label}：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
-                                    </span>
+                                    <div key={label} title={title} className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card dark:border-slate-800 dark:bg-slate-900/95">
+                                        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            <Icon size={14} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                            <span className="truncate">{label}</span>
+                                        </span>
+                                        <strong className="whitespace-nowrap text-[19px] font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                    </div>
                                 ))}
-                                <a href="#/report" title="查看每日学习时长" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300">
-                                    <Clock size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                    <span>今日学习：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                <a href="#/report" title="查看每日学习时长" className="qb-press group flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card outline-none transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
+                                    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 group-hover:text-blue-700 dark:text-slate-400 dark:group-hover:text-blue-300">
+                                        <Clock size={14} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                        <span className="truncate">今日学习</span>
+                                        <ChevronRight size={13} aria-hidden="true" className="ml-auto shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"/>
+                                    </span>
+                                    <strong className="whitespace-nowrap text-[19px] font-bold leading-none tracking-tight tabular-nums text-slate-900 group-hover:text-blue-700 dark:text-slate-50 dark:group-hover:text-blue-200">{formatStudyTime(todayStudyTime)}</strong>
                                 </a>
                             </div>
                             </div>

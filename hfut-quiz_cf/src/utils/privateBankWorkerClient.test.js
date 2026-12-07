@@ -63,6 +63,16 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(browse,/provider\.getQuestion\(row\.q\.id\)/);
   assert.match(browse,/IntersectionObserver/);
   assert.doesNotMatch(browse,/provider\.getQuestions\(/);
+  assert.match(browse,/data-virtualized="true"/);
+  assert.match(browse,/visibleDisplay\.map/);
+  assert.match(browse,/BROWSE_OVERSCAN/);
+  assert.match(browse,/rootMargin:'320px 0px'/);
+  assert.match(browse,/document\.addEventListener\('copy',protectClipboard,true\)/);
+  assert.match(browse,/event\.clipboardData\?\.setData\('text\/plain',noise\)/);
+  const browseHandler=worker.slice(worker.indexOf("if(type==='browse')"),worker.indexOf("if(type==='eligibleLearning')"));
+  assert.match(browseHandler,/rows:display\.map/);
+  assert.match(browseHandler,/id:row\.q\.id/);
+  assert.doesNotMatch(browseHandler,/question:q\.question|options:q\.options|explanation:q\.explanation/);
   assert.match(smart,/privateBankSummary\?\.questions/);
 });
 

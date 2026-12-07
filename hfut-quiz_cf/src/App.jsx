@@ -286,6 +286,20 @@ function App() {
     const activePrivateBankProvider=selectedSubject?.startsWith('private-')&&privateBankProvider?.bankId===selectedSubject.slice(8)?privateBankProvider:null;
     // 题库状态
     const [allQuestionBank, setAllQuestionBank] = useState({});
+    // 试用进度独立保存在本机，不进入账号级进度日志或云同步。
+    const effectiveBrushedIds=activeTrialSubject?new Set(Object.keys(trialProgress?.answers||{})):brushedIds;
+    const effectiveWrongIds=activeTrialSubject?new Set(Object.entries(trialProgress?.answers||{}).filter(([,value])=>value==='wrong').map(([id])=>id)):wrongIds;
+    const effectiveMasteredIds=activeTrialSubject?new Set(trialProgress?.mastered||[]):masteredIds;
+    const effectiveMemorizedIds=activeTrialSubject?new Set(trialProgress?.memorized||[]):memorizedIds;
+    const effectiveFavoriteIds=activeTrialSubject?new Set(trialProgress?.favorites||[]):favoriteIds;
+    const effectiveCorrectStreaks=activeTrialSubject?(trialProgress?.correctStreaks||{}):correctStreaks;
+    const updateTrialProgress=mutate=>{
+        setTrialProgress(previous=>{
+            const next=typeof mutate==='function'?mutate(previous||emptyPrivateBankTrialProgress()):mutate;
+            if(activeTrialSubject)writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,next);
+            return next;
+        });
+    };
     const [bankStatus, setBankStatus] = useState('idle');
     const [bankProgress, setBankProgress] = useState("");
     const [bankPercent, setBankPercent] = useState(0);

@@ -49,3 +49,23 @@ test('read-only recovery validates cloud shape and preserves explicit pending op
  assert.throws(()=>parseProgressRead({found:true,progress:{}}));
  assert.throws(()=>parseProgressRead({}));
 });
+
+test('云同步历史去重时保留较新的私有题目答案修订版本',()=>{
+ const base={id:'private-attempt',questionId:'PRV-alpha-Q1',timestamp:'2026-12-07T10:00:00.000Z',action:'answer',isCorrect:true};
+ const revised={...base,answerRevisionVersion:4};
+ for(const history of [[base,revised],[revised,base]]){
+  const normalized=normalizeProgress({history});
+  assert.equal(normalized.history.length,1);
+  assert.equal(normalized.history[0].answerRevisionVersion,4);
+ }
+});
+
+test('本地与云端合并同一条历史时不会丢失答案修订标记',()=>{
+ const base={id:'private-attempt',questionId:'PRV-alpha-Q1',timestamp:'2026-12-07T10:00:00.000Z',action:'answer',isCorrect:true};
+ const merged=mergeLegacy(
+  {history:[{...base,answerRevisionVersion:5}]},
+  {history:[base]}
+ );
+ assert.equal(merged.history.length,1);
+ assert.equal(merged.history[0].answerRevisionVersion,5);
+});

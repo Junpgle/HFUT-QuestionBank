@@ -334,46 +334,13 @@ export const SubjectSelector = ({
 
     return (
         <>
-            <AppShell nav={
-                <NavBar leadActions={
-                    // 数据管理只在首页有完整的题库与进度数据，位置放在导航栏右侧最左端。
-                    <NavDataMenu dataMenu={{
-                        sync: () => onManualSync(),
-                        restore: () => onManualRestore(),
-                        exportData: onExport,
-                        importData: () => importInputRef.current?.click(),
-                        syncing: syncStatus === 'uploading',
-                        restoring: syncStatus === 'downloading',
-                        cloudSync: Boolean(currentUser?.privacy?.cloudSync),
-                    }}/>
-                } settingsItems={({ close }) => (
-                    <>
-                        <button type="button" role="menuitem" onClick={event => { close(); openModalFrom(event.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)); }} className={NAV_MENU_ITEM_CLASS}>
-                            <Settings size={16} aria-hidden="true"/><span>API 设置</span>
-                        </button>
-                        <button type="button" role="menuitem" onClick={() => { close(); handleRefresh(); }} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
-                            <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span>
-                        </button>
-                        <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
-                            {currentUser ? (
-                                <button type="button" role="menuitem" onClick={() => { close(); if (window.confirm('确定要退出当前账号登录吗？')) onLogout(); }} className={NAV_MENU_ITEM_CLASS + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}>
-                                    <LogOut size={16} aria-hidden="true"/><span>退出登录</span>
-                                </button>
-                            ) : (
-                                <button type="button" role="menuitem" onClick={() => { close(); onRequireLogin(); }} className={NAV_MENU_ITEM_CLASS}>
-                                    <LogIn size={16} aria-hidden="true"/><span>去登录</span>
-                                </button>
-                            )}
-                        </div>
-                    </>
-                )} />
-            }>
+            <AppShell>
                 <main className="flex-1">
                     {/* Hero：状态、标识、格言与站点统计，之后直接进入提醒与题库列表。 */}
                     <section data-home-hero className="relative">
                         {/* 向上延伸到导航栏后面（54px 留白），避免顶部出现一条换色的横带。 */}
                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[54px] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
-                        <div className="app-container relative pb-5 pt-5 sm:pb-7 sm:pt-9">
+                        <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
                             <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                             <div className="flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
@@ -424,8 +391,41 @@ export const SubjectSelector = ({
                         </div>
                     </section>
 
+                    <NavBar floatingAfterAnchor leadActions={
+                    // 数据管理只在首页有完整的题库与进度数据，位置放在导航栏右侧最左端。
+                    <NavDataMenu dataMenu={{
+                        sync: () => onManualSync(),
+                        restore: () => onManualRestore(),
+                        exportData: onExport,
+                        importData: () => importInputRef.current?.click(),
+                        syncing: syncStatus === 'uploading',
+                        restoring: syncStatus === 'downloading',
+                        cloudSync: Boolean(currentUser?.privacy?.cloudSync),
+                    }}/>
+                } settingsItems={({ close }) => (
+                    <>
+                        <button type="button" role="menuitem" onClick={event => { close(); openModalFrom(event.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)); }} className={NAV_MENU_ITEM_CLASS}>
+                            <Settings size={16} aria-hidden="true"/><span>API 设置</span>
+                        </button>
+                        <button type="button" role="menuitem" onClick={() => { close(); handleRefresh(); }} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
+                            <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span>
+                        </button>
+                        <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
+                            {currentUser ? (
+                                <button type="button" role="menuitem" onClick={() => { close(); if (window.confirm('确定要退出当前账号登录吗？')) onLogout(); }} className={NAV_MENU_ITEM_CLASS + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}>
+                                    <LogOut size={16} aria-hidden="true"/><span>退出登录</span>
+                                </button>
+                            ) : (
+                                <button type="button" role="menuitem" onClick={() => { close(); onRequireLogin(); }} className={NAV_MENU_ITEM_CLASS}>
+                                    <LogIn size={16} aria-hidden="true"/><span>去登录</span>
+                                </button>
+                            )}
+                        </div>
+                    </>
+                )} />
+
                     {/* 提醒与通知：考前提醒改为进入页面时的弹窗，这里只放其余通知。 */}
-                    <div className="app-container mt-4 flex flex-col gap-3 xl:flex-row xl:items-stretch">
+                    <div className="app-container mt-0 flex flex-col gap-3 sm:mt-4 xl:flex-row xl:items-stretch">
                         <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
                         {showStarNotice && (
                             <Banner role="status" tone="info" icon={Star} className="w-full min-w-0 xl:flex-1"
@@ -437,7 +437,7 @@ export const SubjectSelector = ({
                     </div>
 
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
-                    <section className="app-container pb-10 pt-4 sm:pt-6">
+                    <section className="app-container pb-10 pt-0">
                         <div className="flex flex-wrap items-center justify-end gap-2">
                             <Button size="sm" variant="secondary" onClick={openSquare} title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场

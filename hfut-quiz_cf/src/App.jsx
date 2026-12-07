@@ -372,8 +372,8 @@ function App() {
         if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>wrongIds.has(id)).length;
         if (!allQuestionBank) return 0;
         const currentQs = Object.values(allQuestionBank).flat();
-        return currentQs.filter(q => wrongIds.has(q.id)).length;
-    }, [allQuestionBank,activePrivateBankSummary,wrongIds]);
+        return currentQs.filter(q => effectiveWrongIds.has(q.id)).length;
+    }, [allQuestionBank,activePrivateBankSummary,effectiveWrongIds]);
     const [lastSessions, setLastSessions] = useState({});
     const loadedSessionSubjectsRef = useRef(new Set());
     const mutatedSessionSubjectsRef = useRef(new Set());
@@ -426,24 +426,24 @@ function App() {
     }, [allQuestionBank,activePrivateBankSummary]);
 
     const currentMasteredIds = useMemo(() => {
-        const filtered = Array.from(masteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
+        const filtered = Array.from(effectiveMasteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
         return new Set(filtered);
-    }, [masteredIds, currentSubjectQids, nonMasteryQuestionIds]);
+    }, [effectiveMasteredIds, currentSubjectQids, nonMasteryQuestionIds]);
 
     const currentMemorizedIds = useMemo(() => {
-        const filtered = Array.from(memorizedIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveMemorizedIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [memorizedIds, currentSubjectQids]);
+    }, [effectiveMemorizedIds, currentSubjectQids]);
 
     const currentBrushedIds = useMemo(() => {
-        const filtered = Array.from(brushedIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveBrushedIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [brushedIds, currentSubjectQids]);
+    }, [effectiveBrushedIds, currentSubjectQids]);
 
     const currentFavoriteIds = useMemo(() => {
-        const filtered = Array.from(favoriteIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveFavoriteIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [favoriteIds, currentSubjectQids]);
+    }, [effectiveFavoriteIds, currentSubjectQids]);
 
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
@@ -507,8 +507,9 @@ function App() {
     const hanziRevisionSeen = id=>hanziSeen(id,brushedIds,history,memorizedIds,masteredIds,hanziLearningSnapshot?.account===hanziAccountKey?hanziLearningSnapshot.events:[]);
     const hanziNoticeChanges=selectedSubject==='cql-hanzi'?HANZI_CHANGES.filter(c=>c.primary||hanziRevisionSeen(c.questionId)):[];
     const currentHistory = useMemo(() => {
-        return history.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
-    }, [history, currentSubjectQids]);
+        const source=activeTrialSubject?(trialProgress?.history||[]):history;
+        return source.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
+    }, [history, currentSubjectQids, activeTrialSubject, trialProgress]);
     const filterProgressBySubject = (items = [], subjectId = 'all') => {
         if (subjectId === 'all') return items;
         return items.filter(item => getQuestionSubjectId(item) === subjectId);
@@ -575,7 +576,7 @@ function App() {
         activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(!question)throw new Error('题目不存在，请重新打开题库');if(active)setPrivateActiveQuestion(question);}).catch(error=>{if(active){setPrivateActiveQuestion(null);setPrivateQuestionError(error.message||'题目读取失败');}});
         return ()=>{active=false;};
     },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId,privateQuestionRetry]);
-    const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
+    const currentQuestion=isQuestionMode?(activePrivateBankProvider?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});

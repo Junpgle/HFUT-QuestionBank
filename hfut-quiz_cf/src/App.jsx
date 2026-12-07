@@ -2890,7 +2890,7 @@ function App({active=true}) {
             try{
                 const result=await api.getPrivateBankRanking(bankId,LEADERBOARD_LIMIT);
                 const rows=Array.isArray(result?.ranking)?result.ranking:[];
-                const questions=rows.length?await provider.getQuestions(rows.map(item=>item.questionId)):[];
+                const questions=rows.length?await provider.getQuestionSummaries(rows.map(item=>item.questionId)):[];
                 const byId=new Map(questions.map(question=>[question.id,question]));
                 const parsed=rows.map(item=>{
                     const question=byId.get(item.questionId);

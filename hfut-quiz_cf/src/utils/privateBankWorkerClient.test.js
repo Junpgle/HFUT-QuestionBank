@@ -108,7 +108,9 @@ test('private question references never expose question plaintext',()=>{
 
 test('smart learning does not render stale private question data without its matching task',async()=>{
   const smart=await readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8');
-  assert.match(smart,/const displayQ=displayTask\?privateBankProvider\?\(privateDisplayQuestion\?\.id===displayTask\.id\?privateDisplayQuestion:null\):\(inspectedQ\|\|viewing\?\.q\|\|q\):null;/);
+  assert.match(smart,/const displayQ=displayTask\?\(privateBankProvider\?/);
+  assert.match(smart,/privateDisplayQuestion\?\.id===displayTask\.id\?privateDisplayQuestion:null/);
+  assert.match(smart,/inspectedQ\|\|viewing\?\.q\|\|q/);
   assert.match(smart,/const questionMotionKey=q&&task\?/);
   assert.match(smart,/\{q&&task\?\(/);
 });

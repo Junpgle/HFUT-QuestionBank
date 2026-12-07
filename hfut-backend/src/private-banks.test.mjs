@@ -14,6 +14,7 @@ import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/
 import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
+const privateStatsMigration=readFileSync(new URL('../migrations/0014_private_bank_error_ranking.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
@@ -24,6 +25,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
   sqlite.exec('CREATE TABLE UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
   sqlite.exec(readFileSync(new URL('../migrations/0003_site_metrics.sql',import.meta.url),'utf8'));
   sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
+  sqlite.exec(privateStatsMigration);
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
     new Uint8Array(buffer).set(bytes);
@@ -72,15 +74,16 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false}={}){
     put:(path,handler)=>handlers.set('PUT '+path,handler),
     delete:(path,handler)=>handlers.set('DELETE '+path,handler)
   });
-  const call=(method,path,uid,{body=null,params={},secretKeyBinding=false}={})=>{
+  const call=(method,path,uid,{body=null,params={},secretKeyBinding=false,privacy={shareStats:true,statsEpoch:'epoch-1'}}={})=>{
     const headers={};
     return handlers.get(method+' '+path)({
       env:{
         DB:db,
+        JWT_SECRET:'test-private-stats-secret',
         QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:secretKeyBinding?server.privateKey:secretText,
         QBANK_PRIVATE_BANK_WRITE_LIMIT:{limit:async()=>({success:true})}
       },
-      get:()=>({id:uid}),
+      get:key=>key==='privacy'?privacy:{id:uid},
       req:{
         json:async()=>body,
         param:key=>params[key],
@@ -407,5 +410,61 @@ test('本地模式或已撤回授权用户的学习记录不阻塞私有题库�
     assert.deepEqual(JSON.parse(row.wrong_ids),[]);
     assert.deepEqual(JSON.parse(row.history),[]);
   }
+  f.sqlite.close();
+});
+
+test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题库授权隔离',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  f.sqlite.prepare("INSERT INTO PrivateInviteCodes(invite_id,bank_id,code_hash,invite_type) VALUES('grant-alpha','alpha',?,'static')").run('a'.repeat(64));
+  f.sqlite.prepare("INSERT INTO PrivateBankGrants(user_id,bank_id,invite_id) VALUES(2,'alpha','grant-alpha')").run();
+
+  const ownerAttempts=[
+    {attemptId:'00000000-0000-4000-8000-000000000001',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000002',questionId:'PRV-alpha-Q1',isCorrect:true,statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000003',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}
+  ];
+  const ownerUpload=await f.call('POST','/api/private-banks/:bankId/attempts',1,{params:{bankId:'alpha'},body:{results:ownerAttempts}});
+  assert.equal(ownerUpload.status,200);
+  assert.equal(ownerUpload.body.statsAck.length,3);
+  const duplicate=await f.call('POST','/api/private-banks/:bankId/attempts',1,{params:{bankId:'alpha'},body:{results:[ownerAttempts[0]]}});
+  assert.deepEqual(duplicate.body.statsAck,[ownerAttempts[0].attemptId]);
+
+  const memberUpload=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000004',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+  });
+  assert.equal(memberUpload.status,200);
+  const ranking=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
+  assert.equal(ranking.status,200);
+  assert.deepEqual(ranking.body.ranking,[{
+    rank:1,questionId:'PRV-alpha-Q1',errorCount:3,totalAttempts:4,errorRate:75,userCount:2
+  }]);
+  assert.equal(JSON.stringify(ranking.body).includes('原始私密题干'),false);
+  assert.equal(JSON.stringify(ranking.body).includes('owner'),false);
+  assert.equal(JSON.stringify(ranking.body).includes('alice'),false);
+  const columns=f.sqlite.prepare("PRAGMA table_info('PrivateBankAttemptReceipts')").all().map(row=>row.name);
+  assert.equal(columns.includes('user_id'),false);
+  assert.equal(columns.includes('user_hash'),true);
+
+  const disabled=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},privacy:{shareStats:false,statsEpoch:null},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000005',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+  });
+  assert.equal(disabled.status,200);
+  assert.equal(disabled.body.statsAck.length,1);
+  const afterDisabled=await f.call('GET','/api/private-banks/:bankId/ranking',1,{params:{bankId:'alpha'}});
+  assert.equal(afterDisabled.body.ranking[0].errorCount,3);
+
+  const forbidden=await f.call('GET','/api/private-banks/:bankId/ranking',3,{params:{bankId:'alpha'}});
+  assert.equal(forbidden.status,404);
+  const invalidBankQuestion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000006',questionId:'PRV-beta-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+  });
+  assert.deepEqual(invalidBankQuestion.body.statsAck,[]);
+
+  f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
   f.sqlite.close();
 });

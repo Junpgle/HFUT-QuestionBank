@@ -17,7 +17,7 @@ const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-fu
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
     // 独立题库广场不经过 AppShell，因此需要在本页启动卡片滚动浮出观察器。
     // 题库列表高度较大，顶部接近视口时就触发，避免等整张长列表露出后才显示第一行。
-    useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 140px 0px' });
+    useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
         document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});

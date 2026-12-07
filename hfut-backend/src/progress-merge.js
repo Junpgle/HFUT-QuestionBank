@@ -10,6 +10,9 @@ const sanitizeHistoryEntry=raw=>{
   if(!isPrivateQuestionId(h?.questionId))return h;
   const safe={};
   for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
+  if(typeof h.countMastered==='boolean')safe.countMastered=h.countMastered;
+  const answerRevisionVersion=Number(h.answerRevisionVersion);
+  if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
   return safe;
 };
 export function normalizeProgress(input={},limit=Infinity){
@@ -17,7 +20,24 @@ export function normalizeProgress(input={},limit=Infinity){
   const out={};
   for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
   const map=new Map();
-  for(const raw of Array.isArray(input.history)?input.history:[]){const h=sanitizeHistoryEntry(raw);if(validHistory(h)&&(!map.has(historyKey(h))||(!map.get(historyKey(h)).hanziLegacyQuestionId&&h.hanziLegacyQuestionId)))map.set(historyKey(h),h);}
+  for(const raw of Array.isArray(input.history)?input.history:[]){
+    const h=sanitizeHistoryEntry(raw);
+    if(!validHistory(h))continue;
+    const key=historyKey(h),previous=map.get(key);
+    if(!previous){map.set(key,h);continue;}
+    const previousRevision=Number(previous.answerRevisionVersion)||0;
+    const nextRevision=Number(h.answerRevisionVersion)||0;
+    let selected=!previous.hanziLegacyQuestionId&&h.hanziLegacyQuestionId?h:previous;
+    const revision=Math.max(previousRevision,nextRevision);
+    if(revision>0&&Number(selected.answerRevisionVersion)!==revision)selected={...selected,answerRevisionVersion:revision};
+    const countMastered=previous.countMastered===false||h.countMastered===false
+      ?false
+      :previous.countMastered===true||h.countMastered===true
+        ?true
+        :undefined;
+    if(typeof countMastered==='boolean'&&selected.countMastered!==countMastered)selected={...selected,countMastered};
+    map.set(key,selected);
+  }
   out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
   return out;
 }

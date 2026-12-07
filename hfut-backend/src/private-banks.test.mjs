@@ -355,6 +355,10 @@ test('题库元数据与解密后的题目章节一致，题目编号必须归�
   const meta=normalizePrivateBankMetadata({...response.body.bank,lectures:payload.lectures});
   const parsed=parsePrivateBank(payload,meta);
   assert.equal(parsed['1'][0].id,'PRV-alpha-Q1');
+  const revisedMeta=normalizePrivateBankMetadata({...response.body.bank,version:2,lectures:payload.lectures});
+  const revisedPayload={...payload,questions:payload.questions.map(question=>({...question,answerChangedAtVersion:2}))};
+  assert.equal(parsePrivateBank(revisedPayload,revisedMeta)['1'][0].answerChangedAtVersion,2);
+  assert.throws(()=>parsePrivateBank({...revisedPayload,questions:revisedPayload.questions.map(question=>({...question,answerChangedAtVersion:3}))},revisedMeta),/答案版本/);
   assert.equal(privateBankQuestionBelongs('private-alpha','PRV-alpha-Q1'),true);
   assert.equal(privateBankQuestionBelongs('private-beta','PRV-alpha-Q1'),false);
   const invalid={...payload,questions:[{...payload.questions[0],id:'PRV-beta-Q1'}]};

@@ -5,6 +5,7 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
+import {getPrivateBankAnswerRevisionResets} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -130,6 +131,9 @@ const sanitizePrivateHistoryEntry=item=>{
     if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
     const safe={};
     for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    if(typeof item.countMastered==='boolean')safe.countMastered=item.countMastered;
+    const answerRevisionVersion=Number(item.answerRevisionVersion);
+    if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
     return safe;
 };
 
@@ -634,14 +638,35 @@ function App({active=true}) {
         return { brushed, memorized, mastered, wrong, favorite, history: hist };
     };
     const dedupeAndSortHistory = (items = []) => {
-        const seen = new Set();
-        return migrateHanziHistory(items || []).filter(h => {
-            if (!h) return false;
-            const key = h.id || `${h.timestamp}-${h.questionId}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-        }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        const byKey = new Map();
+        for (const historyEntry of migrateHanziHistory(items || [])) {
+            if (!historyEntry) continue;
+            const key = historyEntry.id || `${historyEntry.timestamp}-${historyEntry.questionId}`;
+            const previous = byKey.get(key);
+            if (!previous) {
+                byKey.set(key, historyEntry);
+                continue;
+            }
+            const previousRevision = Number(previous.answerRevisionVersion) || 0;
+            const nextRevision = Number(historyEntry.answerRevisionVersion) || 0;
+            let selected = !previous.hanziLegacyQuestionId && historyEntry.hanziLegacyQuestionId
+                ? historyEntry
+                : previous;
+            const revision = Math.max(previousRevision, nextRevision);
+            if (revision > 0 && Number(selected.answerRevisionVersion) !== revision) {
+                selected = { ...selected, answerRevisionVersion: revision };
+            }
+            const countMastered = previous.countMastered === false || historyEntry.countMastered === false
+                ? false
+                : previous.countMastered === true || historyEntry.countMastered === true
+                    ? true
+                    : undefined;
+            if (typeof countMastered === 'boolean' && selected.countMastered !== countMastered) {
+                selected = { ...selected, countMastered };
+            }
+            byKey.set(key, selected);
+        }
+        return [...byKey.values()].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     };
     const toStorableCustomSubject = (s) => ({
         id: s?.id,
@@ -1496,6 +1521,41 @@ function App({active=true}) {
             return changed?next:previous;
         });
     },[hydrated]);
+    // 答案修订后，只清理依赖旧答案的状态；收藏、已刷记录和历史继续保留。
+    const privateAnswerRevisionChecksRef=useRef(new Set());
+    useEffect(()=>{
+        if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready')return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
+        const bankId=activePrivateBankSummary.bankId;
+        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const uid=String(currentUser.id);
+        const checkKey=uid+':'+bankId+':'+version;
+        if(privateAnswerRevisionChecksRef.current.has(checkKey))return;
+        privateAnswerRevisionChecksRef.current.add(checkKey);
+        let cancelled=false;
+        (async()=>{
+            const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
+            const seenVersion=Math.max(1,Number(await safeGet(storageKey,1))||1);
+            if(cancelled)return;
+            const {resetWrongIds,resetMasteryIds,resetMemorizedIds}=getPrivateBankAnswerRevisionResets(
+                activePrivateBankSummary.questions,
+                history,
+                seenVersion
+            );
+            const keepUnchanged=ids=>previous=>new Set([...previous].filter(id=>!ids.has(id)));
+            if(resetWrongIds.size)setWrongIds(keepUnchanged(resetWrongIds));
+            if(resetMasteryIds.size){
+                setMasteredIds(keepUnchanged(resetMasteryIds));
+                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!resetMasteryIds.has(id))));
+            }
+            if(resetMemorizedIds.size)setMemorizedIds(keepUnchanged(resetMemorizedIds));
+            await safeSet(storageKey,version);
+        })().catch(error=>console.warn('私有题库答案修订进度迁移失败',error));
+        return ()=>{
+            cancelled=true;
+            privateAnswerRevisionChecksRef.current.delete(checkKey);
+        };
+    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus,history,syncStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));
@@ -2861,7 +2921,7 @@ function App({active=true}) {
             id:attempt.attemptId,questionId:attempt.questionId,
             ...(!isPrivateQuestionId(attempt.questionId)?{questionTitle:attempt.questionTitle}:{}),
             ...hanziHistoryRevision(attempt.questionId),
-            action:'answer',source,isCorrect:attempt.personalCorrect,
+            action:'answer',source,isCorrect:attempt.personalCorrect,countMastered:attempt.countMastered!==false,
             ...((activeTrialSubject||!isPrivateQuestionId(attempt.questionId))&&source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
             ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),
@@ -3573,7 +3633,13 @@ function App({active=true}) {
             updateTrialProgress(prev=>prev.history?.some(item=>item.id===safe.id)?prev:{...prev,history:[safe,...(prev.history||[])].slice(0,500)});
             return;
         }
-        setHistory(prev=>prev.some(item=>item.id===entry.id)?prev:[entry,...prev]);
+        let safeEntry=entry;
+        if(isPrivateQuestionId(entry.questionId)){
+            const revision=activePrivateBankSummary?.questions?.find(question=>question.id===entry.questionId)?.answerChangedAtVersion;
+            if(Number.isSafeInteger(Number(revision))&&Number(revision)>0)safeEntry={...safeEntry,answerRevisionVersion:Number(revision)};
+            if(entry.action==='answer'&&typeof safeEntry.countMastered!=='boolean')safeEntry={...safeEntry,countMastered:true};
+        }
+        setHistory(prev=>prev.some(item=>item.id===safeEntry.id)?prev:[safeEntry,...prev]);
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
@@ -3690,7 +3756,7 @@ function App({active=true}) {
         appendHistoryEntry({
             id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action:'answer',isCorrect,
+            action:'answer',isCorrect,countMastered:!usedHint,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText.slice(0,200)}:{}),
             timestamp:new Date().toISOString()
         });

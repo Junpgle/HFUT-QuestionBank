@@ -8,8 +8,32 @@ test('私有练习续学只保存索引、结果及数字选项，不保存正�
  assert.deepEqual(safe.questions,[{id:'PRV-a-Q1'}]);
  assert.deepEqual(safe.fillInputsByQuestion,{});
  assert.equal(JSON.stringify(safe).includes('secret'),false);
- assert.equal(sanitizePrivatePractice(raw,subject,3),null);
+ const upgraded=sanitizePrivatePractice(raw,subject,3);
+ assert.equal(upgraded.version,3);
+ assert.deepEqual(upgraded.questions,[{id:'PRV-a-Q1'}]);
+ assert.equal(sanitizePrivatePractice({...raw,version:4},subject,3),null);
+ assert.equal(sanitizePrivatePractice({...raw,bankVersion:3},subject,3),null);
  assert.equal(sanitizePrivatePractice({...raw,questions:[{id:'PRV-b-Q1'}]},subject,2),null);
  assert.equal(restorePrivatePractice(safe,{questions:[]}),null);
  assert.equal(restorePrivatePractice(safe,{questions:[{id:'PRV-a-Q1',type:'single'}]}).questions[0].type,'single');
+});
+
+test('答案修订后续练会话清除旧答案状态，章节失效时取消旧筛选',()=>{
+ const saved=sanitizePrivatePractice({
+  ...raw,
+  version:2,
+  bankVersion:2,
+  quizConfig:{lectureId:2,count:20,type:'single',filter:'all'}
+ },subject,3);
+ assert.equal(saved.bankVersion,2);
+ const restored=restorePrivatePractice(saved,{
+  questions:[
+   {id:'PRV-a-Q1',type:'single',answerChangedAtVersion:3}
+  ],
+  chapters:[{id:1,name:'新章节'}]
+ });
+ assert.deepEqual(restored.answerResults,{});
+ assert.deepEqual(restored.selectedByQuestion,{});
+ assert.equal(restored.quizConfig.lectureId,0);
+ assert.equal(restored.questions[0].type,'single');
 });

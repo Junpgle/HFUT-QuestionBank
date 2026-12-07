@@ -4,7 +4,8 @@ const key=(userId,subjectId)=>PREFIX+encodeURIComponent(String(userId))+':'+enco
 // Only persist question IDs and numeric option indices, never question text or typed answers.
 export function sanitizePrivatePractice(raw,subjectId,version){
   if(!raw||!subjectId?.startsWith('private-')||!modes.has(raw.mode)||!Number.isSafeInteger(raw.currentIndex)||!Array.isArray(raw.questions)||raw.currentIndex<0||raw.currentIndex>=raw.questions.length)return null;
-  if(raw.subjectId!==subjectId||Number(raw.version)!==Number(version)||!Number.isSafeInteger(Number(version))||Number(version)<1)return null;
+  const bankVersion=Number(raw.bankVersion??raw.version);
+  if(raw.subjectId!==subjectId||!Number.isSafeInteger(Number(raw.version))||Number(raw.version)<1||!Number.isSafeInteger(bankVersion)||bankVersion<1||!Number.isSafeInteger(Number(version))||Number(version)<1||bankVersion>Number(raw.version)||bankVersion>Number(version)||Number(raw.version)>Number(version))return null;
   const prefix='PRV-'+subjectId.slice(8)+'-Q';
   const ids=raw.questions.map(q=>q?.id);
   if(ids.some(id=>typeof id!=='string'||!id.startsWith(prefix)||! /^[1-9][0-9]*$/.test(id.slice(prefix.length)))||new Set(ids).size!==ids.length)return null;
@@ -17,7 +18,7 @@ export function sanitizePrivatePractice(raw,subjectId,version){
   }
   const config=raw.quizConfig||{};
   const quizConfig={lectureId:Number(config.lectureId)||0,count:config.count==='all'?'all':Math.max(1,Number(config.count)||20),type:['all','single','multiple','judgment','fill','big'].includes(config.type)?config.type:'all',filter:['all','new','wrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'};
-  return {subjectId,version:Number(version),mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},updatedAt:Number(raw.updatedAt)||Date.now()};
+  return {subjectId,version:Number(version),bankVersion,mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},updatedAt:Number(raw.updatedAt)||Date.now()};
 }
 export function readPrivatePractice(userId,subjectId,version){
   if(userId==null)return null;
@@ -25,7 +26,7 @@ export function readPrivatePractice(userId,subjectId,version){
 }
 export function writePrivatePractice(userId,subjectId,version,session){
   if(userId==null)return null;
-  const safe=session?sanitizePrivatePractice({...session,version},subjectId,version):null;
+  const safe=session?sanitizePrivatePractice({...session,version,bankVersion:version},subjectId,version):null;
   try{if(safe)localStorage.setItem(key(userId,subjectId),JSON.stringify(safe));else localStorage.removeItem(key(userId,subjectId));}catch{}
   return safe;
 }
@@ -37,5 +38,20 @@ export function restorePrivatePractice(session,summary){
   if(!session||!summary?.questions)return null;
   const map=new Map(summary.questions.map(q=>[q.id,q]));
   if(session.questions.some(q=>!map.has(q.id)))return null;
-  return {...session,questions:session.questions.map(q=>map.get(q.id))};
+  const bankVersion=Number(session.bankVersion??session.version)||1;
+  const answerChangedIds=new Set(summary.questions
+    .filter(question=>Number(question.answerChangedAtVersion||1)>bankVersion)
+    .map(question=>question.id));
+  const answerResults={...session.answerResults},selectedByQuestion={...session.selectedByQuestion};
+  for(const id of answerChangedIds){delete answerResults[id];delete selectedByQuestion[id];}
+  const quizConfig={...session.quizConfig};
+  const chapterIds=new Set((summary.chapters||[]).map(ch=>Number(ch.id)));
+  if(Number(quizConfig.lectureId)>0&&summary.chapters&&!chapterIds.has(Number(quizConfig.lectureId)))quizConfig.lectureId=0;
+  return {
+    ...session,
+    questions:session.questions.map(q=>map.get(q.id)),
+    quizConfig,
+    answerResults,
+    selectedByQuestion
+  };
 }

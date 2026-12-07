@@ -10,9 +10,9 @@ function fixture(){
 }
 test('private-bank history never persists question content locally or in the cloud progress row',async()=>{
  const {normalizeProgress}=await import('./progress-merge.js');
- const privateHistory={id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,questionTitle:'私密题干不能落盘',wrongOptionTexts:['私密选项'],userAnswer:'私密答案',category:'内部课程'};
+ const privateHistory={id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,answerRevisionVersion:3,countMastered:false,questionTitle:'私密题干不能落盘',wrongOptionTexts:['私密选项'],userAnswer:'私密答案',category:'内部课程'};
  const normalized=normalizeProgress({history:[privateHistory]});
- assert.deepEqual(normalized.history,[{id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false}]);
+ assert.deepEqual(normalized.history,[{id:'attempt-private',questionId:'PRV-alpha-Q1',timestamp:'2026-12-06T10:00:00.000Z',action:'answer',isCorrect:false,answerRevisionVersion:3,countMastered:false}]);
  const {db,sql}=fixture();
  sql.prepare('INSERT INTO PrivateBanks(bank_id,owner_id,is_active) VALUES(?,?,1)').run('alpha',7);
  sql.prepare('INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(7,'[]','[]','[]','[]','[]',JSON.stringify([privateHistory]),'2026-12-06T10:00:00.000Z');
@@ -66,3 +66,19 @@ test('reject unknown fields and custom IDs before write',()=>{
 });
 
 test('Hanzi alias canonicalization on backend avoids resurrecting removed favorite',async()=>{const {normalizeProgress,applyOps}=await import('./progress-merge.js');assert.deepEqual(normalizeProgress({brushedIds:['CQL-HANZI-62','CQL-HANZI-99']}).brushedIds,['CQL-HANZI-99']);assert.deepEqual(applyOps({favoriteIds:['CQL-HANZI-9']},[{field:'favoriteIds',key:'CQL-HANZI-255',value:null}]).favoriteIds,[]);});
+
+test('private answer revision markers survive duplicate history normalization and cloud merges',async()=>{
+ const {normalizeProgress,mergeLegacy}=await import('./progress-merge.js');
+ const base={id:'private-attempt',questionId:'PRV-alpha-Q1',timestamp:'2026-12-07T10:00:00.000Z',action:'answer',isCorrect:true};
+ const revised={...base,answerRevisionVersion:4,countMastered:false};
+ const sameVersionWithoutFlag={...base,answerRevisionVersion:4};
+ for(const history of [[base,revised],[revised,base],[sameVersionWithoutFlag,revised],[revised,sameVersionWithoutFlag]]){
+  const normalized=normalizeProgress({history});
+  assert.equal(normalized.history.length,1);
+  assert.equal(normalized.history[0].answerRevisionVersion,4);
+  assert.equal(normalized.history[0].countMastered,false);
+ }
+ const merged=mergeLegacy({history:[{...base,answerRevisionVersion:5}]},{history:[base]});
+ assert.equal(merged.history.length,1);
+ assert.equal(merged.history[0].answerRevisionVersion,5);
+});

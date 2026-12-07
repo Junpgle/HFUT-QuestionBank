@@ -1,4 +1,5 @@
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
+import {matchPrivateBankQuestionIds,matchPrivateBankQuestions} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from './questionSearch.js';
@@ -19,6 +20,10 @@ function requireBank(bankId){
 }
 function makeSummary(bankId,subject,bank){
   const all=Object.values(bank).flat().filter(q=>q?.id);
+  const questions=all.map(question=>({
+    ...reference(question),
+    answerChangedAtVersion:Number(question.answerChangedAtVersion)||1
+  }));
   return {
     bankId,
     version:Math.max(1,Number(subject.version)||1),
@@ -26,7 +31,7 @@ function makeSummary(bankId,subject,bank){
     questionIds:all.map(q=>q.id),
     nonMasteryIds:all.filter(q=>q.masteryEligible===false).map(q=>q.id),
     chapters:subject.lectures.map(ch=>({id:ch.id,name:ch.name,count:(bank[ch.id]||[]).length})),
-    questions:all.map(reference)
+    questions
   };
 }
 function shuffled(items){
@@ -69,6 +74,14 @@ async function handle(type,bankId,payload){
   const all=entry.all;
   if(type==='summary')return entry.summary;
   if(type==='matchTrialFingerprints')return matchTrialFingerprints(entry.byId,payload.fingerprints);
+  if(type==='matchQuestionIds'){
+    if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
+    return matchPrivateBankQuestionIds(all,payload.questions);
+  }
+  if(type==='matchQuestions'){
+    if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
+    return matchPrivateBankQuestions(all,payload.questions);
+  }
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
   if(type==='getQuestions'){
     const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];

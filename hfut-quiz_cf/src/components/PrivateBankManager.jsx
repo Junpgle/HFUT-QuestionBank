@@ -2,7 +2,9 @@ import {useEffect,useRef,useState} from 'react';
 import {formatInviteTimestamp,groupInvites} from '../utils/privateBankInviteView.js';
 import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
+import {createPrivateBankWorker} from '../utils/privateBankWorkerClient.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
+import {reconcilePrivateBankChapters} from '../utils/privateBankQuestionIdentity.js';
 import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
@@ -14,6 +16,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const fileRef=useRef(null);
   const manageReqRef=useRef(0);
   const [uploadTarget,setUploadTarget]=useState(null);
+  const [pendingUpload,setPendingUpload]=useState(null);
   const [uploading,setUploading]=useState(false);
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
@@ -44,7 +47,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const requireLogin=()=>{if(isGuest)onRequireLogin?.();};
   const chooseFile=target=>{
     if(isGuest){requireLogin();return;}
-    setError('');setNotice('');setUploadTarget(target||null);fileRef.current?.click();
+    setError('');setNotice('');setPendingUpload(null);setUploadTarget(target||null);fileRef.current?.click();
   };
   const redeemInvite=async event=>{
     event?.preventDefault?.();
@@ -62,25 +65,125 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     }catch(err){setError(err.message||'邀请码兑换失败');}
     finally{setRedeeming(false);}
   };
-  const uploadSource=async(source,target=null)=>{
+  const commitPreparedUpload=async pending=>{
+    const {target,bankId,version,prepared}=pending;
+    const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
+    const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
+    const result=target
+      ?await api.updatePrivateBank(bankId,body)
+      :await api.createPrivateBank(body);
+    if(!result?.bank)throw new Error('服务器没有返回题库信息');
+    onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
+    setBankTab('owned');
+    setNotice(target?'题库已加密更新；题目身份、答案修订和章节编号已完成映射。':'题库已加密上传，已加入「我创建的」。');
+    return true;
+  };
+  const uploadSource=async(source,target=null,fallbackName='')=>{
     setUploading(true);setError('');setNotice('');
+    let previousBankWorker=null,queuedForPreview=false;
     try{
       if(new Blob([JSON.stringify(source)]).size>1_750_000)throw new Error('题库内容超过 1,750,000 字节安全上限');
       const bankId=target?.bankId||crypto.randomUUID().replace(/-/g,'');
       const version=target?Number(target.version)+1:1;
-      const prepared=preparePrivateBankUpload(source,bankId);
-      const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
-      const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
-      const result=target
-        ?await api.updatePrivateBank(bankId,body)
-        :await api.createPrivateBank(body);
-      if(!result?.bank)throw new Error('服务器没有返回题库信息');
-      onUnlockPrivateBank?.({...result.bank,lectures:prepared.payload.lectures});
-      setBankTab('owned');
-      setNotice(target?'题库已加密更新，旧版本不会再被新会话读取。':'题库已加密上传，已加入「我创建的」。');
+      const prepared=preparePrivateBankUpload(source,bankId,fallbackName);
+      if(target){
+        setNotice('正在读取旧版本并核对题目、答案修订和章节…');
+        previousBankWorker=createPrivateBankWorker(bankId);
+        const session=await previousBankWorker.createReadSession();
+        const oldResponse=await api.getPrivateBankSession(bankId,{
+          sessionId:session.sessionId,
+          clientPublicKey:session.clientPublicKey
+        });
+        if(Number(oldResponse?.bank?.version)!==Number(target.version))throw new Error('题库版本已变化，请刷新题库列表后重新更新');
+        const oldSummary=await previousBankWorker.load(oldResponse);
+        if(!oldSummary?.questionCount||!Array.isArray(oldSummary.questionIds)||!Array.isArray(oldSummary.questions)||!Array.isArray(oldSummary.chapters))throw new Error('无法读取旧版题库，已取消更新以保护用户学习进度');
+        const matches=await previousBankWorker.matchQuestions(prepared.payload.questions);
+        if(!Array.isArray(matches)||matches.length!==prepared.payload.questions.length)throw new Error('题目映射校验失败，已取消更新以保护用户学习进度');
+        const chapterResult=reconcilePrivateBankChapters(
+          oldSummary.chapters,
+          prepared.payload.lectures,
+          prepared.payload.questions,
+          matches
+        );
+        const existingIds=new Set(oldSummary.questionIds),assignedIds=new Set();
+        const createFreshId=()=>{
+          for(let attempt=0;attempt<20;attempt++){
+            const random=crypto.getRandomValues(new Uint32Array(2));
+            const suffix=((BigInt(random[0])<<32n)|BigInt(random[1])).toString();
+            const id='PRV-'+bankId+'-Q'+suffix;
+            if(!existingIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
+          }
+          throw new Error('无法生成新的题目编号，请稍后重试');
+        };
+        const questions=chapterResult.questions.map((question,index)=>{
+          const match=matches[index];
+          const previousId=match.previousId;
+          if(previousId&&(!existingIds.has(previousId)||assignedIds.has(previousId)))throw new Error('题目映射出现重复或不存在的旧编号，已取消更新');
+          const id=previousId?(assignedIds.add(previousId),previousId):createFreshId();
+          const answerChangedAtVersion=previousId
+            ?(match.answerChanged?version:Math.max(1,Number(match.previousAnswerChangedAtVersion)||1))
+            :version;
+          return {...question,id,answerChangedAtVersion};
+        });
+        if(new Set(questions.map(question=>question.id)).size!==questions.length)throw new Error('题目编号出现冲突，已取消更新');
+        prepared.payload.lectures=chapterResult.lectures;
+        prepared.payload.questions=questions;
+        const matched=matches.filter(match=>match.status==='matched'&&match.previousId);
+        const ambiguousCount=matches.filter(match=>match.status==='ambiguous').length;
+        const unmatchableCount=matches.filter(match=>match.status==='unmatchable').length;
+        const report={
+          oldQuestionCount:oldSummary.questionCount,
+          newQuestionCount:questions.length,
+          matchedSameAnswer:matched.filter(match=>!match.answerChanged).length,
+          matchedAnswerChanged:matched.filter(match=>match.answerChanged).length,
+          newQuestions:matches.filter(match=>match.status==='new').length,
+          ambiguousCount,
+          unmatchableCount,
+          removedQuestions:Math.max(0,oldSummary.questionCount-matched.length),
+          renamedChapters:chapterResult.mapping.filter(chapter=>chapter.renamed).length,
+          newChapters:chapterResult.mapping.filter(chapter=>!chapter.reused).length,
+          chapterMappings:chapterResult.mapping,
+          previewRows:matches.slice(0,10).map((match,index)=>({
+            number:index+1,
+            previousId:match.previousId,
+            nextId:questions[index].id,
+            status:match.status,
+            answerChanged:match.answerChanged
+          }))
+        };
+        setPendingUpload({target,bankId,version,prepared,report});
+        setNotice('');
+        queuedForPreview=true;
+        return 'preview';
+      }
+      await commitPreparedUpload({target:null,bankId,version,prepared});
       return true;
-    }catch(err){setError(err.message||'题库上传失败');return false;}
-    finally{setUploading(false);setUploadTarget(null);}
+    }catch(err){
+      setError(err.message||'题库上传失败');
+      return false;
+    }finally{
+      previousBankWorker?.dispose();
+      setUploading(false);
+      if(!queuedForPreview)setUploadTarget(null);
+    }
+  };
+  const confirmPendingUpload=async()=>{
+    const pending=pendingUpload;
+    if(!pending||pending.report.ambiguousCount||pending.report.unmatchableCount||uploading)return;
+    setUploading(true);setError('');setNotice('');
+    try{
+      await commitPreparedUpload(pending);
+      setPendingUpload(null);
+      setUploadTarget(null);
+    }catch(err){
+      setError(err.message||'题库更新失败；原版本未被覆盖');
+    }finally{setUploading(false);}
+  };
+  const cancelPendingUpload=()=>{
+    if(uploading)return;
+    setPendingUpload(null);
+    setUploadTarget(null);
+    setNotice('已取消本次题库更新，原版本保持不变。');
   };
   const uploadFile=async event=>{
     const file=event.target.files?.[0];
@@ -89,7 +192,8 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     try{
       if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
       const source=JSON.parse(await file.text());
-      await uploadSource(source,uploadTarget);
+      const fallbackName=file.name.replace(/\.[^.]+$/,'').trim();
+      await uploadSource(source,uploadTarget,fallbackName);
     }catch(err){setUploadTarget(null);setError(err.message||'题库文件读取失败');}
   };
   const createFromLocal=async()=>{
@@ -285,6 +389,57 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           :<p className="px-3 py-4 text-center text-xs text-slate-400">{bankTab==='owned'?'还没有创建私有题库，可以从本地题库创建或上传 JSON。':'尚未解锁其他人分享的私有题库，输入邀请码即可解锁。'}</p>}
       </div>
     </div>
+    {pendingUpload&&<div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="题库更新预检">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+        <header className="shrink-0 border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0"><h3 className="text-base font-bold text-slate-800 dark:text-slate-100">更新前映射预检</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{pendingUpload.target?.name||'私有题库'} · v{pendingUpload.target?.version} → v{pendingUpload.version}</p></div>
+            <button type="button" onClick={cancelPendingUpload} disabled={uploading} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800" aria-label="关闭预检"><X size={18}/></button>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">旧版本只在独立 Worker 内解密和匹配。以下仅展示映射结果，不会把旧题库正文发送到服务器。</p>
+        </header>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              ['完全匹配',pendingUpload.report.matchedSameAnswer,'text-emerald-600 dark:text-emerald-400'],
+              ['答案修订',pendingUpload.report.matchedAnswerChanged,'text-amber-600 dark:text-amber-400'],
+              ['新增题目',pendingUpload.report.newQuestions,'text-indigo-600 dark:text-indigo-400'],
+              ['匹配歧义',pendingUpload.report.ambiguousCount,'text-red-600 dark:text-red-400'],
+              ['旧题未匹配',pendingUpload.report.removedQuestions,'text-slate-700 dark:text-slate-200'],
+              ['新题库题量',pendingUpload.report.newQuestionCount,'text-slate-700 dark:text-slate-200']
+            ].map(([label,value,color])=><div key={label} className="rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800"><p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p><p className={'mt-1 text-xl font-bold tabular-nums '+color}>{value}</p></div>)}
+          </div>
+          {(pendingUpload.report.ambiguousCount>0||pendingUpload.report.unmatchableCount>0)&&<div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+            <strong>为防止学习进度串题，本次更新已禁止提交。</strong>
+            <p className="mt-1">有 {pendingUpload.report.ambiguousCount} 道题存在重复内容导致的身份匹配歧义，另有 {pendingUpload.report.unmatchableCount} 道题无法建立有效身份。请先整理 JSON，确保重复题目可区分后重新上传。</p>
+          </div>}
+          <section className="space-y-2">
+            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">章节编号映射</h4>
+            <div className="max-h-32 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-800">
+              {pendingUpload.report.chapterMappings.map(chapter=><div key={chapter.fromId} className="flex items-center justify-between gap-2 text-[11px]"><span className="min-w-0 truncate text-slate-600 dark:text-slate-300">{chapter.oldName?chapter.oldName+' → ':''}{chapter.name}</span><span className="shrink-0 tabular-nums text-slate-500">ID {chapter.id}{chapter.reused?' · 保留':' · 新建'}</span></div>)}
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">章节同名时优先保留原 ID；章节改名时依据已匹配题目建立唯一映射；合并或拆分无法确认时使用新 ID。</p>
+          </section>
+          <section className="space-y-2">
+            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">题目映射示例（前 10 题）</h4>
+            <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              {pendingUpload.report.previewRows.map(row=><div key={row.number} className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 border-b border-slate-100 px-3 py-2 last:border-b-0 dark:border-slate-800">
+                <span className="text-[11px] text-slate-400">第 {row.number} 题</span>
+                <div className="min-w-0">
+                  <p className="break-all font-mono text-[10px] text-slate-600 dark:text-slate-300">{row.previousId||'无旧编号'} → {row.nextId}</p>
+                  <p className={'mt-0.5 text-[10px] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
+                </div>
+              </div>)}
+            </div>
+          </section>
+          {pendingUpload.report.matchedAnswerChanged>0&&<p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">答案修订的题目会保留收藏、已刷记录和历史；旧错题、掌握、背诵及连续答对状态会在用户下次打开新版本时重置。</p>}
+        </div>
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+          <button type="button" onClick={cancelPendingUpload} disabled={uploading} className="min-h-10 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300">取消更新</button>
+          <button type="button" onClick={confirmPendingUpload} disabled={uploading||pendingUpload.report.ambiguousCount>0||pendingUpload.report.unmatchableCount>0} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{uploading?<Loader2 size={14} className="animate-spin"/>:<ShieldCheck size={14}/>} {uploading?'正在加密上传…':'确认并加密更新'}</button>
+        </footer>
+      </div>
+    </div>}
     {manageBank&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="私有题库管理">
       <div className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
         <header className="shrink-0 border-b border-slate-100 px-4 pt-4 dark:border-slate-800 sm:px-5">

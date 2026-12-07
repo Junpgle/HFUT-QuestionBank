@@ -79,29 +79,25 @@ function useNavPlacement(anchorRef, threshold = 100) {
 }
 
 function HomeNavButtons({ anchorRef }) {
-  const { pathname } = useLocation();
-  const active = `#${pathname === '/' ? '/' : pathname}`;
+  // 首页本身就是题库入口，因此这里只保留其他三个页面的快捷入口。
+  const homeTabs = TABS.filter(tab => tab.to !== '#/');
   return (
-    <div ref={anchorRef} data-home-nav-buttons className="app-container py-3 sm:py-4">
-      <nav aria-label="首页快捷导航" className="grid grid-cols-4 gap-1.5 sm:gap-3">
-        {TABS.map((tab) => {
-          const isActive = tab.to === active;
+    <div ref={anchorRef} data-home-nav-buttons className="app-container py-2.5 sm:py-3">
+      <nav aria-label="首页快捷导航" className="flex flex-wrap items-center gap-2">
+        {homeTabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <Link
               key={tab.to}
               to={tab.to.replace(/^#/, '')}
               viewTransition
-              aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'qb-press inline-flex h-12 min-w-0 items-center justify-center gap-1 rounded-xl border px-1 text-xs font-semibold shadow-card outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:gap-2 sm:px-4 sm:text-sm',
-                isActive
-                  ? 'border-blue-600 bg-blue-600 text-white shadow-[0_6px_16px_rgb(37_99_235/0.18)] hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600'
-                  : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
+                'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
+                'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
               )}
             >
-              <Icon size={16} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">{tab.label}</span>
+              <Icon size={15} className="shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
             </Link>
           );
         })}

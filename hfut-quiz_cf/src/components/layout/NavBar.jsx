@@ -200,39 +200,43 @@ function NavBarContent({ title, back, actions, leadActions }) {
   const isDetail = Boolean(back || title);
   return (
     <header data-app-nav data-scrolled={scrolled ? 'true' : 'false'} className="app-nav">
-      <div className="app-container flex h-[52px] items-center gap-2 sm:gap-3">
-        <a
-          href="#/"
-          aria-label="返回首页"
-          onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
-          className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
-            <BookOpen size={16} aria-hidden="true" />
-          </span>
-          <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
-        </a>
+      <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
+        {/* 左侧品牌与主导航独立成块，并与页面内容容器共用同一条左边界。 */}
+        <div className="app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3">
+          <a
+            href="#/"
+            aria-label="返回首页"
+            onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+            className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
+              <BookOpen size={16} aria-hidden="true" />
+            </span>
+            <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
+          </a>
 
-        {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
-        <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex-1 sm:pl-3'}>
-          <NavTabs />
+          {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
+          <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex flex-1 items-center md:flex-none'}>
+            <NavTabs />
+          </div>
+
+          {isDetail && (back || title) && (
+            <>
+              <ChevronRight size={14} className="hidden shrink-0 text-slate-400 md:block dark:text-slate-500" aria-hidden="true" />
+              {back ? (
+                <button type="button" onClick={back.onClick} className={CRUMB_BUTTON}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  {back.label}
+                </button>
+              ) : (
+                <div className="flex min-w-0 items-center gap-2">{title}</div>
+              )}
+            </>
+          )}
         </div>
 
-        {isDetail && (back || title) && (
-          <>
-            <ChevronRight size={14} className="hidden shrink-0 text-slate-400 md:block dark:text-slate-500" aria-hidden="true" />
-            {back ? (
-              <button type="button" onClick={back.onClick} className={CRUMB_BUTTON}>
-                <ChevronLeft size={16} aria-hidden="true" />
-                {back.label}
-              </button>
-            ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-2">{title}</div>
-            )}
-          </>
-        )}
-
-        <div className="relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+        {/* 右侧工具独立悬浮；不再与品牌导航连成一条长胶囊。 */}
+        <div className="app-nav-block app-nav-tools relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           {leadActions}
           <NavStandardActions />
           {actions}

@@ -360,7 +360,7 @@ export const SubjectSelector = ({
                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[54px] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
                         <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
                             <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                            <div className="flex min-w-0 flex-col items-start gap-3 sm:gap-4">
+                            <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
                                 {currentUser ? (
                                     <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-[13px] font-semibold text-blue-800 shadow-card dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">

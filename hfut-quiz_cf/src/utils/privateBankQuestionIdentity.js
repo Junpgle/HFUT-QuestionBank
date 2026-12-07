@@ -90,12 +90,17 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         for(let i=0;i<count;i++)matchPair(oldRowsForKey[i],newRowsForKey[i]);
       }
     };
-    // First pair exact answer revisions within the same chapter. This avoids
-    // mapping identical duplicate questions across chapters by array position.
+    // First pair by answer, chapter and explanation. Identical duplicates with
+    // no distinguishing context remain ambiguous instead of inheriting IDs by order.
     pairGroups(
       oldRows,
       newIndices,
-      question=>JSON.stringify([privateBankAnswerIdentity(question),normalize(question.category)])
+      question=>JSON.stringify([
+        privateBankAnswerIdentity(question),
+        normalize(question.category),
+        normalize(question.explanation)
+      ]),
+      true
     );
     let oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     let newRemaining=newIndices.filter(index=>!usedNew.has(index));

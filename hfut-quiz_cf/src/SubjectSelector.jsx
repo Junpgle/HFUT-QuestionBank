@@ -17,8 +17,7 @@ import { BankContribution } from './components/BankContribution.jsx';
 import { PrivateBankManager } from './components/PrivateBankManager.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
 import { readSubjectFavorites, toggleSubjectFavorite, sortHomeSubjects } from './utils/subjectFavorites.js';
-import { HomeBankGrid } from './components/HomeBankGrid.jsx';
-import { Search, BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock, KeyRound } from 'lucide-react';
+import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock, KeyRound } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
 import { displayOnlineCount, displayMetricCount } from './utils/siteMetrics';
@@ -244,8 +243,6 @@ export const SubjectSelector = ({
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [guestPrompt]);
-    // 题库列表的搜索词放在工具栏里，与整理、上传、出题按钮同一行。
-    const [squareQuery, setSquareQuery] = useState('');
     const [isEditingOrder, setIsEditingOrder] = useState(false);
     // 首页标题区的站点统计：宽屏竖排在右侧，窄屏横排在标题下方。
     const homeStats = [
@@ -353,7 +350,7 @@ export const SubjectSelector = ({
     const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
 
     // 独立路由的公开题库广场。
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} favoriteIds={favorites} onToggleFavorite={toggleFavorite} />;
 
     return (
         <>
@@ -468,37 +465,24 @@ export const SubjectSelector = ({
                         {refreshError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{refreshError}</p>}
                     </div>
 
-                    {/* 题库列表：标题、搜索与上传/出题入口同一行；分类筛选在下方题库列表里。 */}
+                    {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
                     <section className="app-container pb-10 pt-4 sm:pt-6">
-                        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                            <h2 className="shrink-0 text-lg font-semibold text-slate-950 dark:text-slate-50">内置题库</h2>
-                            <label className="ml-2 flex h-10 min-w-[10rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 shadow-card focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20 sm:max-w-sm dark:border-slate-700 dark:bg-slate-900">
-                                <Search size={16} aria-hidden="true" className="shrink-0 text-slate-400"/>
-                                <input aria-label="搜索题库" value={squareQuery} onChange={e => setSquareQuery(e.target.value)} placeholder="搜索题库名称、分类或标签" className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
-                            </label>
-                            <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
-                                <Button size="sm" variant="secondary" onClick={openSquare} title="浏览公开题库、私有题库与投稿管理">
-                                    <LibraryBig size={16} aria-hidden="true"/>题库广场
-                                </Button>
-                                <Button size="sm" variant="secondary" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
-                                    <PencilLine size={15} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
-                                </Button>
-                                {isEditingOrder && <Button size="sm" variant="ghost" onClick={handleResetCustomization}>恢复默认</Button>}
-                                <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
-                                    <UploadCloud size={16} aria-hidden="true"/>上传题库
-                                </Button>
-                                <Button variant="secondary" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
-                                    <Wand2 size={16} aria-hidden="true"/>AI 出题
-                                </Button>
-                            </div>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            <Button size="sm" variant="secondary" onClick={openSquare} title="浏览公开题库、私有题库与投稿管理">
+                                <LibraryBig size={16} aria-hidden="true"/>题库广场
+                            </Button>
+                            <Button size="sm" variant="secondary" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
+                                <PencilLine size={15} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
+                            </Button>
+                            {isEditingOrder && <Button size="sm" variant="ghost" onClick={handleResetCustomization}>恢复默认</Button>}
+                            <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
+                                <UploadCloud size={16} aria-hidden="true"/>上传题库
+                            </Button>
+                            <Button variant="secondary" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
+                                <Wand2 size={16} aria-hidden="true"/>AI 出题
+                            </Button>
                         </div>
 
-                        {publicSubjects.length > 0 && (
-                            <div className="mt-4">
-                                <HomeBankGrid catalog={publicSubjects} favoriteIds={favorites} onToggleFavorite={toggleFavorite} query={squareQuery} onQueryChange={setSquareQuery}
-                                    onOpen={subject => { if (isGuest) { setGuestPrompt(subject.name); return; } changeBank(subject.id, true); setSelectedSubject(subject.id); }}/>
-                            </div>
-                        )}
                         <div data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                             {customizedSubjects.map(subject => {
                                 const isCustom = subject.isCustom;

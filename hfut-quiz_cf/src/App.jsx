@@ -1456,7 +1456,7 @@ function App({active=true}) {
                 .map(item=>item.questionId));
             const memorizedAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='memorize').map(item=>item.questionId));
             const resetWrongIds=new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id)));
-            const resetMasteryIds=new Set([...candidateIds].filter(id=>!masteryEvidenceAfterCorrection.has(id)));
+            const resetMasteryIds=new Set([...candidateIds].filter(id=>questionsById.get(id)?.masteryEligible===false||!masteryEvidenceAfterCorrection.has(id)));
             const resetMemorizedIds=new Set([...candidateIds].filter(id=>!memorizedAfterCorrection.has(id)));
             const keepUnchanged=ids=>previous=>new Set([...previous].filter(id=>!ids.has(id)));
             if(resetWrongIds.size)setWrongIds(keepUnchanged(resetWrongIds));

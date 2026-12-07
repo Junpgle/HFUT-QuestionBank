@@ -225,25 +225,27 @@ test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', as
     // 未启用云同步时，备份项应禁用，本地导入导出仍可用。
     await mockSignedInApi(page, {cloudSync: false});
     await page.goto('http://127.0.0.1:4175/#/');
-    const data = page.getByRole('button',{name:'数据管理',exact:true});
-    const settings = page.getByRole('button',{name:'设置',exact:true});
+    // 首页锚点处会投影快捷操作；全局导航里也有同名按钮，所以测试需限定首页区域。
+    const home = page.locator('#root');
+    const data = home.getByRole('button',{name:'数据管理',exact:true});
+    const settings = home.getByRole('button',{name:'设置',exact:true});
     await expect(data).toBeVisible();
-    await expect(page.getByRole('menuitem',{name:'强制升级',exact:true})).toHaveCount(0);
+    await expect(home.getByRole('menuitem',{name:'强制升级',exact:true})).toHaveCount(0);
     await data.click();
     // 数据管理菜单项使用 role=menuitem。
-    const dataMenu = page.getByRole('menu',{name:'数据管理',exact:true});
+    const dataMenu = home.getByRole('menu',{name:'数据管理',exact:true});
     await expect(dataMenu).toBeVisible();
-    await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toBeVisible();
-    await expect(page.getByRole('menuitem',{name:'云端备份',exact:true})).toBeDisabled();
+    await expect(home.getByRole('menuitem',{name:'导出数据',exact:true})).toBeVisible();
+    await expect(home.getByRole('menuitem',{name:'云端备份',exact:true})).toBeDisabled();
     const dataBox = await dataMenu.boundingBox();
     expect(dataBox).not.toBeNull();
     expect(dataBox.x).toBeGreaterThanOrEqual(0);
     expect(dataBox.x + dataBox.width).toBeLessThanOrEqual(390);
     await settings.click();
-    await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toHaveCount(0);
-    const settingsMenu = page.locator('#nav-settings-menu');
+    await expect(home.getByRole('menuitem',{name:'导出数据',exact:true})).toHaveCount(0);
+    const settingsMenu = home.locator('#nav-settings-menu');
     await expect(settingsMenu).toBeVisible();
-    await expect(page.getByRole('menuitem',{name:'强制升级',exact:true})).toBeVisible();
+    await expect(home.getByRole('menuitem',{name:'强制升级',exact:true})).toBeVisible();
     const settingsBox = await settingsMenu.boundingBox();
     expect(settingsBox).not.toBeNull();
     expect(settingsBox.x).toBeGreaterThanOrEqual(0);

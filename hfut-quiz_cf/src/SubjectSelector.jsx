@@ -477,6 +477,57 @@ export const SubjectSelector = ({
                         </div>
 
                         <div data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                            {isGuest && customizedSubjects.length === 0 && (
+                                <section data-guest-onboarding aria-labelledby="guest-onboarding-title"
+                                    className="relative isolate col-span-full overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-blue-50/90 to-indigo-50/80 p-5 shadow-lg shadow-blue-100/60 sm:p-7 dark:border-blue-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 dark:shadow-black/20">
+                                    <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl dark:bg-blue-400/10"/>
+                                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-52 w-52 rounded-full bg-indigo-400/10 blur-3xl dark:bg-indigo-400/10"/>
+                                    <div className="relative grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-8">
+                                        <div className="min-w-0">
+                                            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700 shadow-sm dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                                                <span className="h-2 w-2 rounded-full bg-blue-500"/>
+                                                访客模式 · 新手指引
+                                            </span>
+                                            <h2 id="guest-onboarding-title" className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">
+                                                欢迎来到 Qbank
+                                            </h2>
+                                            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">
+                                                登录后即可添加内置题库，并在不同设备间同步学习记录。暂时不登录也没关系，可以先浏览题库广场，或导入自己的题库开始练习。
+                                            </p>
+                                            <div className="mt-5 flex flex-wrap items-center gap-3">
+                                                <Button size="lg" variant="primary" onClick={onRequireLogin}>
+                                                    <LogIn size={18} aria-hidden="true"/>登录 / 注册
+                                                </Button>
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">游客也可以使用自定义导入的本地题库</span>
+                                            </div>
+                                        </div>
+                                        <div className="grid gap-3 sm:grid-cols-2">
+                                            <button type="button" onClick={openSquare}
+                                                className="qb-press group flex min-h-28 min-w-0 items-center gap-3 rounded-2xl border border-blue-200/80 bg-white/90 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md dark:border-blue-900/50 dark:bg-slate-900/80 dark:hover:border-blue-700">
+                                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                                                    <LibraryBig size={23} aria-hidden="true"/>
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block font-bold text-slate-900 dark:text-slate-100">题库广场</span>
+                                                    <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">浏览公开题库，登录后添加到首页</span>
+                                                </span>
+                                                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"/>
+                                            </button>
+                                            <button type="button" onClick={event => openModalFrom(event.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}
+                                                className="qb-press group flex min-h-28 min-w-0 items-center gap-3 rounded-2xl border border-emerald-200/80 bg-white/90 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-emerald-900/50 dark:bg-slate-900/80 dark:hover:border-emerald-700">
+                                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                                    <UploadCloud size={23} aria-hidden="true"/>
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block font-bold text-slate-900 dark:text-slate-100">自定义导入</span>
+                                                    <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">上传 JSON / Excel，无需登录即可本地刷题</span>
+                                                </span>
+                                                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600"/>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </section>
+                            )}
                             {customizedSubjects.map(subject => {
                                 const isCustom = subject.isCustom;
                                 const isInnovation = subject.id === 'innovation';

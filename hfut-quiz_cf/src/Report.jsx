@@ -910,15 +910,14 @@ function Report() {
       <main className="flex-1">
         <PageHeader title="学习数据报表" />
         <div className="app-container grid flex-1 content-start gap-5 pb-10 lg:grid-cols-12">
-          <aside className="lg:sticky lg:top-[4.25rem] lg:col-span-4 lg:self-start">
-            <StudyTimeReport user={currentUser} subjects={allSubjects}/>
-          </aside>
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <aside className="flex min-w-0 flex-col gap-3 lg:col-span-4 lg:self-start">
+            <div className="lg:sticky lg:top-[4.25rem]">
+              <StudyTimeReport user={currentUser} subjects={allSubjects}/>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {renderMyCommentsSection()}
               {renderMyExplanationsSection()}
             </div>
-
             {currentUser && (userComments.length > 0 || userExplList.length > 0) && (
               <button type="button" className={buttonClasses('secondary', 'md', 'self-start')} onClick={() => {
                 const data = { comments: userComments, explanations: userExplList };
@@ -926,7 +925,8 @@ function Report() {
                 const a = document.createElement('a'); a.href = url; a.download = 'qbank-my-historical-contributions.json'; a.click(); URL.revokeObjectURL(url);
               }}>下载我的历史贡献（仅本人）</button>
             )}
-
+          </aside>
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
             {subjectsWithData.length > 0 ? (
               <>
             {/* 学科切换 */}

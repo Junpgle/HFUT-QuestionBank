@@ -70,10 +70,6 @@ async function handle(type,bankId,payload){
   if(type==='summary')return entry.summary;
   if(type==='matchTrialFingerprints')return matchTrialFingerprints(entry.byId,payload.fingerprints);
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
-  if(type==='getQuestions'){
-    const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];
-    return ids.map(id=>entry.byId.get(id)).filter(Boolean);
-  }
   if(type==='selectQuiz'){
     let source=all;
     const config=payload.config||{};

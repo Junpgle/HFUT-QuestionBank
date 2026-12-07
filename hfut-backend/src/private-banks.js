@@ -603,7 +603,7 @@ export function registerPrivateBankRoutes(app){
       for(let i=0;i<rows.length;i+=15){
         const chunk=rows.slice(i,i+15);
         statements.push(db.prepare(
-          'INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct) VALUES '+chunk.map(()=>' (?,?,?,?,?)'.trim()).join(',')+
+          'INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(',')+
           ' ON CONFLICT(bank_id,attempt_id) DO NOTHING'
         ).bind(...chunk.flat()));
       }

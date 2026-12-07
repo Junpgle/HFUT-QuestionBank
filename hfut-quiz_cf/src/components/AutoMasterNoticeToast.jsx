@@ -83,8 +83,8 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
             <div
               className={`shrink-0 w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-md ${
                 isUnmaster
-                  ? 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/25'
-                  : 'bg-gradient-to-br from-green-500 to-emerald-600 shadow-green-500/25'
+                  ? 'bg-amber-500 shadow-amber-500/25'
+                  : 'bg-emerald-600 shadow-emerald-600/25'
               }`}
             >
               {isUnmaster ? (
@@ -147,7 +147,7 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
               type="button"
               onClick={handleClose}
               aria-label="关闭通知"
-              className="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors dark:hover:text-slate-200 dark:hover:bg-slate-800"
+              className="shrink-0 -m-1.5 p-2.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors dark:hover:text-slate-200 dark:hover:bg-slate-800"
             >
               <X size={16} aria-hidden="true" />
             </button>

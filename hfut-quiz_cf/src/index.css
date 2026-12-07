@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -41,7 +39,14 @@ html, body {
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-padding-top: 1rem;
+    /* 显式层叠层级：页面内容与弹窗都在这一层。导航栏挂载点用更低的层级（z-5），
+       这样弹窗（z-100 及以上）能盖住导航栏，而导航栏仍在页面内容之上。 */
+    z-index: 10;
+    /* 页面底色放在滚动容器上，而不是 body：导航栏渲染在 body 下，
+       胶囊的 backdrop-filter 需要取到 #root 里滚过的内容才看得到模糊。 */
+    background-color: #f1f5f9;
 }
+html.dark #root { background-color: #020617; }
 /* 页面全高采用可用视口，不再直接使用包含系统栏的物理屏幕高度。 */
 #root .h-screen { height: var(--qbank-safe-height); }
 #root .min-h-screen { min-height: var(--qbank-safe-height); }
@@ -100,13 +105,16 @@ dialog:modal {
 }
 
 /* 与系统栏主题色一致的视口底色，供支持边到边显示的浏览器使用。 */
-html { background-color: #f8fafc; color-scheme: light; }
-html.dark { background-color: #020617; color-scheme: dark; }
+/* 页面底色统一由 #root 提供（见 #root 规则）：html/body 保持透明，
+   否则导航胶囊的毛玻璃只会取到这两层的纯色，看不到滚动内容。 */
+html { background-color: transparent; color-scheme: light; }
+html.dark { background-color: transparent; color-scheme: dark; }
 
 /* 课程主页只保留业务布局间距，安全区由根视口处理。 */
 .dashboard-viewport {
     box-sizing: border-box;
-    height: var(--qbank-safe-height);
+    height: 100%;
+    min-height: 0;
     --dashboard-padding-x: 1rem;
     --dashboard-padding-y: 1rem;
     padding: var(--dashboard-padding-y) var(--dashboard-padding-x);
@@ -115,23 +123,26 @@ html.dark { background-color: #020617; color-scheme: dark; }
     .dashboard-viewport { --dashboard-padding-x: 1.5rem; --dashboard-padding-y: 1.5rem; }
 }
 
+/* 分组样式：中性底色 + 卡片表面，不再使用整页渐变。 */
+/* body 保持透明：页面底色由 #root 提供，否则导航栏的毛玻璃取不到页面内容。 */
 body {
-    background-image: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-    background-attachment: fixed;
+    background-color: transparent;
     color: #1e293b;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, sans-serif;
 }
 
-/* --- 全局暗色模式美化 (Light/Dark Silk Transitions) --- */
+/* --- 全局暗色模式美化 --- */
 html.dark body {
-    background-image: linear-gradient(135deg, #0b0f19 0%, #020617 100%);
-    background-attachment: fixed;
+    background-color: transparent;
     color: #f1f5f9;
 }
 
-body, .bg-white, .bg-slate-50, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .border, .border-slate-200, .border-slate-100, .glass-card {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+/* 主题切换时的柔和过渡：只在切换的 350ms 内生效，平时不拖慢悬停与按压反馈。 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, fill 0.3s ease, stroke 0.3s ease !important;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -311,6 +322,8 @@ html { overscroll-behavior-x: none; }
   [data-wide-study="learning"] [data-wide-study-actions] { padding: 0.75rem; }
   [data-wide-study="learning"] [data-wide-study-actions] kbd { display: none; }
   [data-wide-study="learning"] [data-wide-study-actions] > :first-child { flex-wrap: wrap; }
+  /* 侧栏很窄时退出按钮只留图标，名称仍由 aria-label 提供。 */
+  [data-quiz-exit-label] { display: none; }
 }
 
 
@@ -344,7 +357,8 @@ html { overscroll-behavior-x: none; }
 
 
 /* Keep answer toolbar geometry stable: compact feedback floats outside normal flow. */
-.question-status-button { gap: 0; position: relative; min-height: 36px; }
+.question-status-button { gap: 0; position: relative; min-height: 40px; }
+@media (pointer: coarse) { .question-status-button { min-height: 44px; } }
 .question-status-button > svg { flex-shrink: 0; }
 .question-status-label {
   display: inline-block;
@@ -357,9 +371,10 @@ html { overscroll-behavior-x: none; }
   text-align: center;
 }
 [data-question-favorite] .question-status-label { width: 3em; }
+/* 折叠为纯图标时保持 44px 见方的点击区域；图标含义由点击后的浮层文字说明。 */
 [data-question-toolbar-compact="true"] .question-status-button {
-  width: 42px;
-  min-width: 42px;
+  width: 44px;
+  min-width: 44px;
   justify-content: center;
   padding-inline: 0;
 }
@@ -384,11 +399,22 @@ html { overscroll-behavior-x: none; }
   color: #fff;
 }
 [data-question-toolbar-compact="true"] [data-question-compare] {
-  width: 42px;
-  min-width: 42px;
-  min-height: 36px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
   padding-inline: 0;
 }
+@media (pointer: coarse) {
+  [data-question-toolbar-compact="true"] [data-question-compare] { min-height: 44px; }
+}
+/* 划词翻译在折叠状态下同样只留图标，名称由 aria-label 提供。 */
+[data-question-toolbar-compact="true"] [data-question-translate] {
+  width: 44px;
+  min-width: 44px;
+  padding-inline: 0;
+  justify-content: center;
+}
+[data-question-toolbar-compact="true"] [data-question-translate] > span { display: none; }
 [data-question-toolbar-compact="true"] [data-question-compare] > span { display: none; }
 [data-question-toolbar-measure] {
   position: fixed !important;
@@ -533,4 +559,196 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     margin-block: 0;
     height: calc(var(--correction-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
   }
+}
+
+/* --- 应用外壳：页面容器、半透明导航、菜单与按压反馈 --- */
+.app-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+    .app-container { padding-inline: 1.5rem; }
+}
+
+/* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
+#root .qbank-scroll-fade { padding-top: 54px; }
+/* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。
+   z-index 高于页面内容、低于所有弹窗（z-100 起），弹窗打开时导航栏会被遮罩盖住，
+   不会在顶部露出半条。
+   高度只留导航栏自身：铺满全屏会让胶囊的 backdrop-filter 以整个视口为采样区域，
+   页面一滚动，模糊就蔓延到胶囊以外的整屏内容。 */
+#app-nav-host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    z-index: 40;
+    pointer-events: none;
+}
+#app-nav-host > * { pointer-events: auto; }
+/* 有弹窗打开时导航栏让位：否则它按 DOM 顺序排在 #root 之后，会浮在遮罩之上，
+   页面顶部露出一条导航栏。这里把它压到遮罩下面，随遮罩一起变暗。 */
+body:has(.qbank-modal-backdrop) #app-nav-host,
+body:has([role='dialog'][aria-modal='true']) #app-nav-host {
+    z-index: 0;
+    pointer-events: none;
+}
+.app-nav {
+    /* 参照 DeepSeek 官网：固定顶部、透明的外层，内容区是一条悬浮胶囊。
+       未滚动时完全透明；滚动后出现半透明底色、模糊与下边框，三项各以 0.3s ease 过渡。 */
+    /* 渲染在 #root 之外的挂载点里，固定定位；因此背景模糊能取到滚动内容。 */
+    position: fixed;
+    top: var(--qbank-safe-top);
+    left: var(--qbank-safe-left);
+    right: var(--qbank-safe-right);
+    z-index: 40;
+    padding-top: 8px;
+    background: transparent;
+    box-shadow: none;
+    transition: box-shadow var(--qbank-motion-feedback) ease;
+    pointer-events: none;
+}
+.app-nav > .app-container {
+    pointer-events: auto;
+}
+.app-nav > .app-container {
+    position: relative;
+    max-width: 980px;
+    margin-inline: auto;
+    height: 46px;
+    padding: 4px 6px 4px 16px;
+    border-radius: 100px;
+    border: 1px solid transparent;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+}
+/* 滚动后：极淡的底色 + 30px 高斯模糊 + 细边框；底色要薄，否则会把模糊效果盖掉。 */
+.app-nav[data-scrolled='true'] > .app-container {
+    background: rgb(255 255 255 / 0.28);
+    border-color: rgb(0 0 0 / 0.1);
+    -webkit-backdrop-filter: blur(30px) saturate(1.2);
+    backdrop-filter: blur(30px) saturate(1.2);
+}
+html.dark .app-nav[data-scrolled='true'] > .app-container {
+    background: rgb(15 23 42 / 0.4);
+    border-color: rgb(255 255 255 / 0.1);
+    -webkit-backdrop-filter: blur(30px) saturate(1.2);
+    backdrop-filter: blur(30px) saturate(1.2);
+}
+/* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。
+   view-transition-name 只在过渡进行中（html.local-transition）才挂上：
+   常驻该属性会让胶囊的 backdrop-filter 失效，导致毛玻璃完全不生效。 */
+html.local-transition .app-nav { view-transition-name: app-nav; }
+::view-transition-group(app-nav) {
+    z-index: 5;
+}
+@media (prefers-reduced-transparency: reduce) {
+    .app-nav > .app-container { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .app-nav[data-scrolled='true'] > .app-container { background: rgb(255 255 255 / 0.95); }
+    html.dark .app-nav[data-scrolled='true'] > .app-container { background: rgb(2 6 23 / 0.95); }
+}
+@media (prefers-contrast: more) {
+    .app-nav[data-scrolled='true'] > .app-container { border-color: currentColor; }
+}
+
+/* 下拉框统一箭头：用背景图而不是浏览器默认样式，明暗主题一致。 */
+.qb-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+/* 外壳页的全屏入口在导航栏或设置菜单里，不再叠加右下角悬浮按钮。 */
+/* 导航栏渲染在 #root 之外的挂载点里，因此用 body 判断页面是否已有导航。 */
+body:has([data-app-nav]) #root [data-fullscreen-control="fallback"] { display: none; }
+/* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
+body:has([data-app-nav]) #root [data-consent-notice] { position: static; }
+
+/* 等待按需加载的弹窗代码时，触发按钮显示忙碌状态。 */
+[aria-busy="true"] { cursor: progress; }
+
+/* 按压即反馈：鼠标按下缩放 .97，触屏 .98，100ms；悬停设备的鼠标悬停不抬升卡片。 */
+.qb-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: var(--qbank-motion-press);
+    transition-timing-function: ease-out;
+}
+@media (hover: hover) {
+    .qb-press:active:not(:disabled) { scale: .97; }
+}
+@media (pointer: coarse) {
+    .qb-press:active:not(:disabled) { scale: .98; }
+}
+
+/* Hero 与分区的进入：一次性错落淡入，位移不超过 6px，结束后不留 transform。 */
+.app-rise > * {
+    animation: app-rise var(--qbank-motion-page) var(--qbank-motion-ease) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes app-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+/* 菜单从触发按钮一角展开（缩放 + 透明度），关闭沿用原路的反向时序。 */
+.app-menu {
+    transform-origin: var(--menu-origin, top right);
+    animation: app-menu-in var(--qbank-motion-expand) var(--qbank-motion-ease) both;
+}
+@keyframes app-menu-in {
+    from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .qb-press:active:not(:disabled) { scale: 1; }
+    .app-rise > * { animation: app-fade 120ms ease both !important; animation-delay: 0ms !important; }
+    .app-menu { animation: app-fade 120ms ease both !important; }
+}
+@keyframes app-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 滚动浮出：进入视口时从下方轻轻浮起并淡入，离开视口复位，可反复触发。
+   参数与 saltgardenia.github.io 一致：位移 14px、0.55s，缓出曲线 (.22,1,.36,1)。 */
+.qbank-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+/* 一组内容依次浮出：子项逐个延迟 40ms。 */
+.qbank-reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.qbank-reveal-stagger.is-visible > * {
+    opacity: 1;
+    transform: none;
+}
+.qbank-reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 0s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(2) { transition-delay: .04s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(3) { transition-delay: .08s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(4) { transition-delay: .12s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(5) { transition-delay: .16s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(6) { transition-delay: .2s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(7) { transition-delay: .24s; }
+.qbank-reveal-stagger.is-visible > *:nth-child(n+8) { transition-delay: .28s; }
+@media (prefers-reduced-motion: reduce) {
+    .qbank-reveal,
+    .qbank-reveal-stagger > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
 }

@@ -1,25 +1,37 @@
-import {CorrectionAdoptionNotice} from './components/CorrectionAdoptionNotice.jsx';
-import {ExamUpdateReminder} from './components/ExamUpdateReminder.jsx';
-import {PrivacyLinks} from './components/PrivacyLinks.jsx';
-import {FullscreenButton} from './components/FullscreenButton';
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { CorrectionAdoptionNotice } from './components/CorrectionAdoptionNotice.jsx';
+import { ExamUpdateReminder } from './components/ExamUpdateReminder.jsx';
+import { shouldAutoShowExamReminder } from './components/examReminder.js';
+import { FullscreenButton } from './components/FullscreenButton';
+import { AppShell } from './components/layout/AppShell';
+import { NavBar, NavDataMenu } from './components/layout/NavBar.jsx';
+import { Banner } from './components/ui/Banner.jsx';
+import { Button, IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
+import { ICON_BUTTON, cn } from './components/ui/styles.js';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
+import { createModalLoader, useIdlePrefetch } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { BankSquare } from './components/BankSquare.jsx';
+import { BankContribution } from './components/BankContribution.jsx';
+import { PrivateBankManager } from './components/PrivateBankManager.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
-import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, Github, GraduationCap, Info, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn } from 'lucide-react';
+import { readSubjectFavorites, toggleSubjectFavorite, sortHomeSubjects } from './utils/subjectFavorites.js';
+import { HomeBankGrid } from './components/HomeBankGrid.jsx';
+import { Search, BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, ChevronDown, PencilLine, LogOut, LogIn, Clock, KeyRound } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
-import {displayOnlineCount,displayMetricCount} from './utils/siteMetrics';
-import {CURRENT_APP_VERSION} from './config/quizConfig';
-import {useStudyTimeSummary} from './utils/studyTime';
-import {formatStudyTime,localDateKey} from './utils/studyTimeIntervals.js';
+import { displayOnlineCount, displayMetricCount } from './utils/siteMetrics';
+import { CURRENT_APP_VERSION } from './config/quizConfig';
+import { useStudyTimeSummary } from './utils/studyTime';
+import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 
-const CustomUploadModal = lazy(() => import('./CustomUploadModal.jsx'));
-const AIQuestionModal = lazy(() => import('./AIQuestionModal.jsx'));
-const ApiSettingsModal = lazy(() => import('./ApiSettingsModal.jsx'));
-const homeMenuItem = 'w-full min-w-0 flex items-center gap-2 px-3 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+// 三个弹窗按需加载：空闲时预取，点击时若还没就绪先等加载完，再开始打开过渡。
+const uploadModal = createModalLoader(() => import('./CustomUploadModal.jsx'));
+const aiModal = createModalLoader(() => import('./AIQuestionModal.jsx'));
+const apiSettingsModal = createModalLoader(() => import('./ApiSettingsModal.jsx'));
+// 导航栏菜单项：整行可点，高度不小于 40px。
+const homeMenuItem = 'qb-press flex min-h-10 w-full min-w-0 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[.05] hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white dark:disabled:hover:bg-transparent dark:disabled:hover:text-slate-200 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-500 dark:[&_svg]:text-slate-400';
 
 export const SubjectSelector = ({ 
     allSubjects, 
@@ -43,7 +55,6 @@ export const SubjectSelector = ({
     onManualRestore,
     onForceRefresh,
     onExport,
-    onImport,
     syncStatus,
     onRequireLogin,
     onUnlockPrivateBank,
@@ -60,6 +71,16 @@ export const SubjectSelector = ({
     const [toolbarMenu, setToolbarMenu] = useState(null);
     const importInputRef = useRef(null);
     const toggleToolbarMenu = (menu) => setToolbarMenu(previous => previous === menu ? null : menu);
+    // 点击菜单与触发按钮之外的位置时收起菜单，符合常见的下拉习惯。
+    useEffect(() => {
+        if (!toolbarMenu) return undefined;
+        const onPointerDown = (event) => {
+            if (event.target.closest?.('[aria-controls^="home-"], [id^="home-"][id$="-menu"]')) return;
+            setToolbarMenu(null);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, [toolbarMenu]);
     const [refreshing, setRefreshing] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const handleRefresh = async () => {
@@ -71,7 +92,11 @@ export const SubjectSelector = ({
     };
     const [params, setParams] = useSearchParams();
     const fromExtensionImport = params.get('import') === 'extension';
+    // 独立路由 /?view=bank-square：直接渲染公开题库广场，与首页的投稿入口共用同一套组件。
     const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
+    const closeSquare = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); return next; }, { replace: true });
+    // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
+    const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
         clearCustomExtensionDraft();
         setParams(previous => {
@@ -82,6 +107,9 @@ export const SubjectSelector = ({
         setShowUploadModal(false);
     };
     const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
+    // 收藏的题库排在首页最前；只保存在本机，不影响学习记录。
+    const [favorites, setFavorites] = useState(() => readSubjectFavorites());
+    const toggleFavorite = (id) => setFavorites(current => toggleSubjectFavorite(current, id));
     const changeBank = (id, added) => {
         if (isGuest) { onRequireLogin(); return; }
         const next = writeBankChoice(bankChoices, id, added);
@@ -89,41 +117,7 @@ export const SubjectSelector = ({
         setBankChoices(next);
     };
     const [initialContribution,setInitialContribution]=useState('');
-    const squareCardRef = useRef(null);
-    const squareHomeScrollRef = useRef(null);
-    const squareTransitionRef = useRef(null);
-    useLayoutEffect(() => {
-        if (inSquare || squareHomeScrollRef.current === null) return;
-        document.getElementById('root')?.scrollTo({top: squareHomeScrollRef.current, left: 0, behavior: 'instant'});
-        // 添加/移除题库可能改变广场卡片的位置，返回时仍让目标卡片可见。
-        squareCardRef.current?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
-        squareHomeScrollRef.current = null;
-    }, [inSquare]);
-    const navigateSquare = (opening) => {
-        if (squareTransitionRef.current) return;
-        if (opening) squareHomeScrollRef.current = document.getElementById('root')?.scrollTop ?? 0;
-        const update = () => setParams(previous => {
-            const next = new URLSearchParams(previous);
-            if (opening) next.set('view', 'bank-square');
-            else {next.delete('view');next.delete('contribute');}
-            return next;
-        }, {replace: !opening, flushSync: true});
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            update();
-            return;
-        }
-        // 与课程卡片进入二级首页采用同一共享元素变换机制。
-        // Router 的 flushSync 选项确保新页面在新快照捕获之前已提交。
-        const transition = document.startViewTransition(update);
-        squareTransitionRef.current = transition;
-        const clear = () => {
-            if (squareTransitionRef.current === transition) squareTransitionRef.current = null;
-        };
-        transition.finished.then(clear, clear);
-        transition.ready.catch(() => {});
-    };
-    const openSquare = () => {setInitialContribution('');navigateSquare(true);};
-    const closeSquare = () => navigateSquare(false);
+    const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('local-transition');
@@ -140,7 +134,30 @@ export const SubjectSelector = ({
     // 记住打开弹窗的触发按钮，用于关闭时反向 Morph 缩回
     const modalTriggerRef = useRef(null);
     // 从指定按钮位置展开弹窗（共享元素 Morph：按钮 → 弹窗）
-    const openModalFrom = (buttonEl, setter) => {
+    // preload 对应按需加载的弹窗：先等代码就绪再开始过渡，否则新画面里还没有弹窗，它会在过渡中途突然出现。
+    // isMounted：判断弹窗组件是否已经挂进页面（拿到模块对象）；未就绪时过渡会闪，需要先等。
+    const openModalFrom = async (buttonEl, setter, preload, isMounted = () => true) => {
+        if (preload && !isMounted()) {
+            buttonEl.setAttribute('aria-busy', 'true');
+            try {
+                await preload.load();
+            } catch (error) {
+                console.error('弹窗代码加载失败', error);
+                window.alert('页面资源加载失败，请检查网络后重试。');
+                return;
+            } finally {
+                buttonEl.removeAttribute('aria-busy');
+            }
+            // 等待期间按钮可能已经被卸载（例如菜单收起），这时做不了位移动画，直接打开。
+            if (!document.contains(buttonEl)) {
+                setter(true);
+                return;
+            }
+            // 代码到达后组件还在下一帧才挂进页面；再等它就绪，避免过渡先开始。
+            for (let frame = 0; !isMounted() && frame < 60; frame++) {
+                await new Promise(resolve => requestAnimationFrame(resolve));
+            }
+        }
         if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setter(true);
             return;
@@ -153,6 +170,9 @@ export const SubjectSelector = ({
                 buttonEl.style.viewTransitionName = '';
                 setter(true);
             });
+            // 过渡期间 CSS 入场动画是关掉的；过渡结束、标记移除时浏览器会让它们从头播放，弹窗就会再闪一次。
+            // 这里给本次挂载的弹窗固定关掉，入场完全由视图过渡负责。
+            document.querySelectorAll('.qbank-modal-panel, .qbank-modal-backdrop').forEach(el => { el.style.animation = 'none'; });
         });
         t.finished.catch(()=>{}).finally(() => {
             buttonEl.style.viewTransitionName = '';
@@ -186,8 +206,46 @@ export const SubjectSelector = ({
             modalTriggerRef.current = null;
         });
     };
-    const [activeCategory, setActiveCategory] = useState('全部');
-    const [isEditingOrder, setIsEditingOrder] = useState(false);
+    // 弹窗组件：首屏空闲时预取代码，点击时直接渲染；未就绪时先等加载完成再开始过渡。
+    useIdlePrefetch(uploadModal);
+    useIdlePrefetch(aiModal);
+    useIdlePrefetch(apiSettingsModal);
+    // 弹窗组件：预取完成时直接同步渲染；还没预取到就先显示为「待加载」，代码到达后再挂进页面。
+    const [uploadModalModule, setUploadModalModule] = useState(() => uploadModal.getModule());
+    const [aiModalModule, setAiModalModule] = useState(() => aiModal.getModule());
+    const [apiSettingsModalModule, setApiSettingsModalModule] = useState(() => apiSettingsModal.getModule());
+    // 弹窗挂载时需要加载：此时通常按钮已显示忙碌状态，加载完成后把组件挂进页面。
+    const mountModal = (show, loader, module, setModule) => {
+        if (!show || module) return;
+        loader.load().then(setModule, error => {
+            console.error('弹窗代码加载失败', error);
+            window.alert('页面资源加载失败，请检查网络后重试。');
+        });
+    };
+    const CustomUploadModal = uploadModalModule?.default;
+    const AIQuestionModal = aiModalModule?.default;
+    const ApiSettingsModal = apiSettingsModalModule?.default;
+    mountModal(showUploadModal || fromExtensionImport, uploadModal, uploadModalModule, setUploadModalModule);
+    mountModal(showAiModal, aiModal, aiModalModule, setAiModalModule);
+    mountModal(showApiSettingsModal, apiSettingsModal, apiSettingsModalModule, setApiSettingsModalModule);
+    // 考前提醒：进入首页时自动弹出一次，可勾选不再自动弹出。
+    const [showExamReminder, setShowExamReminder] = useState(shouldAutoShowExamReminder);
+    // 未登录时点击内置题库：记录被点击的题库名并弹出登录提示。
+    const [guestPrompt, setGuestPrompt] = useState(null);
+    useEffect(() => {
+        if (!guestPrompt) return undefined;
+        const onKey = event => { if (event.key === 'Escape') setGuestPrompt(null); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [guestPrompt]);
+    // 题库列表的搜索词放在工具栏里，与整理、上传、出题按钮同一行。
+    const [squareQuery, setSquareQuery] = useState('');
+    // 首页标题区的站点统计：宽屏竖排在右侧，窄屏横排在标题下方。
+    const homeStats = [
+        {icon: User, label: '在线', value: displayOnlineCount(onlineCount ?? siteMetrics?.onlineCount), title: '最近3分钟有活动的登录账号（显示下限为1）'},
+        {icon: Eye, label: '累计浏览量', value: siteMetrics?.totalPageViews ?? null, title: '自统计功能上线以来的页面浏览次数，含游客'},
+        {icon: Users, label: '累计注册人数', value: siteMetrics?.registeredCount ?? null, title: '已完成邮箱验证的账号总数'},
+    ];
     const [editingSubject, setEditingSubject] = useState(null);
 
     // 从本地存储加载分类/简称/图标的属性覆盖
@@ -199,7 +257,7 @@ export const SubjectSelector = ({
     });
 
     // 从本地存储加载学科的自定义排列顺序
-    const [sortOrder, setSortOrder] = useState(() => {
+    const [sortOrder] = useState(() => {
         try {
             const raw = localStorage.getItem('hf_subject_sort_order');
             return raw ? JSON.parse(raw) : [];
@@ -230,59 +288,11 @@ export const SubjectSelector = ({
                 return indexA - indexB;
             });
         } else {
-            // 默认排序：最近刷过题的排最前（降序），未刷过的排后面并保持预设相对顺序
-            list.sort((a, b) => {
-                if (a.lastBrushedTime && b.lastBrushedTime) {
-                    return new Date(b.lastBrushedTime) - new Date(a.lastBrushedTime);
-                }
-                if (a.lastBrushedTime) return -1;
-                if (b.lastBrushedTime) return 1;
-                return 0;
-            });
+            // 默认顺序：收藏的题库在前，其次最近刷过题的，未刷过的保持预设相对顺序。
+            list = sortHomeSubjects(list, favorites);
         }
         return list;
-    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest]);
-
-    // 2. 前移或后移题库排序 (与相邻节点位置对换)
-    const handleMoveSubject = (id, direction) => {
-        const currentIds = customizedSubjects.map(s => s.id);
-        const idx = currentIds.indexOf(id);
-        if (idx === -1) return;
-
-        if (direction === 'left' && idx > 0) {
-            const newIds = [...currentIds];
-            const temp = newIds[idx];
-            newIds[idx] = newIds[idx - 1];
-            newIds[idx - 1] = temp;
-            runLocalTransition(() => {
-                setSortOrder(newIds);
-            });
-            localStorage.setItem('hf_subject_sort_order', JSON.stringify(newIds));
-        } else if (direction === 'right' && idx < currentIds.length - 1) {
-            const newIds = [...currentIds];
-            const temp = newIds[idx];
-            newIds[idx] = newIds[idx + 1];
-            newIds[idx + 1] = temp;
-            runLocalTransition(() => {
-                setSortOrder(newIds);
-            });
-            localStorage.setItem('hf_subject_sort_order', JSON.stringify(newIds));
-        }
-    };
-
-    // 3. 一键清空所有分类覆盖和排序历史，恢复到出厂默认状态
-    const handleResetCustomization = () => {
-        if (window.confirm('确定要重置所有学科的分类、名称和排序回默认状态吗？')) {
-            runLocalTransition(() => {
-                setOverrides({});
-                setSortOrder([]);
-                setIsEditingOrder(false);
-                setActiveCategory('全部');
-            });
-            localStorage.removeItem('hf_subject_overrides');
-            localStorage.removeItem('hf_subject_sort_order');
-        }
-    };
+    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest, favorites]);
 
     // 动态从定制后的科目列表中收集所有现有分类
     const categories = useMemo(() => {
@@ -294,13 +304,6 @@ export const SubjectSelector = ({
         return Array.from(cats);
     }, [customizedSubjects]);
 
-    // 筛选当前分类下的学科列表，具备自适应防错能力（若当前选中分类已被重命名改写，则自动安全退回至“全部”显示）
-    const filteredSubjects = useMemo(() => {
-        const isPresent = categories.includes(activeCategory);
-        const currentCat = isPresent ? activeCategory : '全部';
-        if (currentCat === '全部') return customizedSubjects;
-        return customizedSubjects.filter(s => s.category === currentCat);
-    }, [customizedSubjects, activeCategory, categories]);
 
     const motto = useMemo(() => {
         const now = new Date();
@@ -321,369 +324,297 @@ export const SubjectSelector = ({
         'auto': '⏰ 自动切换'
     };
 
+
+    // 导航栏右侧：数据管理始终是菜单（四个导入导出类操作）；其余设置项在宽屏直接排开，窄屏才收进「设置」菜单。同一时间只展开一个菜单。
+    const menuTrigger = (open) => 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40' + (open
+        ? ' bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
+        : ' text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white');
+    const menuPanel = 'app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95';
+    // 首页四类卡片共用的卡片外观：统一圆角、发丝边框，按压有反馈，悬停不再抬升。
+    const cardClass = 'qb-press group relative overflow-hidden rounded-card border bg-white p-4 text-left sm:p-5 shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-900';
+    const cardTile = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl';
+    const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
+
+    // 独立路由的公开题库广场。
     if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     return (
-        <div className="min-h-screen w-full overflow-x-hidden flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-transparent">
-            {/* 手机端右上角全屏按钮 */}
-            <FullscreenButton className="fixed top-3 right-3 z-50 p-2.5 bg-white/80 backdrop-blur text-slate-600 rounded-full shadow-md border border-slate-200 sm:hidden dark:bg-slate-900/80 dark:border-slate-700 dark:text-slate-300" size={18} />
-            <div className="w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
-                <div className="text-center mb-8 md:mb-14 flex flex-col items-center">
-                    {currentUser && (
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-xs font-bold text-blue-700 mb-4 shadow-sm animate-fade-in shrink-0 dark:bg-blue-950/40 dark:border-blue-900/60 dark:text-blue-400">
-                            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                            👋 欢迎回来，{currentUser.username}
-                        </div>
-                    )}
-                    {!currentUser && (
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-amber-50 border border-amber-200 rounded-full text-xs font-bold text-amber-700 mb-4 shadow-sm animate-fade-in shrink-0 dark:bg-amber-950/30 dark:border-amber-900/60 dark:text-amber-400">
-                            未登录：仅可使用自定义本地题库
-                            <button
-                                onClick={onRequireLogin}
-                                className="ml-1 px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 dark:text-amber-300"
-                            >
-                                去登录
-                            </button>
-                        </div>
-                    )}
-                    <div className="flex flex-wrap justify-center items-center gap-2 mb-4 animate-fade-in text-xs font-semibold tabular-nums">
-                        {[
-                            {icon:User,label:'在线',value:displayOnlineCount(onlineCount??siteMetrics?.onlineCount),title:'最近3分钟有活动的登录账号（显示下限为1）'},
-                            {icon:Eye,label:'累计浏览量',value:siteMetrics?.totalPageViews??null,title:'自统计功能上线以来的页面浏览次数，含游客'},
-                            {icon:Users,label:'累计注册人数',value:siteMetrics?.registeredCount??null,title:'已完成邮箱验证的账号总数'},
-                        ].map(({icon:Icon,label,value,title})=>(
-                            <span key={label} title={title} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300">
-                                <Icon size={13} aria-hidden="true" className="text-blue-500 dark:text-blue-400"/>
-                                <span>{label}：</span><strong className="text-slate-800 dark:text-slate-100">{displayMetricCount(value)}</strong>
-                            </span>
-                        ))}
-                        <a href="/#/report" title="查看每日学习时长" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-600 shadow-sm hover:text-blue-600 dark:bg-slate-900/80 dark:border-slate-800 dark:text-slate-300"><span aria-hidden="true">◷</span><span>今日学习：</span><strong className="text-slate-800 dark:text-slate-100">{formatStudyTime(todayStudyTime)}</strong></a>
-                    </div>
-                    <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-3 md:mb-6 shadow-lg shadow-blue-500/30 text-white transform rotate-3 hover:rotate-12 transition-transform duration-300 dark:shadow-indigo-900/20">
-                        <BookOpen size={24} className="sm:w-8 sm:h-8 md:w-10 md:h-10"/>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight dark:text-slate-100">HFUT 刷题系统</h1>
-                        <span className="px-1.5 py-0.5 text-[11px] font-mono font-medium rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 shrink-0" title={`当前版本 v${CURRENT_APP_VERSION}`}>
-                            v{CURRENT_APP_VERSION}
-                        </span>
-                    </div>
-                    <p className="text-slate-500 mt-2 font-semibold text-xs sm:text-sm md:text-base dark:text-slate-400">{motto}</p>
-                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
-                    <div className="mt-3"><PrivacyLinks /></div>
-                    <ExamUpdateReminder className="mt-4 max-w-3xl" />
-                    
-                    <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
-                    {showStarNotice && (
-                        <div role="status" className="mt-4 w-full max-w-xl flex items-center gap-2.5 text-left rounded-xl border border-blue-100 bg-blue-50/80 px-3.5 py-2.5 text-sm text-slate-700 animate-fade-in dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-slate-200">
-                            <Star size={17} className="shrink-0 text-amber-500" aria-hidden="true"/>
-                            <span className="flex-1 leading-relaxed text-xs sm:text-sm font-medium">觉得有用？欢迎来 <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 hover:underline dark:text-blue-400">GitHub Star</a>！</span>
-                            <button type="button" onClick={onDismissStarNotice} aria-label="关闭 GitHub Star 通知" title="关闭通知" className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-blue-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-blue-900/50 dark:hover:text-slate-200"><X size={16} aria-hidden="true"/></button>
-                        </div>
-                    )}
-                    
-                    {/* 常用入口常驻，低频操作按用途收纳，窄屏无需堆叠多行。 */}
-                    <div className="mt-6 w-full max-w-md relative z-30" onKeyDown={e => {
+        <>
+            <AppShell nav={
+                <NavBar leadActions={
+                    // 数据管理只在首页有完整的题库与进度数据，位置放在导航栏右侧最左端。
+                    <NavDataMenu dataMenu={{
+                        sync: () => onManualSync(),
+                        restore: () => onManualRestore(),
+                        exportData: onExport,
+                        importData: () => importInputRef.current?.click(),
+                        syncing: syncStatus === 'uploading',
+                        restoring: syncStatus === 'downloading',
+                        cloudSync: Boolean(currentUser?.privacy?.cloudSync),
+                    }}/>
+                } actions={
+                    <div className="flex items-center gap-0.5 sm:gap-1" onKeyDown={e => {
                         if (e.key === 'Escape' && toolbarMenu) {
                             const trigger = e.currentTarget.querySelector('[aria-expanded="true"]');
                             setToolbarMenu(null);
                             trigger?.focus();
                         }
                     }}>
-                        <div className="flex justify-center gap-2 sm:gap-3 flex-wrap">
-                            <button type="button" aria-expanded={toolbarMenu === 'data'} aria-controls={toolbarMenu === 'data' ? 'home-data-menu' : undefined}
-                                onClick={() => toggleToolbarMenu('data')}
-                                className={'px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(toolbarMenu==='data'?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
-                                <Database size={15}/> 数据管理 <ChevronDown size={12} className={'transition-transform '+(toolbarMenu==='data'?'rotate-180':'')}/>
+                        {/* 窄屏放不下，设置项才收进菜单；宽屏直接排在导航栏右侧。 */}
+                        <div className="relative lg:hidden">
+                            <button type="button" aria-label="设置" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
+                                onClick={() => toggleToolbarMenu('settings')} className={menuTrigger(toolbarMenu === 'settings')}>
+                                <Settings size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span className="hidden sm:inline">设置</span><ChevronDown size={14} aria-hidden="true" className={cn('hidden sm:block transition-transform', toolbarMenu === 'settings' && 'rotate-180')}/>
                             </button>
-                            <button type="button" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
-                                onClick={() => toggleToolbarMenu('settings')}
-                                className={'px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(toolbarMenu==='settings'?'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
-                                <Settings size={15} className={refreshing?'animate-spin':''}/> 设置 <ChevronDown size={12} className={'transition-transform '+(toolbarMenu==='settings'?'rotate-180':'')}/>
-                            </button>
-                            <button type="button" aria-pressed={isEditingOrder} onClick={() => {setToolbarMenu(null);setIsEditingOrder(!isEditingOrder);}}
-                                className={'px-3 sm:px-4 py-2.5 border rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all '+(isEditingOrder?'bg-orange-50 border-orange-200 text-orange-600 dark:bg-orange-950/20 dark:border-orange-900/40 dark:text-orange-400':'bg-white text-slate-600 border-slate-200 hover:text-blue-600 hover:border-blue-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300')}>
-                                <PencilLine size={15}/> {isEditingOrder ? '完成整理' : '整理 & 排序'}
-                            </button>
-                            {isEditingOrder && <button type="button" onClick={handleResetCustomization} className="px-3 py-2.5 rounded-xl border border-red-100 bg-red-50 text-red-600 text-xs font-bold dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400">恢复默认</button>}
+                            {toolbarMenu === 'settings' && (
+                                <section id="home-settings-menu" aria-label="设置" className={menuPanel}>
+                                    <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule))} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
+                                    <button type="button" onClick={() => setThemeMode(nextModeMap[themeMode])} className={homeMenuItem}>{labelMap[themeMode] || '🌗 切换主题'}</button>
+                                    <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span></button>
+                                    <FullscreenButton className={homeMenuItem} size={16} withLabel/>
+                                    <div className="col-span-2 my-1.5 border-t border-slate-100 dark:border-slate-800">
+                                        {currentUser ? (
+                                            <button type="button" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}} className={homeMenuItem + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}><LogOut size={16} aria-hidden="true"/><span>退出登录</span></button>
+                                        ) : (
+                                            <button type="button" onClick={onRequireLogin} className={homeMenuItem}><LogIn size={16} aria-hidden="true"/><span>去登录</span></button>
+                                        )}
+                                    </div>
+                                </section>
+                            )}
                         </div>
-                        {toolbarMenu === 'data' && (
-                            <section id="home-data-menu" aria-label="数据管理" className="mt-3 grid grid-cols-2 gap-1 p-2 text-left rounded-2xl bg-white/95 border border-slate-200 shadow-lg animate-enter dark:bg-slate-900 dark:border-slate-800">
-                                <button type="button" onClick={onManualSync} disabled={syncStatus === 'uploading' || !currentUser?.privacy?.cloudSync} className={homeMenuItem}>
-                                    {syncStatus === 'uploading' ? <Loader2 size={16} className="animate-spin"/> : <UploadCloud size={16}/>}<span>云端备份</span>
-                                </button>
-                                <button type="button" onClick={onManualRestore} disabled={syncStatus === 'downloading' || !currentUser?.privacy?.cloudSync} className={homeMenuItem}>
-                                    {syncStatus === 'downloading' ? <Loader2 size={16} className="animate-spin"/> : <DownloadCloud size={16}/>}<span>云端恢复</span>
-                                </button>
-                                <button type="button" onClick={onExport} className={homeMenuItem}><FileUp size={16}/><span>导出数据</span></button>
-                                <button type="button" onClick={() => importInputRef.current?.click()} className={homeMenuItem}><FileDown size={16}/><span>导入数据</span></button>
-                                <input ref={importInputRef} type="file" className="hidden" accept=".json" onChange={onImport}/>
-                                {!currentUser?.privacy?.cloudSync && <p className="col-span-2 px-3 pb-1 text-[11px] text-slate-400 dark:text-slate-500">云端备份与恢复需启用云同步，本地导入导出不受影响。</p>}
-                            </section>
-                        )}
-                        {toolbarMenu === 'settings' && (
-                            <section id="home-settings-menu" aria-label="设置" className="mt-3 grid grid-cols-2 gap-1 p-2 text-left rounded-2xl bg-white/95 border border-slate-200 shadow-lg animate-enter dark:bg-slate-900 dark:border-slate-800">
-                                <button type="button" onClick={e => openModalFrom(e.currentTarget,setShowApiSettingsModal)} className={homeMenuItem}><Settings size={16}/> API 设置</button>
-                                <button type="button" onClick={() => setThemeMode(nextModeMap[themeMode])} className={homeMenuItem}>{labelMap[themeMode] || '🌗 切换主题'}</button>
-                                <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} className={refreshing?'animate-spin':''}/> {refreshing?'正在更新…':'强制刷新'}</button>
-                                <FullscreenButton className={homeMenuItem} size={16} withLabel/>
-                                <div className="col-span-2 border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
-                                    {currentUser ? (
-                                        <button type="button" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}} className={homeMenuItem+' !text-red-600 dark:!text-red-400'}><LogOut size={16}/> 退出登录</button>
-                                    ) : (
-                                        <button type="button" onClick={onRequireLogin} className={homeMenuItem}><LogIn size={16}/> 去登录</button>
-                                    )}
-                                </div>
-                            </section>
-                        )}
                     </div>
-                    {refreshError && <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">{refreshError}</p>}
-                </div>
+                } />
+            }>
+                <main className="flex-1">
+                    {/* Hero：状态、标识、格言与站点统计，之后直接进入提醒与题库列表。 */}
+                    <section data-home-hero className="relative">
+                        {/* 向上延伸到导航栏后面（54px 留白），避免顶部出现一条换色的横带。 */}
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[54px] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
+                        <div className="app-container relative pb-5 pt-5 sm:pb-7 sm:pt-9">
+                            <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                            <div className="flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
-                {/* 🏷️ 首页题库分类页签导航栏 (高颜值微交互) */}
-                <div className="flex justify-center items-center mb-8 md:mb-10 animate-fade-in relative z-20">
-                    <div className="inline-flex p-1.5 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/80 rounded-2xl shadow-sm max-w-full overflow-x-auto no-scrollbar gap-1 sm:gap-2">
-                        {categories.map(cat => {
-                            const isActive = (categories.includes(activeCategory) ? activeCategory : '全部') === cat;
-                            // 智能匹配美观的 Emoji 图标
-                            let icon = '🌟';
-                            if (cat === '公共课程') icon = '🚀';
-                            else if (cat === '思想政治') icon = '📖';
-                            else if (cat === '自建题库') icon = '📁';
-                            else if (cat === '官方课程') icon = '📚';
-                            
-                            return (
-                                <button
-                                    key={cat}
-                                    onClick={() => runLocalTransition(() => setActiveCategory(cat))}
-                                    className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 transform outline-none shrink-0 ${
-                                        isActive
-                                            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 hover:shadow-blue-500/35 scale-[1.03]'
-                                            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50'
-                                    }`}
-                                >
-                                    <span className="text-sm shrink-0">{icon}</span>
-                                    <span>{cat}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                    {filteredSubjects.map(subject => {
-                        const isCustom = subject.isCustom;
-                        const isInnovation = subject.id === 'innovation';
-                        const Icon = isCustom ? GraduationCap : (isInnovation ? Brain : BookOpen);
-                        const disabledForGuest = isGuest && !isCustom;
-                        return (
-                            <div
-                                key={subject.id}
-                                style={{ viewTransitionName: `card-${subject.id}` }}
-                                role="button"
-                                tabIndex={0}
-                                onClick={async () => {
-                                    if (disabledForGuest) {
-                                        alert("未登录状态仅支持自定义本地题库。请先登录后使用在线题库。");
-                                        return;
-                                    }
-                                    setSelectedSubject(subject.id);
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                                        e.preventDefault();
-                                        if (disabledForGuest) {
-                                            alert("未登录状态仅支持自定义本地题库。请先登录后使用在线题库。");
-                                            return;
-                                        }
-                                        setSelectedSubject(subject.id);
-                                    }
-                                }}
-                                className={`group relative overflow-hidden bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-sm transition-all duration-300 border-2 text-left dark:bg-slate-900 dark:border-slate-800 dark:shadow-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                                    disabledForGuest
-                                        ? 'opacity-55 border-slate-200 dark:border-slate-800'
-                                        : 'hover:shadow-xl border-slate-100 hover:border-blue-200 hover:-translate-y-1 dark:hover:border-blue-900/60 dark:hover:shadow-blue-900/5'
-                                }`}
-                            >
-                                {!isCustom && !isEditingOrder && (
-                                    <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }}
-                                        className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1.5 sm:p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors z-20 dark:hover:bg-red-950/30"
-                                        title="移出首页（保留学习记录）" aria-label={'移出首页：' + subject.name}>
-                                        <MinusCircle size={16} />
-                                    </button>
-                                )}
-                                {isCustom && currentUser && !isEditingOrder && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);navigateSquare(true);}} className="absolute top-4 right-12 sm:top-6 sm:right-14 p-1.5 sm:p-2 text-slate-400 hover:text-blue-600 rounded-full z-20" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={16}/></button>}
-                                {isCustom && (
-                                    <button
-                                        onClick={(e) => handleDeleteCustomSubject(e, subject.id)}
-                                        className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1.5 sm:p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors z-20 dark:hover:bg-red-950/30"
-                                        title="删除该自定义学科"
-                                    >
-                                        <Trash2 size={14} className="sm:w-4 sm:h-4" />
-                                    </button>
-                                )}
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 group-hover:opacity-100 transition-opacity blur-2xl dark:bg-blue-950/20"/>
-                                <div className="relative z-10">
-                                    <div className={`w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 md:mb-5 ${isCustom ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400' : (isInnovation ? 'bg-blue-100 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400' : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400')}`}>
-                                        {isCustom ? <span className="text-lg sm:text-xl md:text-2xl">{subject.icon}</span> : <Icon size={20} className="sm:w-6 sm:h-6 md:w-7 md:h-7"/>}
+                                {currentUser ? (
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-[13px] font-semibold text-blue-800 shadow-card dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
+                                        <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400"/>
+                                        👋 欢迎回来，{currentUser.username}
                                     </div>
-                                    <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-1 sm:mb-2 dark:text-slate-100">{subject.shortName || subject.name}</h2>
-                                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">
-                                        {isCustom
-                                            ? '用户自定义本地上传题库，纯离线安全刷题'
-                                            : (subject.description || '涵盖课程核心题库内容')}
-                                    </p>
-                                    {/* 刷题进度 */}
-                                    <div className="mt-4 space-y-1.5 select-none">
-                                        <div className="flex justify-between items-center text-xs">
-                                            <span className="font-semibold text-slate-400 dark:text-slate-500">刷题进度</span>
-                                            <span className="font-bold text-slate-700 dark:text-slate-200">
-                                                {subject.totalCount > 0 
-                                                    ? `${subject.brushedCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%)` 
-                                                    : `已刷 ${subject.brushedCount || 0} 题`}
-                                            </span>
-                                        </div>
-                                        {subject.totalCount > 0 && (
-                                            <div className="w-full h-1.5 bg-slate-100 rounded-full dark:bg-slate-800/60 overflow-hidden">
-                                                <div 
-                                                    className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500 group-hover:brightness-110" 
-                                                    style={{ width: `${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%` }}
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
-                                    {/* 掌握进度 */}
-                                    <div className="mt-2.5 space-y-1.5 select-none">
-                                        <div className="flex justify-between items-center text-xs">
-                                            <span className="font-semibold text-slate-400 dark:text-slate-500">掌握进度</span>
-                                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                                                {subject.totalCount > 0
-                                                    ? `${subject.masteredCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%)`
-                                                    : `已掌握 ${subject.masteredCount || 0} 题`}
-                                            </span>
-                                        </div>
-                                        {subject.totalCount > 0 && (
-                                            <div className="w-full h-1.5 bg-slate-100 rounded-full dark:bg-slate-800/60 overflow-hidden">
-                                                <div
-                                                    className="h-full bg-gradient-to-r from-emerald-500 to-green-500 rounded-full transition-all duration-500 group-hover:brightness-110"
-                                                    style={{ width: `${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%` }}
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {subject.lastBrushedTime && (
-                                        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 select-none">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-                                            <span>最近刷题: {formatDate(subject.lastBrushedTime)}</span>
-                                        </div>
-                                    )}
+                                ) : null}
+                                <div style={{'--i': 1}} className="flex items-center gap-3 sm:gap-4">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
+                                        <BookOpen size={26} className="sm:h-7 sm:w-7" aria-hidden="true"/>
+                                    </span>
+                                    <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <span className="text-[2rem] font-bold leading-[1.05] tracking-[-0.02em] text-slate-950 sm:text-5xl dark:text-slate-50">HFUT 刷题系统</span>
+                                        <span title={`当前版本 v${CURRENT_APP_VERSION}`} className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">v{CURRENT_APP_VERSION}</span>
+                                    </h1>
                                 </div>
-                                {isEditingOrder && (
-                                    <div className="absolute inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-[2px] z-30 flex flex-col items-center justify-center gap-3 transition-all animate-fade-in rounded-2xl sm:rounded-[2rem]">
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); handleMoveSubject(subject.id, 'left'); }}
-                                                disabled={customizedSubjects.findIndex(s => s.id === subject.id) === 0}
-                                                className="p-2 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 border-0 cursor-pointer flex items-center justify-center"
-                                                title="前移"
-                                            >
-                                                <ChevronLeft size={18} />
-                                            </button>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }}
-                                                className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 flex items-center gap-1 text-xs border-0 cursor-pointer"
-                                                title="编辑分类和属性"
-                                            >
-                                                <Settings size={14} /> 编辑
-                                            </button>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); handleMoveSubject(subject.id, 'right'); }}
-                                                disabled={customizedSubjects.findIndex(s => s.id === subject.id) === customizedSubjects.length - 1}
-                                                className="p-2 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 border-0 cursor-pointer flex items-center justify-center"
-                                                title="后移"
-                                            >
-                                                <ChevronRight size={18} />
-                                            </button>
-                                        </div>
-                                        <span className="text-[10px] text-white/95 font-semibold bg-slate-900/60 px-2.5 py-0.5 rounded-full select-none">
-                                            分类: {subject.category || '未归类'}
+                                <p style={{'--i': 2}} className="max-w-2xl text-[17px] font-medium leading-snug text-slate-700 sm:text-xl dark:text-slate-200">{motto}</p>
+                                {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
+                                <div style={{'--i': 4}} className="stats-line no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-full sm:flex-wrap sm:px-0 xl:hidden">
+                                    {homeStats.map(({icon:Icon,label,value,title})=>(
+                                        <span key={label} title={title} className={pillClass}>
+                                            <Icon size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                            <span>{label}：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
                                         </span>
-                                    </div>
-                                )}
+                                    ))}
+                                    <a href="#/report" title="查看每日学习时长" className={pillClass}>
+                                        <Clock size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                        <span>今日学习：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                    </a>
+                                </div>
                             </div>
-                        );
-                    })}
-                    
-                    <button
-                        type="button"
-                        onClick={openSquare}
-                        ref={squareCardRef}
-                        style={{ viewTransitionName: 'card-bank-square' }}
-                        className="group relative overflow-hidden bg-white rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 min-h-[160px] sm:min-h-[200px] md:min-h-[220px] shadow-sm transition-all duration-300 border-2 border-slate-100 hover:border-blue-200 hover:shadow-xl hover:-translate-y-1 text-left flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:border-blue-900/60 dark:hover:shadow-blue-900/5 dark:shadow-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-12 -mt-12 opacity-50 group-hover:opacity-100 transition-opacity blur-2xl dark:bg-blue-950/20 pointer-events-none"/>
-                        <div className="relative flex-1 flex flex-col w-full">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 md:mb-5 bg-blue-100 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400">
-                                <LibraryBig size={20} className="sm:w-6 sm:h-6 md:w-7 md:h-7"/>
+                            {/* 宽屏：统计信息竖排在标题右侧 */}
+                            <div style={{'--i': 4}} className="hidden shrink-0 flex-col gap-2 xl:flex">
+                                {homeStats.map(({icon:Icon,label,value,title})=>(
+                                    <span key={label} title={title} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                        <Icon size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                        <span>{label}：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                    </span>
+                                ))}
+                                <a href="#/report" title="查看每日学习时长" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-600 shadow-card transition-colors hover:border-blue-300 hover:text-blue-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300">
+                                    <Clock size={15} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
+                                    <span>今日学习：</span><strong className="ml-auto font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                </a>
                             </div>
-                            <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-1 sm:mb-2 dark:text-slate-100">题库广场</h2>
-                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed dark:text-slate-400">浏览全部内置题库，按课程分类或标签查找并添加需要学习的题库。</p>
-                            <div className="mt-4 text-xs font-semibold text-slate-400 dark:text-slate-500">共 {allSubjects.filter(subject => !subject.isCustom).length} 个内置题库</div>
-                            <div className="mt-auto pt-4">
-                                <span className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/60 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
-                                    浏览全部题库 <ChevronRight size={16} className="transition-transform group-hover:translate-x-1"/>
-                                </span>
                             </div>
                         </div>
-                    </button>
-                    
-                    {/* 只有在“全部”或者“自建题库”分类下，才显示自定义本地上传及 AI 出题卡片，防止官方课程栏被无关卡片打乱 */}
-                    {(!categories.includes(activeCategory) || activeCategory === '全部' || activeCategory === '自建题库') && (
-                        <>
-                            <button
-                                onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal)}
-                                className="group relative overflow-hidden bg-slate-50/50 border-2 border-dashed border-slate-300 rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 hover:bg-white hover:border-blue-400 hover:shadow-lg transition-all duration-300 text-center flex flex-col items-center justify-center min-h-[160px] sm:min-h-[200px] md:min-h-[220px] hover:-translate-y-1 dark:bg-slate-950/20 dark:border-slate-800 dark:hover:bg-slate-900/30 dark:hover:border-blue-900"
-                            >
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors dark:bg-slate-900 dark:text-slate-400 dark:group-hover:bg-blue-950/40 dark:group-hover:text-blue-400">
-                                    <UploadCloud size={20} className="sm:w-6 sm:h-6 md:w-7 md:h-7" />
-                                </div>
-                                <h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-700 group-hover:text-slate-800 mb-1 dark:text-slate-300 dark:group-hover:text-slate-100">从本地上传自定义题库</h2>
-                                <p className="text-xs text-slate-400 max-w-[180px] sm:max-w-[200px] leading-relaxed dark:text-slate-500">支持 JSON 或 Excel 格式，纯离线安全使用</p>
-                            </button>
-                            <button
-                                onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal)}
-                                className="group relative overflow-hidden bg-violet-50/60 border-2 border-dashed border-violet-300 rounded-2xl sm:rounded-[2rem] p-5 sm:p-6 md:p-8 hover:bg-white hover:border-violet-500 hover:shadow-lg transition-all duration-300 text-center flex flex-col items-center justify-center min-h-[160px] sm:min-h-[200px] md:min-h-[220px] hover:-translate-y-1 dark:bg-violet-950/10 dark:border-violet-900/50 dark:hover:bg-slate-900/30"
-                            >
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 bg-violet-100 text-violet-600 group-hover:bg-violet-200 transition-colors dark:bg-violet-950/40 dark:text-violet-400">
-                                    <Wand2 size={20} className="sm:w-6 sm:h-6 md:w-7 md:h-7" />
-                                </div>
-                                <h2 className="text-sm sm:text-base md:text-lg font-bold text-slate-700 group-hover:text-slate-800 mb-1 dark:text-slate-300 dark:group-hover:text-slate-100">AI 出题并导入题库</h2>
-                                <p className="text-xs text-slate-400 max-w-[180px] sm:max-w-[200px] leading-relaxed dark:text-slate-500">独立页面填写 API 与资料，支持提示词复制和直连生成</p>
-                            </button>
-                        </>
-                    )}
+                    </section>
+
+                    {/* 提醒与通知：考前提醒改为进入页面时的弹窗，这里只放其余通知。 */}
+                    <div className="app-container flex flex-col gap-3">
+                        <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
+                        {showStarNotice && (
+                            <Banner role="status" tone="info" icon={Star}
+                                actions={<IconButton label="关闭 GitHub Star 通知" onClick={onDismissStarNotice} className="-mr-2 -mt-1 h-9 w-9 text-slate-400 hover:bg-blue-50 hover:text-slate-700 dark:hover:bg-blue-900/50 dark:hover:text-slate-200 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10"><X size={16} aria-hidden="true"/></IconButton>}>
+                                <span className="block text-sm leading-6">觉得有用？欢迎来 <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">GitHub Star</a>！</span>
+                            </Banner>
+                        )}
+                        {refreshError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{refreshError}</p>}
+                    </div>
+
+                    {/* 题库列表：标题、搜索与上传/出题入口同一行；分类筛选在下方题库列表里。 */}
+                    <section className="app-container pb-10 pt-4 sm:pt-6">
+                        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                            <h2 className="shrink-0 text-lg font-semibold text-slate-950 dark:text-slate-50">内置题库</h2>
+                            <label className="ml-2 flex h-10 min-w-[10rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 shadow-card focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20 sm:max-w-sm dark:border-slate-700 dark:bg-slate-900">
+                                <Search size={16} aria-hidden="true" className="shrink-0 text-slate-400"/>
+                                <input aria-label="搜索题库" value={squareQuery} onChange={e => setSquareQuery(e.target.value)} placeholder="搜索题库名称、分类或标签" className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
+                            </label>
+                            <div className="ml-auto flex shrink-0 items-center gap-2">
+                                <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
+                                    <UploadCloud size={16} aria-hidden="true"/>上传题库
+                                </Button>
+                                <Button variant="secondary" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
+                                    <Wand2 size={16} aria-hidden="true"/>AI 出题
+                                </Button>
+                            </div>
+                        </div>
+
+                        {publicSubjects.length > 0 && (
+                            <div className="mt-4">
+                                <HomeBankGrid catalog={publicSubjects} favoriteIds={favorites} onToggleFavorite={toggleFavorite} query={squareQuery} onQueryChange={setSquareQuery}
+                                    onOpen={subject => { if (isGuest) { setGuestPrompt(subject.name); return; } changeBank(subject.id, true); setSelectedSubject(subject.id); }}/>
+                            </div>
+                        )}
+                        <div data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                            {customizedSubjects.map(subject => {
+                                const isCustom = subject.isCustom;
+                                const isInnovation = subject.id === 'innovation';
+                                const Icon = isCustom ? GraduationCap : (isInnovation ? Brain : BookOpen);
+                                const disabledForGuest = isGuest && !isCustom;
+                                return (
+                                    <div
+                                        key={subject.id}
+                                        style={{ viewTransitionName: `card-${subject.id}` }}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-disabled={disabledForGuest || undefined}
+                                        onClick={async () => {
+                                            if (disabledForGuest) {
+                                                setGuestPrompt(subject.name);
+                                                return;
+                                            }
+                                            setSelectedSubject(subject.id);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                                                e.preventDefault();
+                                                if (disabledForGuest) {
+                                                    setGuestPrompt(subject.name);
+                                                    return;
+                                                }
+                                                setSelectedSubject(subject.id);
+                                            }
+                                        }}
+                                        className={cn(cardClass, disabledForGuest
+                                            ? 'border-slate-200/70 opacity-60'
+                                            : 'cursor-pointer hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70 dark:hover:shadow-none')}
+                                    >
+                                        <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
+                                            <Settings size={18} aria-hidden="true"/>
+                                        </button>
+                                        <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
+                                            <Settings size={18} aria-hidden="true"/>
+                                        </button>
+                                        {isCustom && currentUser && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);setSquareOpen(true);}} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={18}/></button>}
+                                        {isCustom && (
+                                            <button
+                                                onClick={(e) => handleDeleteCustomSubject(e, subject.id)}
+                                                className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                                                title="删除该自定义学科"
+                                                aria-label={'删除该自定义学科：' + subject.name}
+                                            >
+                                                <Trash2 size={18}/>
+                                            </button>
+                                        )}
+                                        <div className="relative z-10">
+                                            <div className={cn(cardTile, 'mb-3 sm:mb-4', isCustom ? 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' : (isInnovation ? 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'))}>
+                                                {isCustom ? <span className="text-2xl leading-none">{subject.icon}</span> : <Icon size={24} aria-hidden="true"/>}
+                                            </div>
+                                            <h2 className="text-[17px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName || subject.name}</h2>
+                                            <p className="mt-1 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                                                {isCustom
+                                                    ? '用户自定义本地上传题库，纯离线安全刷题'
+                                                    : (subject.description || '涵盖课程核心题库内容')}
+                                            </p>
+                                            {/* 刷题进度 */}
+                                            <div className="mt-3 space-y-1.5 select-none">
+                                                <div className="flex justify-between items-center gap-2 text-xs">
+                                                    <span className="text-slate-600 dark:text-slate-400">刷题进度</span>
+                                                    <span className="font-semibold text-slate-800 tabular-nums dark:text-slate-100">
+                                                        {subject.totalCount > 0
+                                                            ? `${subject.brushedCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%)`
+                                                            : `已刷 ${subject.brushedCount || 0} 题`}
+                                                    </span>
+                                                </div>
+                                                {subject.totalCount > 0 && (
+                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-blue-600/15 dark:bg-blue-400/20">
+                                                        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-500 dark:bg-blue-400" style={{ width: `${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%` }}/>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            {/* 掌握进度 */}
+                                            <div className="mt-3 space-y-1.5 select-none">
+                                                <div className="flex justify-between items-center gap-2 text-xs">
+                                                    <span className="text-slate-600 dark:text-slate-400">掌握进度</span>
+                                                    <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                        {subject.totalCount > 0
+                                                            ? `${subject.masteredCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%)`
+                                                            : `已掌握 ${subject.masteredCount || 0} 题`}
+                                                    </span>
+                                                </div>
+                                                {subject.totalCount > 0 && (
+                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-600/15 dark:bg-emerald-400/20">
+                                                        <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-500 dark:bg-emerald-400" style={{ width: `${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%` }}/>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {subject.lastBrushedTime && (
+                                                <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-xs text-slate-600 select-none dark:border-slate-800 dark:text-slate-400">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400"/>
+                                                    <span>最近刷题: {formatDate(subject.lastBrushedTime)}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            {squareOpen && (
+                                <section aria-label="题库分享与管理" className="col-span-full grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 md:gap-4">
+                                    <div className="flex min-w-0 flex-col rounded-card border border-slate-200/90 bg-white p-3.5 shadow-card sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+                                        <BankContribution key={params.get('contribute')==='extension'?'extension':initialContribution||'new'} customSubjects={customSubjects} initialSubject={initialContribution} fromExtension={params.get('contribute')==='extension'} officialSubjects={publicSubjects} user={currentUser} onRequireLogin={onRequireLogin}/>
+                                    </div>
+                                    <PrivateBankManager subjects={allSubjects.filter(subject => subject.privateBank)} customSubjects={customSubjects} choices={bankChoices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={changeBank} onUnlockPrivateBank={onUnlockPrivateBank}/>
+                                </section>
+                            )}
+                        </div>
+                    </section>
+                </main>
+            </AppShell>
+            <ExamUpdateReminder open={showExamReminder} onClose={() => setShowExamReminder(false)}/>
+            {/* 未登录时点击内置题库的提示：直接引导登录，不常驻在页面上。 */}
+            {guestPrompt && (
+                <div className="qbank-modal-backdrop fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4 dark:bg-black/70" onClick={() => setGuestPrompt(null)}>
+                    <div role="dialog" aria-modal="true" aria-labelledby="guest-prompt-title" onClick={event => event.stopPropagation()}
+                        className="qbank-modal-panel flex w-full max-w-md flex-col rounded-t-card border border-slate-200/90 bg-white p-5 pb-[max(1.25rem,var(--qbank-safe-bottom))] shadow-pop sm:rounded-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"><LogIn size={22} aria-hidden="true"/></span>
+                            <h2 id="guest-prompt-title" className="min-w-0 flex-1 pt-1.5 text-[17px] font-semibold leading-6 text-slate-950 dark:text-slate-50">登录后即可开始「{guestPrompt}」</h2>
+                        </div>
+                        <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">未登录时只能使用自己上传的本地题库。登录后可以使用全部内置题库，学习记录也会随账号同步。</p>
+                        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <Button variant="ghost" onClick={() => setGuestPrompt(null)}>再看看</Button>
+                            <Button variant="primary" onClick={() => { setGuestPrompt(null); onRequireLogin(); }}>
+                                <LogIn size={16} aria-hidden="true"/>去登录
+                            </Button>
+                        </div>
+                    </div>
                 </div>
-                <div className="flex justify-center items-center gap-4 sm:gap-6 mt-10 text-xs text-slate-400 dark:text-slate-500">
-                    <a href="/#/report" className="inline-flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors no-underline">
-                        📈 数据报表
-                    </a>
-                    <span className="text-slate-300 dark:text-slate-700">|</span>
-                    <a href="/#/introduce" className="inline-flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors no-underline">
-                        <Info size={13} /> 产品介绍
-                    </a>
-                    <span className="text-slate-300 dark:text-slate-700">|</span>
-                    <a
-                        href="https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                    >
-                        <Github size={13} /> GitHub
-                    </a>
-                </div>
-            </div>
-            {(showUploadModal || fromExtensionImport) && (
+            )}
+            {(showUploadModal || fromExtensionImport) && CustomUploadModal && (
                 <Suspense fallback={null}>
                     <CustomUploadModal
                         key={fromExtensionImport?'extension-custom':'manual-custom'}
@@ -709,7 +640,7 @@ export const SubjectSelector = ({
                     />
                 </Suspense>
             )}
-            {showAiModal && (
+            {showAiModal && AIQuestionModal && (
                 <Suspense fallback={null}>
                     <AIQuestionModal
                         show={showAiModal}
@@ -728,7 +659,7 @@ export const SubjectSelector = ({
                     />
                 </Suspense>
             )}
-            {showApiSettingsModal && (
+            {showApiSettingsModal && ApiSettingsModal && (
                 <Suspense fallback={null}>
                     <ApiSettingsModal
                         show={showApiSettingsModal}
@@ -754,7 +685,7 @@ export const SubjectSelector = ({
                     });
                 }}
             />
-        </div>
+        </>
     );
 };
 
@@ -774,7 +705,7 @@ const EditSubjectModal = ({ show, subject, onSave, onClose, existingCategories }
 
     return (
         <div style={{ viewTransitionName: 'modal-backdrop' }} className="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
-            <div style={{ viewTransitionName: 'modal' }} className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/50 dark:border-slate-800/80 rounded-[2rem] p-6 sm:p-8 max-w-md w-full shadow-2xl relative">
+            <div style={{ viewTransitionName: 'modal' }} className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/50 dark:border-slate-800/80 rounded-card p-6 sm:p-8 max-w-md w-full shadow-pop relative">
                 <div className="flex justify-between items-center mb-6">
                     <h3 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         <span>✏️ 编辑题库属性</span>
@@ -800,7 +731,7 @@ const EditSubjectModal = ({ show, subject, onSave, onClose, existingCategories }
                         {/* 常用分类快捷填入 */}
                         {existingCategories && existingCategories.length > 0 && (
                             <div className="mt-2.5 flex flex-wrap gap-1.5 items-center">
-                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase ml-1">常用:</span>
+                                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 ml-1">常用:</span>
                                 {existingCategories.filter(c => c !== '全部').map(c => (
                                     <button
                                         key={c}
@@ -862,7 +793,7 @@ const EditSubjectModal = ({ show, subject, onSave, onClose, existingCategories }
                         </button>
                         <button
                             type="submit"
-                            className="py-3 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 shadow-lg shadow-blue-500/20 transition-all border-0 cursor-pointer text-sm"
+                            className="py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all border-0 cursor-pointer text-sm"
                         >
                             保存修改
                         </button>

@@ -1,38 +1,60 @@
 import {test, expect} from '@playwright/test';
 
-test('从首页下方进入广场时从顶部浏览，标签可筛选', async ({page}) => {
+const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
+    // 预先标记考前提醒为已读，避免弹窗遮挡后续操作。
+    await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));localStorage.setItem('qbank_exam_reminder_dismissed','1');});
+    await page.route('https://worker.junpgle.me/api/**',async route=>{
+        const req=route.request();
+        const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+        if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+        const privacy={version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:cloudSync?'cloud':null,cloudSync,shareStats:cloudSync,state:'accepted'};
+        await route.fulfill({json:{success:true,...privacy,privacy},headers});
+    });
+};
+
+test('内置题库直接铺在首页，搜索与标签筛选可用，收藏的排在最前', async ({page}) => {
     await page.setViewportSize({width:390,height:640});
+    // 未登录访问根路径会被分流到介绍页，这里用已登录态验证题库页本身。
+    await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
-    const square = page.getByRole('button', {name:/题库广场/});
-    await expect(square).toBeVisible();
-    await square.scrollIntoViewIfNeeded();
-    await expect.poll(()=>page.evaluate(()=>document.getElementById('root').scrollTop)).toBeGreaterThan(0);
-    await square.click();
-    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
-    await expect.poll(()=>page.evaluate(()=>document.getElementById('root').scrollTop)).toBe(0);
-    const tag = page.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
+    const list = page.getByTestId('home-square-panel');
+    await expect(list).toBeVisible();
+    // 不再跳转到单独页面：仍停留在首页，内置题库直接铺开。
+    expect(new URL(page.url()).hash).toBe('#/');
+    // 卡片带 role=button，按结构定位更稳。
+    const cards = list.locator('article');
+    await expect(cards.first()).toBeVisible();
+    const tag = list.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
-    await expect(page.getByRole('article')).toHaveCount(3);
-    await expect(page.locator('main')).toHaveCSS('view-transition-name','card-bank-square');
-    await page.getByRole('button',{name:'返回首页'}).click();
-    await expect(square).toBeInViewport();
-    await expect(square).toHaveCSS('view-transition-name','card-bank-square');
+    await expect(cards).toHaveCount(3);
+    // 收藏后排在列表最前。
+    const articles = cards;
+    const lastName = await articles.last().locator('h3').innerText();
+    await articles.last().getByRole('button',{name:/^收藏：/}).click();
+    await expect(cards.first().locator('h3')).toHaveText(lastName);
+    await expect(cards.first().getByRole('button',{name:/^取消收藏：/})).toHaveAttribute('aria-pressed','true');
+    await page.reload();
+    await expect(page.getByTestId('home-square-panel').locator('article').first().locator('h3')).toHaveText(lastName);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
 
 test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', async ({page}) => {
     await page.setViewportSize({width:390,height:640});
+    // 未启用云同步时，备份项应禁用，本地导入导出仍可用。
+    await mockSignedInApi(page, {cloudSync: false});
     await page.goto('http://127.0.0.1:4175/#/');
     const data = page.getByRole('button',{name:'数据管理',exact:true});
     const settings = page.getByRole('button',{name:'设置',exact:true});
     await expect(data).toBeVisible();
     await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toHaveCount(0);
     await data.click();
-    await expect(page.getByRole('button',{name:'导出数据',exact:true})).toBeVisible();
-    await expect(page.getByRole('button',{name:'云端备份',exact:true})).toBeDisabled();
+    // 数据管理菜单项使用 role=menuitem。
+    await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toBeVisible();
+    await expect(page.getByRole('menuitem',{name:'云端备份',exact:true})).toBeDisabled();
     await settings.click();
-    await expect(page.getByRole('button',{name:'导出数据',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(settings).toHaveAttribute('aria-expanded','false');
@@ -66,9 +88,10 @@ test('移动端可从持久化存储恢复扩展自定义题库',async({page})=>
 });
 test('全站安全区在非零顶部、底部及横屏侧边时只计算一次', async ({page}) => {
     await page.setViewportSize({width:390,height:844});
+    await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const root = page.locator('#root');
-    await expect(page.getByRole('button',{name:/题库广场/})).toBeVisible();
+    await expect(page.getByTestId('home-square-panel')).toBeVisible();
     const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
         for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
             document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');
@@ -77,9 +100,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await applyInsets(59,0,34,0);
     await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
-    await page.getByRole('button',{name:/题库广场/}).click();
-    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
-    await expect.poll(()=>root.evaluate(el=>el.scrollTop)).toBe(0);
+    await expect(page.getByTestId('home-square-panel')).toBeVisible();
     await page.setViewportSize({width:844,height:390});
     await applyInsets(0,59,21,59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);
@@ -150,11 +171,12 @@ test('贡献题库两步弹窗支持窄屏和宽屏，保留扩展草稿及明�
  await expect(d).toHaveCount(0);
 });
 
-test('题库广场并排展示公开投稿与私有题库，手机端自动上下排列',async({page})=>{
+test('扩展投稿入口仍展示公开投稿与私有题库，手机端上下排列', async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('http://127.0.0.1:4175/#/');
- await page.getByRole('button',{name:/题库广场/}).click();
  const layout=page.getByRole('region',{name:'题库分享与管理'});
+ await expect(layout).toHaveCount(0);
+ await page.goto('http://127.0.0.1:4175/#/?view=bank-square');
  await expect(layout).toBeVisible();
  await expect(layout.getByRole('button',{name:/贡献题库/})).toBeVisible();
  await expect(layout.getByRole('heading',{name:'私有题库'})).toBeVisible();

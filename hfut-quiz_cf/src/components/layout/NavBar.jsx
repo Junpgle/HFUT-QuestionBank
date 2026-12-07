@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, KeyRound, Loader2, LogIn, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
+import { FullscreenButton } from '../FullscreenButton';
+import { ICON_BUTTON, cn } from '../ui/styles.js';
+import { Button, ThemeToggleButton } from '../ui/Button.jsx';
+import { useNavActions } from './NavActionsContext.jsx';
+import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
+
+export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
+// 导航页签：手机上用更短的写法，保证单行排下。
+const TABS = [
+  { to: '#/introduce', label: '首页' },
+  { to: '#/', label: '题库' },
+  { to: '#/report', label: '数据' },
+  { to: '#/about', label: '关于' },
+];
+
+const CRUMB_BUTTON = 'qb-press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white';
+
+// 滚动后才显示发丝线与投影（滚动边缘效果），代替常驻分隔线。
+// 与 DeepSeek 官网一致：滚动超过约 100px 才出现毛玻璃底色，顶部时保持完全透明。
+function useScrolled(threshold = 100) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const viewport = document.getElementById('root');
+    if (!viewport) return undefined;
+    const update = () => setScrolled(viewport.scrollTop > threshold);
+    update();
+    viewport.addEventListener('scroll', update, { passive: true });
+    return () => viewport.removeEventListener('scroll', update);
+  }, [threshold]);
+  return scrolled;
+}
+
+function NavTabs() {
+  const { pathname } = useLocation();
+  const active = `#${pathname === '/' ? '/' : pathname}`;
+  return (
+    <nav aria-label="主导航" className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
+      {TABS.map((tab) => {
+        const isActive = tab.to === active;
+        return (
+          <Link
+            key={tab.to}
+            to={tab.to.replace(/^#/, '')}
+            // 页面之间用视图过渡衔接：旧的淡出、新的淡入并轻微上移，不再硬切闪一下。
+            viewTransition
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'inline-flex h-9 shrink-0 items-center rounded-lg px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
+              isActive
+                ? 'bg-slate-900/[.07] text-slate-950 dark:bg-white/[.12] dark:text-white'
+                : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',
+            )}
+          >
+            <span className="sm:hidden">{tab.short || tab.label}</span>
+            <span className="hidden sm:inline">{tab.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// GitHub 入口：只显示图标，新窗口打开。
+export function GitHubLink() {
+  return (
+    <a
+      href={GITHUB_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="GitHub 开源仓库"
+      title="GitHub 开源仓库"
+      className={ICON_BUTTON + ' no-underline'}
+    >
+      <Github size={18} aria-hidden="true" />
+    </a>
+  );
+}
+
+// 主题菜单：所有页面共用本机记录，切换后与其它入口同步。
+function NavThemeMenu() {
+  const [mode, setMode] = useState(() => getThemeMode());
+  useEffect(() => {
+    const sync = () => setMode(getThemeMode());
+    window.addEventListener('app_theme_changed', sync);
+    return () => window.removeEventListener('app_theme_changed', sync);
+  }, []);
+  const change = next => { applyThemeMode(next); setMode(next); };
+  return <ThemeToggleButton mode={mode} onChange={change} />;
+}
+
+// 数据管理下拉：云端备份、云端恢复、导出、导入。只在提供数据的页面（首页）显示。
+export function NavDataMenu({ dataMenu }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const onKeyDown = event => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+  const item = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
+  return (
+    <div ref={rootRef} className="relative">
+      <button ref={triggerRef} type="button" aria-label="数据管理" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} className={ICON_BUTTON}>
+        <Database size={18} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" aria-label="数据管理" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); dataMenu.sync(); }} disabled={dataMenu.syncing || !dataMenu.cloudSync} className={item}>
+            {dataMenu.syncing ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <UploadCloud size={16} aria-hidden="true" />}<span>云端备份</span>
+          </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); dataMenu.restore(); }} disabled={dataMenu.restoring || !dataMenu.cloudSync} className={item}>
+            {dataMenu.restoring ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <DownloadCloud size={16} aria-hidden="true" />}<span>云端恢复</span>
+          </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); dataMenu.exportData(); }} className={item}><FileUp size={16} aria-hidden="true" /><span>导出数据</span></button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); dataMenu.importData(); }} className={item}><FileDown size={16} aria-hidden="true" /><span>导入数据</span></button>
+          {!dataMenu.cloudSync && <p className="px-3 pb-1.5 pt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">云端备份与恢复需启用云同步，本地导入导出不受影响。</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 全站标准入口：右侧所有页面保持一致。缺少某项数据时不渲染，避免出现无效按钮。
+function NavStandardActions() {
+  const nav = useNavActions();
+  return (
+    <>
+      {nav?.refresh && (
+        <button type="button" onClick={nav.refresh} aria-label="强制刷新" title="强制刷新：重新获取网站资源和内置题库，不删除学习记录" className={ICON_BUTTON}>
+          <RefreshCw size={18} aria-hidden="true" />
+        </button>
+      )}
+      {nav?.openApiSettings && (
+        <button type="button" onClick={event => nav.openApiSettings(event.currentTarget)} aria-label="API 设置" className={ICON_BUTTON}>
+          <KeyRound size={18} aria-hidden="true" />
+        </button>
+      )}
+      <NavThemeMenu />
+      <FullscreenButton className={ICON_BUTTON} size={18} />
+      <GitHubLink />
+      {/* 登录/退出固定在最右侧。 */}
+      {nav?.account && (nav.account.user ? (
+        <Button variant="ghost" className="!rounded-full !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40" onClick={nav.account.logout}>
+          <LogOut size={16} aria-hidden="true" />退出登录
+        </Button>
+      ) : (
+        <Button variant="primary" size="sm" className="!rounded-full" onClick={nav.account.login}>
+          <LogIn size={16} aria-hidden="true" />登录
+        </Button>
+      ))}
+    </>
+  );
+}
+
+/**
+ * 全局导航栏：所有页面显示同一组页签与同一组右侧入口，页面切换时导航栏不变。
+ * - 详情页在桌面端把返回键与标题追加在页签之后；手机端隐藏页签，用返回键回退。
+ * - 右侧标准入口（刷新、API 设置、主题、全屏、GitHub、登录）由外层统一提供；leadActions 放在最左侧（如首页的数据管理），actions 追加在最后。
+ */
+// 导航栏渲染到 body 下的挂载点：#root 是滚动容器，放在它内部的背景模糊取不到页面内容。
+function NavPortal({ children }) {
+  const [host, setHost] = useState(null);
+  useEffect(() => {
+    let el = document.getElementById('app-nav-host');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'app-nav-host';
+      document.body.appendChild(el);
+    }
+    setHost(el);
+  }, []);
+  return host ? createPortal(children, host) : null;
+}
+
+export function NavBar(props) {
+  return (
+    <NavPortal>
+      <NavBarContent {...props} />
+    </NavPortal>
+  );
+}
+
+function NavBarContent({ title, back, actions, leadActions }) {
+  const scrolled = useScrolled();
+  const isDetail = Boolean(back || title);
+  return (
+    <header data-app-nav data-scrolled={scrolled ? 'true' : 'false'} className="app-nav">
+      <div className="app-container flex h-[52px] items-center gap-2 sm:gap-3">
+        <a
+          href="#/"
+          aria-label="返回首页"
+          onClick={event => { if (isDetail) return; const viewport = document.getElementById('root'); if (viewport) { event.preventDefault(); viewport.scrollTo({ top: 0, behavior: 'smooth' }); } }}
+          className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
+            <BookOpen size={16} aria-hidden="true" />
+          </span>
+          <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
+        </a>
+
+        {/* 页签在手机端给详情页让出空间，桌面端始终显示。 */}
+        <div className={isDetail ? 'hidden min-w-0 items-center md:flex' : 'min-w-0 flex-1 sm:pl-3'}>
+          <NavTabs />
+        </div>
+
+        {isDetail && (back || title) && (
+          <>
+            <ChevronRight size={14} className="hidden shrink-0 text-slate-400 md:block dark:text-slate-500" aria-hidden="true" />
+            {back ? (
+              <button type="button" onClick={back.onClick} className={CRUMB_BUTTON}>
+                <ChevronLeft size={16} aria-hidden="true" />
+                {back.label}
+              </button>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-2">{title}</div>
+            )}
+          </>
+        )}
+
+        <div className="relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {leadActions}
+          <NavStandardActions />
+          {actions}
+        </div>
+      </div>
+    </header>
+  );
+}

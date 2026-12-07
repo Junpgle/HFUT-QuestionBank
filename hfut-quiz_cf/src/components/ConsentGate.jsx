@@ -145,7 +145,7 @@ export function ConsentGate({children}){
 
  if(!ready)return <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100"><p className="text-sm text-slate-500">正在核实账号授权状态…</p></main>;
  return <>
-  {showCloudSyncPausedNotice&&<div role="status" className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+  {showCloudSyncPausedNotice&&<div role="status" data-consent-notice className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
     <div className="min-w-0 flex-1 text-sm leading-6">
      <strong>暂时无法核实云端授权，已暂停云同步。</strong>
@@ -154,7 +154,7 @@ export function ConsentGate({children}){
     </div>
     <div className="flex shrink-0 items-center gap-2">
      <button type="button" className="rounded-lg border border-amber-700/30 px-3 py-1.5 text-sm font-semibold hover:bg-amber-100 dark:hover:bg-amber-900" onClick={()=>setRetry(x=>x+1)}>重试连接</button>
-     <button type="button" aria-label="关闭提示" title="关闭提示" className="rounded-lg px-2 py-1.5 text-lg leading-none text-amber-900/70 hover:bg-amber-100 dark:text-amber-100/70 dark:hover:bg-amber-900" onClick={()=>setShowCloudSyncPausedNotice(false)}>×</button>
+     <button type="button" aria-label="关闭提示" title="关闭提示" className="-my-1.5 -mr-1.5 rounded-lg px-3 py-1.5 text-xl leading-6 text-amber-900/70 hover:bg-amber-100 dark:text-amber-100/70 dark:hover:bg-amber-900" onClick={()=>setShowCloudSyncPausedNotice(false)}>×</button>
     </div>
    </div>
   </div>}

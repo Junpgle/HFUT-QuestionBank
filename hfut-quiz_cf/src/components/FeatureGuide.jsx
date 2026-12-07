@@ -102,7 +102,7 @@ export function FeatureGuide({
             <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">{description}</p>
             {actionLabel&&<button type="button" onClick={activate} className="mt-2 text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">{actionLabel}</button>}
           </div>
-          <button type="button" onClick={close} aria-label="关闭引导" title="关闭引导" className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+          <button type="button" onClick={close} aria-label="关闭引导" title="关闭引导" className="shrink-0 -m-1 rounded-lg p-2.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
             <X size={16} aria-hidden="true"/>
           </button>
         </div>
@@ -130,7 +130,7 @@ export function FeatureGuide({
           <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">{description}</p>
           {actionLabel&&<div className="mt-3 flex justify-end"><button type="button" onClick={activate} className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-700">{actionLabel}<ArrowRight size={13} aria-hidden="true"/></button></div>}
         </div>
-        <button type="button" onClick={close} aria-label="关闭引导" title="关闭引导" className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+        <button type="button" onClick={close} aria-label="关闭引导" title="关闭引导" className="shrink-0 -m-1 rounded-lg p-2.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
           <X size={16} aria-hidden="true"/>
         </button>
       </div>

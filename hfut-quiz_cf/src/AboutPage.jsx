@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Brain,
@@ -16,19 +15,16 @@ import {
   Layers3,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { api } from './api';
-import { CURRENT_APP_VERSION } from './config/quizConfig';
+import { AppShell } from './components/layout/AppShell';
+import { NavBar } from './components/layout/NavBar.jsx';
+import { PageHeader } from './components/layout/PageHeader';
+import { Button } from './components/ui/Button.jsx';
+import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
-
-const projectLinks = [
-  { label: 'GitHub 仓库', href: 'https://github.com/Junpgle/HFUT-QuestionBank' },
-  { label: '使用指南', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/usage.md' },
-  { label: '更新日志', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/CHANGELOG.md' },
-];
 
 const features = [
   {
@@ -188,8 +184,8 @@ function formatBeijingTime(value) {
 
 function SectionHeading({ title, id }) {
   return (
-    <div className="mb-6 sm:mb-8">
-      <h2 id={id} className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">{title}</h2>
+    <div className="mb-5 sm:mb-6">
+      <h2 id={id} className="text-xl font-semibold tracking-[-0.01em] text-slate-950 dark:text-slate-50 sm:text-2xl">{title}</h2>
     </div>
   );
 }
@@ -234,7 +230,7 @@ function ResourceStatusSection() {
         : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200';
 
   return (
-    <section aria-labelledby="resource-status-heading">
+    <section className="qbank-reveal" aria-labelledby="resource-status-heading">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading
           id="resource-status-heading"
@@ -251,7 +247,7 @@ function ResourceStatusSection() {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/85">
+      <div className="overflow-hidden rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
         <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -299,11 +295,11 @@ function ResourceStatusSection() {
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
                   <p className="text-xs text-slate-500 dark:text-slate-400">实际最高占用</p>
-                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatPercent(actualPercent)}</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatPercent(actualPercent)}</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
                   <p className="text-xs text-slate-500 dark:text-slate-400">当前速度预测风险</p>
-                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatPercent(riskPercent)}</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatPercent(riskPercent)}</p>
                 </div>
               </div>
             )}
@@ -347,7 +343,7 @@ function ResourceStatusSection() {
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{formatPercent(percent)}</p>
-                          <p className="text-[11px] tabular-nums text-slate-400 dark:text-slate-500">{formatCount(used)} / {formatCount(limit)} {item.unit}</p>
+                          <p className="text-xs tabular-nums text-slate-400 dark:text-slate-500">{formatCount(used)} / {formatCount(limit)} {item.unit}</p>
                         </div>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, percent))}>
@@ -391,7 +387,7 @@ function ResourceStatusSection() {
                   </span>
                   {active && <CheckCircle2 size={15} className="shrink-0 text-current" aria-label="当前等级" />}
                 </div>
-                <p className="mt-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{item.threshold}</p>
+                <p className="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">{item.threshold}</p>
                 <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{item.effect}</p>
               </article>
             );
@@ -404,62 +400,39 @@ function ResourceStatusSection() {
 
 export default function AboutPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-40 right-[-8rem] h-96 w-96 rounded-full bg-blue-200/40 blur-3xl dark:bg-blue-900/20" />
-        <div className="absolute top-[38rem] left-[-10rem] h-96 w-96 rounded-full bg-violet-200/30 blur-3xl dark:bg-violet-900/10" />
-      </div>
-
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/85">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href="#/" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-blue-400">
-            <ArrowLeft size={17} aria-hidden="true" />
-            返回 Qbank
-          </a>
-          <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">关于</span>
-        </div>
-      </header>
-
-      <div className="relative mx-auto w-full max-w-6xl space-y-12 px-4 py-7 sm:space-y-16 sm:px-6 sm:py-12">
-        <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 via-indigo-700 to-violet-700 px-6 py-9 text-white shadow-xl shadow-blue-950/10 sm:px-10 sm:py-12">
-          <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[36px] border-white/10" aria-hidden="true" />
-          <div className="pointer-events-none absolute -bottom-28 right-28 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
-          <div className="relative max-w-3xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-50">
-              <Sparkles size={14} aria-hidden="true" />
-              合工大综合刷题系统
-              <span className="rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[10px]">v{CURRENT_APP_VERSION}</span>
-            </div>
-            <h1 className="text-3xl font-black tracking-tight sm:text-5xl">关于 Qbank</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-blue-50/90 sm:text-base sm:leading-8">
-              面向合工大课程的在线刷题与智能记忆学习工具。
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-700 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-700">
+    <AppShell nav={<NavBar />}>
+      <main className="flex-1">
+        <PageHeader
+          title="关于 Qbank"
+          subtitle="面向合工大课程的在线刷题与智能记忆学习工具。个人非官方开源学习工具，与合肥工业大学无隶属关系。"
+          actions={(
+            <>
+              <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('primary', 'md')}>
                 <Github size={17} aria-hidden="true" />
                 GitHub 开源仓库
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
-              <button type="button" onClick={() => document.getElementById('contributors')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <Button onClick={() => document.getElementById('contributors')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 <Heart size={16} aria-hidden="true" />
                 致谢贡献者
-              </button>
-              <button type="button" onClick={() => document.getElementById('resource-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              </Button>
+              <Button onClick={() => document.getElementById('resource-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 <Activity size={16} aria-hidden="true" />
                 运行状态
-              </button>
-            </div>
-          </div>
-        </section>
+              </Button>
+            </>
+          )}
+        />
+        <div className="app-container flex flex-col gap-10 pb-10 pt-6 sm:gap-14">
 
-        <section aria-labelledby="about-project-heading">
+        <section className="qbank-reveal" aria-labelledby="about-project-heading">
           <SectionHeading
             id="about-project-heading"
             title="主要功能"
           />
           <div className="grid gap-4 sm:grid-cols-2">
             {features.map(({ icon: Icon, title, description, tone }) => (
-              <article key={title} className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/85">
+              <article key={title} className="rounded-card border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900">
                 <div className={'mb-4 flex h-11 w-11 items-center justify-center rounded-xl ' + tone}>
                   <Icon size={21} aria-hidden="true" />
                 </div>
@@ -470,13 +443,13 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-blue-100 bg-blue-50/70 p-5 sm:p-7 dark:border-blue-900/50 dark:bg-blue-950/20" aria-labelledby="answer-principle-heading">
+        <section className="qbank-reveal rounded-card border border-blue-200/80 bg-blue-50 p-5 sm:p-7 dark:border-blue-900/50 dark:bg-blue-950/20" aria-labelledby="answer-principle-heading">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
               <ShieldCheck size={22} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="answer-principle-heading" className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">尊重原题库答案，解析服务于考试复习</h2>
+              <h2 id="answer-principle-heading" className="mt-1 text-lg font-extrabold text-slate-950 dark:text-slate-50">尊重原题库答案，解析服务于考试复习</h2>
               <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
                 AI 解析以原题库答案为准，不擅自替换；争议答案另行核查与说明。
               </p>
@@ -484,7 +457,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="maintainer-heading">
+        <section className="qbank-reveal" aria-labelledby="maintainer-heading">
           <SectionHeading id="maintainer-heading" title="项目维护" />
           <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="flex min-w-0 items-center gap-4">
@@ -492,7 +465,7 @@ export default function AboutPage() {
                 <Code2 size={25} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">Junpgle</h3>
+                <h3 className="text-lg font-extrabold text-slate-950 dark:text-slate-50">Junpgle</h3>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">项目发起者 · 开发者 · 维护者</p>
                 <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">非官方项目，与学校无隶属关系</p>
                 {maintainerCommunityContribution && (
@@ -510,23 +483,23 @@ export default function AboutPage() {
           </article>
         </section>
 
-        <section id="contributors" className="scroll-mt-24" aria-labelledby="contributors-heading">
+        <section id="contributors" className="qbank-reveal scroll-mt-24" aria-labelledby="contributors-heading">
           <SectionHeading
             id="contributors-heading"
             title="社区题库贡献者"
           />
           <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
             <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{communitySummary.bankCount}</p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">套已收录题库</p>
+              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{communitySummary.bankCount}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">套已收录题库</p>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{formatCount(communitySummary.questionCount)}</p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">道社区题目</p>
+              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatCount(communitySummary.questionCount)}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">道社区题目</p>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <p className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{communityContributors.length}</p>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">位社区贡献者（不含维护者）</p>
+              <p className="text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{communityContributors.length}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">位社区贡献者（不含维护者）</p>
             </div>
           </div>
 
@@ -534,13 +507,13 @@ export default function AboutPage() {
             {communityContributors.map(contributor => {
               const profileUrl = communityProfileUrls[contributor.displayName];
               return (
-                <article key={contributor.displayName} className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/85">
+                <article key={contributor.displayName} className="flex h-full flex-col rounded-card border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
                       <Users size={20} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-slate-100">{contributor.displayName}</h3>
+                      <h3 className="truncate text-sm font-extrabold text-slate-950 dark:text-slate-50">{contributor.displayName}</h3>
                       {profileUrl ? (
                         <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
                           GitHub 主页 <ExternalLink size={11} aria-hidden="true" />
@@ -548,7 +521,7 @@ export default function AboutPage() {
                       ) : null}
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                     <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{contributor.banks.length} 套题库</span>
                     <span className="rounded-lg bg-slate-100 px-2 py-1 dark:bg-slate-800">{formatCount(contributor.questionCount)} 题</span>
                   </div>
@@ -566,7 +539,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="upstream-heading">
+        <section className="qbank-reveal" aria-labelledby="upstream-heading">
           <SectionHeading
             id="upstream-heading"
             title="上游题库来源作者"
@@ -579,7 +552,7 @@ export default function AboutPage() {
                     <Github size={20} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{author.displayName}</h3>
+                    <h3 className="text-sm font-extrabold text-slate-950 dark:text-slate-50">{author.displayName}</h3>
                     {author.profileUrl?<a href={author.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">{author.role} <ExternalLink size={11} aria-hidden="true"/></a>:<span className="text-xs text-slate-500 dark:text-slate-400">{author.role}</span>}
                   </div>
                 </div>
@@ -604,13 +577,13 @@ export default function AboutPage() {
           <ResourceStatusSection />
         </div>
 
-        <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900/85">
+        <section className="qbank-reveal rounded-card border border-slate-200/90 bg-white p-5 shadow-card sm:p-7 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
               <Heart size={19} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="font-bold text-slate-900 dark:text-slate-100">也感谢每一位参与者</h2>
+              <h2 className="font-bold text-slate-950 dark:text-slate-50">也感谢每一位参与者</h2>
               <p className="mt-1 text-sm leading-7 text-slate-500 dark:text-slate-400">
                 感谢所有投稿、校对、反馈与使用 Qbank 的同学。
               </p>
@@ -618,20 +591,9 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <footer className="border-t border-slate-200/80 pb-5 pt-6 dark:border-slate-800">
-          <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-            <div>
-              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">Qbank · 合工大综合刷题系统</p>
-              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">非官方开源项目</p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-              {projectLinks.map(link => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-blue-600 hover:underline dark:hover:text-blue-400">{link.label}<ExternalLink size={11} aria-hidden="true" /></a>)}
-              <a href="#/privacy" className="hover:text-blue-600 hover:underline dark:hover:text-blue-400">隐私政策</a>
-              <a href="#/terms" className="hover:text-blue-600 hover:underline dark:hover:text-blue-400">服务条款</a>
-            </div>
-          </div>
-        </footer>
-      </div>
-    </main>
+
+        </div>
+      </main>
+    </AppShell>
   );
 }

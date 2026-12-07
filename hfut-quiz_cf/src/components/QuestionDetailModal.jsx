@@ -13,14 +13,14 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
       : viewingRankQuestion.type === 'judgment'
         ? 'bg-orange-100 text-orange-700'
         : viewingRankQuestion.type === 'fill'
-          ? 'bg-indigo-100 text-indigo-700'
+          ? 'bg-blue-100 text-blue-700'
           : viewingRankQuestion.type === 'big'
             ? 'bg-pink-100 text-pink-700'
             : 'bg-blue-100 text-blue-700';
 
   return (
     <div ref={backdropRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm qbank-modal-backdrop">
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label="错题详情" style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label="错题详情" style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 p-6 flex justify-between items-start z-10">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -86,11 +86,11 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
               );
             })}
           </div>
-          <div className="bg-indigo-50 dark:bg-indigo-950/20 p-5 rounded-xl border border-indigo-100 dark:border-indigo-900/30">
-            <div className="flex items-center gap-2 mb-3 text-indigo-900 dark:text-indigo-300 font-bold text-sm">
-              <Zap size={18} className="text-indigo-600 dark:text-indigo-400" /> <span>答案解析</span>
+          <div className="bg-blue-50 dark:bg-blue-950/20 p-5 rounded-xl border border-blue-100 dark:border-blue-900/30">
+            <div className="flex items-center gap-2 mb-3 text-blue-900 dark:text-blue-300 font-bold text-sm">
+              <Zap size={18} className="text-blue-600 dark:text-blue-400" /> <span>答案解析</span>
             </div>
-            <Markdown content={explanation} memoryKeywords={viewingRankQuestion.memoryKeywords} size="sm" className="text-indigo-800 dark:text-indigo-200 text-sm leading-relaxed" />
+            <Markdown content={explanation} memoryKeywords={viewingRankQuestion.memoryKeywords} size="sm" className="text-blue-800 dark:text-blue-200 text-sm leading-relaxed" />
 
           </div>
         </div>

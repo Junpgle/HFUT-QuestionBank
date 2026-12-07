@@ -693,7 +693,8 @@ test('课程页与更新弹窗共享安全区且内部内容可滚动',async({pa
   const header=page.locator('header').first();
   const search=page.getByTitle('搜索题目');
   await expect(search).toBeVisible();
-  await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(75);
+  // 全局导航栏紧贴安全区顶部（原课程页头在安全区下方再留 16px 内边距）。
+  await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(59);
   const scroll=page.locator('.dashboard-viewport > .overflow-y-auto');
   await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
   await scroll.evaluate(el=>el.scrollTop=500);

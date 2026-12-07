@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
+import { buttonClasses } from './ui/styles.js';
 import { QuestionStatusButton } from './QuestionStatusButton';
 import { useQuestionToolbarDensity } from '../utils/useQuestionToolbarDensity';
 import { MemoryKeywordText, memoryKeywordClass } from './MemoryKeywordText';
@@ -107,19 +108,24 @@ export function QuizQuestionPanel({
     handleTranslateText(selected, null);
   };
 
+  const translateLabel = dictDownloadState === 'downloading'
+    ? '下载词典...'
+    : translateEnabled ? (dictDownloadState === 'fallback' ? '划词翻译(基础)' : '划词翻译')
+    : '划词翻译';
   const questionSegments = translateEnabled
     ? splitMemoryKeywords(currentQ?.question || '',memoryKeywords).flatMap(part=>part.text.split(/([A-Za-z]+(?:'[A-Za-z]+)?)/g).filter(Boolean).map(seg=>({seg,highlight:part.highlight})))
     : [];
 
   return (
-    <div className="md:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-8 shadow-sm border border-slate-200 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
+    <div className="md:col-span-2 bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
       <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
-        <div className="flex items-center gap-3 min-w-0">
+        {/* 左组占满剩余宽度：空间不足时截断章节名，而不是把操作按钮挤到第二行。 */}
+        <div className="flex flex-1 items-center gap-3 min-w-0 overflow-hidden">
           <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
             {`${getQuestionTypeLabel(currentQ.type)}题`}
           </span>
           <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
-          {currentQ.masteryEligible === false && <span className="rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">答案有争议 · 不计掌握度</span>}
+          {currentQ.masteryEligible === false && <span className="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">答案有争议 · 不计掌握度</span>}
           {currentQ.source==='智慧马院'&&<span title="题源：学习通·学生自测，HFUT-CS-Online 整理" className="text-xs text-slate-500 dark:text-slate-400 shrink-0">智慧马院</span>}
         </div>
         <div data-question-toolbar-actions className="ml-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
@@ -129,8 +135,10 @@ export function QuizQuestionPanel({
               type="button"
               onClick={handleToggleTranslate}
               aria-pressed={translateEnabled}
+              aria-label={translateLabel}
+              data-question-translate
               title={translateEnabled ? '点击关闭划词翻译' : '开启后将下载完整离线词典（约2MB，仅首次需要）'}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all
+              className={`shrink-0 min-h-10 [@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold border transition-all
                 ${translateEnabled
                   ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/30 dark:border-blue-800/70 dark:text-blue-300 dark:hover:bg-blue-950/50'
                   : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400 dark:hover:text-blue-300 dark:hover:border-blue-800/60'}`}
@@ -142,13 +150,7 @@ export function QuizQuestionPanel({
               ) : (
                 <Download size={14} aria-hidden="true" />
               )}
-              <span>
-                {dictDownloadState === 'downloading'
-                  ? '下载词典...'
-                  : translateEnabled
-                    ? (dictDownloadState === 'fallback' ? '划词翻译(基础)' : '划词翻译')
-                    : '划词翻译'}
-              </span>
+              <span>{translateLabel}</span>
             </button>
           )}
           {onToggleMastered && (
@@ -241,7 +243,7 @@ export function QuizQuestionPanel({
                     /{activeLookup.result.phonetic}/
                   </span>
                 )}
-                <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
+                <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
                   {activeLookup.result.source === 'full' ? '完整离线词典' : '基础离线词典'}
                 </span>
               </div>
@@ -253,7 +255,7 @@ export function QuizQuestionPanel({
               type="button"
               onClick={() => setLookupState({ key: questionKey, tokenIndex: null, result: null })}
               aria-label="关闭翻译"
-              className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-blue-100 hover:text-slate-600 dark:hover:bg-blue-900/50 dark:hover:text-slate-200"
+              className="shrink-0 -m-1.5 rounded-lg p-2 text-slate-400 hover:bg-blue-100 hover:text-slate-600 dark:hover:bg-blue-900/50 dark:hover:text-slate-200"
             >
               <X size={16} />
             </button>
@@ -347,8 +349,7 @@ export function QuizQuestionPanel({
                 data-quiz-action
                 onClick={() => onFillSubmit?.({ usedHint: hintInfo.revealedCount > 0 })}
                 disabled={!hasAnyFillInput}
-                className={`w-full md:w-auto px-8 py-3 rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2
-                  ${hasAnyFillInput ? 'bg-blue-600 text-white hover:bg-blue-700 hover:-translate-y-1' : 'bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600'}`}
+                className={buttonClasses(hasAnyFillInput ? 'primary' : 'secondary', 'lg', 'w-full sm:w-auto min-w-36 shadow-pop')}
               >
                 确认提交 <CheckSquare size={18} />
               </button>
@@ -417,7 +418,7 @@ export function QuizQuestionPanel({
                     ${status === 'dimmed' ? 'bg-white border-slate-100 text-slate-400 dark:bg-slate-900/40 dark:border-slate-850 dark:text-slate-500' : ''}
                     ${status === 'default' ? 'text-slate-700 dark:text-slate-300' : ''}`}
                 >
-                  <div className={`mt-0.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold border transition-colors shrink-0
+                  <div className={`mt-0.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-bold border transition-colors shrink-0
                     ${status === 'selected' ? 'bg-blue-500 border-blue-500 text-white dark:bg-blue-600 dark:border-blue-600' : ''}
                     ${status === 'correct' ? 'bg-green-500 border-green-500 text-white dark:bg-green-600 dark:border-green-600' : ''}
                     ${status === 'wrong' ? 'bg-red-500 border-red-500 text-white dark:bg-red-600 dark:border-red-600' : ''}
@@ -438,8 +439,7 @@ export function QuizQuestionPanel({
                 data-quiz-action
                 aria-keyshortcuts="Enter"
                 onClick={() => onSubmit()}
-                className={`w-full md:w-auto px-8 py-3 rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2
-                  ${selectedIndices.length > 0 ? 'bg-blue-600 text-white hover:bg-blue-700 hover:-translate-y-1' : 'bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600'}`}
+                className={buttonClasses(selectedIndices.length > 0 ? 'primary' : 'secondary', 'lg', 'w-full sm:w-auto min-w-36 shadow-pop')}
               >
                 确认提交 <CheckSquare size={18} />
               </button>

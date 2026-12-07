@@ -13,8 +13,9 @@ const isNightTime = () => {
   return hour >= 18 || hour < 6;
 };
 
-// 应用真实的暗色类名 dark 到 html 节点
-export const applyTheme = (mode) => {
+// 应用真实的暗色类名 dark 到 html 节点。
+// animate 为真时短暂开启主题过渡，让明暗切换柔和完成；加载首帧与常规交互不受影响。
+export const applyTheme = (mode, { animate = false } = {}) => {
   const root = document.documentElement;
   let shouldDark = false;
 
@@ -26,6 +27,12 @@ export const applyTheme = (mode) => {
     shouldDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   } else if (mode === THEME_MODES.AUTO) {
     shouldDark = isNightTime();
+  }
+
+  const changed = root.classList.contains('dark') !== shouldDark;
+  if (changed && animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('theme-transition');
+    window.setTimeout(() => root.classList.remove('theme-transition'), 350);
   }
 
   if (shouldDark) {
@@ -79,7 +86,7 @@ export const initThemeListener = () => {
     _systemHandler = () => {
       const currentMode = getThemeMode();
       if (currentMode === THEME_MODES.SYSTEM) {
-        applyTheme(THEME_MODES.SYSTEM);
+        applyTheme(THEME_MODES.SYSTEM, { animate: true });
       }
     };
     try {
@@ -96,7 +103,7 @@ export const initThemeListener = () => {
     _autoTimer = setInterval(() => {
       const currentMode = getThemeMode();
       if (currentMode === THEME_MODES.AUTO) {
-        applyTheme(THEME_MODES.AUTO);
+        applyTheme(THEME_MODES.AUTO, { animate: true });
         // 通知 React 状态同步（auto 模式下时间触发的切换）
         window.dispatchEvent(new CustomEvent('app_theme_changed', { detail: THEME_MODES.AUTO }));
       }
@@ -119,7 +126,7 @@ export const getThemeMode = () => {
 export const setThemeMode = (mode) => {
   if (typeof window === 'undefined') return;
   localStorage.setItem('app_theme_mode', mode);
-  applyTheme(mode);
+  applyTheme(mode, { animate: true });
   // 向外抛出自定义事件，方便 SPA 中非 React 或者其它页面能够联动感知
   window.dispatchEvent(new CustomEvent('app_theme_changed', { detail: mode }));
 };

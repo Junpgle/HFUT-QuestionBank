@@ -176,7 +176,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
 
   return (
     <div ref={backdropRef} style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60" onClick={handleClose}>
-      <div ref={panelRef} style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white dark:bg-slate-900 w-full h-[100dvh] sm:h-auto sm:max-w-lg md:max-w-4xl sm:max-h-[90vh] overflow-y-auto rounded-none sm:rounded-2xl shadow-2xl transition-all duration-300" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white dark:bg-slate-900 w-full h-[100dvh] sm:h-auto sm:max-w-lg md:max-w-4xl sm:max-h-[90vh] overflow-y-auto rounded-none sm:rounded-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 p-5 sm:p-6 flex justify-between items-start z-10">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 sm:w-12 sm:h-12 bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center shrink-0">
@@ -187,8 +187,8 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
               <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500">{fromExtension?'题目已交接至本页，确认后保存为个人题库，不会公开投稿':'纯离线解析，数据安全地保存在本地'}</p>
             </div>
           </div>
-          <button onClick={handleClose} disabled={uploading} className="p-1.5 sm:p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors shrink-0">
-            <X size={18} className="text-slate-400 sm:w-5 sm:h-5" />
+          <button type="button" aria-label="关闭" title="关闭" onClick={handleClose} disabled={uploading} className="-m-1.5 p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors shrink-0 disabled:opacity-40">
+            <X size={20} className="text-slate-400" aria-hidden="true" />
           </button>
         </div>
 
@@ -203,31 +203,31 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
           {/* 左侧栏：学科配置栏 */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">学科名称 *</label>
+              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">学科名称 *</label>
               <input type="text" placeholder="例如：高等数学、大学物理" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} disabled={uploading}
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">简称（可选）</label>
+              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">简称（可选）</label>
               <input type="text" placeholder="例如：高数、大物" value={shortName} onChange={(e) => setShortName(e.target.value)} disabled={uploading}
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">分类名称 *</label>
+              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">分类名称 *</label>
               <input type="text" placeholder="例如：自建题库、公共课程、专业课" value={category} onChange={(e) => setCategory(e.target.value)} disabled={uploading} required
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
               {existingCategories && existingCategories.length > 0 && (
                 <div className="mt-1.5 flex flex-wrap gap-1 items-center">
-                  <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase ml-1">推荐:</span>
+                  <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase ml-1">推荐:</span>
                   {existingCategories.filter((c) => c !== '全部').map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setCategory(c)}
                       disabled={uploading}
-                      className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-md text-[10px] font-semibold border-0 cursor-pointer transition-colors"
+                      className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-md text-xs font-semibold border-0 cursor-pointer transition-colors"
                     >
                       {c}
                     </button>
@@ -237,7 +237,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">图标选择（可选）</label>
+              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">图标选择（可选）</label>
               <div className="flex gap-2 flex-wrap max-h-[120px] overflow-y-auto p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl no-scrollbar">
                 {['📚', '📖', '📝', '✏️', '🔬', '🧮', '💻', '⚛️', '🎨', '🌍', '📐', '🔭', '🧬', '🏛️', '📊'].map((emoji) => (
                   <button key={emoji} type="button" onClick={() => setIcon(emoji)} disabled={uploading}
@@ -252,7 +252,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
           {/* 右侧栏：文件与提交区 */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider ml-1">题库文件 *</label>
+              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">题库文件 *</label>
               <label className={'block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ' + (file ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800/60' : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/50')}>
                 <input ref={fileInputRef} type="file" accept=".json,.xlsx,.xls,.docx,.doc" onChange={(e) => {setFile(e.target.files[0] || null);setPreviewRows([]);setPreviewMeta(null);setError('');}} disabled={uploading} className="hidden" />
                 {file ? (
@@ -276,14 +276,14 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                 <AlertCircle size={12} />
                 <span>导入指南</span>
               </p>
-              <p className="text-[11px] text-amber-700 dark:text-amber-500 leading-relaxed">
+              <p className="text-xs text-amber-700 dark:text-amber-500 leading-relaxed">
                 首次导入建议先看图文教程。支持 JSON、Excel（.xlsx / .xls）和 Word（.docx / .doc）；预览后请核对题量、章节、题干、选项与答案，确认无误再导入。
               </p>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
-                <a href="https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
+                <a href="https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-amber-300">
                   查看图文导入教程 <ExternalLink size={11} aria-hidden="true" />
                 </a>
-                <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/import-schema.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 hover:underline dark:text-amber-300">
+                <a href="https://github.com/Junpgle/HFUT-QuestionBank/blob/main/docs/import-schema.md" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-amber-300">
                   查看格式规范与 JSON Schema <ExternalLink size={11} aria-hidden="true" />
                 </a>
               </div>
@@ -299,7 +299,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                   Qbank Collector <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </div>
-              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Qbank Collector 支持学习通和雨课堂。完成个人自测后提取并核对题目，点击「导入自定义题库」即可自动载入本页预览，无需下载文件；也可手动导出 Qbank JSON。
               </p>
             </div>
@@ -307,13 +307,13 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
             {previewMeta && (
               <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2">
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300">导入预览（前10题）</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">共 {previewMeta.total} 题，{previewMeta.chapters} 个章节</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">共 {previewMeta.total} 题，{previewMeta.chapters} 个章节</p>
                 <div className="max-h-44 overflow-y-auto space-y-1.5">
                   {previewRows.map((row, idx) => (
                     <div key={row.id || idx} className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                      <p className="text-[11px] text-slate-500">{row.category} · {row.type}</p>
+                      <p className="text-xs text-slate-500">{row.category} · {row.type}</p>
                       <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 line-clamp-2">{idx + 1}. {row.question}</p>
-                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400">答案：{row.answer || '（空）'}</p>
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400">答案：{row.answer || '（空）'}</p>
                     </div>
                   ))}
                 </div>
@@ -326,7 +326,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                 取消
               </button>
               <button onClick={handlePreview} disabled={uploading || !file}
-                className="flex-1 py-3 bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-xl font-bold hover:bg-indigo-200 dark:hover:bg-indigo-900/50 transition-all text-sm disabled:opacity-50">
+                className="flex-1 py-3 bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 rounded-xl font-bold hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-all text-sm disabled:opacity-50">
                 预览解析
               </button>
               <button onClick={handleUpload} disabled={uploading || !file || !subjectName.trim()}

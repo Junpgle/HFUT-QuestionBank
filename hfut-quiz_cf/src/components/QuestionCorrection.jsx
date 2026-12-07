@@ -52,7 +52,7 @@ function CorrectionForm({question,user}){
     <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
       <h2 className="font-semibold text-base">提交题目勘误</h2>
-      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="-m-1 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
     </header>
     <div data-testid="correction-form-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-3 px-4 py-3 text-sm">
     <fieldset className="space-y-2"><legend className="font-medium">勘误类型</legend><div className="grid grid-cols-2 gap-2">{Object.entries(CORRECTION_TYPES).map(([k,label])=><label key={k} className={'flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer '+(kind===k?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input type="radio" name="correction-kind" checked={kind===k} onChange={()=>{setKind(k);setConsent(false);}} disabled={busy}/>{label}</label>)}</div></fieldset>

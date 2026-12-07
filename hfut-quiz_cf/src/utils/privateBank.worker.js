@@ -1,4 +1,5 @@
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
+import {matchPrivateBankQuestionIds} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from './questionSearch.js';
@@ -68,6 +69,10 @@ async function handle(type,bankId,payload){
   const all=entry.all;
   if(type==='summary')return entry.summary;
   if(type==='matchTrialFingerprints')return matchTrialFingerprints(entry.byId,payload.fingerprints);
+  if(type==='matchQuestionIds'){
+    if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
+    return matchPrivateBankQuestionIds(all,payload.questions);
+  }
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
   if(type==='getQuestions'){
     const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];

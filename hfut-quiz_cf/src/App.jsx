@@ -4269,6 +4269,17 @@ function App() {
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}
             {renderSubjectSelectionModal()}
+            {activeTrialSubject&&showTrialUnlock&&<PrivateBankTrial
+                key={'unlock-'+activeTrialSubject.bankId}
+                bank={{...activeTrialSubject,id:'private-'+activeTrialSubject.bankId,privateBank:true,questionCount:activeTrialSubject.fullQuestionCount,trialEnabled:true,trialCount:activeTrialSubject.trialCount}}
+                currentUser={currentUser}
+                onRequireLogin={()=>setShowLoginScreen(true)}
+                onClose={()=>setShowTrialUnlock(false)}
+                onUnlock={resumeTrialAfterUnlock}
+                unlockOnly
+                initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
+                initialContext={trialUnlockContext}
+            />}
             <AutoMasterNoticeToast
                 notice={autoMasterNotice}
                 onDismiss={() => setAutoMasterNotice(null)}

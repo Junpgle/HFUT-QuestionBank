@@ -10,7 +10,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "hono": "^4.13.23",
-    "resend": "^6.39.0"
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

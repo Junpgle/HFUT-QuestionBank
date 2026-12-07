@@ -4236,10 +4236,35 @@ function App() {
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning onInitialQuestionHandled={()=>setTrialLearningResume(null)} initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null} key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} privateBankSummary={activePrivateBankSummary} privateBankProvider={activePrivateBankProvider} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning
+                onInitialQuestionHandled={()=>setTrialLearningResume(null)}
+                initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null}
+                key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
+                subject={activeTrialSubject?'custom_trial_'+activeTrialSubject.bankId:selectedSubject}
+                subjectName={activeTrialSubject?activeTrialSubject.name+' · 免费试用':(currentSubject?.name||selectedSubject)}
+                bank={allQuestionBank}
+                privateBankSummary={activePrivateBankSummary}
+                privateBankProvider={activePrivateBankProvider}
+                user={activeTrialSubject?(currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null):currentUser}
+                wrongIds={effectiveWrongIds}
+                masteredIds={effectiveMasteredIds}
+                brushedIds={effectiveBrushedIds}
+                favoriteIds={effectiveFavoriteIds}
+                onToggleFavorite={toggleFavorite}
+                chapterOptions={getSubjectChapterOptions(currentSubject)}
+                onAttempt={handleLearningAttempt}
+                attemptHistory={currentHistory}
+                trialMode={!!activeTrialSubject}
+                onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined}
+                onTrialQuestion={id=>{trialCurrentQuestionIdRef.current=id;}}
+                onBack={() => setCurrentMode('dashboard')}
+            />}
             {currentMode === 'browse' && selectedSubject && (activePrivateBankProvider
-                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
-                : <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />)}
+                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
+                : <div className="flex h-full min-h-0 flex-col">
+                    {activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
+                    <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={activeTrialSubject?(currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null):currentUser} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
+                </div>)}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

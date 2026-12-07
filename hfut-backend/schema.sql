@@ -276,6 +276,28 @@ CREATE TABLE IF NOT EXISTS PrivateBankSessions (
 );
 CREATE INDEX IF NOT EXISTS idx_private_bank_sessions_expiry ON PrivateBankSessions(expires_at);
 
+-- Private-bank aggregate error ranking. Only question IDs and pseudonymous per-bank user hashes are stored.
+-- No question text, options, answers, or account identifiers leave the encrypted Worker.
+CREATE TABLE IF NOT EXISTS PrivateBankAttemptReceipts (
+  bank_id TEXT NOT NULL REFERENCES PrivateBanks(bank_id) ON DELETE CASCADE,
+  attempt_id TEXT NOT NULL,
+  question_id TEXT NOT NULL,
+  user_hash TEXT NOT NULL CHECK(length(user_hash)=64),
+  is_correct INTEGER NOT NULL CHECK(is_correct IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(bank_id,attempt_id)
+);
+CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_ranking
+ON PrivateBankAttemptReceipts(bank_id,question_id);
+
+-- Question IDs can be reassigned when a private bank is replaced; old aggregates must not follow the new content.
+CREATE TRIGGER IF NOT EXISTS qbank_private_bank_stats_reset_after_version_update
+AFTER UPDATE OF version ON PrivateBanks
+WHEN OLD.version<>NEW.version
+BEGIN
+  DELETE FROM PrivateBankAttemptReceipts WHERE bank_id=NEW.bank_id;
+END;
+
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_active_insert
 BEFORE INSERT ON PrivateBankGrants
 WHEN NOT EXISTS(SELECT 1 FROM Users WHERE id=NEW.user_id AND email_verified=1)

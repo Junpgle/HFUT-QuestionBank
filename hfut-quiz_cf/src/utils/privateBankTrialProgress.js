@@ -22,6 +22,8 @@ function normalizePrivateBankTrialProgress(raw,bankId){
     action:['answer','memorize'].includes(item.action)?item.action:'answer',
     ...(typeof item.isCorrect==='boolean'?{isCorrect:item.isCorrect}:{}),
     ...(typeof item.source==='string'?{source:item.source.slice(0,32)}:{}),
+    ...(item.source==='exam-cram'&&typeof item.exam==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.exam)?{exam:item.exam}:{}),
+    ...(typeof item.objectiveCorrect==='boolean'?{objectiveCorrect:item.objectiveCorrect}:{}),
     timestamp:item.timestamp
   }));
   return {

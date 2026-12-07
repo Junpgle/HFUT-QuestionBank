@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.2.1 (2026-12-07)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(ci): tolerate custom-domain edge HTML mismatch by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/228
+* fix: 修复私有题库智能学习的空任务渲染竞态 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/229
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.2.0...v6.2.1
+
 ## 6.2.0 (2026-12-07)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

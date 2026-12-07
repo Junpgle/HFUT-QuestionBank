@@ -3591,7 +3591,7 @@ function App() {
                                 </div>
                             </div>
                             {/* 学习方式入口放在最前：桌面和手机首屏都能直接开始 */}
-                            <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+                            <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3">
                                 {[
                                     {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,action:()=>setCurrentMode('smart-learning')},
                                     {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,action:()=>setCurrentMode('browse')},

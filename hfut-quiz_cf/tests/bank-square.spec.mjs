@@ -23,27 +23,19 @@ test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌�
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
     await expect(anchor).toHaveCount(1);
-
     const initial=await page.evaluate(()=>{
         const nav=document.querySelector('[data-app-nav]');
         const anchor=document.querySelector('[data-app-nav-anchor]');
         const primary=document.querySelector('.app-nav-primary');
         const tools=document.querySelector('.app-nav-tools');
         const content=document.querySelector('#root [data-home-hero] .app-container');
-        const navRect=nav.getBoundingClientRect();
-        const anchorRect=anchor.getBoundingClientRect();
-        const primaryRect=primary.getBoundingClientRect();
-        const toolsRect=tools.getBoundingClientRect();
-        const contentRect=content.getBoundingClientRect();
-        const style=getComputedStyle(content);
+        const navRect=nav.getBoundingClientRect(), anchorRect=anchor.getBoundingClientRect();
+        const primaryRect=primary.getBoundingClientRect(), toolsRect=tools.getBoundingClientRect();
+        const contentRect=content.getBoundingClientRect(), style=getComputedStyle(content);
         return {
-            navTop:navRect.top,
-            anchorTop:anchorRect.top,
-            scrolled:nav.dataset.scrolled,
-            navLeft:primaryRect.left,
-            navRight:primaryRect.right,
-            toolsLeft:toolsRect.left,
-            toolsRight:toolsRect.right,
+            navTop:navRect.top, anchorTop:anchorRect.top, scrolled:nav.dataset.scrolled,
+            navLeft:primaryRect.left, navRight:primaryRect.right,
+            toolsLeft:toolsRect.left, toolsRight:toolsRect.right,
             contentLeft:contentRect.left+parseFloat(style.paddingLeft),
             contentRight:contentRect.right-parseFloat(style.paddingRight),
         };
@@ -54,18 +46,13 @@ test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌�
     expect(Math.abs(initial.navLeft-initial.contentLeft)).toBeLessThanOrEqual(1);
     expect(initial.navRight).toBeLessThan(initial.toolsLeft);
     expect(initial.toolsRight).toBeLessThanOrEqual(initial.contentRight+1);
-
-    // 占位完全滚出视口后，同一组导航吸附到屏幕顶部。
     await page.evaluate(()=>{
         const root=document.getElementById('root');
         const rect=document.querySelector('[data-app-nav-anchor]').getBoundingClientRect();
         root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'auto'});
     });
     await expect(navBar).toHaveAttribute('data-scrolled','true');
-    const floatingTop=await navBar.evaluate(el=>el.getBoundingClientRect().top);
-    expect(floatingTop).toBeLessThanOrEqual(2);
-
-    // 向上回到首页顶部，导航应回到 Hero 下方，而不是继续悬浮。
+    expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
     await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
     await expect(navBar).toHaveAttribute('data-scrolled','false');
     const returned=await page.evaluate(()=>({
@@ -73,8 +60,6 @@ test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌�
         anchorTop:document.querySelector('[data-app-nav-anchor]').getBoundingClientRect().top,
     }));
     expect(Math.abs(returned.navTop-returned.anchorTop)).toBeLessThanOrEqual(1);
-
-    // 手机端仍保留两个独立区域，主导航收缩时在自身范围内滚动，不撑宽页面。
     await page.setViewportSize({width:390,height:844});
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
@@ -91,25 +76,19 @@ test('题库广场支持搜索筛选与添加到首页，添加结果在首页�
     await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
-
     const homeCards=page.locator('[data-home-grid] > [role="button"]');
     await expect(page.locator('[data-home-grid]')).toBeVisible();
     const initialCount=await homeCards.count();
-
-    // 首页只展示用户明确添加的题库，不再使用独立收藏体系。
     await page.getByRole('button',{name:'题库广场',exact:true}).click();
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
     const tag=page.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
-
     const addButton=page.getByRole('button',{name:/^添加到首页：/}).first();
     await expect(addButton).toBeVisible();
     const addedLabel=await addButton.getAttribute('aria-label');
     await addButton.click();
     await expect(page.getByRole('button',{name:addedLabel.replace('添加到首页：','移出首页：')})).toBeVisible();
-
-    // 返回首页后，题库卡片数量增加；刷新后仍然保留。
     await page.getByRole('button',{name:'返回首页',exact:true}).click();
     await expect(page.locator('[data-home-grid]')).toBeVisible();
     await expect(homeCards).toHaveCount(initialCount+1);

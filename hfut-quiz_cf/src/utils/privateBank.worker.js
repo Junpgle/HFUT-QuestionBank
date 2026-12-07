@@ -1,5 +1,5 @@
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
-import {matchPrivateBankQuestionIds,matchPrivateBankQuestions,privateBankAnswerIdentity} from './privateBankQuestionIdentity.js';
+import {matchPrivateBankQuestionIds,matchPrivateBankQuestions} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from './questionSearch.js';
@@ -18,21 +18,12 @@ function requireBank(bankId){
   if(!value)throw new Error('私有题库运行环境已失效，请重新打开题库');
   return value;
 }
-async function answerRevision(question){
-  const bytes=new TextEncoder().encode(privateBankAnswerIdentity(question));
-  const digest=await crypto.subtle.digest('SHA-256',bytes);
-  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
-}
-async function makeSummary(bankId,subject,bank){
+function makeSummary(bankId,subject,bank){
   const all=Object.values(bank).flat().filter(q=>q?.id);
-  const questions=[];
-  for(const question of all){
-    questions.push({
-      ...reference(question),
-      answerRevision:await answerRevision(question),
-      answerChangedAtVersion:Number(question.answerChangedAtVersion)||1
-    });
-  }
+  const questions=all.map(question=>({
+    ...reference(question),
+    answerChangedAtVersion:Number(question.answerChangedAtVersion)||1
+  }));
   return {
     bankId,
     questionCount:all.length,
@@ -63,7 +54,7 @@ async function handle(type,bankId,payload){
     const bank=parsePrivateBank(payloadData,subject);
     const byId=new Map(Object.values(bank).flat().map(q=>[q.id,q]));
     if(!byId.size)throw new Error('题库内容为空');
-    const summary=await makeSummary(bankId,subject,bank);
+    const summary=makeSummary(bankId,subject,bank);
     banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary});
     return summary;
   }
@@ -88,9 +79,7 @@ async function handle(type,bankId,payload){
   }
   if(type==='matchQuestions'){
     if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
-    const matches=matchPrivateBankQuestions(all,payload.questions),result=[];
-    for(let index=0;index<matches.length;index++)result.push({...matches[index],answerRevision:await answerRevision(payload.questions[index])});
-    return result;
+    return matchPrivateBankQuestions(all,payload.questions);
   }
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
   if(type==='getQuestions'){

@@ -69,7 +69,7 @@ export default function AccountPrivacy(){
   return()=>{active=false;};
  },[user?.id,retry]);
  const close=()=>{setModal('');setPassword('');setConfirm(false);setClearLocal(false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setError('');};
- function openPrivacy(){setError('');setMessage('');setChoice(status?.mode||'');setShareStats(status?.mode?!!status.shareStats:true);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setModal('privacy');}
+ function openPrivacy(){setError('');setMessage('');setChoice(status?.mode||'');setShareStats(status?.mode?!!status.shareStats:false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setModal('privacy');}
  function changeChoice(value){setChoice(value);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);}
  async function savePrivacy(e){
   e.preventDefault();

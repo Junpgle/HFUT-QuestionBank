@@ -1,4 +1,4 @@
-import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUp,BookOpen,Bookmark,Check,ChevronDown,ChevronRight,Eye,Layers,ListOrdered,Search,SlidersHorizontal,X} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
 import {PageNav,useHasPageChrome} from './layout/AppLayout.jsx';
@@ -18,6 +18,44 @@ const fieldClass='min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py
 const normalize=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const readPosition=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
 const writePosition=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* storage may be unavailable */}};
+const BROWSE_ESTIMATED_ITEM_HEIGHT=332;
+const BROWSE_OVERSCAN=4;
+const BROWSE_NOISE_CHARS='▒▓░█╳※⌁⟡¤§∆Ж';
+function makeBrowseClipboardNoise(length){
+  const count=Math.max(64,Math.min(1600,Number(length)||64));
+  return Array.from({length:count},()=>BROWSE_NOISE_CHARS[Math.floor(Math.random()*BROWSE_NOISE_CHARS.length)]).join('');
+}
+function findBrowseOffsetIndex(offsets,value){
+  const count=Math.max(0,offsets.length-1);
+  if(!count)return 0;
+  let low=0,high=count;
+  while(low<high){
+    const middle=(low+high)>>1;
+    if(offsets[middle+1]<=value)low=middle+1;
+    else high=middle;
+  }
+  return Math.min(low,count-1);
+}
+function BrowseVirtualItem({row,onMeasure,children}){
+  const host=useRef(null);
+  useLayoutEffect(()=>{
+    const node=host.current;
+    if(!node)return;
+    const measure=()=>{
+      const margin=typeof getComputedStyle==='function'?Number.parseFloat(getComputedStyle(node).marginBottom)||0:0;
+      onMeasure(row.q.id,node.getBoundingClientRect().height+margin);
+    };
+    measure();
+    const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
+    observer?.observe(node);
+    window.addEventListener('resize',measure);
+    return ()=>{
+      observer?.disconnect();
+      window.removeEventListener('resize',measure);
+    };
+  },[row.q.id,onMeasure]);
+  return <div ref={host} data-browse-number={row.number} data-browse-id={row.q.id} className="mb-3 sm:mb-4">{children}</div>;
+}
 
 function RichText({value,keywords}){
   const text=String(value??'');
@@ -97,7 +135,7 @@ function LazyPrivateBrowseCard({row,provider,scrollRef,...cardProps}){
       visible=entries.some(entry=>entry.isIntersecting);
       if(visible){setError('');load();}
       else{loaded=false;setQuestion(null);setError('');}
-    },{root,rootMargin:'650px 0px'});
+    },{root,rootMargin:'320px 0px'});
     observer.observe(host.current);
     return ()=>{active=false;observer.disconnect();};
   },[provider,row.q.id,scrollRef,retry]);
@@ -132,6 +170,11 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const directoryRef=useRef(null);
   const [savedPosition,setSavedPosition]=useState(saved);
   const listRef=useRef(null),scrollRef=useRef(null),frameRef=useRef(0),positionRef=useRef(saved);
+  const [virtualScrollTop,setVirtualScrollTop]=useState(0);
+  const [viewportHeight,setViewportHeight]=useState(800);
+  const [listOffsetTop,setListOffsetTop]=useState(0);
+  const [measureVersion,setMeasureVersion]=useState(0);
+  const measuredHeightsRef=useRef(new Map());
   const [privateDisplay,setPrivateDisplay]=useState([]);
   const [privateLoading,setPrivateLoading]=useState(Boolean(provider));
   const [privateError,setPrivateError]=useState('');
@@ -167,29 +210,88 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   },[provider,rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
   const compare=useMemo(()=>browseComparator(sort,stats,{masteredIds,favoriteIds}),[sort,stats,masteredIds,favoriteIds]);
   const display=useMemo(()=>provider?privateDisplay:arrangeBrowseRows({filtered,rows,groups,grouped:order==='similar',sort,compare}),[provider,privateDisplay,filtered,rows,groups,order,sort,compare]);
+  const virtualOffsets=useMemo(()=>{
+    const offsets=new Array(display.length+1);
+    offsets[0]=0;
+    for(let index=0;index<display.length;index++){
+      offsets[index+1]=offsets[index]+(measuredHeightsRef.current.get(display[index].row.q.id)||BROWSE_ESTIMATED_ITEM_HEIGHT);
+    }
+    return offsets;
+  },[display,measureVersion]);
+  const localScrollTop=Math.max(0,virtualScrollTop-listOffsetTop);
+  const firstVirtualIndex=display.length?findBrowseOffsetIndex(virtualOffsets,localScrollTop):0;
+  const lastVirtualIndex=display.length?findBrowseOffsetIndex(virtualOffsets,localScrollTop+viewportHeight):0;
+  const virtualStart=Math.max(0,firstVirtualIndex-BROWSE_OVERSCAN);
+  const virtualEnd=Math.min(display.length,lastVirtualIndex+BROWSE_OVERSCAN+1);
+  const visibleDisplay=display.slice(virtualStart,virtualEnd);
+  const topSpacerHeight=virtualOffsets[virtualStart]||0;
+  const bottomSpacerHeight=Math.max(0,(virtualOffsets[display.length]||0)-(virtualOffsets[virtualEnd]||0));
   const goTo=number=>{
-    const el=listRef.current?.querySelector('[data-browse-number="'+number+'"]');
-    if(el){el.scrollIntoView({block:'start',behavior:'instant'});setCurrent(number);if(unfiltered&&el.dataset.browseId){const value={id:el.dataset.browseId,number};positionRef.current=value;writePosition(storageKey,value);setSavedPosition(value);}}
+    const index=display.findIndex(({row})=>row.number===number);
+    if(index<0)return;
+    const row=display[index].row;
+    const top=Math.max(0,listOffsetTop+(virtualOffsets[index]||0)-(hasGlobalNav?64:0));
+    scrollRef.current?.scrollTo({top,behavior:'instant'});
+    setVirtualScrollTop(top);
+    setCurrent(number);
+    if(unfiltered&&row.q.id){
+      const value={id:row.q.id,number};
+      positionRef.current=value;writePosition(storageKey,value);setSavedPosition(value);
+    }
+    requestAnimationFrame(()=>{
+      const el=listRef.current?.querySelector(':scope > [data-browse-number="'+number+'"]');
+      el?.scrollIntoView({block:'start',behavior:'instant'});
+    });
   };
   useLayoutEffect(()=>{
     cancelAnimationFrame(frameRef.current);
-    if(scrollRef.current)scrollRef.current.scrollTop=0;
-    // A reset at scrollTop=0 does not emit a scroll event. Resolve the first
-    // displayed number directly rather than retaining a stale original number.
-    const first=listRef.current?.firstElementChild;
-    if(first)setCurrent(Number(first.dataset.browseNumber));
+    if(scrollRef.current){
+      scrollRef.current.scrollTop=0;
+      setVirtualScrollTop(0);
+    }
+    setCurrent(display[0]?.row.number||1);
   },[keyword,type,chapter,status,order,sort]);
   useEffect(()=>()=>cancelAnimationFrame(frameRef.current),[]);
+  const updateVirtualViewport=useCallback(()=>{
+    const scroller=scrollRef.current;
+    if(!scroller)return;
+    setViewportHeight(scroller.clientHeight||window.innerHeight||800);
+    const list=listRef.current;
+    if(list)setListOffsetTop(list.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop);
+  },[]);
+  useLayoutEffect(()=>{updateVirtualViewport();},[updateVirtualViewport,display.length,privateLoading,privateError,topBanner]);
+  useEffect(()=>{
+    const scroller=scrollRef.current;
+    if(!scroller)return;
+    const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(updateVirtualViewport):null;
+    observer?.observe(scroller);
+    window.addEventListener('resize',updateVirtualViewport);
+    return ()=>{
+      observer?.disconnect();
+      window.removeEventListener('resize',updateVirtualViewport);
+    };
+  },[updateVirtualViewport]);
+  const measureBrowseItem=useCallback((id,height)=>{
+    const next=Math.max(1,Math.ceil(height));
+    const previous=measuredHeightsRef.current.get(id);
+    if(previous===undefined||Math.abs(previous-next)>1){
+      measuredHeightsRef.current.set(id,next);
+      setMeasureVersion(value=>value+1);
+    }
+  },[]);
   const handleScroll=()=>{
     cancelAnimationFrame(frameRef.current);
     frameRef.current=requestAnimationFrame(()=>{
       const list=listRef.current,scroller=scrollRef.current;
-      if(!list||!scroller||!list.children.length)return;
+      if(!list||!scroller)return;
+      setVirtualScrollTop(scroller.scrollTop);
+      const items=Array.from(list.children).filter(item=>item.dataset.browseNumber);
+      if(!items.length)return;
       const navInset=hasGlobalNav?64:2;
       const top=scroller.getBoundingClientRect().top+navInset;
-      let low=0,high=list.children.length-1;
-      while(low<high){const mid=(low+high)>>1;if(list.children[mid].getBoundingClientRect().bottom<=top)low=mid+1;else high=mid;}
-      const el=list.children[low],number=Number(el.dataset.browseNumber);
+      let low=0,high=items.length-1;
+      while(low<high){const mid=(low+high)>>1;if(items[mid].getBoundingClientRect().bottom<=top)low=mid+1;else high=mid;}
+      const el=items[low],number=Number(el.dataset.browseNumber);
       setCurrent(number);
       if(unfiltered&&el.dataset.browseId&&positionRef.current?.id!==el.dataset.browseId){
         const value={id:el.dataset.browseId,number};
@@ -214,13 +316,37 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       nav.scrollTop+=rect.top-outer.top-(nav.clientHeight-rect.height)/2;
   },[visibleNumber,drawer,order,sort,filterCount]);
   useEffect(()=>{
+    const protectClipboard=event=>{
+      const list=listRef.current;
+      const selection=window.getSelection?.();
+      if(!list||!selection||selection.isCollapsed)return;
+      let intersects=false;
+      for(let index=0;index<selection.rangeCount;index++){
+        try{if(selection.getRangeAt(index).intersectsNode(list)){intersects=true;break;}}catch{}
+      }
+      if(!intersects)return;
+      event.preventDefault();
+      const noise=makeBrowseClipboardNoise(selection.toString().length);
+      try{
+        event.clipboardData?.setData('text/plain',noise);
+        event.clipboardData?.setData('text/html',noise);
+      }catch{/* clipboard permissions vary by browser */}
+    };
+    document.addEventListener('copy',protectClipboard,true);
+    document.addEventListener('cut',protectClipboard,true);
+    return ()=>{
+      document.removeEventListener('copy',protectClipboard,true);
+      document.removeEventListener('cut',protectClipboard,true);
+    };
+  },[]);
+  useEffect(()=>{
     if(!drawer&&!mobileToolbarOpen)return;
     const close=e=>{if(e.key==='Escape'){e.preventDefault();setDrawer(null);setMobileToolbarOpen(false);}};
     window.addEventListener('keydown',close);
     return ()=>window.removeEventListener('keydown',close);
   },[drawer,mobileToolbarOpen]);
   const resetFilters=()=>{setKeyword('');setType('all');setChapter('all');setStatus('all');};
-  const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});if(display[0])setCurrent(display[0].row.number);};
+  const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});setVirtualScrollTop(0);if(display[0])setCurrent(display[0].row.number);};
   const orderButtons=[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]];
   const guideProps={
     visible:similarGuide.visible,
@@ -357,11 +483,23 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           {unfiltered&&initialRow&&initialRow.number>1&&<button type="button" onClick={()=>goTo(initialRow.number)} className="mb-3 flex w-full items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300 lg:hidden">继续第 {initialRow.number} 题<ChevronRight size={16}/></button>}
           {privateLoading&&<p role="status" className="py-4 text-center text-sm text-slate-500">正在读取题目目录…</p>}
           {privateError&&<div role="alert" className="mb-3 rounded-xl border border-red-200 p-3 text-sm text-red-600 dark:border-red-900 dark:text-red-300">{privateError} <button type="button" className="underline" onClick={()=>setPrivateRetry(v=>v+1)}>重试</button></div>}
-          <div ref={listRef} className="space-y-3 sm:space-y-4" data-testid="bank-browse-list">
-            {display.map(({row,groupLabel})=>{
+          <div
+            ref={listRef}
+            className="select-none"
+            style={{WebkitUserSelect:'none',userSelect:'none',WebkitTouchCallout:'none'}}
+            onContextMenu={event=>event.preventDefault()}
+            onDragStart={event=>event.preventDefault()}
+            data-testid="bank-browse-list"
+            data-virtualized="true"
+          >
+            {topSpacerHeight>0&&<div aria-hidden="true" style={{height:topSpacerHeight}}/>}
+            {visibleDisplay.map(({row,groupLabel})=>{
               const cardProps={row,groupLabel,showAnswers,showOptions,showAnalysis,favorite:favoriteIds.has(row.q.id),onToggleFavorite,sort,stats:statsFor(stats,row.q.id)};
-              return provider?<LazyPrivateBrowseCard key={row.q.id} {...cardProps} provider={provider} scrollRef={scrollRef}/>:<BrowseCard key={row.q.id} {...cardProps}/>;
+              return <BrowseVirtualItem key={row.q.id} row={row} onMeasure={measureBrowseItem}>
+                {provider?<LazyPrivateBrowseCard {...cardProps} provider={provider} scrollRef={scrollRef}/>:<BrowseCard {...cardProps}/>}
+              </BrowseVirtualItem>;
             })}
+            {bottomSpacerHeight>0&&<div aria-hidden="true" style={{height:bottomSpacerHeight}}/>}
           </div>
           {!privateLoading&&!privateError&&<p className="py-8 text-center text-sm text-slate-400">{display.length?'已到达题库末尾':'暂无符合条件的题目'}</p>}
         </div>

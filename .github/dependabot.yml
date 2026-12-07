@@ -1,7 +1,7 @@
 # 常规升级只进入 dev；main 保留安全修复，不自动合并。
 version: 2
 updates:
-  # 现行 Cloudflare 前端：小版本与补丁合并，大版本单独审核。
+  # 现行 Cloudflare 前端：关联工具链联合更新，其他大版本单独审核。
   - package-ecosystem: "npm"
     directory: "/hfut-quiz_cf"
     target-branch: "dev"
@@ -16,6 +16,16 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
+      # 关联工具链优先匹配，允许 major/minor/patch 联合更新。
+      vite-toolchain:
+        patterns: ["vite", "@vitejs/*", "vite-plugin-pwa"]
+      react-runtime:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      eslint-toolchain:
+        patterns: ["eslint", "@eslint/*", "eslint-plugin-*", "globals"]
+      css-toolchain:
+        patterns: ["tailwindcss", "@tailwindcss/*", "postcss", "autoprefixer"]
+      # 其他依赖仅合并小版本和补丁，大版本仍独立审核。
       frontend-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]

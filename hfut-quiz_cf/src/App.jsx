@@ -649,6 +649,14 @@ function App({active=true}) {
             if (revision > 0 && Number(selected.answerRevisionVersion) !== revision) {
                 selected = { ...selected, answerRevisionVersion: revision };
             }
+            const countMastered = previous.countMastered === false || historyEntry.countMastered === false
+                ? false
+                : previous.countMastered === true || historyEntry.countMastered === true
+                    ? true
+                    : undefined;
+            if (typeof countMastered === 'boolean' && selected.countMastered !== countMastered) {
+                selected = { ...selected, countMastered };
+            }
             byKey.set(key, selected);
         }
         return [...byKey.values()].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));

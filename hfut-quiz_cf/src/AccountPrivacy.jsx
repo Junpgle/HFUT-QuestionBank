@@ -85,7 +85,7 @@ export default function AccountPrivacy(){
    }
    const result=await api.acceptPrivacyConsent(consent,transferConsent,choice,shareStats);
    if(!result?.success||!result.accepted||result.mode!==choice)throw Error('未确认学习方式已更新，请重试');
-   if(!shareStats){const uid=user.id;await localforage.removeItem('app_attempt_outbox_v1:'+uid).catch(()=>{});}
+   if(!shareStats){const uid=user.id;await Promise.all([localforage.removeItem('app_attempt_outbox_v1:'+uid),localforage.removeItem('app_private_attempt_outbox_v1:'+uid)].map(task=>task.catch(()=>{})));}
    setStatus(result);close();setMessage(choice==='cloud'?'已启用云同步，可以使用在线题库。':'已切换为本地学习，在线题库仍可使用。');
   }catch(e){setError(e.message);}finally{setBusy('');}
  }

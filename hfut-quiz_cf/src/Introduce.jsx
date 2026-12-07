@@ -1,415 +1,195 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-    Brain, Rocket, Zap, BarChart3, ShieldCheck, Users,
-    ChevronRight, Star, CheckCircle, ArrowRight,
-    Github, AlertTriangle, Layers, BookOpen, Clock, Search
+    ArrowRight, BarChart3, BookOpen, Brain, CheckCircle, ChevronRight,
+    Clock, Github, Layers, Search, ShieldCheck, Users,
 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
-import { SiteFooter } from './components/layout/SiteFooter';
-import { Button } from './components/ui/Button.jsx';
+import { buttonClasses } from './components/ui/styles.js';
 
-const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
-const SECTIONS = [
-    { value: 'features', label: '核心功能' },
-    { value: 'product', label: '产品展示' },
-    { value: 'reviews', label: '用户评价' },
+const CARD = 'min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
+const sections = [
+    { id: 'features', label: '核心功能' },
+    { id: 'product', label: '体验演示' },
+    { id: 'reviews', label: '开始使用' },
+];
+const features = [
+    { icon: Layers, title: '题库广场', description: '发现公开题库，导入自己的学习资料，也可投稿或通过邀请码解锁私有题库。' },
+    { icon: BookOpen, title: '多模式练习', description: '顺序刷题、背题、错题攻坚，在不同备考阶段选择合适的练习方式。' },
+    { icon: Search, title: '快速检索', description: '按关键词查找题目，结合章节、题型筛选与易错易混题，集中复习相关知识。' },
+    { icon: BarChart3, title: '学习数据', description: '回顾学习进度、掌握情况与学习时长，了解自己已经完成了什么。' },
+    { icon: ShieldCheck, title: '本地优先', description: '学习记录可保存在当前设备，登录后按需使用云同步，跨设备继续学习。' },
 ];
 
-const Circle = () => <div className="h-5 w-5 rounded-full border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800" />;
+const demoOptions = [
+    '只反复阅读已经熟悉的知识',
+    '先尝试回忆，再查看答案与反馈',
+    '把所有复习都留到考前一天',
+];
 
-const LandingPage = () => {
-    const [userName] = useState(() => {
+function StudyPreview() {
+    return (
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-pop dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <Brain size={18} className="text-blue-600 dark:text-blue-400" aria-hidden="true" /> 智能学习
+                </div>
+                <span className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">界面示意</span>
+            </div>
+            <div className="space-y-4 p-4 sm:p-5">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">今日学习计划</span>
+                        <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"><Clock size={13} aria-hidden="true" /> 示例</span>
+                    </div>
+                    <div className="mt-3 flex items-baseline gap-2">
+                        <strong className="text-3xl font-bold tracking-tight tabular-nums text-slate-950 dark:text-slate-50">24</strong>
+                        <span className="text-sm text-slate-500 dark:text-slate-400">/ 40 题</span>
+                    </div>
+                    <div aria-label="示例学习进度 60%" className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div className="h-full w-[60%] rounded-full bg-blue-600 dark:bg-blue-400" /></div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400"><span><span className="font-semibold text-blue-600 dark:text-blue-400">16</span> 道新题</span><span><span className="font-semibold text-blue-600 dark:text-blue-400">24</span> 道复习题</span></div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><p className="text-xs text-slate-500 dark:text-slate-400">学习阶段</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">主动回忆</p></div>
+                    <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><p className="text-xs text-slate-500 dark:text-slate-400">复习安排</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">间隔复习</p></div>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-900/60 dark:bg-blue-950/40">
+                    <div className="min-w-0"><p className="text-sm font-bold text-blue-900 dark:text-blue-200">把精力留给还没掌握的题</p><p className="mt-1 text-xs leading-5 text-blue-700 dark:text-blue-300">根据学习情况安排后续复习</p></div>
+                    <ChevronRight size={20} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function PracticeDemo() {
+    const [selected, setSelected] = useState(null);
+    return (
+        <div className={CARD + ' p-4 sm:p-6'}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">单选题 · 体验示例</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">不计入学习记录</span>
+            </div>
+            <h3 className="mt-4 text-lg font-bold leading-7 text-slate-950 dark:text-slate-50">下面哪种方式更符合主动回忆的学习方法？</h3>
+            <div className="mt-4 grid gap-2" role="group" aria-label="选择答案">
+                {demoOptions.map((option, index) => {
+                    const answered = selected !== null;
+                    const correct = answered && index === 1;
+                    const wrong = answered && selected === index && index !== 1;
+                    const tone = correct ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200' : wrong ? 'border-rose-400 bg-rose-50 text-rose-800 dark:border-rose-600 dark:bg-rose-950/40 dark:text-rose-200' : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200';
+                    return (
+                        <button key={option} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)} className={'qb-press flex min-h-12 w-full items-center gap-3 rounded-xl border p-3 text-left text-sm leading-6 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + tone + (!answered ? ' hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30' : '')}>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900/[.06] text-xs font-bold dark:bg-white/10">{String.fromCharCode(65 + index)}</span>
+                            <span className="min-w-0 flex-1">{option}</span>
+                            {correct && <CheckCircle size={17} className="shrink-0" aria-label="正确答案" />}
+                        </button>
+                    );
+                })}
+            </div>
+            <div aria-live="polite" className="mt-4">
+                {selected !== null ? (
+                    <div className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 dark:bg-slate-800/70 dark:text-slate-300">
+                        <p className={'font-bold ' + (selected === 1 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>{selected === 1 ? '回答正确' : '正确答案：B'}</p>
+                        <p className="mt-1">主动回忆强调在看答案前先从记忆中提取知识，再利用反馈修正遗漏与错误。</p>
+                        <button type="button" onClick={() => setSelected(null)} className="mt-2 min-h-10 rounded-lg px-2 font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-300 dark:hover:bg-blue-950/50">重新体验</button>
+                    </div>
+                ) : <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">选择一个答案，即可查看正误反馈和解析。</p>}
+            </div>
+        </div>
+    );
+}
+
+function FeatureCard({ icon: Icon, title, description }) {
+    return (
+        <article className={CARD + ' flex flex-col gap-3 p-4 sm:p-5'}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={21} aria-hidden="true" /></span>
+            <div><h3 className="text-base font-bold text-slate-950 dark:text-slate-50">{title}</h3><p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p></div>
+        </article>
+    );
+}
+
+export default function LandingPage() {
+    const [account] = useState(() => {
         try {
-            const raw = localStorage.getItem('user_info');
-            if (raw) {
-                const obj = JSON.parse(raw);
-                if (obj && obj.username) return obj.username;
-            }
-        } catch (e) {
-            console.warn('load current user failed', e);
-        }
-        return null;
+            const loggedIn = Boolean(localStorage.getItem('auth_token'));
+            const user = JSON.parse(localStorage.getItem('user_info') || 'null');
+            return { loggedIn, name: loggedIn ? user?.username : null };
+        } catch { return { loggedIn: false, name: null }; }
+    });
+    const scrollTo = id => document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
     });
 
-    // 左侧章节边栏：滚动时高亮当前章节，指示条随之平移。
-    const [activeSection, setActiveSection] = useState(SECTIONS[0].value);
-    const railRef = useRef(null);
-    useEffect(() => {
-        const viewport = document.getElementById('root');
-        if (!viewport) return undefined;
-        let frame = 0;
-        const update = () => {
-            frame = 0;
-            const line = viewport.getBoundingClientRect().top + 120;
-            let current = SECTIONS[0].value;
-            for (const section of SECTIONS) {
-                const el = document.getElementById(section.value);
-                if (el && el.getBoundingClientRect().top <= line) current = section.value;
-            }
-            setActiveSection(current);
-        };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-        update();
-        viewport.addEventListener('scroll', schedule, { passive: true });
-        return () => { cancelAnimationFrame(frame); viewport.removeEventListener('scroll', schedule); };
-    }, []);
-    // 指示条位置作为 CSS 变量写到轨道上，避免高亮变化时多渲染一轮。
-    useLayoutEffect(() => {
-        const rail = railRef.current;
-        const item = rail && rail.querySelector('[data-active="true"]');
-        if (!rail || !item) return;
-        rail.style.setProperty('--rail-top', `${item.offsetTop + 12}px`);
-        rail.style.setProperty('--rail-height', `${Math.max(0, item.offsetHeight - 24)}px`);
-    }, [activeSection]);
-
-    const goApp = () => { window.location.hash = '#/'; };
-    const goRegister = () => { window.location.hash = '#/register'; };
-    const scrollToSection = (id) => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
     return (
-        <AppShell nav={<NavBar />} footer={false}>
-            <main className="relative flex-1">
-                {/* 左侧章节边栏：固定在内容左边界外侧，不随页面滚动；窗口放不下时隐藏。 */}
-                <nav
-                    aria-label="页面章节"
-                    className="fixed hidden w-[7rem] 2xl:block"
-                    style={{ left: 'calc(50% - min(50% - 7rem, 40rem) - 1.5rem - 7rem)', top: '50%', transform: 'translateY(-50%)' }}
-                >
-                    <div>
-                        <div className="ml-auto w-24">
-                            <div ref={railRef} className="relative flex flex-col border-l border-slate-200 dark:border-slate-800">
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -left-px w-0.5 rounded-full bg-blue-600 transition-all duration-300 dark:bg-blue-400"
-                                    style={{ top: 'var(--rail-top, 12px)', height: 'var(--rail-height, 20px)' }}
-                                />
-                                {SECTIONS.map(section => (
-                                    <button
-                                        key={section.value}
-                                        type="button"
-                                        data-active={activeSection === section.value}
-                                        aria-current={activeSection === section.value ? 'true' : undefined}
-                                        onClick={() => scrollToSection(section.value)}
-                                        className={'qb-press -ml-px flex min-h-11 items-center rounded-r-lg py-2 pl-4 pr-2 text-left text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (activeSection === section.value ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100')}
-                                    >
-                                        {section.label}
-                                    </button>
-                                ))}
+        <AppShell nav={<NavBar />}>
+            <main className="flex-1">
+                <section className="app-container pt-5 sm:pt-9" aria-labelledby="intro-heading">
+                    <div className="app-rise relative isolate overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50 p-5 shadow-card sm:p-8 lg:p-10 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">
+                        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-36 -z-10 h-96 w-96 rounded-full bg-blue-400/10 blur-3xl dark:bg-blue-500/15" />
+                        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14"><BookOpen size={26} aria-hidden="true" /></span>
+                                    <div><p className="text-xl font-bold tracking-tight text-slate-950 dark:text-slate-50">Qbank</p><p className="text-xs font-medium text-slate-500 dark:text-slate-400">为合工大同学打造的开源学习工具</p></div>
+                                </div>
+                                <h1 id="intro-heading" className="mt-6 text-[2.15rem] font-bold leading-[1.16] tracking-tight text-slate-950 sm:text-5xl xl:text-6xl dark:text-slate-50">复习有计划，<br className="hidden sm:block" /><span className="text-blue-600 dark:text-blue-400">学习有进度。</span></h1>
+                                <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">找题库、刷题、背题、智能复习。无论是日常学习还是考前准备，都可以按自己的节奏来。</p>
+                                <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+                                    <a href="#/" className={buttonClasses('primary', 'lg', '!px-4 sm:!px-6')}>{account.loggedIn ? '进入题库' : '开始学习'}<ArrowRight aria-hidden="true" /></a>
+                                    <a href={account.loggedIn ? '#/account' : '#/register'} className={buttonClasses('secondary', 'lg', '!px-4 sm:!px-6')}>{account.loggedIn ? '我的账号' : '注册账号'}</a>
+                                </div>
+                                <p className="mt-4 break-words text-xs leading-6 text-slate-500 dark:text-slate-400">{account.name ? '欢迎回来，' + account.name + '。' : '无需安装 App，可直接通过浏览器使用。'} 个人非官方项目，与学校无隶属关系。</p>
                             </div>
+                            <StudyPreview />
                         </div>
                     </div>
-                </nav>
-
-                {/* 大屏时左右各留出侧栏宽度，内容仍与其它页面同宽居中。 */}
-                <div className="2xl:px-[7rem]">
-                <div className="app-container flex flex-wrap items-center justify-end gap-3 pb-2 pt-4">
-                    <div className="flex items-center gap-2">
-                        {userName ? (
-                            <>
-                                <span className="hidden items-center rounded-xl bg-slate-900/[.06] px-3 py-2 text-sm font-semibold text-slate-700 md:inline-flex dark:bg-white/10 dark:text-slate-200">Hi, {userName}</span>
-                                <Button variant="primary" onClick={goApp}>进入题库</Button>
-                            </>
-                        ) : (
-                            <>
-                                <Button variant="primary" onClick={goRegister}>立即注册<ArrowRight size={16} aria-hidden="true" /></Button>
-                            </>
-                        )}
-                    </div>
-                </div>
-
-                {/* --- Hero --- */}
-                <section className="app-container pb-14 pt-8 sm:pb-20 sm:pt-12">
-                        <div className="grid items-center gap-12 lg:grid-cols-2">
-                        <div className="app-rise max-w-xl space-y-6">
-                            <span style={{ '--i': 0 }} className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
-                                <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
-                                Cloudflare 极速驱动
-                            </span>
-                            <h1 style={{ '--i': 1 }} className="text-[2.5rem] font-bold leading-[1.12] tracking-[-0.02em] text-slate-950 sm:text-6xl md:text-7xl dark:text-slate-50">
-                                掌握创新思维 <br />
-                                <span className="text-blue-600 dark:text-blue-400">开启高分之旅</span>
-                            </h1>
-                            <p style={{ '--i': 2 }} className="max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                                专为工大学子打造的智能刷题系统。基于边缘计算技术，秒级响应，大数据分析与自动错题收录，让你的复习效率提升 300%。
-                            </p>
-                            <div style={{ '--i': 3 }}>
-                                <Button variant="primary" size="lg" onClick={goApp}>
-                                    <Rocket size={20} aria-hidden="true" /> 开始免费练习
-                                </Button>
-                            </div>
-                            <div style={{ '--i': 4 }} className="flex items-center gap-4 text-sm font-medium text-slate-600 dark:text-slate-400">
-                                <div className="flex -space-x-2">
-                                    {[1, 2, 3, 4].map(i => (
-                                        <div key={i} className="h-9 w-9 overflow-hidden rounded-full border-2 border-white bg-slate-200 dark:border-slate-800">
-                                            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}`} alt="" />
-                                        </div>
-                                    ))}
-                                </div>
-                                <p>加入 <span className="font-bold text-slate-950 dark:text-slate-50">HFUT CXCY Pro</span> 学习社区</p>
-                            </div>
-                        </div>
-
-                        {/* 右侧：模拟答题界面 */}
-                        <div className="relative hidden lg:block">
-                            <div aria-hidden="true" className="absolute inset-4 rounded-[2.5rem] bg-blue-500/15 blur-3xl dark:bg-blue-500/10" />
-                            <div className="relative rounded-[2rem] border border-slate-200/80 bg-white/70 p-6 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/70">
-                                <div className="mb-6 flex items-center justify-between opacity-80">
-                                    <div className="flex gap-2">
-                                        <div className="h-3 w-3 rounded-full bg-rose-400" />
-                                        <div className="h-3 w-3 rounded-full bg-amber-400" />
-                                        <div className="h-3 w-3 rounded-full bg-emerald-400" />
-                                    </div>
-                                    <div className="h-2 w-20 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                </div>
-                                <div className="mb-4 rounded-card border border-slate-100 bg-white p-8 shadow-card dark:border-slate-800 dark:bg-slate-950/60">
-                                    <div className="mb-4 flex items-center gap-2">
-                                        <span className="rounded bg-blue-100 px-2 py-1 text-xs font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">单选题</span>
-                                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">创新思维与方法</span>
-                                    </div>
-                                    <div className="mb-2 h-4 w-3/4 rounded bg-slate-800 dark:bg-slate-200" />
-                                    <div className="mb-6 h-4 w-1/2 rounded bg-slate-800 dark:bg-slate-200" />
-                                    <div className="space-y-3">
-                                        {[1, 2, 3].map(i => (
-                                            <div key={i} className="flex h-12 items-center gap-3 rounded-xl border-2 border-slate-100 px-4 opacity-70 dark:border-slate-800">
-                                                <Circle />
-                                                <div className="h-2 w-1/3 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                            </div>
-                                        ))}
-                                        <div className="relative flex h-12 items-center gap-3 overflow-hidden rounded-xl border-2 border-blue-500 bg-blue-50 px-4 dark:border-blue-400 dark:bg-blue-950/50">
-                                            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] text-white">✓</div>
-                                            <div className="h-2 w-2/3 rounded-full bg-blue-900/10 dark:bg-blue-300/20" />
-                                            <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-blue-100 to-transparent dark:from-blue-500/20" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between px-2">
-                                    <div className="flex gap-3">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><BarChart3 size={18} /></div>
-                                        <div>
-                                            <div className="mb-1 h-3 w-8 rounded bg-slate-200 dark:bg-slate-700" />
-                                            <div className="h-2 w-12 rounded bg-slate-100 dark:bg-slate-800" />
-                                        </div>
-                                    </div>
-                                    <span className="rounded-xl bg-slate-900 px-6 py-2 text-xs font-bold text-white dark:bg-slate-100 dark:text-slate-900">下一题</span>
-                                </div>
-                            </div>
-                            {/* 悬浮卡片：错题本 */}
-                            <div className="absolute -left-12 bottom-20 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-pop dark:border-slate-700 dark:bg-slate-900">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
-                                    <AlertTriangle size={20} aria-hidden="true" />
-                                </div>
-                                <div>
-                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">自动收录</div>
-                                    <div className="text-lg font-bold text-slate-900 dark:text-slate-100">12 题</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <nav aria-label="页面章节" className="mt-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        {sections.map(section => <button key={section.id} type="button" onClick={() => scrollTo(section.id)} className={buttonClasses('ghost', 'md', '!px-3')}>{section.label}<ChevronRight size={15} aria-hidden="true" /></button>)}
+                    </nav>
                 </section>
 
-                {/* --- 核心功能 --- */}
-                <section id="features" className="app-container scroll-mt-24 pb-20">
-                    <div className="qbank-reveal mx-auto mb-12 max-w-3xl text-center">
-                        <span className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Powerful Features</span>
-                        <h2 className="mb-6 mt-3 text-3xl font-bold tracking-[-0.01em] text-slate-950 sm:text-4xl dark:text-slate-50">
-                            不仅仅是题库，<br />更是你的私人助教
-                        </h2>
-                        <p className="text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                            告别盲目刷题，迎来智能备考新时代。HFUT CXCY Pro 深度融合了“学、练、测、评”的学习闭环，像一位 24 小时待命的 AI 助教。
-                            它不仅提供海量题库，更通过智能分析你的每一次点击，精准识别知识盲区，量身定制最高效的提分路径。
-                        </p>
-                    </div>
-                    <div className="qbank-reveal-stagger qbank-reveal grid gap-4 md:grid-cols-3 md:gap-5">
-                        <FeatureCard icon={Layers} color="blue" title="多模式智能练习" desc="灵活应对不同备考阶段。开启“刷题模式”进行实战演练，模拟真实考试环境；切换“背题模式”快速浏览核心考点与解析，实现短时间内的知识高密度输入。" />
-                        <FeatureCard icon={BookOpen} color="rose" title="自动错题收录" desc="所有的错误都是通往满分的阶梯。系统会自动捕捉你的每一次答错记录，生成个性化“错题本”。你可以随时对薄弱环节进行专项突击，确保不二过，稳步提升正确率。" />
-                        <FeatureCard icon={Search} color="emerald" title="全局题目搜索" desc="遇到不懂的概念？无需翻阅厚重的教材。内置强大的全文搜索引擎，支持题目、选项、解析的模糊匹配。输入关键词，毫秒级直达知识源头，让知识盲区无所遁形。" />
-                        <FeatureCard icon={Zap} color="amber" title="边缘计算加速" desc="基于 Cloudflare 边缘网络，0 秒启动，无广告干扰，极简交互设计。无论是在食堂排队还是课间休息，随时拿出手机刷几道。利用好每一分钟。" />
-                        <FeatureCard icon={ShieldCheck} color="blue" title="云端实时同步" desc="采用 D1 分布式数据库，确保学习进度在电脑、平板和手机间无缝流转。在宿舍用电脑刷题，出门用手机复习，数据永不丢失，体验如影随形。" />
-                        <FeatureCard icon={Users} color="violet" title="个人学习备注" desc="在题目下方记录易错点、理解和记忆口诀，备注仅保存在当前浏览器中，不会公开发布。" />
-                    </div>
-                </section>
+                <div className="app-container flex flex-col gap-10 pb-10 pt-8 sm:gap-14 sm:pt-10">
+                    <section id="features" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="features-heading">
+                        <div><h2 id="features-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">一套工具，串起整个复习过程</h2><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">从找到学习资料，到巩固知识、回顾进度。</p></div>
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <article className="flex min-w-0 flex-col justify-between gap-5 rounded-card border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 shadow-card sm:col-span-2 sm:p-6 lg:col-span-1 lg:row-span-2 dark:border-blue-900/60 dark:from-blue-950/50 dark:to-slate-900">
+                                <div><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white"><Brain size={24} aria-hidden="true" /></span><h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50">智能记忆学习</h3><p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">设置考试日期，制定每日计划。学习新题、主动回忆、间隔复习，考前还可以进行无限突击。</p></div>
+                                <div className="grid gap-2">{['设定目标与考试日期', '学习新题与主动回忆', '复习到期题目'].map((step, index) => <div key={step} className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-white/80 p-3 text-sm font-medium text-slate-700 dark:border-blue-900/60 dark:bg-slate-900/60 dark:text-slate-200"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">{index + 1}</span>{step}</div>)}</div>
+                            </article>
+                            {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
+                        </div>
+                    </section>
 
-                {/* --- 产品展示 --- */}
-                <section id="product" className="app-container scroll-mt-24 space-y-20 pb-20">
-                    <div className="qbank-reveal grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-                        <div className="relative order-2 lg:order-1">
-                            <div aria-hidden="true" className="absolute inset-8 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/10" />
-                            <div className="relative rounded-[2.5rem] border border-slate-200/80 bg-white p-6 shadow-pop dark:border-slate-700/80 dark:bg-slate-900">
-                                <div className="mb-8 flex items-center justify-between">
-                                    <div className="flex flex-col gap-1">
-                                        <div className="h-2 w-20 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                        <div className="h-4 w-32 rounded-lg bg-slate-800 dark:bg-slate-200" />
-                                    </div>
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Brain size={20} /></div>
-                                </div>
-                                <div className="space-y-4">
-                                    <div className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/60 dark:bg-blue-950/40">
-                                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">A</div>
-                                        <div className="h-2 w-32 rounded-full bg-blue-200 dark:bg-blue-500/30" />
-                                    </div>
-                                    <div className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 opacity-70 dark:border-slate-800 dark:bg-slate-950/60">
-                                        <div className="h-8 w-8 rounded-full border border-slate-200 dark:border-slate-600" />
-                                        <div className="h-2 w-24 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                    </div>
-                                    <div className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 opacity-70 dark:border-slate-800 dark:bg-slate-950/60">
-                                        <div className="h-8 w-8 rounded-full border border-slate-200 dark:border-slate-600" />
-                                        <div className="h-2 w-40 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                    </div>
-                                </div>
-                                <div className="absolute -right-6 top-20 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-pop dark:border-slate-700 dark:bg-slate-900">
-                                    <CheckCircle className="text-emerald-500" size={24} aria-hidden="true" />
-                                    <div>
-                                        <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">正确率</div>
-                                        <div className="font-bold text-emerald-600 dark:text-emerald-400">+15%</div>
-                                    </div>
-                                </div>
+                    <section id="product" className="qbank-reveal scroll-mt-24" aria-labelledby="product-heading">
+                        <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+                            <div className="min-w-0">
+                                <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"><BookOpen size={15} aria-hidden="true" /> 试一试</span>
+                                <h2 id="product-heading" className="mt-3 text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">专注于每一道题</h2>
+                                <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">不需要登录，也不需要离开介绍页。试答右侧或下方的示例题，体验作答与解析反馈。</p>
+                                <div className="mt-4 grid gap-2.5">{['单选、多选、判断等题型', '支持键盘快捷键与移动端快捷答题', '查看解析、记录错题，继续上次学习'].map(item => <p key={item} className="flex items-start gap-2 text-sm leading-6 text-slate-700 dark:text-slate-200"><CheckCircle size={16} className="mt-1 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />{item}</p>)}</div>
                             </div>
+                            <PracticeDemo />
                         </div>
-                        <div className="order-1 lg:order-2">
-                            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Layers size={24} /></div>
-                            <h3 className="mb-4 text-3xl font-bold tracking-[-0.01em] text-slate-950 sm:text-4xl dark:text-slate-50">沉浸式刷题体验</h3>
-                            <p className="mb-6 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                                告别繁杂的界面干扰。我们精心设计的刷题界面，让你专注于题目本身。
-                                支持键盘快捷键操作，配合流畅的动效反馈，让刷题变成一种享受。
-                            </p>
-                            <ul className="space-y-3">
-                                {[
-                                    '支持单选、多选、判断多种题型',
-                                    '实时反馈正误，即时解析',
-                                    '自动记录做题进度，随时中断继续'
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-center gap-3 font-medium text-slate-700 dark:text-slate-200">
-                                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
-                                            <CheckCircle size={14} aria-hidden="true" />
-                                        </div>
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
+                    </section>
 
-                    <div className="qbank-reveal grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-                        <div>
-                            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"><BookOpen size={24} /></div>
-                            <h3 className="mb-4 text-3xl font-bold tracking-[-0.01em] text-slate-950 sm:text-4xl dark:text-slate-50">自动错题收录</h3>
-                            <p className="mb-6 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                                所有的错误都是宝贵的财富。系统会自动将你的错题收录进“错题本”。
-                                你可以随时回顾这些薄弱环节，针对性地进行复习，消灭盲点。
-                            </p>
-                            <div className="flex gap-4">
-                                <div className="flex-1 rounded-card border border-slate-200/90 bg-white p-4 text-center shadow-card dark:border-slate-800 dark:bg-slate-900">
-                                    <div className="mb-1 text-2xl font-bold text-rose-500">自动</div>
-                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">收录错题</div>
-                                </div>
-                                <div className="flex-1 rounded-card border border-slate-200/90 bg-white p-4 text-center shadow-card dark:border-slate-800 dark:bg-slate-900">
-                                    <div className="mb-1 text-2xl font-bold text-amber-500">专项</div>
-                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">强化训练</div>
-                                </div>
-                            </div>
+                    <section id="reviews" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="start-heading">
+                        <div><h2 id="start-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">从这里开始</h2><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">选择适合你的方式，不必一次完成所有设置。</p></div>
+                        <div className="grid gap-3 md:grid-cols-3">
+                            {[
+                                { icon: Layers, title: '发现题库', text: '浏览题库广场，选择感兴趣的课程。', href: '#/?view=bank-square', action: '打开题库广场' },
+                                { icon: Brain, title: '开始学习', text: '打开题库，按自己的进度练习或制定智能学习计划。', href: '#/', action: '进入题库' },
+                                { icon: Users, title: account.loggedIn ? '管理账号' : '创建账号', text: '按需开启云同步，方便在不同设备之间继续学习。', href: account.loggedIn ? '#/account' : '#/register', action: account.loggedIn ? '查看账号' : '立即注册' },
+                            ].map(({ icon: Icon, title, text, href, action }) => <article key={title} className={CARD + ' flex flex-col gap-3 p-5'}><Icon size={24} className="text-blue-600 dark:text-blue-400" aria-hidden="true" /><h3 className="font-bold text-slate-950 dark:text-slate-50">{title}</h3><p className="flex-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{text}</p><a href={href} className={buttonClasses('secondary', 'md', 'w-full')} >{action}<ArrowRight aria-hidden="true" /></a></article>)}
                         </div>
-                        <div className="relative">
-                            <div aria-hidden="true" className="absolute inset-8 rounded-full bg-rose-400/15 blur-3xl dark:bg-rose-500/10" />
-                            <div className="relative rounded-[2.5rem] border border-slate-200/80 bg-white p-8 shadow-pop dark:border-slate-700/80 dark:bg-slate-900">
-                                <div className="space-y-4">
-                                    {[1, 2, 3].map((i) => (
-                                        <div key={i} className={'flex items-center gap-4 rounded-2xl border p-4 ' + (i === 1 ? 'border-slate-200 bg-white shadow-card dark:border-slate-600 dark:bg-slate-800' : 'border-transparent bg-slate-50 opacity-70 dark:bg-slate-800/60')}>
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
-                                                <AlertTriangle size={18} aria-hidden="true" />
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="mb-2 h-2 w-20 rounded-full bg-slate-200 dark:bg-slate-600" />
-                                                <div className="h-2 w-32 rounded-full bg-slate-100 dark:bg-slate-700" />
-                                            </div>
-                                            <div className="text-xs font-bold text-rose-500">
-                                                {i === 1 ? '待复习' : '已掌握'}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="absolute -left-4 bottom-10 flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-white shadow-lg dark:bg-slate-200 dark:text-slate-900">
-                                    <Clock size={16} aria-hidden="true" />
-                                    <span className="text-xs font-bold">复习提醒</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                    </section>
 
-                {/* --- 用户评价 --- */}
-                <section id="reviews" className="app-container scroll-mt-24 pb-20">
-                    <h2 className="qbank-reveal mb-10 text-center text-3xl font-bold tracking-[-0.01em] text-slate-950 dark:text-slate-50">听听同学们怎么说</h2>
-                    <div className="qbank-reveal-stagger qbank-reveal grid gap-4 md:grid-cols-3 md:gap-5">
-                        <ReviewCard name="张同学" text="界面真的太好看了，完全不像是一个刷题软件，像是在用一个高端的 App。错题本功能帮了大忙！" avatar={1} />
-                        <ReviewCard name="李同学" text="之前一直担心这门课会挂，用了 HFUT CXCY Pro 刷了一周，考试的时候发现好多原题，稳过！" avatar={5} />
-                        <ReviewCard name="王同学" text="搜索功能很强大，复习的时候遇到不懂的概念直接搜题，解析也很详细。强烈推荐给学弟学妹。" avatar={3} />
-                    </div>
-                </section>
-
-                {/* --- 行动号召 --- */}
-                <section className="app-container pb-20">
-                    <div className="qbank-reveal relative overflow-hidden rounded-card bg-blue-600 px-6 py-12 text-center text-white shadow-pop sm:px-12 md:py-20">
-                        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full bg-white/10 blur-3xl" />
-                        <div className="relative z-10">
-                            <h2 className="mb-6 text-3xl font-bold sm:text-5xl">准备好开始逆袭了吗？</h2>
-                            <p className="mx-auto mb-10 max-w-2xl text-base text-blue-50 sm:text-xl">
-                                无需下载 App，打开浏览器即可开始使用。加入 HFUT CXCY Pro，让创新创业课程不再是负担。
-                            </p>
-                            <Button variant="secondary" size="lg" className="bg-white text-blue-700 hover:bg-blue-50" onClick={goRegister}>
-                                免费注册账号<ChevronRight size={20} aria-hidden="true" />
-                            </Button>
-                            <p className="mt-6 text-sm text-blue-100">* 支持 PC、平板、手机全平台访问</p>
-                        </div>
-                    </div>
-                </section>
+                    <section className="qbank-reveal flex flex-col gap-4 rounded-card border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="open-source-heading">
+                        <div className="min-w-0"><h2 id="open-source-heading" className="text-lg font-bold text-slate-950 dark:text-slate-50">由同学共建的开源项目</h2><p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">了解项目、题库来源、贡献者及服务运行状态，或参与改进。</p></div>
+                        <div className="flex flex-wrap gap-2"><a href="#/about" className={buttonClasses('secondary', 'md')}>关于 Qbank<ChevronRight aria-hidden="true" /></a><a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'md')}><Github aria-hidden="true" />GitHub</a></div>
+                    </section>
                 </div>
             </main>
-            {/* 页脚与其它页面保持一致，统一由 SiteFooter 的默认内容渲染。 */}
-            <SiteFooter />
         </AppShell>
     );
-};
-
-// --- 子组件 ---
-
-const FEATURE_TONES = {
-    blue: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',
-    rose: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300',
-    emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300',
-    amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300',
-    violet: 'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300',
-};
-
-const FeatureCard = ({ icon, color, title, desc }) => {
-    const IconComponent = icon;
-    return (
-        <div className="rounded-card border border-slate-200/90 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-            <div className={'mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ' + FEATURE_TONES[color]}>
-                <IconComponent size={24} aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-slate-950 dark:text-slate-50">{title}</h3>
-            <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">{desc}</p>
-        </div>
-    );
-};
-
-const ReviewCard = ({ name, text, avatar }) => (
-    <div className="rounded-card border border-slate-200/90 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex gap-1 text-amber-400" aria-label="五星评价">
-            {[1, 2, 3, 4, 5].map(i => <Star key={i} size={16} fill="currentColor" aria-hidden="true" />)}
-        </div>
-        <p className="mb-6 leading-relaxed text-slate-700 italic dark:text-slate-300">"{text}"</p>
-        <div className="flex items-center gap-3">
-            <div className="h-10 w-10 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatar}`} alt={name} />
-            </div>
-            <div className="text-sm font-bold text-slate-950 dark:text-slate-50">{name}</div>
-        </div>
-    </div>
-);
-
-export default LandingPage;
+}

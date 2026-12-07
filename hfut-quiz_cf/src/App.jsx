@@ -1,5 +1,5 @@
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
-import {filterTrialProgress} from './utils/privateBankTrialProgress.js';
+import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,mergeBoundTrialProgress} from './utils/privateBankTrialProgress.js';
 import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
@@ -56,8 +56,10 @@ import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.jsx';
+import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
+import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
-import {clearPrivateSubjectSession} from './learning/session.js';
+import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
 import {withInnovationReview} from './utils/innovationReview.js';
@@ -265,7 +267,14 @@ function App() {
     const [showApiSettingsModal, setShowApiSettingsModal] = useState(false);
     const [selectedSubject, setSelectedSubject] = useState(null);
     const lastSelectedSubjectRef = useRef(null);
-    const currentSubject = getSubjectById(allSubjects, selectedSubject);
+    const [trialSubject,setTrialSubject]=useState(null);
+    const [trialProgress,setTrialProgress]=useState(null);
+    const [showTrialUnlock,setShowTrialUnlock]=useState(false);
+    const [trialUnlockContext,setTrialUnlockContext]=useState(null);
+    const trialCurrentQuestionIdRef=useRef(null);
+    const activeTrialSubject=trialSubject?.id===selectedSubject?trialSubject:null;
+    const trialUser=useMemo(()=>activeTrialSubject&&currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null,[activeTrialSubject?.bankId,currentUser?.id]);
+    const currentSubject = activeTrialSubject || getSubjectById(allSubjects, selectedSubject);
     // 私有题库的完整明文只由独立 Worker 持有；React 仅接收题目元数据与当前展示题。
     const [privateBankSummary,setPrivateBankSummary]=useState(null);
     const [privateBankProvider,setPrivateBankProvider]=useState(null);
@@ -278,6 +287,23 @@ function App() {
     const activePrivateBankProvider=selectedSubject?.startsWith('private-')&&privateBankProvider?.bankId===selectedSubject.slice(8)?privateBankProvider:null;
     // 题库状态
     const [allQuestionBank, setAllQuestionBank] = useState({});
+    // 试用进度独立保存在本机，不进入账号级进度日志或云同步。
+    const effectiveBrushedIds=useMemo(()=>activeTrialSubject?new Set(Object.keys(trialProgress?.answers||{})):brushedIds,[activeTrialSubject,trialProgress?.answers,brushedIds]);
+    const effectiveWrongIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.wrong||[]):wrongIds,[activeTrialSubject,trialProgress?.wrong,wrongIds]);
+    const effectiveMasteredIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.mastered||[]):masteredIds,[activeTrialSubject,trialProgress?.mastered,masteredIds]);
+    const effectiveMemorizedIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.memorized||[]):memorizedIds,[activeTrialSubject,trialProgress?.memorized,memorizedIds]);
+    const effectiveFavoriteIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.favorites||[]):favoriteIds,[activeTrialSubject,trialProgress?.favorites,favoriteIds]);
+    const effectiveCorrectStreaks=activeTrialSubject?(trialProgress?.correctStreaks||{}):correctStreaks;
+    const updateTrialProgress=mutate=>{
+        setTrialProgress(previous=>{
+            const next=typeof mutate==='function'?mutate(previous||emptyPrivateBankTrialProgress()):mutate;
+            if(activeTrialSubject){
+                writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,next);
+                // Guest records are consumed only when a merged snapshot was successfully saved.
+            }
+            return next;
+        });
+    };
     const [bankStatus, setBankStatus] = useState('idle');
     const [bankProgress, setBankProgress] = useState("");
     const [bankPercent, setBankPercent] = useState(0);
@@ -286,6 +312,7 @@ function App() {
     useEffect(()=>{
         if(privateSubjectsLoaded&&selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
             setSelectedSubject(null);
+            setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
             setBankStatus('idle');
         }
@@ -295,7 +322,7 @@ function App() {
         localforage.keys().then(async keys=>{
             const removeKeys=keys.filter(key=>
                 String(key).startsWith('hf_private_bank_v1_') ||
-                String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-')
+                String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-') || String(key).startsWith(LAST_SESSION_KEY_PREFIX+'trial-')
             );
             await Promise.all(removeKeys.map(key=>localforage.removeItem(key)));
             const statsKeys=keys.filter(key=>String(key).startsWith('app_attempt_outbox_v1:'));
@@ -329,6 +356,20 @@ function App() {
     ]), [allQuestionBank,activePrivateBankSummary]);
     useEffect(() => {
         if (!nonMasteryQuestionIds.size) return;
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>{
+                const mastered=(prev.mastered||[]).filter(id=>!nonMasteryQuestionIds.has(id));
+                let correctStreaks=prev.correctStreaks||{},changed=mastered.length!==(prev.mastered||[]).length;
+                for(const id of nonMasteryQuestionIds){
+                    if(Object.prototype.hasOwnProperty.call(correctStreaks,id)){
+                        if(correctStreaks===prev.correctStreaks)correctStreaks={...correctStreaks};
+                        delete correctStreaks[id];changed=true;
+                    }
+                }
+                return changed?{...prev,mastered,correctStreaks}:prev;
+            });
+            return;
+        }
         setMasteredIds(prev => {
             const next = new Set(Array.from(prev).filter(id => !nonMasteryQuestionIds.has(id)));
             return next.size === prev.size ? prev : next;
@@ -343,15 +384,15 @@ function App() {
             }
             return next;
         });
-    }, [nonMasteryQuestionIds]);
+    }, [nonMasteryQuestionIds,activeTrialSubject]);
     // 学习数据
     // 动态计算当前选中学科下的错题数量，实现错题卡片学科隔离
     const currentWrongCount = useMemo(() => {
-        if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>wrongIds.has(id)).length;
+        if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>effectiveWrongIds.has(id)).length;
         if (!allQuestionBank) return 0;
         const currentQs = Object.values(allQuestionBank).flat();
-        return currentQs.filter(q => wrongIds.has(q.id)).length;
-    }, [allQuestionBank,activePrivateBankSummary,wrongIds]);
+        return currentQs.filter(q => effectiveWrongIds.has(q.id)).length;
+    }, [allQuestionBank,activePrivateBankSummary,effectiveWrongIds]);
     const [lastSessions, setLastSessions] = useState({});
     const loadedSessionSubjectsRef = useRef(new Set());
     const mutatedSessionSubjectsRef = useRef(new Set());
@@ -360,10 +401,27 @@ function App() {
     const privateLastSession=useMemo(()=>activePrivateBankSummary&&currentSubject?.privateBank&&bankStatus==='ready'
         ?restorePrivatePractice(readPrivatePractice(currentUser?.id,selectedSubject,currentSubject.version),activePrivateBankSummary):null,
         [activePrivateBankSummary,currentUser?.id,selectedSubject,currentSubject?.version,bankStatus,privatePracticeRevision]);
-    const lastSession = currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
+    const trialLastSession=useMemo(()=>{
+        if(!activeTrialSubject||bankStatus!=='ready')return null;
+        const subjectId='private-'+activeTrialSubject.bankId;
+        const rows=Object.values(allQuestionBank).flat();
+        const saved=readPrivatePractice('trial:'+String(currentUser?.id??'guest')+':'+activeTrialSubject.snapshotKey,subjectId,1);
+        const restored=restorePrivatePractice(saved,{questions:rows});
+        return restored?{...restored,subjectId:activeTrialSubject.id}:null;
+    },[activeTrialSubject,bankStatus,allQuestionBank,currentUser?.id,privatePracticeRevision]);
+    const lastSession = activeTrialSubject?trialLastSession:currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
 
     const setSubjectLastSession = (subjectId, session) => {
         if (!subjectId) return;
+        if(String(subjectId).startsWith('trial-')){
+            if(activeTrialSubject?.id!==subjectId)return;
+            const privateId='private-'+activeTrialSubject.bankId;
+            const uid='trial:'+String(currentUser?.id??'guest')+':'+activeTrialSubject.snapshotKey;
+            if(session)writePrivatePractice(uid,privateId,1,{...session,subjectId:privateId});
+            else clearPrivatePractice(uid,privateId);
+            setPrivatePracticeRevision(v=>v+1);
+            return;
+        }
         if (String(subjectId).startsWith('private-')) {
             const version=privateSubjects.find(s=>s.id===subjectId)?.version;
             if(session&&activePrivateBankSummary&&selectedSubject===subjectId)writePrivatePractice(currentUser?.id,subjectId,version,session);
@@ -404,28 +462,37 @@ function App() {
     }, [allQuestionBank,activePrivateBankSummary]);
 
     const currentMasteredIds = useMemo(() => {
-        const filtered = Array.from(masteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
+        const filtered = Array.from(effectiveMasteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
         return new Set(filtered);
-    }, [masteredIds, currentSubjectQids, nonMasteryQuestionIds]);
+    }, [effectiveMasteredIds, currentSubjectQids, nonMasteryQuestionIds]);
 
     const currentMemorizedIds = useMemo(() => {
-        const filtered = Array.from(memorizedIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveMemorizedIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [memorizedIds, currentSubjectQids]);
+    }, [effectiveMemorizedIds, currentSubjectQids]);
 
     const currentBrushedIds = useMemo(() => {
-        const filtered = Array.from(brushedIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveBrushedIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [brushedIds, currentSubjectQids]);
+    }, [effectiveBrushedIds, currentSubjectQids]);
 
     const currentFavoriteIds = useMemo(() => {
-        const filtered = Array.from(favoriteIds).filter(id => currentSubjectQids.has(id));
+        const filtered = Array.from(effectiveFavoriteIds).filter(id => currentSubjectQids.has(id));
         return new Set(filtered);
-    }, [favoriteIds, currentSubjectQids]);
+    }, [effectiveFavoriteIds, currentSubjectQids]);
 
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
-        if (!favoriteIds.has(questionId)) favoriteGuide.showOnce();
+        if (!effectiveFavoriteIds.has(questionId)) favoriteGuide.showOnce();
+        if(activeTrialSubject){
+            if(!currentSubjectQids.has(questionId))return;
+            updateTrialProgress(prev=>{
+                const favorites=new Set(prev.favorites||[]);
+                if(favorites.has(questionId))favorites.delete(questionId);else favorites.add(questionId);
+                return {...prev,favorites:[...favorites]};
+            });
+            return;
+        }
         setFavoriteIds(prev => {
             const next = new Set(prev);
             if (next.has(questionId)) next.delete(questionId);
@@ -436,7 +503,16 @@ function App() {
 
     const toggleMastered = (questionId) => {
         if (!questionId || nonMasteryQuestionIds.has(questionId)) return;
-        const currentlyMastered = masteredIds.has(questionId);
+        const currentlyMastered = effectiveMasteredIds.has(questionId);
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>{
+                const mastered=new Set(prev.mastered||[]),wrong=new Set(prev.wrong||[]),streaks={...(prev.correctStreaks||{})};
+                if(currentlyMastered){mastered.delete(questionId);delete streaks[questionId];}
+                else{mastered.add(questionId);wrong.delete(questionId);}
+                return {...prev,mastered:[...mastered],wrong:[...wrong],correctStreaks:streaks};
+            });
+            return;
+        }
         setMasteredIds(prev => {
             const next = new Set(prev);
             if (currentlyMastered) next.delete(questionId);
@@ -485,8 +561,9 @@ function App() {
     const hanziRevisionSeen = id=>hanziSeen(id,brushedIds,history,memorizedIds,masteredIds,hanziLearningSnapshot?.account===hanziAccountKey?hanziLearningSnapshot.events:[]);
     const hanziNoticeChanges=selectedSubject==='cql-hanzi'?HANZI_CHANGES.filter(c=>c.primary||hanziRevisionSeen(c.questionId)):[];
     const currentHistory = useMemo(() => {
-        return history.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
-    }, [history, currentSubjectQids]);
+        const source=activeTrialSubject?(trialProgress?.history||[]):history;
+        return source.filter(h => h && h.questionId && currentSubjectQids.has(h.questionId));
+    }, [history, currentSubjectQids, activeTrialSubject, trialProgress]);
     const filterProgressBySubject = (items = [], subjectId = 'all') => {
         if (subjectId === 'all') return items;
         return items.filter(item => getQuestionSubjectId(item) === subjectId);
@@ -1310,7 +1387,7 @@ function App() {
         if (hydrated) safeSet('app_custom_notes', customNotes);
     }, [customNotes, hydrated]);
     useEffect(() => {
-        if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-')) return;
+        if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-') || selectedSubject.startsWith('trial-')) return;
         if (loadedSessionSubjectsRef.current.has(selectedSubject)) return;
         let cancelled = false;
         const targetSubjectId = selectedSubject;
@@ -1390,8 +1467,14 @@ function App() {
     useEffect(() => {
         if (!selectedSubject) return;
         let cancelled=false;
-        const subject = getSubjectById(allSubjects, selectedSubject);
-        if (!subject || (subject.privateBank && !currentUser?.id)) return;
+        const subject = trialSubject?.id===selectedSubject?trialSubject:getSubjectById(allSubjects, selectedSubject);
+        if (!subject || (subject.privateBank && !currentUser?.id && !subject.trialOnly)) return;
+        if(subject.trialOnly){
+            setBankStatus('loading');setBankProgress('正在准备固定试用题…');setBankPercent(55);setBankProgressIndeterminate(true);
+            setAllQuestionBank(subject.questionBank||{});
+            setErrorMsg(null);setBankStatus('ready');setBankProgress('固定试用题已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
+            return ()=>{cancelled=true;};
+        }
         const cacheKey = subject.privateBank ? null : getBankCacheKey(selectedSubject);
         const cacheVerKey = subject.privateBank ? null : getBankCacheVersionKey(selectedSubject);
         const isValidBank = (bank) => {
@@ -1699,7 +1782,7 @@ function App() {
         };
         loadBankData();
         return ()=>{cancelled=true;};
-    }, [selectedSubject, currentUser?.id]);
+    }, [selectedSubject, currentUser?.id, trialSubject]);
     // 消息提示清除
     useEffect(() => {
         if (syncMsg) {
@@ -2314,10 +2397,22 @@ function App() {
         // 清空 input 确保同一个文件能多次触发
         event.target.value = '';
     };
-    const performReset = () => {
+    const performReset = async () => {
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
+        }
+        if(activeTrialSubject){
+            try{
+                const subject=activeTrialSubject.learningSubject;
+                await updateLearning(trialUser,subject,()=>({events:[],cursor:0}));
+                writeDraft(trialUser,subject,null);writeExclusions(trialUser,subject,null);
+            }catch(error){setSyncMsg('试用学习进度重置失败，请重试');setSyncStatus('error');return;}
+            const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,{...emptyPrivateBankTrialProgress(),fingerprints:trialProgress?.fingerprints||{}});
+            setTrialProgress(empty);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
+            setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setCurrentIndex(0);
+            setSubjectLastSession(selectedSubject,null);setShowResetModal(false);setSyncMsg('试用进度已重置');setSyncStatus('success');
+            return;
         }
         setBrushedIds(new Set());
         setMemorizedIds(new Set());
@@ -2360,7 +2455,7 @@ function App() {
         if(bankStatus!=='ready')return;
         if(activePrivateBankProvider){
             try{
-                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,mode},brushedIds:[...brushedIds],memorizedIds:[...memorizedIds],wrongIds:[...wrongIds],favoriteIds:[...favoriteIds],masteredIds:[...masteredIds]});
+                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
                 if(!selected.length){alert('该条件下没有可用题目');return;}
                 setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
             }catch(error){alert('私有题库生成练习失败：'+error.message);}
@@ -2368,11 +2463,11 @@ function App() {
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
         if(quizConfig.type!=='all')sourcePool=sourcePool.filter(q=>q.type===quizConfig.type);
-        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?memorizedIds:brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
-        else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>wrongIds.has(q.id));
-        else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>favoriteIds.has(q.id));
-        else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!masteredIds.has(q.id));
-        else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&masteredIds.has(q.id));
+        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?effectiveMemorizedIds:effectiveBrushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
+        else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>effectiveWrongIds.has(q.id));
+        else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
+        else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
+        else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());const limit=quizConfig.count==='all'?shuffled.length:Number(quizConfig.count);
         setQuestions(shuffled.slice(0,limit));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
@@ -2380,7 +2475,7 @@ function App() {
     const resumeLastSession = () => {
         const session = lastSession;
         if (!session) return;
-        if((session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
+        if((activeTrialSubject||session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
         const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
         const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
         const restoredAnswers = {...session.answerResults};
@@ -2416,15 +2511,15 @@ function App() {
     };
     const startMistakeNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...wrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
-        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>wrongIds.has(q.id));
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveWrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
+        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>effectiveWrongIds.has(q.id));
         if(!wrongQs.length){alert('暂无错题记录，继续保持！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');
     };
     const startFavoriteNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...favoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
-        const favQs=Object.values(allQuestionBank).flat().filter(q=>favoriteIds.has(q.id));
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveFavoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
+        const favQs=Object.values(allQuestionBank).flat().filter(q=>effectiveFavoriteIds.has(q.id));
         if(!favQs.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');
     };
@@ -2432,7 +2527,7 @@ function App() {
         if(bankStatus!=='ready')return;
         if(!keyword.trim()&&!searchFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
         try{
-            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:searchFilters,brushedIds:[...brushedIds],favoriteIds:[...favoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,searchFilters,brushedIds,favoriteIds);
+            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:searchFilters,brushedIds:[...effectiveBrushedIds],favoriteIds:[...effectiveFavoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,searchFilters,effectiveBrushedIds,effectiveFavoriteIds);
             setSearchResults(results);setShowSearchResults(true);
         }catch(error){setSearchResults([]);setShowSearchResults(true);console.warn('题库搜索失败',error);}
     };
@@ -2447,9 +2542,9 @@ function App() {
             const progress=filterTrialProgress(pending.progress,matched);
             const matchedSet=new Set(matched);
             if(matched.length){
-                const trialSubject='custom_trial_'+provider.bankId;
-                // Import only validated metadata events, never draft answers or question text.
-                const [guest,own]=await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]);
+                const trialSubject=pending.learningSubject;
+                // Only load events belonging to the original verified snapshot.
+                const [guest,own]=trialSubject?.startsWith('custom_trial_'+provider.bankId+'_')?await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]):[{events:[]},{events:[]}];
                 const trialEvents=unionEvents(guest.events,own.events).filter(e=>e.kind==='plan'||matchedSet.has(e.questionId));
                 const validated=parseBackup(JSON.stringify(makeBackup(pending.subjectId,trialEvents)),pending.subjectId,matched);
                 if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
@@ -2461,12 +2556,17 @@ function App() {
                 scheduleLearningSync(currentUser,pending.subjectId).catch(()=>{});
                 if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
                 setBrushedIds(prev=>new Set([...prev,...progress.brushed]));
-                setWrongIds(prev=>new Set([...prev,...progress.wrong]));
+                setWrongIds(prev=>new Set([...prev,...progress.wrong.filter(id=>!progress.mastered.includes(id))]));
+                setFavoriteIds(prev=>new Set([...prev,...progress.favorites]));
+                setMasteredIds(prev=>new Set([...prev,...progress.mastered.filter(id=>!nonMasteryQuestionIds.has(id))]));
+                setMemorizedIds(prev=>new Set([...prev,...progress.memorized]));
+                setCorrectStreaks(prev=>({...prev,...Object.fromEntries(Object.entries(progress.correctStreaks).filter(([id])=>!nonMasteryQuestionIds.has(id)))}));
+                if(progress.history.length)setHistory(prev=>dedupeAndSortHistory([...progress.history,...prev]));
             }
             if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
             if(pending.mode==='search'){
                 const filters=pending.filters||{lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false};
-                const results=await provider.search({keyword:pending.keyword||'',filters,brushedIds:[...new Set([...brushedIds,...progress.brushed])],favoriteIds:[...favoriteIds]});
+                const results=await provider.search({keyword:pending.keyword||'',filters,brushedIds:[...new Set([...brushedIds,...progress.brushed])],favoriteIds:[...new Set([...favoriteIds,...progress.favorites])]});
                 if(cancelled)return;
                 setSearchKeyword(pending.keyword||'');setSearchFilters(filters);setIsSearchOpen(true);setSearchResults(results);setShowSearchResults(true);
             }else if(pending.mode==='smart-learning'){
@@ -2501,17 +2601,20 @@ function App() {
         if(statsBuffer.current.length>=BATCH_THRESHOLD)setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),0);
     };
     const handleLearningAttempt=async attempt=>{
-        if(!attempt)return;
+        if(!attempt||selectedSubjectRef.current!==selectedSubject)return;
         const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
         applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
-        setHistory(prev=>prev.some(h=>h.id===attempt.attemptId)?prev:[{
-            id:attempt.attemptId,questionId:attempt.questionId,...(isPrivateQuestionId(attempt.questionId)?{}:{questionTitle:attempt.questionTitle}),...hanziHistoryRevision(attempt.questionId),
+        appendHistoryEntry({
+            id:attempt.attemptId,questionId:attempt.questionId,
+            ...(!isPrivateQuestionId(attempt.questionId)?{questionTitle:attempt.questionTitle}:{}),
+            ...hanziHistoryRevision(attempt.questionId),
             action:'answer',source,isCorrect:attempt.personalCorrect,
-            ...(!isPrivateQuestionId(attempt.questionId)&&source==='exam-cram'?{exam:attempt.exam}:{}),
+            ...((activeTrialSubject||!isPrivateQuestionId(attempt.questionId))&&source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
-            ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),timestamp:attempt.timestamp,
+            ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),
+            timestamp:attempt.timestamp,
             ...(!isPrivateQuestionId(attempt.questionId)&&Array.isArray(attempt.wrongOptionTexts)?{wrongOptionTexts:attempt.wrongOptionTexts}:{})
-        },...prev]);
+        });
         if(attempt.objective)await submitQuestionResult(attempt.questionId,attempt.isCorrect,attempt.questionTitle,attempt.category,attempt.questionType==='fill'?'Unknown':attempt.userAnswer,attempt.attemptId);
     };
     const getQuestionDetails = (questionId) => {
@@ -3150,9 +3253,50 @@ function App() {
         }
         return [];
     };
+    const appendHistoryEntry=entry=>{
+        if(activeTrialSubject){
+            if(!currentSubjectQids.has(entry.questionId))return;
+            const safe={
+                id:String(entry.id||crypto.randomUUID()).slice(0,80),
+                questionId:entry.questionId,
+                action:entry.action==='memorize'?'memorize':'answer',
+                ...(typeof entry.isCorrect==='boolean'?{isCorrect:entry.isCorrect}:{}),
+                ...(typeof entry.source==='string'?{source:entry.source.slice(0,32)}:{}),
+                ...(entry.source==='exam-cram'&&typeof entry.exam==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(entry.exam)?{exam:entry.exam}:{}),
+                ...(typeof entry.objectiveCorrect==='boolean'?{objectiveCorrect:entry.objectiveCorrect}:{}),
+                timestamp:entry.timestamp||new Date().toISOString()
+            };
+            updateTrialProgress(prev=>prev.history?.some(item=>item.id===safe.id)?prev:{...prev,history:[safe,...(prev.history||[])].slice(0,500)});
+            return;
+        }
+        setHistory(prev=>prev.some(item=>item.id===entry.id)?prev:[entry,...prev]);
+    };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);
         if (!isCorrect) wrongGuide.showOnce();
+        if(activeTrialSubject){
+            if(!currentSubjectQids.has(questionId))return;
+            if(masteryEligible&&source!=='smart-learning'&&source!=='exam-cram')recordPractice(trialUser,activeTrialSubject.learningSubject,questionId,isCorrect,!countMastered).catch(error=>console.warn('试用智能学习记录写入失败',error));
+            setAnswerResults(prev=>({...prev,[questionId]:isCorrect?'correct':'wrong'}));
+            updateTrialProgress(prev=>{
+                const answers={...(prev.answers||{}),[questionId]:isCorrect?'right':'wrong'};
+                const wrong=new Set(prev.wrong||[]),mastered=new Set(prev.mastered||[]),correctStreaks={...(prev.correctStreaks||{})};
+                if(isCorrect){
+                    wrong.delete(questionId);
+                    if(masteryEligible&&countMastered){
+                        const nextCount=(correctStreaks[questionId]||0)+1;
+                        correctStreaks[questionId]=nextCount;
+                        if(nextCount>=masterThreshold)mastered.add(questionId);
+                    }
+                }else if(masteryEligible){
+                    wrong.add(questionId);mastered.delete(questionId);delete correctStreaks[questionId];
+                }else{
+                    wrong.add(questionId);
+                }
+                return {...prev,answers,wrong:[...wrong],mastered:[...mastered],correctStreaks};
+            });
+            return;
+        }
         // Source-conflict questions do not feed automatic memory/mastery evidence.
         if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));
@@ -3205,75 +3349,60 @@ function App() {
         if (normalizedSelection.length === 0) return;
         const currentQ = currentQuestion;
         if(!claimQuizAnswer(currentQ))return;
-        // 1. 判定对错
         const correctSet = new Set(normalizeAnswerIndices(currentQ.rawAnswer));
         const userSet = new Set(normalizedSelection);
         const isCorrect = correctSet.size === userSet.size && [...correctSet].every(x => userSet.has(x));
-        const answerText = [...normalizedSelection]
-            .sort((a, b) => a - b)
-            .map(i => String.fromCharCode(65 + i))
-            .join('');
-        // 2. 更新基础交互状态
+        const answerText = [...normalizedSelection].sort((a,b)=>a-b).map(i=>String.fromCharCode(65+i)).join('');
         setIsAnswered(true);
         setSelectedIndices(normalizedSelection);
-        setSelectedByQuestion(prev => ({...prev, [currentQ.id]: normalizedSelection}));
-        setShowExplanation(true); // 💡 这一步会触发我们之前写的 useEffect，自动去加载互动数据
-        // 3. 更新统计数据 (本地 Set 操作)
-        applyResultStats(currentQ.id, isCorrect);
-        // 4. 提交到缓冲区 (由 flushStats 批量发送，不会导致 API 爆炸)
-        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, answerText);
-        // 5. 记录本地历史
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQ.id,
-            ...hanziHistoryRevision(currentQ.id),
+        setSelectedByQuestion(prev=>({...prev,[currentQ.id]:normalizedSelection}));
+        setShowExplanation(true);
+        applyResultStats(currentQ.id,isCorrect);
+        submitQuestionResult(currentQ.id,isCorrect,currentQ.question,currentQ.category,answerText);
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action: 'answer',
-            isCorrect,
+            action:'answer',isCorrect,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText}:{}),
             ...(!isPrivateQuestionId(currentQ.id)&&!isCorrect&&['single','multiple'].includes(currentQ.type)?{wrongOptionTexts:wrongSelectionTexts(currentQ,normalizedSelection)}:{}),
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            timestamp:new Date().toISOString()
+        });
     };
     const submitFillAnswer = ({usedHint = false} = {}) => {
         if (isAnswered) return;
         const currentQ = currentQuestion;
         if (!currentQ) return;
         const blanks = parseFillAnswer(currentQ.options?.[0], currentQ.question);
-        const inputs = blanks.map((_, i) => String(fillInputs[i] || '').trim());
-        if (inputs.every(v => !v)||!claimQuizAnswer(currentQ)) return;
-        const {isCorrect} = gradeFill(inputs, blanks);
-        const answerText = inputs.join('；');
-        setIsAnswered(true);
-        setFillInputs(inputs);
-        setFillInputsByQuestion(prev => ({...prev, [currentQ.id]: inputs}));
-        setSelectedIndices([]);
-        setSelectedByQuestion(prev => ({...prev, [currentQ.id]: []}));
+        const inputs = blanks.map((_,i)=>String(fillInputs[i]||'').trim());
+        if(inputs.every(v=>!v)||!claimQuizAnswer(currentQ))return;
+        const {isCorrect}=gradeFill(inputs,blanks);
+        const answerText=inputs.join('；');
+        setIsAnswered(true);setFillInputs(inputs);
+        setFillInputsByQuestion(prev=>({...prev,[currentQ.id]:inputs}));
+        setSelectedIndices([]);setSelectedByQuestion(prev=>({...prev,[currentQ.id]:[]}));
         setShowExplanation(true);
-        applyResultStats(currentQ.id, isCorrect, {countMastered: !usedHint});
-        submitQuestionResult(currentQ.id, isCorrect, currentQ.question, currentQ.category, 'Unknown');
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQ.id,
-            ...hanziHistoryRevision(currentQ.id),
+        applyResultStats(currentQ.id,isCorrect,{countMastered:!usedHint});
+        submitQuestionResult(currentQ.id,isCorrect,currentQ.question,currentQ.category,'Unknown');
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action: 'answer',
-            isCorrect,
+            action:'answer',isCorrect,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText.slice(0,200)}:{}),
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            timestamp:new Date().toISOString()
+        });
     };
     const handleMemorizeCheck = () => {
         if(completionPendingRef.current||!currentQuestion)return;
-        setMemorizedIds(prev => new Set(prev).add(currentQuestion.id));
-        setHistory(prev => [{
-            id: crypto.randomUUID(),
-            questionId: currentQuestion.id,
-            ...hanziHistoryRevision(currentQuestion.id),
+        if(activeTrialSubject){
+            updateTrialProgress(prev=>({...prev,memorized:[...new Set([...(prev.memorized||[]),currentQuestion.id])]}));
+        }else{
+            setMemorizedIds(prev=>new Set(prev).add(currentQuestion.id));
+        }
+        appendHistoryEntry({
+            id:crypto.randomUUID(),questionId:currentQuestion.id,...hanziHistoryRevision(currentQuestion.id),
             ...(!isPrivateQuestionId(currentQuestion.id)?{questionTitle:currentQuestion.question}:{}),
-            action: 'memorize',
-            timestamp: new Date().toISOString(),
-        }, ...prev]);
+            action:'memorize',timestamp:new Date().toISOString()
+        });
         nextQuestion();
     };
     const startMode = (mode) => {
@@ -3368,7 +3497,7 @@ function App() {
         if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
-        setHistory(prev=>[{id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()},...prev]);
+        appendHistoryEntry({id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()});
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{
@@ -3422,6 +3551,7 @@ function App() {
         }
         runTransition(() => {
             setSelectedSubject(null);
+            setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
             setBankStatus('idle');
             setCurrentMode('dashboard');
@@ -3443,6 +3573,62 @@ function App() {
             ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))
         ]),
     });
+    const startPrivateBankTrial=({bank,bankData,rows,progress,snapshotKey})=>{
+        if(!bank?.bankId||!Array.isArray(rows)||!rows.length||rows.length>30||!snapshotKey)return;
+        const grouped=bankData&&Object.keys(bankData).length?bankData:rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{});
+        const chapterOptions=[...new Map(rows.map(q=>[q.lectureId,{id:q.lectureId,name:q.category||('章节 '+q.lectureId)}])).values()];
+        const subject={
+            ...bank,
+            id:'trial-'+bank.bankId,
+            bankId:bank.bankId,
+            isCustom:true,
+            privateBank:false,
+            trialOnly:true,
+            snapshotKey,
+            learningSubject:'custom_trial_'+bank.bankId+'_'+snapshotKey,
+            questionBank:grouped,
+            lectures:chapterOptions.map(ch=>({id:ch.id,name:ch.name})),
+            questionCount:rows.length,
+            fullQuestionCount:Number(bank.questionCount)||rows.length,
+            trialCount:rows.length
+        };
+        const localProgress=writePrivateBankTrialProgress(bank.bankId,currentUser?.id,progress||readPrivateBankTrialProgress(bank.bankId,currentUser?.id));
+        if(currentUser?.id&&JSON.stringify(readPrivateBankTrialProgress(bank.bankId,currentUser.id))===JSON.stringify(localProgress))writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
+        trialCurrentQuestionIdRef.current=null;
+        setTrialSubject(subject);setTrialProgress(localProgress);setShowTrialUnlock(false);setTrialUnlockContext(null);
+        runTransition(()=>{
+            setSelectedSubject(subject.id);setAllQuestionBank({});setBankStatus('idle');
+            setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setAnswerResults({});
+            setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);
+            setIsAnswered(false);setShowExplanation(false);setSearchKeyword('');setSearchResults([]);
+            setShowSearchResults(false);setIsSearchOpen(false);setViewingRankQuestion(null);
+            setQuizConfig({lectureId:0,count:20,type:'all',filter:'all'});setSearchFilters({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
+        });
+    };
+    const resumeTrialAfterUnlock=(raw,resume)=>{
+        if(!currentUser?.id||!raw?.bankId)return;
+        addPrivateSubject(raw);
+        pendingTrialResumeRef.current={...resume,subjectId:'private-'+raw.bankId,uid:String(currentUser.id)};
+        trialCurrentQuestionIdRef.current=null;
+        setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);
+        setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
+        setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setViewingRankQuestion(null);setSearchResults([]);setShowSearchResults(false);setIsSearchOpen(false);
+        setSelectedSubject('private-'+raw.bankId);
+    };
+    const openTrialUnlock=context=>{
+        if(!activeTrialSubject)return;
+        const supplied=context&&typeof context.mode==='string'?context:{};
+        const mode=supplied.mode||(isSearchOpen&&showSearchResults?'search':currentMode==='smart-learning'?'smart-learning':currentMode==='browse'?'browse':'practice');
+        const fallbackQuestionId=currentMode==='smart-learning'?trialCurrentQuestionIdRef.current:(['quiz','memorize','mistakes','favorites'].includes(currentMode)?questions[currentIndex]?.id:null);
+        const questionId=supplied.questionId??fallbackQuestionId??null;
+        setTrialUnlockContext({
+            ...supplied,
+            mode,
+            questionId,
+            ...(mode==='search'?{keyword:supplied.keyword??searchKeyword,filters:supplied.filters??searchFilters}:{})
+        });
+        setShowTrialUnlock(true);
+    };
     const renderSubjectSelector = () => (
         <>
             <SubjectSelector
@@ -3467,11 +3653,8 @@ function App() {
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
                 onUnlockPrivateBank={addPrivateSubject}
-                onTrialResume={(raw,resume)=>{
-                    if(!currentUser?.id||!raw?.bankId)return;
-                    pendingTrialResumeRef.current={...resume,subjectId:'private-'+raw.bankId,uid:String(currentUser.id)};
-                    setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setSelectedSubject('private-'+raw.bankId);
-                }}
+                onTrialResume={resumeTrialAfterUnlock}
+                onTrialStart={startPrivateBankTrial}
                 currentUser={currentUser}
                 syncStatus={syncStatus}
                 onForceRefresh={handleAppRefresh}
@@ -3529,7 +3712,7 @@ function App() {
                         setShowSearchResults={setShowSearchResults}
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={favoriteIds}
+                        favoriteIds={effectiveFavoriteIds}
                         mobileOnly
                     />
                     <DashboardSearchPanel
@@ -3547,24 +3730,29 @@ function App() {
                         setShowSearchResults={setShowSearchResults}
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={favoriteIds}
+                        favoriteIds={effectiveFavoriteIds}
                         desktopOnly
                     />
+                    {activeTrialSubject&&isSearchOpen&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}
                 </>
             }
             resetModal={
                 <ResetConfirmModal
                     open={showResetModal}
                     currentUser={currentUser}
+                    trialMode={!!activeTrialSubject}
                     onCancel={() => setShowResetModal(false)}
                     onConfirm={performReset}
                 />
             }
         >
             <DashboardMainContentShell>
+                    {activeTrialSubject&&<section className="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+                        <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white">免费试用</span><strong className="text-sm text-indigo-950 dark:text-indigo-100">当前体验 {activeTrialSubject.trialCount} 道固定试用题</strong></div><p className="mt-1 text-xs leading-relaxed text-indigo-800/80 dark:text-indigo-200/80">完整题库共 {activeTrialSubject.fullQuestionCount} 道；搜索、学习、错题和速览均只在试用题范围内运行。试用进度保存在本机，解锁后可迁移。</p></div>
+                        <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>openTrialUnlock({mode:'dashboard'})} className="min-h-9 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">解锁完整题库</button><button type="button" onClick={switchSubject} className="min-h-9 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200">退出试用</button></div>
+                    </section>}
                     <div className="flex flex-col gap-3 lg:col-span-12">
-                    <ExamUpdateReminder />
-                    <CloudSyncNotice user={currentUser} />
+                    {!activeTrialSubject&&<><ExamUpdateReminder /><CloudSyncNotice user={currentUser}/></>}
                     {selectedSubject === 'cql-hanzi' && (
                         <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
                             <div className="flex items-start gap-3">
@@ -3707,7 +3895,7 @@ function App() {
                                     </button>
                                 ))}
                             </div>
-                            {bankStatus === 'ready' && (
+                            {bankStatus === 'ready' && !activeTrialSubject && (
                                 <div className="mt-4 text-center">
                                     <button type="button" onClick={forceUpdateBank} className="rounded-lg px-2 py-1 text-[13px] text-slate-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">发现题库旧?
                                         点击强制更新缓存
@@ -3901,6 +4089,7 @@ function App() {
                         total={questions.length}
                         onExit={exitToDashboard}
                     />
+                    {activeTrialSubject&&<div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                         className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
@@ -3914,11 +4103,11 @@ function App() {
                                     isAnswered={isAnswered}
                                     selectedIndices={selectedIndices}
                                     fillInputs={fillInputs}
-                                    isFavorited={favoriteIds.has(currentQ.id)}
+                                    isFavorited={effectiveFavoriteIds.has(currentQ.id)}
                                     onToggleFavorite={() => toggleFavorite(currentQ.id)}
-                                    isMastered={currentQ.masteryEligible === false ? false : masteredIds.has(currentQ.id)}
+                                    isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(currentQ.id)}
                                     onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
-                                    correctStreak={currentQ.masteryEligible === false ? 0 : (correctStreaks[currentQ.id] || 0)}
+                                    correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
                                     masterThreshold={masterThreshold}
                                     onOptionClick={handleOptionClick}
                                     onSubmit={submitAnswer}
@@ -3928,7 +4117,7 @@ function App() {
                                         return n;
                                     })}
                                     onFillSubmit={submitFillAnswer}
-                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={brushedIds} favoriteIds={favoriteIds} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
+                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
                                 />
                                 <QuizNavControls
                                     currentIndex={currentIndex}
@@ -3969,7 +4158,7 @@ function App() {
     // --- 登录界面 (适配 Cloudflare API) ---
     const renderLoginScreen = () => (
         <LoginScreen
-            brushedCount={[...brushedIds].filter(activeHanziId).length}
+            brushedCount={[...effectiveBrushedIds].filter(activeHanziId).length}
             username={username}
             password={password}
             authLoading={authLoading}
@@ -3986,6 +4175,12 @@ function App() {
                     if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
                     lastHeartbeatAtRef.current = Date.now();
                     loginProgressRef.current=res.privacy?.cloudSync?{uid:res.user.id,progress:res.initialProgress||{}}:null;
+                    if(activeTrialSubject){
+                        const merged=mergeBoundTrialProgress(trialProgress,readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id),trialProgress?.fingerprints||{});
+                        const saved=writePrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id,merged);
+                        setTrialProgress(saved);if(JSON.stringify(readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id))===JSON.stringify(saved))writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+                        setShowTrialUnlock(true);
+                    }
                     setCurrentUser(res.user);
                     if (res.onlineCount !== undefined) {
                         setOnlineCount(res.onlineCount);
@@ -4007,9 +4202,9 @@ function App() {
         <QuestionDetailModal
             viewingRankQuestion={viewingRankQuestion}
             onClose={() => setViewingRankQuestion(null)}
-            isFavorited={viewingRankQuestion ? favoriteIds.has(viewingRankQuestion.id) : false}
+            isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
             onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? masteredIds.has(viewingRankQuestion.id) : false}
+            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
             onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
         />
     );
@@ -4093,7 +4288,7 @@ function App() {
         );
     };
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
-    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&currentQuestion&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
+    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
     if(!hydrated)return hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
@@ -4111,14 +4306,51 @@ function App() {
         {!currentUser && showLoginScreen ? renderLoginScreen() : !selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
             {currentMode === 'dashboard' && renderDashboard()}
-            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning onInitialQuestionHandled={()=>setTrialLearningResume(null)} initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null} key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} bank={allQuestionBank} privateBankSummary={activePrivateBankSummary} privateBankProvider={activePrivateBankProvider} user={currentUser} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} chapterOptions={getSubjectChapterOptions(currentSubject)} onAttempt={handleLearningAttempt} attemptHistory={currentHistory} onBack={() => setCurrentMode('dashboard')} />}
+            {currentMode === 'smart-learning' && selectedSubject && <SmartLearning
+                onInitialQuestionHandled={()=>setTrialLearningResume(null)}
+                initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null}
+                key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
+                subject={activeTrialSubject?activeTrialSubject.learningSubject:selectedSubject}
+                subjectName={activeTrialSubject?activeTrialSubject.name+' · 免费试用':(currentSubject?.name||selectedSubject)}
+                bank={allQuestionBank}
+                privateBankSummary={activePrivateBankSummary}
+                privateBankProvider={activePrivateBankProvider}
+                user={activeTrialSubject?trialUser:currentUser}
+                wrongIds={effectiveWrongIds}
+                masteredIds={effectiveMasteredIds}
+                brushedIds={effectiveBrushedIds}
+                favoriteIds={effectiveFavoriteIds}
+                onToggleFavorite={toggleFavorite}
+                chapterOptions={getSubjectChapterOptions(currentSubject)}
+                onAttempt={handleLearningAttempt}
+                attemptHistory={currentHistory}
+                trialMode={!!activeTrialSubject}
+                onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined}
+                onTrialQuestion={id=>{trialCurrentQuestionIdRef.current=id;}}
+                onBack={() => setCurrentMode('dashboard')}
+            />}
             {currentMode === 'browse' && selectedSubject && (activePrivateBankProvider
-                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
-                : <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} favoriteIds={favoriteIds} wrongIds={wrongIds} masteredIds={masteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />)}
+                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
+                : <div className="flex h-full min-h-0 flex-col">
+                    {activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
+                    <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={activeTrialSubject?trialUser:currentUser} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
+                </div>)}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}
             {renderSubjectSelectionModal()}
+            {activeTrialSubject&&showTrialUnlock&&<PrivateBankTrial
+                key={'unlock-'+activeTrialSubject.bankId}
+                bank={{...activeTrialSubject,id:'private-'+activeTrialSubject.bankId,privateBank:true,questionCount:activeTrialSubject.fullQuestionCount,trialEnabled:true,trialCount:activeTrialSubject.trialCount}}
+                currentUser={currentUser}
+                onRequireLogin={()=>setShowLoginScreen(true)}
+                onClose={()=>setShowTrialUnlock(false)}
+                onUnlock={resumeTrialAfterUnlock}
+                unlockOnly
+                initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
+                initialProgress={trialProgress}
+                initialContext={trialUnlockContext}
+            />}
             <AutoMasterNoticeToast
                 notice={autoMasterNotice}
                 onDismiss={() => setAutoMasterNotice(null)}

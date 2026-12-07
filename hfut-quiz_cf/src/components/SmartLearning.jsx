@@ -220,7 +220,7 @@ export default function SmartLearning({subject,subjectName,bank,privateBankSumma
   },[privateBankProvider,displayQuestionId]);
   const q=task&&(privateBankProvider?(task.id===displayQuestionId?privateDisplayQuestion:null):map.get(task.id));
   const canResume=validDraft(draft,ids,state.cards,state.plan);
-  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!!(active&&(q||inspectId||(historyIndex!==null&&(history[historyIndex]?.q||privateDisplayQuestion))))});
+  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!trialMode&&!!(active&&(q||inspectId||(historyIndex!==null&&(history[historyIndex]?.q||privateDisplayQuestion))))});
 
   useEffect(()=>{if(task&&draft&&(!validDraft(draft,ids,state.cards,state.plan))&&!busy){draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);}},[task,draft,ids,state,busy,user,subject]);
   useEffect(()=>{if(task)scrollRef.current?.scrollTo({top:0});},[task]);
@@ -843,7 +843,7 @@ function SmartLearningSession({
   const roundComplete=!cram&&!canEarlyRecall&&!waitingToday&&!shortToday;
 
   return (
-    <div data-wide-study="learning" className={(trialMode?'h-full min-h-0':'h-[100dvh]')+' flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900'}>
+    <div data-wide-study="learning" className={'h-[100dvh]'+' flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900'}>
       {/* Desktop sidebar matching QuizSidebar */}
       <aside data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800 shrink-0 min-h-0 overflow-hidden">
         <div className="shrink-0 p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">

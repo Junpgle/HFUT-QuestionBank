@@ -36,7 +36,7 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,privateBank
   const guard=useRef(false);
   const q=privateBankProvider?privateQuestion:questions.get(qid);
   const metrics=useMemo(()=>summarizeCram(ids,attempts),[ids,attempts]);
-  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!!q});
+  useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!trialMode&&!!q});
   useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&document.hasFocus())setElapsed(n=>n+1);},1000);return()=>clearInterval(timer);},[]);
   useEffect(()=>{
     if(qid&&!questions.has(qid)){setQid(nextCramQuestion(ids,attempts,{wrongIds,masteredIds,brushedIds}));setAnswer({});setSequence(n=>n+1);}

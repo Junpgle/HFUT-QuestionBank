@@ -1,35 +1,66 @@
-// 题库收藏：影响题库广场排序和首页已添加题库的先后顺序，不涉及后端与学习记录。
+// 首页题库收藏仅保存在本机；收藏顺序与学习记录相互独立。
 export const SUBJECT_FAVORITES_KEY = 'hf_subject_favorites';
 
-export function readSubjectFavorites(storage = globalThis.localStorage) {
+function normalizeFavorites(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    return value.filter(id => {
+        if (typeof id !== 'string' || !id.trim() || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+    });
+}
+
+function defaultStorage() {
+    try { return globalThis.localStorage; }
+    catch { return null; }
+}
+
+export function readSubjectFavorites(storage = defaultStorage()) {
     try {
-        const value = JSON.parse(storage?.getItem(SUBJECT_FAVORITES_KEY) || '[]');
-        return Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id))] : [];
+        const raw = storage?.getItem(SUBJECT_FAVORITES_KEY);
+        return raw ? normalizeFavorites(JSON.parse(raw)) : [];
     } catch { return []; }
 }
 
-export function writeSubjectFavorites(ids, storage = globalThis.localStorage) {
-    const next = [...new Set(ids.filter(id => typeof id === 'string' && id))];
-    try { storage?.setItem(SUBJECT_FAVORITES_KEY, JSON.stringify(next)); } catch { /* 存储不可用时只保留内存状态 */ }
+export function writeSubjectFavorites(ids, storage = defaultStorage()) {
+    const next = normalizeFavorites(ids);
+    try { storage?.setItem(SUBJECT_FAVORITES_KEY, JSON.stringify(next)); }
+    catch { /* 存储不可用时仍返回当前会话中的收藏结果。 */ }
     return next;
 }
 
-export function toggleSubjectFavorite(ids, id, storage = globalThis.localStorage) {
-    return writeSubjectFavorites(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id], storage);
+export function toggleSubjectFavorite(ids, id, storage = defaultStorage()) {
+    const current = normalizeFavorites(ids);
+    if (typeof id !== 'string' || !id.trim()) return current;
+    const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id];
+    return writeSubjectFavorites(next, storage);
 }
 
-// 首页默认排序：收藏的题库在前（后收藏的在前），其次按最近刷题时间，其余保持原顺序。
-export function sortHomeSubjects(list, favorites) {
-    const favoriteIndex = new Map(favorites.map((id, index) => [id, index]));
-    return [...list].sort((a, b) => {
-        const fa = favoriteIndex.get(a.id), fb = favoriteIndex.get(b.id);
-        if (fa !== undefined || fb !== undefined) {
-            if (fa === undefined) return 1;
-            if (fb === undefined) return -1;
-            return fb - fa;
+// 首页默认排序：收藏在前（后收藏的在前），其次按最近刷题时间，其余保持原顺序。
+export function sortHomeSubjects(list, favorites = []) {
+    if (!Array.isArray(list)) return [];
+    const favoriteIndex = new Map(normalizeFavorites(favorites).map((id, index) => [id, index]));
+    return list.map((subject, index) => {
+        const parsed = Date.parse(subject?.lastBrushedTime);
+        return {
+            subject,
+            index,
+            favoriteIndex: favoriteIndex.get(subject?.id),
+            lastBrushed: Number.isFinite(parsed) ? parsed : null,
+        };
+    }).sort((a, b) => {
+        const aFavorite = a.favoriteIndex !== undefined;
+        const bFavorite = b.favoriteIndex !== undefined;
+        if (aFavorite !== bFavorite) return aFavorite ? -1 : 1;
+        if (aFavorite && bFavorite && a.favoriteIndex !== b.favoriteIndex) {
+            return b.favoriteIndex - a.favoriteIndex;
         }
-        const ta = a.lastBrushedTime ? new Date(a.lastBrushedTime).getTime() : 0;
-        const tb = b.lastBrushedTime ? new Date(b.lastBrushedTime).getTime() : 0;
-        return tb - ta;
-    });
+        if (a.lastBrushed !== b.lastBrushed) {
+            if (a.lastBrushed === null) return 1;
+            if (b.lastBrushed === null) return -1;
+            return b.lastBrushed - a.lastBrushed;
+        }
+        return a.index - b.index;
+    }).map(item => item.subject);
 }

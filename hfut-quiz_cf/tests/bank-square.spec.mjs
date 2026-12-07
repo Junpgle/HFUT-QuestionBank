@@ -87,33 +87,37 @@ test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌�
     expect(mobile.toolsRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
 });
-test('内置题库直接铺在首页，搜索与标签筛选可用，收藏的排在最前', async ({page}) => {
-    await page.setViewportSize({width:390,height:640});
-    // 未登录访问根路径会被分流到介绍页，这里用已登录态验证题库页本身。
+test('题库广场支持搜索筛选与添加到首页，添加结果在首页持久保留', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
-    const list = page.getByTestId('home-square-panel');
-    await expect(list).toBeVisible();
-    // 不再跳转到单独页面：仍停留在首页，内置题库直接铺开。
-    expect(new URL(page.url()).hash).toBe('#/');
-    // 卡片带 role=button，按结构定位更稳。
-    const cards = list.locator('article');
-    await expect(cards.first()).toBeVisible();
-    const tag = list.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
+
+    const homeCards=page.locator('[data-home-grid] > [role="button"]');
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    const initialCount=await homeCards.count();
+
+    // 内置题库不再通过收藏管理：首页只展示用户明确添加的题库。
+    await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
+    const tag=page.getByRole('group',{name:'标签筛选'}).getByRole('button',{name:'慕课',exact:true});
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed','true');
-    await expect(cards).toHaveCount(3);
-    // 收藏后排在列表最前。
-    const articles = cards;
-    const lastName = await articles.last().locator('h3').innerText();
-    await articles.last().getByRole('button',{name:/^收藏：/}).click();
-    await expect(cards.first().locator('h3')).toHaveText(lastName);
-    await expect(cards.first().getByRole('button',{name:/^取消收藏：/})).toHaveAttribute('aria-pressed','true');
+
+    const addButton=page.getByRole('button',{name:/^添加到首页：/}).first();
+    await expect(addButton).toBeVisible();
+    const addedLabel=await addButton.getAttribute('aria-label');
+    await addButton.click();
+    await expect(page.getByRole('button',{name:addedLabel.replace('添加到首页：','移出首页：')})).toBeVisible();
+
+    // 返回首页后，题库卡片数量增加；刷新后仍然保留。
+    await page.getByRole('button',{name:'返回首页',exact:true}).click();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(homeCards).toHaveCount(initialCount+1);
     await page.reload();
-    await expect(page.getByTestId('home-square-panel').locator('article').first().locator('h3')).toHaveText(lastName);
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(homeCards).toHaveCount(initialCount+1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
-
 
 test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', async ({page}) => {
     await page.setViewportSize({width:390,height:640});
@@ -166,7 +170,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const root = page.locator('#root');
-    await expect(page.getByTestId('home-square-panel')).toBeVisible();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
     const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
         for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
             document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');

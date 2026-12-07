@@ -33,28 +33,51 @@ export function normalizePrivateBankMetadata(raw){
   };
 }
 
-export function preparePrivateBankUpload(source,bankId){
-  if(!source||typeof source!=='object'||!Array.isArray(source.lectures)||!Array.isArray(source.questions)||!source.questions.length)throw Error('JSON 须包含章节和非空题目数组');
-  const name=String(source.name||'').trim();
+export function preparePrivateBankUpload(source,bankId,fallbackName=''){
+  if(!source||typeof source!=='object'||Array.isArray(source)||!Array.isArray(source.questions)||!source.questions.length)throw Error('JSON 须包含非空题目数组');
+  if(source.lectures!=null&&!Array.isArray(source.lectures))throw Error('章节字段必须是数组');
+  const name=String(source.name||fallbackName||'').trim();
   const category=String(source.category||'其他').trim();
   if(!name||name.length>100||category.length>60)throw Error('题库名称或分类不合法');
-  if(source.lectures.length>100||source.questions.length>10000)throw Error('章节最多 100 个，题目最多 10000 道');
+  const sourceLectures=Array.isArray(source.lectures)?source.lectures:[];
+  if(sourceLectures.length>100||source.questions.length>10000)throw Error('章节最多 100 个，题目最多 10000 道');
   const chapterMap=new Map();
-  for(const raw of source.lectures){
-    const id=Number(raw?.id),chapterName=String(raw?.name||'').trim();
-    if(!Number.isSafeInteger(id)||id<=0||!chapterName||chapterName.length>120||chapterMap.has(id))throw Error('章节 ID 或名称无效、重复');
-    chapterMap.set(id,chapterName);
+  const chapterIdByName=new Map();
+  if(sourceLectures.length){
+    for(const raw of sourceLectures){
+      const id=Number(raw?.id),chapterName=String(raw?.name||'').trim();
+      if(!Number.isSafeInteger(id)||id<=0||!chapterName||chapterName.length>120||chapterMap.has(id))throw Error('章节 ID 或名称无效、重复');
+      chapterMap.set(id,chapterName);
+    }
+  }else{
+    for(const raw of source.questions){
+      const rawLectureId=Number(raw?.lectureId);
+      const chapterName=String(raw?.category||'').trim()||(Number.isSafeInteger(rawLectureId)&&rawLectureId>0?'章节'+rawLectureId:'全部题目');
+      if(!chapterIdByName.has(chapterName)){
+        const id=chapterIdByName.size+1;
+        chapterIdByName.set(chapterName,id);
+        chapterMap.set(id,chapterName);
+      }
+    }
   }
   if(!chapterMap.size)throw Error('至少需要一个章节');
+  if(chapterMap.size>100)throw Error('章节最多 100 个');
   const usedIds=new Set();
   const questions=source.questions.map((raw,index)=>{
-    if(!raw||typeof raw!=='object')throw Error('第 '+(index+1)+' 题不是有效对象');
-    let lectureId=Number(raw.lectureId);
-    if(!Number.isSafeInteger(lectureId)||!chapterMap.has(lectureId)){
-      const byName=[...chapterMap.entries()].find(([,chapterName])=>chapterName===String(raw.category||'').trim());
-      if(byName)lectureId=byName[0];
-      else if(chapterMap.size===1)lectureId=chapterMap.keys().next().value;
-      else throw Error('第 '+(index+1)+' 题缺少有效章节编号，且无法按章节名称匹配');
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('第 '+(index+1)+' 题不是有效对象');
+    let lectureId;
+    if(!sourceLectures.length){
+      const rawLectureId=Number(raw.lectureId);
+      const chapterName=String(raw.category||'').trim()||(Number.isSafeInteger(rawLectureId)&&rawLectureId>0?'章节'+rawLectureId:'全部题目');
+      lectureId=chapterIdByName.get(chapterName);
+    }else{
+      lectureId=Number(raw.lectureId);
+      if(!Number.isSafeInteger(lectureId)||!chapterMap.has(lectureId)){
+        const byName=[...chapterMap.entries()].find(([,chapterName])=>chapterName===String(raw.category||'').trim());
+        if(byName)lectureId=byName[0];
+        else if(chapterMap.size===1)lectureId=chapterMap.keys().next().value;
+        else throw Error('第 '+(index+1)+' 题缺少有效章节编号，且无法按章节名称匹配');
+      }
     }
     const prefix='PRV-'+bankId+'-Q';
     const providedId=String(raw.id||'');
@@ -87,7 +110,6 @@ export function preparePrivateBankUpload(source,bankId){
     payload:{schemaVersion:1,lectures,questions}
   };
 }
-
 export function parsePrivateBank(payload,subject){
   const meta=normalizePrivateBankMetadata(subject);
   if(!meta||!payload||payload.schemaVersion!==1||!Array.isArray(payload.lectures)||payload.lectures.length>100||!Array.isArray(payload.questions)||!payload.questions.length||payload.questions.length>10000)throw Error('私有题库格式不正确');

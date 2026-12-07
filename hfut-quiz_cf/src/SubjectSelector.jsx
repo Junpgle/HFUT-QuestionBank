@@ -15,7 +15,6 @@ import { BankSquare } from './components/BankSquare.jsx';
 import { BankContribution } from './components/BankContribution.jsx';
 import { PrivateBankManager } from './components/PrivateBankManager.jsx';
 import { isMyBank, readBankChoices, writeBankChoice } from './utils/myBanks.js';
-import { readSubjectFavorites, toggleSubjectFavorite, sortHomeSubjects } from './utils/subjectFavorites.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
@@ -88,9 +87,6 @@ export const SubjectSelector = ({
         setShowUploadModal(false);
     };
     const [bankChoices, setBankChoices] = useState(() => readBankChoices(currentUser?.id));
-    // 收藏的题库排在首页最前；只保存在本机，不影响学习记录。
-    const [favorites, setFavorites] = useState(() => readSubjectFavorites());
-    const toggleFavorite = (id) => setFavorites(current => toggleSubjectFavorite(current, id));
     const changeBank = (id, added) => {
         if (isGuest) { onRequireLogin(); return; }
         const next = writeBankChoice(bankChoices, id, added);
@@ -276,11 +272,15 @@ export const SubjectSelector = ({
                 return indexA - indexB;
             });
         } else {
-            // 默认顺序：收藏的题库在前，其次最近刷过题的，未刷过的保持预设相对顺序。
-            list = sortHomeSubjects(list, favorites);
+            // 默认按最近刷题时间排序；从未刷过的题库保持原始顺序。
+            list = [...list].sort((a, b) => {
+                const timeA = a.lastBrushedTime ? new Date(a.lastBrushedTime).getTime() : 0;
+                const timeB = b.lastBrushedTime ? new Date(b.lastBrushedTime).getTime() : 0;
+                return timeB - timeA;
+            });
         }
         return list;
-    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest, favorites]);
+    }, [allSubjects, overrides, sortOrder, bankChoices, isGuest]);
 
     // 恢复首页原有的手动排序能力；排序仅保存在本机，不影响学习记录。
     const handleMoveSubject = (id, direction) => {
@@ -295,7 +295,7 @@ export const SubjectSelector = ({
     };
 
     const handleResetCustomization = () => {
-        if (!window.confirm('确定要重置所有题库的分类、名称和排序吗？收藏与学习记录不会受到影响。')) return;
+        if (!window.confirm('确定要重置所有题库的分类、名称和排序吗？学习记录不会受到影响。')) return;
         runLocalTransition(() => {
             setOverrides({});
             setSortOrder([]);
@@ -330,7 +330,7 @@ export const SubjectSelector = ({
     const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
 
     // 独立路由的公开题库广场。
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} favoriteIds={favorites} onToggleFavorite={toggleFavorite} />;
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     return (
         <>

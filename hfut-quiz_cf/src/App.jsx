@@ -130,7 +130,7 @@ import {
 const sanitizePrivateHistoryEntry=item=>{
     if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
     const safe={};
-    for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    for(const key of ['id','questionId','timestamp','action','isCorrect','countMastered','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
     const answerRevisionVersion=Number(item.answerRevisionVersion);
     if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
     return safe;
@@ -1451,14 +1451,18 @@ function App({active=true}) {
                 return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
             });
             const answeredAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='answer').map(item=>item.questionId));
+            const masteryEvidenceAfterCorrection=new Set(historyAfterRevision
+                .filter(item=>item.action==='answer'&&item.countMastered!==false)
+                .map(item=>item.questionId));
             const memorizedAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='memorize').map(item=>item.questionId));
-            const resetAnswerIds=new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id)));
+            const resetWrongIds=new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id)));
+            const resetMasteryIds=new Set([...candidateIds].filter(id=>!masteryEvidenceAfterCorrection.has(id)));
             const resetMemorizedIds=new Set([...candidateIds].filter(id=>!memorizedAfterCorrection.has(id)));
             const keepUnchanged=ids=>previous=>new Set([...previous].filter(id=>!ids.has(id)));
-            if(resetAnswerIds.size){
-                setWrongIds(keepUnchanged(resetAnswerIds));
-                setMasteredIds(keepUnchanged(resetAnswerIds));
-                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!resetAnswerIds.has(id))));
+            if(resetWrongIds.size)setWrongIds(keepUnchanged(resetWrongIds));
+            if(resetMasteryIds.size){
+                setMasteredIds(keepUnchanged(resetMasteryIds));
+                setCorrectStreaks(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>!resetMasteryIds.has(id))));
             }
             if(resetMemorizedIds.size)setMemorizedIds(keepUnchanged(resetMemorizedIds));
             await safeSet(storageKey,version);
@@ -2815,7 +2819,7 @@ function App({active=true}) {
             id:attempt.attemptId,questionId:attempt.questionId,
             ...(!isPrivateQuestionId(attempt.questionId)?{questionTitle:attempt.questionTitle}:{}),
             ...hanziHistoryRevision(attempt.questionId),
-            action:'answer',source,isCorrect:attempt.personalCorrect,
+            action:'answer',source,isCorrect:attempt.personalCorrect,countMastered:attempt.countMastered!==false,
             ...((activeTrialSubject||!isPrivateQuestionId(attempt.questionId))&&source==='exam-cram'?{exam:attempt.exam}:{}),
             objectiveCorrect:attempt.objective?attempt.isCorrect:undefined,
             ...(!isPrivateQuestionId(attempt.questionId)?{userAnswer:attempt.userAnswer}:{}),
@@ -3479,7 +3483,8 @@ function App({active=true}) {
         let safeEntry=entry;
         if(isPrivateQuestionId(entry.questionId)){
             const revision=activePrivateBankSummary?.questions?.find(question=>question.id===entry.questionId)?.answerChangedAtVersion;
-            if(Number.isSafeInteger(Number(revision))&&Number(revision)>0)safeEntry={...entry,answerRevisionVersion:Number(revision)};
+            if(Number.isSafeInteger(Number(revision))&&Number(revision)>0)safeEntry={...safeEntry,answerRevisionVersion:Number(revision)};
+            if(entry.action==='answer'&&typeof safeEntry.countMastered!=='boolean')safeEntry={...safeEntry,countMastered:true};
         }
         setHistory(prev=>prev.some(item=>item.id===safeEntry.id)?prev:[safeEntry,...prev]);
     };
@@ -3598,7 +3603,7 @@ function App({active=true}) {
         appendHistoryEntry({
             id:crypto.randomUUID(),questionId:currentQ.id,...hanziHistoryRevision(currentQ.id),
             ...(!isPrivateQuestionId(currentQ.id)?{questionTitle:currentQ.question}:{}),
-            action:'answer',isCorrect,
+            action:'answer',isCorrect,countMastered:!usedHint,
             ...(!isPrivateQuestionId(currentQ.id)?{userAnswer:answerText.slice(0,200)}:{}),
             timestamp:new Date().toISOString()
         });

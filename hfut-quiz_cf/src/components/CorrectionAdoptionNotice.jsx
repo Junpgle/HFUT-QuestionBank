@@ -39,7 +39,7 @@ export function CorrectionAdoptionNotice({user}){
   setResult({uid,ids:[]});
  };
  if(!ids.length)return null;
- return <section role="status" aria-labelledby="correction-adopted-title" className="w-full min-w-0 flex-1 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-left dark:border-emerald-900/60 dark:bg-emerald-950/30">
+ return <section role="status" aria-labelledby="correction-adopted-title" className="w-full min-w-0 xl:flex-1 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-left dark:border-emerald-900/60 dark:bg-emerald-950/30">
   <div className="flex items-start gap-2.5">
    <CheckCircle2 size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"/>
    <div className="min-w-0 flex-1 space-y-1.5">

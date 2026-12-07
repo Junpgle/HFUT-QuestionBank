@@ -5,7 +5,7 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
-import {privateBankAnswerChangedQuestionIds} from './utils/privateBankQuestionIdentity.js';
+import {getPrivateBankAnswerRevisionResets} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -1442,22 +1442,11 @@ function App({active=true}) {
             const storageKey='private_bank_answer_revision_seen_v1:'+uid+':'+bankId;
             const seenVersion=Math.max(1,Number(await safeGet(storageKey,1))||1);
             if(cancelled)return;
-            const candidateIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
-            const questionsById=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));
-            const historyAfterRevision=(Array.isArray(history)?history:[]).filter(item=>{
-                if(!item||!['answer','memorize'].includes(item.action)||typeof item.questionId!=='string')return false;
-                const requiredVersion=Number(questionsById.get(item.questionId)?.answerChangedAtVersion||1);
-                const recordedVersion=Number(item.answerRevisionVersion);
-                return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
-            });
-            const answeredAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='answer').map(item=>item.questionId));
-            const masteryEvidenceAfterCorrection=new Set(historyAfterRevision
-                .filter(item=>item.action==='answer'&&item.countMastered!==false)
-                .map(item=>item.questionId));
-            const memorizedAfterCorrection=new Set(historyAfterRevision.filter(item=>item.action==='memorize').map(item=>item.questionId));
-            const resetWrongIds=new Set([...candidateIds].filter(id=>!answeredAfterCorrection.has(id)));
-            const resetMasteryIds=new Set([...candidateIds].filter(id=>questionsById.get(id)?.masteryEligible===false||!masteryEvidenceAfterCorrection.has(id)));
-            const resetMemorizedIds=new Set([...candidateIds].filter(id=>!memorizedAfterCorrection.has(id)));
+            const {resetWrongIds,resetMasteryIds,resetMemorizedIds}=getPrivateBankAnswerRevisionResets(
+                activePrivateBankSummary.questions,
+                history,
+                seenVersion
+            );
             const keepUnchanged=ids=>previous=>new Set([...previous].filter(id=>!ids.has(id)));
             if(resetWrongIds.size)setWrongIds(keepUnchanged(resetWrongIds));
             if(resetMasteryIds.size){

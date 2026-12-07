@@ -83,6 +83,7 @@ test('cached v3 consent is invalidated by v4 and forces online re-confirmation',
  await expect(page).toHaveURL(/reason=privacy/);
  await page.getByRole('button',{name:'查看并管理授权'}).click();
  const dialog=page.getByRole('dialog');
+ await dialog.getByRole('radio',{name:/仅本地学习/}).check();
  await expect(dialog.getByRole('checkbox').nth(2)).not.toBeChecked();
 });
 

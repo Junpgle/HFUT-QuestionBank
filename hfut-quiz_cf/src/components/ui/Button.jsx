@@ -35,7 +35,7 @@ const THEME_OPTIONS = [
 ];
 
 // 主题菜单：触发按钮显示当前主题的图标与名称，展开后选择模式，当前模式打勾。
-export function ThemeToggleButton({ mode, onChange }) {
+export function ThemeToggleButton({ mode, onChange, compact = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -68,11 +68,13 @@ export function ThemeToggleButton({ mode, onChange }) {
         title={`主题：${current.label}`}
         onClick={() => setOpen(value => !value)}
         className={cn(
-          'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
+          compact
+            ? 'qb-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm outline-none transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300'
+            : 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
           open ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
         )}
       >
-        <CurrentIcon size={18} aria-hidden="true" />
+        <CurrentIcon size={compact ? 16 : 18} aria-hidden="true" />
         <span className="sr-only">{current.label}</span>
       </button>
       {open && (

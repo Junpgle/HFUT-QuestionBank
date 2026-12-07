@@ -986,7 +986,8 @@ function App({active=true}) {
                 if(String(api.getCurrentUser()?.id)!==String(uid))return;
                 const batch=items.slice(offset,offset+100);
                 try{
-                    const response=await api.submitPrivateBankStats(bankId,batch,keepalive?{keepalive:true}:{});
+                    const payload=batch.map(({attemptId,questionId,isCorrect,statsEpoch})=>({attemptId,questionId,isCorrect,statsEpoch}));
+                    const response=await api.submitPrivateBankStats(bankId,payload,keepalive?{keepalive:true}:{});
                     if(!response?.success||!Array.isArray(response.statsAck))throw Error('私有题库统计未获服务器确认');
                     const ack=response.statsAck.filter(id=>batch.some(item=>item.attemptId===id));
                     if(ack.length){

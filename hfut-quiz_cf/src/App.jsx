@@ -1412,8 +1412,14 @@ function App() {
     useEffect(() => {
         if (!selectedSubject) return;
         let cancelled=false;
-        const subject = getSubjectById(allSubjects, selectedSubject);
-        if (!subject || (subject.privateBank && !currentUser?.id)) return;
+        const subject = trialSubject?.id===selectedSubject?trialSubject:getSubjectById(allSubjects, selectedSubject);
+        if (!subject || (subject.privateBank && !currentUser?.id && !subject.trialOnly)) return;
+        if(subject.trialOnly){
+            setBankStatus('loading');setBankProgress('正在准备固定试用题…');setBankPercent(55);setBankProgressIndeterminate(true);
+            setAllQuestionBank(subject.questionBank||{});
+            setErrorMsg(null);setBankStatus('ready');setBankProgress('固定试用题已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
+            return ()=>{cancelled=true;};
+        }
         const cacheKey = subject.privateBank ? null : getBankCacheKey(selectedSubject);
         const cacheVerKey = subject.privateBank ? null : getBankCacheVersionKey(selectedSubject);
         const isValidBank = (bank) => {
@@ -1721,7 +1727,7 @@ function App() {
         };
         loadBankData();
         return ()=>{cancelled=true;};
-    }, [selectedSubject, currentUser?.id]);
+    }, [selectedSubject, currentUser?.id, trialSubject]);
     // 消息提示清除
     useEffect(() => {
         if (syncMsg) {

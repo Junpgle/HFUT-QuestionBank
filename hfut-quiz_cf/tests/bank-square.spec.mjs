@@ -179,7 +179,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await applyInsets(59,0,34,0);
     await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
-    await expect(page.getByTestId('home-square-panel')).toBeVisible();
+    await expect(page.locator('[data-home-grid]')).toBeVisible();
     await page.setViewportSize({width:844,height:390});
     await applyInsets(0,59,21,59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);

@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {LockKeyhole,X} from 'lucide-react';
 import {api} from '../api.js';
 import {parsePrivateBank} from '../utils/privateBanks.js';
-import {readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,trialFingerprints} from '../utils/privateBankTrialProgress.js';
+import {readPrivateBankTrialProgress,writePrivateBankTrialProgress,trialFingerprints,mergeBoundTrialProgress,trialSnapshotKey} from '../utils/privateBankTrialProgress.js';
 
 const primary='inline-flex min-h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50';
 const field='min-w-0 flex-1 rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-indigo-400 dark:border-slate-700';
@@ -12,23 +12,15 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
   const [rows,setRows]=useState(()=>Array.isArray(initialRows)?initialRows:[]);
   const [loading,setLoading]=useState(false),[error,setError]=useState('');
   const [code,setCode]=useState(''),[redeeming,setRedeeming]=useState(false);
-  const [progress]=useState(()=>{
-    if(initialProgress)return initialProgress;
+  const readProgress=(fingerprints)=>{
     const guest=readPrivateBankTrialProgress(bank.bankId,null);
-    if(!uid)return guest;
+    if(!uid)return mergeBoundTrialProgress(guest,null,fingerprints||guest.fingerprints);
     const own=readPrivateBankTrialProgress(bank.bankId,uid);
-    const answers={...guest.answers,...own.answers},answeredOwn=new Set(Object.keys(own.answers||{}));
-    const historyById=new Map([...(guest.history||[]),...(own.history||[])].filter(item=>item?.id).map(item=>[item.id,item]));
-    return {
-      ...guest,...own,answers,
-      wrong:[...new Set([...(guest.wrong||[]).filter(id=>!answeredOwn.has(id)),...(own.wrong||[])])],
-      favorites:[...new Set([...(guest.favorites||[]),...(own.favorites||[])])],
-      mastered:[...new Set([...(guest.mastered||[]),...(own.mastered||[])])],
-      memorized:[...new Set([...(guest.memorized||[]),...(own.memorized||[])])],
-      correctStreaks:{...(guest.correctStreaks||{}),...(own.correctStreaks||{})},
-      history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
-    };
-  });
+    const hashes=fingerprints||(Object.keys(own.fingerprints).length?own.fingerprints:guest.fingerprints);
+    return mergeBoundTrialProgress(guest,own,hashes);
+  };
+  const [progress,setProgress]=useState(()=>initialProgress||readProgress());
+  const [snapshotKey,setSnapshotKey]=useState('');
   const bankData=useMemo(()=>rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{}),[rows]);
   useEffect(()=>{
     const d=dialog.current;if(!d)return;
@@ -49,14 +41,15 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       const byId=new Map(Object.values(normalized).flat().map(q=>[q.id,q]));
       const next=response.payload.questions.map(q=>byId.get(q.id));
       if(next.some(q=>!q))throw Error('试用题目格式错误');
-      setRows(next);
+      const fingerprints=await trialFingerprints(next);
+      setProgress(readProgress(fingerprints));setSnapshotKey(await trialSnapshotKey(fingerprints));setRows(next);
     }catch(err){setError(err.message||'试用题目读取失败');}
     finally{setLoading(false);}
   };
   const startTrial=()=>{
     if(!rows.length||!onStartTrial)return;
     dialog.current?.close();
-    onStartTrial({bank,rows,bankData,progress});
+    onStartTrial({bank,rows,bankData,progress,snapshotKey});
   };
   const redeem=async event=>{
     event.preventDefault();
@@ -73,19 +66,9 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
       const memorized=new Set(progress.memorized||[]);
       const correctStreaks=progress.correctStreaks||{};
       const historyById=new Map((progress.history||[]).filter(item=>item?.id).map(item=>[item.id,item]));
-      let sampled=rows;
-      if(!sampled.length&&bank.trialEnabled){
-        try{
-          const response=await api.getPrivateBankTrial(bank.bankId);
-          if(response?.payload?.questions?.length>0&&response.payload.questions.length<=30){
-            const normalized=parsePrivateBank(response.payload,{...bank,questionCount:response.payload.questions.length});
-            const byId=new Map(Object.values(normalized).flat().map(q=>[q.id,q]));
-            sampled=response.payload.questions.map(q=>byId.get(q.id)).filter(Boolean);
-          }
-        }catch{/* redemption succeeds independently; progress migration can be retried later */}
-      }
-      let fingerprints={};
-      try{fingerprints=await trialFingerprints(sampled);}catch{/* fail closed for progress migration */}
+      // Use fingerprints saved when the user studied, not freshly fetched content.
+      const fingerprints=progress.fingerprints||{};
+      const learningSubject=Object.keys(fingerprints).length?'custom_trial_'+bank.bankId+'_'+await trialSnapshotKey(fingerprints):null;
       const context=initialContext&&typeof initialContext.mode==='string'
         ?initialContext
         :{mode:'dashboard',questionId:null};
@@ -96,9 +79,8 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
         history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
       };
       writePrivateBankTrialProgress(bank.bankId,uid,{...progress,answers,wrong:resumeProgress.wrong,...resumeProgress});
-      if(uid)writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
       dialog.current?.close();
-      onUnlock?.(result.bank,{...context,fingerprints,progress:resumeProgress});
+      onUnlock?.(result.bank,{...context,fingerprints,learningSubject,progress:resumeProgress});
     }catch(err){setError(err.message||'解锁失败');}
     finally{setRedeeming(false);}
   };

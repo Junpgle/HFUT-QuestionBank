@@ -105,7 +105,7 @@ export function applyCorrection(data,r){
   q.explanationCorrection={id:r.id,contributor:r.contributor,kind:valid.kind};
   return old;
  }
- if(typeof r.proposed!=='string'||!r.proposed.trim()||r.proposed.length>5000||typeof r.contributor!=='string'||!r.contributor||r.contributor.length>24||typeof r.id!=='string'||!/^[a-f0-9-]{36}$/.test(r.id))throw Error('invalid correction');
+ if(typeof r.proposed!=='string'||!r.proposed.trim()||r.proposed.length>5000||typeof r.contributor!=='string'||!/^[\p{L}\p{N}_ -]{1,24}$/u.test(r.contributor)||typeof r.id!=='string'||!/^[a-f0-9-]{36}$/.test(r.id))throw Error('invalid correction');
  q[field]=r.proposed;
  q.explanationCorrection={id:r.id,contributor:r.contributor};
  return original;

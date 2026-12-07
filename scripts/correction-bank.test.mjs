@@ -69,3 +69,7 @@ test('reference answer corrections use text and preserve the source encoding',()
  applyCorrection([q],typed('answer',{type:'fill',options:['旧答案'],answer:[0]},{answer:'新答案'},'hgdmy-sizheng','HGD-SIZHENG-Q2'));
  assert.equal(q.answer,'新答案');assert.equal(q.explanation,'旧解析');
 });
+test('legacy explanation corrections reject unsafe contributor strings',()=>{
+ const q={id:'Q2',type:'blank',question:'题干',explanation:'旧解析',answer:'旧答案'};
+ assert.throws(()=>applyCorrection([q],{id:'00000000-0000-4000-8000-000000000001',subject:'hgdmy-sizheng',question_id:'HGD-SIZHENG-Q2',stem:'题干',original:'旧解析',proposed:'新解析',contributor:'@evil\nmention'}),/invalid correction/);
+});

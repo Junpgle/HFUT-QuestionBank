@@ -30,14 +30,15 @@ function readPR(branch){
 function publicSection(r,old){
  // Indent all user text to render it as plain code rather than executable links or mentions.
  const block=s=>String(s).split(/\r?\n/).map(l=>'    '+l).join('\n');
+ const safeContributor='`'+String(r.contributor||'').replace(/[`\r\n]/g,'')+'`';
  const typed=decodeCorrection(r.proposed);
  if(typed){
   const labels={answer:'答案',explanation:'解析',stem:'题干',options:'选项'};
   const display=(key,value)=>key==='answer'&&Array.isArray(value)?value.map(i=>String.fromCharCode(65+i)+'（'+old.options[i]+'）').join('、'):key==='options'?value.map((x,i)=>String.fromCharCode(65+i)+'. '+x).join('\n'):String(value);
   const sections=Object.entries(typed.changes).map(([k,v])=>'原'+labels[k]+'：\n\n'+block(display(k,old[k]))+'\n\n建议'+labels[k]+'：\n\n'+block(display(k,v)));
-  return '### '+r.question_id+' · '+CORRECTION_TYPES[typed.kind]+'\n\n贡献者：'+r.contributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n'+sections.join('\n\n')+'\n'+(typed.kind==='answer'||typed.kind==='question'?'\n请人工核对保留的解析与答案、题面是否一致，必要时同步修改；不能仅凭投稿覆盖考试来源答案。\n':'');
+  return '### '+r.question_id+' · '+CORRECTION_TYPES[typed.kind]+'\n\n贡献者：'+safeContributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n'+sections.join('\n\n')+'\n'+(typed.kind==='answer'||typed.kind==='question'?'\n请人工核对保留的解析与答案、题面是否一致，必要时同步修改；不能仅凭投稿覆盖考试来源答案。\n':'');
  }
- return '### '+r.question_id+' · 解析勘误\n\n贡献者：'+r.contributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n原解析：\n\n'+block(old)+'\n\n建议解析：\n\n'+block(r.proposed)+'\n';
+ return '### '+r.question_id+' · 解析勘误\n\n贡献者：'+safeContributor+'\n\n勘误理由 / 依据：\n\n'+block(r.reason)+'\n\n原解析：\n\n'+block(old)+'\n\n建议解析：\n\n'+block(r.proposed)+'\n';
 }
 async function reconcile(rows,pr){
  if(pr.state==='MERGED'){

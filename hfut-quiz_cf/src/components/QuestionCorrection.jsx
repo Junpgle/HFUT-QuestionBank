@@ -98,7 +98,7 @@ export function CorrectionHistory({focusOnOpen=false}={}){
   {error&&<p role="alert" className="text-xs text-red-600">{error}</p>}
   {items===null&&!error?<p className="text-xs text-slate-500">加载中…</p>:items?.length===0?<p className="text-xs text-slate-500">暂无勘误</p>:items?.map(r=><div key={r.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1">
    <p className="text-sm line-clamp-2">{r.stem}</p><p className="text-xs text-slate-500">{r.question_id} · {CORRECTION_TYPES[r.kind]||'解析勘误'} · {statuses[r.status]||r.status} · {r.contributor}</p>
-   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{try{const result=await api.request('/question-corrections/cancel','POST',{id:r.id});if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);}}}>撤回</button>}</div>
+   <div className="flex gap-3">{r.pr_number&&<a className={action} href={'https://github.com/Junpgle/HFUT-QuestionBank/pull/'+Number(r.pr_number)} target="_blank" rel="noreferrer">查看 PR</a>}{r.status==='pending'&&<button disabled={busy} className={action} onClick={async()=>{setBusy(true);try{const result=await api.request('/question-corrections/cancel','POST',{id:r.id});if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);setBusy(false);}}}>撤回</button>}</div>
   </div>)}
  </section>;
 }

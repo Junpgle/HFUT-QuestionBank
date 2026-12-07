@@ -27,8 +27,10 @@ export function validateCorrection(b,communityRegistered=false){
  if(alias&&(!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias)||/\d{8,}/.test(alias)))return null;
  return {stem,original,proposed:saved,reason,contributor:alias||'匿名用户'};
 }
+class BodyError extends Error{constructor(message,status){super(message);this.status=status;}}
 async function readBody(c){
- const body=await c.req.text();if(body.length>160000)throw Error('body too large');return JSON.parse(body);
+ const body=await c.req.text();if(body.length>160000)throw new BodyError('请求体过大',413);
+ try{return JSON.parse(body);}catch{throw new BodyError('无效请求体',400);}
 }
 async function isJob(c){
  const secret=c.env.QBANK_CORRECTION_SECRET,provided=c.req.header('Authorization')||'';
@@ -49,7 +51,7 @@ export function registerCorrectionRoutes(app){
     .bind(id,uid,b.subject,b.questionId,v.stem,v.original,v.proposed,v.reason,v.contributor,uid).run();
    if(r.meta.changes!==1)return send(c,{error:'同一题已有待处理勘误，或今日提交次数已达上限（10条）'},409);
    return send(c,{success:true,id},201);
-  }catch{return send(c,{error:'暂时无法提交勘误，请稍后重试'},503);}
+  }catch(err){if(err instanceof BodyError)return send(c,{error:err.message},err.status);return send(c,{error:'暂时无法提交勘误，请稍后重试'},503);}
  });
  app.get('/api/question-corrections',async c=>{
   try{const r=await c.env.DB.prepare('SELECT id,subject,question_id,stem,contributor,status,pr_number,created_at,proposed FROM QuestionCorrections WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(c.get('user')?.id).all();return send(c,{items:(r.results||[]).map(({proposed,...row})=>({...row,kind:correctionKind(proposed)}))});}
@@ -59,7 +61,7 @@ export function registerCorrectionRoutes(app){
   try{const b=await readBody(c);if(!uuid.test(b?.id))return send(c,{error:'无效记录'},400);
    const r=await c.env.DB.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").bind(b.id,c.get('user')?.id).run();
    return r.meta.changes===1?send(c,{success:true}):send(c,{error:'已进入处理或不属于当前账号，请联系维护者'},409);
-  }catch{return send(c,{error:'撤回未确认'},503);}
+  }catch(err){if(err instanceof BodyError)return send(c,{error:err.message},err.status);return send(c,{error:'撤回未确认'},503);}
  });
  // Separate machine credential; never accepts ordinary login JWTs. No user IDs or emails leave D1.
  app.get('/api/correction-jobs',async c=>{
@@ -90,6 +92,6 @@ export function registerCorrectionRoutes(app){
     return send(c,{success:true});
    }
    return send(c,{error:'Invalid action'},400);
-  }catch{return send(c,{error:'Queue update failed'},503);}
+  }catch(err){if(err instanceof BodyError)return send(c,{error:err.message},err.status);return send(c,{error:'Queue update failed'},503);}
  });
 }

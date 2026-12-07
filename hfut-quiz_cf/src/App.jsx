@@ -3545,7 +3545,7 @@ function App() {
             privateBank:false,
             trialOnly:true,
             questionBank:grouped,
-            lectures:Array.isArray(bank.lectures)&&bank.lectures.length?bank.lectures:chapterOptions.map(ch=>({id:ch.id,name:ch.name})),
+            lectures:chapterOptions.map(ch=>({id:ch.id,name:ch.name})),
             questionCount:rows.length,
             fullQuestionCount:Number(bank.questionCount)||rows.length,
             trialCount:rows.length

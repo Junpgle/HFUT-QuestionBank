@@ -59,7 +59,7 @@ test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌�
     await page.evaluate(()=>{
         const root=document.getElementById('root');
         const rect=document.querySelector('[data-app-nav-anchor]').getBoundingClientRect();
-        root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'instant'});
+        root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'auto'});
     });
     await expect(navBar).toHaveAttribute('data-scrolled','true');
     const floatingTop=await navBar.evaluate(el=>el.getBoundingClientRect().top);

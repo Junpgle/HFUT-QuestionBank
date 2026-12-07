@@ -10,6 +10,9 @@ import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js'
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
+const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
+    ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
+    : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
 export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume}) {
     // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
     useLayoutEffect(() => {
@@ -79,48 +82,51 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                     </div>
                     <PrivateBankManager subjects={privateSubjects} customSubjects={customSubjects} choices={choices} isGuest={isGuest} onRequireLogin={onRequireLogin} onChange={onChange} onUnlockPrivateBank={onUnlockPrivateBank} onListingChanged={()=>setCatalogRevision(v=>v+1)}/>
                 </section>
-                <section aria-label="题库搜索与筛选" className="mb-6 space-y-3">
-                    <div className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <Search size={19} className="shrink-0 text-slate-400"/>
-                        <input aria-label="搜索题库" value={query}
-                            onChange={event=>setFilters(current=>({...current,query:event.target.value}))}
-                            placeholder="搜索题库名称、分类或标签"
-                            className="w-full min-w-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"/>
+                <section aria-label="题库搜索与筛选" className="mb-6 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                        <h2 className="shrink-0 text-lg font-semibold text-slate-950 dark:text-slate-50">全部题库</h2>
+                        <label className="ml-2 flex h-10 min-w-[10rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 shadow-card focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20 sm:max-w-sm dark:border-slate-700 dark:bg-slate-900">
+                            <Search size={16} aria-hidden="true" className="shrink-0 text-slate-400"/>
+                            <input aria-label="搜索题库" value={query}
+                                onChange={event=>setFilters(current=>({...current,query:event.target.value}))}
+                                placeholder="搜索题库名称、分类或标签"
+                                className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
+                        </label>
                     </div>
-                    <div className="flex min-w-0 items-center gap-3">
-                        <span className="w-10 shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">分类</span>
-                        <div role="group" aria-label="课程分类筛选" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/80 p-1.5 shadow-sm no-scrollbar dark:border-slate-800 dark:bg-slate-900/70">
+                    <div className="flex flex-col gap-3">
+                        <div role="group" aria-label="课程分类筛选" className="flex flex-wrap items-center gap-2">
+                            <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">分类</span>
                             <button type="button" aria-pressed={categories.length===0}
                                 onClick={()=>setFilters(current=>({...current,categories:[]}))}
-                                className={'shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm '+(categories.length===0?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>全部</button>
+                                className={tagClass(categories.length===0)}>全部</button>
                             {categoryOptions.map(category=>(
                                 <button key={category} type="button" aria-pressed={categories.includes(category)}
                                     onClick={()=>setFilters(current=>({...current,categories:toggleInSet(current.categories,category)}))}
-                                    className={'shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition-all sm:text-sm '+(categories.includes(category)?'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800')}>{category}</button>
+                                    className={tagClass(categories.includes(category))}>{category}</button>
                             ))}
                         </div>
-                    </div>
-                    <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2 px-1">
-                        <span className="mr-1 shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">标签</span>
-                        <button type="button" aria-pressed={tags.length===0}
-                            onClick={()=>setFilters(current=>({...current,tags:[]}))}
-                            className={'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors '+(tags.length===0?'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-400':'border-slate-200 bg-white/70 text-slate-500 hover:border-blue-200 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400')}>全部</button>
-                        {tagOptions.map(tagOption=>(
-                            <button key={tagOption} type="button" aria-pressed={tags.includes(tagOption)}
-                                onClick={()=>setFilters(current=>({...current,tags:toggleInSet(current.tags,tagOption)}))}
-                                className={'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors '+(tags.includes(tagOption)?'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-400':'border-slate-200 bg-white/70 text-slate-500 hover:border-blue-200 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400')}>{tagOption}</button>
-                        ))}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
-                        <span aria-live="polite" className="tabular-nums">
-                            共 {results.length} 个 · 已添加 {addedCount} 个
-                            {filtersActive&&<button type="button" onClick={resetFilters} className="ml-2 min-h-8 rounded-lg px-2 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800">重置筛选</button>}
-                        </span>
+                        <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2">
+                            <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">标签</span>
+                            <button type="button" aria-pressed={tags.length===0}
+                                onClick={()=>setFilters(current=>({...current,tags:[]}))}
+                                className={tagClass(tags.length===0)}>全部</button>
+                            {tagOptions.map(tagOption=>(
+                                <button key={tagOption} type="button" aria-label={tagOption} aria-pressed={tags.includes(tagOption)}
+                                    onClick={()=>setFilters(current=>({...current,tags:toggleInSet(current.tags,tagOption)}))}
+                                    className={tagClass(tags.includes(tagOption))}>{tagOption}</button>
+                            ))}
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-2 text-[13px] text-slate-600 dark:text-slate-400">
+                            <span aria-live="polite" className="tabular-nums">
+                                共 {results.length} 个 · 已添加 {addedCount} 个
+                                {filtersActive&&<button type="button" onClick={resetFilters} className="ml-2 min-h-8 rounded-lg px-2 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800">重置筛选</button>}
+                            </span>
+                        </div>
                     </div>
                 </section>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
                 {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id,true);setTrialBank(null);onBack?.();onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
+                <div className="qbank-reveal-stagger qbank-reveal grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);
                         const added=!isGuest&&isMyBank(subject,choices);

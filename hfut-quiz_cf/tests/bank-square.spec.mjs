@@ -74,6 +74,11 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     await expect(navBar).toBeVisible();
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
+    await expect(tools.getByRole('button',{name:'数据管理'})).toBeVisible();
+    await expect(tools.locator('button[title^="主题："]')).toBeVisible();
+    await expect(tools.locator('[data-fullscreen-control="inline"]')).toBeVisible();
+    await expect(tools.getByRole('link',{name:'GitHub 开源仓库'})).toBeVisible();
+    await expect(tools.getByRole('button',{name:'设置'})).toBeVisible();
     expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
 
     // 回到顶部，完整悬浮导航隐藏，页面内小按钮恢复显示。

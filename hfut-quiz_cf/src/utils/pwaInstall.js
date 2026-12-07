@@ -16,8 +16,7 @@ function write(key, value) { try { window.localStorage.setItem(key, value); } ca
 function remove(key) { try { window.localStorage.removeItem(key); } catch { /* private browsing */ } }
 
 export function isStandalone(win = window) {
-  return win.matchMedia(DISPLAY_MODE).matches || win.navigator.standalone === true ||
-    String(win.document.referrer || '').startsWith('android-app://');
+  return win.matchMedia(DISPLAY_MODE).matches || win.navigator.standalone === true;
 }
 
 export function installMode({ enabled, standalone, installed, native, ua, platform, touchPoints }) {

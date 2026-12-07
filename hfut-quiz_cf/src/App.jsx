@@ -1415,6 +1415,7 @@ function App({active=true}) {
     const privateAnswerRevisionChecksRef=useRef(new Set());
     useEffect(()=>{
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready')return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
         const bankId=activePrivateBankSummary.bankId;
         const version=Math.max(1,Number(currentSubject?.version)||1);
         const uid=String(currentUser.id);

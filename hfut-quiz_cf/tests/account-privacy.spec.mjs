@@ -81,7 +81,9 @@ test('cached v3 consent is invalidated by v4 and forces online re-confirmation',
  await page.goto(base+'/#/');
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
  await expect(page).toHaveURL(/reason=privacy/);
- await expect(page.getByRole('button',{name:'查看并管理授权'})).toBeVisible();
+ await page.getByRole('button',{name:'查看并管理授权'}).click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog.getByRole('checkbox').nth(2)).not.toBeChecked();
 });
 
 test('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{

@@ -20,7 +20,7 @@ const TABS = [
 const CRUMB_BUTTON = 'qb-press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white';
 
 // 普通页面滚动超过阈值后显示悬浮底色；首页则跟随文档中的导航占位，
- // 占位完全滚出视口后再吸附到顶部。
+// 占位完全滚出视口后再吸附到顶部。
 function useNavPlacement(anchorRef, threshold = 100) {
   const [placement, setPlacement] = useState(() => ({ top: null, floating: false, ready: !anchorRef }));
   useLayoutEffect(() => {

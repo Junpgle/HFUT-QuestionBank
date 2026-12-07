@@ -89,7 +89,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     try{
       if(file.size>1_750_000)throw new Error('题库文件超过 1,750,000 字节安全上限');
       const source=JSON.parse(await file.text());
-      const fallbackName=file.name.replace(/\\.[^.]+$/,'').trim();
+      const fallbackName=file.name.replace(/\.[^.]+$/,'').trim();
       await uploadSource(source,uploadTarget,fallbackName);
     }catch(err){setUploadTarget(null);setError(err.message||'题库文件读取失败');}
   };

@@ -2534,6 +2534,7 @@ function App() {
                 setMasteredIds(prev=>new Set([...prev,...progress.mastered.filter(id=>!nonMasteryQuestionIds.has(id))]));
                 setMemorizedIds(prev=>new Set([...prev,...progress.memorized]));
                 setCorrectStreaks(prev=>({...prev,...Object.fromEntries(Object.entries(progress.correctStreaks).filter(([id])=>!nonMasteryQuestionIds.has(id)))}));
+                if(progress.history.length)setHistory(prev=>dedupeAndSortHistory([...progress.history,...prev]));
             }
             if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
             if(pending.mode==='search'){

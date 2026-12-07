@@ -56,11 +56,22 @@ test('填空题答案存放在 options[0]，修改答案仍能识别为同一道
   assert.equal(match.answerChanged,true);
 });
 
-test('重复且答案相同的题目按出现次数一对一匹配',()=>{
+test('同章节完全重复且解析也相同的题目不按数组顺序猜测 ID',()=>{
   const old=[q('PRV-bank-Q1'),q('PRV-bank-Q2')];
-  assert.deepEqual(matchPrivateBankQuestionIds(old,[q('new-1'),q('new-2'),q('new-3')]),[
-    'PRV-bank-Q1','PRV-bank-Q2',null
-  ]);
+  const matches=matchPrivateBankQuestions(old,[q('new-1'),q('new-2'),q('new-3')]);
+  assert.equal(matches.every(match=>match.status==='ambiguous'&&!match.previousId),true);
+});
+
+test('同章节重复题可按不同解析内容唯一消歧',()=>{
+  const old=[
+    q('PRV-bank-Q1',{explanation:'解释甲'}),
+    q('PRV-bank-Q2',{explanation:'解释乙'})
+  ];
+  const incoming=[
+    q('new-1',{explanation:'解释乙'}),
+    q('new-2',{explanation:'解释甲'})
+  ];
+  assert.deepEqual(matchPrivateBankQuestionIds(old,incoming),['PRV-bank-Q2','PRV-bank-Q1']);
 });
 
 test('重复题分布在不同章节时优先按章节名映射，不依赖题目顺序',()=>{

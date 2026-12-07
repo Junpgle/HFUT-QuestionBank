@@ -9,7 +9,7 @@ export default {
         extend: {
             // 恢复原版 Inter 字体；中文与不支持 Inter 的环境回退到系统字体。
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
+                sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'system-ui', 'sans-serif'],
             },
             // 全站卡片统一圆角；控件沿用 rounded-xl(12) 与 rounded-lg(8)。
             borderRadius: {

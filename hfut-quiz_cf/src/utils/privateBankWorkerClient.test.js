@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createPrivateBankWorker} from './privateBankWorkerClient.js';
+import {toPrivateQuestionReference} from './privateBankReferences.js';
 
 const OriginalWorker=globalThis.Worker;
 class MockWorker{
@@ -45,11 +46,15 @@ test('disposing the private Worker rejects pending calls and prevents reuse',asy
 });
 
 test('private question plaintext is owned by the Worker and not the App bank state',async()=>{
-  const [app,worker,browse,smart]=await Promise.all([
+  const [app,worker,browse,smart,client,searchPanel,compare,lazyQuestion]=await Promise.all([
     readFile(new URL('../App.jsx',import.meta.url),'utf8'),
     readFile(new URL('./privateBank.worker.js',import.meta.url),'utf8'),
     readFile(new URL('../components/QuestionBankBrowse.jsx',import.meta.url),'utf8'),
-    readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8')
+    readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8'),
+    readFile(new URL('./privateBankWorkerClient.js',import.meta.url),'utf8'),
+    readFile(new URL('../components/DashboardSearchPanel.jsx',import.meta.url),'utf8'),
+    readFile(new URL('../components/QuestionCompare.jsx',import.meta.url),'utf8'),
+    readFile(new URL('./useLazyPrivateQuestion.js',import.meta.url),'utf8')
   ]);
   assert.match(worker,/createPrivateBankReadSession/);
   assert.match(worker,/session\.decrypt\(payload\.response\)/);
@@ -74,6 +79,26 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(browseHandler,/id:row\.q\.id/);
   assert.doesNotMatch(browseHandler,/question:q\.question|options:q\.options|explanation:q\.explanation/);
   assert.match(smart,/privateBankSummary\?\.questions/);
+  const searchHandler=worker.slice(worker.indexOf("if(type==='search')"),worker.indexOf("if(type==='related')"));
+  const relatedHandler=worker.slice(worker.indexOf("if(type==='related')"),worker.indexOf("if(type==='browse')"));
+  assert.match(searchHandler,/return results\.map\(reference\)/);
+  assert.match(relatedHandler,/question:reference\(question\)/);
+  assert.doesNotMatch(worker,/if\(type==='getQuestions'\)/);
+  assert.doesNotMatch(client,/getQuestions:/);
+  assert.match(searchPanel,/useLazyPrivateQuestion/);
+  assert.match(compare,/useLazyPrivateQuestion/);
+  assert.match(smart,/useLazyPrivateQuestion/);
+  assert.doesNotMatch(smart,/getQuestions\(/);
+  assert.match(lazyQuestion,/provider\.getQuestion\(questionId\)/);
+  assert.match(lazyQuestion,/IntersectionObserver/);
+});
+
+
+test('private question references never expose question plaintext',()=>{
+  const question={id:'PRV-bank-a-Q1',type:'single',category:'第一章',lectureId:1,masteryEligible:true,question:'完整题干不应离开 Worker',options:['选项A','选项B'],rawAnswer:[0],explanation:'完整解析不应离开 Worker'};
+  const reference=toPrivateQuestionReference(question,true);
+  assert.deepEqual(reference,{id:question.id,type:question.type,category:question.category,lectureId:question.lectureId,masteryEligible:true,validForCram:true});
+  for(const field of ['question','options','rawAnswer','explanation','memoryKeywords'])assert.equal(Object.hasOwn(reference,field),false);
 });
 
 test.after(()=>{

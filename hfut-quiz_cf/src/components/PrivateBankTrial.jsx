@@ -2,17 +2,33 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {LockKeyhole,X} from 'lucide-react';
 import {api} from '../api.js';
 import {parsePrivateBank} from '../utils/privateBanks.js';
-import {readPrivateBankTrialProgress,trialFingerprints} from '../utils/privateBankTrialProgress.js';
+import {readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,trialFingerprints} from '../utils/privateBankTrialProgress.js';
 
 const primary='inline-flex min-h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50';
 const field='min-w-0 flex-1 rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-indigo-400 dark:border-slate-700';
-export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlock,onStartTrial,unlockOnly=false,initialRows=[],initialContext=null}){
+export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlock,onStartTrial,unlockOnly=false,initialRows=[],initialContext=null,initialProgress=null}){
   const dialog=useRef(null);
   const uid=currentUser?.id;
   const [rows,setRows]=useState(()=>Array.isArray(initialRows)?initialRows:[]);
   const [loading,setLoading]=useState(false),[error,setError]=useState('');
   const [code,setCode]=useState(''),[redeeming,setRedeeming]=useState(false);
-  const [progress]=useState(()=>readPrivateBankTrialProgress(bank.bankId,uid));
+  const [progress]=useState(()=>{
+    if(initialProgress)return initialProgress;
+    const guest=readPrivateBankTrialProgress(bank.bankId,null);
+    if(!uid)return guest;
+    const own=readPrivateBankTrialProgress(bank.bankId,uid);
+    const answers={...guest.answers,...own.answers},answeredOwn=new Set(Object.keys(own.answers||{}));
+    const historyById=new Map([...(guest.history||[]),...(own.history||[])].filter(item=>item?.id).map(item=>[item.id,item]));
+    return {
+      ...guest,...own,answers,
+      wrong:[...new Set([...(guest.wrong||[]).filter(id=>!answeredOwn.has(id)),...(own.wrong||[])])],
+      favorites:[...new Set([...(guest.favorites||[]),...(own.favorites||[])])],
+      mastered:[...new Set([...(guest.mastered||[]),...(own.mastered||[])])],
+      memorized:[...new Set([...(guest.memorized||[]),...(own.memorized||[])])],
+      correctStreaks:{...(guest.correctStreaks||{}),...(own.correctStreaks||{})},
+      history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
+    };
+  });
   const bankData=useMemo(()=>rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{}),[rows]);
   useEffect(()=>{
     const d=dialog.current;if(!d)return;
@@ -50,15 +66,13 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     try{
       const result=await api.redeemPrivateBank(code.trim().replace(/\s+/g,'').toUpperCase(),bank.bankId);
       if(result?.bank?.bankId!==bank.bankId)throw Error('邀请码不属于当前题库');
-      const guest=readPrivateBankTrialProgress(bank.bankId,null);
-      const own=readPrivateBankTrialProgress(bank.bankId,uid);
-      const answers={...guest.answers,...own.answers,...progress.answers};
-      const wrongSet=new Set([...(guest.wrong||[]),...(own.wrong||[]),...(progress.wrong||[])]);
-      const favorites=new Set([...(guest.favorites||[]),...(own.favorites||[]),...(progress.favorites||[])]);
-      const mastered=new Set([...(guest.mastered||[]),...(own.mastered||[]),...(progress.mastered||[])]);
-      const memorized=new Set([...(guest.memorized||[]),...(own.memorized||[]),...(progress.memorized||[])]);
-      const correctStreaks={...(guest.correctStreaks||{}),...(own.correctStreaks||{}),...(progress.correctStreaks||{})};
-      const historyById=new Map([...(guest.history||[]),...(own.history||[]),...(progress.history||[])].filter(item=>item?.id).map(item=>[item.id,item]));
+      const answers=progress.answers||{};
+      const wrongSet=new Set(progress.wrong||[]);
+      const favorites=new Set(progress.favorites||[]);
+      const mastered=new Set(progress.mastered||[]);
+      const memorized=new Set(progress.memorized||[]);
+      const correctStreaks=progress.correctStreaks||{};
+      const historyById=new Map((progress.history||[]).filter(item=>item?.id).map(item=>[item.id,item]));
       let sampled=rows;
       if(!sampled.length&&bank.trialEnabled){
         try{
@@ -81,6 +95,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
         favorites:[...favorites],mastered:[...mastered],memorized:[...memorized],correctStreaks,
         history:[...historyById.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)).slice(0,500)
       };
+      if(uid)writePrivateBankTrialProgress(bank.bankId,null,emptyPrivateBankTrialProgress());
       dialog.current?.close();
       onUnlock?.(result.bank,{...context,fingerprints,progress:resumeProgress});
     }catch(err){setError(err.message||'解锁失败');}

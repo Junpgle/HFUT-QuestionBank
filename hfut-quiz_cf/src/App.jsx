@@ -630,14 +630,27 @@ function App({active=true}) {
         return { brushed, memorized, mastered, wrong, favorite, history: hist };
     };
     const dedupeAndSortHistory = (items = []) => {
-        const seen = new Set();
-        return migrateHanziHistory(items || []).filter(h => {
-            if (!h) return false;
-            const key = h.id || `${h.timestamp}-${h.questionId}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-        }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        const byKey = new Map();
+        for (const historyEntry of migrateHanziHistory(items || [])) {
+            if (!historyEntry) continue;
+            const key = historyEntry.id || `${historyEntry.timestamp}-${historyEntry.questionId}`;
+            const previous = byKey.get(key);
+            if (!previous) {
+                byKey.set(key, historyEntry);
+                continue;
+            }
+            const previousRevision = Number(previous.answerRevisionVersion) || 0;
+            const nextRevision = Number(historyEntry.answerRevisionVersion) || 0;
+            let selected = !previous.hanziLegacyQuestionId && historyEntry.hanziLegacyQuestionId
+                ? historyEntry
+                : previous;
+            const revision = Math.max(previousRevision, nextRevision);
+            if (revision > 0 && Number(selected.answerRevisionVersion) !== revision) {
+                selected = { ...selected, answerRevisionVersion: revision };
+            }
+            byKey.set(key, selected);
+        }
+        return [...byKey.values()].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     };
     const toStorableCustomSubject = (s) => ({
         id: s?.id,

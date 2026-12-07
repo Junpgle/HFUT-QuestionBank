@@ -5,6 +5,7 @@ import {
   matchPrivateBankQuestions,
   privateBankQuestionIdentity,
   privateBankAnswerChangedQuestionIds,
+  getPrivateBankAnswerRevisionResets,
   reconcilePrivateBankChapters
 } from './privateBankQuestionIdentity.js';
 
@@ -175,4 +176,24 @@ test('按用户上次见过的题库版本识别需要重置答案状态的题�
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,2)],['PRV-bank-Q3']);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,4)],[]);
   assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,undefined)],['PRV-bank-Q2','PRV-bank-Q3']);
+});
+
+test('答案修订后分别依据答题、掌握和背诵证据清理状态',()=>{
+  const questions=[
+    {id:'PRV-bank-Q1',answerChangedAtVersion:2,masteryEligible:true},
+    {id:'PRV-bank-Q2',answerChangedAtVersion:2,masteryEligible:true},
+    {id:'PRV-bank-Q3',answerChangedAtVersion:2,masteryEligible:true},
+    {id:'PRV-bank-Q4',answerChangedAtVersion:2,masteryEligible:false}
+  ];
+  const history=[
+    {questionId:'PRV-bank-Q1',action:'answer',answerRevisionVersion:1,countMastered:true},
+    {questionId:'PRV-bank-Q1',action:'answer',answerRevisionVersion:2,countMastered:false,isCorrect:true},
+    {questionId:'PRV-bank-Q2',action:'answer',answerRevisionVersion:2,countMastered:true,isCorrect:true},
+    {questionId:'PRV-bank-Q3',action:'memorize',answerRevisionVersion:2},
+    {questionId:'PRV-bank-Q4',action:'answer',answerRevisionVersion:2,countMastered:true,isCorrect:true}
+  ];
+  const result=getPrivateBankAnswerRevisionResets(questions,history,1);
+  assert.deepEqual([...result.resetWrongIds],['PRV-bank-Q3']);
+  assert.deepEqual([...result.resetMasteryIds],['PRV-bank-Q1','PRV-bank-Q3','PRV-bank-Q4']);
+  assert.deepEqual([...result.resetMemorizedIds],['PRV-bank-Q1','PRV-bank-Q2','PRV-bank-Q4']);
 });

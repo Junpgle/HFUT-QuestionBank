@@ -8,7 +8,10 @@ test('私有练习续学只保存索引、结果及数字选项，不保存正�
  assert.deepEqual(safe.questions,[{id:'PRV-a-Q1'}]);
  assert.deepEqual(safe.fillInputsByQuestion,{});
  assert.equal(JSON.stringify(safe).includes('secret'),false);
- assert.equal(sanitizePrivatePractice(raw,subject,3),null);
+ const upgraded=sanitizePrivatePractice(raw,subject,3);
+ assert.equal(upgraded.version,3);
+ assert.deepEqual(upgraded.questions,[{id:'PRV-a-Q1'}]);
+ assert.equal(sanitizePrivatePractice({...raw,version:4},subject,3),null);
  assert.equal(sanitizePrivatePractice({...raw,questions:[{id:'PRV-b-Q1'}]},subject,2),null);
  assert.equal(restorePrivatePractice(safe,{questions:[]}),null);
  assert.equal(restorePrivatePractice(safe,{questions:[{id:'PRV-a-Q1',type:'single'}]}).questions[0].type,'single');

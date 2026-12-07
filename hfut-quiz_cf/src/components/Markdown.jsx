@@ -24,26 +24,27 @@ export function Markdown({ content, size = 'sm', className = '', memoryKeywords 
         {children}
       </a>
     ),
-    code: ({ inline, className: codeClassName, children, ...props }) => {
-      if (inline) {
-        return <code className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 dark:bg-slate-800 text-pink-600 dark:text-pink-400 font-mono text-[0.9em] border border-slate-200 dark:border-slate-700" {...props}>{children}</code>;
-      }
-
-      return (
-        <div className="relative my-4 rounded-xl overflow-hidden bg-slate-800 shadow-sm group">
-          <div className="flex items-center justify-between px-4 py-2 bg-slate-900/50 border-b border-slate-700/50">
-            <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
-            </div>
-            <span className="text-xs text-slate-400 font-mono">Code</span>
+    pre: ({ children }) => (
+      <div className="relative my-4 rounded-xl overflow-hidden bg-slate-800 shadow-sm group">
+        <div className="flex items-center justify-between px-4 py-2 bg-slate-900/50 border-b border-slate-700/50">
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
           </div>
-          <pre className="p-4 overflow-x-auto text-sm text-slate-50 font-mono leading-relaxed custom-scrollbar">
-            <code className={codeClassName} {...props}>{children}</code>
-          </pre>
+          <span className="text-xs text-slate-400 font-mono">Code</span>
         </div>
-      );
+        <pre className="p-4 overflow-x-auto text-sm text-slate-50 font-mono leading-relaxed custom-scrollbar [&_code]:bg-transparent [&_code]:p-0 [&_code]:mx-0 [&_code]:border-0 [&_code]:text-inherit [&_code]:text-sm [&_code]:rounded-none">
+          {children}
+        </pre>
+      </div>
+    ),
+    code: ({ className: codeClassName, children, ...props }) => {
+      const isBlock = Boolean(codeClassName && /language-/.test(codeClassName)) || (typeof children === 'string' && children.includes('\n'));
+      if (isBlock) {
+        return <code className={codeClassName} {...props}>{children}</code>;
+      }
+      return <code className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 dark:bg-slate-800 text-pink-600 dark:text-pink-400 font-mono text-[0.9em] border border-slate-200 dark:border-slate-700" {...props}>{children}</code>;
     },
     table: ({ ...props }) => (
       <div className="my-6 w-full overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">

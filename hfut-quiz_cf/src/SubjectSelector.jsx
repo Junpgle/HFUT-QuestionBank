@@ -25,6 +25,23 @@ import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 const uploadModal = createModalLoader(() => import('./CustomUploadModal.jsx'));
 const aiModal = createModalLoader(() => import('./AIQuestionModal.jsx'));
 const apiSettingsModal = createModalLoader(() => import('./ApiSettingsModal.jsx'));
+function useModalModule(show, loader) {
+    const [mod, setMod] = useState(() => loader.getModule());
+    useEffect(() => {
+        if (!show || mod) return undefined;
+        let cancelled = false;
+        loader.load().then(
+            loaded => { if (!cancelled && loaded) setMod(loaded); },
+            error => {
+                if (cancelled) return;
+                console.error('弹窗代码加载失败', error);
+                window.alert('页面资源加载失败，请检查网络后重试。');
+            }
+        );
+        return () => { cancelled = true; };
+    }, [show, mod, loader]);
+    return [mod, setMod];
+}
 export const SubjectSelector = ({ 
     allSubjects, 
     showUploadModal, 
@@ -92,13 +109,13 @@ export const SubjectSelector = ({
     // 记住打开弹窗的触发按钮，用于关闭时反向 Morph 缩回
     const modalTriggerRef = useRef(null);
     // 从指定按钮位置展开弹窗（共享元素 Morph：按钮 → 弹窗）
-    // preload 对应按需加载的弹窗：先等代码就绪再开始过渡，否则新画面里还没有弹窗，它会在过渡中途突然出现。
-    // isMounted：判断弹窗组件是否已经挂进页面（拿到模块对象）；未就绪时过渡会闪，需要先等。
-    const openModalFrom = async (buttonEl, setter, preload, isMounted = () => true) => {
-        if (preload && !isMounted()) {
+    // preload 对应按需加载的弹窗：先等代码就绪再把组件模块与显示状态在同一次同步提交里挂载，避免过渡闪动。
+    const openModalFrom = async (buttonEl, setter, preload, setModule) => {
+        let loadedMod = preload?.getModule?.() || null;
+        if (preload && !loadedMod) {
             buttonEl.setAttribute('aria-busy', 'true');
             try {
-                await preload.load();
+                loadedMod = await preload.load();
             } catch (error) {
                 console.error('弹窗代码加载失败', error);
                 window.alert('页面资源加载失败，请检查网络后重试。');
@@ -108,16 +125,17 @@ export const SubjectSelector = ({
             }
             // 等待期间按钮可能已经被卸载（例如菜单收起），这时做不了位移动画，直接打开。
             if (!document.contains(buttonEl)) {
+                if (setModule && loadedMod) setModule(loadedMod);
                 setter(true);
                 return;
             }
-            // 代码到达后组件还在下一帧才挂进页面；再等它就绪，避免过渡先开始。
-            for (let frame = 0; !isMounted() && frame < 60; frame++) {
-                await new Promise(resolve => requestAnimationFrame(resolve));
-            }
         }
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const applyOpen = () => {
+            if (setModule && loadedMod) setModule(loadedMod);
             setter(true);
+        };
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            applyOpen();
             return;
         }
         modalTriggerRef.current = buttonEl;
@@ -126,7 +144,7 @@ export const SubjectSelector = ({
         const t = document.startViewTransition(() => {
             flushSync(() => {
                 buttonEl.style.viewTransitionName = '';
-                setter(true);
+                applyOpen();
             });
             // 过渡期间 CSS 入场动画是关掉的；过渡结束、标记移除时浏览器会让它们从头播放，弹窗就会再闪一次。
             // 这里给本次挂载的弹窗固定关掉，入场完全由视图过渡负责。
@@ -169,23 +187,12 @@ export const SubjectSelector = ({
     useIdlePrefetch(aiModal);
     useIdlePrefetch(apiSettingsModal);
     // 弹窗组件：预取完成时直接同步渲染；还没预取到就先显示为「待加载」，代码到达后再挂进页面。
-    const [uploadModalModule, setUploadModalModule] = useState(() => uploadModal.getModule());
-    const [aiModalModule, setAiModalModule] = useState(() => aiModal.getModule());
-    const [apiSettingsModalModule, setApiSettingsModalModule] = useState(() => apiSettingsModal.getModule());
-    // 弹窗挂载时需要加载：此时通常按钮已显示忙碌状态，加载完成后把组件挂进页面。
-    const mountModal = (show, loader, module, setModule) => {
-        if (!show || module) return;
-        loader.load().then(setModule, error => {
-            console.error('弹窗代码加载失败', error);
-            window.alert('页面资源加载失败，请检查网络后重试。');
-        });
-    };
+    const [uploadModalModule, setUploadModalModule] = useModalModule(showUploadModal || fromExtensionImport, uploadModal);
+    const [aiModalModule, setAiModalModule] = useModalModule(showAiModal, aiModal);
+    const [apiSettingsModalModule, setApiSettingsModalModule] = useModalModule(showApiSettingsModal, apiSettingsModal);
     const CustomUploadModal = uploadModalModule?.default;
     const AIQuestionModal = aiModalModule?.default;
     const ApiSettingsModal = apiSettingsModalModule?.default;
-    mountModal(showUploadModal || fromExtensionImport, uploadModal, uploadModalModule, setUploadModalModule);
-    mountModal(showAiModal, aiModal, aiModalModule, setAiModalModule);
-    mountModal(showApiSettingsModal, apiSettingsModal, apiSettingsModalModule, setApiSettingsModalModule);
     // 考前提醒：进入首页时自动弹出一次，可勾选不再自动弹出。
     const [showExamReminder, setShowExamReminder] = useState(shouldAutoShowExamReminder);
     // 未登录时点击内置题库：记录被点击的题库名并弹出登录提示。
@@ -300,7 +307,6 @@ export const SubjectSelector = ({
     // 首页四类卡片共用的卡片外观：统一圆角、发丝边框，按压有反馈，悬停不再抬升。
     const cardClass = 'qb-press group relative overflow-hidden rounded-card border bg-white p-4 text-left sm:p-5 shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-900';
     const cardTile = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl';
-    const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
 
     return (
         <>
@@ -334,20 +340,27 @@ export const SubjectSelector = ({
                                     ...navActions,
                                     refresh: handleRefresh,
                                     refreshing,
-                                    openApiSettings: element => openModalFrom(element, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule)),
+                                    openApiSettings: element => openModalFrom(element, setShowApiSettingsModal, apiSettingsModal, setApiSettingsModalModule),
                                 }} />
 
-                                {/* 宽屏的统计信息竖排在右侧，这里只在窄屏显示。 */}
-                                <div style={{'--i': 4}} className="stats-line -mx-4 flex w-[calc(100%+2rem)] flex-wrap gap-2 px-4 sm:mx-0 sm:w-full sm:px-0 xl:hidden">
+                                {/* 宽屏的统计信息为右侧 2×2 卡片，窄屏铺满为 2×2 / 4 列卡片。 */}
+                                <div style={{'--i': 4}} className="stats-line grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:hidden">
                                     {homeStats.map(({icon:Icon,label,value,title})=>(
-                                        <span key={label} title={title} className={pillClass}>
-                                            <Icon size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                            <span>{label}：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
-                                        </span>
+                                        <div key={label} title={title} className="flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-card dark:border-slate-800 dark:bg-slate-900/95">
+                                            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                <Icon size={13} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                                <span className="truncate">{label}</span>
+                                            </span>
+                                            <strong className="whitespace-nowrap text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                        </div>
                                     ))}
-                                    <a href="#/report" title="查看每日学习时长" className={pillClass}>
-                                        <Clock size={14} aria-hidden="true" className="text-blue-600 dark:text-blue-400"/>
-                                        <span>今日学习：</span><strong className="font-semibold text-slate-900 dark:text-slate-50">{formatStudyTime(todayStudyTime)}</strong>
+                                    <a href="#/report" title="查看每日学习时长" className="qb-press group flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-card outline-none transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
+                                        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 group-hover:text-blue-700 dark:text-slate-400 dark:group-hover:text-blue-300">
+                                            <Clock size={13} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                            <span className="truncate">今日学习</span>
+                                            <ChevronRight size={13} aria-hidden="true" className="ml-auto shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"/>
+                                        </span>
+                                        <strong className="whitespace-nowrap text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 group-hover:text-blue-700 dark:text-slate-50 dark:group-hover:text-blue-200">{formatStudyTime(todayStudyTime)}</strong>
                                     </a>
                                 </div>
                             </div>
@@ -376,7 +389,7 @@ export const SubjectSelector = ({
                     </section>
 
                     {/* 提醒与通知：考前提醒改为进入页面时的弹窗，这里只放其余通知。 */}
-                    <div className="app-container mt-0 flex flex-col gap-3 sm:mt-4 xl:flex-row xl:items-stretch">
+                    <div className="app-container mt-3 flex flex-col gap-3 sm:mt-4 xl:flex-row xl:items-stretch">
                         <CorrectionAdoptionNotice key={String(currentUser?.id??'guest')} user={currentUser}/>
                         {showStarNotice && (
                             <Banner role="status" tone="info" icon={Star} className="w-full min-w-0 xl:flex-1"
@@ -388,7 +401,7 @@ export const SubjectSelector = ({
                     </div>
 
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
-                    <section className="app-container pb-10 pt-0">
+                    <section className="app-container pb-10 pt-3 sm:pt-4">
                         <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-wrap lg:items-center lg:justify-end">
                             <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" style={{ viewTransitionName: 'card-bank-square' }} title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场
@@ -397,10 +410,10 @@ export const SubjectSelector = ({
                                 <PencilLine size={16} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
                             </Button>
                             {isEditingOrder && <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={handleResetCustomization}>恢复默认</Button>}
-                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, setUploadModalModule)}>
                                 <UploadCloud size={16} aria-hidden="true"/>上传题库
                             </Button>
-                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, () => Boolean(aiModalModule))}>
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" title="独立页面填写 API 与资料，支持提示词复制和直连生成" onClick={(e) => openModalFrom(e.currentTarget, setShowAiModal, aiModal, setAiModalModule)}>
                                 <Wand2 size={16} aria-hidden="true"/>AI 出题
                             </Button>
                         </div>
@@ -442,7 +455,7 @@ export const SubjectSelector = ({
                                                 </span>
                                                 <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"/>
                                             </button>
-                                            <button type="button" onClick={event => openModalFrom(event.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}
+                                            <button type="button" onClick={event => openModalFrom(event.currentTarget, setShowUploadModal, uploadModal, setUploadModalModule)}
                                                 className="qb-press group flex min-h-28 min-w-0 items-center gap-3 rounded-2xl border border-emerald-200/80 bg-white/90 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-emerald-900/50 dark:bg-slate-900/80 dark:hover:border-emerald-700">
                                                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                                                     <UploadCloud size={23} aria-hidden="true"/>
@@ -638,11 +651,11 @@ export const SubjectSelector = ({
                         show={showAiModal}
                         existingCategories={categories}
                         onClose={() => closeModalTo(() => setShowAiModal(false))}
-                        onUploadComplete={(newSubject, bankData) => {
+                        onUploadComplete={async (newSubject, bankData) => {
                             const updated = [...customSubjects, newSubject];
+                            await safeSet(getBankCacheKey(newSubject.id), bankData);
+                            await safeSet('custom_subjects_list', updated);
                             setCustomSubjects(updated);
-                            safeSet('custom_subjects_list', updated);
-                            safeSet(getBankCacheKey(newSubject.id), bankData);
                             runLocalTransition(() => {
                                 setShowAiModal(false);
                                 setSelectedSubject(newSubject.id);

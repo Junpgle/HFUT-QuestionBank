@@ -129,7 +129,6 @@ html.dark { background-color: transparent; color-scheme: dark; }
 /* 课程主页只保留业务布局间距，安全区由根视口处理。 */
 .dashboard-viewport {
     box-sizing: border-box;
-    height: 100%;
     min-height: 0;
     --dashboard-padding-x: 1rem;
     --dashboard-padding-y: 1rem;
@@ -314,9 +313,13 @@ html { overscroll-behavior-x: none; }
 @media (min-width: 768px) and (any-pointer: coarse) {
   .wide-hand-toggle { display: inline-flex; min-height: 40px; }
   [data-wide-study]:has([data-wide-hand="left"]) { flex-direction: row-reverse; }
-  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar] {
+  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar]:not([data-floating-sidebar]) {
     border-right-width: 0;
     border-left-width: 1px;
+  }
+  [data-wide-study]:has([data-wide-hand="left"]) > [data-wide-study-sidebar][data-floating-sidebar] {
+    margin-left: 0;
+    margin-right: 0.75rem;
   }
   [data-wide-study-grid]:has([data-wide-hand="left"]) > :first-child {
     grid-column: 2 / span 2;
@@ -603,7 +606,7 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 /* 导航栏固定在 #root 之外，页面内容统一预留顶栏尺寸。 */
 #root .qbank-scroll-fade { padding-top: var(--qbank-nav-offset); }
 body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { height: 100%; }
-@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .4rem; font-size: .8125rem; } }
+@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .625rem; font-size: .8125rem; } }
 @media (max-width: 359px) {
     .app-nav [aria-label='主导航'] a { padding-inline: .25rem; font-size: .75rem; }
     .app-nav .app-nav-primary { gap: .125rem; }
@@ -626,7 +629,7 @@ body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { h
 /* 有真正的模态弹窗打开时导航栏让位：否则它按 DOM 顺序排在 #root 之后，
    会浮在遮罩之上。桌面端的移动搜索层虽然 display:none，仍在 DOM 中且带 aria-modal，
    不能因此误隐藏全局导航栏。 */
-body:has(.qbank-modal-backdrop) #app-nav-host,
+body:has(.qbank-modal-backdrop:not(.qbank-browse-backdrop)) #app-nav-host,
 body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #app-nav-host {
     z-index: 0;
     pointer-events: none;
@@ -652,6 +655,22 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     box-shadow: none;
     transition: box-shadow var(--qbank-motion-feedback) ease;
     pointer-events: none;
+}
+.app-nav[data-anchor-mode='true'] {
+    opacity: 0;
+    translate: 0 -10px;
+    visibility: hidden;
+    transition: opacity 200ms var(--qbank-motion-ease), translate 220ms var(--qbank-motion-ease), visibility 0s linear 220ms;
+}
+.app-nav[data-anchor-mode='true'][data-anchor-visible='false'] > .app-container,
+.app-nav[data-anchor-mode='true'][data-anchor-visible='false'] .app-nav-block {
+    pointer-events: none;
+}
+.app-nav[data-anchor-mode='true'][data-anchor-visible='true'] {
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+    transition: opacity 240ms var(--qbank-motion-ease), translate 260ms var(--qbank-motion-ease), visibility 0s;
 }
 .app-nav > .app-container {
     pointer-events: auto;
@@ -689,15 +708,17 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     padding: var(--qbank-nav-inset);
 }
 .app-nav-tools {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
     gap: .25rem;
     padding: var(--qbank-nav-inset);
 }
-/* 手机端左侧导航占据剩余空间，页签可在自己的区域内横向滚动；工具区保持独立。 */
+/* 手机端左侧导航按内容贴合，空间不足时收缩并在页签区域内横向滚动；工具区保持独立。 */
 @media (max-width: 767px) {
     .app-nav > .app-container { gap: .375rem; }
     .app-nav-primary {
-        flex: 1 1 0%;
+        flex: 0 1 auto;
         gap: .25rem;
         padding: var(--qbank-nav-inset);
     }
@@ -712,24 +733,77 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     display: flex;
     align-items: center;
 }
+.app-nav-sync-slot {
+    grid-template-columns: 0fr;
+    align-items: center;
+    max-width: 9rem;
+    margin-inline: -.125rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: grid-template-columns 240ms var(--qbank-motion-ease), margin-inline 240ms var(--qbank-motion-ease), opacity 180ms ease, visibility 0s linear 240ms;
+}
+.app-nav-sync-slot[data-open='true'] {
+    grid-template-columns: 1fr;
+    margin-inline: 0;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: grid-template-columns 260ms var(--qbank-motion-ease), margin-inline 260ms var(--qbank-motion-ease), opacity 200ms ease 40ms, visibility 0s;
+}
+.app-nav-sync-slot > span {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+}
 .app-nav .app-nav-brand > a,
 .app-nav .app-nav-tabs [aria-label='主导航'] > a,
 .app-nav .app-nav-bank > button,
+.app-nav .app-nav-back,
+.app-nav .app-nav-bank-back,
 .app-nav .app-nav-bank-toggle,
 .app-nav .app-nav-tools > :is(button, a),
 .app-nav .app-nav-tools > div > button,
-.app-nav .app-nav-tools [data-nav-sync-status],
-.app-nav .app-nav-crumb {
+.app-nav .app-nav-tools [data-nav-sync-status] {
     box-sizing: border-box;
     height: var(--qbank-nav-control);
     border-radius: calc(var(--qbank-nav-control) / 2);
 }
+.app-nav .app-nav-back,
+.app-nav .app-nav-bank-back,
 .app-nav .app-nav-bank-toggle,
 .app-nav .app-nav-tools > :is(button, a),
 .app-nav .app-nav-tools > div > button {
     width: var(--qbank-nav-control);
 }
-.app-nav .app-nav-brand > a { padding-inline: .5rem; }
+.app-nav .app-nav-tabs [aria-label='主导航'] > a {
+    min-width: var(--qbank-nav-control);
+    justify-content: center;
+}
+.app-nav-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    height: var(--qbank-nav-control);
+    border-radius: calc(var(--qbank-nav-control) / 2);
+    background: rgb(15 23 42 / 0.07);
+    pointer-events: none;
+}
+html.dark .app-nav-tab-indicator {
+    background: rgb(255 255 255 / 0.12);
+}
+.app-nav-tab-indicator[data-animate='true'] {
+    transition: transform 260ms var(--qbank-motion-ease), width 260ms var(--qbank-motion-ease), opacity 180ms ease;
+}
+.app-nav .app-nav-brand > a { padding-inline: .375rem .75rem; }
+@media (max-width: 639px) {
+    .app-nav .app-nav-brand > a {
+        width: var(--qbank-nav-control);
+        padding-inline: 0;
+    }
+}
 .app-nav--with-bank .app-nav-primary { flex: 0 0 auto; }
 .app-nav--with-bank .app-nav-bank {
     flex: 0 1 auto;
@@ -737,6 +811,23 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     max-width: min(26rem, 40%);
     margin-inline: auto;
     animation: app-nav-bank-enter .2s ease-out both;
+}
+.app-nav--with-bank .app-nav-center-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(44rem, 58%);
+    margin-inline: auto;
+}
+.app-nav--with-bank .app-nav-center-group > .app-nav-bank {
+    margin-inline: 0;
+    max-width: none;
+}
+.app-nav--with-bank .app-nav-center-extra {
+    flex: 0 0 auto;
+    animation: app-nav-bank-enter .2s ease-out both;
+}
+@media (max-width: 1023px) {
+    .app-nav--with-bank .app-nav-center-extra { display: none; }
 }
 .app-nav--with-bank .app-nav-tools { margin-left: 0; }
 .app-nav--with-bank[data-scrolled='false'] .app-nav-block {
@@ -748,14 +839,69 @@ html.dark .app-nav--with-bank[data-scrolled='false'] .app-nav-block {
     border-color: rgb(255 255 255 / .09);
 }
 body:has(.app-nav--with-bank) #root .dashboard-viewport {
-    padding-top: calc(var(--qbank-nav-offset) + .75rem);
+    padding-top: calc(var(--qbank-nav-offset) + .375rem);
+}
+.app-nav .app-nav-back {
+    overflow: hidden;
+    animation: app-nav-back-enter 220ms var(--qbank-motion-ease) both;
+}
+.app-nav .app-nav-back > svg {
+    animation: app-nav-back-icon-enter 220ms var(--qbank-motion-ease) both;
+}
+.app-nav--with-bank .app-nav-bank > button > *,
+.app-nav--with-bank .app-nav-title-pill > div > * {
+    animation: app-nav-bank-content-enter 220ms var(--qbank-motion-ease) both;
+}
+@keyframes app-nav-back-enter {
+    from {
+        width: 0;
+        margin-right: -.25rem;
+        opacity: 0;
+    }
+    to {
+        width: var(--qbank-nav-control);
+        margin-right: 0;
+        opacity: 1;
+    }
+}
+@keyframes app-nav-back-icon-enter {
+    from {
+        opacity: 0;
+        transform: translateX(-6px) scale(.75);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes app-nav-bank-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 @keyframes app-nav-bank-enter {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .app-nav-bank { animation: none; }
+    .app-nav[data-anchor-mode='true'],
+    .app-nav-tab-indicator[data-animate='true'],
+    .app-nav-sync-slot {
+        transition: none;
+    }
+    .app-nav-bank,
+    .app-nav--with-bank .app-nav-center-extra,
+    .app-nav .app-nav-back,
+    .app-nav .app-nav-back > svg,
+    .app-nav--with-bank .app-nav-bank > button > *,
+    .app-nav--with-bank .app-nav-title-pill > div > * {
+        animation: none;
+    }
 }
 /* 题库页宽度不足时将全站页签折叠为浮层，三段顶栏仍保持单行。 */
 .app-nav-bank-compact { display: none; }
@@ -773,24 +919,36 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
         flex: 1 1 auto;
         max-width: 26rem;
     }
-    .app-nav--with-bank .app-nav-bank > button { padding-inline: .5rem; gap: .375rem; }
+    .app-nav--with-bank .app-nav-center-group {
+        flex: 1 1 auto;
+        max-width: 26rem;
+    }
+    .app-nav--with-bank .app-nav-center-group > .app-nav-bank {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+    .app-nav--with-bank .app-nav-bank > button,
+    .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .5rem; gap: .375rem; }
     .app-nav--with-bank .app-nav-tools { gap: 0; }
     .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
 }
 @media (max-width: 479px) {
     .app-nav--with-bank > .app-container { padding-inline: .5rem; }
     .app-nav--with-bank .app-nav-bank-icon { display: none; }
-    .app-nav--with-bank .app-nav-bank > button { padding-inline: .25rem; gap: .25rem; }
+    .app-nav--with-bank .app-nav-bank > button,
+    .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .25rem; gap: .25rem; }
 }
-/* 滚动后各胶囊分别出现极淡底色、毛玻璃与细边框。 */
-.app-nav[data-scrolled='true'] .app-nav-block {
+/* 滚动后及全屏滚动容器页面上，各胶囊分别出现极淡底色、毛玻璃与细边框。 */
+.app-nav[data-scrolled='true'] .app-nav-block,
+.app-nav[data-layout-mode='full'] .app-nav-block {
     background: rgb(255 255 255 / 0.28);
     border-color: rgb(0 0 0 / 0.1);
     box-shadow: 0 6px 20px rgb(15 23 42 / 0.035);
     -webkit-backdrop-filter: blur(30px) saturate(1.2);
     backdrop-filter: blur(30px) saturate(1.2);
 }
-html.dark .app-nav[data-scrolled='true'] .app-nav-block {
+html.dark .app-nav[data-scrolled='true'] .app-nav-block,
+html.dark .app-nav[data-layout-mode='full'] .app-nav-block {
     background: rgb(15 23 42 / 0.4);
     border-color: rgb(255 255 255 / 0.1);
     box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
@@ -803,6 +961,30 @@ html.dark .app-nav[data-scrolled='true'] .app-nav-block {
 html.local-transition .app-nav { view-transition-name: app-nav; }
 ::view-transition-group(app-nav) {
     z-index: 5;
+}
+html.qbank-nav-center-transition .app-nav [data-current-bank],
+html.qbank-nav-center-transition .app-nav [data-nav-title] {
+    view-transition-name: app-nav-center;
+}
+::view-transition-group(app-nav-center) {
+    z-index: 6;
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.2, 1.24, .32, 1);
+}
+::view-transition-old(app-nav-center) {
+    animation: 140ms cubic-bezier(.4, 0, 1, 1) both qbank-nav-center-out;
+}
+::view-transition-new(app-nav-center) {
+    animation: 360ms cubic-bezier(.2, 1.3, .32, 1) both qbank-nav-center-in;
+}
+@keyframes qbank-nav-center-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(.97); }
+}
+@keyframes qbank-nav-center-in {
+    0% { opacity: 0; transform: scale(.94) translateY(4px); }
+    68% { opacity: 1; transform: scale(1.025) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @media (prefers-reduced-transparency: reduce) {
     .app-nav-block { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -934,3 +1116,62 @@ html.qbank-tab-transition::view-transition-old(app-nav) { opacity: 0; }
 html.qbank-tab-transition::view-transition-new(app-nav) { opacity: 1; }
 /* 回访已有内容不再播放首屏入场动画，滚动到新区域仍正常渐显。 */
 [data-route-revisit="true"] .app-rise > * { animation: none !important; opacity: 1; transform: none; }
+
+/* --- 产品介绍页 (/introduce) 专属视觉表面 --- */
+:root {
+    --in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --in-oklab: in oklab;
+    }
+}
+
+.intro-hero-surface {
+    background-color: #ffffff;
+    background-image:
+        radial-gradient(62% 72% at 92% 10%, rgb(59 130 246 / 0.14), transparent 70%),
+        radial-gradient(48% 58% at 10% 96%, rgb(99 102 241 / 0.08), transparent 72%),
+        radial-gradient(circle, rgb(148 163 184 / 0.16) 1px, transparent 1.2px),
+        linear-gradient(135deg var(--in-oklab), #ffffff 0%, #f8fbff 55%, #eff6ff 100%);
+    background-size: auto, auto, 22px 22px, auto;
+}
+html.dark .intro-hero-surface {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(62% 72% at 92% 10%, rgb(59 130 246 / 0.2), transparent 70%),
+        radial-gradient(48% 58% at 10% 96%, rgb(56 189 248 / 0.12), transparent 72%),
+        radial-gradient(circle, rgb(148 163 184 / 0.12) 1px, transparent 1.2px),
+        linear-gradient(135deg var(--in-oklab), #0f172a 0%, #0f172a 55%, #111c3a 100%);
+    background-size: auto, auto, 22px 22px, auto;
+}
+
+.intro-bento-hero {
+    background-color: #eff6ff;
+    background-image:
+        radial-gradient(85% 65% at 100% 0%, rgb(59 130 246 / 0.14), transparent 70%),
+        radial-gradient(circle, rgb(59 130 246 / 0.12) 1px, transparent 1.2px),
+        linear-gradient(160deg var(--in-oklab), #eff6ff 0%, #f8fbff 48%, #ffffff 100%);
+    background-size: auto, 20px 20px, auto;
+}
+html.dark .intro-bento-hero {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(85% 65% at 100% 0%, rgb(59 130 246 / 0.22), transparent 70%),
+        radial-gradient(circle, rgb(96 165 250 / 0.1) 1px, transparent 1.2px),
+        linear-gradient(160deg var(--in-oklab), rgb(23 37 84 / 0.55) 0%, #0f172a 65%, #0f172a 100%);
+    background-size: auto, 20px 20px, auto;
+}
+
+.intro-cta-banner {
+    background-color: #ffffff;
+    background-image:
+        radial-gradient(60% 100% at 100% 50%, rgb(59 130 246 / 0.11), transparent 72%),
+        linear-gradient(120deg var(--in-oklab), #ffffff 0%, #f8fafc 55%, #eff6ff 100%);
+}
+html.dark .intro-cta-banner {
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(60% 100% at 100% 50%, rgb(59 130 246 / 0.18), transparent 72%),
+        linear-gradient(120deg var(--in-oklab), #0f172a 0%, #0f172a 55%, #111c38 100%);
+}

@@ -4,9 +4,9 @@ export function DashboardPage({
     resetModal,
     children,
 }) {
-    // 全局导航栏在外层；欢迎信息与桌面搜索位于滚动区上方，主体内容独立滚动。
+    // 全局导航栏在外层；欢迎信息、桌面搜索与主体内容随 #root 统一滚动，可滚入悬浮顶栏背后。
     return (
-        <div className="dashboard-viewport flex h-full min-h-0 w-full max-w-[80rem] mx-auto flex-col overflow-hidden transition-colors duration-300">
+        <div className="dashboard-viewport flex w-full max-w-[80rem] mx-auto flex-col transition-colors duration-300">
             {header}
             {searchPanel}
             {resetModal}

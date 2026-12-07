@@ -45,7 +45,7 @@ import {
   getReportBundleCacheKey,
   invalidateReportBundleCache
 } from './utils/threadCache';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const REPORT_BUNDLE_TTL_MS = 3 * 60 * 1000;
 
@@ -71,7 +71,10 @@ const getSubjectBadge = (questionId) => {
 };
 
 function Report({active=true,user}) {
-  const {search} = useLocation();
+  const { search, state } = useLocation();
+  const navigate = useNavigate();
+  const subjectFromSearch = new URLSearchParams(search).get('subject') || '';
+  const fromBank = state?.fromBank || (subjectFromSearch ? { id: subjectFromSearch, name: '' } : null);
   const currentUser = user;
   const studyTimeSummary = useStudyTimeSummary(currentUser, active);
   const immutableBanksLoad = useRef(null);
@@ -884,7 +887,12 @@ function Report({active=true,user}) {
 
   return (
     <AppShell>
-      <PageNav settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
+      <PageNav
+        back={fromBank ? {
+          label: fromBank.name ? `返回${fromBank.name}` : '返回题库',
+          onClick: () => navigate('/', { state: { restoreSubjectId: fromBank.id } }),
+        } : undefined}
+        settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
         <button
           type="button"
           role="menuitem"

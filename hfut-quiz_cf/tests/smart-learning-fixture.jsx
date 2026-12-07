@@ -114,11 +114,19 @@ function ToolbarFixture(){
       headerAction={<button type="button" className="shrink-0 rounded-xl border px-3 py-1.5 text-xs">题库搜索</button>}/>
   </div>;
 }
-// 与 App.jsx 的课程主页结构一致：全局导航栏（课程标题 + 右侧操作区）在上，内容区在下方独立滚动。
+const fixtureBanks=[
+  {id:'course-1',name:'测试课程',fullName:'测试课程完整名称'},
+  {id:'course-2',name:'创新创业',fullName:'创新创业基础题库'},
+  {id:'course-3',name:'文物精品',fullName:'文物精品与中国文化'},
+];
+// 与 App.jsx 的课程主页结构一致：全局导航栏（课程标题 + 右侧操作区）固定在顶部，内容区随 #root 统一滚动。
 function DashboardFixture(){
   const [show,setShow]=useState(false);
-  return <HashRouter><div className="flex h-full flex-col">
-    <NavBar fullscreen={false} activeTab="/square" currentBank={{name:'测试课程',fullName:'测试课程完整名称',onSwitch:()=>{}}}
+  const [activeId,setActiveId]=useState('course-1');
+  const [backCount,setBackCount]=useState(0);
+  const activeBank=fixtureBanks.find(item=>item.id===activeId)||fixtureBanks[0];
+  return <HashRouter><div className="flex min-h-full flex-col" data-bank-back-count={backCount}>
+    <NavBar fullscreen={false} activeTab="/square" currentBank={{...activeBank,banks:fixtureBanks,onSelect:setActiveId,onBack:()=>setBackCount(n=>n+1)}}
       actions={<DashboardNavActions currentUser={{username:'测试用户'}} onToggleSearch={()=>setShow(true)} setThemeMode={()=>{}}/>}/>
     <div className="min-h-0 flex-1">
     <DashboardPage>

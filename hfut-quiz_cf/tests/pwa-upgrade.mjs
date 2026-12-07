@@ -185,9 +185,9 @@ try{
   // Test the error-page refresh control on a deliberately invalid route.
   if(requireRefresh==='true'){
   await page.goto(base+'#/__pwa_invalid_route');
-  await expect(page.getByRole('button',{name:'强制刷新',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'强制升级',exact:true})).toBeVisible();
   const navigation=page.waitForNavigation({waitUntil:'domcontentloaded',timeout:20000});
-  await page.getByRole('button',{name:'强制刷新',exact:true}).click();
+  await page.getByRole('button',{name:'强制升级',exact:true}).click();
   await navigation;
   await page.goto(base+'#/?pwa=upgrade-test');
   await home(newVersion);

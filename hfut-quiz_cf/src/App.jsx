@@ -16,7 +16,7 @@ import {
     BookOpen, CheckCircle, Brain, Settings,
     ChevronRight, Layers,
     AlertTriangle, PieChart, BarChart3, Zap,
-    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw
+    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw, Trophy
 } from 'lucide-react';
 import {validateContent} from './contentFilter.js';
 import {
@@ -40,9 +40,9 @@ import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
 import {NavDataMenu} from './components/layout/NavBar.jsx';
 import {PageNav} from './components/layout/AppLayout.jsx';
 import {BankSquare} from './components/BankSquare.jsx';
-import {useLocation, useNavigate, useSearchParams} from 'react-router-dom';
-import {readBankChoices, writeBankChoice} from './utils/myBanks.js';
-import {Button, IconButton} from './components/ui/Button.jsx';
+import {Link, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
+import {isMyBank, readBankChoices, writeBankChoice} from './utils/myBanks.js';
+import {IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
 import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
 import {DashboardSearchPanel} from './components/DashboardSearchPanel';
@@ -53,7 +53,6 @@ import {DashboardMainContentShell} from './components/DashboardMainContentShell'
 import {ExamUpdateReminder} from './components/ExamUpdateReminder.jsx';
 import {CloudSyncNotice} from './components/CloudSyncNotice';
 import {QuizSidebar} from './components/QuizSidebar';
-import {QuizMobileTopBar} from './components/QuizMobileTopBar';
 import {QuizNavControls} from './components/QuizNavControls';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
@@ -135,7 +134,7 @@ const sanitizePrivateHistoryEntry=item=>{
 };
 
 function App({active=true}) {
-    const {pathname} = useLocation();
+    const {pathname, state: locationState, key: locationKey} = useLocation();
     const navigate = useNavigate();
     const [routeParams, setRouteParams] = useSearchParams();
     const inSquare = active && pathname === '/square';
@@ -744,14 +743,20 @@ function App({active=true}) {
     const [editingExplanationContent, setEditingExplanationContent] = useState('');
     const commentSectionRef = useRef(null);
     const searchSectionRef = useRef(null);
-    const runTransition = (callback) => {
+    const runTransition = (callback, {animateNavCenter = true} = {}) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const root=document.documentElement;
+            if(animateNavCenter)root.classList.add('qbank-nav-center-transition');
             const transition=document.startViewTransition(() => {
                 flushSync(callback);
             });
             // 跳过快照动画不代表业务更新失败；避免未处理的动画 Promise 拒绝。
             transition.ready.catch(()=>{});
             transition.finished.catch(error=>console.error('页面转场未完成',error));
+            if(animateNavCenter){
+                const clearNavTransition=()=>root.classList.remove('qbank-nav-center-transition');
+                transition.finished.then(clearNavTransition,clearNavTransition);
+            }
         } else {
             callback();
         }
@@ -1550,32 +1555,42 @@ function App({active=true}) {
             }
         };
         const setBankStep=(percent,message)=>{
+            if(cancelled)return;
             setBankPercent(percent);
             setBankProgress(message);
             setBankProgressIndeterminate(true);
         };
         const fetchBankJson=async(url,label)=>{
+            if(cancelled)return null;
             setBankStep(12,`正在下载${label}文件…`);
             const response=await fetch(url,{cache:'no-cache'});
+            if(cancelled)return null;
             if(!response.ok)throw new Error(`HTTP ${response.status}`);
             setBankStep(58,`文件已下载，正在解析${label}…`);
-            return response.json();
+            const data=await response.json();
+            if(cancelled)return null;
+            return data;
         };
         const loadBankData = async () => {
             await new Promise(r => setTimeout(r, 100));
+            if (cancelled) return;
             setBankStatus('loading');
             setBankPercent(3);
             setBankProgressIndeterminate(true);
             try {
                 setBankStep(4,subject.privateBank?'正在准备本次临时解密会话…':'正在检查本地题库缓存…');
                 const cachedBank = subject.privateBank ? null : await safeGet(cacheKey);
+                if (cancelled) return;
                 const cachedVer = subject.privateBank ? null : await safeGet(cacheVerKey);
+                if (cancelled) return;
                 
                 if (subject.isCustom) {
                     if (cachedBank && isValidBank(cachedBank)) {
                         const upgraded=enrichCustomBank(cachedBank);
+                        if (cancelled) return;
                         setAllQuestionBank(upgraded);
                         if(upgraded!==cachedBank)await safeSet(cacheKey,upgraded);
+                        if (cancelled) return;
                         setBankStatus('ready');
                         setBankProgress('题库已就绪');
                         setBankPercent(100);
@@ -1583,9 +1598,11 @@ function App({active=true}) {
                     }
                     if (subject.questionBank && isValidBank(subject.questionBank)) {
                         const upgraded=enrichCustomBank(subject.questionBank);
+                        if (cancelled) return;
                         setAllQuestionBank(upgraded);
                         setBankStatus('ready');
                         await safeSet(cacheKey, upgraded);
+                        if (cancelled) return;
                         setBankProgress('题库已就绪');
                         setBankPercent(100);
                         return;
@@ -1618,6 +1635,7 @@ function App({active=true}) {
                         setBankPercent(100);setBankProgressIndeterminate(false);
                     }catch(error){
                         worker?.dispose();if(privateBankWorkerRef.current===worker)privateBankWorkerRef.current=null;
+                        if(cancelled)return;
                         setPrivateBankProvider(null);setPrivateBankSummary(null);setBankStatus('error');
                         setErrorMsg('私有题库加载失败：'+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
                     }
@@ -1630,20 +1648,25 @@ function App({active=true}) {
                         if(!hasCurrentCache){
                             setBankStep(12,'正在下载并解析创新创业题库文件…');
                             const base=await loadInnovationBank({cache:'no-cache'});
+                            if (cancelled) return;
                             setBankStep(76,'正在合并增量题目与记忆关键词…');
                             parsed=await loadBankSupplements(base,subject,BANK_CACHE_VERSION);
+                            if (cancelled) return;
                         }
                         setBankStep(94,'正在保存题库到本地缓存…');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey, parsed);
+                        if (cancelled) return;
                         await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                     } catch (error) {
+                        if (cancelled) return;
                         setBankStatus('error');setErrorMsg('创新创业题库加载失败: '+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
                 }
-                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && completeSupplements(cachedBank,subject) && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(stripSupplementRows(cachedBank)[1]) && stripSupplementRows(cachedBank)[1].length===254 && stripSupplementRows(cachedBank)[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
+                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && completeSupplements(cachedBank,subject) && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(stripSupplementRows(cachedBank)[1]) && stripSupplementRows(cachedBank)[1].length===255 && stripSupplementRows(cachedBank)[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
                         setAllQuestionBank(cachedBank);
                         setBankStatus('ready');
@@ -1656,7 +1679,9 @@ function App({active=true}) {
                             setAllQuestionBank(repaired);
                             setBankStatus('ready');
                             await safeSet(cacheKey, repaired);
+                            if (cancelled) return;
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
                             setBankProgress('题库已就绪');
                             setBankPercent(100);
                             return;
@@ -1666,15 +1691,20 @@ function App({active=true}) {
                 if (subject.communityBank || subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
                     try {
                         const rawJson=await fetchBankJson('/'+subject.file+'?revision='+BANK_CACHE_VERSION,'题库');
+                        if (cancelled) return;
                         setBankStep(72,'正在整理题目、章节与记忆关键词…');
                         const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(rawJson,subject),subject,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                         setBankStep(94,'正在保存题库到本地缓存…');
                         setAllQuestionBank(parsed);
                         await safeSet(cacheKey,parsed);
+                        if (cancelled) return;
                         await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                     } catch(error) {
+                        if (cancelled) return;
                         setBankStatus('error');setErrorMsg('题库加载失败: '+error.message);setBankPercent(0);setBankProgressIndeterminate(false);
                     }
                     return;
@@ -1682,18 +1712,23 @@ function App({active=true}) {
                 if (subject.id === 'maogai') {
                     try {
                         const rawJson=await fetchBankJson('/maogai_full.json?revision='+BANK_CACHE_VERSION,'毛概题库');
+                        if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
                         const parsed=await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
                             await safeSet(cacheKey, parsed);
+                            if (cancelled) return;
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
                             setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
                     } catch (error) {
+                        if (cancelled) return;
                         console.warn('毛概题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("毛概题库加载失败: " + error.message);
@@ -1704,18 +1739,23 @@ function App({active=true}) {
                 if (subject.id === 'hgdmy-maogai') {
                     try {
                         const rawJson=await fetchBankJson('/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION,'马院毛概题库');
+                        if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
                         const parsed=await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
                             await safeSet(cacheKey, parsed);
+                            if (cancelled) return;
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
                             setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
                     } catch (error) {
+                        if (cancelled) return;
                         console.warn('马院毛概题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("马院毛概题库加载失败: " + error.message);
@@ -1726,18 +1766,23 @@ function App({active=true}) {
                 if (subject.id === 'english-culture') {
                     try {
                         const rawJson=await fetchBankJson('/english-culture.json?revision='+BANK_CACHE_VERSION,'英语国家社会与文化题库');
+                        if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
                         const parsed=await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
                             await safeSet(cacheKey, parsed);
+                            if (cancelled) return;
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
                             setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
                     } catch (error) {
+                        if (cancelled) return;
                         console.warn('英语国家社会与文化题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("英语国家社会与文化题库加载失败: " + error.message);
@@ -1748,18 +1793,23 @@ function App({active=true}) {
                 if (subject.id === RELICS_SUBJECT_ID) {
                     try {
                         const rawJson=await fetchBankJson('/cultural-relics.json?revision='+BANK_CACHE_VERSION,'文物精品与中华文明题库');
+                        if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
                         const parsed=await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
+                        if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
                             setAllQuestionBank(parsed);
                             await safeSet(cacheKey, parsed);
+                            if (cancelled) return;
                             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
                             setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                         } else {
                             throw new Error('解析结果为空');
                         }
                     } catch (error) {
+                        if (cancelled) return;
                         console.warn('文物精品与中华文明题库加载失败', error);
                         setBankStatus('error');
                         setErrorMsg("文物精品与中华文明题库加载失败: " + error.message);
@@ -1776,7 +1826,9 @@ function App({active=true}) {
                 const loadPromises = lectures.map(async (lecture) => {
                     try {
                         const data = await fetchLectureArrayBuffer(lecture);
+                        if (cancelled) return;
                         const rawData = await safeParseXLSX(data);
+                        if (cancelled) return;
                         let parsed = [];
                         if (lecture.id === 99) {
                             parsed = parseOldFormatData(rawData, lecture.id, lecture.name);
@@ -1790,19 +1842,25 @@ function App({active=true}) {
                         console.warn(`Load failed: ${lecture.file}`, error);
                     } finally {
                         loaded++;
-                        setBankPercent(Math.round((loaded / Math.max(total,1)) * 78));
-                        setBankProgress(`正在读取章节文件 (${loaded}/${total})…`);
+                        if (!cancelled) {
+                            setBankPercent(Math.round((loaded / Math.max(total,1)) * 78));
+                            setBankProgress(`正在读取章节文件 (${loaded}/${total})…`);
+                        }
                     }
                 });
                 setBankProgress(`正在读取章节文件 (0/${total})…`);
                 await Promise.all(loadPromises);
+                if (cancelled) return;
                 if (Object.keys(newBank).length > 0) {
                     setBankStep(84,'章节文件已读取，正在合并增量题目与记忆关键词…');
                     const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
+                    if (cancelled) return;
                     setBankStep(95,'正在保存题库到本地缓存…');
                     setAllQuestionBank(combined);
                     await safeSet(cacheKey, combined);
+                    if (cancelled) return;
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                    if (cancelled) return;
                     setBankStatus('ready');
                     setBankProgress('题库已就绪');
                     setBankPercent(100);
@@ -1814,6 +1872,7 @@ function App({active=true}) {
                     setBankProgressIndeterminate(false);
                 }
             } catch (error) {
+                if (cancelled) return;
                 setBankStatus('error');
                 setErrorMsg("题库初始化失败: " + error.message);
                 setBankPercent(0);
@@ -1874,14 +1933,19 @@ function App({active=true}) {
         }
         setBankPercent(0);
         setBankProgressIndeterminate(true);
+        const isStale=()=>selectedSubjectRef.current!==requestedSubjectId;
         if (subject.id === 'innovation') {
             try {
                 const parsed = await loadBankSupplements(await loadInnovationBank({cache:'reload'}),subject,BANK_CACHE_VERSION,'reload');
+                if(isStale())return;
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
+                if(isStale())return;
                 await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                if(isStale())return;
                 setBankStatus('ready');setBankProgress('题库已更新');setBankPercent(100);
             } catch(error) {
+                if(isStale())return;
                 setBankStatus('error');setErrorMsg('创新创业题库更新失败: '+error.message);setBankPercent(0);
             }
             return;
@@ -1889,14 +1953,19 @@ function App({active=true}) {
         if (subject.communityBank || subject.smartAcademySlug || subject.courseQuizBank || subject.microfilmBank) {
             try {
                 const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'reload'});
+                if(isStale())return;
                 if(!res.ok)throw new Error(`HTTP ${res.status}`);
                 const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject),subject,BANK_CACHE_VERSION);
+                if(isStale())return;
                 if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                 setAllQuestionBank(parsed);
                 await safeSet(cacheKey,parsed);
+                if(isStale())return;
                 await safeSet(cacheVerKey,BANK_CACHE_VERSION);
+                if(isStale())return;
                 setBankStatus('ready');setBankProgress('题库已更新');setBankPercent(100);
             } catch(error) {
+                if(isStale())return;
                 setBankStatus('error');setErrorMsg('题库更新失败: '+error.message);setBankPercent(0);
             }
             return;
@@ -1905,19 +1974,25 @@ function App({active=true}) {
             try {
                 const url = '/maogai_full.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
+                if(isStale())return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
                     await safeSet(cacheKey, parsed);
+                    if(isStale())return;
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                    if(isStale())return;
                     setBankProgress('题库已更新');
                     setBankPercent(100);
                     return;
                 }
             } catch (error) {
+                if(isStale())return;
                 console.warn('毛概题库强制更新失败', error);
                 setBankStatus('error');
                 setErrorMsg("毛概题库强制更新失败: " + error.message);
@@ -1929,19 +2004,25 @@ function App({active=true}) {
             try {
                 const url = '/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
+                if(isStale())return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
                     await safeSet(cacheKey, parsed);
+                    if(isStale())return;
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                    if(isStale())return;
                     setBankProgress('题库已更新');
                     setBankPercent(100);
                     return;
                 }
             } catch (error) {
+                if(isStale())return;
                 console.warn('马院毛概题库强制更新失败', error);
                 setBankStatus('error');
                 setErrorMsg("马院毛概题库强制更新失败: " + error.message);
@@ -1953,19 +2034,25 @@ function App({active=true}) {
             try {
                 const url = '/english-culture.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
+                if(isStale())return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
+                if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
                     await safeSet(cacheKey, parsed);
+                    if(isStale())return;
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                    if(isStale())return;
                     setBankProgress('题库已更新');
                     setBankPercent(100);
                     return;
                 }
             } catch (error) {
+                if(isStale())return;
                 console.warn('英语国家社会与文化题库强制更新失败', error);
                 setBankStatus('error');
                 setErrorMsg("英语国家社会与文化题库强制更新失败: " + error.message);
@@ -1977,20 +2064,26 @@ function App({active=true}) {
             try {
                 const url = '/cultural-relics.json?revision='+BANK_CACHE_VERSION;
                 const res = await fetch(url);
+                if(isStale())return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
+                if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
                     setAllQuestionBank(parsed);
                     setBankStatus('ready');
                     await safeSet(cacheKey, parsed);
+                    if(isStale())return;
                     await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                    if(isStale())return;
                     setBankProgress('题库已更新');
                     setBankPercent(100);
                     return;
                 }
                 throw new Error('解析结果为空');
             } catch (error) {
+                if(isStale())return;
                 console.warn('文物精品与中华文明题库强制更新失败', error);
                 setBankStatus('error');
                 setErrorMsg("文物精品与中华文明题库强制更新失败: " + error.message);
@@ -2005,7 +2098,9 @@ function App({active=true}) {
         const loadPromises = lectures.map(async (lecture) => {
             try {
                 const data = await fetchLectureArrayBuffer(lecture);
+                if(isStale())return;
                 const rawData = await safeParseXLSX(data);
+                if(isStale())return;
                 let parsed = [];
                 if (lecture.id === 99) {
                     parsed = parseOldFormatData(rawData, lecture.id, lecture.name);
@@ -2019,18 +2114,24 @@ function App({active=true}) {
                 console.warn(`Load failed: ${lecture.file}`, error);
             } finally {
                 loaded++;
-                setBankPercent(Math.round((loaded / total) * 100));
-                setBankProgress(`正在更新题库 (${loaded}/${total})...`);
+                if(!isStale()){
+                    setBankPercent(Math.round((loaded / total) * 100));
+                    setBankProgress(`正在更新题库 (${loaded}/${total})...`);
+                }
             }
         });
         setBankProgress(`正在更新题库 (0/${total})...`);
         await Promise.all(loadPromises);
+        if(isStale())return;
         if (Object.keys(newBank).length > 0) {
             const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
-                    setAllQuestionBank(combined);
+            if(isStale())return;
+            setAllQuestionBank(combined);
             setBankStatus('ready');
             await safeSet(cacheKey, combined);
+            if(isStale())return;
             await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+            if(isStale())return;
             setBankProgress('题库已更新');
             setBankPercent(100);
         } else {
@@ -2610,15 +2711,19 @@ function App({active=true}) {
                 if(cancelled)return;
                 setSearchKeyword(pending.keyword||'');setSearchFilters(filters);setIsSearchOpen(true);setSearchResults(results);setShowSearchResults(true);
             }else if(pending.mode==='smart-learning'){
-                setTrialLearningResume({subjectId:pending.subjectId,questionId:matchedSet.has(pending.questionId)?pending.questionId:null});
-                setCurrentMode('smart-learning');
+                runTransition(()=>{
+                    setTrialLearningResume({subjectId:pending.subjectId,questionId:matchedSet.has(pending.questionId)?pending.questionId:null});
+                    setCurrentMode('smart-learning');
+                },{animateNavCenter:true});
             }else if(pending.mode==='browse'){
-                setCurrentMode('browse');
+                runTransition(()=>setCurrentMode('browse'));
             }else if(matchedSet.has(pending.questionId)){
                 const refs=activePrivateBankSummary.questions;
                 const position=refs.findIndex(q=>q.id===pending.questionId);
                 if(position>=0){
-                    setQuestions([...refs.slice(position),...refs.slice(0,position)]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setSubjectLastSession(selectedSubject,null);setCurrentMode('quiz');
+                    runTransition(()=>{
+                        setQuestions([...refs.slice(position),...refs.slice(0,position)]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setSubjectLastSession(selectedSubject,null);setCurrentMode('quiz');
+                    });
                 }
             }
             pendingTrialResumeRef.current=null;
@@ -3565,7 +3670,7 @@ function App({active=true}) {
         window.addEventListener('keydown',onKey);
         return ()=>window.removeEventListener('keydown',onKey);
     });
-    const switchSubject = (animate = true) => {
+    const resetSubjectWorkspace = (nextSubjectId = null, animate = true) => {
         if (sessionAutoSaveTimerRef.current) {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
@@ -3590,7 +3695,7 @@ function App({active=true}) {
             });
         }
         const reset = () => {
-            setSelectedSubject(null);
+            setSelectedSubject(nextSubjectId);
             setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
             setBankStatus('idle');
@@ -3604,10 +3709,70 @@ function App({active=true}) {
             setFillInputs([]);
             setIsAnswered(false);
             setShowExplanation(false);
+            setIsSearchOpen(false);
+            setShowSearchResults(false);
+            setSearchKeyword('');
+            setSearchResults([]);
+            setSearchFilters({ lectureId: 0, type: 'all', includeAnswered: true, includeUnanswered: true, onlyFavorites: false });
+            setErrorMsg(null);
             setQuizConfig(prev => ({ ...prev, lectureId: 0 }));
         };
         if (animate === false) reset(); else runTransition(reset);
     };
+    const switchSubject = (animate = true) => resetSubjectWorkspace(null, animate);
+    const selectBank = (nextId) => {
+        if (!nextId || nextId === selectedSubject) return;
+        resetSubjectWorkspace(nextId, true);
+    };
+    const quickSwitchBanks = useMemo(() => {
+        let overrides = {};
+        let sortOrder = [];
+        try {
+            const rawOverrides = localStorage.getItem('hf_subject_overrides');
+            if (rawOverrides) overrides = JSON.parse(rawOverrides) || {};
+        } catch { /* 本地存储不可用时使用默认名称 */ }
+        try {
+            const rawOrder = localStorage.getItem('hf_subject_sort_order');
+            if (rawOrder) sortOrder = JSON.parse(rawOrder) || [];
+        } catch { /* 本地存储不可用时使用默认排序 */ }
+        const isGuest = !currentUser;
+        let list = allSubjects
+            .filter(s => s.isCustom || (!isGuest && isMyBank(s, bankChoices)))
+            .map(s => {
+                const override = overrides[s.id] || {};
+                return {
+                    ...s,
+                    name: override.name || s.name,
+                    shortName: override.shortName || s.shortName,
+                };
+            });
+        if (Array.isArray(sortOrder) && sortOrder.length > 0) {
+            const orderMap = Object.fromEntries(sortOrder.map((id, index) => [id, index]));
+            list.sort((a, b) => (orderMap[a.id] ?? 999) - (orderMap[b.id] ?? 999));
+        } else {
+            list.sort((a, b) => {
+                const timeA = a.lastBrushedTime ? new Date(a.lastBrushedTime).getTime() : 0;
+                const timeB = b.lastBrushedTime ? new Date(b.lastBrushedTime).getTime() : 0;
+                return timeB - timeA;
+            });
+        }
+        if (currentSubject && !list.some(s => s.id === currentSubject.id)) {
+            const override = overrides[currentSubject.id] || {};
+            list = [{
+                ...currentSubject,
+                name: override.name || currentSubject.name,
+                shortName: override.shortName || currentSubject.shortName,
+            }, ...list];
+        }
+        return list.map(s => ({
+            id: s.id,
+            name: s.shortName || s.name,
+            fullName: s.name,
+            isCustom: Boolean(s.isCustom),
+            privateBank: Boolean(s.privateBank),
+        }));
+    }, [allSubjects, bankChoices, currentUser, currentSubject]);
+    const activeQuickBank = quickSwitchBanks.find(bank => bank.id === (currentSubject?.id || selectedSubject));
     useLayoutEffect(() => {
         if ((inSquare || !active) && selectedSubject) switchSubject(false);
         if (!active) {
@@ -3615,6 +3780,15 @@ function App({active=true}) {
             if(selectorResolveRef.current)closeSubjectSelectorModal(null);
         }
     }, [inSquare, active]);
+    const handledRestoreKeyRef = useRef(null);
+    useLayoutEffect(() => {
+        const restoreId = locationState?.restoreSubjectId;
+        if (!active || pathname !== '/' || !restoreId || handledRestoreKeyRef.current === locationKey) return;
+        if (!allSubjects.some(subject => subject.id === restoreId)) return;
+        handledRestoreKeyRef.current = locationKey;
+        resetSubjectWorkspace(restoreId, false);
+        navigate('/', { replace: true, state: null });
+    }, [active, pathname, locationState, locationKey, allSubjects, navigate]);
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
         invalidateBanks: () => Promise.all([
@@ -3749,23 +3923,26 @@ function App({active=true}) {
         </>
     );
     const renderDashboard = () => (
-        <div className="flex h-full flex-col">
+        <div className="flex flex-1 flex-col">
             <PageNav
-                layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
+                activeTab="/square" onHome={switchSubject} navActions={appNavActions}
                 currentBank={{
-                    name: currentSubject?.shortName || currentSubject?.name || '刷题系统',
-                    fullName: currentSubject?.name,
-                    onSwitch: switchSubject,
+                    id: currentSubject?.id || selectedSubject,
+                    name: activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name || '刷题系统',
+                    fullName: activeQuickBank?.fullName || currentSubject?.name,
+                    banks: quickSwitchBanks,
+                    onSelect: selectBank,
+                    onBack: switchSubject,
                 }}
                 actions={<DashboardNavActions syncMsg={syncMsg} syncStatus={syncStatus} themeMode={themeMode} setThemeMode={setThemeMode} currentUser={currentUser} onToggleSearch={() => setIsSearchOpen(!isSearchOpen)} />}
             />
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <div className="mb-3 shrink-0">
+                <>
                     <h1 className="sr-only">{currentSubject?.name || currentSubject?.shortName || '刷题系统'}</h1>
-                    <DashboardMeta user={currentUser} contributor={currentSubject?.contributor} syncMsg={syncMsg} syncStatus={syncStatus} />
-                </div>
+                    <DashboardMeta className="mb-2 shrink-0" contributor={currentSubject?.contributor} syncMsg={syncMsg} syncStatus={syncStatus} />
+                </>
             }
             searchPanel={
                 <>
@@ -3953,8 +4130,8 @@ function App({active=true}) {
                             {/* 学习入口位于练习参数之后：宽屏一行，窄屏 2×2 */}
                             <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                                 {[
-                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>setCurrentMode('smart-learning')},
-                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/70 text-teal-700 shadow-md shadow-teal-100/60 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-lg dark:border-teal-900/60 dark:from-slate-900 dark:to-teal-950/20 dark:text-teal-300 dark:shadow-none',action:()=>setCurrentMode('browse')},
+                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>runTransition(()=>setCurrentMode('smart-learning'),{animateNavCenter:true})},
+                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/70 text-teal-700 shadow-md shadow-teal-100/60 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-lg dark:border-teal-900/60 dark:from-slate-900 dark:to-teal-950/20 dark:text-teal-300 dark:shadow-none',action:()=>runTransition(()=>setCurrentMode('browse'))},
                                     {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,style:'border border-blue-500/20 bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30',action:()=>generateAndStartQuiz('quiz')},
                                     {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,style:'border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 text-blue-700 shadow-md shadow-blue-100/60 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950/20 dark:text-blue-300 dark:shadow-none',action:()=>generateAndStartQuiz('memorize')},
                                 ].map(({id,title,subtitle,icon:ModeIcon,style,action})=>(
@@ -4070,8 +4247,10 @@ function App({active=true}) {
                                 </button>
                             )}
                         </div>
-                        <a href={`/#/report?subject=${selectedSubject}`}
-                           className="qb-press group flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200/80 bg-white p-5 no-underline shadow-lg shadow-slate-200/65 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/80 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/25 dark:hover:border-blue-900/70 dark:hover:shadow-black/35 lg:flex-1">
+                        <Link
+                            to={`/report?subject=${encodeURIComponent(selectedSubject)}`}
+                            state={{ fromBank: { id: selectedSubject, name: activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name || '' } }}
+                            className="qb-press group flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200/80 bg-white p-5 no-underline shadow-lg shadow-slate-200/65 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/80 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/25 dark:hover:border-blue-900/70 dark:hover:shadow-black/35 lg:flex-1">
                             <div className="mb-4 flex items-center gap-3">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><PieChart size={20} aria-hidden="true"/></span>
                                 <div className="min-w-0">
@@ -4106,7 +4285,7 @@ function App({active=true}) {
                                     );
                                 })}
                             </div>
-                        </a>
+                        </Link>
                     </div>
             </DashboardMainContentShell>
         </DashboardPage>
@@ -4134,17 +4313,49 @@ function App({active=true}) {
         return {data: stats, max: maxCount};
     })();
     const renderCard = () => {
-        if (!questions.length) return <div
-            className="h-screen flex items-center justify-center text-slate-400">题库为空</div>;
+        const cardBankShortName = activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name);
+        const modeMeta = currentMode === 'memorize'
+            ? { label: '背题模式', Icon: BookOpen, iconClass: 'text-emerald-600 dark:text-emerald-400' }
+            : currentMode === 'mistakes'
+                ? { label: '错题复习', Icon: AlertTriangle, iconClass: 'text-red-500 dark:text-red-400' }
+                : currentMode === 'favorites'
+                    ? { label: '收藏夹', Icon: Bookmark, iconClass: 'text-amber-500 dark:text-amber-400' }
+                    : { label: '刷题模式', Icon: Zap, iconClass: 'text-blue-600 dark:text-blue-400' };
+        const ModeIcon = modeMeta.Icon;
+        const cardTitle = cardBankShortName ? `${cardBankShortName}-${modeMeta.label}` : modeMeta.label;
+        const cardNav = (
+            <PageNav
+                layoutMode="full"
+                activeTab="/square"
+                onHome={switchSubject}
+                navActions={appNavActions}
+                back={{ label: '退出练习', onClick: exitToDashboard }}
+                title={
+                    <span className="flex min-w-0 items-center gap-1.5" title={cardTitle}>
+                        <ModeIcon size={15} className={`app-nav-bank-icon shrink-0 ${modeMeta.iconClass}`} aria-hidden="true" />
+                        <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{cardTitle}</h1>
+                    </span>
+                }
+                actions={questions.length > 0 ? (
+                    <span className="md:hidden px-1.5 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300" aria-label="当前进度">
+                        {currentIndex + 1}/{questions.length}
+                    </span>
+                ) : null}
+            />
+        );
+        if (!questions.length) return <>{cardNav}<div
+            className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center text-slate-400">题库为空</div></>;
         const currentQ = currentQuestion;
         if (!currentQ) {
-            if(activePrivateBankProvider&&privateQuestionError)return <div className="h-screen flex flex-col items-center justify-center gap-4 px-4 text-sm text-slate-500"><p>{privateQuestionError}</p><button onClick={()=>setPrivateQuestionRetry(v=>v+1)} className="rounded-xl bg-blue-600 px-4 py-2 text-white">重试</button><button onClick={exitToDashboard}>返回题库主页</button></div>;
-            return <div className="h-screen flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div>;
+            if(activePrivateBankProvider&&privateQuestionError)return <>{cardNav}<div className="h-full pt-[var(--qbank-nav-offset)] flex flex-col items-center justify-center gap-4 px-4 text-sm text-slate-500"><p>{privateQuestionError}</p><button onClick={()=>setPrivateQuestionRetry(v=>v+1)} className="rounded-xl bg-blue-600 px-4 py-2 text-white">重试</button><button onClick={exitToDashboard}>返回题库主页</button></div></>;
+            return <>{cardNav}<div className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div></>;
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;
         return (
-            <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row bg-slate-100 dark:bg-slate-900">
+            <>
+                {cardNav}
+                <div data-wide-study="quiz" className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
                 <QuizSidebar
                     questions={questions}
                     currentIndex={currentIndex}
@@ -4153,17 +4364,13 @@ function App({active=true}) {
                     isQuiz={isQuiz}
                     onExit={exitToDashboard}
                     onChangeQuestion={changeQuestion}
+                    hideTopControls
                 />
                 <div className="flex-1 flex flex-col h-full min-h-0 relative">
-                    <QuizMobileTopBar
-                        currentIndex={currentIndex}
-                        total={questions.length}
-                        onExit={exitToDashboard}
-                    />
-                    {activeTrialSubject&&<div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
-                        className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
+                        className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
+                            {activeTrialSubject&&<div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <QuizQuestionPanel
                                     currentQ={currentQ}
@@ -4224,6 +4431,7 @@ function App({active=true}) {
                     <div ref={setQuizMobileFooter} data-testid="quiz-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>
                 </div>
             </div>
+            </>
         )
     };
     // --- 登录界面 (适配 Cloudflare API) ---
@@ -4280,28 +4488,36 @@ function App({active=true}) {
         />
     );
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
-    const renderRankingPage = () => (
-        <div className="flex h-full flex-col pt-[60px]">
-            <PageNav
-                layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
-                title={<h1 className="truncate text-[17px] font-semibold text-slate-950 dark:text-slate-50">全站易错榜</h1>}
-                back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
-                actions={
-                    <IconButton label="刷新榜单" onClick={() => {
-                        setWrongQuestionRanking([]);
-                        loadWrongQuestionRanking(selectedSubject, true);
-                    }}>
-                        <RefreshCw size={18} aria-hidden="true"/>
-                    </IconButton>
-                }
-            />
-            <div className="flex items-center justify-between gap-2 px-4 py-2 lg:hidden"><h1 className="text-lg font-semibold">全站易错榜</h1><Button variant="secondary" size="sm" onClick={() => setCurrentMode('dashboard')}>返回课程</Button></div>
-            <RankingPage
-                wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
-                onOpenQuestion={openRankingQuestion}
-            />
-        </div>
-    );
+    const renderRankingPage = () => {
+        const rankingBankShortName = activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name;
+        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-全站易错榜` : '全站易错榜';
+        return (
+            <div className="flex h-full flex-col">
+                <PageNav
+                    layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
+                    title={
+                        <span className="flex min-w-0 items-center gap-1.5" title={rankingTitle}>
+                            <Trophy size={15} className="app-nav-bank-icon shrink-0 text-orange-500 dark:text-orange-400" aria-hidden="true" />
+                            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{rankingTitle}</h1>
+                        </span>
+                    }
+                    back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
+                    actions={
+                        <IconButton label="刷新榜单" onClick={() => {
+                            setWrongQuestionRanking([]);
+                            loadWrongQuestionRanking(selectedSubject, true);
+                        }}>
+                            <RefreshCw size={18} aria-hidden="true"/>
+                        </IconButton>
+                    }
+                />
+                <RankingPage
+                    wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
+                    onOpenQuestion={openRankingQuestion}
+                />
+            </div>
+        );
+    };
     const renderSubjectSelectionModal = () => {
         if (!selectorModal.open) return null;
         const selectedSet = new Set(selectorModal.selectedValues || []);
@@ -4376,7 +4592,7 @@ function App({active=true}) {
     );
     const home = active && !inSquare && !(!currentUser && showLoginScreen) && (!selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
-            {!['dashboard','ranking'].includes(currentMode) && <PageNav hidden layoutMode="full" />}
+            {!['dashboard','ranking','smart-learning','browse','quiz','memorize','mistakes','favorites'].includes(currentMode) && <PageNav hidden layoutMode="full" />}
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && <SmartLearning
                 onInitialQuestionHandled={()=>setTrialLearningResume(null)}
@@ -4384,6 +4600,7 @@ function App({active=true}) {
                 key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                 subject={activeTrialSubject?activeTrialSubject.learningSubject:selectedSubject}
                 subjectName={activeTrialSubject?activeTrialSubject.name+' · 免费试用':(currentSubject?.name||selectedSubject)}
+                subjectShortName={activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}
                 bank={allQuestionBank}
                 privateBankSummary={activePrivateBankSummary}
                 privateBankProvider={activePrivateBankProvider}
@@ -4399,14 +4616,29 @@ function App({active=true}) {
                 trialMode={!!activeTrialSubject}
                 onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined}
                 onTrialQuestion={id=>{trialCurrentQuestionIdRef.current=id;}}
-                onBack={() => setCurrentMode('dashboard')}
+                onHome={switchSubject}
+                navActions={appNavActions}
+                onBack={() => runTransition(() => setCurrentMode('dashboard'))}
             />}
             {currentMode === 'browse' && selectedSubject && (activePrivateBankProvider
-                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
-                : <div className="flex h-full min-h-0 flex-col">
-                    {activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
-                    <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={activeTrialSubject?trialUser:currentUser} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
-                </div>)}
+                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
+                : <QuestionBankBrowse
+                    key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
+                    bank={allQuestionBank}
+                    subject={selectedSubject}
+                    subjectName={currentSubject?.name || selectedSubject}
+                    subjectShortName={activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}
+                    user={activeTrialSubject?trialUser:currentUser}
+                    favoriteIds={effectiveFavoriteIds}
+                    wrongIds={effectiveWrongIds}
+                    masteredIds={effectiveMasteredIds}
+                    attemptHistory={currentHistory}
+                    onToggleFavorite={toggleFavorite}
+                    onHome={switchSubject}
+                    navActions={appNavActions}
+                    topBanner={activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
+                    onBack={() => runTransition(() => setCurrentMode('dashboard'))}
+                />)}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}

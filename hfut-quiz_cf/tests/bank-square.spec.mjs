@@ -131,9 +131,11 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
         const actionsRect=actions.getBoundingClientRect();
         const rects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
-            navLeft:navRect.left,
+            navTop:navRect.top,
+            navRight:navRect.right,
+            actionsTop:actionsRect.top,
             actionsLeft:actionsRect.left,
-            rowGap:actionsRect.top-navRect.bottom,
+            actionsRight:actionsRect.right,
             buttonLeft:rects[0].left,
             buttonRight:rects.at(-1).right,
             scrollWidth:document.documentElement.scrollWidth,
@@ -143,9 +145,9 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
         };
     });
     expect(mobile.buttonLeft).toBeGreaterThanOrEqual(0);
-    expect(Math.abs(mobile.actionsLeft-mobile.navLeft)).toBeLessThanOrEqual(1);
-    expect(mobile.rowGap).toBeGreaterThanOrEqual(0);
-    expect(mobile.rowGap).toBeLessThanOrEqual(10);
+    expect(Math.abs(mobile.actionsTop-mobile.navTop)).toBeLessThanOrEqual(4);
+    expect(mobile.actionsLeft).toBeGreaterThanOrEqual(mobile.navRight);
+    expect(mobile.actionsRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.buttonRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.widths.every(width=>width<130)).toBeTruthy();
@@ -226,18 +228,47 @@ test('首页快捷操作按数据与设置收纳，菜单可切换和关闭', as
     const data = page.getByRole('button',{name:'数据管理',exact:true});
     const settings = page.getByRole('button',{name:'设置',exact:true});
     await expect(data).toBeVisible();
-    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('menuitem',{name:'强制升级',exact:true})).toHaveCount(0);
     await data.click();
     // 数据管理菜单项使用 role=menuitem。
+    const dataMenu = page.getByRole('menu',{name:'数据管理',exact:true});
+    await expect(dataMenu).toBeVisible();
     await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toBeVisible();
     await expect(page.getByRole('menuitem',{name:'云端备份',exact:true})).toBeDisabled();
+    const dataBox = await dataMenu.boundingBox();
+    expect(dataBox).not.toBeNull();
+    expect(dataBox.x).toBeGreaterThanOrEqual(0);
+    expect(dataBox.x + dataBox.width).toBeLessThanOrEqual(390);
     await settings.click();
     await expect(page.getByRole('menuitem',{name:'导出数据',exact:true})).toHaveCount(0);
-    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toBeVisible();
+    const settingsMenu = page.locator('#nav-settings-menu');
+    await expect(settingsMenu).toBeVisible();
+    await expect(page.getByRole('menuitem',{name:'强制升级',exact:true})).toBeVisible();
+    const settingsBox = await settingsMenu.boundingBox();
+    expect(settingsBox).not.toBeNull();
+    expect(settingsBox.x).toBeGreaterThanOrEqual(0);
+    expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(390);
     await page.keyboard.press('Escape');
     await expect(settings).toHaveAttribute('aria-expanded','false');
-    await expect(page.getByRole('menuitem',{name:'强制刷新',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('menuitem',{name:'强制升级',exact:true})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+
+    await page.setViewportSize({width:1280,height:800});
+    await data.click();
+    await expect(dataMenu).toBeVisible();
+    const desktopDataBox = await dataMenu.boundingBox();
+    expect(desktopDataBox).not.toBeNull();
+    expect(desktopDataBox.x).toBeGreaterThanOrEqual(0);
+    expect(desktopDataBox.x + desktopDataBox.width).toBeLessThanOrEqual(1280);
+    const themeTrigger = page.locator('[data-home-nav-actions] button[title^="主题："]');
+    await themeTrigger.click();
+    const themeMenu = page.getByRole('menu',{name:'主题',exact:true});
+    await expect(themeMenu).toBeVisible();
+    const themeBox = await themeMenu.boundingBox();
+    expect(themeBox).not.toBeNull();
+    expect(themeBox.x).toBeGreaterThanOrEqual(0);
+    expect(themeBox.x + themeBox.width).toBeLessThanOrEqual(1280);
+    await page.keyboard.press('Escape');
 });
 
 

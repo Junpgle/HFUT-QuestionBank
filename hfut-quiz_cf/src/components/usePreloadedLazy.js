@@ -15,7 +15,7 @@ export function createModalLoader(loader) {
         if (state.status === 'ready') return Promise.resolve(state.module);
         if (!state.promise) {
             const promise = loader().then(
-                module => { state = {status: 'ready', module, promise: null}; },
+                module => { state = {status: 'ready', module, promise: null}; return module; },
                 error => { state = {status: 'idle', module: null, promise: null}; throw error; },
             );
             state = {status: 'loading', module: null, promise};

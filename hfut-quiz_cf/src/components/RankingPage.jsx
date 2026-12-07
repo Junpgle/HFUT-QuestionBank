@@ -10,7 +10,7 @@ const RANK_TONES = [
 
 export function RankingPage({ wrongQuestionRanking, onOpenQuestion }) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-6 md:pb-6 md:pt-[calc(var(--qbank-nav-offset)+1.5rem)]">
       <div className="mx-auto flex max-w-4xl flex-col gap-3">
         {wrongQuestionRanking.length === 0 ? (
           <div className="rounded-card border border-slate-200/90 bg-white p-10 text-center shadow-card dark:border-slate-800 dark:bg-slate-900">

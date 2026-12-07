@@ -12,17 +12,25 @@ export function QuizSidebar({
   isQuiz,
   onExit,
   onChangeQuestion,
+  hideTopControls = false,
 }) {
   const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length+':'+(questions[currentIndex]?.id??''));
   return (
-    <div data-wide-study-sidebar className="hidden md:flex w-72 bg-white border-r border-slate-200 flex-col dark:bg-slate-900 dark:border-slate-800">
-      <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
-        <Button variant="secondary" onClick={onExit} aria-label="退出练习" title="退出练习 (Esc)" className="px-3 [@media(pointer:coarse)]:min-h-11">
-          <RotateCcw size={16} aria-hidden="true" />
-          <span data-quiz-exit-label>退出练习</span>
-        </Button>
-        <FullscreenButton className={ICON_BUTTON} size={18} />
-      </div>
+    <div data-wide-study-sidebar data-floating-sidebar className={`hidden md:flex md:ml-3 ${hideTopControls ? 'md:mt-[calc(var(--qbank-nav-offset)+0.75rem)] md:mb-3' : 'md:my-3'} w-72 shrink-0 flex-col overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/95 shadow-card backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95`}>
+      {hideTopControls ? (
+        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
+          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">答题卡</span>
+          <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">{currentIndex + 1} / {questions.length}</span>
+        </div>
+      ) : (
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
+          <Button variant="secondary" onClick={onExit} aria-label="退出练习" title="退出练习 (Esc)" className="px-3 [@media(pointer:coarse)]:min-h-11">
+            <RotateCcw size={16} aria-hidden="true" />
+            <span data-quiz-exit-label>退出练习</span>
+          </Button>
+          <FullscreenButton className={ICON_BUTTON} size={18} />
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-4">
         <div ref={gridRef} className="relative grid grid-cols-5 gap-2 qbank-question-grid">

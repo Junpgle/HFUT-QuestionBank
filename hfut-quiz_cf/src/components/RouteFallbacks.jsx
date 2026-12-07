@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {CircleArrowUp,Loader2} from 'lucide-react';
 import {forceAppReload} from '../utils/appUpdate.js';
 import {isRouteErrorResponse,useRouteError} from 'react-router-dom';
 import {LoadingProgress} from './LoadingProgress.jsx';
@@ -19,7 +20,7 @@ export function RouteError(){
     if(refreshing)return;
     setRefreshing(true);setRefreshError('');
     try{await forceAppReload();}
-    catch{setRefreshError('刷新失败，请检查网络，或使用独立恢复页面。');setRefreshing(false);}
+    catch{setRefreshError('升级失败，请检查网络，或使用独立恢复页面。');setRefreshing(false);}
   };
   const missing=!error||isRouteErrorResponse(error)&&error.status===404;
   const message=typeof error?.message==='string'?error.message:'';
@@ -33,7 +34,7 @@ export function RouteError(){
       <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">{missing?'页面不存在':chunkFailure?'应用资源加载失败':'页面运行异常'}</h1>
       <p className="text-slate-500 dark:text-slate-400">{missing?'请检查链接，或返回主页。':chunkFailure?'可能是版本更新后的资源缓存冲突。':'请重新加载应用；若问题仍存在，可查看错误信息。'}</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={refresh} disabled={refreshing} className="px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold disabled:opacity-60">{refreshing?'正在刷新…':'强制刷新'}</button>
+        <button type="button" onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold disabled:opacity-60">{refreshing?<Loader2 size={16} className="animate-spin" aria-hidden="true"/>:<CircleArrowUp size={16} aria-hidden="true"/>}{refreshing?'正在升级…':'强制升级'}</button>
         <a href="./#/" className="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-semibold dark:bg-slate-800 dark:text-slate-200">返回主页</a>
         <a href="./#/report" className="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-semibold dark:bg-slate-800 dark:text-slate-200">前往报表</a>
       </div>

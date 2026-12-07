@@ -15,7 +15,12 @@ export default defineConfig([
     ],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: {
+        ...globals.browser,
+        __QBANK_BANK_CACHE_VERSION__: 'readonly',
+        __QBANK_AI_EXPLANATION_FILES__: 'readonly',
+        __QBANK_BANK_UPDATE_TIMES__: 'readonly',
+      },
       parserOptions: {
         ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },

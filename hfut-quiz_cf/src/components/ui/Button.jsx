@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Clock, Monitor, Moon, Sun } from 'lucide-react';
 import { ICON_BUTTON, buttonClasses, cn } from './styles.js';
+import { useViewportMenuStyle } from './useViewportMenuStyle.js';
 
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...props }) {
   return (
@@ -39,6 +40,8 @@ export function ThemeToggleButton({ mode, onChange, compact = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuStyle = useViewportMenuStyle({ open, rootRef, menuRef, preferredAlign: compact ? 'left' : 'right' });
   const current = THEME_OPTIONS.find(option => option.value === mode) || THEME_OPTIONS[0];
   const CurrentIcon = current.Icon;
   // 点菜单以外的地方或按 Esc 收起，Esc 后把焦点还给触发按钮。
@@ -87,7 +90,7 @@ export function ThemeToggleButton({ mode, onChange, compact = false }) {
         <span className="sr-only">{current.label}</span>
       </button>
       {open && (
-        <div id="theme-menu" role="menu" aria-label="主题" className="app-menu absolute right-0 top-full z-[80] mt-2 w-48 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+        <div ref={menuRef} id="theme-menu" role="menu" aria-label="主题" style={menuStyle} className="app-menu absolute top-full z-[80] mt-2 w-48 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
           {THEME_OPTIONS.map(({value, label, hint, Icon}) => (
             <button
               key={value}

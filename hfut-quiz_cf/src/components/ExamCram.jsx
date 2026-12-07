@@ -10,7 +10,7 @@ const validQuestion=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAns
 
 // Only the scheduling/commit controller differs from regular smart learning.
 // The shared Session renders every question, sidebar, shortcut and action.
-export function ExamCram({Session,subject,exam,questionsInScope,bank,privateBankProvider,chapterOptions,shuffleOptions,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onSkip,onBack,trialMode=false,onTrialUnlock,onTrialQuestion}){
+export function ExamCram({Session,subject,subjectName,subjectShortName,onHome,navActions,exam,questionsInScope,bank,privateBankProvider,chapterOptions,shuffleOptions,user,wrongIds,masteredIds,brushedIds,favoriteIds,attemptHistory,onToggleFavorite,onAttempt,onSkip,onBack,trialMode=false,onTrialUnlock,onTrialQuestion}){
   const questions=useMemo(()=>new Map((questionsInScope||[]).filter(q=>privateBankProvider?q.validForCram:validQuestion(q)).map(q=>[q.id,q])),[questionsInScope,privateBankProvider]);
   const ids=useMemo(()=>[...questions.keys()],[questions]);
   const idSet=useMemo(()=>new Set(ids),[ids]);
@@ -78,6 +78,7 @@ export function ExamCram({Session,subject,exam,questionsInScope,bank,privateBank
   });
   const inspect=id=>{if(!busy)setViewId(id===qid?null:id);};
   return <Session
+    subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions}
     trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion}
     compareBank={bank} privateBankProvider={privateBankProvider} brushedIds={brushedIds} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite}
     chapterOptions={chapterOptions} attemptHistory={attemptHistory}

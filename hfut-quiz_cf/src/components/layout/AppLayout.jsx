@@ -26,6 +26,9 @@ function createPageChromeStore() {
 }
 const PageChromeContext = createContext(null);
 const EMPTY_CHROME = {};
+export function useHasPageChrome() {
+  return Boolean(useContext(PageChromeContext));
+}
 function usePageChrome() {
   const store = useContext(PageChromeContext);
   const { key } = useLocation();

@@ -246,3 +246,53 @@ test('扩展投稿入口仍展示公开投稿与私有题库，手机端上下�
  }).toBeTruthy();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('首页与题库广场通过共享容器双向 Morph 过渡', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await mockSignedInApi(page);
+    // 用可观测的 View Transition 替身验证旧、新快照中的共享元素配对。
+    await page.addInitScript(() => {
+        const collect = () => Array.from(document.querySelectorAll('*'))
+            .map(element => ({
+                name: element.style.viewTransitionName || getComputedStyle(element).viewTransitionName,
+                tagName: element.tagName,
+                isTrigger: element.hasAttribute('data-bank-square-trigger'),
+            }))
+            .filter(element => element.name === 'card-bank-square');
+        window.__qbankViewTransitions = [];
+        Object.defineProperty(document, 'startViewTransition', {
+            configurable: true,
+            value: callback => {
+                const record = {old: collect(), next: []};
+                window.__qbankViewTransitions.push(record);
+                let finished;
+                try {
+                    const result = callback();
+                    finished = Promise.resolve(result).then(() => { record.next = collect(); });
+                } catch (error) {
+                    finished = Promise.reject(error);
+                }
+                return {finished, ready: Promise.resolve(), updateCallbackDone: finished};
+            },
+        });
+    });
+
+    await page.goto('http://127.0.0.1:4175/#/');
+    const trigger = page.getByRole('button', {name: '题库广场', exact: true});
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(page.getByRole('heading', {name: '题库广场', exact: true})).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.__qbankViewTransitions.length)).toBe(1);
+
+    const opening = await page.evaluate(() => window.__qbankViewTransitions[0]);
+    expect(opening.old.some(item => item.tagName === 'BUTTON' && item.isTrigger)).toBeTruthy();
+    expect(opening.next.some(item => item.tagName === 'MAIN')).toBeTruthy();
+
+    await page.getByRole('button', {name: '返回首页', exact: true}).click();
+    await expect(trigger).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.__qbankViewTransitions.length)).toBe(2);
+
+    const closing = await page.evaluate(() => window.__qbankViewTransitions[1]);
+    expect(closing.old.some(item => item.tagName === 'MAIN')).toBeTruthy();
+    expect(closing.next.some(item => item.tagName === 'BUTTON' && item.isTrigger)).toBeTruthy();
+});

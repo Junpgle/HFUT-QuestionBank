@@ -103,7 +103,7 @@ export default function PasswordReset() {
         {step===3&&<p className="text-center text-sm text-slate-700 dark:text-slate-300 mb-5">
           新密码已生效，邮箱已完成验证。您可以使用用户名或绑定邮箱及新密码重新登录 Question-Bank 网页；已启用独立云同步的扩展也需要重新登录。如尚未完成隐私授权，请按登录后的提示确认。
         </p>}
-        <a href="#/" className="mt-7 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
+        <a href="#/?login=1" className="mt-7 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
           <ArrowLeft size={17}/> 返回 Question-Bank 登录页
         </a>
     </AuthLayout>

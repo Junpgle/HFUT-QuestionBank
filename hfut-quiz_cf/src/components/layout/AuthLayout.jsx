@@ -1,6 +1,6 @@
 import { BookOpen, Brain, Cloud, ShieldCheck } from 'lucide-react';
 import { AppShell } from './AppShell';
-import { NavBar } from './NavBar.jsx';
+import { PageNav } from './AppLayout.jsx';
 
 const features = [
   { icon: BookOpen, title: '题库与练习', description: '按自己的节奏刷题，整理错题与知识点。' },
@@ -9,9 +9,10 @@ const features = [
 ];
 
 // 桌面双栏、窄屏单栏；内容始终参与正常文档流，避免短屏时截断表单。
-export function AuthLayout({ title, description, icon: Icon, children, wideForm = false, footerAccount = true, progress }) {
+export function AuthLayout({ title, description, icon: Icon, children, wideForm = false, footerAccount = true, progress, onHome }) {
   return (
-    <AppShell nav={<NavBar />} footerAccount={footerAccount}>
+    <AppShell>
+      <PageNav footerAccount={footerAccount} onHome={onHome} />
       <main className="flex min-w-0 flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <div className="mx-auto grid w-full max-w-md min-w-0 overflow-hidden rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg lg:max-w-[1060px] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           <aside className="relative hidden min-w-0 flex-col justify-between gap-10 overflow-hidden border-r border-blue-100 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-10 dark:border-slate-800 dark:from-slate-800 dark:via-slate-900 dark:to-blue-950/40 lg:flex xl:p-12">

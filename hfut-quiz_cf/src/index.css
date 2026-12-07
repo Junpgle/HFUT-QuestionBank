@@ -597,6 +597,12 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 
 /* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
 #root .qbank-scroll-fade { padding-top: 54px; }
+body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { height: 100%; }
+@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .4rem; font-size: .8125rem; } }
+@media (max-width: 359px) {
+    .app-nav [aria-label='主导航'] a { padding-inline: .25rem; font-size: .75rem; }
+    .app-nav .app-nav-primary { gap: .125rem; }
+}
 /* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。
    z-index 高于页面内容、低于所有弹窗（z-100 起），弹窗打开时导航栏会被遮罩盖住，
    不会在顶部露出半条。
@@ -735,9 +741,9 @@ html.local-transition .app-nav { view-transition-name: app-nav; }
 
 /* 外壳页的全屏入口在导航栏或设置菜单里，不再叠加右下角悬浮按钮。 */
 /* 导航栏渲染在 #root 之外的挂载点里，因此用 body 判断页面是否已有导航。 */
-body:has([data-app-nav]) #root [data-fullscreen-control="fallback"] { display: none; }
+body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-fullscreen-control="fallback"] { display: none; }
 /* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
-body:has([data-app-nav]) #root [data-consent-notice] { position: static; }
+body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-consent-notice] { position: static; }
 
 /* 等待按需加载的弹窗代码时，触发按钮显示忙碌状态。 */
 [aria-busy="true"] { cursor: progress; }

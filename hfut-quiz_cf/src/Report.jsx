@@ -1,3 +1,4 @@
+import { PageNav } from './components/layout/AppLayout.jsx';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {StudyTimeReport} from './components/StudyTimeReport';
@@ -5,7 +6,7 @@ import { useStudyTimeSummary } from './utils/studyTime';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
-import { NavBar, NAV_MENU_ITEM_CLASS } from './components/layout/NavBar.jsx';
+import { NAV_MENU_ITEM_CLASS } from './components/layout/NavBar.jsx';
 import { PageHeader } from './components/layout/PageHeader';
 import { Segmented } from './components/ui/Segmented.jsx';
 import { buttonClasses, cn } from './components/ui/styles.js';
@@ -883,8 +884,8 @@ function Report() {
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
   return (
-    <AppShell nav={
-      <NavBar settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
+    <AppShell>
+      <PageNav settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
         <button
           type="button"
           role="menuitem"
@@ -906,7 +907,6 @@ function Report() {
           <span>{refreshingCloud ? '正在刷新云端数据…' : '刷新云端数据'}</span>
         </button>
       ) : null} />
-    }>
       <main className="flex-1">
         <PageHeader title="学习数据报表" />
         <div className="app-container grid flex-1 content-start gap-5 pb-10 lg:grid-cols-12">

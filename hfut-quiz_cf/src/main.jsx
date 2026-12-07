@@ -10,7 +10,8 @@ import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {ConsentGate} from './components/ConsentGate.jsx';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
-import {StandaloneNavActions} from './components/layout/StandaloneNavActions.jsx';
+import {AppLayout} from './components/layout/AppLayout.jsx';
+import {StudyHomeRoute, BankSquareRoute} from './components/StudyRoutes.jsx';
 
 // 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
 try { applyTheme(getThemeMode()); } catch { applyTheme(THEME_MODES.SYSTEM); }
@@ -25,14 +26,7 @@ if (startupUrl.searchParams.has(REFRESH_PARAM)) {
   window.history.replaceState(window.history.state, '', startupUrl.href);
 }
 
-// 进站分流：打开网站时若停在根路径，未登录的用户先落到「首页」（介绍页），已登录的停留在「题库」。
-// 只在启动时执行一次；之后从导航点「题库」不会被弹回。带查询参数的深链不受影响。
-try {
-  const atRoot = startupUrl.hash === '' || startupUrl.hash === '#' || startupUrl.hash === '#/' || startupUrl.hash.startsWith('#/?');
-  const hasQuery = (startupUrl.hash.split('?')[1] || '').length > 0;
-  const loggedIn = Boolean(localStorage.getItem('auth_token'));
-  if (atRoot && !hasQuery && !loggedIn) window.history.replaceState(window.history.state, '', startupUrl.href.replace(/#\/?$/, '#/introduce'));
-} catch { /* 存储不可用时按已登录处理 */ }
+// 根路径始终进入个人首页，游客也能看到登录、导入与题库广场入口。
 
 // Discard interaction caches left by older versions; never delete personal study progress.
 try {
@@ -63,8 +57,7 @@ const PasswordReset = lazy(() => import('./PasswordReset.jsx'));
 const PrivacyPage = lazy(() => import('./PrivacyPage.jsx'));
 const AccountPrivacy = lazy(() => import('./AccountPrivacy.jsx'));
 
-// 进站分流：直接访问根路径时，未登录落在「首页」（介绍页），已登录落在「题库」。
-// 只在裸根路径生效，带查询参数的深链（如 view=bank-square）不受影响。
+// 页面按需加载，根布局保持挂载。
 const withSuspense = (element) => (
   <Suspense fallback={<RouteLoading />}>{element}</Suspense>
 );
@@ -83,16 +76,29 @@ const prefetchRouteChunks = () => {
 };
 
 const router = createHashRouter([
-  { path: '/', element: withSuspense(<ConsentGate><App /></ConsentGate>), errorElement: <RouteError /> },
-  { path: '/report', element: withSuspense(<StandaloneNavActions><ConsentGate><Report /></ConsentGate></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/introduce', element: withSuspense(<StandaloneNavActions><Introduce /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/about', element: withSuspense(<StandaloneNavActions><AboutPage /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/register', element: withSuspense(<StandaloneNavActions><Register /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/reset-password', element: withSuspense(<StandaloneNavActions><PasswordReset /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/privacy', element: withSuspense(<StandaloneNavActions><PrivacyPage /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/terms', element: withSuspense(<StandaloneNavActions><PrivacyPage terms /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '/account', element: withSuspense(<StandaloneNavActions><AccountPrivacy /></StandaloneNavActions>), errorElement: <RouteError /> },
-  { path: '*', element: <RouteError /> },
+  {
+    element: <AppLayout />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        element: withSuspense(<ConsentGate><App /></ConsentGate>),
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <StudyHomeRoute /> },
+          { path: 'square', element: <BankSquareRoute /> },
+        ],
+      },
+      { path: 'report', element: withSuspense(<ConsentGate><Report /></ConsentGate>), errorElement: <RouteError /> },
+      { path: 'introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
+      { path: 'about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
+      { path: 'register', element: withSuspense(<Register />), errorElement: <RouteError /> },
+      { path: 'reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
+      { path: 'privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },
+      { path: 'terms', element: withSuspense(<PrivacyPage terms />), errorElement: <RouteError /> },
+      { path: 'account', element: withSuspense(<AccountPrivacy />), errorElement: <RouteError /> },
+      { path: '*', element: <RouteError /> },
+    ],
+  },
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')).render(

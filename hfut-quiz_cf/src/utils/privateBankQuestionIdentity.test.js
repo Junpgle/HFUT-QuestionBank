@@ -101,6 +101,20 @@ test('重复题分布在不同章节时优先按章节名映射，不依赖题�
   assert.deepEqual(matchPrivateBankQuestionIds(old,incoming),['PRV-bank-Q2','PRV-bank-Q1']);
 });
 
+test('跨章节重复题改名并修订答案时可按唯一解析消歧',()=>{
+  const old=[
+    q('PRV-bank-Q1',{category:'第一章',lectureId:1,explanation:'解释甲',rawAnswer:[0]}),
+    q('PRV-bank-Q2',{category:'第二章',lectureId:2,explanation:'解释乙',rawAnswer:[1]})
+  ];
+  const incoming=[
+    q('new-1',{category:'导论乙',lectureId:8,explanation:'解释乙',rawAnswer:[0]}),
+    q('new-2',{category:'导论甲',lectureId:9,explanation:'解释甲',rawAnswer:[1]})
+  ];
+  const matches=matchPrivateBankQuestions(old,incoming);
+  assert.deepEqual(matches.map(match=>match.previousId),['PRV-bank-Q2','PRV-bank-Q1']);
+  assert.equal(matches.every(match=>match.answerChanged),true);
+});
+
 test('跨章节重复题同时改名且无法消歧时阻止自动继承',()=>{
   const old=[
     q('PRV-bank-Q1',{category:'第一章',lectureId:1}),

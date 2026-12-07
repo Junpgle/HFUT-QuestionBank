@@ -8,6 +8,8 @@ import {ICON_BUTTON} from './ui/styles.js';
 import {WideHandToggle} from './WideHandToggle';
 import {MobileQuickAnswers} from './MobileQuickAnswers';
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {useLazyPrivateQuestion} from '../utils/useLazyPrivateQuestion.js';
+import {blockPrivateQuestionCopy} from '../utils/privateQuestionCopy.js';
 import {createPortal} from 'react-dom';
 import {
   AlertCircle,
@@ -45,6 +47,16 @@ import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
 import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
 import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEvents,scheduleLearningSync,subscribeLearning,importLearning} from '../learning/store';
+
+function ExcludedQuestionRow({item,provider,scrollRef,disabled,onRestore}){
+  const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?item.id:null,scrollRef,'160px 0px');
+  const label=provider?(question?.question||(error?item.id+' · 读取失败':item.id+' · '+(item.category||'私有题目')+' · 滚动到附近时读取')):item.question;
+  return <div ref={provider?hostRef:undefined} onCopy={provider?blockPrivateQuestionCopy:undefined} className={'flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800 '+(provider?'select-none':'')}>
+    <span className="min-w-0 flex-1 text-xs leading-relaxed break-words">{label}</span>
+    {provider&&error&&<button type="button" onClick={retry} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">重试</button>}
+    <button type="button" disabled={disabled} onClick={onRestore} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">恢复</button>
+  </div>;
+}
 
 const surface='rounded-card border border-slate-200/90 bg-white p-4 sm:p-6 shadow-card dark:border-slate-800 dark:bg-slate-900';
 const btnSecondary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600';
@@ -97,7 +109,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
-  const [showExcluded,setShowExcluded]=useState(false),[excludedDetails,setExcludedDetails]=useState([]);
+  const [showExcluded,setShowExcluded]=useState(false);
   const [cramExam,setCramExam]=useState(null);
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
   const [active,setActive]=useState(false),[extraDay,setExtraDay]=useState(null),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
@@ -105,7 +117,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const [sessionQuestionIds,setSessionQuestionIds]=useState([]);
   const [inspectId,setInspectId]=useState(null),[showLearnedGrid,setShowLearnedGrid]=useState(false);
   const [draft,setDraft]=useState(null),[backupPreview,setBackupPreview]=useState(null),[draftWarning,setDraftWarning]=useState(false);
-  const fileRef=useRef(null),scrollRef=useRef(null),draftRef=useRef(null);
+  const fileRef=useRef(null),scrollRef=useRef(null),draftRef=useRef(null),excludedScrollRef=useRef(null);
   const lock=useRef(false),alive=useRef(true),syncLock=useRef(false),formDirty=useRef(false);
   const paceKey='qbank:learning-pace:v1:'+String(user?.id??'guest')+':'+subject;
   const pace=useMemo(()=>readLearningPace(paceKey),[paceKey]);
@@ -191,12 +203,6 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const previewIds=eligibleLearningQuestions(all,scope,exclusions).map(q=>q.id);
   const excludedQuestions=useMemo(()=>all.filter(q=>exclusions.ids.includes(q.id)),[all,exclusions.ids]);
   const excludedCount=all.length-eligibleLearningQuestions(all,'all',exclusions).length;
-  useEffect(()=>{
-    if(!privateBankProvider||!showExcluded||!excludedQuestions.length){setExcludedDetails([]);return;}
-    let active=true;
-    privateBankProvider.getQuestions(excludedQuestions.map(item=>item.id)).then(rows=>{if(active)setExcludedDetails(rows);}).catch(()=>{if(active)setExcludedDetails([]);});
-    return ()=>{active=false;};
-  },[privateBankProvider,showExcluded,excludedQuestions]);
   function updateExclusions(next){
     setExclusions(next);
     if(!writeExclusions(user,subject,next))setError('无法保存跳过设置，本次学习仍会应用。');
@@ -483,7 +489,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         </div>
         {excludedQuestions.length>0&&<div className="space-y-2">
           <div className="flex items-center justify-between gap-2"><button type="button" aria-expanded={showExcluded} onClick={()=>setShowExcluded(v=>!v)} className="text-xs font-semibold text-blue-600 dark:text-blue-400">手动跳过的题目（{excludedQuestions.length}）</button><button type="button" disabled={locked} onClick={()=>updateExclusions({...exclusions,ids:[]})} className="text-xs text-slate-500 hover:text-blue-600">恢复全部单题</button></div>
-          {showExcluded&&<div className="max-h-56 overflow-y-auto space-y-2">{excludedQuestions.map(item=><div key={item.id} className="flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800"><span className="flex-1 text-xs leading-relaxed break-words">{privateBankProvider?(excludedDetails.find(q=>q.id===item.id)?.question||item.id+' · '+item.category):item.question}</span><button type="button" disabled={locked} onClick={()=>updateExclusions({...exclusions,ids:exclusions.ids.filter(id=>id!==item.id)})} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">恢复</button></div>)}</div>}
+          {showExcluded&&<div ref={excludedScrollRef} className="max-h-56 overflow-y-auto space-y-2">{excludedQuestions.map(item=><ExcludedQuestionRow key={item.id} item={item} provider={privateBankProvider} scrollRef={excludedScrollRef} disabled={locked} onRestore={()=>updateExclusions({...exclusions,ids:exclusions.ids.filter(id=>id!==item.id)})}/>)}</div>}
         </div>}
         {!previewIds.length&&<p className="text-xs text-amber-600 dark:text-amber-400">当前范围没有可学习的题目，请取消部分排除设置。</p>}
       </div>

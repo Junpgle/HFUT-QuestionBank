@@ -105,6 +105,16 @@ test('private question references never expose question plaintext',()=>{
   for(const field of ['question','options','rawAnswer','explanation','memoryKeywords'])assert.equal(Object.hasOwn(reference,field),false);
 });
 
+
+test('smart learning does not render stale private question data without its matching task',async()=>{
+  const smart=await readFile(new URL('../components/SmartLearning.jsx',import.meta.url),'utf8');
+  assert.match(smart,/const displayQ=displayTask\?\(privateBankProvider\?/);
+  assert.match(smart,/privateDisplayQuestion\?\.id===displayTask\.id\?privateDisplayQuestion:null/);
+  assert.match(smart,/inspectedQ\|\|viewing\?\.q\|\|q/);
+  assert.match(smart,/const questionMotionKey=q&&task\?/);
+  assert.match(smart,/\{q&&task\?\(/);
+});
+
 test.after(()=>{
   if(OriginalWorker===undefined)delete globalThis.Worker;
   else globalThis.Worker=OriginalWorker;

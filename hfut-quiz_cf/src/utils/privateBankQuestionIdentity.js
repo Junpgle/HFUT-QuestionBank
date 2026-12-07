@@ -104,12 +104,30 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
     );
     let oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     let newRemaining=newIndices.filter(index=>!usedNew.has(index));
+    // When chapter names changed, an exact answer plus a unique explanation
+    // can still safely disambiguate otherwise identical questions.
+    pairGroups(
+      oldRemaining,
+      newRemaining,
+      question=>JSON.stringify([privateBankAnswerIdentity(question),normalize(question.explanation)]),
+      true
+    );
+    oldRemaining=oldRows.filter(question=>!usedOld.has(question));
+    newRemaining=newIndices.filter(index=>!usedNew.has(index));
     // For corrected answers, use stable chapter + explanation context first.
     // Fall back to chapter alone only when the remaining pair is unique there.
     pairGroups(
       oldRemaining,
       newRemaining,
       question=>JSON.stringify([normalize(question.category),normalize(question.explanation)]),
+      true
+    );
+    oldRemaining=oldRows.filter(question=>!usedOld.has(question));
+    newRemaining=newIndices.filter(index=>!usedNew.has(index));
+    pairGroups(
+      oldRemaining,
+      newRemaining,
+      question=>normalize(question.explanation),
       true
     );
     oldRemaining=oldRows.filter(question=>!usedOld.has(question));

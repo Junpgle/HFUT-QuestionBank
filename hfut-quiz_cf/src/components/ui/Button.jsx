@@ -68,7 +68,7 @@ export function ThemeToggleButton({ mode, onChange }) {
         title={`主题：${current.label}`}
         onClick={() => setOpen(value => !value)}
         className={cn(
-          'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
+          'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
           open ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
         )}
       >

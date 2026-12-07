@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { NavBar } from './components/layout/NavBar.jsx';
 import { PageHeader } from './components/layout/PageHeader';
-import { IconButton, ThemeToggleButton } from './components/ui/Button.jsx';
+import { NAV_MENU_ITEM_CLASS } from './components/layout/NavBar.jsx';
 import { Segmented } from './components/ui/Segmented.jsx';
 import { buttonClasses, cn } from './components/ui/styles.js';
 import { api } from './api';
@@ -49,8 +49,7 @@ import {
   getThemeMode,
   applyTheme,
   initThemeListener,
-  destroyThemeListener,
-  setThemeMode
+  destroyThemeListener
 } from './utils/theme';
 
 const REPORT_BUNDLE_TTL_MS = 3 * 60 * 1000;
@@ -77,7 +76,6 @@ const getSubjectBadge = (questionId) => {
 };
 
 function Report() {
-  const [themeMode, setThemeModeState] = useState(getThemeMode());
   const [currentUser] = useState(() => api.getCurrentUser());
   const studyTimeSummary = useStudyTimeSummary(currentUser);
 
@@ -85,15 +83,7 @@ function Report() {
     applyTheme(getThemeMode());
     initThemeListener();
 
-    const handleThemeChanged = (e) => {
-      setThemeModeState(e.detail);
-    };
-    window.addEventListener('app_theme_changed', handleThemeChanged);
-
-    return () => {
-      destroyThemeListener();
-      window.removeEventListener('app_theme_changed', handleThemeChanged);
-    };
+    return () => destroyThemeListener();
   }, []);
 
   const [ready, setReady] = useState(false);
@@ -895,28 +885,28 @@ function Report() {
 
   return (
     <AppShell nav={
-      <NavBar actions={
-        <>
-          {currentUser?.privacy?.cloudSync && (
-            <IconButton
-              label="刷新云端数据"
-              disabled={refreshingCloud}
-              onClick={async () => {
-                if (refreshingCloud) return;
-                setRefreshingCloud(true);
-                try {
-                  await loadReportBundle(true);
-                } finally {
-                  setRefreshingCloud(false);
-                }
-              }}
-            >
-              <RefreshCw size={18} aria-hidden="true" className={refreshingCloud ? 'animate-spin text-blue-500' : undefined} />
-            </IconButton>
-          )}
-          <ThemeToggleButton mode={themeMode} onChange={(next) => { setThemeModeState(next); setThemeMode(next); }} />
-        </>
-      } />
+      <NavBar settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
+        <button
+          type="button"
+          role="menuitem"
+          disabled={refreshingCloud}
+          aria-busy={refreshingCloud}
+          onClick={async () => {
+            if (refreshingCloud) return;
+            close();
+            setRefreshingCloud(true);
+            try {
+              await loadReportBundle(true);
+            } finally {
+              setRefreshingCloud(false);
+            }
+          }}
+          className={NAV_MENU_ITEM_CLASS}
+        >
+          <RefreshCw size={16} aria-hidden="true" className={refreshingCloud ? 'animate-spin text-blue-500' : undefined} />
+          <span>{refreshingCloud ? '正在刷新云端数据…' : '刷新云端数据'}</span>
+        </button>
+      ) : null} />
     }>
       <main className="flex-1">
         <PageHeader title="学习数据报表" />

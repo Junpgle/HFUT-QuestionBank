@@ -97,7 +97,7 @@ export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems 
               <Link
                 key={tab.to}
                 to={tab.to.replace(/^#/, '')}
-                viewTransition
+
                 onClick={event => { if (tab.to === '#/square' && isPlainClick(event)) { event.preventDefault(); navigateStudyPage(navigate, '/square'); } }}
                 className={cn(
                   'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
@@ -137,7 +137,7 @@ function NavTabs({ activeTab, onHome }) {
             key={tab.to}
             to={tab.to.replace(/^#/, '')}
             // 页面之间用视图过渡衔接：旧的淡出、新的淡入并轻微上移，不再硬切闪一下。
-            viewTransition
+
             onClick={event => {
               if (!isPlainClick(event)) return;
               if (tab.to === '#/' && onHome && pathname === '/') {
@@ -391,7 +391,7 @@ function NavBarContent({ title, back, actions, leadActions, settingsItems, brand
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
             <Link
               to="/introduce"
-              viewTransition
+
               aria-label="Qbank 产品介绍"
               title="Qbank 产品介绍"
               className="qb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"

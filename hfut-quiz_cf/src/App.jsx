@@ -39,9 +39,8 @@ import {UpdateNoticeModal} from './components/UpdateNoticeModal';
 import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
 import {NavDataMenu} from './components/layout/NavBar.jsx';
 import {PageNav} from './components/layout/AppLayout.jsx';
-import {AppShell} from './components/layout/AppShell.jsx';
 import {BankSquare} from './components/BankSquare.jsx';
-import {Outlet, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
+import {useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {Button, IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
@@ -126,9 +125,6 @@ import {getSubjectById, getSubjectChapterOptions} from './utils/subjectAdapter';
 import {
     getThemeMode,
     setThemeMode as saveThemeMode,
-    applyTheme,
-    initThemeListener,
-    destroyThemeListener
 } from './utils/theme';
 
 const sanitizePrivateHistoryEntry=item=>{
@@ -138,29 +134,46 @@ const sanitizePrivateHistoryEntry=item=>{
     return safe;
 };
 
-function App() {
+function App({active=true}) {
     const {pathname} = useLocation();
     const navigate = useNavigate();
     const [routeParams, setRouteParams] = useSearchParams();
-    const inSquare = pathname === '/square';
+    const inSquare = active && pathname === '/square';
+    const [visitedSquare, setVisitedSquare] = useState(inSquare);
+    if (inSquare && !visitedSquare) setVisitedSquare(true);
     const starNotice=useStarNotice();
     const initialUser = api.getCurrentUser();
     const [currentUser, setCurrentUser] = useState(initialUser);
+    // 账号页修改授权后更新常驻容器，避免继续沿用过时的云同步权限。
+    useEffect(() => {
+        const refreshUser = () => {
+            const next = api.getCurrentUser();
+            setCurrentUser(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+        };
+        refreshUser();
+        window.addEventListener('app_user_changed', refreshUser);
+        window.addEventListener('qbank:cloud-sync-ready', refreshUser);
+        return () => {
+            window.removeEventListener('app_user_changed', refreshUser);
+            window.removeEventListener('qbank:cloud-sync-ready', refreshUser);
+        };
+    }, [pathname]);
     const wrongGuide=useFeatureGuide('wrong-notebook',currentUser?.id);
     const favoriteGuide=useFeatureGuide('favorite-notebook',currentUser?.id);
     const [showLoginScreen, setShowLoginScreen] = useState(() => routeParams.get('login') === '1' && !initialUser);
     useEffect(() => {
-        if (routeParams.get('login') !== '1') return;
+        if (!active || routeParams.get('login') !== '1') return;
         if (!currentUser) setShowLoginScreen(true);
         setRouteParams(previous => { const next = new URLSearchParams(previous); next.delete('login'); return next; }, {replace:true});
-    }, [routeParams, currentUser, setRouteParams]);
+    }, [active, routeParams, currentUser, setRouteParams]);
     const previousStudyPath = useRef(pathname);
     useLayoutEffect(() => {
         if (previousStudyPath.current !== pathname) {
             previousStudyPath.current = pathname;
-            setShowLoginScreen(!currentUser && routeParams.get('login') === '1');
+            setShowLoginScreen(active && !currentUser && routeParams.get('login') === '1');
+            if (!active) { setUsername(''); setPassword(''); setAuthError(null); }
         }
-    }, [pathname, currentUser, routeParams]);
+    }, [pathname, active, currentUser, routeParams]);
     const importInputRef = useRef(null);
     const [bankChoiceState, setBankChoiceState] = useState(() => ({ owner: currentUser?.id, choices: readBankChoices(currentUser?.id) }));
     const bankChoices = bankChoiceState.owner === currentUser?.id ? bankChoiceState.choices : readBankChoices(currentUser?.id);
@@ -1039,9 +1052,7 @@ function App() {
     };
     // 初始化日夜模式监听器与时钟轮询（仅挂载时执行一次）
     useEffect(() => {
-        // 挂载时应用一次当前主题
-        applyTheme(getThemeMode());
-        initThemeListener();
+        // 全局主题监听由 AppLayout 持有，此处只同步学习组件的主题状态。
 
         // 监听系统/自动切换抛出的事件，同步 React state
         const handleThemeChanged = (e) => {
@@ -1050,7 +1061,6 @@ function App() {
         window.addEventListener('app_theme_changed', handleThemeChanged);
 
         return () => {
-            destroyThemeListener();
             window.removeEventListener('app_theme_changed', handleThemeChanged);
         };
     }, []); // ⚠️ 仅执行一次，手动切换时 setThemeMode 会直接调用 applyTheme
@@ -1135,7 +1145,7 @@ function App() {
             window.removeEventListener('qbank:cloud-sync-ready',refresh);
             window.removeEventListener('pagehide',flushOnLeave);document.removeEventListener('visibilitychange',visibility);
         };
-    },[currentUser?.id,hydrated,journalReady]);
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,currentUser?.privacy?.shareStats,hydrated,journalReady]);
     // ==========================================
     // 🚀 优化逻辑 3: 互动内容批量滑窗加载 + 2小时持久化缓存
     // ==========================================
@@ -3531,7 +3541,7 @@ function App() {
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
     useEffect(()=>{
-        if(!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
+        if(!active||!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
         const onKey=e=>{
             if(completionPendingRef.current||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
             const q=currentQuestion;
@@ -3599,8 +3609,12 @@ function App() {
         if (animate === false) reset(); else runTransition(reset);
     };
     useLayoutEffect(() => {
-        if (inSquare && selectedSubject) switchSubject(false);
-    }, [inSquare]);
+        if ((inSquare || !active) && selectedSubject) switchSubject(false);
+        if (!active) {
+            setShowUploadModal(false);setShowAiModal(false);setShowApiSettingsModal(false);
+            if(selectorResolveRef.current)closeSubjectSelectorModal(null);
+        }
+    }, [inSquare, active]);
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
         invalidateBanks: () => Promise.all([
@@ -3685,18 +3699,16 @@ function App() {
         restoring: syncStatus === 'downloading',
         cloudSync: Boolean(currentUser?.privacy?.cloudSync),
     }} />;
-    const renderBankSquare = () => (
-        <AppShell>
-            <PageNav navActions={appNavActions} leadActions={appNavLeadActions} />
-            <BankSquare key={String(currentUser?.id ?? 'guest')} subjects={allSubjects.filter(s => !s.isCustom)}
+    const renderBankSquare = (visible) => (
+        <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={allSubjects.filter(s => !s.isCustom)}
                 choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
                 onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}
                 onTrialStart={startPrivateBankTrial}
                 onTrialResume={resumeTrialAfterUnlock}
                 currentUser={currentUser} customSubjects={customSubjects}
-                initialContribution={routeParams.get('subject') || ''} extensionContribution={routeParams.get('contribute') === 'extension'} />
-            {renderSubjectSelectionModal()}
-        </AppShell>
+                initialContribution={routeParams.get('subject') || ''} extensionContribution={routeParams.get('contribute') === 'extension'}>
+            {visible && renderSubjectSelectionModal()}
+        </BankSquare>
     );
     const renderSubjectSelector = () => (
         <>
@@ -4356,9 +4368,9 @@ function App() {
         );
     };
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
-    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(!inSquare&&hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
+    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(active&&!inSquare&&hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
-    if(!hydrated)return hydrationError ? (
+    if(!hydrated)return !active ? null : hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
             <section className="max-w-md text-center space-y-4" role="alert">
                 <h1 className="text-xl font-bold">本地学习记录暂时无法读取</h1>
@@ -4369,7 +4381,7 @@ function App() {
     ) : (
         <LoadingProgress title="正在恢复本地学习数据" detail={hydrationProgress.detail} progress={hydrationProgress.percent}/>
     );
-    const home = !inSquare && (!selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
+    const home = active && !inSquare && !(!currentUser && showLoginScreen) && (!selectedSubject && !hasActiveQuizSession ? renderSubjectSelector() : (
         <div className="h-full font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
             {!['dashboard','ranking'].includes(currentMode) && <PageNav hidden layoutMode="full" />}
             {currentMode === 'dashboard' && renderDashboard()}
@@ -4468,11 +4480,12 @@ function App() {
     ));
     return (
         <>
-        {!currentUser && showLoginScreen ? renderLoginScreen() : <Outlet context={{home, square:inSquare ? renderBankSquare() : null}} />}
+        {active && !currentUser && showLoginScreen ? renderLoginScreen() : home}
+        {visitedSquare && renderBankSquare(inSquare && !(!currentUser && showLoginScreen))}
         <input ref={importInputRef} type="file" accept=".json,application/json" hidden onChange={handleImportProgress} />
-        {studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
+        {active&&studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
         <UpdateNoticeModal
-            open={showUpdateModal}
+            open={active&&showUpdateModal}
             currentVersion={CURRENT_APP_VERSION}
             remoteVersionInfo={remoteVersionInfo}
             onReload={handleAppRefresh}

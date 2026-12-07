@@ -511,3 +511,47 @@ test('未登录但已有本地题库的游客冷启动保留首页', async ({pag
     await expect(page.locator('[data-home-hero]')).toBeVisible();
     await expect(page).toHaveURL(/#\/$/);
 });
+
+test('切换一级页面保留学习容器和广场筛选，不重复加载本地学习记录', async ({page}) => {
+    await page.setViewportSize({width:1440,height:900});
+    await mockSignedInApi(page);
+    await page.addInitScript(()=>{
+        window.__studySnapshotReads=0;
+        const get=IDBObjectStore.prototype.get;
+        IDBObjectStore.prototype.get=function(key){
+            if(key==='app_correctStreaks')window.__studySnapshotReads++;
+            return get.call(this,key);
+        };
+    });
+    let catalogRequests=0;
+    page.on('request',request=>{
+        if(new URL(request.url()).pathname==='/api/private-banks/catalog'&&request.method()==='GET')catalogRequests++;
+    });
+    await page.goto('http://127.0.0.1:4175/#/');
+    const home=page.locator('[data-home-hero]');
+    await expect(home).toBeVisible();
+    const reads=await page.evaluate(()=>window.__studySnapshotReads);
+    expect(reads).toBeGreaterThan(0);
+    const catalogResponse=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/private-banks/catalog'&&response.request().method()==='GET');
+    await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await catalogResponse;
+    const query=page.getByRole('textbox',{name:'搜索题库'});
+    await expect(query).toBeVisible();
+    await expect.poll(()=>catalogRequests).toBeGreaterThan(0);
+    const initialCatalogRequests=catalogRequests;
+    await query.fill('计算机');
+    const nav=page.locator('[data-app-nav]');
+    await nav.getByRole('link',{name:'数据',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'学习数据报表'})).toBeVisible();
+    await nav.getByRole('link',{name:'账号',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'账号与数据'})).toBeVisible();
+    await nav.getByRole('link',{name:'首页',exact:true}).click();
+    await expect(home).toBeVisible();
+    expect(await page.evaluate(()=>window.__studySnapshotReads)).toBe(reads);
+    await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await expect(query).toHaveValue('计算机');
+    expect(catalogRequests).toBe(initialCatalogRequests);
+    await nav.getByRole('link',{name:'数据',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'学习数据报表'})).toBeVisible();
+    await expect(page.getByText('正在同步数据...', {exact:true})).toHaveCount(0);
+});

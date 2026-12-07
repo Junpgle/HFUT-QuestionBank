@@ -8,8 +8,9 @@ import { useEffect } from 'react';
  * 滚动容器是 #root，所以观察的 root 固定为它；未提供时退回视口。
  * 页面切换后新内容也会被同一个观察器接管（MutationObserver 补挂）。
  */
-export function useScrollReveal({ selector = '.qbank-reveal', threshold = 0.08, rootMargin = '0px 0px -40px 0px' } = {}) {
+export function useScrollReveal({ selector = '.qbank-reveal', threshold = 0.08, rootMargin = '0px 0px -40px 0px', enabled = true } = {}) {
     useEffect(() => {
+        if (!enabled) return;
         const root = document.getElementById('root');
         // 尊重系统的「减弱动态效果」：直接显示，不做位移与淡入。
         if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -47,5 +48,5 @@ export function useScrollReveal({ selector = '.qbank-reveal', threshold = 0.08, 
             observer.disconnect();
             mutate?.disconnect();
         };
-    }, [selector, threshold, rootMargin]);
+    }, [selector, threshold, rootMargin, enabled]);
 }

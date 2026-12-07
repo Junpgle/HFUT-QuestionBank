@@ -839,3 +839,15 @@ body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-consent-notic
         transition: none !important;
     }
 }
+
+/* 普通导航不再捕获整页快照；广场共享容器仍然 Morph，根背景和导航保持静止。 */
+html.qbank-tab-transition .app-nav { view-transition-name: app-nav; }
+html.qbank-tab-transition::view-transition-old(root) { animation: none !important; opacity: 0; }
+html.qbank-tab-transition::view-transition-new(root) { animation: none !important; opacity: 1; }
+html.qbank-tab-transition::view-transition-group(app-nav),
+html.qbank-tab-transition::view-transition-old(app-nav),
+html.qbank-tab-transition::view-transition-new(app-nav) { animation: none !important; }
+html.qbank-tab-transition::view-transition-old(app-nav) { opacity: 0; }
+html.qbank-tab-transition::view-transition-new(app-nav) { opacity: 1; }
+/* 回访已有内容不再播放首屏入场动画，滚动到新区域仍正常渐显。 */
+[data-route-revisit="true"] .app-rise > * { animation: none !important; opacity: 1; transform: none; }

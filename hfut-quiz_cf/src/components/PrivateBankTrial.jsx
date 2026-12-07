@@ -110,7 +110,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     <div className="space-y-4 p-4 sm:p-5">
       {!unlockOnly&&<p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600 dark:text-slate-300">{bank.description}</p>}
       {!unlockOnly&&bank.trialEnabled&&<section className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900/70 dark:bg-indigo-950/20">
-        <div><h3 className="font-bold text-indigo-900 dark:text-indigo-200">免费体验完整题库界面</h3><p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">固定随机抽取 {bank.trialCount} 道题。进入后将直接使用 Qbank 正式题库主页、搜索、速览、智能学习和答题界面，所有数据操作仅限这批试用题。</p></div>
+        <div><h3 className="font-bold text-indigo-900 dark:text-indigo-200">免费体验完整题库界面</h3><p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">固定随机抽取 {bank.trialCount} 道题。进入后将直接使用 Qbank 正式题库主页、搜索、易错易混、速览、智能学习和答题界面；题目相关功能均只使用这批试用题。</p></div>
         {!rows.length?<button type="button" onClick={load} disabled={loading} className={primary+' w-full'}>{loading?'正在读取固定试用题…':'读取固定试用题'}</button>:<div className="space-y-2">
           <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">试用快照已就绪 · {rows.length} 道题 · 进度仅保存在本机</p>
           <button type="button" onClick={startTrial} className={primary+' w-full'}>进入完整题库主页</button>

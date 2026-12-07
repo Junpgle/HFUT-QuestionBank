@@ -101,25 +101,44 @@ function ProtectedWorkspace({ StudyComponent, ReportComponent }) {
   }, []);
   useLayoutEffect(() => { identity.current = String(api.getCurrentUser()?.id ?? 'guest'); }, [pathname]);
   if (!visited.study && !visited.report && !active) return null;
-  const reportUser = api.getCurrentUser();
-  const reportKey = String(reportUser?.id ?? 'guest') + ':' + Boolean(reportUser?.privacy?.cloudSync);
   return (
     <ConsentGate key={epoch} active={active}>
-      {(visited.study || studyActive) && <Suspense fallback={studyActive ? <RouteLoading /> : null}>
-        <StudyComponent active={studyActive} />
-      </Suspense>}
-      {(visited.report || reportActive) && <Suspense fallback={reportActive ? <RouteLoading /> : null}>
-        <ReportComponent key={reportKey} active={reportActive} />
-      </Suspense>}
+      <ProtectedPages StudyComponent={StudyComponent} ReportComponent={ReportComponent}
+        showStudy={visited.study || studyActive} showReport={visited.report || reportActive}
+        studyActive={studyActive} reportActive={reportActive} />
     </ConsentGate>
   );
+}
+
+// 授权通过后再计算报表缓存键，防止首次授权补全时把报表误判为另一个缓存。
+function ProtectedPages({StudyComponent, ReportComponent, showStudy, showReport, studyActive, reportActive}) {
+  const [user, setUser] = useState(() => api.getCurrentUser());
+  useEffect(() => {
+    const sync = () => {
+      const next=api.getCurrentUser();
+      setUser(prev => JSON.stringify(prev)===JSON.stringify(next)?prev:next);
+    };
+    sync();
+    window.addEventListener('app_user_changed', sync);
+    return () => window.removeEventListener('app_user_changed', sync);
+  }, [studyActive, reportActive]);
+  const reportKey = String(user?.id ?? 'guest') + ':' + Boolean(user?.privacy?.cloudSync);
+  return <>
+    {showStudy && <Suspense fallback={studyActive ? <RouteLoading /> : null}>
+      <StudyComponent active={studyActive} />
+    </Suspense>}
+    {showReport && <Suspense fallback={reportActive ? <RouteLoading /> : null}>
+      <ReportComponent key={reportKey} active={reportActive} user={user} />
+    </Suspense>}
+  </>;
 }
 
 function useRouteScroll() {
   const { pathname } = useLocation();
   const positions = useRef(new Map());
   const path = useRef(pathname);
-  const revisited = path.current !== pathname && positions.current.has(pathname);
+  const [visit, setVisit] = useState({pathname, revisited:false});
+  if(visit.pathname!==pathname) setVisit({pathname,revisited:positions.current.has(pathname)});
   useLayoutEffect(() => {
     const root = document.getElementById('root');
     if (!root) return;
@@ -136,6 +155,7 @@ function useRouteScroll() {
         });
       }
     }
+    if(!positions.current.has(pathname))positions.current.set(pathname,root.scrollTop);
     const save = () => positions.current.set(pathname, root.scrollTop);
     const reset = () => positions.current.clear();
     root.addEventListener('scroll', save, {passive:true});
@@ -145,7 +165,7 @@ function useRouteScroll() {
       window.removeEventListener('qbank:reset-workspace', reset);
     };
   }, [pathname]);
-  return revisited;
+  return visit.revisited;
 }
 
 export function AppLayout({ StudyComponent, ReportComponent }) {

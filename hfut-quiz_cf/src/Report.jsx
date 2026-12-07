@@ -45,12 +45,7 @@ import {
   getReportBundleCacheKey,
   invalidateReportBundleCache
 } from './utils/threadCache';
-import {
-  getThemeMode,
-  applyTheme,
-  initThemeListener,
-  destroyThemeListener
-} from './utils/theme';
+import { useLocation } from 'react-router-dom';
 
 const REPORT_BUNDLE_TTL_MS = 3 * 60 * 1000;
 
@@ -75,8 +70,9 @@ const getSubjectBadge = (questionId) => {
   return { label: '创新创业', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400' };
 };
 
-function Report({active=true}) {
-  const currentUser = useMemo(() => api.getCurrentUser(), [active]);
+function Report({active=true,user}) {
+  const {search} = useLocation();
+  const currentUser = user;
   const studyTimeSummary = useStudyTimeSummary(currentUser, active);
   const immutableBanksLoad = useRef(null);
   const privateListChecked = useRef(0);
@@ -119,6 +115,11 @@ function Report({active=true}) {
   const [culturalRelicsBank, setCulturalRelicsBank] = useState({});
 
   const [selectedDate, setSelectedDate] = useState(null);
+  useEffect(()=>{
+    if(!active)return;
+    const sub=new URLSearchParams(search).get('subject');
+    if(sub&&(currentUser||sub.startsWith('custom_'))){setSelectedSubject(sub);setSelectedDate(null);}
+  },[active,search]);
   const [viewingQuestion, setViewingQuestion] = useState(null);
   useEffect(()=>{
     privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;
@@ -436,12 +437,12 @@ function Report({active=true}) {
   }, [allSubjects, mergedHistory, normalizedBrushed, studyTimeSubjectIds, userComments, userExplList]);
 
   useEffect(() => {
-    if (!ready || !subjectsWithData.length) return;
+    if (!active || !ready || !subjectsWithData.length) return;
     if (!subjectsWithData.some((subject) => subject.id === selectedSubject)) {
       setSelectedSubject(subjectsWithData[0].id);
       setSelectedDate(null);
     }
-  }, [ready, subjectsWithData, selectedSubject]);
+  }, [active, ready, subjectsWithData, selectedSubject]);
 
   const matchesSubject = (questionId) => {
     const qid = String(questionId || '');
@@ -475,13 +476,13 @@ function Report({active=true}) {
 
   // 保证选中的日期一定在可用日期列表中
   useEffect(() => {
-    if (dates.length > 0 && (!selectedDate || !dates.includes(selectedDate))) {
+    if (active && dates.length > 0 && (!selectedDate || !dates.includes(selectedDate))) {
       const timer = setTimeout(() => {
         setSelectedDate(dates[0]);
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [dates, selectedDate]);
+  }, [active, dates, selectedDate]);
 
   const dailyRecords = useMemo(() => {
     if (!selectedDate) return [];

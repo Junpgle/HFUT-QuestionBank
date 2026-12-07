@@ -532,7 +532,9 @@ test('切换一级页面保留学习容器和广场筛选，不重复加载本�
     await expect(home).toBeVisible();
     const reads=await page.evaluate(()=>window.__studySnapshotReads);
     expect(reads).toBeGreaterThan(0);
+    const catalogResponse=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/private-banks/catalog'&&response.request().method()==='GET');
     await page.getByRole('button',{name:'题库广场',exact:true}).click();
+    await catalogResponse;
     const query=page.getByRole('textbox',{name:'搜索题库'});
     await expect(query).toBeVisible();
     await expect.poll(()=>catalogRequests).toBeGreaterThan(0);

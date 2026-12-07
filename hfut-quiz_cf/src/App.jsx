@@ -125,7 +125,6 @@ import {getSubjectById, getSubjectChapterOptions} from './utils/subjectAdapter';
 import {
     getThemeMode,
     setThemeMode as saveThemeMode,
-    applyTheme,
 } from './utils/theme';
 
 const sanitizePrivateHistoryEntry=item=>{
@@ -1146,7 +1145,7 @@ function App({active=true}) {
             window.removeEventListener('qbank:cloud-sync-ready',refresh);
             window.removeEventListener('pagehide',flushOnLeave);document.removeEventListener('visibilitychange',visibility);
         };
-    },[currentUser?.id,hydrated,journalReady]);
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,currentUser?.privacy?.shareStats,hydrated,journalReady]);
     // ==========================================
     // 🚀 优化逻辑 3: 互动内容批量滑窗加载 + 2小时持久化缓存
     // ==========================================
@@ -3611,6 +3610,10 @@ function App({active=true}) {
     };
     useLayoutEffect(() => {
         if ((inSquare || !active) && selectedSubject) switchSubject(false);
+        if (!active) {
+            setShowUploadModal(false);setShowAiModal(false);setShowApiSettingsModal(false);
+            if(selectorResolveRef.current)closeSubjectSelectorModal(null);
+        }
     }, [inSquare, active]);
     const handleAppRefresh = () => forceAppReload({
         // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。

@@ -108,8 +108,8 @@ async function startApp() {
     errorElement: <RouteError />,
     children: [
       { index: true, element: <StudyHomeRoute /> },
-      { path: 'square', element: null },
-      { path: 'report', element: null },
+      { path: 'square', element: <></> },
+      { path: 'report', element: <></> },
       { path: 'introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
       { path: 'about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
       { path: 'register', element: withSuspense(<Register />), errorElement: <RouteError /> },

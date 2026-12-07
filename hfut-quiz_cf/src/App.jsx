@@ -2380,6 +2380,13 @@ function App() {
             clearTimeout(sessionAutoSaveTimerRef.current);
             sessionAutoSaveTimerRef.current = null;
         }
+        if(activeTrialSubject){
+            const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,emptyPrivateBankTrialProgress());
+            setTrialProgress(empty);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
+            setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setCurrentIndex(0);
+            setSubjectLastSession(selectedSubject,null);setShowResetModal(false);setSyncMsg('试用进度已重置');setSyncStatus('success');
+            return;
+        }
         setBrushedIds(new Set());
         setMemorizedIds(new Set());
         setMasteredIds(new Set());
@@ -4113,7 +4120,7 @@ function App() {
     // --- 登录界面 (适配 Cloudflare API) ---
     const renderLoginScreen = () => (
         <LoginScreen
-            brushedCount={[...brushedIds].filter(activeHanziId).length}
+            brushedCount={[...effectiveBrushedIds].filter(activeHanziId).length}
             username={username}
             password={password}
             authLoading={authLoading}

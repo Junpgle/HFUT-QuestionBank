@@ -50,6 +50,7 @@ export const SubjectSelector = ({
     onUnlockPrivateBank,
     onTrialProgress,
     onTrialResume,
+    onTrialStart,
     onlineCount,
     siteMetrics,
     showStarNotice,
@@ -348,7 +349,7 @@ export const SubjectSelector = ({
     const pillClass = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
 
     // 独立路由的公开题库广场。
-    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
+    if (inSquare) return <BankSquare subjects={allSubjects.filter(s => !s.isCustom)} choices={bankChoices} isGuest={isGuest} onChange={changeBank} onBack={closeSquare} onRequireLogin={onRequireLogin} onUnlockPrivateBank={onUnlockPrivateBank} onTrialProgress={onTrialProgress} onTrialResume={onTrialResume} onTrialStart={onTrialStart} currentUser={currentUser} customSubjects={customSubjects} initialContribution={initialContribution} extensionContribution={params.get('contribute')==='extension'} />;
 
     return (
         <>

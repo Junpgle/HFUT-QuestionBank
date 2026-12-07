@@ -30,8 +30,7 @@ async function makeSummary(bankId,subject,bank){
     questions.push({
       ...reference(question),
       answerRevision:await answerRevision(question),
-      answerChangedAtVersion:Number(question.answerChangedAtVersion)||1,
-      answerChangedAt:typeof question.answerChangedAt==='string'?question.answerChangedAt:null
+      answerChangedAtVersion:Number(question.answerChangedAtVersion)||1
     });
   }
   return {

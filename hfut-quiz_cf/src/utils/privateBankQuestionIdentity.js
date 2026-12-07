@@ -188,7 +188,8 @@ export function reconcilePrivateBankChapters(existingChapters,incomingChapters,i
 }
 
 export function privateBankAnswerChangedQuestionIds(questions,seenVersion){
-  const previousVersion=Math.max(0,Number(seenVersion)||0);
+  // Version 1 is the baseline for banks created before answer revisions were tracked.
+  const previousVersion=Math.max(1,Number(seenVersion)||1);
   return new Set((Array.isArray(questions)?questions:[])
     .filter(question=>typeof question?.id==='string'&&Number(question.answerChangedAtVersion||1)>previousVersion)
     .map(question=>question.id));

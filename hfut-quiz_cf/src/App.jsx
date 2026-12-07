@@ -251,6 +251,13 @@ function App({active=true}) {
                 localforage.getItem(statsKey).then(rows=>{
                     if(Array.isArray(rows))return localforage.setItem(statsKey,rows.filter(item=>!String(item?.questionId||'').startsWith(prefix)));
                 }).catch(()=>{});
+                writePrivateStats(currentUser.id).then(rows=>{
+                    const discarded=rows.filter(item=>item.bankId===bankId).map(item=>item.attemptId);
+                    return writePrivateStats(currentUser.id,[],discarded);
+                }).then(rows=>{
+                    privateStatsBuffer.current=rows.filter(item=>item.bankId!==bankId);
+                }).catch(()=>{});
+                privateStatsBuffer.current=privateStatsBuffer.current.filter(item=>item.bankId!==bankId);
             }
             try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
             if(selectedSubject===subjectId){

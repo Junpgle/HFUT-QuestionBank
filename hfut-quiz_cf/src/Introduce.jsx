@@ -99,9 +99,9 @@ function PracticeDemo() {
     );
 }
 
-function FeatureCard({ icon: Icon, title, description }) {
+function FeatureCard({ icon: Icon, title, description, className = '' }) {
     return (
-        <article className={CARD + ' flex flex-col gap-3 p-4 sm:p-5'}>
+        <article className={CARD + ' flex flex-col gap-3 p-4 sm:p-5 ' + className}>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={21} aria-hidden="true" /></span>
             <div><h3 className="text-base font-bold text-slate-950 dark:text-slate-50">{title}</h3><p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p></div>
         </article>
@@ -153,11 +153,11 @@ export default function LandingPage() {
                     <section id="features" className="qbank-reveal scroll-mt-24 space-y-4" aria-labelledby="features-heading">
                         <div><h2 id="features-heading" className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-slate-50">一套工具，串起整个复习过程</h2><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">从找到学习资料，到巩固知识、回顾进度。</p></div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <article className="flex min-w-0 flex-col justify-between gap-5 rounded-card border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 shadow-card sm:col-span-2 sm:p-6 lg:col-span-1 lg:row-span-2 dark:border-blue-900/60 dark:from-blue-950/50 dark:to-slate-900">
+                            <article className="flex min-w-0 flex-col justify-between gap-5 rounded-card border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 shadow-card sm:col-span-2 sm:p-6 lg:col-span-1 lg:row-span-3 dark:border-blue-900/60 dark:from-blue-950/50 dark:to-slate-900">
                                 <div><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white"><Brain size={24} aria-hidden="true" /></span><h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50">智能记忆学习</h3><p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">设置考试日期，制定每日计划。学习新题、主动回忆、间隔复习，考前还可以进行无限突击。</p></div>
                                 <div className="grid gap-2">{['设定目标与考试日期', '学习新题与主动回忆', '复习到期题目'].map((step, index) => <div key={step} className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-white/80 p-3 text-sm font-medium text-slate-700 dark:border-blue-900/60 dark:bg-slate-900/60 dark:text-slate-200"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">{index + 1}</span>{step}</div>)}</div>
                             </article>
-                            {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
+                            {features.map((feature, index) => <FeatureCard key={feature.title} {...feature} className={index === features.length - 1 ? 'sm:col-span-2' : ''} />)}
                         </div>
                     </section>
 

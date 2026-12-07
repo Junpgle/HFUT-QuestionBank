@@ -3507,24 +3507,47 @@ function App() {
             />
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
+            header={
+                <DashboardMeta className="mt-8 mb-6" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+            }
             searchPanel={
-                <DashboardSearchPanel
-                    open={isSearchOpen}
-                    searchKeyword={searchKeyword}
-                    setSearchKeyword={setSearchKeyword}
-                    searchFilters={searchFilters}
-                    setSearchFilters={setSearchFilters}
-                    chapterOptions={getSubjectChapterOptions(currentSubject)}
-                    performSearch={performSearch}
-                    searchResults={searchResults}
-                    showSearchResults={showSearchResults}
-                    setSearchResults={setSearchResults}
-                    setShowSearchResults={setShowSearchResults}
-                    openSearchQuestion={openSearchQuestion}
-                    setIsSearchOpen={setIsSearchOpen}
-                    favoriteIds={favoriteIds}
-                    mobileOnly
-                />
+                <>
+                    <DashboardSearchPanel
+                        open={isSearchOpen}
+                        searchKeyword={searchKeyword}
+                        setSearchKeyword={setSearchKeyword}
+                        searchFilters={searchFilters}
+                        setSearchFilters={setSearchFilters}
+                        chapterOptions={getSubjectChapterOptions(currentSubject)}
+                        performSearch={performSearch}
+                        searchResults={searchResults}
+                        showSearchResults={showSearchResults}
+                        setSearchResults={setSearchResults}
+                        setShowSearchResults={setShowSearchResults}
+                        openSearchQuestion={openSearchQuestion}
+                        setIsSearchOpen={setIsSearchOpen}
+                        favoriteIds={favoriteIds}
+                        mobileOnly
+                    />
+                    <DashboardSearchPanel
+                        open={isSearchOpen}
+                        searchSectionRef={searchSectionRef}
+                        searchKeyword={searchKeyword}
+                        setSearchKeyword={setSearchKeyword}
+                        searchFilters={searchFilters}
+                        setSearchFilters={setSearchFilters}
+                        chapterOptions={getSubjectChapterOptions(currentSubject)}
+                        performSearch={performSearch}
+                        searchResults={searchResults}
+                        showSearchResults={showSearchResults}
+                        setSearchResults={setSearchResults}
+                        setShowSearchResults={setShowSearchResults}
+                        openSearchQuestion={openSearchQuestion}
+                        setIsSearchOpen={setIsSearchOpen}
+                        favoriteIds={favoriteIds}
+                        desktopOnly
+                    />
+                </>
             }
             resetModal={
                 <ResetConfirmModal
@@ -3536,27 +3559,6 @@ function App() {
             }
         >
             <DashboardMainContentShell>
-                    <DashboardMeta className="lg:col-span-12 mt-8" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
-                    <div className="lg:col-span-12">
-                        <DashboardSearchPanel
-                            open={isSearchOpen}
-                            searchSectionRef={searchSectionRef}
-                            searchKeyword={searchKeyword}
-                            setSearchKeyword={setSearchKeyword}
-                            searchFilters={searchFilters}
-                            setSearchFilters={setSearchFilters}
-                            chapterOptions={getSubjectChapterOptions(currentSubject)}
-                            performSearch={performSearch}
-                            searchResults={searchResults}
-                            showSearchResults={showSearchResults}
-                            setSearchResults={setSearchResults}
-                            setShowSearchResults={setShowSearchResults}
-                            openSearchQuestion={openSearchQuestion}
-                            setIsSearchOpen={setIsSearchOpen}
-                            favoriteIds={favoriteIds}
-                            desktopOnly
-                        />
-                    </div>
                     <div className="flex flex-col gap-3 lg:col-span-12">
                     <ExamUpdateReminder />
                     <CloudSyncNotice user={currentUser} />

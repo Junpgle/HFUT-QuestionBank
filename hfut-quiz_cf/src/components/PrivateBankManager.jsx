@@ -115,6 +115,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           }
           throw new Error('无法生成新的题目编号，请稍后重试');
         };
+        const answerRevisionAt=new Date().toISOString();
         const questions=chapterResult.questions.map((question,index)=>{
           const match=matches[index];
           const previousId=match.previousId;
@@ -123,7 +124,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           const answerChangedAtVersion=previousId
             ?(match.answerChanged?version:Math.max(1,Number(match.previousAnswerChangedAtVersion)||1))
             :version;
-          return {...question,id,answerChangedAtVersion};
+          const answerChangedAt=previousId
+            ?(match.answerChanged?answerRevisionAt:match.previousAnswerChangedAt||null)
+            :null;
+          return {...question,id,answerChangedAtVersion,answerChangedAt};
         });
         if(new Set(questions.map(question=>question.id)).size!==questions.length)throw new Error('题目编号出现冲突，已取消更新');
         prepared.payload.lectures=chapterResult.lectures;

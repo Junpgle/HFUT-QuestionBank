@@ -131,6 +131,8 @@ const sanitizePrivateHistoryEntry=item=>{
     if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
     const safe={};
     for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    const answerRevisionVersion=Number(item.answerRevisionVersion);
+    if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
     return safe;
 };
 
@@ -1430,10 +1432,11 @@ function App({active=true}) {
             const candidateIds=privateBankAnswerChangedQuestionIds(activePrivateBankSummary.questions,seenVersion);
             const questionsById=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));
             const studiedAfterCorrection=new Set((Array.isArray(history)?history:[])
-                .filter(item=>item&&['answer','memorize'].includes(item.action)&&typeof item.questionId==='string'&&Number.isFinite(Date.parse(item.timestamp)))
+                .filter(item=>item&&['answer','memorize'].includes(item.action)&&typeof item.questionId==='string')
                 .filter(item=>{
-                    const changedAt=Date.parse(questionsById.get(item.questionId)?.answerChangedAt||'');
-                    return Number.isFinite(changedAt)&&Date.parse(item.timestamp)>=changedAt;
+                    const requiredVersion=Number(questionsById.get(item.questionId)?.answerChangedAtVersion||1);
+                    const recordedVersion=Number(item.answerRevisionVersion);
+                    return Number.isSafeInteger(recordedVersion)&&recordedVersion>=requiredVersion;
                 })
                 .map(item=>item.questionId));
             const changedIds=new Set([...candidateIds].filter(id=>!studiedAfterCorrection.has(id)));
@@ -3459,7 +3462,12 @@ function App({active=true}) {
             updateTrialProgress(prev=>prev.history?.some(item=>item.id===safe.id)?prev:{...prev,history:[safe,...(prev.history||[])].slice(0,500)});
             return;
         }
-        setHistory(prev=>prev.some(item=>item.id===entry.id)?prev:[entry,...prev]);
+        let safeEntry=entry;
+        if(isPrivateQuestionId(entry.questionId)){
+            const revision=activePrivateBankSummary?.questions?.find(question=>question.id===entry.questionId)?.answerChangedAtVersion;
+            if(Number.isSafeInteger(Number(revision))&&Number(revision)>0)safeEntry={...entry,answerRevisionVersion:Number(revision)};
+        }
+        setHistory(prev=>prev.some(item=>item.id===safeEntry.id)?prev:[safeEntry,...prev]);
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
         const masteryEligible = !nonMasteryQuestionIds.has(questionId);

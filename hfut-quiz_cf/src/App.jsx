@@ -3709,6 +3709,7 @@ function App() {
                 <ResetConfirmModal
                     open={showResetModal}
                     currentUser={currentUser}
+                    trialMode={!!activeTrialSubject}
                     onCancel={() => setShowResetModal(false)}
                     onConfirm={performReset}
                 />

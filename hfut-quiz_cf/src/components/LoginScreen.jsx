@@ -1,29 +1,28 @@
-import { AlertCircle, Brain, ChevronLeft, ChevronRight } from 'lucide-react';
-import { AppShell } from './layout/AppShell';
-import { NavBar } from './layout/NavBar.jsx';
+import { AlertCircle, ChevronLeft, LogIn } from 'lucide-react';
+import { AuthLayout } from './layout/AuthLayout.jsx';
 import { Button } from './ui/Button.jsx';
-import { INPUT_CLASS } from './ui/styles.js';
+import { FIELD_LABEL, INPUT_CLASS } from './ui/styles.js';
 
 const LINK = 'inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-center text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300';
 
 // 登录卡片放在全局外壳里；onClose 用于从首页「去登录」进入后原路返回。
 export function LoginScreen({ brushedCount, username, password, authLoading, authError, onUsernameChange, onPasswordChange, onSubmit, onClose }) {
   return (
-    <AppShell nav={<NavBar />} footerAccount={false}>
-      <main className="flex flex-1 items-center justify-center p-4 py-10">
-        <section className="w-full max-w-md rounded-card border border-slate-200/90 bg-white p-6 shadow-card sm:p-10 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[1.1rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] md:h-20 md:w-20">
-              <Brain size={32} className="md:h-10 md:w-10" aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl dark:text-slate-50">HFUT 刷题系统</h1>
-            <p className="mt-2 text-sm font-medium text-slate-600 md:text-base dark:text-slate-400">Pro 学习系统</p>
-            {brushedCount > 0 && <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">本地缓存: {brushedCount} 题记录</p>}
-          </div>
+    <AuthLayout title="欢迎回来" description="登录 Qbank，继续你的学习。" icon={LogIn} footerAccount={false}>
+          {brushedCount > 0 && <p className="mb-5 rounded-xl bg-blue-50 px-3.5 py-2.5 text-xs text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">本地已有 {brushedCount} 道题的学习记录</p>}
 
           <form onSubmit={onSubmit} className="space-y-4 md:space-y-5">
-            <input type="text" required placeholder="用户名或邮箱" aria-label="用户名或邮箱" autoComplete="username" autoCapitalize="none" spellCheck={false} className={INPUT_CLASS} value={username} onChange={(e) => onUsernameChange(e.target.value)} />
-            <input type="password" required placeholder="密码" aria-label="密码" autoComplete="current-password" className={INPUT_CLASS} value={password} onChange={(e) => onPasswordChange(e.target.value)} />
+            <div>
+              <label htmlFor="login-username" className={FIELD_LABEL}>用户名或邮箱</label>
+              <input id="login-username" type="text" required placeholder="请输入用户名或邮箱" autoComplete="username" autoCapitalize="none" spellCheck={false} className={INPUT_CLASS} value={username} onChange={(e) => onUsernameChange(e.target.value)} />
+            </div>
+            <div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <label htmlFor="login-password" className="text-[13px] font-medium text-slate-600 dark:text-slate-400">密码</label>
+                <a href="#/reset-password" className="rounded text-xs font-medium text-blue-700 hover:underline focus-visible:outline focus-visible:outline-blue-500 dark:text-blue-400">忘记密码？</a>
+              </div>
+              <input id="login-password" type="password" required placeholder="请输入密码" autoComplete="current-password" className={INPUT_CLASS} value={password} onChange={(e) => onPasswordChange(e.target.value)} />
+            </div>
             {authError && (
               <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
                 <AlertCircle size={16} aria-hidden="true" className="shrink-0" />
@@ -35,12 +34,9 @@ export function LoginScreen({ brushedCount, username, password, authLoading, aut
             </Button>
           </form>
 
-          <div className="mt-6 flex flex-col items-center gap-1 text-center">
-            <a href="#/register" className={LINK}>
-              没有账号？<span className="underline decoration-blue-300 decoration-2 underline-offset-2">去注册新账号</span>
-              <ChevronRight size={14} aria-hidden="true" />
-            </a>
-            <a href="#/reset-password" className={LINK}>忘记密码？通过绑定邮箱找回或修改密码</a>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-1 border-t border-slate-200 pt-4 text-center text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400">
+            还没有账号？
+            <a href="#/register" className={LINK}>注册新账号</a>
           </div>
 
           {onClose && (
@@ -49,8 +45,6 @@ export function LoginScreen({ brushedCount, username, password, authLoading, aut
               返回
             </Button>
           )}
-        </section>
-      </main>
-    </AppShell>
+    </AuthLayout>
   );
 }

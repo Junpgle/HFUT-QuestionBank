@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { api } from './api';
-import { AppShell } from './components/layout/AppShell';
-import { NavBar } from './components/layout/NavBar.jsx';
+import { AuthLayout, AuthSteps } from './components/layout/AuthLayout.jsx';
 import { INPUT_CLASS, buttonClasses } from './components/ui/styles.js';
 
 export default function PasswordReset() {
@@ -57,16 +56,13 @@ export default function PasswordReset() {
   const input=INPUT_CLASS;
   const button=buttonClasses('primary','lg','w-full');
   return (
-    <AppShell nav={<NavBar />}>
-    <main className="flex flex-1 items-center justify-center p-4 py-10">
-      <section className="w-full max-w-md rounded-card border border-slate-200/90 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-        <div className="text-center mb-6">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-blue-600/30 flex items-center justify-center mb-4">
-            {step===3?<ShieldCheck size={32}/>:<KeyRound size={32}/>}
-          </div>
-          <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-50">修改 / 找回密码</h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Question-Bank · J's 通行证</p>
-        </div>
+    <AuthLayout
+      title={step===3?'密码修改成功':'修改 / 找回密码'}
+      description="通过绑定邮箱安全地重置账号密码。"
+      icon={step===3?ShieldCheck:KeyRound}
+      footerAccount={false}
+      progress={<AuthSteps steps={['填写邮箱', '验证并重置', '完成']} current={step} />}
+    >
         {error&&<p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
         {message&&<p role="status" className="mb-4 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200">{message}</p>}
         {step===1&&(
@@ -110,8 +106,6 @@ export default function PasswordReset() {
         <a href="#/" className="mt-7 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">
           <ArrowLeft size={17}/> 返回 Question-Bank 登录页
         </a>
-      </section>
-    </main>
-    </AppShell>
+    </AuthLayout>
   );
 }

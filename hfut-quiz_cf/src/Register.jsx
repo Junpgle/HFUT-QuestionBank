@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, Mail, Loader2, ArrowLeft, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { api } from './api';
-import { AppShell } from './components/layout/AppShell';
-import { NavBar } from './components/layout/NavBar.jsx';
+import { AuthLayout, AuthSteps } from './components/layout/AuthLayout.jsx';
 import { INPUT_CLASS, buttonClasses } from './components/ui/styles.js';
 import {ConsentFields} from './components/PrivacyLinks.jsx';
 
@@ -70,24 +69,16 @@ const Register = () => {
     };
 
     return (
-        <AppShell nav={<NavBar />}>
-        <main className="flex flex-1 items-center justify-center p-4 py-10">
-            <div className="w-full max-w-md rounded-card border border-slate-200/90 bg-white p-6 shadow-card sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-
-                <div className="text-center mb-8">
-                    <div className="w-16 h-16 bg-blue-600 rounded-2xl inline-flex items-center justify-center mb-4 shadow-lg shadow-blue-600/30">
-                        {step === 1 ? <UserPlus size={32} /> : <Mail size={32} />}
-                    </div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        {step === 1 ? '注册新账号' : '验证您的邮箱'}
-                    </h1>
-                    <p className="text-sm mt-1 text-slate-600 dark:text-slate-400">
-                        {step === 1 ? 'HFUT 刷题系统' : `验证码已发送至 ${formData.email}`}
-                    </p>
-                </div>
-
+        <AuthLayout
+            title={step === 1 ? '创建账号' : '验证您的邮箱'}
+            description={step === 1 ? '注册 Qbank，开启自己的学习记录。' : `验证码已发送至 ${formData.email}`}
+            icon={step === 1 ? UserPlus : Mail}
+            wideForm={step === 1}
+            footerAccount={false}
+            progress={<AuthSteps steps={['填写账号信息', '验证邮箱']} current={step} />}
+        >
                 {message.text && (
-                    <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-sm animate-in zoom-in-95 duration-200 ${
+                    <div role={message.isError ? 'alert' : 'status'} className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-sm animate-in zoom-in-95 duration-200 ${
                         message.isError ? 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-900/60' : 'bg-green-50 text-green-800 border border-green-200 dark:bg-green-950/30 dark:text-green-200 dark:border-green-900/60'
                     }`}>
                         {message.isError ? <XCircle className="shrink-0" size={18} /> : <CheckCircle2 className="shrink-0" size={18} />}
@@ -96,25 +87,29 @@ const Register = () => {
                 )}
 
                 {step === 1 ? (
-                    <form onSubmit={(e) => handleRegister(e, false)} className="space-y-4">
-                        <div className="space-y-1">
-                            <label className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">用户名 *</label>
-                            <input type="text" placeholder="设置用户名" required className={INPUT_CLASS} value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} />
+                    <form onSubmit={(e) => handleRegister(e, false)} className="space-y-5">
+                        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+                        <div className="min-w-0 space-y-1">
+                            <label htmlFor="register-username" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">用户名 *</label>
+                            <input id="register-username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="设置用户名" required className={INPUT_CLASS} value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} />
                         </div>
-                        <div className="space-y-1">
-                            <label className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">电子邮箱 *</label>
-                            <input type="email" placeholder="接收激活邮件" required className={INPUT_CLASS} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
+                        <div className="min-w-0 space-y-1">
+                            <label htmlFor="register-email" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">电子邮箱 *</label>
+                            <input id="register-email" type="email" autoComplete="email" placeholder="接收激活邮件" required className={INPUT_CLASS} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                         </div>
-                        <div className="space-y-1">
+                        <div className="min-w-0 space-y-1">
                             <label htmlFor="register-password" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">密码 *</label>
                             <input id="register-password" type="password" autoComplete="new-password" minLength={6} placeholder="至少6位密码" required className={'qbank-password-hidden ' + INPUT_CLASS} value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
                         </div>
-                        <div className="space-y-1">
+                        <div className="min-w-0 space-y-1">
                             <label htmlFor="register-confirm-password" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">确认密码 *</label>
                             <input id="register-confirm-password" type="password" autoComplete="new-password" minLength={6} placeholder="再次输入密码" required aria-invalid={!!formData.confirmPassword&&formData.password!==formData.confirmPassword} aria-describedby={formData.confirmPassword&&formData.password!==formData.confirmPassword?'register-password-mismatch':undefined} className={'qbank-password-hidden ' + INPUT_CLASS} value={formData.confirmPassword} onChange={e => setFormData({...formData, confirmPassword: e.target.value})} />
                             {formData.confirmPassword&&formData.password!==formData.confirmPassword&&<p id="register-password-mismatch" role="status" className="text-xs text-red-600 ml-1 dark:text-red-400">两次输入的密码不一致</p>}
                         </div>
-                        <ConsentFields consent={consent} setConsent={setConsent} transferConsent={transferConsent} setTransferConsent={setTransferConsent}/>
+                        </div>
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-950/40">
+                            <ConsentFields consent={consent} setConsent={setConsent} transferConsent={transferConsent} setTransferConsent={setTransferConsent}/>
+                        </div>
                         <button disabled={loading||!consent||!transferConsent||!formData.confirmPassword||formData.password!==formData.confirmPassword} className={buttonClasses('primary', 'lg', 'w-full')}>
                             {loading ? <Loader2 className="animate-spin" size={20} /> : '注册并发送验证码'}
                         </button>
@@ -125,8 +120,8 @@ const Register = () => {
                 ) : (
                     <form onSubmit={handleVerify} className="space-y-6">
                         <div className="space-y-3">
-                            <label className="block text-[13px] font-medium text-slate-600 text-center dark:text-slate-400">请输入 6 位验证码</label>
-                            <input type="text" placeholder="000000" maxLength={6} required className="h-16 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-center text-3xl font-bold tracking-[0.75rem] text-slate-900 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value})} />
+                            <label htmlFor="register-code" className="block text-[13px] font-medium text-slate-600 text-center dark:text-slate-400">请输入 6 位验证码</label>
+                            <input id="register-code" type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" maxLength={6} required className="h-16 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-center text-3xl font-bold tracking-[0.75rem] text-slate-900 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value})} />
                         </div>
 
                         <button disabled={loading} className={buttonClasses('primary', 'lg', 'w-full')}>
@@ -150,9 +145,7 @@ const Register = () => {
                         </div>
                     </form>
                 )}
-            </div>
-        </main>
-        </AppShell>
+        </AuthLayout>
     );
 };
 

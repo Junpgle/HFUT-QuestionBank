@@ -127,14 +127,6 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
     pairGroups(
       oldRemaining,
       newRemaining,
-      question=>normalize(question.explanation),
-      true
-    );
-    oldRemaining=oldRows.filter(question=>!usedOld.has(question));
-    newRemaining=newIndices.filter(index=>!usedNew.has(index));
-    pairGroups(
-      oldRemaining,
-      newRemaining,
       question=>normalize(question.category),
       true
     );

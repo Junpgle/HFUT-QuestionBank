@@ -75,7 +75,16 @@ test('manual account visit on desktop has no redirect notice, withdrawal and del
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
-test('cached v3 consent is invalidated by v4 and forces online re-confirmation',async({page})=>{\n await page.setViewportSize({width:390,height:844});\n await setup(page,false,'2026-11-29-v3');\n await page.goto(base+'/#/');\n await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();\n await expect(page).toHaveURL(/reason=privacy/);\n await expect(page.getByRole('button',{name:'查看并管理授权'})).toBeVisible();\n});\n\ntest('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
+test('cached v3 consent is invalidated by v4 and forces online re-confirmation',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await setup(page,false,'2026-11-29-v3');
+ await page.goto(base+'/#/');
+ await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
+ await expect(page).toHaveURL(/reason=privacy/);
+ await expect(page.getByRole('button',{name:'查看并管理授权'})).toBeVisible();
+});
+
+test('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
  await page.setViewportSize({width:320,height:720});await setup(page);await page.goto(base+'/#/account');
  await expect(page.getByRole('heading',{name:'隐私协议需要确认'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);

@@ -12,7 +12,7 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     });
 };
 
-test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async ({page}) => {
+test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async ({page}) => {
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
@@ -24,8 +24,9 @@ test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async
     const tools=page.locator('.app-nav-tools');
 
     await expect(buttonGroup).toBeVisible();
-    await expect(buttons).toHaveCount(4);
-    await expect(buttons.nth(0)).toHaveAttribute('aria-current','page');
+    await expect(buttons).toHaveCount(3);
+    await expect(buttons).toHaveText(['数据','账号','关于']);
+    await expect(buttonGroup.getByRole('link',{name:'题库'})).toHaveCount(0);
     await expect(navBar).toBeHidden();
 
     const initial=await page.evaluate(()=>{
@@ -36,6 +37,7 @@ test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async
         const groupRect=group.getBoundingClientRect();
         const navRect=nav.getBoundingClientRect();
         const style=getComputedStyle(group);
+        const buttonRects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
             heroBottom:heroRect.bottom,
             groupTop:groupRect.top,
@@ -44,14 +46,18 @@ test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async
             navRight:navRect.right,
             groupLeft:groupRect.left+parseFloat(style.paddingLeft),
             groupRight:groupRect.right-parseFloat(style.paddingRight),
+            buttonHeights:buttonRects.map(rect=>rect.height),
+            navWidth:navRect.width,
         };
     });
     expect(initial.groupTop).toBeGreaterThanOrEqual(initial.heroBottom-1);
     expect(initial.groupBottom).toBeGreaterThan(0);
     expect(Math.abs(initial.navLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
-    expect(Math.abs(initial.navRight-initial.groupRight)).toBeLessThanOrEqual(1);
+    expect(initial.navRight).toBeLessThan(initial.groupRight);
+    expect(initial.navWidth).toBeLessThan(360);
+    expect(initial.buttonHeights.every(height=>height<=40)).toBeTruthy();
 
-    // 独立按钮组完全滚出顶部后，才显示原有完整悬浮导航。
+    // 独立小按钮组完全滚出顶部后，才显示原有完整悬浮导航。
     await page.evaluate(()=>{
         const root=document.getElementById('root');
         const rect=document.querySelector('[data-home-nav-buttons]').getBoundingClientRect();
@@ -63,30 +69,33 @@ test('首页独立导航按钮滚出视口后才显示完整悬浮顶栏', async
     await expect(tools).toBeVisible();
     expect(await navBar.evaluate(el=>el.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
 
-    // 回到顶部，完整悬浮导航隐藏，页面内独立按钮恢复显示。
+    // 回到顶部，完整悬浮导航隐藏，页面内小按钮恢复显示。
     await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
     await expect(navBar).toBeHidden();
     await expect(buttonGroup).toBeVisible();
 
-    // 手机端四个按钮等宽排列，不产生横向溢出。
+    // 手机端仅显示三个紧凑按钮，靠左排列且不产生横向溢出。
     await page.setViewportSize({width:390,height:844});
-    await expect(buttons).toHaveCount(4);
+    await expect(buttons).toHaveCount(3);
     const mobile=await page.evaluate(()=>{
         const group=document.querySelector('[data-home-nav-buttons]');
-        const rects=[...group.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
+        const nav=group.querySelector('nav');
+        const rects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
-            groupRight:group.getBoundingClientRect().right,
+            navLeft:nav.getBoundingClientRect().left,
             buttonLeft:rects[0].left,
             buttonRight:rects.at(-1).right,
             scrollWidth:document.documentElement.scrollWidth,
             innerWidth,
             widths:rects.map(rect=>rect.width),
+            heights:rects.map(rect=>rect.height),
         };
     });
     expect(mobile.buttonLeft).toBeGreaterThanOrEqual(0);
     expect(mobile.buttonRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
-    expect(Math.max(...mobile.widths)-Math.min(...mobile.widths)).toBeLessThanOrEqual(1);
+    expect(mobile.widths.every(width=>width<130)).toBeTruthy();
+    expect(mobile.heights.every(height=>height<=40)).toBeTruthy();
     await expect(navBar).toBeHidden();
 });
 test('题库广场支持搜索筛选与添加到首页，添加结果在首页持久保留', async ({page}) => {

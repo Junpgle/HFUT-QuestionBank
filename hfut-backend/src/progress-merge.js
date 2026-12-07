@@ -111,6 +111,21 @@ export function validateOps(ops){
     return {id:o.id,field:o.field,key:o.key,value:o.value};
   });
 }
+const collectPrivateBankIds=(rawBefore,ops,legacy)=>{
+  const bankIds=new Set();
+  const addId=id=>{const bankId=privateBankIdFromQuestionId(id);if(bankId)bankIds.add(bankId);};
+  for(const snapshot of [rawBefore,legacy]){
+    if(!snapshot)continue;
+    const p=normalizeProgress(snapshot);
+    for(const field of FIELDS)for(const id of p[field])addId(id);
+    for(const item of p.history)addId(item.questionId);
+  }
+  for(const o of ops||[]){
+    const id=o?.field==='history'?(o.value===null?(()=>{try{return JSON.parse(o.key)?.[1]||'';}catch{return '';}})():o.value?.questionId):o?.key;
+    addId(id);
+  }
+  return bankIds;
+};
 // Compare-and-swap protects the existing UserProgress table from concurrent stale overwrites.
 // updated_at advances monotonically per user, including simultaneous writes in the same millisecond.
 export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
@@ -119,12 +134,21 @@ export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
     const rawBefore=rowProgress(row);
     let before=rawBefore,acceptedOps=ops,acceptedLegacy=legacy;
     if(containsPrivateProgress(rawBefore)||ops?.some(o=>isPrivateQuestionId(o.field==='history'?(o.value===null?(()=>{try{return JSON.parse(o.key)?.[1]||'';}catch{return '';}})():o.value?.questionId):o.key))||containsPrivateProgress(legacy)){
-      const bankRows=await db.prepare(
-        'SELECT b.bank_id,CASE WHEN b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL) THEN 1 ELSE 0 END AS can_sync FROM PrivateBanks b WHERE b.is_active=1'
-      ).bind(uid,uid).all();
-      const rows=bankRows.results||[];
-      const existingBanks=new Set(rows.map(item=>String(item.bank_id)));
-      const allowed=new Set(rows.filter(item=>Number(item.can_sync)===1).map(item=>String(item.bank_id)));
+      const idList=[...collectPrivateBankIds(rawBefore,ops,legacy)];
+      const existingBanks=new Set();
+      const allowed=new Set();
+      for(let i=0;i<idList.length;i+=45){
+        const chunk=idList.slice(i,i+45);
+        const placeholders=chunk.map(()=>'?').join(',');
+        const bankRows=await db.prepare(
+          `SELECT b.bank_id,CASE WHEN b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL) THEN 1 ELSE 0 END AS can_sync FROM PrivateBanks b WHERE b.is_active=1 AND b.bank_id IN (${placeholders})`
+        ).bind(uid,uid,...chunk).all();
+        for(const item of bankRows.results||[]){
+          const bankId=String(item.bank_id);
+          existingBanks.add(bankId);
+          if(Number(item.can_sync)===1)allowed.add(bankId);
+        }
+      }
       // Keep previously synced personal progress while a grant is revoked; discard it only when the bank itself is deleted.
       before=filterPrivateProgress(rawBefore,existingBanks);
       if(ops)acceptedOps=filterPrivateOps(ops,allowed);

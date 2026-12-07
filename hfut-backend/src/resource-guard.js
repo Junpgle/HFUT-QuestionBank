@@ -121,7 +121,7 @@ export function clearResourceGuardCache() {
 }
 
 export async function readResourceGuardState(env, now = Date.now()) {
-  if (cachedState && now < cachedUntil) {
+  if (cachedState && cachedState.day === utcDay(now) && now < cachedUntil) {
     if (cachedState.monitorReady && cachedState.lastCheckedAt &&
         now - Date.parse(cachedState.lastCheckedAt) > resourceMonitorStaleAfterMs(cachedState.lastCheckedAt, now)) {
       const level = Math.max(2, cachedState.level);
@@ -169,6 +169,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
         label:'云同步暂停',
         reason:'guard_state_unavailable'
       };
+      cachedState = fallback;
       cachedUntil = now + 5_000;
       return fallback;
     } finally {
@@ -286,6 +287,7 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
       await env.RESOURCE_GUARD.put(STATE_KEY,JSON.stringify(state),{expirationTtl:172800}).catch(()=>{});
     }
     clearResourceGuardCache();
+    await clearEdgeCache();
     cachedState = state;
     cachedUntil = now + CACHE_MS;
     return state;

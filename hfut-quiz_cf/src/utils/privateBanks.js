@@ -94,7 +94,6 @@ export function preparePrivateBankUpload(source,bankId,fallbackName=''){
       lectureId,
       category:chapterMap.get(lectureId),
       answerChangedAtVersion:1,
-      answerChangedAt:null,
       ...(memoryKeywords?.length?{memoryKeywords}:{}),
       ...(raw.masteryEligible===false?{masteryEligible:false}:{})
     };
@@ -128,9 +127,7 @@ export function parsePrivateBank(payload,subject){
     seen.add(raw.id);
     const chapterName=chapters.get(lectureId);
     const answerChangedAtVersion=raw.answerChangedAtVersion==null?1:Number(raw.answerChangedAtVersion);
-    const answerChangedAt=raw.answerChangedAt==null?null:String(raw.answerChangedAt);
     if(!Number.isSafeInteger(answerChangedAtVersion)||answerChangedAtVersion<1||answerChangedAtVersion>meta.version)throw Error('私有题库包含无效的答案版本编号');
-    if(answerChangedAt!==null&&(answerChangedAt.length>40||!Number.isFinite(Date.parse(answerChangedAt))))throw Error('私有题库包含无效的答案修订时间');
     const normalized=normalizeQuestion({...raw,category:chapterName},index);
     const question=withMemoryKeywords({
       ...normalized,
@@ -139,7 +136,6 @@ export function parsePrivateBank(payload,subject){
       lectureId,
       category:chapterName,
       answerChangedAtVersion,
-      answerChangedAt,
       ...(raw.masteryEligible===false?{masteryEligible:false}:{})
     },meta.id,raw.memoryKeywords);
     (bank[lectureId]??=[]).push(question);

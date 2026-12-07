@@ -3593,7 +3593,7 @@ function App() {
                     </div>
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">
-                        <section className="rounded-card border border-slate-200/90 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-card border border-slate-200/80 bg-white p-4 shadow-lg shadow-slate-200/60 sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
                             <div className="flex items-center gap-3">
                                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Settings size={20} aria-hidden="true"/></span>
                                 <div className="min-w-0">
@@ -3694,16 +3694,16 @@ function App() {
                             {/* 学习入口位于练习参数之后：宽屏一行，窄屏 2×2 */}
                             <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                                 {[
-                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,action:()=>setCurrentMode('smart-learning')},
-                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,action:()=>setCurrentMode('browse')},
-                                    {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,action:()=>generateAndStartQuiz('quiz')},
-                                    {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,action:()=>generateAndStartQuiz('memorize')},
-                                ].map(({id,title,subtitle,icon:ModeIcon,action})=>(
+                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>setCurrentMode('smart-learning')},
+                                    {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/70 text-teal-700 shadow-md shadow-teal-100/60 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-lg dark:border-teal-900/60 dark:from-slate-900 dark:to-teal-950/20 dark:text-teal-300 dark:shadow-none',action:()=>setCurrentMode('browse')},
+                                    {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,style:'border border-blue-500/20 bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30',action:()=>generateAndStartQuiz('quiz')},
+                                    {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,style:'border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 text-blue-700 shadow-md shadow-blue-100/60 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950/20 dark:text-blue-300 dark:shadow-none',action:()=>generateAndStartQuiz('memorize')},
+                                ].map(({id,title,subtitle,icon:ModeIcon,style,action})=>(
                                     <button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
-                                            className={buttonClasses(id==='quiz'?'primary':id==='memorize'?'tinted':'secondary','lg','h-auto min-h-[5.25rem] flex-col gap-1 px-3 py-3 text-center [&_svg]:size-6')}>
-                                        <ModeIcon aria-hidden="true"/>
-                                        <span className="text-base font-bold leading-tight">{title}</span>
-                                        <span className={cn('text-xs font-medium leading-4', id==='quiz' ? 'text-blue-100' : id==='memorize' ? 'text-blue-700/80 dark:text-blue-300/80' : 'text-slate-500 dark:text-slate-400')}>{subtitle}</span>
+                                            className={cn('qb-press flex min-w-0 min-h-[6.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center font-bold transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 lg:min-h-[7rem]',style)}>
+                                        <ModeIcon size={24} aria-hidden="true"/>
+                                        <span className="text-[15px] font-bold leading-tight sm:text-base">{title}</span>
+                                        <span className={cn('text-[11px] font-medium leading-4 sm:text-xs',id==='smart-learning'||id==='quiz'?'text-white/85':id==='browse'?'text-teal-700/75 dark:text-teal-300/75':'text-blue-700/80 dark:text-blue-300/80')}>{subtitle}</span>
                                     </button>
                                 ))}
                             </div>
@@ -3746,7 +3746,7 @@ function App() {
                                     bg: 'bg-orange-50 dark:bg-orange-950/30',
                                 },
                             ].map((item) => (
-                                <div key={item.label} className="flex items-center gap-3 rounded-card border border-slate-200/90 bg-white px-4 py-3.5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                                <div key={item.label} className="flex items-center gap-3 rounded-card border border-slate-200/80 bg-white px-4 py-3.5 shadow-md shadow-slate-200/55 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
                                     <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', item.bg, item.color)}><item.icon size={20} aria-hidden="true"/></span>
                                     <div className="min-w-0">
                                         <div className="text-xl font-bold leading-7 tabular-nums text-slate-950 dark:text-slate-50">{item.val}</div>
@@ -3760,68 +3760,72 @@ function App() {
                     <div className="flex min-h-0 flex-col gap-4 lg:col-span-4 lg:h-full">
                         <div className="grid shrink-0 grid-cols-1 gap-4 md:grid-cols-2">
                             <button type="button" onClick={startMistakeNotebook}
-                                    className="qb-press flex min-h-[8.75rem] flex-col justify-between gap-4 rounded-card border border-red-200/80 bg-red-50 p-5 text-left shadow-card transition-colors hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100 dark:hover:bg-red-950/55">
-                                <span className="flex items-start justify-between gap-2">
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600 text-white"><AlertTriangle size={20} aria-hidden="true"/></span>
-                                    <span className="font-mono text-3xl font-bold leading-none">{currentWrongCount}</span>
+                                    className="qb-press group relative flex min-h-[8.75rem] flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-red-500 via-red-500 to-rose-600 p-4 text-left text-white shadow-lg shadow-red-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-300/60 sm:p-5 dark:shadow-red-950/30 dark:hover:shadow-red-950/45">
+                                <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-110"/>
+                                <span className="relative z-10 flex items-start justify-between gap-2">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><AlertTriangle size={20} aria-hidden="true"/></span>
+                                    <span className="font-mono text-3xl font-bold leading-none tracking-tight">{currentWrongCount}</span>
                                 </span>
-                                <span className="block">
-                                    <span className="block text-base font-semibold leading-6">错题攻坚</span>
-                                    <span className="block text-[13px] text-red-900/80 dark:text-red-100/75">点击开始专项复习</span>
+                                <span className="relative z-10 block">
+                                    <span className="block text-base font-bold leading-6">错题攻坚</span>
+                                    <span className="block text-[13px] text-red-50/90">点击开始专项复习</span>
                                 </span>
                             </button>
                             <button type="button" onClick={startFavoriteNotebook}
-                                    className="qb-press flex min-h-[8.75rem] flex-col justify-between gap-4 rounded-card border border-amber-200/80 bg-amber-50 p-5 text-left shadow-card transition-colors hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 dark:hover:bg-amber-950/55">
-                                <span className="flex items-start justify-between gap-2">
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white"><Star size={20} aria-hidden="true"/></span>
-                                    <span className="font-mono text-3xl font-bold leading-none">{currentFavoriteIds.size}</span>
+                                    className="qb-press group relative flex min-h-[8.75rem] flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 p-4 text-left text-white shadow-lg shadow-amber-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-300/60 sm:p-5 dark:shadow-amber-950/35 dark:hover:shadow-amber-950/50">
+                                <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-110"/>
+                                <span className="relative z-10 flex items-start justify-between gap-2">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Star size={20} aria-hidden="true"/></span>
+                                    <span className="font-mono text-3xl font-bold leading-none tracking-tight">{currentFavoriteIds.size}</span>
                                 </span>
-                                <span className="block">
-                                    <span className="block text-base font-semibold leading-6">我的收藏</span>
-                                    <span className="block text-[13px] text-amber-900/80 dark:text-amber-100/75">重点题目专项练习</span>
+                                <span className="relative z-10 block">
+                                    <span className="block text-base font-bold leading-6">我的收藏</span>
+                                    <span className="block text-[13px] text-amber-50/95">重点题目专项练习</span>
                                 </span>
                             </button>
                             {lastSession && (
                                 <button type="button" onClick={resumeLastSession} data-dashboard-resume
-                                        className="md:col-span-2 qb-press flex w-full items-center gap-3 rounded-card border border-blue-200 bg-blue-50 px-4 py-3 text-left shadow-card transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:bg-blue-950/50">
-                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><Bookmark size={20} aria-hidden="true"/></span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">继续上次的学习</span>
-                                        <span className="block truncate text-[13px] text-slate-600 dark:text-slate-400">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                        className="md:col-span-2 qb-press group relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
+                                    <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
+                                    <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
+                                    <span className="relative z-10 min-w-0 flex-1">
+                                        <span className="block text-[15px] font-bold leading-6 text-white">继续上次的学习</span>
+                                        <span className="block truncate text-[13px] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
                                             剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
                                     </span>
-                                    <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                    <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
                                 </button>
                             )}
 
                             {!currentSubject?.isCustom && !currentSubject?.privateBank && (
-                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press flex w-full items-center justify-between gap-3 rounded-card border border-orange-200/80 bg-orange-50 px-4 py-3.5 text-left shadow-card transition-colors hover:bg-orange-100 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-100 dark:hover:bg-orange-950/55">
-                                    <span className="flex min-w-0 items-center gap-3">
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white"><TrendingUp size={20} aria-hidden="true"/></span>
+                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                    <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
+                                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
                                         <span className="block min-w-0">
-                                            <span className="block text-[15px] font-semibold leading-6">易错题排行</span>
-                                            <span className="block text-[13px] text-orange-900/80 dark:text-orange-100/75">查看全站最易错的题目</span>
+                                            <span className="block text-[15px] font-bold leading-6">易错题排行</span>
+                                            <span className="block text-[13px] text-orange-50/90">查看全站最易错的题目</span>
                                         </span>
                                     </span>
-                                    <span className="shrink-0 text-xl" aria-hidden="true">📊</span>
+                                    <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
                                 </button>
                             )}
                         </div>
                         <a href={`/#/report?subject=${selectedSubject}`}
-                           className="qb-press flex min-h-0 flex-col rounded-card border border-slate-200/90 bg-white p-5 no-underline shadow-card transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900/70 lg:flex-1">
+                           className="qb-press group flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200/80 bg-white p-5 no-underline shadow-lg shadow-slate-200/65 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/80 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/25 dark:hover:border-blue-900/70 dark:hover:shadow-black/35 lg:flex-1">
                             <div className="mb-4 flex items-center gap-3">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><PieChart size={20} aria-hidden="true"/></span>
                                 <div className="min-w-0">
-                                    <div className="text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">数据报表</div>
-                                    <div className="text-xs text-slate-600 dark:text-slate-400">近7天学习趋势</div>
+                                    <div className="text-base font-bold leading-6 text-slate-950 dark:text-slate-50">数据报表</div>
+                                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">近7天学习趋势</div>
                                 </div>
                             </div>
                             <div className="mb-4 grid grid-cols-2 gap-3">
-                                <div className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-center dark:border-slate-800/70 dark:bg-slate-950/60">
+                                <div className="rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white px-3 py-2.5 text-center shadow-inner shadow-slate-100/70 dark:border-slate-800/70 dark:from-slate-950/70 dark:to-slate-900 dark:shadow-none">
                                     <div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">累计已刷</div>
                                     <div className="text-xl font-bold leading-7 tabular-nums text-slate-800 dark:text-slate-100">{currentBrushedIds.size}</div>
                                 </div>
-                                <div className="rounded-xl border border-green-100 bg-green-50 px-3 py-2.5 text-center dark:border-green-900/25 dark:bg-green-950/20">
+                                <div className="rounded-xl border border-green-100 bg-gradient-to-br from-green-50 to-emerald-50/70 px-3 py-2.5 text-center shadow-inner shadow-green-100/70 dark:border-green-900/25 dark:from-green-950/30 dark:to-emerald-950/20 dark:shadow-none">
                                     <div className="mb-1 text-xs font-medium text-green-700 dark:text-green-400">已掌握</div>
                                     <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400">{currentMasteredIds.size}</div>
                                 </div>
@@ -3836,7 +3840,7 @@ function App() {
                                                 {day.count > 0 && (
                                                     <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-xs text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{day.count}题</div>
                                                 )}
-                                                <div style={{height: `${heightPercent}%`}} className={cn('relative w-3 rounded-t-[4px] transition-[height] duration-500 ease-out md:w-3.5', day.isToday ? 'bg-blue-600 shadow-card dark:bg-blue-400' : (day.count > 0 ? 'bg-blue-200 group-hover/bar:bg-blue-400 dark:bg-blue-950/70 dark:group-hover/bar:bg-blue-800' : 'bg-slate-200/70 dark:bg-slate-800'))}/>
+                                                <div style={{height: `${heightPercent}%`}} className={cn('relative w-3.5 rounded-t-md transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'bg-gradient-to-t from-blue-600 to-blue-400 shadow-md shadow-blue-200/80 dark:from-blue-500 dark:to-blue-300 dark:shadow-blue-950/40' : (day.count > 0 ? 'bg-gradient-to-t from-blue-300 to-blue-200 group-hover/bar:from-blue-500 group-hover/bar:to-blue-300 dark:from-blue-950/80 dark:to-blue-800' : 'bg-slate-200/80 dark:bg-slate-800'))}/>
                                             </div>
                                             <div className={cn('text-xs tabular-nums', day.isToday ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')}>{day.date}</div>
                                         </div>

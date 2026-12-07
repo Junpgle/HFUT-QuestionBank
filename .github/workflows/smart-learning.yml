@@ -81,9 +81,11 @@ jobs:
       - name: Install backend dependencies
         working-directory: hfut-backend
         run: npm ci
-      - name: Verify account recovery and privacy
+      - name: Verify account recovery, privacy and private-bank isolation
         working-directory: hfut-backend
-        run: node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs
+        run: |
+          node --check src/private-banks.js
+          node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs src/private-banks.test.mjs
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci

@@ -3,6 +3,7 @@ import { clearAllInteractionCaches } from './utils/threadCache';
 
 import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
 import {createTimedRequestCache} from './utils/requestCache.js';
+import {PRIVACY_POLICY_VERSION} from './utils/privacyVersion.js';
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE);
@@ -12,7 +13,7 @@ function requireApiBase() {
 }
 
 const getToken = () => localStorage.getItem('auth_token');
-const PRIVACY_POLICY_VERSION = '2026-11-29-v3';
+// Shared with the consent gate and displayed policy page.
 
 // 请求去重：同一 URL+方法+body 的并发请求只发一次
 const inflightRequests = new Map();
@@ -245,14 +246,14 @@ export const api = {
 
   // 3. 注册 (对应后端 /api/register)
   async register(username, password, email, consent, transferConsent) {
-    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:'2026-11-29-v3' }, { skipAuth: true });
+    return await this.request('/register', 'POST', { username, password, email, consent, transferConsent, policyVersion:PRIVACY_POLICY_VERSION }, { skipAuth: true });
   },
 
   setCloudSyncPaused(paused){cloudSyncPausedForSession=!!paused;},
   isCloudSyncPaused(){return cloudSyncPausedForSession;},
   rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){const next=JSON.stringify({...user,privacy:status});if(localStorage.getItem('user_info')!==next){localStorage.setItem('user_info',next);window.dispatchEvent(new Event('app_user_changed'));}}return status;},
   async readPrivacyConsent(){const token=getToken();const status=await this.request('/account/privacy');if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
-  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'});if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
+  async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:PRIVACY_POLICY_VERSION});if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
   async withdrawPrivacyConsent(scope){const status=await this.request('/account/privacy/withdraw','POST',{scope,confirm:true});cloudSyncPausedForSession=true;return this.rememberPrivacy(status);},
   async exportAccountData(){
     const start=await this.request('/account/export');if(!Array.isArray(start?.sections))throw Error('无法读取数据导出目录');
@@ -333,7 +334,7 @@ export const api = {
       localOnly:true,
       source:'offline-local',
       consent:samePolicy&&previous.consent?previous.consent:{
-        policy_version:'2026-11-29',
+        policy_version:PRIVACY_POLICY_VERSION,
         terms_accepted_at:acceptedAt,
         transfer_consent:false,
         local_only:true

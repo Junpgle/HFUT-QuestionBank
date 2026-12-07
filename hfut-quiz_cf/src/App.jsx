@@ -130,7 +130,8 @@ import {
 const sanitizePrivateHistoryEntry=item=>{
     if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
     const safe={};
-    for(const key of ['id','questionId','timestamp','action','isCorrect','countMastered','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(item[key]!==undefined)safe[key]=item[key];
+    if(typeof item.countMastered==='boolean')safe.countMastered=item.countMastered;
     const answerRevisionVersion=Number(item.answerRevisionVersion);
     if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
     return safe;

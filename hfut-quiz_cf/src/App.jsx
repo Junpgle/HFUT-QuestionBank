@@ -3508,7 +3508,7 @@ function App() {
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage
             header={
-                <DashboardMeta className="mt-8 mb-6" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                <DashboardMeta className="mt-8 mb-6 pl-3" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
             }
             searchPanel={
                 <>
@@ -3754,8 +3754,8 @@ function App() {
                         </div>
                     </div>
                     {/* 右侧栏：错题与收藏并排 + 易错题排行 + 数据报表 */}
-                    <div className="flex flex-col gap-4 lg:col-span-4">
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="flex min-h-0 flex-col gap-4 lg:col-span-4 lg:h-full">
+                        <div className="grid shrink-0 grid-cols-1 gap-4 md:grid-cols-2">
                             <button type="button" onClick={startMistakeNotebook}
                                     className="qb-press flex min-h-[8.75rem] flex-col justify-between gap-4 rounded-card border border-red-200/80 bg-red-50 p-5 text-left shadow-card transition-colors hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100 dark:hover:bg-red-950/55">
                                 <span className="flex items-start justify-between gap-2">
@@ -3805,7 +3805,7 @@ function App() {
                             )}
                         </div>
                         <a href={`/#/report?subject=${selectedSubject}`}
-                           className="qb-press flex flex-col rounded-card border border-slate-200/90 bg-white p-5 no-underline shadow-card transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900/70">
+                           className="qb-press flex min-h-0 flex-col rounded-card border border-slate-200/90 bg-white p-5 no-underline shadow-card transition-colors hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900/70 lg:flex-1">
                             <div className="mb-4 flex items-center gap-3">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><PieChart size={20} aria-hidden="true"/></span>
                                 <div className="min-w-0">
@@ -3823,12 +3823,12 @@ function App() {
                                     <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400">{currentMasteredIds.size}</div>
                                 </div>
                             </div>
-                            <div className="flex h-28 items-end justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                            <div className="flex h-28 items-end justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 lg:h-auto lg:min-h-[7rem] lg:flex-1">
                                 {weeklyStats.data.map((day, idx) => {
                                     const rawPercent = (day.count / weeklyStats.max) * 100;
                                     const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
                                     return (
-                                        <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1">
+                                        <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
                                             <div className="relative flex w-full flex-1 items-end justify-center">
                                                 {day.count > 0 && (
                                                     <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-xs text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{day.count}题</div>

@@ -100,3 +100,15 @@ test('章节合并或拆分存在歧义时分配新 ID，不复用错误章节',
   assert.deepEqual(result.lectures.map(row=>row.id),[3,4,5]);
   assert.equal(result.mapping.every(row=>!row.reused),true);
 });
+
+test('按用户上次见过的题库版本识别需要重置答案状态的题目',async()=>{
+  const questions=[
+    {id:'PRV-bank-Q1',answerChangedAtVersion:1},
+    {id:'PRV-bank-Q2',answerChangedAtVersion:2},
+    {id:'PRV-bank-Q3',answerChangedAtVersion:4}
+  ];
+  const {privateBankAnswerChangedQuestionIds}=await import('./privateBankQuestionIdentity.js');
+  assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,1)],['PRV-bank-Q2','PRV-bank-Q3']);
+  assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,2)],['PRV-bank-Q3']);
+  assert.deepEqual([...privateBankAnswerChangedQuestionIds(questions,4)],[]);
+});

@@ -1,5 +1,13 @@
 import {test, expect} from '@playwright/test';
 
+const seedHomeCards = async (page,count=24) => {
+    await page.addInitScript(n=>{
+        localStorage.setItem('custom_subjects_list',JSON.stringify(Array.from({length:n},(_,i)=>({
+            id:'custom-ci-home-'+i,name:'测试题库 '+(i+1),shortName:'测试题库 '+(i+1),icon:'📚',category:'自建题库',isCustom:true,lectures:[{id:1,name:'第一章'}]
+        }))));
+    },count);
+};
+
 const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     // 预先标记考前提醒为已读，避免弹窗遮挡后续操作。
     await page.addInitScript(()=>{localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学'}));localStorage.setItem('qbank_exam_reminder_dismissed','1');});
@@ -13,6 +21,7 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
 };
 
 test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async ({page}) => {
+    await seedHomeCards(page);
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
@@ -138,6 +147,7 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
 });
 
 test('首页导航菜单展开时始终覆盖下方题库卡片', async ({page}) => {
+    await seedHomeCards(page,4);
     await page.setViewportSize({width:390,height:844});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
@@ -148,6 +158,7 @@ test('首页导航菜单展开时始终覆盖下方题库卡片', async ({page})
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('menuitem',{name:'API 设置'})).toBeVisible();
 
+    await expect(page.locator('[data-home-grid] > [role="button"]').first()).toBeVisible();
     const stacking=await page.evaluate(()=>{
         const hero=document.querySelector('[data-home-hero]');
         const left=hero.querySelector('.app-rise > div');
@@ -177,7 +188,8 @@ test('题库广场支持搜索筛选与添加到首页，添加结果在首页�
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const homeCards=page.locator('[data-home-grid] > [role="button"]');
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(homeCards).toHaveCount(0);
     const initialCount=await homeCards.count();
     await page.getByRole('button',{name:'题库广场',exact:true}).click();
     await expect(page.getByRole('heading',{name:'题库广场',exact:true})).toBeVisible();
@@ -250,7 +262,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
     const root = page.locator('#root');
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
     const applyInsets = async (top,right,bottom,left) => page.evaluate(([t,r,b,l]) => {
         for (const [side,value] of Object.entries({top:t,right:r,bottom:b,left:l})) {
             document.documentElement.style.setProperty('--qbank-safe-'+side,value+'px');
@@ -259,7 +271,7 @@ test('全站安全区在非零顶部、底部及横屏侧边时只计算一次',
     await applyInsets(59,0,34,0);
     await expect.poll(async()=>Math.round((await root.boundingBox()).y)).toBe(59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).height)).toBe(751);
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
     await page.setViewportSize({width:844,height:390});
     await applyInsets(0,59,21,59);
     await expect.poll(async()=>Math.round((await root.boundingBox()).x)).toBe(59);
@@ -440,8 +452,9 @@ test('首页自定义题库投稿入口跳转题库广场，分享管理区不�
     await expect(layout).toBeVisible();
     await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeVisible();
     expect(new URL(page.url()).hash).toContain('/square');
-    await page.getByRole('button',{name:'关闭贡献题库'}).click();
 
+    await page.getByRole('dialog',{name:'贡献题库'}).getByRole('button',{name:'关闭贡献题库'}).click();
+    await expect(page.getByRole('dialog',{name:'贡献题库'})).toBeHidden();
     await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
     await expect(layout).toHaveCount(0);
 });
@@ -466,7 +479,7 @@ test('全局导航在普通路由间保留同一 DOM 节点，品牌进入关于
     await expect(nav).toHaveAttribute('data-mount-probe','same-node');
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
     await nav.getByRole('link',{name:'首页',exact:true}).click();
-    await expect(page.locator('[data-home-grid]')).toBeVisible();
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
     await expect(nav).toHaveAttribute('data-mount-probe','same-node');
     await page.goto('http://127.0.0.1:4175/#/?view=bank-square');
     await expect(page).toHaveURL(/#\/square$/);

@@ -131,7 +131,7 @@ body {
     background-color: transparent;
     color: #1e293b;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
 /* --- 全局暗色模式美化 --- */
@@ -575,7 +575,18 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
     .app-container { padding-inline: 1.5rem; }
 }
 
-/* 固定导航栏固定在 #root 之外；首页占位栏位于 Hero 后方，沿用相同的顶部留白。 */
+/* 题库首页在宽屏下将欢迎语与版本号放入品牌区下方，导航整体加高并为内容预留等量空间。 */
+.app-nav-brand-meta { display: none; }
+@media (min-width: 1024px) {
+    #app-nav-host:has(.app-nav--with-meta) { height: 76px; }
+    .app-nav.app-nav--with-meta > .app-container { height: 68px; }
+    .app-nav--with-meta .app-nav-primary--with-meta { height: 64px; align-items: center; }
+    .app-nav--with-meta .app-nav-brand--with-meta { gap: 0; }
+    .app-nav--with-meta .app-nav-brand-meta { display: block; white-space: nowrap; }
+    body:has(.app-nav--with-meta) #root .dashboard-viewport { padding-top: 6rem; }
+}
+
+/* 导航栏固定在 #root 之外，页面内容顶部留出它的高度（8px 间距 + 46px 胶囊）。 */
 #root .qbank-scroll-fade { padding-top: 54px; }
 .app-nav-anchor { width: 100%; height: 54px; flex: 0 0 54px; pointer-events: none; }
 /* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。

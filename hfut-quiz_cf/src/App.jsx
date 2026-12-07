@@ -594,7 +594,7 @@ function App() {
         activePrivateBankProvider.getQuestion(privateActiveQuestionId).then(question=>{if(!question)throw new Error('题目不存在，请重新打开题库');if(active)setPrivateActiveQuestion(question);}).catch(error=>{if(active){setPrivateActiveQuestion(null);setPrivateQuestionError(error.message||'题目读取失败');}});
         return ()=>{active=false;};
     },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId,privateQuestionRetry]);
-    const currentQuestion=isQuestionMode?(activePrivateBankProvider?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
+    const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});

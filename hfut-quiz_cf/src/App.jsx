@@ -3556,7 +3556,8 @@ function App() {
         if(!activeTrialSubject)return;
         const supplied=context&&typeof context.mode==='string'?context:{};
         const mode=supplied.mode||(isSearchOpen&&showSearchResults?'search':currentMode==='smart-learning'?'smart-learning':currentMode==='browse'?'browse':'practice');
-        const questionId=supplied.questionId??(currentMode==='smart-learning'?trialCurrentQuestionIdRef.current:questions[currentIndex]?.id??null);
+        const fallbackQuestionId=currentMode==='smart-learning'?trialCurrentQuestionIdRef.current:(['quiz','memorize','mistakes','favorites'].includes(currentMode)?questions[currentIndex]?.id:null);
+        const questionId=supplied.questionId??fallbackQuestionId??null;
         setTrialUnlockContext({
             ...supplied,
             mode,
@@ -4218,7 +4219,7 @@ function App() {
         );
     };
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
-    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&currentQuestion&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
+    useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
     if(!hydrated)return hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">

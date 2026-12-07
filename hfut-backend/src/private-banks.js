@@ -573,6 +573,79 @@ export function registerPrivateBankRoutes(app){
     }catch(error){return send(c,{error:'题库删除失败，请稍后重试'},503);}
   });
 
+  app.post('/api/private-banks/:bankId/attempts',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'stats');
+    if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    if(!Array.isArray(body?.results))return send(c,{error:'答题统计格式不正确'},400);
+    try{
+      const db=c.env.DB;
+      const bank=await getAccessibleBank(db,uid,bankId);
+      if(!bank)return send(c,{error:'题库不存在或无权访问'},404);
+      const privacy=c.get('privacy')||{};
+      const enabled=privacy.shareStats===true&&typeof privacy.statsEpoch==='string'&&privacy.statsEpoch.length>0;
+      const userHash=enabled?await hashText('qbank-private-bank-stats:v1:'+bankId+':'+uid+':'+String(c.env.JWT_SECRET||'')):null;
+      const ack=[],rows=[],seen=new Set();
+      const prefix='PRV-'+bankId+'-Q';
+      for(const item of body.results.slice(0,100)){
+        if(!item||typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||typeof item.questionId!=='string'||item.questionId.length>160||typeof item.isCorrect!=='boolean')continue;
+        if(seen.has(item.attemptId))continue;
+        seen.add(item.attemptId);
+        if(!item.questionId.startsWith(prefix)||!/^[1-9][0-9]*$/.test(item.questionId.slice(prefix.length)))continue;
+        ack.push(item.attemptId);
+        if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version))rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
+      }
+      const statements=[];
+      for(let i=0;i<rows.length;i+=15){
+        const chunk=rows.slice(i,i+15);
+        statements.push(db.prepare(
+          'INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(',')+
+          ' ON CONFLICT(bank_id,attempt_id) DO NOTHING'
+        ).bind(...chunk.flat()));
+      }
+      if(statements.length)await db.batch(statements);
+      return send(c,{success:true,statsAck:ack});
+    }catch(error){
+      console.error('[private bank stats]',error?.message||error);
+      return send(c,{error:'私有题库统计暂不可用'},503);
+    }
+  });
+
+  app.get('/api/private-banks/:bankId/ranking',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
+    try{
+      const db=c.env.DB;
+      if(!await getAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
+      const rawLimit=Number.parseInt(c.req.query('limit')||'20',10);
+      const limit=Number.isFinite(rawLimit)?Math.min(100,Math.max(1,rawLimit)):20;
+      const result=await db.prepare(
+        'SELECT question_id,COUNT(*) AS total_attempts,SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) AS error_count,COUNT(DISTINCT user_hash) AS user_count '+
+        'FROM PrivateBankAttemptReceipts WHERE bank_id=? GROUP BY question_id '+
+        'HAVING SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)>0 '+
+        'ORDER BY SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) DESC,(1.0*SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0)) DESC,COUNT(*) DESC LIMIT ?'
+      ).bind(bankId,limit).all();
+      return send(c,{success:true,ranking:(result.results||[]).map((item,index)=>({
+        rank:index+1,
+        questionId:item.question_id,
+        errorCount:Number(item.error_count)||0,
+        totalAttempts:Number(item.total_attempts)||0,
+        errorRate:item.total_attempts>0?Math.round((item.error_count/item.total_attempts)*100):0,
+        userCount:Number(item.user_count)||0
+      }))});
+    }catch(error){
+      console.error('[private bank ranking]',error?.message||error);
+      return send(c,{error:'私有题库易错榜暂不可用'},503);
+    }
+  });
+
   app.post('/api/private-banks/:bankId/session',async c=>{
     const uid=c.get('user')?.id,bankId=c.req.param('bankId');
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);

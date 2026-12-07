@@ -442,6 +442,15 @@ export const api = {
     return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session);
   },
 
+  // Private-bank aggregate stats: only opaque question IDs and answer correctness are submitted.
+  async submitPrivateBankStats(bankId, results, options = {}) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/attempts', 'POST', { results }, options);
+  },
+
+  async getPrivateBankRanking(bankId, limit = 20) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/ranking?limit=' + encodeURIComponent(limit));
+  },
+
   async createPrivateBankInvite(bankId, options) {
     return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/invites', 'POST', options);
   },

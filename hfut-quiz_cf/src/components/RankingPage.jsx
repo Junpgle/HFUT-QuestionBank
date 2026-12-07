@@ -1,4 +1,4 @@
-import { AlertCircle, AlertTriangle, ChevronRight, Layers, Trophy } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ChevronRight, Layers, Trophy, RefreshCw, Users, ClipboardList } from 'lucide-react';
 import { cn } from './ui/styles.js';
 
 // 标题、返回与刷新在全局导航栏里；这里只负责榜单列表。
@@ -8,14 +8,14 @@ const RANK_TONES = [
   'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
 ];
 
-export function RankingPage({ wrongQuestionRanking, onOpenQuestion }) {
+export function RankingPage({ wrongQuestionRanking, onOpenQuestion, loading = false, error = '', emptyMessage = '暂无数据。' }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-6 md:pb-6 md:pt-[calc(var(--qbank-nav-offset)+1.5rem)]">
       <div className="mx-auto flex max-w-4xl flex-col gap-3">
         {wrongQuestionRanking.length === 0 ? (
           <div className="rounded-card border border-slate-200/90 bg-white p-10 text-center shadow-card dark:border-slate-800 dark:bg-slate-900">
-            <AlertCircle size={40} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />
-            <p className="text-sm text-slate-600 dark:text-slate-400">暂无数据或加载中...</p>
+            {loading ? <RefreshCw size={32} className="mx-auto mb-3 animate-spin text-slate-400" aria-hidden="true" /> : <AlertCircle size={40} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />}
+            <p className="text-sm text-slate-600 dark:text-slate-400">{loading ? '正在加载易错榜…' : (error || emptyMessage)}</p>
           </div>
         ) : (
           wrongQuestionRanking.map((item, index) => (
@@ -36,6 +36,8 @@ export function RankingPage({ wrongQuestionRanking, onOpenQuestion }) {
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1"><Layers size={14} aria-hidden="true" /> {item.category}</span>
                   <span className="inline-flex items-center gap-1"><AlertTriangle size={14} aria-hidden="true" /> 错误率 {item.errorRate}%</span>
+                  {item.totalAttempts != null && <span className="inline-flex items-center gap-1"><ClipboardList size={14} aria-hidden="true" /> 作答 {item.totalAttempts} 次</span>}
+                  {item.userCount != null && <span className="inline-flex items-center gap-1"><Users size={14} aria-hidden="true" /> 参与 {item.userCount} 人</span>}
                 </span>
               </span>
               <ChevronRight size={20} className="shrink-0 self-center text-slate-400" aria-hidden="true" />

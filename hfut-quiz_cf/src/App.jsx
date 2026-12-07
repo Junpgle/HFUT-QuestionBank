@@ -251,6 +251,13 @@ function App({active=true}) {
                 localforage.getItem(statsKey).then(rows=>{
                     if(Array.isArray(rows))return localforage.setItem(statsKey,rows.filter(item=>!String(item?.questionId||'').startsWith(prefix)));
                 }).catch(()=>{});
+                writePrivateStats(currentUser.id).then(rows=>{
+                    const discarded=rows.filter(item=>item.bankId===bankId).map(item=>item.attemptId);
+                    return writePrivateStats(currentUser.id,[],discarded);
+                }).then(rows=>{
+                    privateStatsBuffer.current=rows.filter(item=>item.bankId!==bankId);
+                }).catch(()=>{});
+                privateStatsBuffer.current=privateStatsBuffer.current.filter(item=>item.bankId!==bankId);
             }
             try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
             if(selectedSubject===subjectId){
@@ -734,6 +741,8 @@ function App({active=true}) {
     },[]);
     // 新功能状态
     const [wrongQuestionRanking, setWrongQuestionRanking] = useState([]);
+    const [rankingLoading,setRankingLoading]=useState(false);
+    const [rankingError,setRankingError]=useState('');
     const [viewingRankQuestion, setViewingRankQuestion] = useState(null);
     // 统一管理评论和解析的状态：{ [questionId]: { comments: [], explanations: [] } }
     const [questionThread, setQuestionThread] = useState({});
@@ -798,6 +807,31 @@ function App({active=true}) {
         };
         const p=statsWriteRef.current.catch(()=>{}).then(()=>navigator.locks?navigator.locks.request('qbank-attempt-outbox:'+uid,run):run());
         statsWriteRef.current=p;
+        return p;
+    };
+    // 私有题库统计单独排队：仅保存题库/题目编号、正确性和随机尝试 ID，不保存题干、选项或作答内容。
+    const privateStatsBuffer=useRef([]);
+    const privateStatsWriteRef=useRef(Promise.resolve());
+    const privateStatsKey=uid=>'app_private_attempt_outbox_v1:'+uid;
+    const writePrivateStats=(uid,add=[],ack=[])=>{
+        const run=async()=>{
+            const old=await localforage.getItem(privateStatsKey(uid))||[];
+            const removed=new Set(ack);
+            const normalize=item=>{
+                if(!item||typeof item.bankId!=='string'||!/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/.test(item.bankId)||
+                    typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||
+                    typeof item.questionId!=='string'||!item.questionId.startsWith('PRV-'+item.bankId+'-Q')||
+                    !/^[1-9][0-9]*$/.test(item.questionId.slice(('PRV-'+item.bankId+'-Q').length))||
+                    !Number.isSafeInteger(Number(item.version))||Number(item.version)<1||
+                    typeof item.isCorrect!=='boolean'||typeof item.statsEpoch!=='string')return null;
+                return {bankId:item.bankId,version:Number(item.version),attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch};
+            };
+            const merged=[...new Map([...old,...add].map(normalize).filter(x=>x&&!removed.has(x.attemptId)).map(x=>[x.attemptId,x])).values()];
+            await localforage.setItem(privateStatsKey(uid),merged);
+            return merged;
+        };
+        const p=privateStatsWriteRef.current.catch(()=>{}).then(()=>navigator.locks?navigator.locks.request('qbank-private-attempt-outbox:'+uid,run):run());
+        privateStatsWriteRef.current=p;
         return p;
     };
     const BATCH_THRESHOLD = 40;
@@ -902,7 +936,7 @@ function App({active=true}) {
         const j=journalRef.current;
         const snap=latestSyncDataRef.current;
         if(!snap?.currentUser||!snap.hydrated||snap.apiLimitReached||navigator.onLine===false||String(j?.userId)!==String(snap.currentUser.id))return;
-        if(!(snap.currentUser.privacy?.cloudSync&&j?.pending.length)&&!(snap.currentUser.privacy?.shareStats&&statsBuffer.current.length))return;
+        if(!(snap.currentUser.privacy?.cloudSync&&j?.pending.length)&&!(snap.currentUser.privacy?.shareStats&&(statsBuffer.current.length||privateStatsBuffer.current.length)))return;
         const now=Date.now();
         const due=Math.max(syncRetryRef.current,Math.min((j?.dirtySince||now)+300000,(j?.lastChange||now)+30000));
         syncTimerRef.current=setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),Math.max(0,due-now));
@@ -945,6 +979,45 @@ function App({active=true}) {
         globalSyncRef.current=p;
         return p;
     };
+    const flushPrivateStats=async(uid,keepalive=false)=>{
+        const saved=await writePrivateStats(uid);
+        const pending=[...new Map([...saved,...privateStatsBuffer.current].map(item=>[item.attemptId,item])).values()];
+        privateStatsBuffer.current=pending;
+        if(!api.getCurrentUser()?.privacy?.shareStats){
+            if(pending.length)await writePrivateStats(uid,[],pending.map(item=>item.attemptId));
+            privateStatsBuffer.current=[];
+            return;
+        }
+        const grouped=new Map();
+        for(const item of pending){if(!grouped.has(item.bankId))grouped.set(item.bankId,[]);grouped.get(item.bankId).push(item);}
+        for(const [bankId,items] of grouped){
+            for(let offset=0;offset<items.length;offset+=100){
+                if(String(api.getCurrentUser()?.id)!==String(uid))return;
+                const batch=items.slice(offset,offset+100);
+                try{
+                    const payload=batch.map(({version,attemptId,questionId,isCorrect,statsEpoch})=>({version,attemptId,questionId,isCorrect,statsEpoch}));
+                    const response=await api.submitPrivateBankStats(bankId,payload,keepalive?{keepalive:true}:{});
+                    if(!response?.success||!Array.isArray(response.statsAck))throw Error('私有题库统计未获服务器确认');
+                    const ack=response.statsAck.filter(id=>batch.some(item=>item.attemptId===id));
+                    if(ack.length){
+                        await writePrivateStats(uid,[],ack);
+                        const acknowledged=new Set(ack);
+                        privateStatsBuffer.current=privateStatsBuffer.current.filter(item=>!acknowledged.has(item.attemptId));
+                    }
+                }catch(error){
+                    // 题库已删除或授权已撤销时，不再无限重试这批本地匿名统计。
+                    if([401,403,404].includes(Number(error?.status))){
+                        const discarded=batch.map(item=>item.attemptId);
+                        await writePrivateStats(uid,[],discarded);
+                        const discardedSet=new Set(discarded);
+                        privateStatsBuffer.current=privateStatsBuffer.current.filter(item=>!discardedSet.has(item.attemptId));
+                        continue;
+                    }
+                    throw error;
+                }
+            }
+        }
+    };
     const runGlobalSync = async ({
         includeProgress=false,includeStats=false,pullProgress=false,checkVersion=false,heartbeat=true,keepalive=false,manual=false,readOnly=false
     }={})=>{
@@ -958,7 +1031,14 @@ function App({active=true}) {
         const guardState=await api.getResourceStatus();
         if(guardState?.level>=1){includeStats=false;heartbeat=false;checkVersion=false;}
         if(!privacy.cloudSync){includeProgress=false;pullProgress=false;heartbeat=false;}
-        if(!privacy.shareStats){includeStats=false;statsBuffer.current=[];}
+        if(!privacy.shareStats){
+            includeStats=false;statsBuffer.current=[];
+            try{
+                const pending=await writePrivateStats(uid);
+                if(pending.length)await writePrivateStats(uid,[],pending.map(item=>item.attemptId));
+            }catch(error){console.warn('清理未共享的私有题库统计失败',error);}
+            privateStatsBuffer.current=[];
+        }
         if(String(j.userId)!==String(uid))return null;
         const durable=await journalWriteRef.current;
         const disk=durable===null?null:await localforage.getItem(journalKey(uid)).catch(()=>null);
@@ -1004,6 +1084,7 @@ function App({active=true}) {
         const ops=includeProgress?j.pending.slice(0,keepalive?100:1500):[];
         if(includeStats){
             try{const saved=await writeStats(uid);if(String(api.getCurrentUser()?.id)!==String(uid))return null;statsBuffer.current=[...new Map([...saved,...statsBuffer.current.filter(x=>statsOwnerRef.current===String(uid))].map(x=>[x.attemptId,x])).values()];statsOwnerRef.current=String(uid);}catch(err){console.warn('读取待同步答题统计失败',err);}
+            try{await flushPrivateStats(uid,keepalive);}catch(err){console.warn('私有题库匿名统计上报失败，稍后重试',err);}
         }
         const stats=includeStats?statsBuffer.current.slice(0,50):[];
         if(!ops.length&&!stats.length&&!pullProgress&&!checkVersion&&!heartbeat)return null;
@@ -1087,8 +1168,13 @@ function App({active=true}) {
         const uid=currentUser.id;
         let cancelled=false;
         setJournalReady(false);
-        if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
-        if(currentUser.privacy?.shareStats)writeStats(uid).then(saved=>{if(!cancelled&&statsOwnerRef.current===String(uid)){statsBuffer.current=[...new Map([...saved,...statsBuffer.current].map(x=>[x.attemptId,x])).values()];scheduleProgressSync();}}).catch(err=>console.warn('答题统计恢复失败',err));
+        if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];privateStatsBuffer.current=[];}
+        if(currentUser.privacy?.shareStats){
+            writeStats(uid).then(saved=>{if(!cancelled&&statsOwnerRef.current===String(uid)){statsBuffer.current=[...new Map([...saved,...statsBuffer.current].map(x=>[x.attemptId,x])).values()];scheduleProgressSync();}}).catch(err=>console.warn('答题统计恢复失败',err));
+            writePrivateStats(uid).then(saved=>{if(!cancelled&&statsOwnerRef.current===String(uid)){privateStatsBuffer.current=[...new Map([...saved,...privateStatsBuffer.current].map(x=>[x.attemptId,x])).values()];scheduleProgressSync();}}).catch(err=>console.warn('私有题库统计恢复失败',err));
+        }else{
+            writePrivateStats(uid).then(saved=>writePrivateStats(uid,[],saved.map(item=>item.attemptId))).then(()=>{if(!cancelled)privateStatsBuffer.current=[];}).catch(err=>console.warn('清理未共享的私有题库统计失败',err));
+        }
         const initialLocal=currentView();
         (async()=>{
             let saved=await localforage.getItem(journalKey(uid));
@@ -1123,7 +1209,7 @@ function App({active=true}) {
             if(api.getCurrentUser()?.privacy?.cloudSync&&needsInitialProgressRead(journalRef.current?.view,initialReadUidRef.current===uid)){
                 performGlobalSync({readOnly:true,heartbeat:false});return;
             }
-            const dirty=(currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length>0);
+            const dirty=(currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&(statsBuffer.current.length>0||privateStatsBuffer.current.length>0));
             const due=Date.now()-lastPullRef.current>=INITIAL_SYNC_COOLDOWN;
             if(dirty||due)performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true,checkVersion:needsVersionCheck()});
         };
@@ -1134,10 +1220,10 @@ function App({active=true}) {
         const markActive=()=>{lastActiveAtRef.current=Date.now();};
         const timer=setInterval(()=>{
             if(document.hidden)return;
-            if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length)){performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true});return;}
+            if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&(statsBuffer.current.length||privateStatsBuffer.current.length))){performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true});return;}
             if(Date.now()-lastActiveAtRef.current<HEARTBEAT_IDLE_LIMIT&&Date.now()-lastHeartbeatAtRef.current>=HEARTBEAT_IDLE_LIMIT)performGlobalSync({pullProgress:true,heartbeat:true});
         },5*60*1000);
-        const flushOnLeave=()=>{if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&statsBuffer.current.length))performGlobalSync({includeProgress:true,includeStats:true,heartbeat:false,keepalive:true});};
+        const flushOnLeave=()=>{if((currentUser.privacy?.cloudSync&&progressDirtyRef.current)||(currentUser.privacy?.shareStats&&(statsBuffer.current.length||privateStatsBuffer.current.length)))performGlobalSync({includeProgress:true,includeStats:true,heartbeat:false,keepalive:true});};
         const visibility=()=>{if(document.hidden)flushOnLeave();else refresh();};
         window.addEventListener('pointerdown',markActive,{passive:true});
         window.addEventListener('keydown',markActive,{passive:true});
@@ -2738,9 +2824,27 @@ function App({active=true}) {
     },[selectedSubject,bankStatus,activePrivateBankProvider,currentUser?.id,activePrivateBankSummary]);
     // ✅ 提交问题结果 (推入缓冲池，攒够 40 题随 sync-all 合并上报)
     const submitQuestionResult = async (questionId,isCorrect,questionTitle,category,userAnswer='',attemptId=crypto.randomUUID())=>{
-        if(!questionId||questionId.startsWith('custom_')||isPrivateQuestionId(questionId)||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
+        if(!questionId||questionId.startsWith('custom_')||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
         const uid=currentUser.id;
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
+        if(isPrivateQuestionId(questionId)){
+            const bankId=selectedSubject?.startsWith('private-')?selectedSubject.slice(8):null;
+            const questionPrefix=bankId?'PRV-'+bankId+'-Q':'';
+            if(activeTrialSubject||!bankId||!questionId.startsWith(questionPrefix)||!/^[1-9][0-9]*$/.test(questionId.slice(questionPrefix.length)))return;
+            if(privateStatsBuffer.current.some(item=>item.attemptId===attemptId))return;
+            const bankVersion=Number(activePrivateBankSummary?.version);
+            if(!Number.isSafeInteger(bankVersion)||bankVersion<1)return;
+            const attempt={bankId,version:bankVersion,attemptId,questionId,isCorrect:!!isCorrect,statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
+            privateStatsBuffer.current.push(attempt);
+            try{
+                const saved=await writePrivateStats(uid,[attempt]);
+                if(String(api.getCurrentUser()?.id)!==String(uid))return;
+                privateStatsBuffer.current=[...new Map([...saved,...privateStatsBuffer.current].map(item=>[item.attemptId,item])).values()];
+            }catch(err){console.error('私有题库统计本地保存失败',err);setSyncMsg('私有题库统计待保存');}
+            scheduleProgressSync();
+            if(privateStatsBuffer.current.length>=BATCH_THRESHOLD)setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),0);
+            return;
+        }
         if(statsOwnerRef.current!==String(uid)){statsOwnerRef.current=String(uid);statsBuffer.current=[];}
         if(statsBuffer.current.some(s=>s.attemptId===attemptId))return;
         const attempt={attemptId,questionId,isCorrect:!!isCorrect,questionTitle,category,userAnswer:userAnswer==='忘记了'||/^[A-Z]{1,26}$/.test(userAnswer)?userAnswer:'Unknown',statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
@@ -2778,14 +2882,48 @@ function App({active=true}) {
     const rankingCacheRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
-        if (!subjectId || subjectId.startsWith('custom_') || subjectId.startsWith('private-')) {
+        if (!subjectId || subjectId.startsWith('custom_')) {
             setWrongQuestionRanking([]);
+            setRankingLoading(false);
+            setRankingError('');
+            return;
+        }
+        if(subjectId.startsWith('private-')){
+            const bankId=subjectId.slice(8);
+            const provider=activePrivateBankProvider?.bankId===bankId?activePrivateBankProvider:null;
+            if(activeTrialSubject||!provider){
+                setWrongQuestionRanking([]);
+                setRankingError('请先完整解锁并加载该私有题库，再查看内部易错榜');
+                setRankingLoading(false);
+                return;
+            }
+            setRankingLoading(true);
+            setRankingError('');
+            setWrongQuestionRanking([]);
+            try{
+                const result=await api.getPrivateBankRanking(bankId,LEADERBOARD_LIMIT);
+                const rows=Array.isArray(result?.ranking)?result.ranking:[];
+                const questions=rows.length?await provider.getQuestionSummaries(rows.map(item=>item.questionId)):[];
+                const byId=new Map(questions.map(question=>[question.id,question]));
+                const parsed=rows.map(item=>{
+                    const question=byId.get(item.questionId);
+                    return question?{...item,questionTitle:question.question,category:question.category||currentSubject?.name||'私有题库'}:null;
+                }).filter(Boolean);
+                if(selectedSubjectRef.current===subjectId)setWrongQuestionRanking(parsed);
+            }catch(error){
+                console.error('加载私有题库内部易错榜失败:',error);
+                if(selectedSubjectRef.current===subjectId)setRankingError(error.message||'私有题库内部易错榜暂不可用');
+            }finally{
+                if(selectedSubjectRef.current===subjectId)setRankingLoading(false);
+            }
             return;
         }
         if (!force) {
             const memCached = rankingCacheRef.current[subjectId];
             if (memCached && Date.now() - memCached.ts < RANKING_CACHE_TTL) {
                 setWrongQuestionRanking(memCached.data);
+                setRankingLoading(false);
+                setRankingError('');
                 return;
             }
             try {
@@ -2795,6 +2933,8 @@ function App({active=true}) {
                     if (diskCached && Date.now() - diskCached.ts < RANKING_CACHE_TTL && Array.isArray(diskCached.data)) {
                         rankingCacheRef.current[subjectId] = diskCached;
                         setWrongQuestionRanking(diskCached.data);
+                        setRankingLoading(false);
+                        setRankingError('');
                         return;
                     }
                 }
@@ -2803,6 +2943,8 @@ function App({active=true}) {
             }
         }
         setWrongQuestionRanking([]);
+        setRankingLoading(true);
+        setRankingError('');
         try {
             const result = await api.getWrongQuestionRanking(LEADERBOARD_LIMIT, subjectId, force);
             if (result && Array.isArray(result.ranking)) {
@@ -2823,9 +2965,22 @@ function App({active=true}) {
             }
         } catch (e) {
             console.error('加载错题排行榜失败:', e);
+            setRankingError(e.message||'全站易错榜暂不可用');
+        }finally{
+            setRankingLoading(false);
         }
     };
-    const openRankingQuestion = (rankItem) => {
+    const openRankingQuestion = async (rankItem) => {
+        if(selectedSubject?.startsWith('private-')){
+            const provider=activePrivateBankProvider;
+            if(!provider){alert('私有题库运行环境尚未就绪，请返回后重试');return;}
+            try{
+                const questionDetail=await provider.getQuestion(rankItem.questionId);
+                if(questionDetail)setViewingRankQuestion({...questionDetail,rankInfo:rankItem});
+                else alert('该题目已不在当前私有题库版本中');
+            }catch(error){alert(error.message||'私有题目读取失败');}
+            return;
+        }
         const questionDetail = getQuestionDetails(rankItem.questionId);
         if (questionDetail) {
             setViewingRankQuestion({...questionDetail, rankInfo: rankItem});
@@ -4344,6 +4499,19 @@ function App({active=true}) {
                                 </button>
                             )}
 
+                            {currentSubject?.privateBank && !activeTrialSubject && (
+                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                    <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
+                                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
+                                        <span className="block min-w-0">
+                                            <span className="block text-[15px] font-bold leading-6">题库内部易错榜</span>
+                                            <span className="block text-[13px] text-orange-50/90">查看本题库授权用户的匿名易错统计</span>
+                                        </span>
+                                    </span>
+                                    <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
+                                </button>
+                            )}
                             {!currentSubject?.isCustom && !currentSubject?.privateBank && (
                                 <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
@@ -4600,8 +4768,12 @@ function App({active=true}) {
     );
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => {
+        const isPrivateRanking=selectedSubject?.startsWith('private-');
         const rankingBankShortName = activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name;
-        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-全站易错榜` : '全站易错榜';
+        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-${isPrivateRanking?'内部':'全站'}易错榜` : (isPrivateRanking?'题库内部易错榜':'全站易错榜');
+        const rankingRows=isPrivateRanking
+            ? wrongQuestionRanking.filter(item=>item?.questionId?.startsWith('PRV-'+selectedSubject.slice(8)+'-Q'))
+            : wrongQuestionRanking.filter(item=>item&&getQuestionSubjectId(item.questionId)===selectedSubject);
         return (
             <div className="flex h-full flex-col">
                 <PageNav
@@ -4623,8 +4795,11 @@ function App({active=true}) {
                     }
                 />
                 <RankingPage
-                    wrongQuestionRanking={wrongQuestionRanking.filter(item => item && getQuestionSubjectId(item.questionId) === selectedSubject)}
+                    wrongQuestionRanking={rankingRows}
                     onOpenQuestion={openRankingQuestion}
+                    loading={rankingLoading}
+                    error={rankingError}
+                    emptyMessage={isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
                 />
             </div>
         );

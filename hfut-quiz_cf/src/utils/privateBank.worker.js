@@ -21,6 +21,7 @@ function makeSummary(bankId,subject,bank){
   const all=Object.values(bank).flat().filter(q=>q?.id);
   return {
     bankId,
+    version:Math.max(1,Number(subject.version)||1),
     questionCount:all.length,
     questionIds:all.map(q=>q.id),
     nonMasteryIds:all.filter(q=>q.masteryEligible===false).map(q=>q.id),
@@ -72,6 +73,13 @@ async function handle(type,bankId,payload){
   if(type==='getQuestions'){
     const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,300):[];
     return ids.map(id=>entry.byId.get(id)).filter(Boolean);
+  }
+  if(type==='getQuestionSummaries'){
+    const ids=Array.isArray(payload.questionIds)?payload.questionIds.slice(0,100):[];
+    return ids.map(id=>{
+      const question=entry.byId.get(id);
+      return question?{id:question.id,question:question.question,category:question.category,lectureId:question.lectureId}:null;
+    }).filter(Boolean);
   }
   if(type==='selectQuiz'){
     let source=all;

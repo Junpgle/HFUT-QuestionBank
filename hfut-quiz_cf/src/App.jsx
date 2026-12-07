@@ -3536,7 +3536,7 @@ function App() {
             }
         >
             <DashboardMainContentShell>
-                    <DashboardMeta className="lg:col-span-12" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
+                    <DashboardMeta className="lg:col-span-12 mt-8" user={currentUser} contributor={currentSubject?.contributor} appVersion={CURRENT_APP_VERSION} syncMsg={syncMsg} syncStatus={syncStatus} />
                     <div className="flex flex-col gap-3 lg:col-span-12">
                     <ExamUpdateReminder />
                     <CloudSyncNotice user={currentUser} />
@@ -3566,18 +3566,6 @@ function App() {
                         </section>
                     )}
                     </div>
-                    {lastSession && (
-                        <button type="button" onClick={resumeLastSession} data-dashboard-resume
-                                className="qb-press flex w-full items-center gap-3 rounded-card border border-blue-200 bg-blue-50 px-4 py-3 text-left shadow-card transition-colors hover:bg-blue-100 lg:col-span-12 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:bg-blue-950/50">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><Bookmark size={20} aria-hidden="true"/></span>
-                            <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">继续上次的学习</span>
-                                <span className="block truncate text-[13px] text-slate-600 dark:text-slate-400">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                    剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
-                            </span>
-                            <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
-                        </button>
-                    )}
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">
                         <section className="rounded-card border border-slate-200/90 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
@@ -3768,6 +3756,18 @@ function App() {
                                     <span className="block text-[13px] text-amber-900/80 dark:text-amber-100/75">重点题目专项练习</span>
                                 </span>
                             </button>
+                            {lastSession && (
+                                <button type="button" onClick={resumeLastSession} data-dashboard-resume
+                                        className="md:col-span-2 qb-press flex w-full items-center gap-3 rounded-card border border-blue-200 bg-blue-50 px-4 py-3 text-left shadow-card transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/30 dark:hover:bg-blue-950/50">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><Bookmark size={20} aria-hidden="true"/></span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">继续上次的学习</span>
+                                        <span className="block truncate text-[13px] text-slate-600 dark:text-slate-400">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                            剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
+                                    </span>
+                                    <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
+                                </button>
+                            )}
 
                             {!currentSubject?.isCustom && !currentSubject?.privateBank && (
                                 <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press flex w-full items-center justify-between gap-3 rounded-card border border-orange-200/80 bg-orange-50 px-4 py-3.5 text-left shadow-card transition-colors hover:bg-orange-100 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-100 dark:hover:bg-orange-950/55">

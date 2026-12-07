@@ -462,9 +462,9 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   f.sqlite.prepare("INSERT INTO PrivateBankGrants(user_id,bank_id,invite_id) VALUES(2,'alpha','grant-alpha')").run();
 
   const ownerAttempts=[
-    {attemptId:'00000000-0000-4000-8000-000000000001',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'},
-    {attemptId:'00000000-0000-4000-8000-000000000002',questionId:'PRV-alpha-Q1',isCorrect:true,statsEpoch:'epoch-1'},
-    {attemptId:'00000000-0000-4000-8000-000000000003',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}
+    {attemptId:'00000000-0000-4000-8000-000000000001',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000002',questionId:'PRV-alpha-Q1',version:1,isCorrect:true,statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000003',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}
   ];
   const ownerUpload=await f.call('POST','/api/private-banks/:bankId/attempts',1,{params:{bankId:'alpha'},body:{results:ownerAttempts}});
   assert.equal(ownerUpload.status,200);
@@ -474,7 +474,7 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
 
   const memberUpload=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
-    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000004',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000004',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.equal(memberUpload.status,200);
   const ranking=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
@@ -491,7 +491,7 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
 
   const disabled=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},privacy:{shareStats:false,statsEpoch:null},
-    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000005',questionId:'PRV-alpha-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000005',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.equal(disabled.status,200);
   assert.equal(disabled.body.statsAck.length,1);
@@ -502,11 +502,18 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   assert.equal(forbidden.status,404);
   const invalidBankQuestion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
-    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000006',questionId:'PRV-beta-Q1',isCorrect:false,statsEpoch:'epoch-1'}]}
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000006',questionId:'PRV-beta-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.deepEqual(invalidBankQuestion.body.statsAck,[]);
 
   f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
   assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
+  const staleVersion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000007',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
+  });
+  assert.equal(staleVersion.body.statsAck.length,1);
+  const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
+  assert.deepEqual(afterStale.body.ranking,[]);
   f.sqlite.close();
 });

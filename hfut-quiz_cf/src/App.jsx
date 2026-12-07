@@ -3513,6 +3513,56 @@ function App() {
             ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))
         ]),
     });
+    const startPrivateBankTrial=({bank,bankData,rows,progress})=>{
+        if(!bank?.bankId||!Array.isArray(rows)||!rows.length)return;
+        const grouped=bankData&&Object.keys(bankData).length?bankData:rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{});
+        const chapterOptions=[...new Map(rows.map(q=>[q.lectureId,{id:q.lectureId,name:q.category||('章节 '+q.lectureId)}])).values()];
+        const subject={
+            ...bank,
+            id:'trial-'+bank.bankId,
+            bankId:bank.bankId,
+            isCustom:true,
+            privateBank:false,
+            trialOnly:true,
+            questionBank:grouped,
+            lectures:Array.isArray(bank.lectures)&&bank.lectures.length?bank.lectures:chapterOptions.map(ch=>({id:ch.id,name:ch.name})),
+            questionCount:rows.length,
+            fullQuestionCount:Number(bank.questionCount)||rows.length,
+            trialCount:rows.length
+        };
+        const localProgress=writePrivateBankTrialProgress(bank.bankId,currentUser?.id,progress||readPrivateBankTrialProgress(bank.bankId,currentUser?.id));
+        trialCurrentQuestionIdRef.current=null;
+        setTrialSubject(subject);setTrialProgress(localProgress);setShowTrialUnlock(false);setTrialUnlockContext(null);
+        runTransition(()=>{
+            setSelectedSubject(subject.id);setAllQuestionBank({});setBankStatus('idle');
+            setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setAnswerResults({});
+            setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);
+            setIsAnswered(false);setShowExplanation(false);setSearchKeyword('');setSearchResults([]);
+            setShowSearchResults(false);setIsSearchOpen(false);
+        });
+    };
+    const resumeTrialAfterUnlock=(raw,resume)=>{
+        if(!currentUser?.id||!raw?.bankId)return;
+        addPrivateSubject(raw);
+        pendingTrialResumeRef.current={...resume,subjectId:'private-'+raw.bankId,uid:String(currentUser.id)};
+        trialCurrentQuestionIdRef.current=null;
+        setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);
+        setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
+        setSelectedSubject('private-'+raw.bankId);
+    };
+    const openTrialUnlock=context=>{
+        if(!activeTrialSubject)return;
+        const supplied=context&&typeof context.mode==='string'?context:{};
+        const mode=supplied.mode||(isSearchOpen&&showSearchResults?'search':currentMode==='smart-learning'?'smart-learning':currentMode==='browse'?'browse':'practice');
+        const questionId=supplied.questionId??(currentMode==='smart-learning'?trialCurrentQuestionIdRef.current:questions[currentIndex]?.id??null);
+        setTrialUnlockContext({
+            ...supplied,
+            mode,
+            questionId,
+            ...(mode==='search'?{keyword:supplied.keyword??searchKeyword,filters:supplied.filters??searchFilters}:{})
+        });
+        setShowTrialUnlock(true);
+    };
     const renderSubjectSelector = () => (
         <>
             <SubjectSelector

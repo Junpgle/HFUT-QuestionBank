@@ -93,6 +93,7 @@ export function preparePrivateBankUpload(source,bankId,fallbackName=''){
       id,
       lectureId,
       category:chapterMap.get(lectureId),
+      answerChangedAtVersion:1,
       ...(memoryKeywords?.length?{memoryKeywords}:{}),
       ...(raw.masteryEligible===false?{masteryEligible:false}:{})
     };
@@ -125,6 +126,8 @@ export function parsePrivateBank(payload,subject){
     if(!/^[1-9][0-9]*$/.test(idSuffix)||seen.has(raw.id)||!chapters.has(lectureId))throw Error('私有题库包含无效或重复题目编号');
     seen.add(raw.id);
     const chapterName=chapters.get(lectureId);
+    const answerChangedAtVersion=raw.answerChangedAtVersion==null?1:Number(raw.answerChangedAtVersion);
+    if(!Number.isSafeInteger(answerChangedAtVersion)||answerChangedAtVersion<1||answerChangedAtVersion>meta.version)throw Error('私有题库包含无效的答案版本编号');
     const normalized=normalizeQuestion({...raw,category:chapterName},index);
     const question=withMemoryKeywords({
       ...normalized,
@@ -132,6 +135,7 @@ export function parsePrivateBank(payload,subject){
       id:raw.id,
       lectureId,
       category:chapterName,
+      answerChangedAtVersion,
       ...(raw.masteryEligible===false?{masteryEligible:false}:{})
     },meta.id,raw.memoryKeywords);
     (bank[lectureId]??=[]).push(question);

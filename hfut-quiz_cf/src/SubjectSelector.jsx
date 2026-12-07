@@ -49,8 +49,6 @@ export const SubjectSelector = ({
     getBankCacheKey,
     currentUser,
     onLogout,
-    themeMode,
-    setThemeMode,
     onManualSync,
     onManualRestore,
     onForceRefresh,
@@ -344,22 +342,7 @@ export const SubjectSelector = ({
         const seed = now.getHours() + now.getDate() * 24 + (now.getMonth() * 744);
         return mottos[seed % mottos.length];
     }, []);
-    const nextModeMap = {
-        'system': 'light',
-        'light': 'dark',
-        'dark': 'auto',
-        'auto': 'system'
-    };
-    
-    const labelMap = {
-        'system': '🌗 跟随系统',
-        'light': '☀️ 极简日间',
-        'dark': '🌙 护眼夜间',
-        'auto': '⏰ 自动切换'
-    };
-
-
-    // 导航栏右侧：数据管理始终是菜单（四个导入导出类操作）；其余设置项在宽屏直接排开，窄屏才收进「设置」菜单。同一时间只展开一个菜单。
+    // 导航栏右侧：数据管理始终是菜单；设置入口在所有屏幕尺寸统一收进「设置」菜单。主题由导航栏外部入口独立控制。
     const menuTrigger = (open) => 'qb-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-40' + (open
         ? ' bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
         : ' text-slate-600 hover:bg-slate-900/[.06] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white');
@@ -394,19 +377,17 @@ export const SubjectSelector = ({
                             trigger?.focus();
                         }
                     }}>
-                        {/* 窄屏放不下，设置项才收进菜单；宽屏直接排在导航栏右侧。 */}
-                        <div className="relative lg:hidden">
-                            <button type="button" aria-label="设置" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
+                        <div className="relative">
+                            <button type="button" aria-label="设置" title="设置" aria-haspopup="menu" aria-expanded={toolbarMenu === 'settings'} aria-controls={toolbarMenu === 'settings' ? 'home-settings-menu' : undefined}
                                 onClick={() => toggleToolbarMenu('settings')} className={menuTrigger(toolbarMenu === 'settings')}>
-                                <Settings size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span className="hidden sm:inline">设置</span><ChevronDown size={14} aria-hidden="true" className={cn('hidden sm:block transition-transform', toolbarMenu === 'settings' && 'rotate-180')}/>
+                                <Settings size={18} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/>
                             </button>
                             {toolbarMenu === 'settings' && (
-                                <section id="home-settings-menu" aria-label="设置" className={menuPanel}>
-                                    <button type="button" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule))} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
-                                    <button type="button" onClick={() => setThemeMode(nextModeMap[themeMode])} className={homeMenuItem}>{labelMap[themeMode] || '🌗 切换主题'}</button>
-                                    <button type="button" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span></button>
+                                <section id="home-settings-menu" role="menu" aria-label="设置" className={menuPanel}>
+                                    <button type="button" role="menuitem" onClick={e => openModalFrom(e.currentTarget, setShowApiSettingsModal, apiSettingsModal, () => Boolean(apiSettingsModalModule))} className={homeMenuItem}><Settings size={16} aria-hidden="true"/><span>API 设置</span></button>
+                                    <button type="button" role="menuitem" onClick={handleRefresh} disabled={refreshing} aria-busy={refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={homeMenuItem}><RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : undefined}/><span>{refreshing ? '正在更新…' : '强制刷新'}</span></button>
                                     <FullscreenButton className={homeMenuItem} size={16} withLabel/>
-                                    <div className="col-span-2 my-1.5 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="my-1.5 border-t border-slate-100 dark:border-slate-800">
                                         {currentUser ? (
                                             <button type="button" onClick={() => {if(window.confirm('确定要退出当前账号登录吗？')) onLogout();}} className={homeMenuItem + ' !text-red-600 hover:!bg-red-50 dark:!text-red-400 dark:hover:!bg-red-950/40'}><LogOut size={16} aria-hidden="true"/><span>退出登录</span></button>
                                         ) : (

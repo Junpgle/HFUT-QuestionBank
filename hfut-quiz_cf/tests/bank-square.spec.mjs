@@ -12,34 +12,67 @@ const mockSignedInApi = async (page, {cloudSync = true} = {}) => {
     });
 };
 
-test('悬浮导航拆分为主导航与工具区，桌面端与页面内容容器对齐', async ({page}) => {
+test('首页导航初始位于 Hero 下方，滚出视口后吸附顶部，桌面端与内容容器对齐', async ({page}) => {
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/');
+    const navBar=page.locator('[data-app-nav]');
+    const anchor=page.locator('[data-app-nav-anchor]');
     const primary=page.locator('.app-nav-primary');
     const tools=page.locator('.app-nav-tools');
     await expect(primary).toBeVisible();
     await expect(tools).toBeVisible();
-    const desktop=await page.evaluate(()=>{
-        const nav=document.querySelector('.app-nav-primary');
+    await expect(anchor).toHaveCount(1);
+
+    const initial=await page.evaluate(()=>{
+        const nav=document.querySelector('[data-app-nav]');
+        const anchor=document.querySelector('[data-app-nav-anchor]');
+        const primary=document.querySelector('.app-nav-primary');
         const tools=document.querySelector('.app-nav-tools');
-        const content=document.querySelector('#root .app-container');
+        const content=document.querySelector('#root [data-home-hero] .app-container');
         const navRect=nav.getBoundingClientRect();
+        const anchorRect=anchor.getBoundingClientRect();
+        const primaryRect=primary.getBoundingClientRect();
         const toolsRect=tools.getBoundingClientRect();
         const contentRect=content.getBoundingClientRect();
         const style=getComputedStyle(content);
         return {
-            navLeft:navRect.left,
-            navRight:navRect.right,
+            navTop:navRect.top,
+            anchorTop:anchorRect.top,
+            scrolled:nav.dataset.scrolled,
+            navLeft:primaryRect.left,
+            navRight:primaryRect.right,
             toolsLeft:toolsRect.left,
             toolsRight:toolsRect.right,
             contentLeft:contentRect.left+parseFloat(style.paddingLeft),
             contentRight:contentRect.right-parseFloat(style.paddingRight),
         };
     });
-    expect(Math.abs(desktop.navLeft-desktop.contentLeft)).toBeLessThanOrEqual(1);
-    expect(desktop.navRight).toBeLessThan(desktop.toolsLeft);
-    expect(desktop.toolsRight).toBeLessThanOrEqual(desktop.contentRight+1);
+    expect(initial.navTop).toBeGreaterThan(100);
+    expect(Math.abs(initial.navTop-initial.anchorTop)).toBeLessThanOrEqual(1);
+    expect(initial.scrolled).toBe('false');
+    expect(Math.abs(initial.navLeft-initial.contentLeft)).toBeLessThanOrEqual(1);
+    expect(initial.navRight).toBeLessThan(initial.toolsLeft);
+    expect(initial.toolsRight).toBeLessThanOrEqual(initial.contentRight+1);
+
+    // 占位完全滚出视口后，同一组导航吸附到屏幕顶部。
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        const rect=document.querySelector('[data-app-nav-anchor]').getBoundingClientRect();
+        root.scrollTo({top:root.scrollTop+rect.bottom+4,behavior:'auto'});
+    });
+    await expect(navBar).toHaveAttribute('data-scrolled','true');
+    const floatingTop=await navBar.evaluate(el=>el.getBoundingClientRect().top);
+    expect(floatingTop).toBeLessThanOrEqual(2);
+
+    // 向上回到首页顶部，导航应回到 Hero 下方，而不是继续悬浮。
+    await page.evaluate(()=>document.getElementById('root').scrollTo({top:0,behavior:'auto'}));
+    await expect(navBar).toHaveAttribute('data-scrolled','false');
+    const returned=await page.evaluate(()=>({
+        navTop:document.querySelector('[data-app-nav]').getBoundingClientRect().top,
+        anchorTop:document.querySelector('[data-app-nav-anchor]').getBoundingClientRect().top,
+    }));
+    expect(Math.abs(returned.navTop-returned.anchorTop)).toBeLessThanOrEqual(1);
 
     // 手机端仍保留两个独立区域，主导航收缩时在自身范围内滚动，不撑宽页面。
     await page.setViewportSize({width:390,height:844});
@@ -54,7 +87,6 @@ test('悬浮导航拆分为主导航与工具区，桌面端与页面内容容�
     expect(mobile.toolsRight).toBeLessThanOrEqual(mobile.innerWidth);
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
 });
-
 test('内置题库直接铺在首页，搜索与标签筛选可用，收藏的排在最前', async ({page}) => {
     await page.setViewportSize({width:390,height:640});
     // 未登录访问根路径会被分流到介绍页，这里用已登录态验证题库页本身。

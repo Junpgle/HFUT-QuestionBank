@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
@@ -19,19 +19,63 @@ const TABS = [
 
 const CRUMB_BUTTON = 'qb-press inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-slate-600 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white';
 
-// 滚动后才显示发丝线与投影（滚动边缘效果），代替常驻分隔线。
-// 与 DeepSeek 官网一致：滚动超过约 100px 才出现毛玻璃底色，顶部时保持完全透明。
-function useScrolled(threshold = 100) {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
+// 普通页面滚动超过阈值后显示悬浮底色；首页则跟随文档中的导航占位，
+ // 占位完全滚出视口后再吸附到顶部。
+function useNavPlacement(anchorRef, threshold = 100) {
+  const [placement, setPlacement] = useState(() => ({ top: null, floating: false, ready: !anchorRef }));
+  useLayoutEffect(() => {
     const viewport = document.getElementById('root');
     if (!viewport) return undefined;
-    const update = () => setScrolled(viewport.scrollTop > threshold);
-    update();
-    viewport.addEventListener('scroll', update, { passive: true });
-    return () => viewport.removeEventListener('scroll', update);
-  }, [threshold]);
-  return scrolled;
+    let frame = 0;
+    const measure = () => {
+      if (anchorRef) {
+        const anchor = anchorRef.current;
+        if (!anchor) return;
+        const rect = anchor.getBoundingClientRect();
+        const safeTop = Number.parseFloat(
+          window.getComputedStyle(document.documentElement).getPropertyValue('--qbank-safe-top'),
+        ) || 0;
+        const floating = rect.bottom <= safeTop + 1;
+        const top = floating ? safeTop : rect.top;
+        setPlacement(current => (
+          current.ready && current.floating === floating &&
+          current.top !== null && Math.abs(current.top - top) < 0.5
+            ? current
+            : { top, floating, ready: true }
+        ));
+      } else {
+        const floating = viewport.scrollTop > threshold;
+        setPlacement(current => (
+          current.ready && current.floating === floating && current.top === null
+            ? current
+            : { top: null, floating, ready: true }
+        ));
+      }
+    };
+    const scheduleMeasure = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
+    };
+
+    measure();
+    viewport.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.addEventListener('resize', scheduleMeasure);
+    let observer;
+    if (anchorRef?.current?.parentElement && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(scheduleMeasure);
+      observer.observe(anchorRef.current.parentElement);
+    }
+    return () => {
+      viewport.removeEventListener('scroll', scheduleMeasure);
+      window.removeEventListener('resize', scheduleMeasure);
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [anchorRef, threshold]);
+  return placement;
 }
 
 function NavTabs() {
@@ -245,19 +289,30 @@ function NavPortal({ children }) {
   return host ? createPortal(children, host) : null;
 }
 
-export function NavBar(props) {
+export function NavBar({ floatingAfterAnchor = false, ...props }) {
+  const anchorRef = useRef(null);
   return (
-    <NavPortal>
-      <NavBarContent {...props} />
-    </NavPortal>
+    <>
+      {floatingAfterAnchor && (
+        <div ref={anchorRef} data-app-nav-anchor className="app-nav-anchor" aria-hidden="true" />
+      )}
+      <NavPortal>
+        <NavBarContent {...props} anchorRef={floatingAfterAnchor ? anchorRef : null} />
+      </NavPortal>
+    </>
   );
 }
 
-function NavBarContent({ title, back, actions, leadActions, settingsItems }) {
-  const scrolled = useScrolled();
+function NavBarContent({ title, back, actions, leadActions, settingsItems, anchorRef }) {
+  const placement = useNavPlacement(anchorRef);
+  const scrolled = placement.floating;
   const isDetail = Boolean(back || title);
+  const navStyle = anchorRef ? {
+    '--app-nav-top': `${placement.top ?? 0}px`,
+    visibility: placement.ready ? 'visible' : 'hidden',
+  } : undefined;
   return (
-    <header data-app-nav data-scrolled={scrolled ? 'true' : 'false'} className="app-nav">
+    <header data-app-nav data-anchor-mode={anchorRef ? 'true' : undefined} data-scrolled={scrolled ? 'true' : 'false'} className="app-nav" style={navStyle}>
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
         {/* 左侧品牌与主导航独立成块，并与页面内容容器共用同一条左边界。 */}
         <div className="app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3">

@@ -27,7 +27,7 @@ function normalizePrivateBankTrialProgress(raw,bankId){
   return {
     version:2,
     answers,
-    wrong:ids(raw.wrong).length?ids(raw.wrong):Object.entries(answers).filter(([,value])=>value==='wrong').map(([id])=>id),
+    wrong:Array.isArray(raw.wrong)?ids(raw.wrong):Object.entries(answers).filter(([,value])=>value==='wrong').map(([id])=>id),
     favorites:ids(raw.favorites),
     mastered:ids(raw.mastered),
     memorized:ids(raw.memorized),

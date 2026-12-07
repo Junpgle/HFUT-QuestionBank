@@ -3,7 +3,7 @@ const base='http://127.0.0.1:4175';
 async function setup(page,accepted=false){
  const calls=[];
  let status={version:'2026-12-07-v4',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:accepted?'2026-12-07-v4':'2026-11-29-v3',terms_accepted_at:'2026-11-29 01:00:00'}};
- await page.addInitScript(()=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
+ await page.addInitScript(cachedVersion=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');const user={id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'};if(cachedVersion)user.privacy={version:cachedVersion,accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};localStorage.setItem('user_info',JSON.stringify(user));},arguments[2]||null);
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
@@ -75,7 +75,7 @@ test('manual account visit on desktop has no redirect notice, withdrawal and del
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
-test('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
+test('cached v3 consent is invalidated by v4 and forces online re-confirmation',async({page})=>{\n await page.setViewportSize({width:390,height:844});\n await setup(page,false,'2026-11-29-v3');\n await page.goto(base+'/#/');\n await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();\n await expect(page).toHaveURL(/reason=privacy/);\n await expect(page.getByRole('button',{name:'查看并管理授权'})).toBeVisible();\n});\n\ntest('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
  await page.setViewportSize({width:320,height:720});await setup(page);await page.goto(base+'/#/account');
  await expect(page.getByRole('heading',{name:'隐私协议需要确认'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toHaveCount(0);

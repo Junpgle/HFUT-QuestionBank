@@ -190,10 +190,6 @@ function NavSettingsMenu({ settingsItems }) {
           )}
           {extraItems}
           <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
-            <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <span>主题</span>
-              <NavThemeMenu />
-            </div>
             <FullscreenButton className={NAV_MENU_ITEM_CLASS} size={16} withLabel />
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
               <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
@@ -220,7 +216,13 @@ function NavSettingsMenu({ settingsItems }) {
 
 // 全站导航栏只显示一个设置入口；具体操作按页面能力填充到菜单中。
 function NavStandardActions({ settingsItems }) {
-  return <NavSettingsMenu settingsItems={settingsItems} />;
+  // 主题切换保留为导航栏独立入口；其他低频操作统一放进设置菜单。
+  return (
+    <>
+      <NavThemeMenu />
+      <NavSettingsMenu settingsItems={settingsItems} />
+    </>
+  );
 }
 
 /**

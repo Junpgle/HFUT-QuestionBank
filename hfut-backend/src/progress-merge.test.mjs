@@ -70,11 +70,13 @@ test('Hanzi alias canonicalization on backend avoids resurrecting removed favori
 test('private answer revision markers survive duplicate history normalization and cloud merges',async()=>{
  const {normalizeProgress,mergeLegacy}=await import('./progress-merge.js');
  const base={id:'private-attempt',questionId:'PRV-alpha-Q1',timestamp:'2026-12-07T10:00:00.000Z',action:'answer',isCorrect:true};
- const revised={...base,answerRevisionVersion:4};
- for(const history of [[base,revised],[revised,base]]){
+ const revised={...base,answerRevisionVersion:4,countMastered:false};
+ const sameVersionWithoutFlag={...base,answerRevisionVersion:4};
+ for(const history of [[base,revised],[revised,base],[sameVersionWithoutFlag,revised],[revised,sameVersionWithoutFlag]]){
   const normalized=normalizeProgress({history});
   assert.equal(normalized.history.length,1);
   assert.equal(normalized.history[0].answerRevisionVersion,4);
+  assert.equal(normalized.history[0].countMastered,false);
  }
  const merged=mergeLegacy({history:[{...base,answerRevisionVersion:5}]},{history:[base]});
  assert.equal(merged.history.length,1);

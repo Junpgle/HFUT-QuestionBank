@@ -87,9 +87,10 @@ export const SubjectSelector = ({
     }, { replace: !open });
 
     // 返回时让完整广场容器 Morph 回首页的题库广场入口。
-    const closeSquare = () => {
+    const closeSquare = (event) => {
         const update = () => updateSquareRoute(false);
-        if (!document.startViewTransition || prefersReducedMotion()) {
+        // 只有用户点击“返回首页”时才做反向 Morph；解锁后自动返回等程序化导航直接切换，避免与后续页面跳转抢占过渡。
+        if (!event?.currentTarget || !document.startViewTransition || prefersReducedMotion()) {
             update();
             return;
         }

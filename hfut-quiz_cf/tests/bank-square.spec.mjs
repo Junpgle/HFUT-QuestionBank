@@ -43,6 +43,7 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
         const heroRect=hero.getBoundingClientRect();
         const groupRect=group.getBoundingClientRect();
         const navRect=nav.getBoundingClientRect();
+        const actionsRect=group.querySelector('[data-home-nav-actions]').getBoundingClientRect();
         const style=getComputedStyle(group);
         const buttonRects=[...nav.querySelectorAll('a')].map(el=>el.getBoundingClientRect());
         return {
@@ -51,6 +52,8 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
             groupBottom:groupRect.bottom,
             navLeft:navRect.left,
             navRight:navRect.right,
+            actionsLeft:actionsRect.left,
+            actionsRight:actionsRect.right,
             groupLeft:groupRect.left+parseFloat(style.paddingLeft),
             groupRight:groupRect.right-parseFloat(style.paddingRight),
             buttonHeights:buttonRects.map(rect=>rect.height),
@@ -61,6 +64,10 @@ test('首页小号快捷按钮滚出视口后才显示完整悬浮顶栏', async
     expect(initial.groupBottom).toBeGreaterThan(0);
     expect(Math.abs(initial.navLeft-initial.groupLeft)).toBeLessThanOrEqual(1);
     expect(initial.navRight).toBeLessThan(initial.groupRight);
+    // 工具按钮紧跟页面入口，不能被 justify-between 推到页面最右侧。
+    expect(initial.actionsLeft).toBeGreaterThanOrEqual(initial.navRight);
+    expect(initial.actionsLeft-initial.navRight).toBeLessThanOrEqual(20);
+    expect(initial.actionsRight-initial.groupLeft).toBeLessThan(620);
     expect(initial.navWidth).toBeLessThan(360);
     expect(initial.buttonHeights.every(height=>height<=40)).toBeTruthy();
 

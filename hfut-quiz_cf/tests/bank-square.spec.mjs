@@ -460,7 +460,7 @@ test('首页自定义题库投稿入口跳转题库广场，分享管理区不�
     await expect(layout).toHaveCount(0);
 });
 
-test('全局导航在普通路由间保留同一 DOM 节点，品牌进入关于，旧广场链接兼容', async ({page}) => {
+test('全局导航在普通路由间保留同一 DOM 节点，品牌进入介绍，关于入口保留，旧广场链接兼容', async ({page}) => {
     await page.setViewportSize({width:1440,height:900});
     await mockSignedInApi(page);
     await page.goto('http://127.0.0.1:4175/#/report');
@@ -476,12 +476,20 @@ test('全局导航在普通路由间保留同一 DOM 节点，品牌进入关于
     await nav.getByRole('link',{name:'账号',exact:true}).click();
     await expect(page).toHaveURL(/#\/account/);
     await expect(nav).toHaveAttribute('data-mount-probe','same-node');
-    await nav.getByRole('link',{name:'关于 Qbank'}).click();
-    await expect(page).toHaveURL(/#\/about/);
+    await nav.getByRole('link',{name:'Qbank 产品介绍',exact:true}).click();
+    await expect(page).toHaveURL(/#\/introduce$/);
+    await expect(page.getByRole('heading',{name:/复习有计划/})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'探索全部功能'})).toBeAttached();
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await page.getByRole('navigation',{name:'页脚链接'}).getByRole('link',{name:'关于 Qbank',exact:true}).click();
+    await expect(page).toHaveURL(/#\/about$/);
     await expect(nav).toHaveAttribute('data-mount-probe','same-node');
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
     await nav.getByRole('link',{name:'首页',exact:true}).click();
     await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await expect(nav).toHaveAttribute('data-mount-probe','same-node');
+    await page.locator('[data-home-hero]').getByRole('link',{name:'Qbank 产品介绍',exact:true}).click();
+    await expect(page).toHaveURL(/#\/introduce$/);
     await expect(nav).toHaveAttribute('data-mount-probe','same-node');
     await page.goto('http://127.0.0.1:4175/#/?view=bank-square');
     await expect(page).toHaveURL(/#\/square$/);

@@ -683,6 +683,47 @@ test('status actions adapt to actual toolbar width and briefly reveal feedback a
 });
 
  
+test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'?dashboard');
+  const header=page.locator('[data-app-nav]');
+  const bank=header.locator('[data-current-bank]');
+  const toggle=header.getByRole('button',{name:/主导航/});
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(bank.getByRole('button',{name:'切换题库：测试课程完整名称'})).toBeVisible();
+  for(const width of [320,390,768]){
+    await page.setViewportSize({width,height:844});
+    const primary=await header.locator('.app-nav-primary').boundingBox();
+    const middle=await bank.boundingBox();
+    const tools=await header.locator('.app-nav-tools').boundingBox();
+    expect(Math.abs(primary.y-middle.y)).toBeLessThan(1);
+    expect(Math.abs(tools.y-middle.y)).toBeLessThan(1);
+    expect(primary.x+primary.width).toBeLessThanOrEqual(middle.x);
+    expect(middle.x+middle.width).toBeLessThanOrEqual(tools.x);
+    expect(tools.x+tools.width).toBeLessThanOrEqual(width);
+  }
+  await toggle.click();
+  const menu=header.locator('#compact-bank-navigation');
+  await expect(menu.getByRole('link',{name:'首页',exact:true})).toBeVisible();
+  await expect(menu.getByRole('link',{name:'题库',exact:true})).toHaveAttribute('aria-current','page');
+  await expect(menu.getByRole('link',{name:'账号',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page.locator('.dashboard-viewport').click({position:{x:20,y:130}});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();
+  await menu.getByRole('link',{name:'数据',exact:true}).click();
+  await expect(page).toHaveURL(/#\\/report$/);
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await page.setViewportSize({width:1280,height:800});
+  await expect(toggle).toBeHidden();
+  await expect(header.getByRole('navigation',{name:'主导航'}).getByRole('link',{name:'首页',exact:true})).toBeVisible();
+  await expect(bank).toBeVisible();
+});
+
 test('课程页与更新弹窗共享安全区且内部内容可滚动',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(url+'?dashboard');

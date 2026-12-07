@@ -728,29 +728,33 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
 @media (prefers-reduced-motion: reduce) {
     .app-nav-bank { animation: none; }
 }
-/* 手机与较窄平板保留完整主导航，题库胶囊换到顶栏第二行。 */
-@media (max-width: 1023px) {
+/* 题库页宽度不足时将全站页签折叠为浮层，三段顶栏仍保持单行。 */
+.app-nav-bank-compact { display: none; }
+@media (max-width: 899px) {
     .app-nav--with-bank > .app-container {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: 46px 38px;
-        column-gap: .375rem;
-        row-gap: 6px;
-        height: 90px;
+        gap: .375rem;
     }
-    .app-nav--with-bank .app-nav-primary { grid-area: 1 / 1; justify-self: start; max-width: 100%; }
-    .app-nav--with-bank .app-nav-tools { grid-area: 1 / 2; }
+    .app-nav--with-bank .app-nav-primary {
+        flex: 0 0 auto;
+        padding: 0 2px;
+    }
+    .app-nav--with-bank .app-nav-primary > .app-nav-brand,
+    .app-nav--with-bank .app-nav-primary > .app-nav-tabs { display: none; }
+    .app-nav--with-bank .app-nav-bank-compact { display: block; }
+    .app-nav--with-bank .app-nav-bank-toggle { width: 40px; height: 40px; }
     .app-nav--with-bank .app-nav-bank {
-        grid-area: 2 / 1 / 3 / 3;
-        justify-self: center;
-        max-width: min(100%, 26rem);
-        height: 38px;
-        padding: 0 4px;
+        flex: 1 1 auto;
+        max-width: 26rem;
+        padding: 2px;
     }
-    #app-nav-host:has(.app-nav--with-bank) { height: 98px; }
-    body:has(.app-nav--with-bank) #root .dashboard-viewport {
-        padding-top: calc(98px + .75rem);
-    }
+    .app-nav--with-bank .app-nav-bank > button { padding-inline: .5rem; gap: .375rem; }
+    .app-nav--with-bank .app-nav-tools { padding-inline: 2px; gap: 0; }
+    .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
+}
+@media (max-width: 479px) {
+    .app-nav--with-bank > .app-container { padding-inline: .5rem; }
+    .app-nav--with-bank .app-nav-bank-icon { display: none; }
+    .app-nav--with-bank .app-nav-bank > button { padding-inline: .25rem; gap: .25rem; }
 }
 /* 滚动后各胶囊分别出现极淡底色、毛玻璃与细边框。 */
 .app-nav[data-scrolled='true'] .app-nav-block {

@@ -43,7 +43,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   return (
     <>
       {syncMsg && (
-        <span className="hidden min-w-0 max-w-[9rem] sm:inline-flex">
+        <span className="hidden min-w-0 max-w-[9rem] min-[900px]:inline-flex">
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}
@@ -79,7 +79,7 @@ export function DashboardMeta({ className = '', user, contributor, appVersion, s
         </span>
       )}
       {syncMsg && (
-        <span className="sm:hidden">
+        <span className="min-[900px]:hidden">
           <SyncStatus syncMsg={syncMsg} syncStatus={syncStatus} />
         </span>
       )}

@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useSt
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navigateStudyPage } from '../../utils/studyNavigation.js';
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, RefreshCw, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Database, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, RefreshCw, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
@@ -124,14 +124,15 @@ function isPlainClick(event) {
   return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
 }
 
-function NavTabs({ activeTab, onHome }) {
+function NavTabs({ activeTab, onHome, vertical = false, onNavigate }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const active = '#' + (activeTab || pathname);
   return (
-    <nav aria-label="主导航" className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
+    <nav aria-label="主导航" className={vertical ? 'flex flex-col gap-0.5' : 'no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto'}>
       {TABS.map((tab) => {
         const isActive = tab.to === active;
+        const Icon = tab.icon;
         return (
           <Link
             key={tab.to}
@@ -140,6 +141,7 @@ function NavTabs({ activeTab, onHome }) {
             viewTransition
             onClick={event => {
               if (!isPlainClick(event)) return;
+              onNavigate?.();
               if (tab.to === '#/' && onHome && pathname === '/') {
                 event.preventDefault();
                 onHome();
@@ -150,17 +152,72 @@ function NavTabs({ activeTab, onHome }) {
             }}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:px-3',
+              'inline-flex h-9 shrink-0 items-center text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
+              vertical ? 'w-full gap-2.5 rounded-lg px-3' : 'rounded-full px-2.5 sm:px-3',
               isActive
                 ? 'bg-slate-900/[.07] text-slate-950 dark:bg-white/[.12] dark:text-white'
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',
             )}
           >
+            {vertical && <Icon size={16} className="shrink-0" aria-hidden="true" />}
             <span>{tab.label}</span>
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+// 题库页窄屏：折叠的全站导航浮层，不占据题库名称或工具区的宽度。
+function CompactBankNavigation({ activeTab, onHome }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const { key } = useLocation();
+  useEffect(() => { setOpen(false); }, [key]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOutside = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    const media = window.matchMedia('(min-width: 900px)');
+    const closeOnWide = () => { if (media.matches) setOpen(false); };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    media.addEventListener('change', closeOnWide);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+      media.removeEventListener('change', closeOnWide);
+    };
+  }, [open]);
+  const close = () => setOpen(false);
+  return (
+    <div className="app-nav-bank-compact relative" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={open ? '收起主导航' : '展开主导航'}
+        aria-expanded={open}
+        aria-controls={open ? 'compact-bank-navigation' : undefined}
+        onClick={() => setOpen(value => !value)}
+        className={ICON_BUTTON + ' app-nav-bank-toggle'}
+      >
+        <Menu size={20} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="compact-bank-navigation" className="app-menu absolute left-0 top-full z-[80] mt-2 w-44 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
+          <Link to="/introduce" viewTransition onClick={close} aria-label="Qbank 产品介绍" className="mb-1 flex items-center gap-2 rounded-lg border-b border-slate-100 px-2 py-2 text-sm font-bold text-slate-900 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:text-slate-100 dark:hover:bg-slate-800">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white"><BookOpen size={16} aria-hidden="true" /></span>
+            <span>Qbank</span>
+          </Link>
+          <NavTabs activeTab={activeTab} onHome={onHome} vertical onNavigate={close} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -388,6 +445,7 @@ function NavBarContent({ title, back, currentBank, actions, leadActions, setting
       <div className="app-container flex h-[52px] items-center justify-between gap-2 sm:gap-3">
         {/* 左侧全站导航独立成块；当前题库由中间胶囊承载。 */}
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-1 items-center gap-2 rounded-full px-2 py-1 md:flex-none md:px-3', brandMeta && 'app-nav-primary--with-meta')}>
+          {currentBank && <CompactBankNavigation activeTab={activeTab} onHome={onHome} />}
           <div className={cn('app-nav-brand flex min-w-0 flex-col items-start justify-center', brandMeta && 'app-nav-brand--with-meta')}>
             <Link
               to="/introduce"
@@ -405,7 +463,7 @@ function NavBarContent({ title, back, currentBank, actions, leadActions, setting
           </div>
 
           {/* 所有普通页面保留四个主导航页签。 */}
-          <div className="min-w-0 flex flex-1 items-center md:flex-none">
+          <div className="app-nav-tabs min-w-0 flex flex-1 items-center md:flex-none">
             <NavTabs activeTab={activeTab} onHome={onHome} />
           </div>
 
@@ -433,7 +491,7 @@ function NavBarContent({ title, back, currentBank, actions, leadActions, setting
               aria-label={`切换题库：${currentBank.fullName || currentBank.name}`}
               className="qb-press flex h-9 w-full min-w-0 items-center justify-center gap-2 rounded-full px-3 text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10"
             >
-              <BookOpen size={16} className="shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <BookOpen size={16} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <span className="min-w-0 truncate text-sm font-semibold sm:text-[15px]">{currentBank.name}</span>
               <ChevronDown size={15} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             </button>

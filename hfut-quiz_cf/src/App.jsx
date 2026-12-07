@@ -3510,7 +3510,7 @@ function App() {
             searchPanel={
                 <DashboardSearchPanel
                     open={isSearchOpen}
-                                        searchKeyword={searchKeyword}
+                    searchKeyword={searchKeyword}
                     setSearchKeyword={setSearchKeyword}
                     searchFilters={searchFilters}
                     setSearchFilters={setSearchFilters}

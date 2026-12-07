@@ -2406,7 +2406,7 @@ function App() {
         if(bankStatus!=='ready')return;
         if(activePrivateBankProvider){
             try{
-                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,mode},brushedIds:[...brushedIds],memorizedIds:[...memorizedIds],wrongIds:[...wrongIds],favoriteIds:[...favoriteIds],masteredIds:[...masteredIds]});
+                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
                 if(!selected.length){alert('该条件下没有可用题目');return;}
                 setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
             }catch(error){alert('私有题库生成练习失败：'+error.message);}
@@ -2414,11 +2414,11 @@ function App() {
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
         if(quizConfig.type!=='all')sourcePool=sourcePool.filter(q=>q.type===quizConfig.type);
-        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?memorizedIds:brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
-        else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>wrongIds.has(q.id));
-        else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>favoriteIds.has(q.id));
-        else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!masteredIds.has(q.id));
-        else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&masteredIds.has(q.id));
+        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?effectiveMemorizedIds:effectiveBrushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
+        else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>effectiveWrongIds.has(q.id));
+        else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
+        else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
+        else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());const limit=quizConfig.count==='all'?shuffled.length:Number(quizConfig.count);
         setQuestions(shuffled.slice(0,limit));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
@@ -2462,15 +2462,15 @@ function App() {
     };
     const startMistakeNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...wrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
-        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>wrongIds.has(q.id));
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveWrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
+        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>effectiveWrongIds.has(q.id));
         if(!wrongQs.length){alert('暂无错题记录，继续保持！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');
     };
     const startFavoriteNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...favoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
-        const favQs=Object.values(allQuestionBank).flat().filter(q=>favoriteIds.has(q.id));
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveFavoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
+        const favQs=Object.values(allQuestionBank).flat().filter(q=>effectiveFavoriteIds.has(q.id));
         if(!favQs.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');
     };
@@ -2478,7 +2478,7 @@ function App() {
         if(bankStatus!=='ready')return;
         if(!keyword.trim()&&!searchFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
         try{
-            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:searchFilters,brushedIds:[...brushedIds],favoriteIds:[...favoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,searchFilters,brushedIds,favoriteIds);
+            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:searchFilters,brushedIds:[...effectiveBrushedIds],favoriteIds:[...effectiveFavoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,searchFilters,effectiveBrushedIds,effectiveFavoriteIds);
             setSearchResults(results);setShowSearchResults(true);
         }catch(error){setSearchResults([]);setShowSearchResults(true);console.warn('题库搜索失败',error);}
     };

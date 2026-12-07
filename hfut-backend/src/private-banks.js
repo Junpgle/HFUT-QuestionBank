@@ -597,7 +597,7 @@ export function registerPrivateBankRoutes(app){
         seen.add(item.attemptId);
         if(!item.questionId.startsWith(prefix)||!/^[1-9][0-9]*$/.test(item.questionId.slice(prefix.length)))continue;
         ack.push(item.attemptId);
-        if(enabled&&item.statsEpoch===privacy.statsEpoch)rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
+        if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version))rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
       }
       const statements=[];
       for(let i=0;i<rows.length;i+=15){

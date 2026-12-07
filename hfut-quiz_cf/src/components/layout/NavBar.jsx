@@ -139,7 +139,7 @@ export function NavDataMenu({ dataMenu }) {
 export const NAV_MENU_ITEM_CLASS = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
 
 // 全站标准操作统一收纳在设置菜单中；settingsItems 用于承载当前页面独有的操作。
-function NavSettingsMenu({ settingsItems }) {
+function NavSettingsMenu({ settingsItems, showCompactActions = false }) {
   const nav = useNavActions();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -189,12 +189,17 @@ function NavSettingsMenu({ settingsItems }) {
             </button>
           )}
           {extraItems}
-          <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
-            <FullscreenButton className={NAV_MENU_ITEM_CLASS} size={16} withLabel />
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
-              <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
-            </a>
-          </div>
+          {showCompactActions && (
+            <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
+              <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                <span>主题</span>
+                <NavThemeMenu />
+              </div>
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
+                <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
+              </a>
+            </div>
+          )}
           {nav?.account && (
             <div className="my-1.5 border-t border-slate-100 pt-1 dark:border-slate-800">
               {nav.account.user ? (
@@ -214,13 +219,32 @@ function NavSettingsMenu({ settingsItems }) {
   );
 }
 
-// 全站导航栏只显示一个设置入口；具体操作按页面能力填充到菜单中。
+// 导航栏按可用宽度收纳低频入口：宽屏外露主题/GitHub，窄屏收进设置；全屏始终快捷可用。
 function NavStandardActions({ settingsItems }) {
-  // 主题切换保留为导航栏独立入口；其他低频操作统一放进设置菜单。
+  const [wide, setWide] = useState(() => (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
+  ));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWide(media.matches);
+    update();
+    if (media.addEventListener) {
+      media.addEventListener('change', update);
+      return () => media.removeEventListener('change', update);
+    }
+    media.addListener(update);
+    return () => media.removeListener(update);
+  }, []);
+
   return (
     <>
-      <NavThemeMenu />
-      <NavSettingsMenu settingsItems={settingsItems} />
+      {wide && <NavThemeMenu />}
+      <FullscreenButton className={ICON_BUTTON} size={18} />
+      {wide && <GitHubLink />}
+      <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} />
     </>
   );
 }
@@ -228,7 +252,7 @@ function NavStandardActions({ settingsItems }) {
 /**
  * 全局导航栏：所有页面显示同一组页签与同一组右侧入口，页面切换时导航栏不变。
  * - 详情页在桌面端把返回键与标题追加在页签之后；手机端隐藏页签，用返回键回退。
- * - 右侧标准操作统一收纳在设置菜单；leadActions 放在最左侧（如首页的数据管理），settingsItems 追加页面专属操作，actions 保留少量高频快捷入口。
+ * - 右侧高频入口始终外露；主题与 GitHub 根据屏幕宽度自适应外露或收进设置菜单，settingsItems 追加页面专属操作。
  */
 // 导航栏渲染到 body 下的挂载点：#root 是滚动容器，放在它内部的背景模糊取不到页面内容。
 function NavPortal({ children }) {

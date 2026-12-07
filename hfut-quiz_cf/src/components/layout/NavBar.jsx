@@ -199,8 +199,8 @@ export function NavDataMenu({ dataMenu, compact = false }) {
   const item = 'qb-press flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10';
   return (
     <div ref={rootRef} className="relative">
-      <button ref={triggerRef} type="button" aria-label="数据管理" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} className={ICON_BUTTON}>
-        <Database size={18} aria-hidden="true" />
+      <button ref={triggerRef} type="button" aria-label="数据管理" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} className={compact ? HOME_ICON_BUTTON : ICON_BUTTON}>
+        <Database size={compact ? 16 : 18} aria-hidden="true" />
       </button>
       {open && (
         <div role="menu" aria-label="数据管理" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">
@@ -256,9 +256,9 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, compact = 
         aria-expanded={open}
         aria-controls={open ? 'nav-settings-menu' : undefined}
         onClick={() => setOpen(value => !value)}
-        className={ICON_BUTTON}
+        className={compact ? HOME_ICON_BUTTON : ICON_BUTTON}
       >
-        <Settings size={18} aria-hidden="true" />
+        <Settings size={compact ? 16 : 18} aria-hidden="true" />
       </button>
       {open && (
         <div id="nav-settings-menu" role="menu" aria-label="设置" className="app-menu absolute right-0 top-full z-[80] mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95">

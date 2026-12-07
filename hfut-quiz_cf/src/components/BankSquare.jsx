@@ -135,7 +135,11 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                         const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;
                         const favorited=favoriteIds.includes(subject.id);
-                        const questionCount=Number(subject.totalCount??subject.questionCount??0);
+                        const questionCount=Number(subject.totalCount??subject.questionCount??0)||0;
+                        const description=subject.description||subject.category||'内置题库';
+                        const descriptionText=questionCount>0&&!String(description).includes(String(questionCount))
+                            ? description+' · '+questionCount+' 道题'
+                            : description;
                         return <article key={subject.id} className={'flex min-w-0 flex-col rounded-2xl border bg-white p-3.5 text-left shadow-sm sm:p-4 dark:bg-slate-900 '+(favorited?'border-amber-200/80 dark:border-amber-900/50':'border-slate-200/90 dark:border-slate-800')}>
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
@@ -150,7 +154,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onBack, onRequ
                             </div>
                             <h2 className="mt-2.5 break-words text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName||subject.name}</h2>
                             <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
-                                {subject.description||subject.category||'内置题库'}{questionCount>0?' · '+questionCount+' 道题':''}
+                                {descriptionText}
                             </p>
                             {subject.contributor&&<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">贡献者：{subject.contributor}</p>}
                             <div className="mb-3 mt-2 flex flex-wrap gap-1.5">

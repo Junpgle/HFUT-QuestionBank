@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
-import {trialQuestionFingerprint,trialFingerprints,matchTrialFingerprints,filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress} from './privateBankTrialProgress.js';
+import {trialQuestionFingerprint,trialFingerprints,matchTrialFingerprints,filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,bindTrialProgress,mergeBoundTrialProgress,trialSnapshotKey} from './privateBankTrialProgress.js';
 globalThis.crypto??=webcrypto;
 const question=(n,answer=0)=>({id:'PRV-alpha-Q'+n,type:'single',question:'题目'+n,options:['甲','乙'],rawAnswer:[answer],explanation:'解析'});
 test('固定试用 ID 相同但正文或答案变更时不迁移记录',async()=>{
@@ -50,4 +50,17 @@ test('试用进度只保存在本机并按题库 ID 隔离',()=>{
   assert.deepEqual(readPrivateBankTrialProgress('alpha',null),saved);
   assert.deepEqual(readPrivateBankTrialProgress('beta',null),emptyPrivateBankTrialProgress());
   if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;
+});
+
+test('试用快照变更时拒绝迁移同 ID 的旧答案与掌握状态',async()=>{
+  const q1=question(1),q2=question(2),old=await trialFingerprints([q1,q2]);
+  const next=await trialFingerprints([question(1,1),q2]);
+  const source={...emptyPrivateBankTrialProgress(),fingerprints:old,answers:{[q1.id]:'wrong',[q2.id]:'right'},wrong:[q1.id],favorites:[q1.id,q2.id],mastered:[q1.id,q2.id]};
+  const bound=bindTrialProgress(source,next);
+  assert.deepEqual(bound.answers,{[q2.id]:'right'});assert.deepEqual(bound.wrong,[]);assert.deepEqual(bound.mastered,[q2.id]);
+  assert.deepEqual(bindTrialProgress({...source,fingerprints:{}},next).answers,{});
+  assert.notEqual(await trialSnapshotKey(old),await trialSnapshotKey(next));
+  assert.equal(await trialSnapshotKey(old),await trialSnapshotKey(Object.fromEntries(Object.entries(old).reverse())));
+  const merged=mergeBoundTrialProgress(source,{...emptyPrivateBankTrialProgress(),fingerprints:next,answers:{[q2.id]:'wrong'},wrong:[q2.id]},next);
+  assert.deepEqual(merged.answers,{[q2.id]:'wrong'});assert.deepEqual(merged.mastered,[]);
 });

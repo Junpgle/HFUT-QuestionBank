@@ -308,6 +308,7 @@ function App() {
     useEffect(()=>{
         if(privateSubjectsLoaded&&selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
             setSelectedSubject(null);
+            setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
             setBankStatus('idle');
         }
@@ -3587,11 +3588,8 @@ function App() {
                 safeSet={safeSet}
                 getBankCacheKey={getBankCacheKey}
                 onUnlockPrivateBank={addPrivateSubject}
-                onTrialResume={(raw,resume)=>{
-                    if(!currentUser?.id||!raw?.bankId)return;
-                    pendingTrialResumeRef.current={...resume,subjectId:'private-'+raw.bankId,uid:String(currentUser.id)};
-                    setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setSelectedSubject('private-'+raw.bankId);
-                }}
+                onTrialResume={resumeTrialAfterUnlock}
+                onTrialStart={startPrivateBankTrial}
                 currentUser={currentUser}
                 syncStatus={syncStatus}
                 onForceRefresh={handleAppRefresh}

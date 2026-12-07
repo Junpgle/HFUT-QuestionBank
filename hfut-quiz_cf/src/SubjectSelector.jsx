@@ -94,7 +94,7 @@ export const SubjectSelector = ({
     const fromExtensionImport = params.get('import') === 'extension';
     // 独立路由 /?view=bank-square：直接渲染公开题库广场，与首页的投稿入口共用同一套组件。
     const inSquare = !fromExtensionImport && params.get('view') === 'bank-square';
-    const closeSquare = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); return next; }, { replace: true });
+    const closeSquare = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('view'); next.delete('contribute'); return next; }, { replace: true });
     // 扩展投稿、扩展交接等入口仍带 view=bank-square：在首页直接展开题库广场的投稿与管理区。
     const [squareOpen, setSquareOpen] = useState(() => params.get('view') === 'bank-square');
     const closeExtensionImport = () => {
@@ -117,6 +117,14 @@ export const SubjectSelector = ({
         setBankChoices(next);
     };
     const [initialContribution,setInitialContribution]=useState('');
+    const openSquare = () => {
+        setInitialContribution('');
+        setParams(previous => {
+            const next = new URLSearchParams(previous);
+            next.set('view', 'bank-square');
+            return next;
+        });
+    };
     const publicSubjects = useMemo(() => allSubjects.filter(subject => !subject.isCustom), [allSubjects]);
     const runLocalTransition = (callback) => {
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -240,6 +248,7 @@ export const SubjectSelector = ({
     }, [guestPrompt]);
     // 题库列表的搜索词放在工具栏里，与整理、上传、出题按钮同一行。
     const [squareQuery, setSquareQuery] = useState('');
+    const [isEditingOrder, setIsEditingOrder] = useState(false);
     // 首页标题区的站点统计：宽屏竖排在右侧，窄屏横排在标题下方。
     const homeStats = [
         {icon: User, label: '在线', value: displayOnlineCount(onlineCount ?? siteMetrics?.onlineCount), title: '最近3分钟有活动的登录账号（显示下限为1）'},
@@ -257,7 +266,7 @@ export const SubjectSelector = ({
     });
 
     // 从本地存储加载学科的自定义排列顺序
-    const [sortOrder] = useState(() => {
+    const [sortOrder, setSortOrder] = useState(() => {
         try {
             const raw = localStorage.getItem('hf_subject_sort_order');
             return raw ? JSON.parse(raw) : [];
@@ -293,6 +302,31 @@ export const SubjectSelector = ({
         }
         return list;
     }, [allSubjects, overrides, sortOrder, bankChoices, isGuest, favorites]);
+
+    // 恢复首页原有的手动排序能力；排序仅保存在本机，不影响学习记录。
+    const handleMoveSubject = (id, direction) => {
+        const currentIds = customizedSubjects.map(subject => subject.id);
+        const index = currentIds.indexOf(id);
+        const target = direction === 'left' ? index - 1 : index + 1;
+        if (index < 0 || target < 0 || target >= currentIds.length) return;
+        const nextIds = [...currentIds];
+        [nextIds[index], nextIds[target]] = [nextIds[target], nextIds[index]];
+        runLocalTransition(() => setSortOrder(nextIds));
+        try { localStorage.setItem('hf_subject_sort_order', JSON.stringify(nextIds)); } catch { /* 本地存储不可用时仅保留本次状态 */ }
+    };
+
+    const handleResetCustomization = () => {
+        if (!window.confirm('确定要重置所有题库的分类、名称和排序吗？收藏与学习记录不会受到影响。')) return;
+        runLocalTransition(() => {
+            setOverrides({});
+            setSortOrder([]);
+            setIsEditingOrder(false);
+        });
+        try {
+            localStorage.removeItem('hf_subject_overrides');
+            localStorage.removeItem('hf_subject_sort_order');
+        } catch { /* 本地存储不可用时仅重置当前状态 */ }
+    };
 
     // 动态从定制后的科目列表中收集所有现有分类
     const categories = useMemo(() => {
@@ -461,7 +495,14 @@ export const SubjectSelector = ({
                                 <Search size={16} aria-hidden="true" className="shrink-0 text-slate-400"/>
                                 <input aria-label="搜索题库" value={squareQuery} onChange={e => setSquareQuery(e.target.value)} placeholder="搜索题库名称、分类或标签" className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"/>
                             </label>
-                            <div className="ml-auto flex shrink-0 items-center gap-2">
+                            <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+                                <Button size="sm" variant="secondary" onClick={openSquare} title="浏览公开题库、私有题库与投稿管理">
+                                    <LibraryBig size={16} aria-hidden="true"/>题库广场
+                                </Button>
+                                <Button size="sm" variant="secondary" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
+                                    <PencilLine size={15} aria-hidden="true"/>{isEditingOrder ? '完成整理' : '整理排序'}
+                                </Button>
+                                {isEditingOrder && <Button size="sm" variant="ghost" onClick={handleResetCustomization}>恢复默认</Button>}
                                 <Button variant="secondary" title="支持 JSON 或 Excel 格式，纯离线安全使用" onClick={(e) => openModalFrom(e.currentTarget, setShowUploadModal, uploadModal, () => Boolean(uploadModalModule))}>
                                     <UploadCloud size={16} aria-hidden="true"/>上传题库
                                 </Button>
@@ -491,6 +532,7 @@ export const SubjectSelector = ({
                                         tabIndex={0}
                                         aria-disabled={disabledForGuest || undefined}
                                         onClick={async () => {
+                                            if (isEditingOrder) return;
                                             if (disabledForGuest) {
                                                 setGuestPrompt(subject.name);
                                                 return;
@@ -498,7 +540,7 @@ export const SubjectSelector = ({
                                             setSelectedSubject(subject.id);
                                         }}
                                         onKeyDown={(e) => {
-                                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                                            if (!isEditingOrder && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                                                 e.preventDefault();
                                                 if (disabledForGuest) {
                                                     setGuestPrompt(subject.name);
@@ -511,23 +553,26 @@ export const SubjectSelector = ({
                                             ? 'border-slate-200/70 opacity-60'
                                             : 'cursor-pointer hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70 dark:hover:shadow-none')}
                                     >
-                                        <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
-                                            <Settings size={18} aria-hidden="true"/>
-                                        </button>
-                                        <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
-                                            <Settings size={18} aria-hidden="true"/>
-                                        </button>
-                                        {isCustom && currentUser && <button type="button" onClick={e=>{e.stopPropagation();setInitialContribution(subject.id);setSquareOpen(true);}} className="absolute right-14 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：'+subject.name}><UploadCloud size={18}/></button>}
-                                        {isCustom && (
-                                            <button
-                                                onClick={(e) => handleDeleteCustomSubject(e, subject.id)}
-                                                className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                                                title="删除该自定义学科"
-                                                aria-label={'删除该自定义学科：' + subject.name}
-                                            >
-                                                <Trash2 size={18}/>
+                                        <div className="absolute right-3 top-3 z-20 flex items-center gap-1">
+                                            <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
+                                                <Settings size={18} aria-hidden="true"/>
                                             </button>
-                                        )}
+                                            {!isCustom && currentUser && (
+                                                <button type="button" onClick={e => { e.stopPropagation(); changeBank(subject.id, false); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400" title="移出首页（保留学习记录）" aria-label={'移出首页：' + subject.name}>
+                                                    <MinusCircle size={18} aria-hidden="true"/>
+                                                </button>
+                                            )}
+                                            {isCustom && currentUser && (
+                                                <button type="button" onClick={e => { e.stopPropagation(); setInitialContribution(subject.id); setSquareOpen(true); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-blue-950/50 dark:hover:text-blue-300" title="贡献至题库广场" aria-label={'贡献题库：' + subject.name}>
+                                                    <UploadCloud size={18} aria-hidden="true"/>
+                                                </button>
+                                            )}
+                                            {isCustom && (
+                                                <button type="button" onClick={e => { e.stopPropagation(); handleDeleteCustomSubject(e, subject.id); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-red-950/40 dark:hover:text-red-400" title="删除该自定义学科" aria-label={'删除该自定义学科：' + subject.name}>
+                                                    <Trash2 size={18} aria-hidden="true"/>
+                                                </button>
+                                            )}
+                                        </div>
                                         <div className="relative z-10">
                                             <div className={cn(cardTile, 'mb-3 sm:mb-4', isCustom ? 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' : (isInnovation ? 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'))}>
                                                 {isCustom ? <span className="text-2xl leading-none">{subject.icon}</span> : <Icon size={24} aria-hidden="true"/>}
@@ -578,6 +623,19 @@ export const SubjectSelector = ({
                                                 </div>
                                             )}
                                         </div>
+                                        {isEditingOrder && (
+                                            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 rounded-card bg-slate-950/45 backdrop-blur-[2px]">
+                                                <div className="flex items-center gap-3">
+                                                    <button type="button" onClick={e => { e.stopPropagation(); handleMoveSubject(subject.id, 'left'); }} disabled={customizedSubjects.findIndex(item => item.id === subject.id) === 0} aria-label={'将题库前移：' + subject.name} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-800 shadow-md disabled:opacity-40 dark:bg-slate-800 dark:text-slate-100">
+                                                        <ChevronLeft size={20} aria-hidden="true"/>
+                                                    </button>
+                                                    <button type="button" onClick={e => { e.stopPropagation(); handleMoveSubject(subject.id, 'right'); }} disabled={customizedSubjects.findIndex(item => item.id === subject.id) === customizedSubjects.length - 1} aria-label={'将题库后移：' + subject.name} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-800 shadow-md disabled:opacity-40 dark:bg-slate-800 dark:text-slate-100">
+                                                        <ChevronRight size={20} aria-hidden="true"/>
+                                                    </button>
+                                                </div>
+                                                <span className="rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold text-white">{subject.category || '未分类'} · 调整顺序</span>
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}

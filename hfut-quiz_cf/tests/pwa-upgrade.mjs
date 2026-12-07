@@ -70,7 +70,10 @@ const checkStorage=async()=>{
   assert.equal(await page.evaluate(()=>localStorage.getItem('pwa-ci-sentinel')),'keep','localStorage 被清空');
 };
 const home=async version=>{
-  await expect(page.getByText('HFUT 刷题系统',{exact:true})).toBeVisible({timeout:20000});
+  // 添加无业务含义的 hash 查询参数，明确进入题库根路由并绕过游客首次访问介绍页的分流。
+  // PWA 测试关注的是同源升级和本地数据保留，不测试首次访问落地页策略。
+  const homeHeading=page.locator('h1:visible').filter({hasText:'HFUT 刷题系统'}).first();
+  await expect(homeHeading).toBeVisible({timeout:20000});
   await expect(page.getByText('v'+version,{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText('PWA 升级测试题库',{exact:true})).toBeVisible({timeout:20000});
   await expect(page.getByText(/页面不存在或加载失败|应用资源加载失败|页面运行异常/)).toHaveCount(0);
@@ -117,7 +120,7 @@ try{
       });
     }finally{db.close();}
   },stored);
-  await page.goto(base+'#/');
+  await page.goto(base+'#/?pwa=upgrade-test');
   await home(oldVersion);
   await waitForControl();
   await home(oldVersion);
@@ -133,7 +136,7 @@ try{
   // Switch the files atomically on the SAME origin. Old hashed files disappear.
   activeDir=newDir;
   await report();
-  await page.goto(base+'#/');
+  await page.goto(base+'#/?pwa=upgrade-test');
   // Observe update activation from the current controlled document.
   if(changed){
     await page.evaluate(async()=>{
@@ -186,7 +189,7 @@ try{
   const navigation=page.waitForNavigation({waitUntil:'domcontentloaded',timeout:20000});
   await page.getByRole('button',{name:'强制刷新',exact:true}).click();
   await navigation;
-  await page.goto(base+'#/');
+  await page.goto(base+'#/?pwa=upgrade-test');
   await home(newVersion);
   await checkStorage();
   }
@@ -198,6 +201,8 @@ try{
     blockNormalAssets=true;
     await page.getByRole('button',{name:'安全启动（保留学习数据）'}).click();
     await page.waitForURL(/\/safe\.html/);
+    // 安全启动页同样保留游客落地页分流；用测试查询参数明确进入题库根路由。
+    await page.goto(base+'safe.html#/?pwa=upgrade-test');
     await home(newVersion);
     await expect(page.getByText(/安全启动模式/)).toBeVisible();
     await checkStorage();

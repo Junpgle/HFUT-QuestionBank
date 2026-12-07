@@ -24,7 +24,7 @@ export function DashboardSearchPanel({
   desktopOnly = false,
   mobileOnly = false,
 }) {
-  const resultRef=useResultReflow(searchResults,open&&showSearchResults);
+  const resultRef=useResultReflow(searchResults,open&&showSearchResults&&!mobileOnly);
   const [mobileFiltersOpen,setMobileFiltersOpen]=useState(false);
   if (!open) return null;
 

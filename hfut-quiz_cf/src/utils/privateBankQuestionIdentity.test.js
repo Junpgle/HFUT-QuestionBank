@@ -74,6 +74,20 @@ test('同章节重复题可按不同解析内容唯一消歧',()=>{
   assert.deepEqual(matchPrivateBankQuestionIds(old,incoming),['PRV-bank-Q2','PRV-bank-Q1']);
 });
 
+test('同章节重复题答案同时修订时可按解析唯一匹配',()=>{
+  const old=[
+    q('PRV-bank-Q1',{explanation:'解释甲',rawAnswer:[0]}),
+    q('PRV-bank-Q2',{explanation:'解释乙',rawAnswer:[1]})
+  ];
+  const incoming=[
+    q('new-1',{explanation:'解释乙',rawAnswer:[0]}),
+    q('new-2',{explanation:'解释甲',rawAnswer:[1]})
+  ];
+  const matches=matchPrivateBankQuestions(old,incoming);
+  assert.deepEqual(matches.map(match=>match.previousId),['PRV-bank-Q2','PRV-bank-Q1']);
+  assert.equal(matches.every(match=>match.answerChanged),true);
+});
+
 test('重复题分布在不同章节时优先按章节名映射，不依赖题目顺序',()=>{
   const old=[
     q('PRV-bank-Q1',{category:'第一章',lectureId:1}),

@@ -1,8 +1,9 @@
 import {privacyRedirect} from '../utils/privacyNavigation.js';
 import {useEffect,useState} from 'react';
 import {api} from '../api';
+import {PRIVACY_POLICY_VERSION} from '../utils/privacyVersion.js';
 
-const POLICY_VERSION='2026-11-29-v3';
+const POLICY_VERSION=PRIVACY_POLICY_VERSION;
 const BACKEND_NOTICE_SESSION_KEY='qbank.backend-unavailable-notice';
 let backendNoticeShownInTab=false;
 

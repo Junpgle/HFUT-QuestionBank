@@ -1,5 +1,6 @@
--- Private-bank aggregate error ranking. Only question IDs and pseudonymous per-bank user hashes are stored.
--- No question text, options, answers, or account identifiers leave the encrypted Worker.
+-- Private-bank aggregate error ranking.
+-- D1 stores bank/question IDs, random attempt IDs, correctness, timestamps and a per-bank pseudonymous user hash.
+-- It does not store raw account IDs, question text, options, standard answers or free-text user answers.
 CREATE TABLE IF NOT EXISTS PrivateBankAttemptReceipts (
   bank_id TEXT NOT NULL REFERENCES PrivateBanks(bank_id) ON DELETE CASCADE,
   attempt_id TEXT NOT NULL,

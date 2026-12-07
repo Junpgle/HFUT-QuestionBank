@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 const base='http://127.0.0.1:4175';
-async function setup(page,accepted=false){
+async function setup(page,accepted=false,cachedVersion=null){
  const calls=[];
- let status={version:'2026-11-29-v3',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:'2026-11-29',terms_accepted_at:'2026-11-29 01:00:00'}};
- await page.addInitScript(()=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'}));});
+ let status={version:'2026-12-07-v4',accepted,accountAccepted:accepted,mode:accepted?'cloud':null,cloudSync:accepted,shareStats:accepted,state:accepted?'accepted':'outdated',consent:{policy_version:accepted?'2026-12-07-v4':'2026-11-29-v3',terms_accepted_at:'2026-11-29 01:00:00'}};
+ await page.addInitScript(cachedVersion=>{localStorage.setItem('qbank_exam_reminder_dismissed','1');localStorage.setItem('auth_token','test-token');const user={id:1,username:'测试同学',email:'very-long-address-for-mobile-layout@example.test'};if(cachedVersion)user.privacy={version:cachedVersion,accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'};localStorage.setItem('user_info',JSON.stringify(user));},cachedVersion||null);
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
@@ -75,6 +75,17 @@ test('manual account visit on desktop has no redirect notice, withdrawal and del
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
+test('cached v3 consent is invalidated by v4 and forces online re-confirmation',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await setup(page,false,'2026-11-29-v3');
+ await page.goto(base+'/#/');
+ await expect(page.getByRole('heading',{name:'为什么跳转到这里？'})).toBeVisible();
+ await expect(page).toHaveURL(/reason=privacy/);
+ await page.getByRole('button',{name:'查看并管理授权'}).click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog.getByRole('checkbox').nth(2)).not.toBeChecked();
+});
+
 test('manual visit with outdated consent explains required action without claiming automatic navigation',async({page})=>{
  await page.setViewportSize({width:320,height:720});await setup(page);await page.goto(base+'/#/account');
  await expect(page.getByRole('heading',{name:'隐私协议需要确认'})).toBeVisible();
@@ -87,7 +98,7 @@ test('privacy status outage falls back to local learning, keeps online banks ava
  const calls=[];
  await page.addInitScript(()=>{
   localStorage.setItem('auth_token','test-token');
-  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-12-07-v4',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
   // 考前提醒会遮挡页面，这里视为已读。
   localStorage.setItem('qbank_exam_reminder_dismissed','1');
  });
@@ -134,7 +145,7 @@ test('without cached consent, worker outage asks for local consent and remembers
  await expect(page.getByRole('heading',{name:'HFUT 刷题系统'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText:'在线题库仍可使用'})).toHaveCount(0);
  const privacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('user_info')).privacy);
- expect(privacy).toMatchObject({version:'2026-11-29-v3',accepted:true,mode:'local',cloudSync:false,shareStats:false,localOnly:true,source:'offline-local'});
+ expect(privacy).toMatchObject({version:'2026-12-07-v4',accepted:true,mode:'local',cloudSync:false,shareStats:false,localOnly:true,source:'offline-local'});
  expect(privacy.accountAccepted).toBe(false);
  expect(calls.some(x=>['/api/sync-all','/api/learning/exchange','/api/learning/events','/api/study-time/exchange','/api/site-sync/exchange'].includes(x.path))).toBe(false);
  const reloadPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');
@@ -149,13 +160,13 @@ test('without cached consent, worker outage asks for local consent and remembers
 test('current local-only consent survives an online server response that has no cloud consent record',async({page})=>{
  await page.addInitScript(()=>{
   localStorage.setItem('auth_token','test-token');
-  localStorage.setItem('user_info',JSON.stringify({id:3,username:'本地同学',privacy:{version:'2026-11-29-v3',accepted:true,accountAccepted:false,mode:'local',cloudSync:false,shareStats:false,state:'accepted',localOnly:true,source:'offline-local'}}));
+  localStorage.setItem('user_info',JSON.stringify({id:3,username:'本地同学',privacy:{version:'2026-12-07-v4',accepted:true,accountAccepted:false,mode:'local',cloudSync:false,shareStats:false,state:'accepted',localOnly:true,source:'offline-local'}}));
  });
  await page.route('https://worker.junpgle.me/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
-  if(path==='/api/account/privacy')return route.fulfill({json:{success:true,version:'2026-11-29-v3',accepted:false,accountAccepted:false,state:'pending'},headers});
+  if(path==='/api/account/privacy')return route.fulfill({json:{success:true,version:'2026-12-07-v4',accepted:false,accountAccepted:false,state:'pending'},headers});
   return route.fulfill({status:503,headers,body:JSON.stringify({error:'temporarily unavailable'})});
  });
  const serverPrivacy=page.waitForResponse(r=>r.url().endsWith('/api/account/privacy')&&r.request().method()==='GET');

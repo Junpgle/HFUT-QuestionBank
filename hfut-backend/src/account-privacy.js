@@ -1,4 +1,4 @@
-export const POLICY_VERSION='2026-11-29-v3';
+export const POLICY_VERSION='2026-12-07-v4';
 const rightsPaths=new Set(['/api/account/privacy','/api/account/privacy/withdraw','/api/account/export','/api/account/delete']);
 export const isAccountRightsPath=path=>rightsPaths.has(path);
 export function privacyStatus(row){

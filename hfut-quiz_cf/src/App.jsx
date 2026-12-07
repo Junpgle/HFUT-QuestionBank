@@ -288,11 +288,11 @@ function App() {
     // 题库状态
     const [allQuestionBank, setAllQuestionBank] = useState({});
     // 试用进度独立保存在本机，不进入账号级进度日志或云同步。
-    const effectiveBrushedIds=activeTrialSubject?new Set(Object.keys(trialProgress?.answers||{})):brushedIds;
-    const effectiveWrongIds=activeTrialSubject?new Set(Array.isArray(trialProgress?.wrong)?trialProgress.wrong:Object.entries(trialProgress?.answers||{}).filter(([,value])=>value==='wrong').map(([id])=>id)):wrongIds;
-    const effectiveMasteredIds=activeTrialSubject?new Set(trialProgress?.mastered||[]):masteredIds;
-    const effectiveMemorizedIds=activeTrialSubject?new Set(trialProgress?.memorized||[]):memorizedIds;
-    const effectiveFavoriteIds=activeTrialSubject?new Set(trialProgress?.favorites||[]):favoriteIds;
+    const effectiveBrushedIds=useMemo(()=>activeTrialSubject?new Set(Object.keys(trialProgress?.answers||{})):brushedIds,[activeTrialSubject,trialProgress?.answers,brushedIds]);
+    const effectiveWrongIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.wrong||[]):wrongIds,[activeTrialSubject,trialProgress?.wrong,wrongIds]);
+    const effectiveMasteredIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.mastered||[]):masteredIds,[activeTrialSubject,trialProgress?.mastered,masteredIds]);
+    const effectiveMemorizedIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.memorized||[]):memorizedIds,[activeTrialSubject,trialProgress?.memorized,memorizedIds]);
+    const effectiveFavoriteIds=useMemo(()=>activeTrialSubject?new Set(trialProgress?.favorites||[]):favoriteIds,[activeTrialSubject,trialProgress?.favorites,favoriteIds]);
     const effectiveCorrectStreaks=activeTrialSubject?(trialProgress?.correctStreaks||{}):correctStreaks;
     const updateTrialProgress=mutate=>{
         setTrialProgress(previous=>{
@@ -322,7 +322,7 @@ function App() {
         localforage.keys().then(async keys=>{
             const removeKeys=keys.filter(key=>
                 String(key).startsWith('hf_private_bank_v1_') ||
-                String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-')
+                String(key).startsWith(LAST_SESSION_KEY_PREFIX+'private-') || String(key).startsWith(LAST_SESSION_KEY_PREFIX+'trial-')
             );
             await Promise.all(removeKeys.map(key=>localforage.removeItem(key)));
             const statsKeys=keys.filter(key=>String(key).startsWith('app_attempt_outbox_v1:'));
@@ -401,10 +401,27 @@ function App() {
     const privateLastSession=useMemo(()=>activePrivateBankSummary&&currentSubject?.privateBank&&bankStatus==='ready'
         ?restorePrivatePractice(readPrivatePractice(currentUser?.id,selectedSubject,currentSubject.version),activePrivateBankSummary):null,
         [activePrivateBankSummary,currentUser?.id,selectedSubject,currentSubject?.version,bankStatus,privatePracticeRevision]);
-    const lastSession = currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
+    const trialLastSession=useMemo(()=>{
+        if(!activeTrialSubject||bankStatus!=='ready')return null;
+        const subjectId='private-'+activeTrialSubject.bankId;
+        const rows=Object.values(allQuestionBank).flat();
+        const saved=readPrivatePractice('trial:'+String(currentUser?.id??'guest'),subjectId,activeTrialSubject.version||1);
+        const restored=restorePrivatePractice(saved,{questions:rows});
+        return restored?{...restored,subjectId:activeTrialSubject.id}:null;
+    },[activeTrialSubject,bankStatus,allQuestionBank,currentUser?.id,privatePracticeRevision]);
+    const lastSession = activeTrialSubject?trialLastSession:currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
 
     const setSubjectLastSession = (subjectId, session) => {
         if (!subjectId) return;
+        if(String(subjectId).startsWith('trial-')){
+            if(activeTrialSubject?.id!==subjectId)return;
+            const privateId='private-'+activeTrialSubject.bankId;
+            const uid='trial:'+String(currentUser?.id??'guest');
+            if(session)writePrivatePractice(uid,privateId,activeTrialSubject.version||1,{...session,subjectId:privateId});
+            else clearPrivatePractice(uid,privateId);
+            setPrivatePracticeRevision(v=>v+1);
+            return;
+        }
         if (String(subjectId).startsWith('private-')) {
             const version=privateSubjects.find(s=>s.id===subjectId)?.version;
             if(session&&activePrivateBankSummary&&selectedSubject===subjectId)writePrivatePractice(currentUser?.id,subjectId,version,session);
@@ -1369,7 +1386,7 @@ function App() {
         if (hydrated) safeSet('app_custom_notes', customNotes);
     }, [customNotes, hydrated]);
     useEffect(() => {
-        if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-')) return;
+        if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-') || selectedSubject.startsWith('trial-')) return;
         if (loadedSessionSubjectsRef.current.has(selectedSubject)) return;
         let cancelled = false;
         const targetSubjectId = selectedSubject;
@@ -2453,7 +2470,7 @@ function App() {
     const resumeLastSession = () => {
         const session = lastSession;
         if (!session) return;
-        if((session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
+        if((activeTrialSubject||session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
         const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
         const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
         const restoredAnswers = {...session.answerResults};
@@ -2579,7 +2596,7 @@ function App() {
         if(statsBuffer.current.length>=BATCH_THRESHOLD)setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),0);
     };
     const handleLearningAttempt=async attempt=>{
-        if(!attempt)return;
+        if(!attempt||selectedSubjectRef.current!==selectedSubject)return;
         const source=attempt.source==='exam-cram'?'exam-cram':'smart-learning';
         applyResultStats(attempt.questionId,attempt.personalCorrect,{countMastered:attempt.countMastered,source});
         appendHistoryEntry({
@@ -3547,7 +3564,7 @@ function App() {
         ]),
     });
     const startPrivateBankTrial=({bank,bankData,rows,progress})=>{
-        if(!bank?.bankId||!Array.isArray(rows)||!rows.length)return;
+        if(!bank?.bankId||!Array.isArray(rows)||!rows.length||rows.length>30)return;
         const grouped=bankData&&Object.keys(bankData).length?bankData:rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{});
         const chapterOptions=[...new Map(rows.map(q=>[q.lectureId,{id:q.lectureId,name:q.category||('章节 '+q.lectureId)}])).values()];
         const subject={
@@ -3572,7 +3589,8 @@ function App() {
             setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setAnswerResults({});
             setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);
             setIsAnswered(false);setShowExplanation(false);setSearchKeyword('');setSearchResults([]);
-            setShowSearchResults(false);setIsSearchOpen(false);
+            setShowSearchResults(false);setIsSearchOpen(false);setViewingRankQuestion(null);
+            setQuizConfig({lectureId:0,count:20,type:'all',filter:'all'});setSearchFilters({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
         });
     };
     const resumeTrialAfterUnlock=(raw,resume)=>{
@@ -3582,6 +3600,7 @@ function App() {
         trialCurrentQuestionIdRef.current=null;
         setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);
         setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
+        setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setViewingRankQuestion(null);setSearchResults([]);setShowSearchResults(false);setIsSearchOpen(false);
         setSelectedSubject('private-'+raw.bankId);
     };
     const openTrialUnlock=context=>{
@@ -4165,9 +4184,9 @@ function App() {
         <QuestionDetailModal
             viewingRankQuestion={viewingRankQuestion}
             onClose={() => setViewingRankQuestion(null)}
-            isFavorited={viewingRankQuestion ? favoriteIds.has(viewingRankQuestion.id) : false}
+            isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
             onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? masteredIds.has(viewingRankQuestion.id) : false}
+            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
             onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
         />
     );

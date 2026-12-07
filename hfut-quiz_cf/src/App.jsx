@@ -3648,7 +3648,7 @@ function App() {
                         setShowSearchResults={setShowSearchResults}
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={favoriteIds}
+                        favoriteIds={effectiveFavoriteIds}
                         mobileOnly
                     />
                     <DashboardSearchPanel
@@ -3666,9 +3666,10 @@ function App() {
                         setShowSearchResults={setShowSearchResults}
                         openSearchQuestion={openSearchQuestion}
                         setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={favoriteIds}
+                        favoriteIds={effectiveFavoriteIds}
                         desktopOnly
                     />
+                    {activeTrialSubject&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}
                 </>
             }
             resetModal={
@@ -3681,6 +3682,10 @@ function App() {
             }
         >
             <DashboardMainContentShell>
+                    {activeTrialSubject&&<section className="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+                        <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white">免费试用</span><strong className="text-sm text-indigo-950 dark:text-indigo-100">当前体验 {activeTrialSubject.trialCount} 道固定试用题</strong></div><p className="mt-1 text-xs leading-relaxed text-indigo-800/80 dark:text-indigo-200/80">完整题库共 {activeTrialSubject.fullQuestionCount} 道；搜索、学习、错题和速览均只在试用题范围内运行。试用进度保存在本机，解锁后可迁移。</p></div>
+                        <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>openTrialUnlock({mode:'dashboard'})} className="min-h-9 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">解锁完整题库</button><button type="button" onClick={switchSubject} className="min-h-9 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200">退出试用</button></div>
+                    </section>
                     <div className="flex flex-col gap-3 lg:col-span-12">
                     <ExamUpdateReminder />
                     <CloudSyncNotice user={currentUser} />
@@ -3826,7 +3831,7 @@ function App() {
                                     </button>
                                 ))}
                             </div>
-                            {bankStatus === 'ready' && (
+                            {bankStatus === 'ready' && !activeTrialSubject && (
                                 <div className="mt-4 text-center">
                                     <button type="button" onClick={forceUpdateBank} className="rounded-lg px-2 py-1 text-[13px] text-slate-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">发现题库旧?
                                         点击强制更新缓存

@@ -732,6 +732,10 @@ function Report() {
           alert('请登录后查看您的云端评论');
           return;
         }
+        if (!currentUser.privacy?.cloudSync) {
+          alert('请开启云同步后查看您的历史评论');
+          return;
+        }
         setShowModal('comments');
         setCommentPage(1);
       }}
@@ -759,6 +763,10 @@ function Report() {
       onClick={() => {
         if (!currentUser) {
           alert('请登录后查看您的云端解析');
+          return;
+        }
+        if (!currentUser.privacy?.cloudSync) {
+          alert('请开启云同步后查看您的历史解析');
           return;
         }
         setShowModal('explanations');

@@ -3,10 +3,10 @@ import { AppShell } from './components/layout/AppShell';
 
 import {BankContributionHistory} from './components/BankContribution.jsx';
 import {useEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
 import {api} from './api';
 import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
-import {applyTheme,getThemeMode,initThemeListener,destroyThemeListener} from './utils/theme';
 import localforage from 'localforage';
 import {ArrowLeft,ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
 
@@ -47,7 +47,6 @@ export default function AccountPrivacy(){
  const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[withdrawConfirm,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
  const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(false),[clearLocal,setClearLocal]=useState(false),[deleted,setDeleted]=useState(false),[localWarning,setLocalWarning]=useState('');
  const [retry,setRetry]=useState(0);
- useEffect(()=>{applyTheme(getThemeMode());initThemeListener();return destroyThemeListener;},[]);
  useEffect(()=>{
   let active=true;
   if(user){
@@ -96,7 +95,10 @@ export default function AccountPrivacy(){
  async function remove(e){
   e.preventDefault();if(!user||busy||!password||!confirm)return;setBusy('delete');setError('');
   try{const result=await api.deleteAccount(password);if(!result?.success)throw Error('未确认云端注销成功，请重新登录核实或联系维护者');
+   // 先释放常驻学习状态与同步任务，再清除本机数据，防止旧状态重新写入。
+   flushSync(()=>window.dispatchEvent(new Event('qbank:reset-workspace')));
    setDeleted(true);setModal('');setPassword('');localStorage.removeItem('auth_token');localStorage.removeItem('user_info');
+   window.dispatchEvent(new Event('app_user_changed'));
    try{if(clearLocal){await localforage.clear();await localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'}).clear();localStorage.clear();sessionStorage.clear();}else{localStorage.removeItem('app_thread_cache_v1');sessionStorage.removeItem('app_report_bundle_cache_v1');}}
    catch{setLocalWarning('云端账号已注销，但本机数据清除未全部确认，请在浏览器设置中清除本站数据。');}
   }catch(e){setError(e.message||'注销未确认成功');}finally{setBusy('');}

@@ -243,7 +243,7 @@ export const api = {
 
   setCloudSyncPaused(paused){cloudSyncPausedForSession=!!paused;},
   isCloudSyncPaused(){return cloudSyncPausedForSession;},
-  rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));}return status;},
+  rememberPrivacy(status){const user=this.getCurrentUser();if(user&&status){const next=JSON.stringify({...user,privacy:status});if(localStorage.getItem('user_info')!==next){localStorage.setItem('user_info',next);window.dispatchEvent(new Event('app_user_changed'));}}return status;},
   async readPrivacyConsent(){const token=getToken();const status=await this.request('/account/privacy');if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
   async acceptPrivacyConsent(consent,transferConsent,mode,shareStats){const token=getToken();const status=await this.request('/account/privacy','POST',{consent,transferConsent,mode,shareStats,policyVersion:'2026-11-29-v3'});if(token!==getToken())return null;this.rememberPrivacy(status);cloudSyncPausedForSession=status?.accepted!==true||status?.cloudSync!==true;return status;},
   async withdrawPrivacyConsent(scope){const status=await this.request('/account/privacy/withdraw','POST',{scope,confirm:true});cloudSyncPausedForSession=true;return this.rememberPrivacy(status);},
@@ -299,7 +299,7 @@ export const api = {
   rememberLocalPrivacyConsent(status) {
     const user=this.getCurrentUser();
     if(!user||!status?.localOnly||status.version!==PRIVACY_POLICY_VERSION)return null;
-    localStorage.setItem('user_info',JSON.stringify({...user,privacy:status}));
+    this.rememberPrivacy(status);
     cloudSyncPausedForSession=true;
     return status;
   },

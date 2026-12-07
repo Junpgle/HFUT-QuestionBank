@@ -28,15 +28,16 @@ function combined(id){
   for(const day of new Set([...Object.keys(local),...Object.keys(remote)]))rows[day]=mergeSpans(local[day],remote[day]);
   return rows;
 }
-export function useStudyTimeSummary(user){
+export function useStudyTimeSummary(user,active=true){
   const id=owner(user);
   const [snapshot,setSnapshot]=useState(()=>({id,data:summarizeStudyTime(combined(id))}));
   useEffect(()=>{
+        if(!active)return;
     const refresh=()=>setSnapshot({id,data:summarizeStudyTime(combined(id))});
     refresh();window.addEventListener(EVENT,refresh);window.addEventListener('storage',refresh);
     const timer=setInterval(refresh,30000);
     return ()=>{clearInterval(timer);window.removeEventListener(EVENT,refresh);window.removeEventListener('storage',refresh);};
-  },[id]);
+  },[id,active]);
   return snapshot.id===id?snapshot.data:summarizeStudyTime(combined(id));
 }
 export function useStudyTimeTracker({user,subject,mode,enabled}){

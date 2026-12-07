@@ -75,16 +75,11 @@ const getSubjectBadge = (questionId) => {
   return { label: '创新创业', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400' };
 };
 
-function Report() {
-  const [currentUser] = useState(() => api.getCurrentUser());
-  const studyTimeSummary = useStudyTimeSummary(currentUser);
-
-  useEffect(() => {
-    applyTheme(getThemeMode());
-    initThemeListener();
-
-    return () => destroyThemeListener();
-  }, []);
+function Report({active=true}) {
+  const currentUser = useMemo(() => api.getCurrentUser(), [active]);
+  const studyTimeSummary = useStudyTimeSummary(currentUser, active);
+  const immutableBanksLoad = useRef(null);
+  const privateListChecked = useRef(0);
 
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
@@ -96,11 +91,11 @@ function Report() {
   const privateWorker=useRef(null),privateRequest=useRef(0);
   const allSubjects = useMemo(() => [...(currentUser?SUBJECTS:[]), ...customSubjects,...privateSubjects], [currentUser,customSubjects,privateSubjects]);
   useEffect(()=>{
-    if(!currentUser?.id)return;
-    let active=true;
-    api.getPrivateBanks().then(result=>{if(active)setPrivateSubjects((result?.banks||[]).map(normalizePrivateBankMetadata).filter(Boolean));}).catch(()=>{});
-    return ()=>{active=false;};
-  },[currentUser?.id]);
+    if(!active || !currentUser?.id || Date.now()-privateListChecked.current<60_000)return;
+    let live=true;
+    api.getPrivateBanks().then(result=>{if(live){privateListChecked.current=Date.now();setPrivateSubjects((result?.banks||[]).map(normalizePrivateBankMetadata).filter(Boolean));}}).catch(()=>{});
+    return ()=>{live=false;};
+  },[active,currentUser?.id]);
   const [customBanks, setCustomBanks] = useState({});
   const [extraBanks,setExtraBanks]=useState({});
 
@@ -129,7 +124,7 @@ function Report() {
     privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;
     setPrivateReport(null);setPrivateReportError('');setPrivateReportLoading(false);setViewingQuestion(null);
     return ()=>{privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;};
-  },[selectedSubject]);
+  },[selectedSubject,active]);
   const loadPrivateReport=async()=>{
     const subject=privateSubjects.find(s=>s.id===selectedSubject);
     if(!subject||privateReportLoading)return;
@@ -167,6 +162,7 @@ function Report() {
   const [commentPage, setCommentPage] = useState(1);
   const [explanationPage, setExplanationPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
+  useEffect(()=>{if(!active){setShowModal(null);setEditingExpId(null);setEditingCommentId(null);}},[active]);
 
   const loadReportBundle = useCallback(async (force = false) => {
     if (!currentUser?.privacy?.cloudSync) return;
@@ -206,6 +202,8 @@ function Report() {
   }, [currentUser]);
 
   useEffect(() => {
+    if(!active)return;
+    let live=true;
     const init = async () => {
       // 1. 登录用户用 1 次 3 合 1 请求拉取（进度 + 我的评论 + 我的解析）
       const cloudPromise = loadReportBundle(false);
@@ -375,17 +373,16 @@ function Report() {
         }
       };
 
-      await Promise.all([
-        cloudPromise,
-        ...(currentUser?[loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics(),loadExtraBanks()]:[]),
-        loadCustom(),
-        loadLocalProgress()
-      ]);
-
-      setReady(true);
+      // 内置题库在本次会话中只初始化一次；每次返回仅静默更新可变学习记录。
+      if(currentUser && !immutableBanksLoad.current){
+        immutableBanksLoad.current=Promise.all([loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics(),loadExtraBanks()]);
+      }
+      await Promise.all([cloudPromise, immutableBanksLoad.current, loadCustom(), loadLocalProgress()]);
+      if(live)setReady(true);
     };
     init();
-  }, [loadReportBundle]);
+    return ()=>{live=false;};
+  }, [active, loadReportBundle]);
 
   // 统一按学科过滤并归一化题目 ID
   const mergedHistory = useMemo(() => {
@@ -865,6 +862,7 @@ function Report() {
     );
   };
 
+  if (!active) return null;
   if (!ready) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 transition-colors duration-300">

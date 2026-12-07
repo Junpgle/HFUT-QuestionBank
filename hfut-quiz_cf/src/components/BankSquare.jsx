@@ -2,7 +2,9 @@ import {BankContribution} from './BankContribution.jsx';
 import {PrivateBankManager} from './PrivateBankManager.jsx';
 import {PrivateBankTrial} from './PrivateBankTrial.jsx';
 import {api} from '../api.js';
-import {useEffect, useLayoutEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
+import { AppShell } from './layout/AppShell.jsx';
+import { PageNav } from './layout/AppLayout.jsx';
 import {BookOpen, Brain, Check, Plus, Search, LibraryBig} from 'lucide-react';
 import {getBankTags, isMyBank} from '../utils/myBanks.js';
 import {filterByFacets, toggleInSet} from '../utils/bankFacets.js';
@@ -14,14 +16,10 @@ const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __Q
 const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
-export function BankSquare({subjects, choices, isGuest, onChange, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,onTrialStart}) {
+export function BankSquare({active=true, navActions, navLeadActions, children, subjects, choices, isGuest, onChange, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,onTrialStart}) {
     // 独立题库广场不经过 AppShell，因此需要在本页启动卡片滚动浮出观察器。
     // 题库列表高度较大，顶部接近视口时就触发，避免等整张长列表露出后才显示第一行。
-    useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
-    // 仅在进入广场时重置页面滚动，不干扰筛选或添加题库后的浏览位置。
-    useLayoutEffect(() => {
-        document.getElementById('root')?.scrollTo({top: 0, left: 0, behavior: 'instant'});
-    }, []);
+    useScrollReveal({ selector: '.qbank-bank-card-reveal', threshold: 0.01, rootMargin: '0px 0px 80px 0px', enabled: active });
     // 搜索、分类和标签放在同一个状态对象中；重置时一次性清空，避免多选条件残留。
     const [filters,setFilters] = useState({query:'',categories:[],tags:[]});
     const {query,categories,tags} = filters;
@@ -29,11 +27,16 @@ export function BankSquare({subjects, choices, isGuest, onChange, onRequireLogin
     const [catalogRevision,setCatalogRevision]=useState(0);
     const [catalogError,setCatalogError]=useState('');
     const [trialBank,setTrialBank]=useState(null);
+    const catalogCache = useRef({revision:-1, checkedAt:0});
     useEffect(()=>{
-        let active=true;
-        api.getPrivateBankCatalog().then(r=>{if(active){setCatalog(r?.banks||[]);setCatalogError('');}}).catch(()=>{if(active){setCatalog([]);setCatalogError('公开私有题库暂不可用');}});
-        return ()=>{active=false;};
-    },[catalogRevision]);
+        if(!active) { setTrialBank(null); return; }
+        if(catalogCache.current.revision===catalogRevision && Date.now()-catalogCache.current.checkedAt<5*60_000)return;
+        let live=true;
+        api.getPrivateBankCatalog().then(r=>{
+            if(live){catalogCache.current={revision:catalogRevision,checkedAt:Date.now()};setCatalog(r?.banks||[]);setCatalogError('');}
+        }).catch(()=>{if(live)setCatalogError('公开私有题库暂不可用');});
+        return ()=>{live=false;};
+    },[active,catalogRevision]);
     const privateSubjects=subjects.filter(subject=>subject.privateBank);
     const publicSubjects=subjects.filter(subject=>!subject.privateBank);
     const squareSubjects=[...publicSubjects,...catalog.map(s=>({...s,totalCount:s.questionCount,tags:['私有题库',...(s.trialEnabled?['免费试用']:[])]}))];
@@ -51,7 +54,10 @@ export function BankSquare({subjects, choices, isGuest, onChange, onRequireLogin
     const filtersActive=Boolean(query.trim())||categories.length>0||tags.length>0;
     const resetFilters=()=>setFilters({query:'',categories:[],tags:[]});
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
+    if (!active) return null;
     return (
+        <AppShell>
+        <PageNav navActions={navActions} leadActions={navLeadActions} />
         <main style={{viewTransitionName: 'card-bank-square'}} className="flex-1 w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <div className="mx-auto w-full max-w-2xl md:max-w-4xl lg:max-w-6xl xl:max-w-7xl">
                 <header className="text-center flex flex-col items-center mb-6 mt-2">
@@ -171,5 +177,7 @@ export function BankSquare({subjects, choices, isGuest, onChange, onRequireLogin
                 </div>}
             </div>
         </main>
+        {children}
+        </AppShell>
     );
 }

@@ -9,11 +9,10 @@ import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
-import {ConsentGate} from './components/ConsentGate.jsx';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
 import {AppLayout} from './components/layout/AppLayout.jsx';
-import {StudyHomeRoute, BankSquareRoute} from './components/StudyRoutes.jsx';
+import {StudyHomeRoute} from './components/StudyRoutes.jsx';
 
 // 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
 try { applyTheme(getThemeMode()); } catch { applyTheme(THEME_MODES.SYSTEM); }
@@ -71,6 +70,8 @@ const prefetchRouteChunks = () => {
       import('./Introduce.jsx'),
       import('./Report.jsx'),
       import('./AboutPage.jsx'),
+      import('./AccountPrivacy.jsx'),
+      import('./App.jsx'),
     ]);
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 2500 });
@@ -103,18 +104,12 @@ async function startApp() {
 
   const router = createHashRouter([
   {
-    element: <AppLayout />,
+    element: <AppLayout StudyComponent={App} ReportComponent={Report} />,
     errorElement: <RouteError />,
     children: [
-      {
-        element: withSuspense(<ConsentGate><App /></ConsentGate>),
-        errorElement: <RouteError />,
-        children: [
-          { index: true, element: <StudyHomeRoute /> },
-          { path: 'square', element: <BankSquareRoute /> },
-        ],
-      },
-      { path: 'report', element: withSuspense(<ConsentGate><Report /></ConsentGate>), errorElement: <RouteError /> },
+      { index: true, element: <StudyHomeRoute /> },
+      { path: 'square', element: null },
+      { path: 'report', element: null },
       { path: 'introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
       { path: 'about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
       { path: 'register', element: withSuspense(<Register />), errorElement: <RouteError /> },

@@ -321,11 +321,11 @@ export const SubjectSelector = ({
                                     </div>
                                 ) : null}
                                 <div style={{'--i': 1}} className="flex items-center gap-3 sm:gap-4">
-                                    <Link to="/introduce" viewTransition aria-label="Qbank 产品介绍" title="Qbank 产品介绍" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
+                                    <Link to="/introduce" aria-label="Qbank 产品介绍" title="Qbank 产品介绍" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
                                         <BookOpen size={26} className="sm:h-7 sm:w-7" aria-hidden="true"/>
                                     </Link>
                                     <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                        <Link to="/introduce" viewTransition title="Qbank 产品介绍" className="rounded-lg text-[2rem] font-bold leading-[1.05] tracking-[-0.02em] text-slate-950 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-5xl dark:text-slate-50">HFUT 刷题系统</Link>
+                                        <Link to="/introduce" title="Qbank 产品介绍" className="rounded-lg text-[2rem] font-bold leading-[1.05] tracking-[-0.02em] text-slate-950 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-5xl dark:text-slate-50">HFUT 刷题系统</Link>
                                         <span title={`当前版本 v${CURRENT_APP_VERSION}`} className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">v{CURRENT_APP_VERSION}</span>
                                     </h1>
                                 </div>

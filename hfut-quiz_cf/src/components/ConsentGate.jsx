@@ -32,7 +32,7 @@ function clearBackendNoticeHistory(){
  try{window.sessionStorage.removeItem(BACKEND_NOTICE_SESSION_KEY);}catch{}
 }
 
-export function ConsentGate({children}){
+export function ConsentGate({children,active=true}){
  const cachedAtMount=api.getCachedPrivacyConsent();
  const cachedAtMountValid=!!api.getCurrentUser()&&hasCurrentLocalConsent(cachedAtMount);
  const [ready,setReady]=useState(()=>!api.getCurrentUser()||cachedAtMountValid);
@@ -42,6 +42,7 @@ export function ConsentGate({children}){
  const [retry,setRetry]=useState(0);
 
  useEffect(()=>{
+  if(!active)return;
   let live=true;
   const user=api.getCurrentUser();
   if(!user){
@@ -131,7 +132,7 @@ export function ConsentGate({children}){
    setReady(true);
   });
   return()=>{live=false;};
- },[retry]);
+ },[retry,active]);
 
  const acceptLocally=()=>{
   const status=api.acceptLocalPrivacyConsent();
@@ -143,9 +144,10 @@ export function ConsentGate({children}){
   setReady(true);
  };
 
+ if(!ready&&!active)return null;
  if(!ready)return <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100"><p className="text-sm text-slate-500">正在核实账号授权状态…</p></main>;
  return <>
-  {showCloudSyncPausedNotice&&<div role="status" data-consent-notice className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+  {active&&showCloudSyncPausedNotice&&<div role="status" data-consent-notice className="sticky top-0 z-[10000] border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
     <div className="min-w-0 flex-1 text-sm leading-6">
      <strong>暂时无法核实云端授权，已暂停云同步。</strong>
@@ -158,7 +160,7 @@ export function ConsentGate({children}){
     </div>
    </div>
   </div>}
-  {needsLocalConsent&&<div className="fixed inset-0 z-[10001] flex items-center justify-center overflow-y-auto bg-slate-950/65 p-4">
+  {active&&needsLocalConsent&&<div className="fixed inset-0 z-[10001] flex items-center justify-center overflow-y-auto bg-slate-950/65 p-4">
    <section role="dialog" aria-modal="true" aria-labelledby="offline-consent-title" className="my-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:p-6">
     <div className="mb-4 flex items-center gap-3">
      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"><span aria-hidden="true">!</span></div>

@@ -5,9 +5,16 @@ export function navigateStudyPage(navigate, destination, options = {}) {
     update();
     return;
   }
-  const transition = document.startViewTransition(update);
-  transition.ready.catch(() => {});
-  transition.finished.catch(() => {});
+  const root = document.documentElement;
+  root.classList.add('qbank-tab-transition');
+  try {
+    const transition = document.startViewTransition(update);
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {}).finally(() => root.classList.remove('qbank-tab-transition'));
+  } catch (error) {
+    root.classList.remove('qbank-tab-transition');
+    throw error;
+  }
 }
 export function legacySquareDestination(search) {
   const params = new URLSearchParams(search);

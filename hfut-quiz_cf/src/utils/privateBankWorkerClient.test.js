@@ -32,6 +32,9 @@ test('private bank client routes read, decrypt and question operations through a
   const question=await client.getQuestion('PRV-bank-a-Q1');
   assert.equal(question.operation,'getQuestion');
   assert.equal(worker.messages[2].payload.questionId,'PRV-bank-a-Q1');
+  const summaries=await client.getQuestionSummaries(['PRV-bank-a-Q1']);
+  assert.equal(summaries.operation,'getQuestionSummaries');
+  assert.deepEqual(worker.messages[3].payload.questionIds,['PRV-bank-a-Q1']);
   client.dispose();
   assert.equal(worker.terminated,true);
 });
@@ -55,6 +58,9 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(worker,/session\.decrypt\(payload\.response\)/);
   assert.match(worker,/searchQuestionBank/);
   assert.match(worker,/groupSimilarQuestions/);
+  const summaryHandler=worker.slice(worker.indexOf("if(type==='getQuestionSummaries')"),worker.indexOf("if(type==='selectQuiz')"));
+  assert.match(summaryHandler,/question:question\.question/);
+  assert.doesNotMatch(summaryHandler,/options:|answer:|explanation:/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
   assert.match(app,/完整明文仅驻留独立 Worker/);

@@ -273,6 +273,7 @@ function App() {
     const [trialUnlockContext,setTrialUnlockContext]=useState(null);
     const trialCurrentQuestionIdRef=useRef(null);
     const activeTrialSubject=trialSubject?.id===selectedSubject?trialSubject:null;
+    const trialUser=useMemo(()=>activeTrialSubject&&currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null,[activeTrialSubject?.bankId,currentUser?.id]);
     const currentSubject = activeTrialSubject || getSubjectById(allSubjects, selectedSubject);
     // 私有题库的完整明文只由独立 Worker 持有；React 仅接收题目元数据与当前展示题。
     const [privateBankSummary,setPrivateBankSummary]=useState(null);
@@ -4276,7 +4277,7 @@ function App() {
                 bank={allQuestionBank}
                 privateBankSummary={activePrivateBankSummary}
                 privateBankProvider={activePrivateBankProvider}
-                user={activeTrialSubject?(currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null):currentUser}
+                user={activeTrialSubject?trialUser:currentUser}
                 wrongIds={effectiveWrongIds}
                 masteredIds={effectiveMasteredIds}
                 brushedIds={effectiveBrushedIds}
@@ -4294,7 +4295,7 @@ function App() {
                 ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
                 : <div className="flex h-full min-h-0 flex-col">
                     {activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
-                    <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={activeTrialSubject?(currentUser?{id:currentUser.id,privacy:{cloudSync:false,shareStats:false}}:null):currentUser} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
+                    <QuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} bank={allQuestionBank} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} user={activeTrialSubject?trialUser:currentUser} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onBack={() => setCurrentMode('dashboard')} />
                 </div>)}
             {['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && renderCard()}
             {currentMode === 'ranking' && renderRankingPage()}

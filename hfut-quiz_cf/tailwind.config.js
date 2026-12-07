@@ -7,14 +7,9 @@ export default {
     ],
     theme: {
         extend: {
-            // 系统字体优先：中文界面本就回退到系统字体，去掉外部字体请求也不改变观感。
+            // 恢复原版 Inter 字体；中文与不支持 Inter 的环境回退到系统字体。
             fontFamily: {
-                sans: [
-                    '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"',
-                    '"PingFang SC"', '"HarmonyOS Sans SC"', 'MiSans',
-                    '"Segoe UI"', '"Microsoft YaHei UI"', '"Microsoft YaHei"', '"Noto Sans SC"',
-                    'system-ui', 'sans-serif',
-                ],
+                sans: ['Inter', 'system-ui', 'sans-serif'],
             },
             // 全站卡片统一圆角；控件沿用 rounded-xl(12) 与 rounded-lg(8)。
             borderRadius: {

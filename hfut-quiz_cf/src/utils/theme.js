@@ -13,8 +13,11 @@ const isNightTime = () => {
   return hour >= 18 || hour < 6;
 };
 
+let _transitionSeq = 0;
+
 // 应用真实的暗色类名 dark 到 html 节点。
-// animate 为真时短暂开启主题过渡，让明暗切换柔和完成；加载首帧与常规交互不受影响。
+// animate 为真且支持 View Transitions API 时，通过 GPU 合成层交叉淡入；
+// 加载首帧、偏好减少动效或不支持的浏览器则直接切换，避免主线程重绘卡顿。
 export const applyTheme = (mode, { animate = false } = {}) => {
   const root = document.documentElement;
   let shouldDark = false;
@@ -29,22 +32,54 @@ export const applyTheme = (mode, { animate = false } = {}) => {
     shouldDark = isNightTime();
   }
 
+  let committed = false;
+  const commitTheme = () => {
+    if (committed) return;
+    committed = true;
+    if (shouldDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+
+    // 系统状态栏与导航栏使用当前页面的背景色，不再固定为品牌蓝色。
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute('content', shouldDark ? '#020617' : '#f8fafc');
+    }
+  };
+
   const changed = root.classList.contains('dark') !== shouldDark;
-  if (changed && animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    root.classList.add('theme-transition');
-    window.setTimeout(() => root.classList.remove('theme-transition'), 350);
+  const canViewTransition =
+    changed &&
+    animate &&
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  if (!canViewTransition) {
+    commitTheme();
+    return;
   }
 
-  if (shouldDark) {
-    root.classList.add('dark');
-  } else {
-    root.classList.remove('dark');
-  }
-
-  // 系统状态栏与导航栏使用当前页面的背景色，不再固定为品牌蓝色。
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) {
-    themeColor.setAttribute('content', shouldDark ? '#020617' : '#f8fafc');
+  const seq = ++_transitionSeq;
+  root.classList.add('theme-transition');
+  try {
+    const transition = document.startViewTransition(() => {
+      commitTheme();
+    });
+    transition?.ready?.catch?.(() => {});
+    Promise.resolve(transition?.finished)
+      .catch(() => {})
+      .finally(() => {
+        if (seq === _transitionSeq) {
+          root.classList.remove('theme-transition');
+        }
+      });
+  } catch {
+    if (seq === _transitionSeq) {
+      root.classList.remove('theme-transition');
+    }
+    commitTheme();
   }
 };
 

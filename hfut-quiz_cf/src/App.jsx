@@ -122,10 +122,6 @@ import {
     NON_MASTERY_QUESTION_IDS
 } from './utils/mastery';
 import {getSubjectById, getSubjectChapterOptions} from './utils/subjectAdapter';
-import {
-    getThemeMode,
-    setThemeMode as saveThemeMode,
-} from './utils/theme';
 
 const sanitizePrivateHistoryEntry=item=>{
     if(!item||typeof item!=='object'||!String(item.questionId||'').startsWith('PRV-'))return item;
@@ -190,14 +186,6 @@ function App({active=true}) {
     const [password, setPassword] = useState('');
     const [authLoading, setAuthLoading] = useState(false);
     const [authError, setAuthError] = useState(null);
-
-    // 🌗 全局日夜模式偏好状态
-    const [themeMode, setThemeModeState] = useState(getThemeMode());
-
-    const setThemeMode = (mode) => {
-        setThemeModeState(mode);
-        saveThemeMode(mode);
-    };
 
     // 学科选择
     const [history, setHistory] = useState([]);
@@ -1165,20 +1153,6 @@ function App({active=true}) {
             return null;
         }
     };
-    // 初始化日夜模式监听器与时钟轮询（仅挂载时执行一次）
-    useEffect(() => {
-        // 全局主题监听由 AppLayout 持有，此处只同步学习组件的主题状态。
-
-        // 监听系统/自动切换抛出的事件，同步 React state
-        const handleThemeChanged = (e) => {
-            setThemeModeState(e.detail);
-        };
-        window.addEventListener('app_theme_changed', handleThemeChanged);
-
-        return () => {
-            window.removeEventListener('app_theme_changed', handleThemeChanged);
-        };
-    }, []); // ⚠️ 仅执行一次，手动切换时 setThemeMode 会直接调用 applyTheme
 
     useLayoutEffect(()=>{
         latestSyncDataRef.current={currentUser,hydrated,apiLimitReached,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,history};
@@ -4175,7 +4149,7 @@ function App({active=true}) {
                     onSelect: selectBank,
                     onBack: switchSubject,
                 }}
-                actions={<DashboardNavActions syncMsg={syncMsg} syncStatus={syncStatus} themeMode={themeMode} setThemeMode={setThemeMode} currentUser={currentUser} onToggleSearch={() => setIsSearchOpen(!isSearchOpen)} />}
+                actions={<DashboardNavActions syncMsg={syncMsg} syncStatus={syncStatus} currentUser={currentUser} onToggleSearch={() => setIsSearchOpen(!isSearchOpen)} />}
             />
             <div style={{ viewTransitionName: `card-${selectedSubject}` }} className="min-h-0 flex-1">
             <DashboardPage

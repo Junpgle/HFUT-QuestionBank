@@ -46,43 +46,98 @@ test('系统栏颜色与实际深浅色同步，跟随系统时也正确更新',
   }
 });
 
-test('仅在明暗实际切换且允许动效时开启主题过渡', () => {
+test('仅在明暗实际切换、允许动效且支持 View Transitions 时开启主题过渡', async () => {
   let dark = false;
   let reducedMotion = false;
+  let themeColor = '';
+  let viewTransitionCount = 0;
+  let throwOnStart = false;
   const transient = new Set();
-  const timers = [];
+  const pendingTransitions = [];
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
+
   globalThis.document = {
     documentElement: {classList: {
       add: name => { if (name === 'dark') dark = true; else transient.add(name); },
       remove: name => { if (name === 'dark') dark = false; else transient.delete(name); },
       contains: name => (name === 'dark' ? dark : transient.has(name)),
     }},
-    querySelector: () => null,
+    querySelector: () => ({setAttribute: (_name, value) => { themeColor = value; }}),
+    startViewTransition: cb => {
+      viewTransitionCount += 1;
+      if (throwOnStart) throw new Error('boom');
+      cb();
+      let resolveFinished;
+      const finished = new Promise(resolve => { resolveFinished = resolve; });
+      pendingTransitions.push({resolveFinished, finished});
+      return {ready: Promise.resolve(), finished};
+    },
   };
   globalThis.window = {
     matchMedia: query => ({matches: query.includes('reduced-motion') ? reducedMotion : false}),
-    setTimeout: fn => timers.push(fn),
   };
+
+  const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+
   try {
+    // 1. 首次切换且允许动效：挂载 theme-transition 并在 finished 后清理
     applyTheme(THEME_MODES.DARK, {animate: true});
     assert.equal(dark, true);
+    assert.equal(themeColor, '#020617');
+    assert.equal(viewTransitionCount, 1);
     assert.equal(transient.has('theme-transition'), true);
-    // 明暗未变化时不重复开启过渡。
+
+    // 2. 明暗未变化时不触发过渡
     applyTheme(THEME_MODES.DARK, {animate: true});
-    assert.equal(timers.length, 1);
-    timers.shift()();
+    assert.equal(viewTransitionCount, 1);
+
+    pendingTransitions.shift().resolveFinished();
+    await flush();
     assert.equal(transient.has('theme-transition'), false);
-    // 系统要求减少动效时直接切换。
+
+    // 3. 系统要求减少动效时直接切换，不调用 startViewTransition
     reducedMotion = true;
     applyTheme(THEME_MODES.LIGHT, {animate: true});
     assert.equal(dark, false);
+    assert.equal(themeColor, '#f8fafc');
+    assert.equal(viewTransitionCount, 1);
     assert.equal(transient.has('theme-transition'), false);
-    // 首次加载等非动画调用不触碰过渡类名。
+
+    // 4. 非动画调用（如首屏加载）不调用 startViewTransition
+    reducedMotion = false;
     applyTheme(THEME_MODES.DARK);
     assert.equal(dark, true);
-    assert.equal(timers.length, 0);
+    assert.equal(viewTransitionCount, 1);
+    assert.equal(transient.has('theme-transition'), false);
+
+    // 5. 快速连续切换：先完成的第一轮不能提前移掉第二轮的 theme-transition
+    applyTheme(THEME_MODES.LIGHT, {animate: true});
+    applyTheme(THEME_MODES.DARK, {animate: true});
+    assert.equal(viewTransitionCount, 3);
+    assert.equal(transient.has('theme-transition'), true);
+
+    pendingTransitions.shift().resolveFinished();
+    await flush();
+    assert.equal(transient.has('theme-transition'), true);
+
+    pendingTransitions.shift().resolveFinished();
+    await flush();
+    assert.equal(transient.has('theme-transition'), false);
+
+    // 6. startViewTransition 同步抛错时仍正常切换主题并清理类名
+    throwOnStart = true;
+    applyTheme(THEME_MODES.LIGHT, {animate: true});
+    assert.equal(dark, false);
+    assert.equal(themeColor, '#f8fafc');
+    assert.equal(transient.has('theme-transition'), false);
+
+    // 7. 浏览器不支持 startViewTransition 时直接切换
+    delete globalThis.document.startViewTransition;
+    applyTheme(THEME_MODES.DARK, {animate: true});
+    assert.equal(dark, true);
+    assert.equal(themeColor, '#020617');
+    assert.equal(transient.has('theme-transition'), false);
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;

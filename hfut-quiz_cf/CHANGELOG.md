@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.2.2 (2026-12-08)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(theme): 修复深浅主题切换卡顿与视觉割裂问题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/231
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.2.1...v6.2.2
+
 ## 6.2.1 (2026-12-07)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

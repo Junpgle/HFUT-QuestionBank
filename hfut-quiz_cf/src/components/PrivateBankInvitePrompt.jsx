@@ -174,7 +174,7 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
       resumeAfterLoginRef.current=false;
       setInvite(null);
       setOpen(false);
-      setFeedback(result.alreadyUnlocked?'你已经拥有这份题库的访问权限，无需重复兑换。':'兑换成功，题库已加入「我解锁的」。');
+      setFeedback(result.bank.owner?'你是该题库创建者，已经拥有访问权限，不会消耗邀请码。':result.alreadyUnlocked?'你已经拥有这份题库的访问权限，无需重复兑换。':'兑换成功，题库已加入「我解锁的」。');
     }catch(err){
       setError(err.message||'邀请码兑换失败，请稍后重试');
     }finally{

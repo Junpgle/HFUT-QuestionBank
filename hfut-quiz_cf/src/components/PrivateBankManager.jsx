@@ -8,7 +8,7 @@ import {normalizePrivateBankQuestionAliases,reconcilePrivateBankChapters} from '
 import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
-import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X,ChevronDown,History,Users,Settings2} from 'lucide-react';
+import {BookOpen,Copy,KeyRound,Loader2,LockKeyhole,ShieldCheck,Trash2,Upload,X,ChevronDown,History,Users,Settings2,Share2} from 'lucide-react';
 
 const dateText=value=>value?formatInviteTimestamp(value):'永久有效';
 const inviteStatusLabel={active:'可兑换',used:'已用完',expired:'已过期',revoked:'已撤销'};
@@ -395,6 +395,51 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     try{await navigator.clipboard.writeText(newCode);setNotice('邀请码已复制。');}
     catch{setNotice('请手动选中邀请码并复制。');}
   };
+  const buildInviteShareText=()=>{
+    if(!newCode||!manageBank)return '';
+    const params=new URLSearchParams();
+    params.set('qbank-invite',newCode);
+    params.set('qbank-name',String(manageBank.name||'私有题库').slice(0,100));
+    params.set('qbank-category',String(manageBank.category||'其他').slice(0,60));
+    params.set('qbank-count',String(Math.max(0,Number(manageBank.questionCount)||0)));
+    const description=String(manageBank.description||'').trim().slice(0,180);
+    if(description)params.set('qbank-description',description);
+    const inviteUrl=new URL(window.location.pathname||'/',window.location.origin);
+    inviteUrl.hash=params.toString();
+    return [
+      '【Qbank · 合工大题库】',
+      '面向合肥工业大学课程学习的题库平台，支持练习、智能学习、相似题对比与错题复习。',
+      '',
+      '你收到了一份私有题库邀请：',
+      '题库：'+String(manageBank.name||'私有题库'),
+      '分类：'+String(manageBank.category||'其他'),
+      '题量：'+String(Math.max(0,Number(manageBank.questionCount)||0))+' 道',
+      description?'简介：'+description:'',
+      '邀请码：'+newCode,
+      '进入网站：'+inviteUrl.toString(),
+      '打开链接后，Qbank 会自动识别邀请码；登录后点击“兑换并解锁”即可。'
+    ].filter(Boolean).join('\\n');
+  };
+  const copyShare=async()=>{
+    const text=buildInviteShareText();
+    if(!text)return;
+    try{await navigator.clipboard.writeText(text);setNotice('完整邀请内容已复制，可以直接发送给好友。');}
+    catch{setNotice('剪贴板复制失败，请使用邀请码旁的按钮复制邀请码后手动分享。');}
+  };
+  const shareInvite=async()=>{
+    const text=buildInviteShareText();
+    if(!text)return;
+    if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){
+      try{
+        await navigator.share({title:'Qbank 私有题库邀请 · '+manageBank.name,text});
+        setNotice('已打开系统分享面板。');
+      }catch(err){
+        if(err?.name!=='AbortError')await copyShare();
+      }
+      return;
+    }
+    await copyShare();
+  };
   const renderBank=(bank,isOwner)=>{
     const added=!isGuest&&isMyBank(bank,choices);
     return <article key={bank.id} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/50">
@@ -533,6 +578,11 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
             {newCode&&<div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3 dark:border-emerald-900 dark:bg-slate-950">
               <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
               <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm font-bold tracking-wider text-slate-800 dark:text-slate-100">{newCode}</code><button type="button" onClick={copyCode} className="shrink-0 rounded-lg bg-emerald-600 p-2 text-white" aria-label="复制邀请码"><Copy size={15}/></button></div>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button type="button" onClick={copyShare} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Copy size={14}/>复制完整邀请内容</button>
+                <button type="button" onClick={shareInvite} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700"><Share2 size={14}/>{typeof navigator!=='undefined'&&typeof navigator.share==='function'?'系统分享':'分享邀请（复制）'}</button>
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">分享内容包含 Qbank 介绍、题库信息和专属链接。邀请码放在链接片段中，打开网站后由浏览器本地识别。</p>
             </div>}
           </div>
           <section className="mt-3 space-y-2">

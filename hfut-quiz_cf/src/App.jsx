@@ -1531,16 +1531,20 @@ function App({active=true}) {
         };
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus,history,syncStatus]);
     // 去重题目的旧 ID 会作为密文别名随题库下发；云同步读取完成后，将所有用户的旧进度并入保留题目。
-    const privateQuestionAliasChecksRef=useRef(new Set());
     useEffect(()=>{
         const aliases=activePrivateBankSummary?.questionAliases;
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready'||!Array.isArray(aliases)||!aliases.length)return;
         if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
-        const bankId=activePrivateBankSummary.bankId;
-        const version=Math.max(1,Number(activePrivateBankSummary.version)||Number(currentSubject?.version)||1);
-        const checkKey=String(currentUser.id)+':'+bankId+':'+version;
-        if(privateQuestionAliasChecksRef.current.has(checkKey))return;
-        privateQuestionAliasChecksRef.current.add(checkKey);
+        // Do not permanently mark a bank/version as migrated: cloud sync may
+        // restore older-device progress later. Re-run only while legacy IDs exist.
+        const hasLegacyProgress=aliases.some(alias=>
+            brushedIds.has(alias.fromId)||memorizedIds.has(alias.fromId)||masteredIds.has(alias.fromId)
+            ||wrongIds.has(alias.fromId)||favoriteIds.has(alias.fromId)
+            ||Object.prototype.hasOwnProperty.call(correctStreaks,alias.fromId)
+            ||Object.prototype.hasOwnProperty.call(answerResults,alias.fromId)
+            ||history.some(item=>item?.questionId===alias.fromId)
+        );
+        if(!hasLegacyProgress)return;
         try{
             const migrated=migratePrivateBankProgressAliases({
                 brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history
@@ -1563,10 +1567,9 @@ function App({active=true}) {
                 return next;
             });
         }catch(error){
-            privateQuestionAliasChecksRef.current.delete(checkKey);
             console.warn('私有题库重复题进度合并失败',error);
         }
-    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,currentSubject?.version,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,syncStatus]);
+    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,answerResults,syncStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));

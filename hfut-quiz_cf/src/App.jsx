@@ -1537,7 +1537,7 @@ function App({active=true}) {
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready'||!Array.isArray(aliases)||!aliases.length)return;
         if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
         const bankId=activePrivateBankSummary.bankId;
-        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const version=Math.max(1,Number(activePrivateBankSummary.version)||Number(currentSubject?.version)||1);
         const checkKey=String(currentUser.id)+':'+bankId+':'+version;
         if(privateQuestionAliasChecksRef.current.has(checkKey))return;
         privateQuestionAliasChecksRef.current.add(checkKey);

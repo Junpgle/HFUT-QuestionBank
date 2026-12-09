@@ -90,7 +90,7 @@ test('study grouping clusters the same knowledge point while keeping unrelated q
 test('identical stems with different answers stay in one study group but retain independent source records',()=>{
  const first={id:'same-a',question:'Peterson 算法的核心作用是什么？',options:['实现互斥','避免死锁'],rawAnswer:[0],type:'single'};
  const second={id:'same-b',question:'Peterson 算法的核心作用是什么？',options:['实现互斥','避免死锁'],rawAnswer:[1],type:'single'};
- const other={id:'other',question:'TCP 三次握手的主要目的是什么？',options:['建立可靠连接','释放连接资源'],rawAnswer:[0],type:'single'};
+ const other={id:'other',question:'函数 f(x)=x² 在 x=3 处的导数是多少？',options:['6','3'],rawAnswer:[0],type:'single'};
  const ordered=orderQuestionsBySimilarity([other,first,second]);
  assert.deepEqual(ordered.map(q=>q.id),['other','same-a','same-b']);
  assert.deepEqual(ordered[1].rawAnswer,[0]);

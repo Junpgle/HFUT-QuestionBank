@@ -5,7 +5,7 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
-import {getPrivateBankAnswerRevisionResets} from './utils/privateBankQuestionIdentity.js';
+import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -1530,6 +1530,33 @@ function App({active=true}) {
             privateAnswerRevisionChecksRef.current.delete(checkKey);
         };
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus,history,syncStatus]);
+    // 去重题目的旧 ID 会作为密文别名随题库下发；云同步读取完成后，将所有用户的旧进度并入保留题目。
+    const privateQuestionAliasChecksRef=useRef(new Set());
+    useEffect(()=>{
+        const aliases=activePrivateBankSummary?.questionAliases;
+        if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready'||!Array.isArray(aliases)||!aliases.length)return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
+        const bankId=activePrivateBankSummary.bankId;
+        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const checkKey=String(currentUser.id)+':'+bankId+':'+version;
+        if(privateQuestionAliasChecksRef.current.has(checkKey))return;
+        privateQuestionAliasChecksRef.current.add(checkKey);
+        try{
+            const migrated=migratePrivateBankProgressAliases({
+                brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history
+            },aliases);
+            setBrushedIds(migrated.brushedIds);
+            setMemorizedIds(migrated.memorizedIds);
+            setMasteredIds(migrated.masteredIds);
+            setWrongIds(migrated.wrongIds);
+            setFavoriteIds(migrated.favoriteIds);
+            setCorrectStreaks(migrated.correctStreaks);
+            setHistory(migrated.history);
+        }catch(error){
+            privateQuestionAliasChecksRef.current.delete(checkKey);
+            console.warn('私有题库重复题进度合并失败',error);
+        }
+    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,currentSubject?.version,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,syncStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));

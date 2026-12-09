@@ -406,13 +406,13 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     params.set('qbank-count',String(Math.max(0,Number(manageBank.questionCount)||0)));
     const description=String(manageBank.description||'').replace(/\s+/g,' ').trim().slice(0,180);
     if(description)params.set('qbank-description',description);
-    const inviteUrl=new URL(window.location.href);
-    const routeFragment=inviteUrl.hash.replace(/^#/,'');
+    const inviteUrl=new URL(window.location.origin+window.location.pathname);
+    const routeFragment=window.location.hash.replace(/^#/,'');
     const queryIndex=routeFragment.indexOf('?');
     const routePath=queryIndex>=0
       ?routeFragment.slice(0,queryIndex)
       :(routeFragment.startsWith('/')?routeFragment:'/square');
-    const routeParams=new URLSearchParams(queryIndex>=0?routeFragment.slice(queryIndex+1):'');
+    const routeParams=new URLSearchParams();
     params.forEach((value,key)=>routeParams.set(key,value));
     inviteUrl.hash=routePath+'?'+routeParams.toString();
     return [

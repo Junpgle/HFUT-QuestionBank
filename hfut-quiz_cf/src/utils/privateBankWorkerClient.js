@@ -33,6 +33,8 @@ export function createPrivateBankWorker(bankId){
     matchQuestionIds:questions=>call('matchQuestionIds',{questions}),
     matchQuestions:questions=>call('matchQuestions',{questions}),
     getQuestion:questionId=>call('getQuestion',{questionId}),
+    similarGroups:()=>call('similarGroups'),
+    similarGroup:questionId=>call('similarGroup',{questionId}),
     selectQuiz:options=>call('selectQuiz',options),
     selectByIds:ids=>call('selectByIds',{ids}),
     search:options=>call('search',options),

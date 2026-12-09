@@ -5,7 +5,7 @@ import {api} from '../api.js';
 const INVITE_CODE_PATTERN=/QB-[A-F0-9]{32}/i;
 
 function cleanLabel(value,maxLength=120){
-  return String(value||'').replace(/[\\u0000-\\u001F\\u007F]/g,' ').trim().slice(0,maxLength);
+  return String(value||'').replace(/[\u0000-\u001F\u007F]/g,' ').trim().slice(0,maxLength);
 }
 
 function normalizeInviteCode(value){

@@ -108,7 +108,7 @@ export function preparePrivateBankUpload(source,bankId,fallbackName=''){
       icon:String(source.icon||'🔒').trim().slice(0,16),
       questionCount:questions.length
     },
-    payload:{schemaVersion:1,lectures,questions}
+    payload:{schemaVersion:1,lectures,questions,questionAliases:[]}
   };
 }
 export function parsePrivateBank(payload,subject){

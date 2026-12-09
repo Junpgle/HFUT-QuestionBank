@@ -237,6 +237,19 @@ test('旧版有完全相同的重复题、新版只保留一题时合并旧 ID �
   assert.equal(match.answerChanged,false);
 });
 
+test('旧版重复题已通过解析唯一匹配其中一题时，也会合并剩余重复 ID',()=>{
+  const old=[
+    q('PRV-bank-Q1',{explanation:'较完整的解析甲'}),
+    q('PRV-bank-Q2',{explanation:'较完整的解析乙'})
+  ];
+  const [match]=matchPrivateBankQuestions(old,[
+    q('temporary-1',{explanation:'较完整的解析甲'})
+  ]);
+  assert.equal(match.status,'matched');
+  assert.equal(match.previousId,'PRV-bank-Q1');
+  assert.deepEqual(match.mergedPreviousIds,['PRV-bank-Q2']);
+});
+
 test('旧版重复题的答案一致、新版修订答案时仍合并 ID 并触发答案修订',()=>{
   const old=[q('PRV-bank-Q1'),q('PRV-bank-Q2')];
   const [match]=matchPrivateBankQuestions(old,[q('temporary-1',{rawAnswer:[1]})]);

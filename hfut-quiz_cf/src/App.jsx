@@ -1501,7 +1501,7 @@ function App({active=true}) {
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready')return;
         if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
         const bankId=activePrivateBankSummary.bankId;
-        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const version=Math.max(1,Number(activePrivateBankSummary.version)||Number(currentSubject?.version)||1);
         const uid=String(currentUser.id);
         const checkKey=uid+':'+bankId+':'+version;
         if(privateAnswerRevisionChecksRef.current.has(checkKey))return;
@@ -1552,6 +1552,16 @@ function App({active=true}) {
             setFavoriteIds(migrated.favoriteIds);
             setCorrectStreaks(migrated.correctStreaks);
             setHistory(migrated.history);
+            setAnswerResults(previous=>{
+                let next=previous;
+                for(const alias of aliases){
+                    if(!Object.prototype.hasOwnProperty.call(previous,alias.fromId))continue;
+                    if(next===previous)next={...previous};
+                    if(next[alias.toId]===undefined)next[alias.toId]=next[alias.fromId];
+                    delete next[alias.fromId];
+                }
+                return next;
+            });
         }catch(error){
             privateQuestionAliasChecksRef.current.delete(checkKey);
             console.warn('私有题库重复题进度合并失败',error);

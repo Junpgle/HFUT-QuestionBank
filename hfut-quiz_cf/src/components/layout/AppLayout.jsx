@@ -1,4 +1,4 @@
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
 import { api } from '../../api.js';
 import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
@@ -184,8 +184,8 @@ function useRouteScroll() {
 export function AppLayout({ StudyComponent, ReportComponent }) {
   const [store] = useState(createPageChromeStore);
   const [donationOpen, setDonationOpen] = useState(false);
-  const openDonation = () => setDonationOpen(true);
-  const closeDonation = () => setDonationOpen(false);
+  const openDonation = useCallback(() => setDonationOpen(true), []);
+  const closeDonation = useCallback(() => setDonationOpen(false), []);
   useScrollReveal();
   const revisited = useRouteScroll();
   useEffect(() => { applyTheme(getThemeMode()); initThemeListener(); return destroyThemeListener; }, []);

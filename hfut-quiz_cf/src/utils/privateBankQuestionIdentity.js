@@ -58,6 +58,7 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
   });
   const result=incomingQuestions.map(question=>({
     previousId:null,
+    mergedPreviousIds:[],
     status:privateBankQuestionIdentity(question)?'new':'unmatchable',
     answerChanged:false,
     previousLectureId:null,
@@ -71,6 +72,7 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
       usedOld.add(old);usedNew.add(index);
       result[index]={
         previousId:old.id,
+        mergedPreviousIds:[],
         status:'matched',
         answerChanged:privateBankAnswerIdentity(old)!==privateBankAnswerIdentity(incomingQuestions[index]),
         previousLectureId:Number(old.lectureId)||null,
@@ -132,10 +134,32 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
     );
     oldRemaining=oldRows.filter(question=>!usedOld.has(question));
     newRemaining=newIndices.filter(index=>!usedNew.has(index));
-    // A single remaining pair is safe even if the chapter was renamed.
-    if(oldRemaining.length===1&&newRemaining.length===1)matchPair(oldRemaining[0],newRemaining[0]);
-    else if(oldRemaining.length&&newRemaining.length){
-      for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
+    // If one or more old copies collapse into fewer incoming copies, preserve one
+    // stable ID and attach every redundant old ID as an alias. This is safe only
+    // when all remaining old copies share the same answer; different old answers
+    // must remain ambiguous so a correction is never merged with the wrong item.
+    if(oldRemaining.length&&newRemaining.length){
+      const oldAnswerKeys=new Set(oldRemaining.map(privateBankAnswerIdentity));
+      const newAnswerKeys=new Set(newRemaining.map(index=>privateBankAnswerIdentity(incomingQuestions[index])));
+      const canMergeOldDuplicates=oldRemaining.length>newRemaining.length
+        &&oldAnswerKeys.size===1&&!oldAnswerKeys.has('')
+        &&newAnswerKeys.size===1&&!newAnswerKeys.has('');
+      if(canMergeOldDuplicates){
+        const firstIncoming=incomingQuestions[newRemaining[0]];
+        const orderedOld=[...oldRemaining].sort((a,b)=>{
+          const aChapter=normalize(a.category)===normalize(firstIncoming.category)?0:1;
+          const bChapter=normalize(b.category)===normalize(firstIncoming.category)?0:1;
+          return aChapter-bChapter||String(a.id).localeCompare(String(b.id));
+        });
+        const orderedNew=[...newRemaining].sort((a,b)=>a-b);
+        orderedNew.forEach((index,position)=>matchPair(orderedOld[position],index));
+        result[orderedNew[0]].mergedPreviousIds=orderedOld.slice(orderedNew.length).map(question=>question.id);
+      }else if(oldRemaining.length===1&&newRemaining.length===1){
+        // A single remaining pair is safe even if the chapter was renamed.
+        matchPair(oldRemaining[0],newRemaining[0]);
+      }else{
+        for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
+      }
     }
   }
   return result;
@@ -143,6 +167,96 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
 
 export function matchPrivateBankQuestionIds(existingQuestions,incomingQuestions){
   return matchPrivateBankQuestions(existingQuestions,incomingQuestions).map(item=>item.previousId);
+}
+
+/**
+ * Validate and normalize encrypted question-ID aliases. Each alias points
+ * directly to a live question ID so migrations remain idempotent across versions.
+ */
+export function normalizePrivateBankQuestionAliases(rawAliases,bankId,questionIds){
+  if(rawAliases==null)return [];
+  if(!Array.isArray(rawAliases)||rawAliases.length>10000)throw new Error('私有题库题目合并映射数量不合法');
+  const prefix='PRV-'+String(bankId||'')+'-Q';
+  const isBankId=id=>typeof id==='string'&&id.startsWith(prefix)&&/^[1-9][0-9]*$/.test(id.slice(prefix.length));
+  const liveIds=new Set(Array.from(questionIds||[]));
+  const aliases=new Map();
+  for(const raw of rawAliases){
+    const fromId=String(raw?.fromId||''),toId=String(raw?.toId||'');
+    if(!isBankId(fromId)||!isBankId(toId)||fromId===toId||liveIds.has(fromId)||!liveIds.has(toId)){
+      throw new Error('私有题库包含无效的题目合并映射');
+    }
+    const previous=aliases.get(fromId);
+    if(previous&&previous!==toId)throw new Error('私有题库包含冲突的题目合并映射');
+    aliases.set(fromId,toId);
+  }
+  return [...aliases.entries()]
+    .sort(([a],[b])=>a.localeCompare(b))
+    .map(([fromId,toId])=>({fromId,toId}));
+}
+
+/**
+ * Move local/cloud progress from duplicate question IDs onto their surviving ID.
+ * Set-valued progress is unioned; streaks use the maximum; the latest answer
+ * across merged histories decides whether the surviving item remains in wrongIds.
+ */
+export function migratePrivateBankProgressAliases(progress={},aliases=[]){
+  const aliasMap=new Map((Array.isArray(aliases)?aliases:[])
+    .filter(item=>item?.fromId&&item?.toId&&item.fromId!==item.toId)
+    .map(item=>[String(item.fromId),String(item.toId)]));
+  if(!aliasMap.size)return {
+    brushedIds:new Set(progress.brushedIds||[]),
+    memorizedIds:new Set(progress.memorizedIds||[]),
+    masteredIds:new Set(progress.masteredIds||[]),
+    wrongIds:new Set(progress.wrongIds||[]),
+    favoriteIds:new Set(progress.favoriteIds||[]),
+    correctStreaks:{...(progress.correctStreaks||{})},
+    history:Array.isArray(progress.history)?progress.history:[]
+  };
+  const remapSet=value=>{
+    const next=new Set();
+    for(const id of value instanceof Set||Array.isArray(value)?value:[]){
+      next.add(aliasMap.get(String(id))||id);
+    }
+    return next;
+  };
+  const history=(Array.isArray(progress.history)?progress.history:[]).map(item=>{
+    const target=aliasMap.get(String(item?.questionId||''));
+    return target?{...item,questionId:target}:item;
+  });
+  const correctStreaks={...(progress.correctStreaks||{})};
+  for(const [fromId,toId] of aliasMap){
+    if(Object.prototype.hasOwnProperty.call(correctStreaks,fromId)){
+      correctStreaks[toId]=Math.max(Number(correctStreaks[toId])||0,Number(correctStreaks[fromId])||0);
+      delete correctStreaks[fromId];
+    }
+  }
+  const wrongIds=remapSet(progress.wrongIds);
+  const masteredIds=remapSet(progress.masteredIds);
+  const latestAnswers=new Map();
+  for(const item of history){
+    if(item?.action!=='answer'||typeof item.isCorrect!=='boolean'||!item.questionId)continue;
+    const timestamp=Number.isFinite(Date.parse(item.timestamp))?Date.parse(item.timestamp):0;
+    const previous=latestAnswers.get(item.questionId);
+    if(!previous||timestamp>=previous.timestamp)latestAnswers.set(item.questionId,{timestamp,isCorrect:item.isCorrect});
+  }
+  for(const [questionId,answer] of latestAnswers){
+    if(answer.isCorrect){
+      wrongIds.delete(questionId);
+    }else{
+      wrongIds.add(questionId);
+      masteredIds.delete(questionId);
+      delete correctStreaks[questionId];
+    }
+  }
+  return {
+    brushedIds:remapSet(progress.brushedIds),
+    memorizedIds:remapSet(progress.memorizedIds),
+    masteredIds,
+    wrongIds,
+    favoriteIds:remapSet(progress.favoriteIds),
+    correctStreaks,
+    history
+  };
 }
 
 const chapterKey=name=>String(name??'').normalize('NFKC').replace(/\\s+/gu,' ').trim().toLowerCase();

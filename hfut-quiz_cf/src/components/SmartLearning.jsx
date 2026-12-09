@@ -133,6 +133,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   useEffect(()=>{
     if(!privateBankProvider){setPrivateSimilarGroups(null);return;}
     let active=true;setPrivateSimilarGroups(null);
+    if(typeof privateBankProvider.similarGroups!=='function'){setPrivateSimilarGroups([]);return ()=>{active=false;};}
     privateBankProvider.similarGroups().then(groups=>{if(active)setPrivateSimilarGroups(Array.isArray(groups)?groups:[]);}).catch(()=>{if(active)setPrivateSimilarGroups([]);});
     return ()=>{active=false;};
   },[privateBankProvider,subject]);
@@ -207,7 +208,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(active&&!task&&data&&!busy){
       const resume=draftRef.current||draft;
       if(validDraft(resume,ids,state.cards,state.plan)){setTask(resume.task);return;}
-      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,preferredQuestionId:history.at(-1)?.task?.id});
+      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,preferredQuestionId:history[history.length-1]?.task?.id});
       if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
     }
   },[active,task,data,busy,syncing,ids,orderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);

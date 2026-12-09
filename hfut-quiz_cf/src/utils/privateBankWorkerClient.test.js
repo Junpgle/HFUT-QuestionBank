@@ -91,6 +91,11 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(browseHandler,/id:row\.q\.id/);
   assert.doesNotMatch(browseHandler,/question:q\.question|options:q\.options|explanation:q\.explanation/);
   assert.match(smart,/privateBankSummary\?\.questions/);
+  assert.match(smart,/privateBankProvider\.similarGroups\(\)/);
+  assert.match(smart,/orderIdsBySimilarGroups/);
+  assert.match(smart,/similarGroupSize/);
+  assert.match(compare,/privateBankProvider\.similarGroup\(current\.id\)/);
+  assert.match(compare,/异同点对比/);
   const searchHandler=worker.slice(worker.indexOf("if(type==='search')"),worker.indexOf("if(type==='related')"));
   const relatedHandler=worker.slice(worker.indexOf("if(type==='related')"),worker.indexOf("if(type==='browse')"));
   assert.match(searchHandler,/return results\.map\(reference\)/);

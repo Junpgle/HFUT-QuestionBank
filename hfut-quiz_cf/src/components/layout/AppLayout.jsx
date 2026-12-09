@@ -1,4 +1,4 @@
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
 import { api } from '../../api.js';
 import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
@@ -11,6 +11,7 @@ import { StandaloneNavActions } from './StandaloneNavActions.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
+import { DonationContext, DonationModal } from '../DonationModal.jsx';
 
 // 页面只声明自己的导航配置；只有根布局创建真正的导航栏。
 function createPageChromeStore() {
@@ -71,11 +72,11 @@ function GlobalNavigation() {
   const defaults = useNavActions();
   return <NavActionsProvider value={{ ...defaults, ...navActions }}><NavBar {...props} /></NavActionsProvider>;
 }
-function GlobalFooter() {
+function GlobalFooter({ onOpenDonation }) {
   const { layoutMode, hidden, footerAccount = true } = usePageChrome();
   const { pathname } = useLocation();
   if (layoutMode === 'full' || hidden) return null;
-  return <><SiteFooter account={footerAccount} /><BackToTop key={pathname} /></>;
+  return <><SiteFooter account={footerAccount} onOpenDonation={onOpenDonation} /><BackToTop key={pathname} /></>;
 }
 // 独立于路由 Outlet 的学习工作区：首次访问才初始化，普通切页不卸载数据容器。
 // 隐藏时组件主动返回 null，避免不可见弹窗、键盘事件或私有题库明文 DOM 残留。
@@ -182,18 +183,24 @@ function useRouteScroll() {
 
 export function AppLayout({ StudyComponent, ReportComponent }) {
   const [store] = useState(createPageChromeStore);
+  const [donationOpen, setDonationOpen] = useState(false);
+  const openDonation = useCallback(() => setDonationOpen(true), []);
+  const closeDonation = useCallback(() => setDonationOpen(false), []);
   useScrollReveal();
   const revisited = useRouteScroll();
   useEffect(() => { applyTheme(getThemeMode()); initThemeListener(); return destroyThemeListener; }, []);
   return (
     <StandaloneNavActions>
       <PageChromeContext.Provider value={store}>
-        <div className="qbank-global-layout flex min-h-screen w-full flex-col" data-route-revisit={revisited ? 'true' : undefined}>
-          <GlobalNavigation />
-          <ProtectedWorkspace StudyComponent={StudyComponent} ReportComponent={ReportComponent} />
-          <Outlet />
-          <GlobalFooter />
-        </div>
+        <DonationContext.Provider value={openDonation}>
+          <div className="qbank-global-layout flex min-h-screen w-full flex-col" data-route-revisit={revisited ? 'true' : undefined}>
+            <GlobalNavigation />
+            <ProtectedWorkspace StudyComponent={StudyComponent} ReportComponent={ReportComponent} />
+            <Outlet />
+            <GlobalFooter onOpenDonation={openDonation} />
+          </div>
+          <DonationModal open={donationOpen} onClose={closeDonation} />
+        </DonationContext.Provider>
       </PageChromeContext.Provider>
     </StandaloneNavActions>
   );

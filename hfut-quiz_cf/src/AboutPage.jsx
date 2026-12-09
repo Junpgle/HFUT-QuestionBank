@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock3,
   Code2,
+  Coffee,
   Database,
   ExternalLink,
   ChevronDown,
@@ -21,6 +22,7 @@ import {
 import { api } from './api';
 import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { AppShell } from './components/layout/AppShell';
+import { useDonation } from './components/DonationModal.jsx';
 import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
@@ -406,6 +408,7 @@ function ResourceStatusSection() {
 }
 
 export default function AboutPage() {
+  const openDonation = useDonation();
   return (
     <AppShell>
       <main className="flex-1">
@@ -610,6 +613,33 @@ export default function AboutPage() {
           </div>
         </section>
 
+        <section id="donation-support" className="qbank-reveal scroll-mt-24 overflow-hidden rounded-[1.5rem] border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 shadow-card sm:p-7 dark:border-amber-900/40 dark:from-amber-950/30 dark:via-slate-900 dark:to-orange-950/20">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                <Coffee size={23} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-wide text-amber-700 dark:text-amber-300">SUPPORT THE DEVELOPER</p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 dark:text-slate-50">喜欢 Qbank？请开发者喝杯咖啡。</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+                  Qbank 由个人持续维护。你的支持会成为修复问题、整理题库和开发新功能的一点动力。当然，使用 Qbank 完全免费，是否支持由你决定。
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={openDonation}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 sm:self-center dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+            >
+              <Coffee size={17} aria-hidden="true" />
+              请我喝杯咖啡
+            </button>
+          </div>
+          <p className="mt-4 border-t border-amber-200/70 pt-3 text-xs leading-5 text-slate-500 dark:border-amber-900/40 dark:text-slate-400">
+            微信支付与支付宝 · 自愿赞助 · 不影响任何功能 · 不收集捐款者个人信息
+          </p>
+        </section>
 
         </div>
       </main>

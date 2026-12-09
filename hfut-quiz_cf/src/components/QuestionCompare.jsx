@@ -10,7 +10,7 @@ import {MemoryKeywordText} from './MemoryKeywordText';
 import {Markdown} from './Markdown';
 import {getQuestionTypeLabel} from '../utils/questionType';
 import {parseFillAnswer} from '../utils/fillAnswer';
-import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank} from '../utils/questionSearch';
+import {answerTexts,defaultSearchFilters,recommendRelatedQuestions,searchQuestionBank,orderedSimilarQuestionGroups} from '../utils/questionSearch.js';
 
 function RelatedSuggestion({suggestion,provider,scrollRef,onOpen}){
   const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?suggestion.question.id:null,scrollRef,'240px 0px');
@@ -49,10 +49,46 @@ function Preview({question,label,privateMode=false}){
     {question.explanation&&<div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-sm leading-relaxed"><div className="mb-1 text-xs font-bold text-slate-500">解析</div><Markdown content={question.explanation} memoryKeywords={question.memoryKeywords}/></div>}
   </article>;
 }
+
+function ComparisonSummary({current,other}){
+  const compact=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[\\s\\p{P}\\p{S}]/gu,'');
+  const sameStem=compact(current.question)===compact(other.question);
+  const currentAnswers=answerTexts(current).map(compact).filter(Boolean).sort();
+  const otherAnswers=answerTexts(other).map(compact).filter(Boolean).sort();
+  const answerComparable=currentAnswers.length>0&&otherAnswers.length>0;
+  const sameAnswers=answerComparable&&currentAnswers.length===otherAnswers.length&&currentAnswers.every((value,index)=>value===otherAnswers[index]);
+  const sameType=current.type===other.type;
+  const sameCategory=Boolean(current.category&&other.category&&current.category===other.category);
+  const otherKeywords=new Set((other.memoryKeywords||[]).map(compact));
+  const sharedKeywords=[...new Set((current.memoryKeywords||[]).filter(value=>otherKeywords.has(compact(value))))].slice(0,4);
+  const similarities=[sameType?'题型相同（'+getQuestionTypeLabel(current.type)+'）':null,sameCategory?'所属章节相同（'+current.category+'）':null,sharedKeywords.length?'共同考点：'+sharedKeywords.join('、'):null].filter(Boolean);
+  const differences=[sameStem?'题干基本一致':'题干表述不同',sameType?null:'题型不同',sameCategory||!current.category||!other.category?null:'所属章节不同',answerComparable?(sameAnswers?'标准答案一致':'标准答案不同，必须分别记忆'):'暂不能自动判断答案是否一致'].filter(Boolean);
+  return <section className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-sm dark:border-blue-900/50 dark:bg-blue-950/20">
+    <div className="font-bold text-blue-800 dark:text-blue-200">异同点对比</div>
+    <p className="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-300"><strong>相同点：</strong>{similarities.length?similarities.join('；'):'系统识别为相关题目，建议结合题干与解析核对共同考点。'}</p>
+    <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300"><strong>差异：</strong>{differences.join('；')}。</p>
+    {sameStem&&answerComparable&&!sameAnswers&&<p role="alert" className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">注意：题干相同但标准答案不同。请核对题库版本或教师修订；系统只集中展示，不合并两道题的答案和掌握记录。</p>}
+    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">相似题集中学习不代表答案相同，每道题仍独立记录学习进度。</p>
+  </section>;
+}
+
 function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedIds,favoriteIds,selectedIndices,attemptHistory,onClose,onTrialUnlock}){
   const {panelRef:ref,close}=useModalExit();
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
+  const localGroup=useMemo(()=>{
+    const group=orderedSimilarQuestionGroups(all).find(indices=>indices.length>1&&indices.some(index=>all[index]?.id===current.id));
+    return group?group.filter(index=>all[index]?.id!==current.id).map(index=>all[index]).filter(Boolean):[];
+  },[all,current.id]);
+  const [remoteGroup,setRemoteGroup]=useState([]);
+  useEffect(()=>{
+    setRemoteGroup([]);
+    if(!privateBankProvider)return;
+    let active=true;
+    privateBankProvider.similarGroup(current.id).then(rows=>{if(active)setRemoteGroup(Array.isArray(rows)?rows:[]);}).catch(()=>{if(active)setRemoteGroup([]);});
+    return ()=>{active=false;};
+  },[privateBankProvider,current.id]);
+  const groupQuestions=privateBankProvider?remoteGroup:localGroup;
   const localSuggestions=useMemo(()=>recommendRelatedQuestions(current,candidates,5,{selectedIndices,brushedIds,attemptHistory}),[current,candidates,selectedIndices,brushedIds,attemptHistory]);
   const [remoteSuggestions,setRemoteSuggestions]=useState([]);
   const selectedIndicesKey=selectedIndices.join(',');
@@ -85,8 +121,22 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
       <button type="button" aria-label="关闭题库搜索" onClick={()=>close(onClose)} className={ICON_BUTTON}><X size={20}/></button>
     </div>
     <div className="p-4 md:p-6">
-      {detail?<div key={detail.id} className={detail.id===current.id?'animate-enter grid gap-4':'animate-enter grid md:grid-cols-2 gap-4'}><Preview privateMode={!!privateBankProvider} question={current} label="当前题目"/>{detail.id!==current.id&&<Preview privateMode={!!privateBankProvider} question={detail} label="对比题目"/>}</div>:<>
+      {detail?(
+        <div key={detail.id} className="animate-enter space-y-4">
+          {detail.id!==current.id&&<ComparisonSummary current={current} other={detail}/>}
+          <div className={detail.id===current.id?'grid gap-4':'grid md:grid-cols-2 gap-4'}>
+            <Preview privateMode={!!privateBankProvider} question={current} label="当前题目"/>
+            {detail.id!==current.id&&<Preview privateMode={!!privateBankProvider} question={detail} label="对比题目"/>}
+          </div>
+        </div>
+      ):<>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
+        <section className="mb-5 space-y-2" aria-label="同组相似题">
+          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">同组学习</h3><span className="text-xs text-slate-400">{groupQuestions.length+1} 题</span></div>
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">这些题目会在背题和智能学习中优先集中安排。点击任意题目，可并排核对题干、标准答案与解析。</p>
+          {groupQuestions.length?groupQuestions.map(question=><RelatedSuggestion key={question.id} suggestion={{question,reason:'同组相似题 · 点击并排对比'}} provider={privateBankProvider} scrollRef={ref} onOpen={setDetail}/>):<p className="rounded-xl border border-dashed border-slate-200 px-3 py-3 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">当前题目没有检测到达到聚类阈值的同组题。</p>}
+          {onTrialUnlock&&!groupQuestions.length&&<PrivateBankUnlockGate label="解锁全部题库，查看完整相似题组" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'related',questionId:current.id});}}/>}
+        </section>
         <section className="mb-5 space-y-2" aria-label="可能混淆的题目">
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">可能混淆的题目</h3><span className="text-xs text-slate-400">{suggestions.some(x=>x.matched)?'优先匹配本次错选':suggestions.some(x=>x.historicalCount)?'根据历史错选推荐':'本地相似度推荐'}</span></div>
           {suggestions.length?suggestions.map(suggestion=><RelatedSuggestion key={suggestion.question.id} suggestion={suggestion} provider={privateBankProvider} scrollRef={ref} onOpen={setDetail}/>):<p className="text-xs text-slate-500">暂无足够相似的题目，可使用下方搜索。</p>}

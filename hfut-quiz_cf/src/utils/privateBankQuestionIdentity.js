@@ -214,7 +214,8 @@ export function migratePrivateBankProgressAliases(progress={},aliases=[]){
   };
   const remapSet=value=>{
     const next=new Set();
-    for(const id of value instanceof Set||Array.isArray(value)?value:[]){
+    const source=value instanceof Set||Array.isArray(value)?value:[];
+    for(const id of source){
       next.add(aliasMap.get(String(id))||id);
     }
     return next;

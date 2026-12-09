@@ -155,6 +155,11 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
           matchPair(oldQuestion,index);
         }
         result[orderedNew[0]].mergedPreviousIds=remainingOld.map(question=>question.id);
+        const primaryOld=oldRows.find(question=>question.id===result[orderedNew[0]].previousId);
+        result[orderedNew[0]].previousAnswerChangedAtVersion=Math.max(
+          versionOf(primaryOld),
+          ...remainingOld.map(versionOf)
+        );
       }else if(oldRemaining.length===1&&newRemaining.length===1){
         // A single remaining pair is safe even if the chapter was renamed.
         matchPair(oldRemaining[0],newRemaining[0]);
@@ -185,6 +190,7 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         });
         const target=result[candidates[0]];
         target.mergedPreviousIds=[...new Set([...(target.mergedPreviousIds||[]),oldQuestion.id])];
+        target.previousAnswerChangedAtVersion=Math.max(Number(target.previousAnswerChangedAtVersion)||1,versionOf(oldQuestion));
       }
     }
   }

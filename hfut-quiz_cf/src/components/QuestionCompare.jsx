@@ -83,7 +83,7 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
   const [remoteGroup,setRemoteGroup]=useState([]);
   useEffect(()=>{
     setRemoteGroup([]);
-    if(!privateBankProvider)return;
+    if(!privateBankProvider||typeof privateBankProvider.similarGroup!=='function')return;
     let active=true;
     privateBankProvider.similarGroup(current.id).then(rows=>{if(active)setRemoteGroup(Array.isArray(rows)?rows:[]);}).catch(()=>{if(active)setRemoteGroup([]);});
     return ()=>{active=false;};

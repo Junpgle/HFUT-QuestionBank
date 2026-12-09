@@ -145,15 +145,16 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         &&oldAnswerKeys.size===1&&!oldAnswerKeys.has('')
         &&newAnswerKeys.size===1&&!newAnswerKeys.has('');
       if(canMergeOldDuplicates){
-        const firstIncoming=incomingQuestions[newRemaining[0]];
-        const orderedOld=[...oldRemaining].sort((a,b)=>{
-          const aChapter=normalize(a.category)===normalize(firstIncoming.category)?0:1;
-          const bChapter=normalize(b.category)===normalize(firstIncoming.category)?0:1;
-          return aChapter-bChapter||String(a.id).localeCompare(String(b.id));
-        });
         const orderedNew=[...newRemaining].sort((a,b)=>a-b);
-        orderedNew.forEach((index,position)=>matchPair(orderedOld[position],index));
-        result[orderedNew[0]].mergedPreviousIds=orderedOld.slice(orderedNew.length).map(question=>question.id);
+        const remainingOld=[...oldRemaining].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+        for(const index of orderedNew){
+          const chapterKey=normalize(incomingQuestions[index].category);
+          const chapterMatch=remainingOld.findIndex(question=>normalize(question.category)===chapterKey);
+          const oldIndex=chapterMatch>=0?chapterMatch:0;
+          const [oldQuestion]=remainingOld.splice(oldIndex,1);
+          matchPair(oldQuestion,index);
+        }
+        result[orderedNew[0]].mergedPreviousIds=remainingOld.map(question=>question.id);
       }else if(oldRemaining.length===1&&newRemaining.length===1){
         // A single remaining pair is safe even if the chapter was renamed.
         matchPair(oldRemaining[0],newRemaining[0]);

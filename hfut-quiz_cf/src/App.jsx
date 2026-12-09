@@ -5,7 +5,7 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
-import {getPrivateBankAnswerRevisionResets} from './utils/privateBankQuestionIdentity.js';
+import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
@@ -1501,7 +1501,7 @@ function App({active=true}) {
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready')return;
         if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
         const bankId=activePrivateBankSummary.bankId;
-        const version=Math.max(1,Number(currentSubject?.version)||1);
+        const version=Math.max(1,Number(activePrivateBankSummary.version)||Number(currentSubject?.version)||1);
         const uid=String(currentUser.id);
         const checkKey=uid+':'+bankId+':'+version;
         if(privateAnswerRevisionChecksRef.current.has(checkKey))return;
@@ -1530,6 +1530,46 @@ function App({active=true}) {
             privateAnswerRevisionChecksRef.current.delete(checkKey);
         };
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,selectedSubject,currentSubject?.version,activePrivateBankSummary,bankStatus,history,syncStatus]);
+    // 去重题目的旧 ID 会作为密文别名随题库下发；云同步读取完成后，将所有用户的旧进度并入保留题目。
+    useEffect(()=>{
+        const aliases=activePrivateBankSummary?.questionAliases;
+        if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready'||!Array.isArray(aliases)||!aliases.length)return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
+        // Do not permanently mark a bank/version as migrated: cloud sync may
+        // restore older-device progress later. Re-run only while legacy IDs exist.
+        const hasLegacyProgress=aliases.some(alias=>
+            brushedIds.has(alias.fromId)||memorizedIds.has(alias.fromId)||masteredIds.has(alias.fromId)
+            ||wrongIds.has(alias.fromId)||favoriteIds.has(alias.fromId)
+            ||Object.prototype.hasOwnProperty.call(correctStreaks,alias.fromId)
+            ||Object.prototype.hasOwnProperty.call(answerResults,alias.fromId)
+            ||history.some(item=>item?.questionId===alias.fromId)
+        );
+        if(!hasLegacyProgress)return;
+        try{
+            const migrated=migratePrivateBankProgressAliases({
+                brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history
+            },aliases);
+            setBrushedIds(migrated.brushedIds);
+            setMemorizedIds(migrated.memorizedIds);
+            setMasteredIds(migrated.masteredIds);
+            setWrongIds(migrated.wrongIds);
+            setFavoriteIds(migrated.favoriteIds);
+            setCorrectStreaks(migrated.correctStreaks);
+            setHistory(migrated.history);
+            setAnswerResults(previous=>{
+                let next=previous;
+                for(const alias of aliases){
+                    if(!Object.prototype.hasOwnProperty.call(previous,alias.fromId))continue;
+                    if(next===previous)next={...previous};
+                    if(next[alias.toId]===undefined)next[alias.toId]=next[alias.fromId];
+                    delete next[alias.fromId];
+                }
+                return next;
+            });
+        }catch(error){
+            console.warn('私有题库重复题进度合并失败',error);
+        }
+    },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,answerResults,syncStatus]);
     // 保存本地数据 (Hooks)
     useEffect(() => {
         if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));

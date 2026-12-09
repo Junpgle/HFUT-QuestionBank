@@ -4,7 +4,7 @@ import {api} from '../api.js';
 import {encryptPrivateBankPayload} from '../utils/privateBankCrypto.js';
 import {createPrivateBankWorker} from '../utils/privateBankWorkerClient.js';
 import {preparePrivateBankUpload} from '../utils/privateBanks.js';
-import {reconcilePrivateBankChapters} from '../utils/privateBankQuestionIdentity.js';
+import {normalizePrivateBankQuestionAliases,reconcilePrivateBankChapters} from '../utils/privateBankQuestionIdentity.js';
 import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
@@ -105,21 +105,28 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           prepared.payload.questions,
           matches
         );
-        const existingIds=new Set(oldSummary.questionIds),assignedIds=new Set();
+        const existingIds=new Set(oldSummary.questionIds),reservedIds=new Set([...oldSummary.questionIds,...(oldSummary.questionAliases||[]).map(alias=>alias.fromId)]),assignedIds=new Set(),claimedOldIds=new Set(),oldToNextId=new Map();
         const createFreshId=()=>{
           for(let attempt=0;attempt<20;attempt++){
             const random=crypto.getRandomValues(new Uint32Array(2));
             const suffix=((BigInt(random[0])<<32n)|BigInt(random[1])).toString();
             const id='PRV-'+bankId+'-Q'+suffix;
-            if(!existingIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
+            if(!reservedIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
           }
           throw new Error('无法生成新的题目编号，请稍后重试');
         };
         const questions=chapterResult.questions.map((question,index)=>{
           const match=matches[index];
           const previousId=match.previousId;
+          const mergedPreviousIds=[...new Set((match.mergedPreviousIds||[]).filter(id=>id&&id!==previousId))];
           if(previousId&&(!existingIds.has(previousId)||assignedIds.has(previousId)))throw new Error('题目映射出现重复或不存在的旧编号，已取消更新');
           const id=previousId?(assignedIds.add(previousId),previousId):createFreshId();
+          const representedOldIds=previousId?[previousId,...mergedPreviousIds]:[];
+          for(const oldId of representedOldIds){
+            if(!existingIds.has(oldId)||claimedOldIds.has(oldId))throw new Error('重复题目合并映射出现重复或不存在的旧编号，已取消更新');
+            claimedOldIds.add(oldId);
+            oldToNextId.set(oldId,id);
+          }
           const answerChangedAtVersion=previousId
             ?(match.answerChanged?version:Math.max(1,Number(match.previousAnswerChangedAtVersion)||1))
             :version;
@@ -128,7 +135,26 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         if(new Set(questions.map(question=>question.id)).size!==questions.length)throw new Error('题目编号出现冲突，已取消更新');
         prepared.payload.lectures=chapterResult.lectures;
         prepared.payload.questions=questions;
+        // Carry forward old aliases and flatten them directly onto the surviving IDs.
+        const aliasMap=new Map();
+        for(const alias of oldSummary.questionAliases||[]){
+          const nextTarget=oldToNextId.get(alias.toId)||(assignedIds.has(alias.toId)?alias.toId:null);
+          if(nextTarget&&alias.fromId!==nextTarget&&!assignedIds.has(alias.fromId))aliasMap.set(alias.fromId,nextTarget);
+        }
+        for(const [oldId,nextId] of oldToNextId){
+          if(oldId!==nextId&&!assignedIds.has(oldId))aliasMap.set(oldId,nextId);
+        }
+        prepared.payload.questionAliases=normalizePrivateBankQuestionAliases(
+          [...aliasMap].map(([fromId,toId])=>({fromId,toId})),
+          bankId,
+          questions.map(question=>question.id)
+        );
         const matched=matches.filter(match=>match.status==='matched'&&match.previousId);
+        const matchedOldIds=new Set();
+        for(const match of matches){
+          if(match.previousId)matchedOldIds.add(match.previousId);
+          for(const oldId of match.mergedPreviousIds||[])matchedOldIds.add(oldId);
+        }
         const ambiguousCount=matches.filter(match=>match.status==='ambiguous').length;
         const unmatchableCount=matches.filter(match=>match.status==='unmatchable').length;
         const report={
@@ -137,15 +163,17 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           matchedSameAnswer:matched.filter(match=>!match.answerChanged).length,
           matchedAnswerChanged:matched.filter(match=>match.answerChanged).length,
           newQuestions:matches.filter(match=>match.status==='new').length,
+          mergedDuplicateQuestions:matches.reduce((total,match)=>total+(match.mergedPreviousIds||[]).length,0),
           ambiguousCount,
           unmatchableCount,
-          removedQuestions:Math.max(0,oldSummary.questionCount-matched.length),
+          removedQuestions:Math.max(0,oldSummary.questionCount-matchedOldIds.size),
           renamedChapters:chapterResult.mapping.filter(chapter=>chapter.renamed).length,
           newChapters:chapterResult.mapping.filter(chapter=>!chapter.reused).length,
           chapterMappings:chapterResult.mapping,
           previewRows:matches.slice(0,10).map((match,index)=>({
             number:index+1,
             previousId:match.previousId,
+            mergedPreviousIds:match.mergedPreviousIds||[],
             nextId:questions[index].id,
             status:match.status,
             answerChanged:match.answerChanged
@@ -404,6 +432,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
               ['完全匹配',pendingUpload.report.matchedSameAnswer,'text-emerald-600 dark:text-emerald-400'],
               ['答案修订',pendingUpload.report.matchedAnswerChanged,'text-amber-600 dark:text-amber-400'],
               ['新增题目',pendingUpload.report.newQuestions,'text-indigo-600 dark:text-indigo-400'],
+              ['合并重复题',pendingUpload.report.mergedDuplicateQuestions||0,'text-emerald-600 dark:text-emerald-400'],
               ['匹配歧义',pendingUpload.report.ambiguousCount,'text-red-600 dark:text-red-400'],
               ['旧题未匹配',pendingUpload.report.removedQuestions,'text-slate-700 dark:text-slate-200'],
               ['新题库题量',pendingUpload.report.newQuestionCount,'text-slate-700 dark:text-slate-200']
@@ -427,7 +456,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
                 <span className="text-[11px] text-slate-400">第 {row.number} 题</span>
                 <div className="min-w-0">
                   <p className="break-all font-mono text-[10px] text-slate-600 dark:text-slate-300">{row.previousId||'无旧编号'} → {row.nextId}</p>
-                  <p className={'mt-0.5 text-[10px] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
+                  <p className={'mt-0.5 text-[10px] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.mergedPreviousIds?.length?('合并 '+row.mergedPreviousIds.length+' 道重复旧题并继承进度'):row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
                 </div>
               </div>)}
             </div>

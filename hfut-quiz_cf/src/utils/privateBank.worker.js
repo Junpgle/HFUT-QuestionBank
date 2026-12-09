@@ -1,5 +1,5 @@
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
-import {matchPrivateBankQuestionIds,matchPrivateBankQuestions} from './privateBankQuestionIdentity.js';
+import {matchPrivateBankQuestionIds,matchPrivateBankQuestions,normalizePrivateBankQuestionAliases} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
@@ -19,7 +19,7 @@ function requireBank(bankId){
   if(!value)throw new Error('私有题库运行环境已失效，请重新打开题库');
   return value;
 }
-function makeSummary(bankId,subject,bank){
+function makeSummary(bankId,subject,bank,questionAliases=[]){
   const all=Object.values(bank).flat().filter(q=>q?.id);
   const questions=all.map(question=>({
     ...reference(question),
@@ -30,6 +30,7 @@ function makeSummary(bankId,subject,bank){
     version:Math.max(1,Number(subject.version)||1),
     questionCount:all.length,
     questionIds:all.map(q=>q.id),
+    questionAliases,
     nonMasteryIds:all.filter(q=>q.masteryEligible===false).map(q=>q.id),
     chapters:subject.lectures.map(ch=>({id:ch.id,name:ch.name,count:(bank[ch.id]||[]).length})),
     questions
@@ -60,7 +61,8 @@ async function handle(type,bankId,payload){
     const bank=parsePrivateBank(payloadData,subject);
     const byId=new Map(Object.values(bank).flat().map(q=>[q.id,q]));
     if(!byId.size)throw new Error('题库内容为空');
-    const summary=makeSummary(bankId,subject,bank);
+    const questionAliases=normalizePrivateBankQuestionAliases(payloadData.questionAliases,bankId,byId.keys());
+    const summary=makeSummary(bankId,subject,bank,questionAliases);
     banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary,similarGroups:null});
     return summary;
   }

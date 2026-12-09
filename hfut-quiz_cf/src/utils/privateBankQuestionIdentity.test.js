@@ -6,6 +6,8 @@ import {
   privateBankQuestionIdentity,
   privateBankAnswerChangedQuestionIds,
   getPrivateBankAnswerRevisionResets,
+  normalizePrivateBankQuestionAliases,
+  migratePrivateBankProgressAliases,
   reconcilePrivateBankChapters
 } from './privateBankQuestionIdentity.js';
 
@@ -223,4 +225,100 @@ test('答案修订后分别依据答题、掌握和背诵证据清理状态',()=
   assert.deepEqual([...result.resetWrongIds],['PRV-bank-Q3']);
   assert.deepEqual([...result.resetMasteryIds],['PRV-bank-Q1','PRV-bank-Q3','PRV-bank-Q4']);
   assert.deepEqual([...result.resetMemorizedIds],['PRV-bank-Q1','PRV-bank-Q2','PRV-bank-Q4']);
+});
+
+
+test('旧版有完全相同的重复题、新版只保留一题时合并旧 ID 而不是报歧义',()=>{
+  const old=[q('PRV-bank-Q2'),q('PRV-bank-Q1')];
+  const [match]=matchPrivateBankQuestions(old,[q('temporary-1')]);
+  assert.equal(match.status,'matched');
+  assert.equal(match.previousId,'PRV-bank-Q1');
+  assert.deepEqual(match.mergedPreviousIds,['PRV-bank-Q2']);
+  assert.equal(match.answerChanged,false);
+});
+
+test('合并重复题时保留所有旧副本中最新的答案修订版本',()=>{
+  const old=[
+    q('PRV-bank-Q1',{answerChangedAtVersion:1}),
+    q('PRV-bank-Q2',{answerChangedAtVersion:3})
+  ];
+  const [match]=matchPrivateBankQuestions(old,[q('temporary-1')]);
+  assert.equal(match.status,'matched');
+  assert.deepEqual(match.mergedPreviousIds,['PRV-bank-Q2']);
+  assert.equal(match.previousAnswerChangedAtVersion,3);
+});
+
+test('旧版重复题已通过解析唯一匹配其中一题时，也会合并剩余重复 ID',()=>{
+  const old=[
+    q('PRV-bank-Q1',{explanation:'较完整的解析甲'}),
+    q('PRV-bank-Q2',{explanation:'较完整的解析乙'})
+  ];
+  const [match]=matchPrivateBankQuestions(old,[
+    q('temporary-1',{explanation:'较完整的解析甲'})
+  ]);
+  assert.equal(match.status,'matched');
+  assert.equal(match.previousId,'PRV-bank-Q1');
+  assert.deepEqual(match.mergedPreviousIds,['PRV-bank-Q2']);
+});
+
+test('旧版重复题的答案一致、新版修订答案时仍合并 ID 并触发答案修订',()=>{
+  const old=[q('PRV-bank-Q1'),q('PRV-bank-Q2')];
+  const [match]=matchPrivateBankQuestions(old,[q('temporary-1',{rawAnswer:[1]})]);
+  assert.equal(match.status,'matched');
+  assert.equal(match.previousId,'PRV-bank-Q1');
+  assert.deepEqual(match.mergedPreviousIds,['PRV-bank-Q2']);
+  assert.equal(match.answerChanged,true);
+});
+
+test('旧版同题存在不同答案时不自动合并，继续标记歧义',()=>{
+  const old=[
+    q('PRV-bank-Q1',{type:'fill',question:'填空题题干',options:['旧答案甲'],rawAnswer:[0]}),
+    q('PRV-bank-Q2',{type:'fill',question:'填空题题干',options:['旧答案乙'],rawAnswer:[0]})
+  ];
+  const [match]=matchPrivateBankQuestions(old,[
+    q('temporary-1',{type:'fill',question:'填空题题干',options:['新答案丙'],rawAnswer:[0]})
+  ]);
+  assert.equal(match.previousId,null);
+  assert.equal(match.status,'ambiguous');
+});
+
+test('私有题库只接受指向当前存活题目 ID 的合并别名',()=>{
+  assert.deepEqual(
+    normalizePrivateBankQuestionAliases(
+      [{fromId:'PRV-bank-Q2',toId:'PRV-bank-Q1'}],
+      'bank',
+      ['PRV-bank-Q1']
+    ),
+    [{fromId:'PRV-bank-Q2',toId:'PRV-bank-Q1'}]
+  );
+  assert.throws(
+    ()=>normalizePrivateBankQuestionAliases(
+      [{fromId:'PRV-bank-Q2',toId:'PRV-bank-Q3'}],
+      'bank',
+      ['PRV-bank-Q1']
+    ),
+    /无效的题目合并映射/
+  );
+});
+
+test('重复题别名会迁移刷题、背诵、掌握、错题、收藏、连续答对和历史',()=>{
+  const result=migratePrivateBankProgressAliases({
+    brushedIds:new Set(['PRV-bank-Q2']),
+    memorizedIds:new Set(['PRV-bank-Q2']),
+    masteredIds:new Set(['PRV-bank-Q2']),
+    wrongIds:new Set(['PRV-bank-Q2']),
+    favoriteIds:new Set(['PRV-bank-Q2']),
+    correctStreaks:{'PRV-bank-Q2':3},
+    history:[
+      {id:'old-wrong',questionId:'PRV-bank-Q2',action:'answer',isCorrect:false,timestamp:'2026-12-08T10:00:00.000Z'},
+      {id:'new-correct',questionId:'PRV-bank-Q1',action:'answer',isCorrect:true,timestamp:'2026-12-08T11:00:00.000Z'}
+    ]
+  },[{fromId:'PRV-bank-Q2',toId:'PRV-bank-Q1'}]);
+  for(const field of ['brushedIds','memorizedIds','masteredIds','favoriteIds']){
+    assert.deepEqual([...result[field]],['PRV-bank-Q1']);
+  }
+  assert.deepEqual([...result.wrongIds],[]);
+  assert.equal(result.correctStreaks['PRV-bank-Q1'],3);
+  assert.equal(result.correctStreaks['PRV-bank-Q2'],undefined);
+  assert.deepEqual(result.history.map(item=>item.questionId),['PRV-bank-Q1','PRV-bank-Q1']);
 });

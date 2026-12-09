@@ -162,6 +162,31 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         for(const index of newRemaining)result[index]={...result[index],status:'ambiguous'};
       }
     }
+    // Some duplicate copies may already have been disambiguated by answer,
+    // chapter or explanation. If an old copy remains after every incoming row
+    // was matched, fold it into an already matched row only when its old answer
+    // is identical to that row's previous answer.
+    if(oldRemaining.length&&!newRemaining.length){
+      const oldById=new Map(oldRows.map(question=>[question.id,question]));
+      const matchedIncoming=newIndices.filter(index=>usedNew.has(index)&&result[index].status==='matched'&&result[index].previousId);
+      for(const oldQuestion of oldRemaining){
+        const candidates=matchedIncoming.filter(index=>{
+          const primaryOld=oldById.get(result[index].previousId);
+          return primaryOld&&privateBankAnswerIdentity(primaryOld)===privateBankAnswerIdentity(oldQuestion);
+        });
+        if(!candidates.length)continue;
+        candidates.sort((a,b)=>{
+          const target=incomingQuestions[a],other=incomingQuestions[b];
+          const aChapter=normalize(target.category)===normalize(oldQuestion.category)?0:1;
+          const bChapter=normalize(other.category)===normalize(oldQuestion.category)?0:1;
+          const aExplanation=normalize(target.explanation)===normalize(oldQuestion.explanation)?0:1;
+          const bExplanation=normalize(other.explanation)===normalize(oldQuestion.explanation)?0:1;
+          return aChapter-bChapter||aExplanation-bExplanation||a-b;
+        });
+        const target=result[candidates[0]];
+        target.mergedPreviousIds=[...new Set([...(target.mergedPreviousIds||[]),oldQuestion.id])];
+      }
+    }
   }
   return result;
 }

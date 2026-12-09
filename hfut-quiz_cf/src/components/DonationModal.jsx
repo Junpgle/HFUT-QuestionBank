@@ -15,16 +15,12 @@ const DONATION_QR_CODES = {
 };
 
 const PAYMENT_METHODS = [
-  { id: 'wechat', label: '微信支付', shortLabel: '微信', icon: '微', qrCode: DONATION_QR_CODES.wechat },
-  { id: 'alipay', label: '支付宝', shortLabel: '支付宝', icon: '支', qrCode: DONATION_QR_CODES.alipay },
+  { id: 'wechat', label: '微信支付', icon: '微', qrCode: DONATION_QR_CODES.wechat },
+  { id: 'alipay', label: '支付宝', icon: '支', qrCode: DONATION_QR_CODES.alipay },
 ];
 
 function DonationQrCode({ method }) {
   const [imageFailed, setImageFailed] = useState(false);
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [method.id]);
 
   return (
     <div className="flex min-h-[17rem] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
@@ -125,7 +121,7 @@ export function DonationModal({ open, onClose }) {
             ))}
           </div>
 
-          <DonationQrCode method={selectedMethod} />
+          <DonationQrCode key={selectedMethod.id} method={selectedMethod} />
 
           <div className="rounded-2xl bg-amber-50/80 px-4 py-3 dark:bg-amber-500/10">
             <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">

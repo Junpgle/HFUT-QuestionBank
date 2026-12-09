@@ -10,8 +10,8 @@ export function useDonation() {
 
 // 收款码由维护者提供后放入 public/donation/，未配置时不会展示伪造或示例二维码。
 const DONATION_QR_CODES = {
-  wechat: null, // public/donation/wechat-pay.png
-  alipay: null, // public/donation/alipay.png
+  wechat: import.meta.env.BASE_URL + 'donation/wechat-pay.png',
+  alipay: import.meta.env.BASE_URL + 'donation/alipay.png',
 };
 
 const PAYMENT_METHODS = [

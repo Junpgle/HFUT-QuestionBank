@@ -77,9 +77,10 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
   const all=useMemo(()=>Object.values(bank||{}).flat().filter(q=>q?.id),[bank]);
   const candidates=useMemo(()=>all.filter(q=>q.id!==current.id),[all,current.id]);
   const localGroup=useMemo(()=>{
+    if(privateBankProvider)return [];
     const group=orderedSimilarQuestionGroups(all).find(indices=>indices.length>1&&indices.some(index=>all[index]?.id===current.id));
     return group?group.filter(index=>all[index]?.id!==current.id).map(index=>all[index]).filter(Boolean):[];
-  },[all,current.id]);
+  },[all,current.id,privateBankProvider]);
   const [remoteGroup,setRemoteGroup]=useState([]);
   useEffect(()=>{
     setRemoteGroup([]);

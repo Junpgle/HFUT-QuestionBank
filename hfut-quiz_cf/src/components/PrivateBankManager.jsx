@@ -427,7 +427,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       '邀请码：'+newCode,
       '进入网站：'+inviteUrl.toString(),
       '打开链接后，Qbank 会自动识别邀请码；登录后点击“兑换并解锁”即可。'
-    ].filter(Boolean).join('\n');
+    ].join('\n');
   };
   const copyShare=async()=>{
     const text=buildInviteShareText();

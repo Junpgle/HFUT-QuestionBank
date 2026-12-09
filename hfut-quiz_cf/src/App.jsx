@@ -5089,12 +5089,15 @@ function App({active=true}) {
                 setShowUpdateModal(false);
             }}
         />
-        {active&&<PrivateBankInvitePrompt
+        <PrivateBankInvitePrompt
             currentUser={currentUser}
             loginOpen={!currentUser&&showLoginScreen}
-            onRequireLogin={()=>setShowLoginScreen(true)}
+            onRequireLogin={()=>{
+                if(!active)navigate('/?login=1');
+                else setShowLoginScreen(true);
+            }}
             onUnlockPrivateBank={addPrivateSubject}
-        />}
+        />
         </>
     );
 }

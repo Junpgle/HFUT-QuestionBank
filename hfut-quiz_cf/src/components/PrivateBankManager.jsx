@@ -15,6 +15,9 @@ const inviteStatusLabel={active:'可兑换',used:'已用完',expired:'已过期'
 export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank,onListingChanged}){
   const fileRef=useRef(null);
   const manageReqRef=useRef(0);
+  // React state updates are asynchronous; use a synchronous lock to prevent
+  // two rapid clicks from submitting the same encrypted bank version twice.
+  const confirmUploadLockRef=useRef(false);
   const [uploadTarget,setUploadTarget]=useState(null);
   const [pendingUpload,setPendingUpload]=useState(null);
   const [uploading,setUploading]=useState(false);
@@ -196,16 +199,49 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     }
   };
   const confirmPendingUpload=async()=>{
+    // This guard is synchronous, unlike the uploading state used by the UI.
+    // It closes the narrow double-click window before React can re-render.
+    if(confirmUploadLockRef.current)return;
     const pending=pendingUpload;
     if(!pending||pending.report.ambiguousCount||pending.report.unmatchableCount||uploading)return;
+    confirmUploadLockRef.current=true;
     setUploading(true);setError('');setNotice('');
     try{
       await commitPreparedUpload(pending);
       setPendingUpload(null);
       setUploadTarget(null);
     }catch(err){
-      setError(err.message||'题库更新失败；原版本未被覆盖');
-    }finally{setUploading(false);}
+      if(Number(err?.status)===409){
+        // A 409 means this preview's base version is no longer current. It may
+        // also mean another identical submit already advanced the bank. Never
+        // resend this payload with a guessed version: refresh metadata and
+        // require a new mapping preview before another update.
+        setPendingUpload(null);
+        setUploadTarget(null);
+        try{
+          const latest=await api.getPrivateBanks({force:true});
+          const latestBank=(latest?.banks||[]).find(bank=>bank.bankId===pending.bankId);
+          if(latestBank){
+            onUnlockPrivateBank?.(latestBank);
+            setBankTab('owned');
+            if(Number(latestBank.version)>=Number(pending.version)){
+              setError('服务器当前版本为 v'+latestBank.version+'，共 '+(Number(latestBank.questionCount)||0)+' 道题。本次提交可能已由另一请求先完成；题库列表已刷新，请先核对题库，不要重复提交同一版本。');
+            }else{
+              setError('服务器当前版本为 v'+latestBank.version+'，本次预览基于旧版本。题库列表已刷新，请重新选择原始 JSON、重新生成映射预览后再更新。');
+            }
+          }else{
+            setError('服务器检测到题库版本冲突，且刷新后未找到该题库。请重新加载题库列表后再操作。');
+          }
+        }catch(refreshError){
+          setError('服务器检测到题库版本冲突，自动刷新失败。请重新加载题库列表；不要直接重试旧的映射预览。');
+        }
+      }else{
+        setError(err.message||'题库更新失败；原版本未被覆盖');
+      }
+    }finally{
+      confirmUploadLockRef.current=false;
+      setUploading(false);
+    }
   };
   const cancelPendingUpload=()=>{
     if(uploading)return;

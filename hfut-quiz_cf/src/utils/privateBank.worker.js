@@ -2,7 +2,7 @@ import {matchTrialFingerprints} from './privateBankTrialProgress.js';
 import {matchPrivateBankQuestionIds,matchPrivateBankQuestions} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession} from './privateBankCrypto.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
-import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions} from './questionSearch.js';
+import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
 import {buildBrowseStats,browseComparator,arrangeBrowseRows} from './browseSort.js';
 import {eligibleLearningQuestions} from '../learning/session.js';
 import {parseFillAnswer} from './fillAnswer.js';
@@ -40,6 +40,10 @@ function shuffled(items){
   for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
   return result;
 }
+function getSimilarGroups(entry){
+  if(!Array.isArray(entry.similarGroups))entry.similarGroups=orderedSimilarQuestionGroups(entry.all).map(group=>group.map(index=>entry.all[index]?.id).filter(Boolean));
+  return entry.similarGroups;
+}
 async function handle(type,bankId,payload){
   if(type==='createReadSession'){
     const session=await createPrivateBankReadSession(bankId);
@@ -57,7 +61,7 @@ async function handle(type,bankId,payload){
     const byId=new Map(Object.values(bank).flat().map(q=>[q.id,q]));
     if(!byId.size)throw new Error('题库内容为空');
     const summary=makeSummary(bankId,subject,bank);
-    banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary});
+    banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary,similarGroups:null});
     return summary;
   }
   if(type==='dispose'){
@@ -67,6 +71,7 @@ async function handle(type,bankId,payload){
       for(const rows of Object.values(existing.bank))if(Array.isArray(rows))rows.length=0;
       existing.byId.clear();
       existing.all.length=0;
+      existing.similarGroups=null;
       banks.delete(bankId);
     }
     return true;
@@ -84,6 +89,11 @@ async function handle(type,bankId,payload){
     return matchPrivateBankQuestions(all,payload.questions);
   }
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
+  if(type==='similarGroups')return getSimilarGroups(entry);
+  if(type==='similarGroup'){
+    const group=getSimilarGroups(entry).find(ids=>ids.includes(payload.questionId))||[];
+    return group.filter(id=>id!==payload.questionId).map(id=>reference(entry.byId.get(id))).filter(Boolean);
+  }
   if(type==='selectQuiz'){
     let source=all;
     const config=payload.config||{};
@@ -97,7 +107,9 @@ async function handle(type,bankId,payload){
     else if(config.filter==='mastered')source=source.filter(q=>q.masteryEligible!==false&&mastered.has(q.id));
     const selected=shuffled(source);
     const limit=config.count==='all'?selected.length:Math.max(0,Number(config.count)||0);
-    return selected.slice(0,limit).map(reference);
+    const picked=selected.slice(0,limit);
+    const ordered=config.mode==='memorize'?orderQuestionsBySimilarity(picked):picked;
+    return ordered.map(reference);
   }
   if(type==='selectByIds'){
     const ids=new Set(Array.isArray(payload.ids)?payload.ids:[]);

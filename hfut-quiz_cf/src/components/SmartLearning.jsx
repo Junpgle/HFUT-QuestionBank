@@ -40,6 +40,7 @@ import {QuestionCorrection} from './QuestionCorrection.jsx';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
 import {QuestionCompare} from './QuestionCompare';
+import {orderedSimilarQuestionGroups,orderIdsBySimilarGroups} from '../utils/questionSearch.js';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
@@ -127,14 +128,35 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
   const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
+  const [privateSimilarGroups,setPrivateSimilarGroups]=useState(null);
+  const localSimilarGroups=useMemo(()=>privateBankProvider?[]:orderedSimilarQuestionGroups(all).map(group=>group.map(index=>all[index]?.id).filter(Boolean)),[all,privateBankProvider]);
+  useEffect(()=>{
+    if(!privateBankProvider){setPrivateSimilarGroups(null);return;}
+    let active=true;setPrivateSimilarGroups(null);
+    if(typeof privateBankProvider.similarGroups!=='function'){setPrivateSimilarGroups([]);return ()=>{active=false;};}
+    privateBankProvider.similarGroups().then(groups=>{if(active)setPrivateSimilarGroups(Array.isArray(groups)?groups:[]);}).catch(()=>{if(active)setPrivateSimilarGroups([]);});
+    return ()=>{active=false;};
+  },[privateBankProvider,subject]);
+  const similarGroups=privateBankProvider?(privateSimilarGroups||[]):localSimilarGroups;
+  const similarGroupById=useMemo(()=>{
+    const result=new Map();
+    for(const group of similarGroups)if(Array.isArray(group)&&group.length>1)for(const id of group)result.set(id,group[0]);
+    return result;
+  },[similarGroups]);
+  const similarGroupIdsById=useMemo(()=>{
+    const result=new Map();
+    for(const group of similarGroups)if(Array.isArray(group)&&group.length>1)for(const id of group)result.set(id,group);
+    return result;
+  },[similarGroups]);
+  const orderedIds=useMemo(()=>orderIdsBySimilarGroups(ids,similarGroups),[ids,similarGroups]);
   const publicExam=trialMode?{date:localDay(now)}:publicExamWindow(subject,now);
   const cramQuestions=useMemo(()=>eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),[all,state.plan?.scope,exclusions]);
   const studyDay=localDay(now);
   const extra=extraDay===studyDay;
   const plan=state.plan?dailyPlan(ids,state.cards,state.plan,now):null;
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
-  const todayIds=useMemo(()=>todayQuestionIds({ids,state,now,priorityIds:priority}),[ids,state,now,priority]);
-  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids,state,now,priorityIds:priority,extra:true}):todayIds,[extra,ids,state,now,priority,todayIds]);
+  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority}),[orderedIds,state,now,priority]);
+  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true}):todayIds,[extra,orderedIds,state,now,priority,todayIds]);
   const sessionDayRef=useRef(studyDay);
   useEffect(()=>{
     if(!active)return;
@@ -186,10 +208,10 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(active&&!task&&data&&!busy){
       const resume=draftRef.current||draft;
       if(validDraft(resume,ids,state.cards,state.plan)){setTask(resume.task);return;}
-      const next=chooseNext({ids,state,now,extra,priorityIds:priority});
+      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,preferredQuestionId:history[history.length-1]?.task?.id});
       if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
     }
-  },[active,task,data,busy,syncing,ids,state,now,extra,priority,draft,user,subject]);
+  },[active,task,data,busy,syncing,ids,orderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);
 
   const covered=ids.filter(id=>state.cards[id]).length;
   const pending=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review').length;
@@ -253,7 +275,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const sprint=Boolean(extraMode||resumeExtra);
     setInspectId(null);setShowLearnedGrid(false);
     sessionDayRef.current=studyDay;
-    const plannedIds=sprint?todayQuestionIds({ids,state,now,priorityIds:priority,extra:true}):todayIds;
+    const plannedIds=sprint?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true}):todayIds;
     setSessionQuestionIds([...new Set([...plannedIds,...(id?[id]:canResume?[draft.task.id]:[])])]);
     setExtraDay(sprint?studyDay:null);setActive(true);setHistory([]);setHistoryIndex(null);
     if(id){
@@ -299,6 +321,8 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const displayTask=inspectedQ?{id:inspectedQ.id,kind:inspectedEvent?.kind==='intro'?'intro':'recall'}:viewing?viewing.task:task;
     const displayQ=displayTask?(privateBankProvider?(privateDisplayQuestion?.id===displayTask.id?privateDisplayQuestion:null):(inspectedQ||viewing?.q||q)):null;
     const displayAnswer=inspectedQ?{}:viewing?viewing.answer:(draft?.answer||{});
+    const displaySimilarGroup=(similarGroupIdsById.get(displayTask?.id)||[]).filter(id=>ids.includes(id));
+    const similarGroupPosition=displaySimilarGroup.indexOf(displayTask?.id)+1;
     const isHistory=Boolean(inspectedQ||viewing);
     const returnCurrent=()=>{setInspectId(null);setHistoryIndex(null);};
     const canPrev=inspectedQ?history.length>0:historyIndex===null?history.length>0:historyIndex>0;
@@ -312,7 +336,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const learnedIds=ids.filter(id=>state.cards[id]&&!dailyIds.includes(id));
     const gridIds=showLearnedGrid?[...dailyIds,...learnedIds]:dailyIds;
     const questionGrid=gridIds.map(id=>({id,status:learningGridStatus(state.cards[id],state.plan,now),strength:state.cards[id]?.strengthCount||0,available:id===task?.id||recent.has(id)||Boolean(state.cards[id])}));
-    const earlyRecall=!task?chooseEarlyRecall({ids,state,now}):null;
+    const earlyRecall=!task?chooseEarlyRecall({ids:orderedIds,state,now}):null;
     const startEarlyRecall=()=>{
       if(locked||task||!earlyRecall||!state.plan)return;
       returnCurrent();
@@ -341,6 +365,8 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         onToggleFavorite={onToggleFavorite}
         chapterOptions={chapterOptions}
         task={displayTask}
+         similarGroupSize={displaySimilarGroup.length}
+         similarGroupPosition={similarGroupPosition}
         card={displayQ?state.cards[displayQ.id]:null}
         questionGrid={questionGrid}
         onSelectGrid={selectGrid}
@@ -876,7 +902,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
 function SmartLearningSession({
   subjectName,subjectShortName,onHome,navActions,
   compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
-  q,task,card,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
+  q,task,card,similarGroupSize=0,similarGroupPosition=0,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,onSkip,cram=null,sessionKey='',trialMode=false,onTrialUnlock,onTrialQuestion,
 }){
@@ -1031,6 +1057,8 @@ function SmartLearningSession({
                 key={questionMotionKey}
                 mobileFooter={mobileFooter}
                 q={q}
+                 similarGroupSize={similarGroupSize}
+                 similarGroupPosition={similarGroupPosition}
                 compareBank={compareBank}
                 onTrialUnlock={onTrialUnlock}
                 privateBankProvider={privateBankProvider}
@@ -1174,7 +1202,7 @@ function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false})
 
 function SmartLearningQuestion({
   mobileFooter,compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
-  q,task,card,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
+  q,task,card,similarGroupSize=0,similarGroupPosition=0,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onDone,onSkip,onTrialUnlock,
 }){
@@ -1364,7 +1392,10 @@ function SmartLearningQuestion({
 
   return (
     <>
-      {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-blue-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums" data-testid="cram-question-streak">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {cram?<div className="flex flex-wrap items-center gap-2 px-1 text-xs font-semibold text-slate-500 dark:text-slate-400" data-testid="cram-question-progress"><Zap size={14} className="text-blue-500"/><span>{isHistory?'突击回顾':relearning?'重新记忆':'无限突击 · 独立回忆'}</span><span>第 {cram.round} 轮</span><span className="ml-auto tabular-nums" data-testid="cram-question-streak">本题连续记得 {cram.question?.streak||0} 次</span></div>:<QuestionStageProgress card={card} now={now} isHistory={isHistory} historyPos={historyPos} relearning={relearning}/>}
+        {!cram&&similarGroupSize>1&&<span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-300" title="同组题会优先集中学习；每道题的记忆记录仍独立计算"><Layers size={13} aria-hidden="true"/>相似题组 {similarGroupPosition}/{similarGroupSize}</span>}
+      </div>
 
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(

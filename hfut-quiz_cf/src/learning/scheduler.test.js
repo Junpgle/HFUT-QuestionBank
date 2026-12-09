@@ -404,3 +404,16 @@ test('learning exclusions filter scope, question types and explicit IDs without 
  assert.deepEqual(eligibleLearningQuestions(bank,'one',{types:['fill'],ids:[]}).map(q=>q.id),['a','d']);
  assert.equal(bank.length,4);
 });
+
+
+test('smart learning prefers a same-group due question without changing independent cards',()=>{
+ const now=t+5*DAY;
+ const plan={exam:localDay(now+20*DAY),reserve:0,scope:'all',startDay:localDay(t)};
+ const card={phase:'review',lastReview:now-DAY,stability:.1,difficulty:5,due:now-DAY,reps:2};
+ const state={cards:{unrelated:{...card},related:{...card}},plan,step:8,lastId:'seed',todayCounts:{}};
+ const ids=['unrelated','related'];
+ assert.deepEqual(chooseNext({ids,state,now}),{id:'unrelated',kind:'review'});
+ const similarGroupById=new Map([['seed','peterson'],['related','peterson'],['unrelated','banker']]);
+ assert.deepEqual(chooseNext({ids,state,now,similarGroupById,preferredQuestionId:'seed'}),{id:'related',kind:'review'});
+ assert.notEqual(state.cards.related,state.cards.unrelated);
+});

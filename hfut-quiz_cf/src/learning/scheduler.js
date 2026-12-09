@@ -246,11 +246,13 @@ export function chooseEarlyRecall({ids,state,now}){
   }).sort((a,b)=>Number(!hasStrengthSpacing(state.cards[a],state.step,state.lastId,a,now))-Number(!hasStrengthSpacing(state.cards[b],state.step,state.lastId,b,now))||Number(a===state.lastId)-Number(b===state.lastId)||state.cards[a].due-state.cards[b].due);
   return eligible.length?{id:eligible[0],kind:state.cards[eligible[0]].pendingRelearn?'relearn':'recall'}:null;
 }
-export function chooseNext({ids,state,now,extra=false,priorityIds=[]}) {
+export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGroupById=null,preferredQuestionId=null}) {
   const {cards,plan,step,lastId}=state;
   if(!plan)return null;
   const p=dailyPlan(ids,cards,plan,now);
-  const relearn=ids.filter(id=>cards[id]?.pendingRelearn&&cards[id].phase!=='review'&&canRetryToday(cards[id],now)&&cards[id].due<=now).sort((a,b)=>cards[a].lastReview-cards[b].lastReview);
+  const preferredGroup=preferredQuestionId?similarGroupById?.get?.(preferredQuestionId):null;
+  const groupRank=id=>preferredGroup&&similarGroupById?.get?.(id)===preferredGroup?0:1;
+  const relearn=ids.filter(id=>cards[id]?.pendingRelearn&&cards[id].phase!=='review'&&canRetryToday(cards[id],now)&&cards[id].due<=now).sort((a,b)=>groupRank(a)-groupRank(b)||cards[a].lastReview-cards[b].lastReview);
   // Exclude immediate same-day repeats, not the last question from a previous day.
   const candidates=ids.filter(id=>id!==lastId||(cards[id]&&localDay(cards[id].relearnedAt||cards[id].lastReview||cards[id].firstSeen)!==localDay(now)));
   const short=candidates.filter(id=>{
@@ -262,10 +264,10 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[]}) {
     if(firstRecall(c))return c.eligibleStep<=step||c.due<=now;
     return c.due<=now&&hasStrengthSpacing(c,step,lastId,id,now)&&(c.eligibleStep<=step||localDay(c.relearnedAt||c.lastReview||c.firstSeen)!==localDay(now));
   });
-  short.sort((a,b)=>cards[a].due-cards[b].due);
-  const due=candidates.filter(id=>isReviewDue(cards[id],plan,now)).sort((a,b)=>recallProbability(cards[a],now)-recallProbability(cards[b],now));
+  short.sort((a,b)=>groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
+  const due=candidates.filter(id=>isReviewDue(cards[id],plan,now)).sort((a,b)=>recallProbability(cards[a],now)-recallProbability(cards[b],now)||groupRank(a)-groupRank(b));
   const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
-  const fresh=p.unseen.sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity))[0];
+  const fresh=p.unseen.sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity)||groupRank(a)-groupRank(b))[0];
   const allowNew=fresh&&(extra||p.remainingNew>0);
   if(short.length)return {id:short[0],kind:'recall'};
   // Mix backfilled relearning with recall instead of batching all old failures.
@@ -283,7 +285,7 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[]}) {
   const fallback=candidates.filter(id=>{
     const c=cards[id];
     return c&&!c.pendingRelearn&&c.phase!=='review'&&!firstRecall(c)&&c.due<=now&&canRetryToday(c,now)&&hasStrengthSpacing(c,step,lastId,id,now);
-  }).sort((a,b)=>cards[a].eligibleStep-cards[b].eligibleStep||cards[a].due-cards[b].due);
+  }).sort((a,b)=>cards[a].eligibleStep-cards[b].eligibleStep||groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
   if(fallback.length)return {id:fallback[0],kind:'recall'};
   // On a short queue, a different first-exposure card can be recalled early
   // after another task, rather than waiting out the full 30 seconds.

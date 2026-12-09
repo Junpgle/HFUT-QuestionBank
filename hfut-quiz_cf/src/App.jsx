@@ -48,7 +48,7 @@ import {Segmented} from './components/ui/Segmented.jsx';
 import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
 import {DashboardSearchPanel} from './components/DashboardSearchPanel';
 import {QuestionCompare} from './components/QuestionCompare';
-import {searchQuestionBank,wrongSelectionTexts} from './utils/questionSearch';
+import {searchQuestionBank,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
 import {ExamUpdateReminder} from './components/ExamUpdateReminder.jsx';
@@ -2735,7 +2735,8 @@ function App({active=true}) {
         else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());const limit=quizConfig.count==='all'?shuffled.length:Number(quizConfig.count);
-        setQuestions(shuffled.slice(0,limit));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
+        const selected=shuffled.slice(0,limit);
+         setQuestions(mode==='memorize'?orderQuestionsBySimilarity(selected):selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
     };
     const resumeLastSession = () => {
         const session = lastSession;

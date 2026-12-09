@@ -33,6 +33,12 @@ test('private bank client routes read, decrypt and question operations through a
   const question=await client.getQuestion('PRV-bank-a-Q1');
   assert.equal(question.operation,'getQuestion');
   assert.equal(worker.messages[2].payload.questionId,'PRV-bank-a-Q1');
+  const group=await client.similarGroup('PRV-bank-a-Q1');
+  assert.equal(group.operation,'similarGroup');
+  assert.equal(worker.messages[3].payload.questionId,'PRV-bank-a-Q1');
+  const groups=await client.similarGroups();
+  assert.equal(groups.operation,'similarGroups');
+  assert.equal(worker.messages[4].type,'similarGroups');
   client.dispose();
   assert.equal(worker.terminated,true);
 });
@@ -61,6 +67,11 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(worker,/session\.decrypt\(payload\.response\)/);
   assert.match(worker,/searchQuestionBank/);
   assert.match(worker,/groupSimilarQuestions/);
+  assert.match(worker,/if\(type==='similarGroups'\)return getSimilarGroups\(entry\)/);
+  assert.match(worker,/if\(type==='similarGroup'\)/);
+  assert.match(worker,/orderQuestionsBySimilarity\(picked\)/);
+  assert.match(client,/similarGroups:.*call\('similarGroups'\)/);
+  assert.match(client,/similarGroup:questionId=>call\('similarGroup'/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
   assert.match(app,/完整明文仅驻留独立 Worker/);
@@ -80,6 +91,11 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(browseHandler,/id:row\.q\.id/);
   assert.doesNotMatch(browseHandler,/question:q\.question|options:q\.options|explanation:q\.explanation/);
   assert.match(smart,/privateBankSummary\?\.questions/);
+  assert.match(smart,/privateBankProvider\.similarGroups\(\)/);
+  assert.match(smart,/orderIdsBySimilarGroups/);
+  assert.match(smart,/similarGroupSize/);
+  assert.match(compare,/privateBankProvider\.similarGroup\(current\.id\)/);
+  assert.match(compare,/异同点对比/);
   const searchHandler=worker.slice(worker.indexOf("if(type==='search')"),worker.indexOf("if(type==='related')"));
   const relatedHandler=worker.slice(worker.indexOf("if(type==='related')"),worker.indexOf("if(type==='browse')"));
   assert.match(searchHandler,/return results\.map\(reference\)/);

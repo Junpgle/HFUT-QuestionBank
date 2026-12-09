@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions,matchingOptions} from './questionSearch.js';
+import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions,matchingOptions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
 const bank=[
 {id:'1',question:'商代青铜器四羊方尊属于哪个时代？',options:['商代','周代铜器'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1,memoryKeywords:['四羊方尊','商代']},
 {id:'2',question:'四羊方尊是哪个时期的青铜礼器？',options:['商代','秦代'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1},
@@ -73,4 +73,27 @@ test('stored wrong option text takes precedence over letters after reordering',(
  const history=[{...base,id:'1',wrongOptionTexts:['李济']},{...base,id:'2',wrongOptionTexts:['吴金鼎']},{...base,id:'3',userAnswer:'A',questionTitle:'旧题干'}];
  assert.equal(recommendRelatedQuestions(a,[a,b],5,{attemptHistory:history})[0].historicalCount,1);
  assert.equal(recommendRelatedQuestions(a,[a,b],5,{attemptHistory:[]})[0].historicalCount,0);
+});
+
+
+test('study grouping clusters the same knowledge point while keeping unrelated questions apart',()=>{
+ const bank=[
+  {id:'peterson-a',question:'Peterson 算法中 flag 数组如何使用？',options:['标记进入临界区','标记退出临界区'],rawAnswer:[0],type:'single',category:'进程同步',memoryKeywords:['Peterson算法','临界区','flag数组']},
+  {id:'banker',question:'银行家算法如何避免死锁？',options:['安全性算法','资源分配图'],rawAnswer:[0],type:'single',category:'死锁',memoryKeywords:['银行家算法','死锁避免']},
+  {id:'peterson-b',question:'两个进程采用 Peterson 方案时，怎样声明进入临界区？',options:['设置自己的标志','释放资源'],rawAnswer:[0],type:'single',category:'进程同步',memoryKeywords:['Peterson算法','临界区','flag数组']}
+ ];
+ const groups=orderedSimilarQuestionGroups(bank);
+ assert.deepEqual(groups.find(group=>group.length>1),[0,2]);
+ assert.deepEqual(orderQuestionsBySimilarity(bank).map(q=>q.id),['peterson-a','peterson-b','banker']);
+});
+
+test('identical stems with different answers stay in one study group but retain independent source records',()=>{
+ const first={id:'same-a',question:'Peterson 算法的核心作用是什么？',options:['实现互斥','避免死锁'],rawAnswer:[0],type:'single'};
+ const second={id:'same-b',question:'Peterson 算法的核心作用是什么？',options:['实现互斥','避免死锁'],rawAnswer:[1],type:'single'};
+ const other={id:'other',question:'函数 f(x)=x² 在 x=3 处的导数是多少？',options:['6','3'],rawAnswer:[0],type:'single'};
+ const ordered=orderQuestionsBySimilarity([other,first,second]);
+ assert.deepEqual(ordered.map(q=>q.id),['other','same-a','same-b']);
+ assert.deepEqual(ordered[1].rawAnswer,[0]);
+ assert.deepEqual(ordered[2].rawAnswer,[1]);
+ assert.notEqual(ordered[1],ordered[2]);
 });

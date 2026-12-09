@@ -398,13 +398,13 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const buildInviteShareText=()=>{
     if(!newCode||!manageBank)return '';
     const params=new URLSearchParams();
-    const bankName=String(manageBank.name||'私有题库').replace(/\\s+/g,' ').trim().slice(0,100);
-    const category=String(manageBank.category||'其他').replace(/\\s+/g,' ').trim().slice(0,60);
+    const bankName=String(manageBank.name||'私有题库').replace(/\s+/g,' ').trim().slice(0,100);
+    const category=String(manageBank.category||'其他').replace(/\s+/g,' ').trim().slice(0,60);
     params.set('qbank-invite',newCode);
     params.set('qbank-name',bankName);
     params.set('qbank-category',category);
     params.set('qbank-count',String(Math.max(0,Number(manageBank.questionCount)||0)));
-    const description=String(manageBank.description||'').replace(/\\s+/g,' ').trim().slice(0,180);
+    const description=String(manageBank.description||'').replace(/\s+/g,' ').trim().slice(0,180);
     if(description)params.set('qbank-description',description);
     const inviteUrl=new URL(window.location.href);
     const routeFragment=inviteUrl.hash.replace(/^#/,'');

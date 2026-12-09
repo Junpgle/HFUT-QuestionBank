@@ -5092,7 +5092,7 @@ function App({active=true}) {
         <PrivateBankInvitePrompt
             currentUser={currentUser}
             loginOpen={!currentUser&&showLoginScreen}
-            showClipboardButton={!active||inSquare||(currentMode==='dashboard'&&!showLoginScreen)}
+            showClipboardButton={!showLoginScreen&&(!active||inSquare||currentMode==='dashboard')}
             onRequireLogin={()=>{
                 if(!active)navigate('/?login=1');
                 else setShowLoginScreen(true);

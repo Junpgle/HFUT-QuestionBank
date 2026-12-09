@@ -31,7 +31,17 @@ function parseInviteText(value){
 function readInviteFromLocation(){
   try{
     const url=new URL(window.location.href);
-    const params=new URLSearchParams(url.hash.replace(/^#/,''));
+    // Qbank uses createHashRouter: route path and its search string both live
+    // inside the URL fragment. Keep the route path while consuming invite data.
+    const routeFragment=url.hash.replace(/^#/,'');
+    const queryIndex=routeFragment.indexOf('?');
+    const routePath=queryIndex>=0
+      ?routeFragment.slice(0,queryIndex)
+      :(routeFragment.startsWith('/')?routeFragment:'');
+    const fragmentQuery=queryIndex>=0
+      ?routeFragment.slice(queryIndex+1)
+      :(!routePath?routeFragment:'');
+    const params=new URLSearchParams(fragmentQuery);
     const code=normalizeInviteCode(
       params.get('qbank-invite')||
       params.get('invite')||
@@ -48,7 +58,10 @@ function readInviteFromLocation(){
     };
     ['qbank-invite','invite','qbank-name','qbank-category','qbank-description','qbank-count'].forEach(key=>params.delete(key));
     ['qbank-invite','invite','qbank-name','qbank-category','qbank-description','qbank-count'].forEach(key=>url.searchParams.delete(key));
-    url.hash=params.toString();
+    const remaining=params.toString();
+    url.hash=routePath
+      ?routePath+(remaining?'?'+remaining:'')
+      :(remaining?'?'+remaining:'/');
     window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
     return invite;
   }catch{return null;}

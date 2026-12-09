@@ -128,7 +128,8 @@ export function groupSimilarQuestions(questions){
   const docs=questions.map((q,index)=>{
     const stem=terms(q.question),features=new Set([...stem,...core(q)]);
     const exact=norm(q.question).replace(/[\s\p{P}]/gu,'');
-    return {index,stem,features,exact,answers:new Set(answerTexts(q).map(norm).filter(specific)),wrong:new Set(distractors(q))};
+    const knowledge=new Set(keywords(q).filter(specific));
+    return {index,stem,features,exact,knowledge,category:norm(q.category),answers:new Set(answerTexts(q).map(norm).filter(specific)),wrong:new Set(distractors(q))};
   });
   const postings=new Map(),exactPostings=new Map();
   for(const d of docs){
@@ -146,6 +147,12 @@ export function groupSimilarQuestions(questions){
     const cosine=overlap/Math.sqrt(a.mass*b.mass);
     const sameAnswer=[...a.answers].some(t=>b.answers.has(t));
     const cross=[...a.answers].some(t=>b.wrong.has(t))||[...b.answers].some(t=>a.wrong.has(t));
+    const sharedKnowledge=[...a.knowledge].filter(t=>b.knowledge.has(t)).length;
+    const sameCategory=Boolean(a.category&&a.category===b.category);
+    // Curated memory keywords can connect differently worded questions from the same
+    // knowledge point. Require multiple shared keywords, or one plus strong stem overlap.
+    if(sharedKnowledge>=2&&(sameCategory||stemShared>=1))return 0.5+Math.min(0.08,(sharedKnowledge-2)*0.02);
+    if(sharedKnowledge>=1&&sameCategory&&stemShared>=2)return 0.48;
     if(stemShared<2||stemMass<3)return 0;
     if(cosine>=0.46)return cosine+(sameAnswer||cross?0.08:0);
     if(cosine>=0.30&&(sameAnswer||cross))return cosine+0.08;
@@ -174,4 +181,25 @@ export function groupSimilarQuestions(questions){
     else singles.push(a.index);
   }
   return [...groups,...singles.map(i=>[i])];
+}
+
+export function orderedSimilarQuestionGroups(questions){
+  return groupSimilarQuestions(questions).sort((a,b)=>(a[0]??Infinity)-(b[0]??Infinity));
+}
+
+// Reorder only a study-session copy; source-bank order and stable question IDs remain untouched.
+export function orderQuestionsBySimilarity(questions){
+  const rows=Array.isArray(questions)?questions:[];
+  return orderedSimilarQuestionGroups(rows).flatMap(group=>group.map(index=>rows[index]).filter(Boolean));
+}
+
+export function orderIdsBySimilarGroups(ids,groups){
+  const allowed=new Set(ids),seen=new Set(),ordered=[];
+  for(const group of Array.isArray(groups)?groups:[]){
+    for(const id of Array.isArray(group)?group:[]){
+      if(allowed.has(id)&&!seen.has(id)){ordered.push(id);seen.add(id);}
+    }
+  }
+  for(const id of ids)if(!seen.has(id)){ordered.push(id);seen.add(id);}
+  return ordered;
 }

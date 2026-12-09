@@ -50,8 +50,8 @@ function Preview({question,label,privateMode=false}){
   </article>;
 }
 
-function ComparisonSummary({current,other}){
-  const compact=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[\\s\\p{P}\\p{S}]/gu,'');
+function ComparisonSummary({current,other,privateMode=false}){
+  const compact=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
   const sameStem=compact(current.question)===compact(other.question);
   const currentAnswers=answerTexts(current).map(compact).filter(Boolean).sort();
   const otherAnswers=answerTexts(other).map(compact).filter(Boolean).sort();
@@ -63,7 +63,7 @@ function ComparisonSummary({current,other}){
   const sharedKeywords=[...new Set((current.memoryKeywords||[]).filter(value=>otherKeywords.has(compact(value))))].slice(0,4);
   const similarities=[sameType?'题型相同（'+getQuestionTypeLabel(current.type)+'）':null,sameCategory?'所属章节相同（'+current.category+'）':null,sharedKeywords.length?'共同考点：'+sharedKeywords.join('、'):null].filter(Boolean);
   const differences=[sameStem?'题干基本一致':'题干表述不同',sameType?null:'题型不同',sameCategory||!current.category||!other.category?null:'所属章节不同',answerComparable?(sameAnswers?'标准答案一致':'标准答案不同，必须分别记忆'):'暂不能自动判断答案是否一致'].filter(Boolean);
-  return <section className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-sm dark:border-blue-900/50 dark:bg-blue-950/20">
+  return <section onCopy={privateMode?blockPrivateQuestionCopy:undefined} className={"rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-sm dark:border-blue-900/50 dark:bg-blue-950/20 "+(privateMode?"select-none":"")}>
     <div className="font-bold text-blue-800 dark:text-blue-200">异同点对比</div>
     <p className="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-300"><strong>相同点：</strong>{similarities.length?similarities.join('；'):'系统识别为相关题目，建议结合题干与解析核对共同考点。'}</p>
     <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300"><strong>差异：</strong>{differences.join('；')}。</p>
@@ -123,7 +123,7 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
     <div className="p-4 md:p-6">
       {detail?(
         <div key={detail.id} className="animate-enter space-y-4">
-          {detail.id!==current.id&&<ComparisonSummary current={current} other={detail}/>}
+          {detail.id!==current.id&&<ComparisonSummary current={current} other={detail} privateMode={!!privateBankProvider}/>}
           <div className={detail.id===current.id?'grid gap-4':'grid md:grid-cols-2 gap-4'}>
             <Preview privateMode={!!privateBankProvider} question={current} label="当前题目"/>
             {detail.id!==current.id&&<Preview privateMode={!!privateBankProvider} question={detail} label="对比题目"/>}
@@ -132,7 +132,7 @@ function CompareDialog({current,bank,privateBankProvider,chapterOptions,brushedI
       ):<>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">仅查看，不改变当前作答或学习进度。</p>
         <section className="mb-5 space-y-2" aria-label="同组相似题">
-          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">同组学习</h3><span className="text-xs text-slate-400">{groupQuestions.length+1} 题</span></div>
+          <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold text-sm">同组学习</h3><span className="text-xs text-slate-400">{groupQuestions.length?groupQuestions.length+1+' 题':'暂无分组'}</span></div>
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">这些题目会在背题和智能学习中优先集中安排。点击任意题目，可并排核对题干、标准答案与解析。</p>
           {groupQuestions.length?groupQuestions.map(question=><RelatedSuggestion key={question.id} suggestion={{question,reason:'同组相似题 · 点击并排对比'}} provider={privateBankProvider} scrollRef={ref} onOpen={setDetail}/>):<p className="rounded-xl border border-dashed border-slate-200 px-3 py-3 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">当前题目没有检测到达到聚类阈值的同组题。</p>}
           {onTrialUnlock&&!groupQuestions.length&&<PrivateBankUnlockGate label="解锁全部题库，查看完整相似题组" onUnlock={()=>{close(onClose);onTrialUnlock({mode:'related',questionId:current.id});}}/>}

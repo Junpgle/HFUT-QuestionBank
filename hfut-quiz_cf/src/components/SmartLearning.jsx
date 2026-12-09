@@ -364,6 +364,8 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         onToggleFavorite={onToggleFavorite}
         chapterOptions={chapterOptions}
         task={displayTask}
+         similarGroupSize={displaySimilarGroup.length}
+         similarGroupPosition={similarGroupPosition}
         card={displayQ?state.cards[displayQ.id]:null}
         questionGrid={questionGrid}
         onSelectGrid={selectGrid}
@@ -1054,6 +1056,8 @@ function SmartLearningSession({
                 key={questionMotionKey}
                 mobileFooter={mobileFooter}
                 q={q}
+                 similarGroupSize={similarGroupSize}
+                 similarGroupPosition={similarGroupPosition}
                 compareBank={compareBank}
                 onTrialUnlock={onTrialUnlock}
                 privateBankProvider={privateBankProvider}

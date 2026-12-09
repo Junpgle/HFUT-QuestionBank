@@ -61,6 +61,7 @@ import SmartLearning from './components/SmartLearning';
 import {QuestionBankBrowse} from './components/QuestionBankBrowse';
 import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.jsx';
 import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
+import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
 import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
@@ -5088,6 +5089,12 @@ function App({active=true}) {
                 setShowUpdateModal(false);
             }}
         />
+        {active&&<PrivateBankInvitePrompt
+            currentUser={currentUser}
+            loginOpen={!currentUser&&showLoginScreen}
+            onRequireLogin={()=>setShowLoginScreen(true)}
+            onUnlockPrivateBank={addPrivateSubject}
+        />}
         </>
     );
 }

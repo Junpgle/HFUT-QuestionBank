@@ -105,13 +105,13 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           prepared.payload.questions,
           matches
         );
-        const existingIds=new Set(oldSummary.questionIds),assignedIds=new Set(),claimedOldIds=new Set(),oldToNextId=new Map();
+        const existingIds=new Set(oldSummary.questionIds),reservedIds=new Set([...oldSummary.questionIds,...(oldSummary.questionAliases||[]).map(alias=>alias.fromId)]),assignedIds=new Set(),claimedOldIds=new Set(),oldToNextId=new Map();
         const createFreshId=()=>{
           for(let attempt=0;attempt<20;attempt++){
             const random=crypto.getRandomValues(new Uint32Array(2));
             const suffix=((BigInt(random[0])<<32n)|BigInt(random[1])).toString();
             const id='PRV-'+bankId+'-Q'+suffix;
-            if(!existingIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
+            if(!reservedIds.has(id)&&!assignedIds.has(id)){assignedIds.add(id);return id;}
           }
           throw new Error('无法生成新的题目编号，请稍后重试');
         };

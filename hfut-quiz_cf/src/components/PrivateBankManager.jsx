@@ -398,11 +398,13 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const buildInviteShareText=()=>{
     if(!newCode||!manageBank)return '';
     const params=new URLSearchParams();
+    const bankName=String(manageBank.name||'私有题库').replace(/\\s+/g,' ').trim().slice(0,100);
+    const category=String(manageBank.category||'其他').replace(/\\s+/g,' ').trim().slice(0,60);
     params.set('qbank-invite',newCode);
-    params.set('qbank-name',String(manageBank.name||'私有题库').slice(0,100));
-    params.set('qbank-category',String(manageBank.category||'其他').slice(0,60));
+    params.set('qbank-name',bankName);
+    params.set('qbank-category',category);
     params.set('qbank-count',String(Math.max(0,Number(manageBank.questionCount)||0)));
-    const description=String(manageBank.description||'').trim().slice(0,180);
+    const description=String(manageBank.description||'').replace(/\\s+/g,' ').trim().slice(0,180);
     if(description)params.set('qbank-description',description);
     const inviteUrl=new URL(window.location.href);
     const routeFragment=inviteUrl.hash.replace(/^#/,'');
@@ -418,8 +420,8 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       '面向合肥工业大学课程学习的题库平台，支持练习、智能学习、相似题对比与错题复习。',
       '',
       '你收到了一份私有题库邀请：',
-      '题库：'+String(manageBank.name||'私有题库'),
-      '分类：'+String(manageBank.category||'其他'),
+      '题库：'+bankName,
+      '分类：'+category,
       '题量：'+String(Math.max(0,Number(manageBank.questionCount)||0))+' 道',
       description?'简介：'+description:'',
       '邀请码：'+newCode,

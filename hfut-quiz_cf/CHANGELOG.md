@@ -1,5 +1,21 @@
 # Changelog
 
+## 6.3.0 (2026-12-09)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 背题模式与智能学习集中学习相似题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/233
+* feat(donation): 新增微信与支付宝自愿赞助入口 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/235
+* feat: 私有题库邀请码智能分享与自动识别 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/238
+### 问题修复
+* fix(private-bank): merge duplicate questions and preserve progress by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/236
+* fix(private-bank): prevent duplicate update submissions on 409 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/237
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.2.2...v6.3.0
+
 ## 6.2.2 (2026-12-08)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

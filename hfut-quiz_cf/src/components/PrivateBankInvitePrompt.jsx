@@ -214,7 +214,7 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
         </div>
       </section>
     </div>}
-    {!open&&<div className="fixed bottom-24 right-3 z-[70] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:bottom-5 sm:right-5">
+    {!open&&<div className="fixed bottom-24 left-3 z-[70] flex max-w-[calc(100vw-1.5rem)] flex-col items-start gap-2 sm:bottom-5 sm:left-5">
       {clipboardMessage&&<p role="status" className="max-w-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{clipboardMessage}</p>}
       {feedback&&<p role="status" className="max-w-xs rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs leading-relaxed text-emerald-700 shadow-lg dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300">{feedback}</p>}
       <button type="button" onClick={checkClipboard} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg backdrop-blur transition hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-300 dark:hover:text-indigo-300">

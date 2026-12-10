@@ -41,7 +41,9 @@ test('fresh persisted metrics skip read-only fetches across remounts; forced ref
    readSiteMetrics:async()=>{reads++;return {...initial,pageViews:9,totalPageViews:21};},
    recordSiteVisit:async()=>{throw Error('read-only refresh must not record a visit');}
   };
-  const cached=await loadSiteMetrics(api,{readOnly:true});
+  const cachedResult=loadSiteMetrics(api,{readOnly:true});
+  assert.equal(typeof cachedResult?.then,'function','loadSiteMetrics must always return a Promise');
+  const cached=await cachedResult;
   assert.equal(reads,0);
   assert.equal(cached.cached,true);
   assert.equal(cached.totalPageViews,20);

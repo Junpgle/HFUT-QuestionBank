@@ -735,7 +735,6 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     min-width: 0;
     gap: .5rem;
     padding: var(--qbank-nav-inset);
-    padding-inline: .625rem;
 }
 .app-nav-tools {
     flex: 0 1 auto;

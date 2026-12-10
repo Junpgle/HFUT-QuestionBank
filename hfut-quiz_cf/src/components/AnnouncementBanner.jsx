@@ -1,4 +1,5 @@
 import { AlertTriangle, Info } from 'lucide-react';
+import { AnnouncementMarkdown } from './AnnouncementMarkdown.jsx';
 
 const tones = {
   info: {
@@ -32,7 +33,6 @@ export function AnnouncementBanner({ announcement, children }) {
   const tone = tones[announcement.level] || tones.warning;
   const Icon = announcement.level === 'info' ? Info : AlertTriangle;
   const titleId = 'qbank-announcement-' + String(announcement.id || 'item').replace(/[^a-zA-Z0-9_-]/g, '-') + '-title';
-  const paragraphs = String(announcement.content || '').split(/\n\s*\n/).map(value => value.trim()).filter(Boolean);
 
   return (
     <section aria-labelledby={titleId} className={'lg:col-span-12 rounded-2xl border p-4 sm:p-5 ' + tone.frame}>
@@ -45,21 +45,21 @@ export function AnnouncementBanner({ announcement, children }) {
             <h2 id={titleId} className={'text-sm sm:text-base font-bold ' + tone.title}>{announcement.title}</h2>
             {announcement.dateLabel && <span className={'text-xs ' + tone.subtle}>{announcement.dateLabel}</span>}
           </div>
-          {paragraphs.map((paragraph, index) => (
-            <p key={index} className={'text-sm leading-relaxed ' + tone.body}>{paragraph}</p>
-          ))}
+          <AnnouncementMarkdown content={announcement.content} className={'text-sm leading-relaxed ' + tone.body}/>
           {announcement.emphasis && (
-            <p className={'rounded-xl px-4 py-3 text-sm font-semibold leading-relaxed ' + tone.emphasis}>{announcement.emphasis}</p>
+            <div className={'rounded-xl px-4 py-3 text-sm font-semibold leading-relaxed ' + tone.emphasis}>
+              <AnnouncementMarkdown content={announcement.emphasis}/>
+            </div>
           )}
           {(announcement.footerText || announcement.footerLinkText) && (
-            <p className={'text-xs leading-relaxed ' + tone.subtle}>
-              {announcement.footerText}{announcement.footerText && announcement.footerLinkText ? ' ' : ''}
+            <div className={'text-xs leading-relaxed ' + tone.subtle}>
+              {announcement.footerText && <AnnouncementMarkdown content={announcement.footerText}/>}
               {announcement.footerLinkText && announcement.footerLinkUrl && (
                 <a href={announcement.footerLinkUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   {announcement.footerLinkText}
                 </a>
               )}
-            </p>
+            </div>
           )}
           {children}
         </div>

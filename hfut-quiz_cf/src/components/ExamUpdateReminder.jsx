@@ -32,13 +32,15 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
     if (dontShowAgain && announcement?.rememberDismissal !== false) markAnnouncementDismissed(announcement);
     onClose?.();
   };
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
   useEffect(() => {
     setDontShowAgain(false);
   }, [announcement?.id]);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = event => {
-      if (event.key === 'Escape') { event.preventDefault(); finish(); }
+      if (event.key === 'Escape') { event.preventDefault(); finishRef.current(); }
     };
     window.addEventListener('keydown', onKey);
     panelRef.current?.focus();

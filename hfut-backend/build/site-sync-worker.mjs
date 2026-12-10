@@ -5,11 +5,20 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
 };
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -308,6 +317,17 @@ var init_perf_hooks = __esm({
 var init_performance2 = __esm({
   "node_modules/@cloudflare/unenv-preset/dist/runtime/polyfill/performance.mjs"() {
     init_perf_hooks();
+    if (!("__unenv__" in performance)) {
+      const proto = Performance.prototype;
+      for (const key of Object.getOwnPropertyNames(proto)) {
+        if (key !== "constructor" && !(key in performance)) {
+          const desc = Object.getOwnPropertyDescriptor(proto, key);
+          if (desc) {
+            Object.defineProperty(performance, key, desc);
+          }
+        }
+      }
+    }
     globalThis.performance = performance;
     globalThis.Performance = Performance;
     globalThis.PerformanceEntry = PerformanceEntry;
@@ -693,7 +713,7 @@ var init_process = __esm({
 });
 
 // node_modules/@cloudflare/unenv-preset/dist/runtime/node/process.mjs
-var globalProcess, getBuiltinModule, workerdProcess, isWorkerdProcessV2, unenvProcess, exit, features, platform, env, hrtime3, nextTick, _channel, _disconnect, _events, _eventsCount, _handleQueue, _maxListeners, _pendingMessage, _send, assert, disconnect, mainModule, _debugEnd, _debugProcess, _exiting, _fatalException, _getActiveHandles, _getActiveRequests, _kill, _linkedBinding, _preload_modules, _rawDebug, _startProfilerIdleNotifier, _stopProfilerIdleNotifier, _tickCallback, abort, addListener, allowedNodeEnvironmentFlags, arch, argv, argv0, availableMemory, binding, channel, chdir, config, connected, constrainedMemory, cpuUsage, cwd, debugPort, dlopen, domain, emit, emitWarning, eventNames, execArgv, execPath, exitCode, finalization, getActiveResourcesInfo, getegid, geteuid, getgid, getgroups, getMaxListeners, getuid, hasUncaughtExceptionCaptureCallback, initgroups, kill, listenerCount, listeners, loadEnvFile, memoryUsage, moduleLoadList, off, on, once, openStdin, permission, pid, ppid, prependListener, prependOnceListener, rawListeners, reallyExit, ref, release, removeAllListeners, removeListener, report, resourceUsage, send, setegid, seteuid, setgid, setgroups, setMaxListeners, setSourceMapsEnabled, setuid, setUncaughtExceptionCaptureCallback, sourceMapsEnabled, stderr, stdin, stdout, throwDeprecation, title, traceDeprecation, umask, unref, uptime, version, versions, _process, process_default;
+var globalProcess, getBuiltinModule, workerdProcess, unenvProcess, exit, features, platform, _channel, _debugEnd, _debugProcess, _disconnect, _events, _eventsCount, _exiting, _fatalException, _getActiveHandles, _getActiveRequests, _handleQueue, _kill, _linkedBinding, _maxListeners, _pendingMessage, _preload_modules, _rawDebug, _send, _startProfilerIdleNotifier, _stopProfilerIdleNotifier, _tickCallback, abort, addListener, allowedNodeEnvironmentFlags, arch, argv, argv0, assert, availableMemory, binding, channel, chdir, config, connected, constrainedMemory, cpuUsage, cwd, debugPort, disconnect, dlopen, domain, emit, emitWarning, env, eventNames, execArgv, execPath, exitCode, finalization, getActiveResourcesInfo, getegid, geteuid, getgid, getgroups, getMaxListeners, getuid, hasUncaughtExceptionCaptureCallback, hrtime3, initgroups, kill, listenerCount, listeners, loadEnvFile, mainModule, memoryUsage, moduleLoadList, nextTick, off, on, once, openStdin, permission, pid, ppid, prependListener, prependOnceListener, rawListeners, reallyExit, ref, release, removeAllListeners, removeListener, report, resourceUsage, send, setegid, seteuid, setgid, setgroups, setMaxListeners, setSourceMapsEnabled, setuid, setUncaughtExceptionCaptureCallback, sourceMapsEnabled, stderr, stdin, stdout, throwDeprecation, title, traceDeprecation, umask, unref, uptime, version, versions, _process, process_default;
 var init_process2 = __esm({
   "node_modules/@cloudflare/unenv-preset/dist/runtime/node/process.mjs"() {
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -703,106 +723,44 @@ var init_process2 = __esm({
     globalProcess = globalThis["process"];
     getBuiltinModule = globalProcess.getBuiltinModule;
     workerdProcess = getBuiltinModule("node:process");
-    isWorkerdProcessV2 = globalThis.Cloudflare.compatibilityFlags.enable_nodejs_process_v2;
     unenvProcess = new Process({
       env: globalProcess.env,
-      // `hrtime` is only available from workerd process v2
-      hrtime: isWorkerdProcessV2 ? workerdProcess.hrtime : hrtime,
+      hrtime,
       // `nextTick` is available from workerd process v1
       nextTick: workerdProcess.nextTick
     });
     ({ exit, features, platform } = workerdProcess);
     ({
-      env: (
-        // Always implemented by workerd
-        env
-      ),
-      hrtime: (
-        // Only implemented in workerd v2
-        hrtime3
-      ),
-      nextTick: (
-        // Always implemented by workerd
-        nextTick
-      )
-    } = unenvProcess);
-    ({
       _channel,
+      _debugEnd,
+      _debugProcess,
       _disconnect,
       _events,
       _eventsCount,
+      _exiting,
+      _fatalException,
+      _getActiveHandles,
+      _getActiveRequests,
       _handleQueue,
+      _kill,
+      _linkedBinding,
       _maxListeners,
       _pendingMessage,
+      _preload_modules,
+      _rawDebug,
       _send,
-      assert,
-      disconnect,
-      mainModule
-    } = unenvProcess);
-    ({
-      _debugEnd: (
-        // @ts-expect-error `_debugEnd` is missing typings
-        _debugEnd
-      ),
-      _debugProcess: (
-        // @ts-expect-error `_debugProcess` is missing typings
-        _debugProcess
-      ),
-      _exiting: (
-        // @ts-expect-error `_exiting` is missing typings
-        _exiting
-      ),
-      _fatalException: (
-        // @ts-expect-error `_fatalException` is missing typings
-        _fatalException
-      ),
-      _getActiveHandles: (
-        // @ts-expect-error `_getActiveHandles` is missing typings
-        _getActiveHandles
-      ),
-      _getActiveRequests: (
-        // @ts-expect-error `_getActiveRequests` is missing typings
-        _getActiveRequests
-      ),
-      _kill: (
-        // @ts-expect-error `_kill` is missing typings
-        _kill
-      ),
-      _linkedBinding: (
-        // @ts-expect-error `_linkedBinding` is missing typings
-        _linkedBinding
-      ),
-      _preload_modules: (
-        // @ts-expect-error `_preload_modules` is missing typings
-        _preload_modules
-      ),
-      _rawDebug: (
-        // @ts-expect-error `_rawDebug` is missing typings
-        _rawDebug
-      ),
-      _startProfilerIdleNotifier: (
-        // @ts-expect-error `_startProfilerIdleNotifier` is missing typings
-        _startProfilerIdleNotifier
-      ),
-      _stopProfilerIdleNotifier: (
-        // @ts-expect-error `_stopProfilerIdleNotifier` is missing typings
-        _stopProfilerIdleNotifier
-      ),
-      _tickCallback: (
-        // @ts-expect-error `_tickCallback` is missing typings
-        _tickCallback
-      ),
+      _startProfilerIdleNotifier,
+      _stopProfilerIdleNotifier,
+      _tickCallback,
       abort,
       addListener,
       allowedNodeEnvironmentFlags,
       arch,
       argv,
       argv0,
+      assert,
       availableMemory,
-      binding: (
-        // @ts-expect-error `binding` is missing typings
-        binding
-      ),
+      binding,
       channel,
       chdir,
       config,
@@ -811,13 +769,12 @@ var init_process2 = __esm({
       cpuUsage,
       cwd,
       debugPort,
+      disconnect,
       dlopen,
-      domain: (
-        // @ts-expect-error `domain` is missing typings
-        domain
-      ),
+      domain,
       emit,
       emitWarning,
+      env,
       eventNames,
       execArgv,
       execPath,
@@ -831,36 +788,27 @@ var init_process2 = __esm({
       getMaxListeners,
       getuid,
       hasUncaughtExceptionCaptureCallback,
-      initgroups: (
-        // @ts-expect-error `initgroups` is missing typings
-        initgroups
-      ),
+      hrtime: hrtime3,
+      initgroups,
       kill,
       listenerCount,
       listeners,
       loadEnvFile,
+      mainModule,
       memoryUsage,
-      moduleLoadList: (
-        // @ts-expect-error `moduleLoadList` is missing typings
-        moduleLoadList
-      ),
+      moduleLoadList,
+      nextTick,
       off,
       on,
       once,
-      openStdin: (
-        // @ts-expect-error `openStdin` is missing typings
-        openStdin
-      ),
+      openStdin,
       permission,
       pid,
       ppid,
       prependListener,
       prependOnceListener,
       rawListeners,
-      reallyExit: (
-        // @ts-expect-error `reallyExit` is missing typings
-        reallyExit
-      ),
+      reallyExit,
       ref,
       release,
       removeAllListeners,
@@ -888,7 +836,7 @@ var init_process2 = __esm({
       uptime,
       version,
       versions
-    } = isWorkerdProcessV2 ? workerdProcess : unenvProcess);
+    } = unenvProcess);
     _process = {
       abort,
       addListener,
@@ -1241,18 +1189,18 @@ var require_sha256 = __commonJS({
     (function(root, factory) {
       var exports2 = {};
       factory(exports2);
-      var sha256 = exports2["default"];
+      var sha2563 = exports2["default"];
       for (var k in exports2) {
-        sha256[k] = exports2[k];
+        sha2563[k] = exports2[k];
       }
       if (typeof module === "object" && typeof module.exports === "object") {
-        module.exports = sha256;
+        module.exports = sha2563;
       } else if (typeof define === "function" && define.amd) {
         define(function() {
-          return sha256;
+          return sha2563;
         });
       } else {
-        root.sha256 = sha256;
+        root.sha256 = sha2563;
       }
     })(exports, function(exports2) {
       "use strict";
@@ -1674,14 +1622,14 @@ var require_timing_safe_equal = __commonJS({
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_performance2();
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.timingSafeEqual = timingSafeEqual;
+    exports.timingSafeEqual = timingSafeEqual2;
     function assert2(expr, msg = "") {
       if (!expr) {
         throw new Error(msg);
       }
     }
     __name(assert2, "assert");
-    function timingSafeEqual(a, b) {
+    function timingSafeEqual2(a, b) {
       if (a.byteLength !== b.byteLength) {
         return false;
       }
@@ -1701,7 +1649,7 @@ var require_timing_safe_equal = __commonJS({
       }
       return out === 0;
     }
-    __name(timingSafeEqual, "timingSafeEqual");
+    __name(timingSafeEqual2, "timingSafeEqual");
   }
 });
 
@@ -1714,7 +1662,7 @@ var require_dist = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.Webhook = exports.WebhookVerificationError = void 0;
     var base64 = require_base64();
-    var sha256 = require_sha256();
+    var sha2563 = require_sha256();
     var timing_safe_equal_1 = require_timing_safe_equal();
     var WEBHOOK_TOLERANCE_IN_SECONDS = 5 * 60;
     var ExtendableError = class _ExtendableError extends Error {
@@ -1780,13 +1728,13 @@ var require_dist = __commonJS({
         const computedSignature = this.sign(msgId, timestamp, payload);
         const expectedSignature = computedSignature.split(",")[1];
         const passedSignatures = msgSignature.split(" ");
-        const encoder = new globalThis.TextEncoder();
+        const encoder3 = new globalThis.TextEncoder();
         for (const versionedSignature of passedSignatures) {
           const [version3, signature] = versionedSignature.split(",");
           if (version3 !== "v1") {
             continue;
           }
-          if ((0, timing_safe_equal_1.timingSafeEqual)(encoder.encode(signature), encoder.encode(expectedSignature))) {
+          if ((0, timing_safe_equal_1.timingSafeEqual)(encoder3.encode(signature), encoder3.encode(expectedSignature))) {
             const payloadString = payload.toString();
             if (payloadString === "") {
               return void 0;
@@ -1807,10 +1755,10 @@ var require_dist = __commonJS({
         } else {
           throw new Error("Expected payload to be of type string or Buffer.");
         }
-        const encoder = new TextEncoder();
+        const encoder3 = new TextEncoder();
         const timestampNumber = Math.floor(timestamp.getTime() / 1e3);
-        const toSign = encoder.encode(`${msgId}.${timestampNumber}.${payload}`);
-        const expectedSignature = base64.encode(sha256.hmac(this.key, toSign));
+        const toSign = encoder3.encode(`${msgId}.${timestampNumber}.${payload}`);
+        const expectedSignature = base64.encode(sha2563.hmac(this.key, toSign));
         return `v1,${expectedSignature}`;
       }
       verifyTimestamp(timestampHeader) {
@@ -1837,45 +1785,4184 @@ var require_dist = __commonJS({
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 
+// src/contribution-rate-limit.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+import { isIP } from "node:net";
+var userPaths = /* @__PURE__ */ new Set(["/api/bank-contributions", "/api/bank-contributions/append", "/api/bank-contributions/cancel"]);
+function contributionRateScope(path, method) {
+  if (method === "OPTIONS") return null;
+  if (userPaths.has(path)) return "user";
+  if (path === "/api/bank-contribution-jobs") return "jobs";
+  return null;
+}
+__name(contributionRateScope, "contributionRateScope");
+async function checkLimit(c, binding2, key) {
+  try {
+    const limiter = c.env?.[binding2];
+    if (typeof limiter?.limit !== "function") throw Error("missing rate limit binding");
+    const result = await limiter.limit({ key });
+    if (typeof result?.success !== "boolean") throw Error("invalid rate limit response");
+    if (result.success) return null;
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", "60");
+    return c.json({ error: "\u9898\u5E93\u6295\u7A3F\u8BF7\u6C42\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7EA6 1 \u5206\u949F\u540E\u91CD\u8BD5\u3002", code: "CONTRIBUTION_RATE_LIMITED", retryAfter: 60 }, 429);
+  } catch {
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", "60");
+    return c.json({ error: "\u9898\u5E93\u6295\u7A3F\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", code: "CONTRIBUTION_RATE_LIMIT_UNAVAILABLE", retryAfter: 60 }, 503);
+  }
+}
+__name(checkLimit, "checkLimit");
+async function checkContributionIp(c, scope) {
+  if (!scope) return null;
+  const ip = String(c.req.header("CF-Connecting-IP") || "").trim();
+  return checkLimit(c, "QBANK_CONTRIBUTION_IP_LIMIT", "qbank:" + scope + ":" + (isIP(ip) ? ip.toLowerCase() : "unknown"));
+}
+__name(checkContributionIp, "checkContributionIp");
+async function checkContributionUser(c, scope, userId2) {
+  if (scope !== "user") return null;
+  if (!Number.isSafeInteger(userId2) || userId2 <= 0) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "\u767B\u5F55\u72B6\u6001\u65E0\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+  }
+  return checkLimit(c, "QBANK_CONTRIBUTION_USER_LIMIT", "qbank:user:" + userId2);
+}
+__name(checkContributionUser, "checkContributionUser");
+
+// ../hfut-quiz_cf/src/utils/supplementIds.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var LEGACY_TARGETS = ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics", "microfilm", "hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti", "cql-hanzi", "cql-career", "cql-sociology"];
+var isContributionTarget = /* @__PURE__ */ __name((s) => typeof s === "string" && (LEGACY_TARGETS.includes(s) || /^community-[a-f0-9]{32}$/.test(s)), "isContributionTarget");
+var supplementSubject = /* @__PURE__ */ __name((id) => {
+  const m = typeof id === "string" && id.match(/^SUP-([a-z0-9-]+)-([a-f0-9]{32})-Q([1-9]\d*)$/);
+  return m && isContributionTarget(m[1]) ? m[1] : null;
+}, "supplementSubject");
+var supplementBelongs = /* @__PURE__ */ __name((subject, id) => !!subject && supplementSubject(id) === subject, "supplementBelongs");
+
+// src/bank-contributions.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// src/contribution-dispatch.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var endpoint = "https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/bank-contributions.yml/dispatches";
+var pause = /* @__PURE__ */ __name((ms) => new Promise((resolve) => setTimeout(resolve, ms)), "pause");
+var header = /* @__PURE__ */ __name((r, name) => r.headers?.get?.(name) ?? null, "header");
+function classify(r) {
+  const status = r.status, retryAfter = header(r, "retry-after");
+  if (status >= 300 && status < 400) return { reason: "redirect_rejected", retryable: false };
+  if (status === 429 || status === 403 && (retryAfter !== null || header(r, "x-ratelimit-remaining") === "0")) return { reason: "rate_limited", retryable: true, retryAfter, reset: header(r, "x-ratelimit-reset") };
+  if (status === 401) return { reason: "invalid_credentials", retryable: false };
+  if (status === 403) return { reason: "forbidden", retryable: false };
+  if (status === 404) return { reason: "workflow_or_access_not_found", retryable: false };
+  if (status === 408 || status >= 500) return { reason: "upstream_unavailable", retryable: true };
+  return { reason: "request_rejected", retryable: false };
+}
+__name(classify, "classify");
+function retryDelay(failure, attempt, now) {
+  const fallback = Math.min(500 * 2 ** (attempt - 1), 3e3);
+  if (failure.retryAfter != null) {
+    const numeric = Number(failure.retryAfter);
+    const delay = Number.isFinite(numeric) ? numeric * 1e3 : Date.parse(failure.retryAfter) - now;
+    return Number.isFinite(delay) ? Math.max(fallback, delay) : Infinity;
+  }
+  if (failure.reset && Number.isFinite(Number(failure.reset))) return Math.max(fallback, Number(failure.reset) * 1e3 - now);
+  return failure.reason === "rate_limited" ? Infinity : fallback;
+}
+__name(retryDelay, "retryDelay");
+async function dispatchBankContribution(env2, fetcher = (url2, options) => globalThis.fetch(url2, options), { sleep = pause, now = Date.now, logger = console } = {}) {
+  const token = env2?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
+  const log = /* @__PURE__ */ __name((reason, attempt, status = null, details = {}) => logger.warn("[bank-contributions] workflow dispatch", { reason, attempt, status, ...details }), "log");
+  if (typeof token !== "string" || !token.trim()) {
+    log("missing_token", 0);
+    return "manual";
+  }
+  const deadline = now() + 12e3;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const remaining = deadline - now();
+    if (remaining <= 0) break;
+    let failure, status = null, details = {};
+    try {
+      const r = await fetcher(endpoint, {
+        // Older Workers reject redirect:'error' before sending any request. Never follow a redirect carrying the PAT.
+        method: "POST",
+        redirect: "manual",
+        signal: AbortSignal.timeout(Math.max(1, Math.min(5e3, Math.floor(remaining)))),
+        headers: { Authorization: "Bearer " + token.trim(), Accept: "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Qbank-contribution-dispatch" },
+        body: JSON.stringify({ ref: "main" })
+      });
+      if (r.ok) return "requested";
+      status = r.status;
+      failure = classify(r);
+    } catch (error) {
+      const errorName = typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,31}$/.test(error.name) ? error.name : "Error";
+      const causeCode = typeof error?.cause?.code === "string" && /^[A-Z0-9_]{1,32}$/.test(error.cause.code) ? error.cause.code : null;
+      failure = { reason: errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "network_error", retryable: true };
+      details = { errorName, ...causeCode ? { causeCode } : {} };
+    }
+    log(failure.reason, attempt, status, details);
+    if (!failure.retryable || attempt === 5) break;
+    const delay = retryDelay(failure, attempt, now());
+    if (!Number.isFinite(delay) || delay > 3e3 || now() + delay >= deadline) break;
+    await sleep(delay);
+  }
+  return "manual";
+}
+__name(dispatchBankContribution, "dispatchBankContribution");
+
+// src/community-registry.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/config/community-banks.json
+var community_banks_default = [
+  {
+    id: "community-255440ba8b6249f6b30c9bd1c885b5bc",
+    name: "\u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB",
+    shortName: "\u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB",
+    category: "\u601D\u60F3\u653F\u6CBB",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 988 \u9053\u9898",
+    file: "community-255440ba8b6249f6b30c9bd1c885b5bc.json",
+    questionCount: 988,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "Junpgle",
+    source: "\u5B66\u4E60\u901A\u9898\u5E93 \xB7 \u601D\u60F3\u9053\u5FB7\u4E0E\u6CD5\u6CBB 2024\u81EA\u6D4B",
+    license: "\u540C\u610F",
+    schemaVersion: 1
+  },
+  {
+    id: "community-e4bcc98ec80a40379c52b4620faa08df",
+    name: "\u5F62\u52BF\u4E0E\u653F\u7B56 5",
+    shortName: "\u5F62\u52BF\u4E0E\u653F\u7B56 5",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 798 \u9053\u9898",
+    file: "community-e4bcc98ec80a40379c52b4620faa08df.json",
+    questionCount: 798,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "Junpgle",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u5F62\u52BF\u4E0E\u653F\u7B56 \xB7 2026\u79CB",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-77c180942b2e45c29e217715a133685e",
+    name: "\u62BD\u8C61\u827A\u672F\u5B66",
+    shortName: "\u62BD\u8C61\u827A\u672F\u5B66",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 447 \u9053\u9898",
+    file: "community-77c180942b2e45c29e217715a133685e.json",
+    questionCount: 447,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "newma",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u62BD\u8C61\u827A\u672F\u5B66",
+    license: "\u65E0\u8BF4\u660E",
+    schemaVersion: 1
+  },
+  {
+    id: "community-155b151edb752fe7c9824a8ee154d89b",
+    name: "\u6570\u5B57\u5F71\u89C6\u7F16\u5BFC\u4E0E\u5236\u4F5C",
+    shortName: "\u6570\u5B57\u5F71\u89C6\u7F16\u5BFC\u4E0E\u5236\u4F5C",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 495 \u9053\u9898",
+    file: "community-155b151edb752fe7c9824a8ee154d89b.json",
+    questionCount: 495,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "suiwint",
+    source: "\u5B66\u4E60\u901A",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-7b3b964324dc482994d854e41bba094d",
+    name: "\u6F2B\u753B\u827A\u672F\u6B23\u8D4F\u4E0E\u521B\u4F5C",
+    shortName: "\u6F2B\u753B\u827A\u672F\u6B23\u8D4F\u4E0E\u521B\u4F5C",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 344 \u9053\u9898",
+    file: "community-7b3b964324dc482994d854e41bba094d.json",
+    questionCount: 344,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u8F7B\u7FBD",
+    source: "\u5B66\u4E60\u901A\u6155\u8BFE",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-987df2f3acbf3f0aa306c396847533ec",
+    name: "\u5730\u5B66\u666F\u89C2\u63A2\u79D8\xB7\u5BA1\u7F8E\xB7\u6587\u5316",
+    shortName: "\u5730\u5B66\u666F\u89C2\u63A2\u79D8",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 338 \u9053\u9898",
+    file: "community-987df2f3acbf3f0aa306c396847533ec.json",
+    questionCount: 338,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5730\u5B66\u666F\u89C2\u53CA\u5176\u7C7B\u578B"
+      },
+      {
+        id: 3,
+        name: "\u5CA9\u6EB6\u6D1E\u7A74\u7F8E\u4E4B\u81EA\u7136\u521B\u610F"
+      },
+      {
+        id: 4,
+        name: "\u8D64\u58C1\u4E39\u5D16\u7684\u79D8\u5BC6"
+      },
+      {
+        id: 5,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u98DE\u817E\u7011\u5E03"
+      },
+      {
+        id: 6,
+        name: "\u5730\u9707\u4E0E\u706B\u5C71\u7684\u9988\u8D60"
+      },
+      {
+        id: 7,
+        name: "\u795E\u97F5\u6E56\u6CCA"
+      },
+      {
+        id: 8,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u6C69\u6C69\u6CC9\u6C34"
+      },
+      {
+        id: 9,
+        name: "\u5CF0\u5CE6\u4E09\u7F8E"
+      },
+      {
+        id: 10,
+        name: "\u4EBA\u5C71\u5171\u751F\u7684\u6587\u5316\u4F20\u627F"
+      },
+      {
+        id: 11,
+        name: "\u5730\u5B66\u666F\u89C2\u8D4F\u6790\u4E4B\u5929\u65F6\u5730\u5229\u4EBA\u548C"
+      },
+      {
+        id: 12,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u60A0\u60A0\u6E56\u6C34"
+      },
+      {
+        id: 13,
+        name: "\u7011\u5E03\u4EBA\u6587\u610F\u8C61"
+      },
+      {
+        id: 14,
+        name: "\u96C5\u4E39\u4EBA\u6587\u6DB5\u4E7E\u5764"
+      },
+      {
+        id: 15,
+        name: "\u4F55\u4E3A3N\u65C5\u6E38\uFF1F"
+      },
+      {
+        id: 16,
+        name: "\u7011\u5E03\u7EC4\u666F\u4E0E\u89C2\u666F"
+      },
+      {
+        id: 17,
+        name: "\u60A0\u7136\u6CC9\u6C34"
+      },
+      {
+        id: 18,
+        name: "\u5730\u9707\u53CA\u706B\u5C71\u6587\u5316\u6F2B\u8C08"
+      },
+      {
+        id: 19,
+        name: "3N\u65C5\u884C\u4E4B\u957F\u767D\u5C71\u5929\u6C60"
+      },
+      {
+        id: 20,
+        name: "\u5DCD\u5DCD\u7109\u5C71\u4F55\u5904\u6765"
+      },
+      {
+        id: 21,
+        name: "\u6BC1\u706D\u8FD8\u662F\u91CD\u751F\uFF1F"
+      },
+      {
+        id: 22,
+        name: "\u795E\u79D8\u96C5\u4E39"
+      },
+      {
+        id: 23,
+        name: "\u81EA\u7136\u7F8E\u4E4B\u9B54\u5E7B\u96C5\u4E39"
+      },
+      {
+        id: 24,
+        name: "\u63ED\u79D8\u98CE\u666F\u77F3\u7684\u5F62\u6210"
+      },
+      {
+        id: 25,
+        name: "\u795E\u5947\u7011\u5E03"
+      },
+      {
+        id: 26,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u81EA\u7136\u4E0E\u4EBA\u6587\u5185\u6DB5"
+      },
+      {
+        id: 27,
+        name: "\u4E39\u971E\u4EBA\u6587\u6F2B\u8C08"
+      },
+      {
+        id: 28,
+        name: "\u4EBA\u5C71\u878D\u5408\u7684\u6587\u5316\u8F89\u714C"
+      },
+      {
+        id: 29,
+        name: "\u6DF1\u9083\u5CE1\u8C37\u4E4B\u79D8"
+      },
+      {
+        id: 30,
+        name: "\u6E56\u6CCA\u4EBA\u6587\u8DA3\u8C08"
+      },
+      {
+        id: 31,
+        name: "\u5CA9\u6EB6\u4E0E\u6D1E\u7A74\u63A2\u79D8"
+      },
+      {
+        id: 32,
+        name: "\u8D4F\u77F3\u6587\u5316\u5947\u8C08"
+      },
+      {
+        id: 33,
+        name: "\u5CE1\u8C37\u8D4F\u6790\u6587\u5316\u5947\u8C08"
+      },
+      {
+        id: 34,
+        name: "\u6CC9\u6C34\u4EBA\u6587"
+      },
+      {
+        id: 35,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u5929\u7136\u96D5\u7422"
+      },
+      {
+        id: 36,
+        name: "\u5730\u5B66\u666F\u89C2\u7684\u5929\u7136\u8BBE\u8BA1"
+      },
+      {
+        id: 37,
+        name: "\u4E39\u971E\u4E4B\u7F8E\u96BE\u5E38\u6001"
+      },
+      {
+        id: 38,
+        name: "\u6CC9\u6C34\u8DA3\u8C08"
+      },
+      {
+        id: 39,
+        name: "\u9759\u611F\u5CE1\u8C37\u4E4B\u9B45"
+      },
+      {
+        id: 40,
+        name: "\u5CA9\u6D1E\u7684\u4EBA\u6587\u6F14\u7ECE"
+      },
+      {
+        id: 41,
+        name: "\u4EC1\u8005\u4E50\u5C71"
+      },
+      {
+        id: 42,
+        name: "\u5CA9\u6D1E\u7684\u8BB0\u5FC6"
+      },
+      {
+        id: 43,
+        name: "\u5BFC\u5B66"
+      },
+      {
+        id: 44,
+        name: "\u77F3\u6587\u96C5\u97F5\u77E5\u591A\u5C11"
+      },
+      {
+        id: 45,
+        name: "\u98CE\u666F\u77F3\u4EF7\u503C\u9274\u8D4F\u56DB\u5B57\u8BC0"
+      }
+    ],
+    contributor: "\u7696\u5C81\u7237",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B",
+    license: "\u5141\u8BB8\u975E\u5546\u4E1A\u516C\u5F00\u5206\u4EAB",
+    schemaVersion: 1
+  },
+  {
+    id: "community-b34ff4c767024c56841825ef53046ac6",
+    name: "\u6C49\u8BED\u7EFC\u5408\u80FD\u529B\u5B9E\u8BAD",
+    shortName: "\u6C49\u8BED\u7EFC\u5408\u80FD\u529B\u5B9E\u8BAD",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 219 \u9053\u9898",
+    file: "community-b34ff4c767024c56841825ef53046ac6.json",
+    questionCount: 219,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u516D\u5341\u5143",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-98bb8896f4f400b0f2858590e97f6140",
+    name: "\u5927\u5B66\u7F8E\u80B2\uFF08\u540C\u6D4E\u5927\u5B66\u7248\uFF09",
+    shortName: "\u5927\u5B66\u7F8E\u80B2\uFF08\u540C\u6D4E\u5927\u5B66\u7248\uFF09",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 172 \u9053\u9898",
+    file: "community-98bb8896f4f400b0f2858590e97f6140.json",
+    questionCount: 172,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "leisure",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9",
+    name: "\u5B8B\u5D07\u5BFC\u6F14\u6559\u4F60\u62CD\u6444\u5FAE\u7535\u5F71",
+    shortName: "\u5FAE\u7535\u5F71",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u6155\u8BFE",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F3AC}",
+    description: "\u5B66\u4E60\u901A \xB7 \u5B66\u751F\u81EA\u6D4B \xB7 364 \u9053\u9898\uFF0C\u5305\u542B\u4E94\u79CD\u9898\u578B",
+    file: "community-4e8b6d2c1f7a49b3a5d0e6c8f2a1b7d9.json",
+    questionCount: 364,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u6761\u5C0F\u6761",
+    source: "\u5B66\u4E60\u901A\xB7\u5B66\u751F\u81EA\u6D4B",
+    license: "\u516C\u5F00\u8F6C\u8F7D\u8BB8\u53EF\u672A\u72EC\u7ACB\u6838\u5B9E",
+    schemaVersion: 1,
+    microfilmBank: true,
+    legacySubjectId: "microfilm"
+  },
+  {
+    id: "community-8b26474390b446aaeaa89abade301fd5",
+    name: "\u4E2D\u534E\u4F20\u7EDF\u6587\u5316\u4E4B\u620F\u66F2\u7470\u5B9D",
+    shortName: "\u4E2D\u534E\u4F20\u7EDF\u6587\u5316\u4E4B\u620F\u66F2\u7470\u5B9D",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 249 \u9053\u9898",
+    file: "community-8b26474390b446aaeaa89abade301fd5.json",
+    questionCount: 249,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5C1A\u957F\u8363\u8BF4\u4EAC\u5267\u53D1\u5C55\uFF1A \u4F20\u627F\u4E0D\u79BB\u8C31\uFF0C\u521B\u65B0\u4E0D\u79BB\u5B97"
+      },
+      {
+        id: 3,
+        name: "\u620F\u66F2\u97F3\u4E50\u7684\u521B\u65B0\uFF1A \u5D2D\u65B0\u89C1\u89E3\u7684\u5F00\u62D3\u4E4B\u4E3E"
+      },
+      {
+        id: 4,
+        name: "\u620F\u66F2\u97F3\u4E50\u7684\u4EF7\u503C\uFF1A \u6C11\u65CF\u4F20\u627F\u7684\u7A7A\u7075\u4E4B\u7F8E"
+      },
+      {
+        id: 5,
+        name: "\u620F\u66F2\u4E4B\u4E0A\u7684\u601D\u8003\uFF1A \u7E41\u8363\u5E02\u573A\u4E0B\u5E94\u8BE5\u8FFD\u6C42\u4EC0\u4E48\u6837\u7684\u827A\u672F\uFF1F"
+      },
+      {
+        id: 6,
+        name: "\u620F\u66F2\u58F0\u8154\u7684\u56F0\u5883\uFF1A \u90FD\u5E02\u8FDB\u7A0B\u7684\u4E61\u97F3\u9690\u6CA1"
+      },
+      {
+        id: 7,
+        name: "\u674E\u6811\u5EFA\u8C08\u8C6B\u5267\u53D1\u5C55\uFF1A \u5FC3\u9178\u5B66\u827A\u59CB\uFF0C\u670D\u52A1\u767E\u59D3\u7EC8"
+      },
+      {
+        id: 8,
+        name: "\u620F\u66F2\u6D41\u6D3E\u7684\u675F\u7F1A\uFF1A \u72ED\u9698\u8BA4\u8BC6\u7684\u53D1\u5C55\u5C40\u4FC3"
+      },
+      {
+        id: 9,
+        name: "\u6C88\u94C1\u6885\u8BB2\u5DDD\u5267\u58F0\u8154\uFF1A \u7531\u6068\u8F6C\u4E3A\u7231\uFF0C\u832B\u832B\u58F0\u8154\u8DEF"
+      }
+    ],
+    contributor: "Chordilyyy",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-22a7eb221e8f0efa341a26f7b996065e",
+    name: "\u4E2D\u56FD\u540D\u753B\u4E0E\u4E2D\u534E\u6587\u5316",
+    shortName: "\u4E2D\u56FD\u540D\u753B\u4E0E\u4E2D\u534E\u6587\u5316",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 161 \u9053\u9898",
+    file: "community-22a7eb221e8f0efa341a26f7b996065e.json",
+    questionCount: 161,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u5F20\u62E9\u7AEF\u4E3A\u4EC0\u4E48\u753B\u4E86\u5F88\u591A\u9A74\uFF1F"
+      },
+      {
+        id: 3,
+        name: "\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u662F\u600E\u4E48\u6D41\u4F20\u7684\u5462\uFF1F"
+      },
+      {
+        id: 4,
+        name: "\u4EC7\u82F1\u662F\u5982\u4F55\u8D70\u5411\u827A\u672F\u5DC5\u5CF0\u7684\uFF1F"
+      },
+      {
+        id: 5,
+        name: "\u201C\u8D6B\u7136\u957F\u5377\u201D\u662F\u5982\u4F55\u4F5C\u6210\u7684\uFF1F"
+      },
+      {
+        id: 6,
+        name: "\u4E7E\u9686\u7687\u5E1D\u662F\u600E\u4E48\u793C\u9047\u90CE\u4E16\u5B81\u7684\uFF1F"
+      },
+      {
+        id: 7,
+        name: "\u9EC4\u516C\u671B\u662F\u600E\u4E48\u88AB\u7275\u8FDE\u4E0B\u72F1\u7684\uFF1F"
+      },
+      {
+        id: 8,
+        name: "\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u6709\u54EA\u4E9B\u7591\u70B9\u5462\uFF1F"
+      },
+      {
+        id: 9,
+        name: "\u90CE\u4E16\u5B81\u662F\u600E\u4E48\u63CF\u7ED8\u5EB7\u4E7E\u76DB\u4E16\u7684\uFF1F"
+      },
+      {
+        id: 10,
+        name: "\u5B8B\u5FBD\u5B97\u6709\u600E\u6837\u7684\u56FD\u571F\u60C5\u6000\uFF1F"
+      },
+      {
+        id: 11,
+        name: "\u201C\u660E\u56DB\u5BB6\u201D\u6709\u7740\u600E\u6837\u7684\u7CBE\u5F69\u4EBA\u751F\uFF1F"
+      },
+      {
+        id: 12,
+        name: "\u9EC4\u516C\u671B\u4E3A\u4EC0\u4E48\u4F1A\u9009\u62E9\u201C\u5165\u9053\u201D\uFF1F"
+      },
+      {
+        id: 13,
+        name: "\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u63CF\u7ED8\u7684\u4EC5\u4EC5\u662F\u6C49\u4EE3\u5BAB\u5EF7\u5417\uFF1F"
+      },
+      {
+        id: 14,
+        name: "\u5F20\u62E9\u7AEF\u4E3A\u4EC0\u4E48\u4F1A\u753B\u300A\u6E05\u660E\u4E0A\u6CB3\u56FE\u300B\u5462\uFF1F"
+      },
+      {
+        id: 15,
+        name: "\u6C74\u6881\u7684\u5E02\u4E95\u751F\u6D3B\u662F\u600E\u6837\u7684\uFF1F"
+      },
+      {
+        id: 16,
+        name: "\u5B8B\u5FBD\u5B97\u662F\u600E\u6837\u4E00\u4E2A\u7687\u5E1D\uFF1F"
+      },
+      {
+        id: 17,
+        name: "\u4E2D\u56FD\u4EBA\u5BF9\u9A6C\u6709\u7740\u600E\u6837\u7684\u611F\u60C5\uFF1F"
+      },
+      {
+        id: 18,
+        name: "\u4EC7\u82F1\u5728\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u91CC\u753B\u4E86\u4E9B\u4EC0\u4E48\uFF1F"
+      },
+      {
+        id: 19,
+        name: "\u300A\u6C49\u5BAB\u6625\u6653\u56FE\u300B\u7684\u80CC\u540E\u6709\u54EA\u4E9B\u6545\u4E8B\u5462\uFF1F"
+      },
+      {
+        id: 20,
+        name: "\u90CE\u4E16\u5B81\u662F\u600E\u4E48\u8FDB\u5165\u6E05\u5EF7\u7684\uFF1F"
+      },
+      {
+        id: 21,
+        name: "\u300A\u5BCC\u6625\u5C71\u5C45\u56FE\u300B\u80FD\u5426\u5408\u800C\u4E3A\u4E00\uFF1F"
+      },
+      {
+        id: 22,
+        name: "\u738B\u5E0C\u5B5F\u7A76\u7ADF\u600E\u6837\u4E00\u4E2A\u4EBA\uFF1F"
+      },
+      {
+        id: 23,
+        name: "\u6E05\u4EBA\u4E3A\u4F55\u8BEF\u5224\u4E86\u300A\u5BCC\u6625\u5C71\u5C45\u56FE\u300B\u771F\u8FF9\uFF1F"
+      },
+      {
+        id: 24,
+        name: "\u300A\u5343\u91CC\u6C5F\u5C71\u56FE\u300B\u4E3A\u4EC0\u4E48\u80FD\u540D\u5782\u5343\u53E4\uFF1F"
+      },
+      {
+        id: 25,
+        name: "\u300A\u5343\u91CC\u6C5F\u5C71\u56FE\u300B\u662F\u600E\u4E48\u6D41\u4F20\u7684\uFF1F"
+      },
+      {
+        id: 26,
+        name: "\u4EC7\u82F1\u548C\u9F50\u767D\u77F3\u6709\u7740\u600E\u6837\u7684\u5F02\u540C\uFF1F"
+      }
+    ],
+    contributor: "Chordilyyy",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-fe2099edcb0e7fe97b9b60070e4c5c9a",
+    name: "\u7ED8\u753B\u91CC\u7684\u4E2D\u56FD\uFF1A\u8D70\u8FDB\u5927\u5E08\u4E0E\u7ECF\u5178",
+    shortName: "\u7ED8\u753B\u91CC\u7684\u4E2D\u56FD\uFF1A\u8D70\u8FDB\u5927\u5E08\u4E0E\u7ECF\u5178",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 206 \u9053\u9898",
+    file: "community-fe2099edcb0e7fe97b9b60070e4c5c9a.json",
+    questionCount: 206,
+    lectures: [
+      {
+        id: 1,
+        name: "\u878D\u4E60\u897F\u753B"
+      },
+      {
+        id: 2,
+        name: "\u6728\u523B\u793E\u56E2"
+      },
+      {
+        id: 3,
+        name: "\u793E\u56E2"
+      },
+      {
+        id: 4,
+        name: "\u9F50\u767D\u77F3"
+      },
+      {
+        id: 5,
+        name: "\u989C\u6587\u6A11\u3001\u6F58\u7389\u826F\u53CA\u7559\u65E5\u753B\u5BB6"
+      },
+      {
+        id: 6,
+        name: "\u73B0\u4EE3\u4E3B\u4E49\u7684\u8870\u5FAE"
+      },
+      {
+        id: 7,
+        name: "\u6D77\u6D3E\u5F62\u6210"
+      },
+      {
+        id: 8,
+        name: "\u9EC4\u5BBE\u8679"
+      },
+      {
+        id: 9,
+        name: "\u4F20\u7EDF\u4E3B\u4E49\u8005"
+      },
+      {
+        id: 10,
+        name: "\u5DE6\u7FFC\u7F8E\u672F\u5BB6\u8054\u76DF"
+      },
+      {
+        id: 11,
+        name: "\u79D1\u5B66\u4E0E\u6C11\u4E3B"
+      },
+      {
+        id: 12,
+        name: "\u80CC\u666F"
+      },
+      {
+        id: 13,
+        name: "\u5728\u6C11\u65CF\u5316\u5B9E\u8DF5\u4E2D\u7684\u753B\u5BB6\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 14,
+        name: "\u4E2D\u56FD\u827A\u672F\u5BB6\u7684\u5199\u5B9E\u4E3B\u4E49"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u534E\u72EC\u7ACB\u7F8E\u672F\u534F\u4F1A\u3001\u6797\u98CE\u7720"
+      },
+      {
+        id: 16,
+        name: "\u5B66\u6821\u53CA\u80CC\u666F"
+      },
+      {
+        id: 17,
+        name: "\u6F2B\u753B\u4E0E\u6F2B\u753B\u5BB6"
+      },
+      {
+        id: 18,
+        name: "\u4E89\u8BBA"
+      },
+      {
+        id: 19,
+        name: "\u7248\u753B\u7684\u53D8\u5316"
+      },
+      {
+        id: 20,
+        name: "\u300A\u5728\u5EF6\u5B89\u6587\u827A\u5EA7\u8C08\u4F1A\u4E0A\u7684\u8BB2\u8BDD\u300B"
+      },
+      {
+        id: 21,
+        name: "\u5B66\u6821\u53CA\u8FC1\u5F99"
+      },
+      {
+        id: 22,
+        name: "\u9C81\u8FC5\u827A\u672F\u5B66\u9662"
+      },
+      {
+        id: 23,
+        name: "\u65B0\u56FD\u753B\uFF1A\u9AD8\u5251\u7236"
+      },
+      {
+        id: 24,
+        name: "\u5168\u56FD\u7F8E\u5C55\u53CA\u5F90\u60B2\u9E3F"
+      },
+      {
+        id: 25,
+        name: "\u201C\u4E2D\u56FD\u753B\u201D\u4E00\u8BCD\u7684\u4EA7\u751F"
+      },
+      {
+        id: 26,
+        name: "\u7F8E\u672F\u601D\u60F3\u7684\u5C55\u5F00"
+      },
+      {
+        id: 27,
+        name: "\u4F20\u7EDF\u4E3B\u4E49\u601D\u60F3\u4E0E\u610F\u8BC6\u5F62\u6001"
+      },
+      {
+        id: 28,
+        name: "\u9648\u5E08\u66FE"
+      },
+      {
+        id: 29,
+        name: "\u8521\u5143\u57F9\u7684\u7F8E\u672F\u601D\u60F3"
+      },
+      {
+        id: 30,
+        name: "\u6D77\u6D3E\u753B\u5BB6"
+      },
+      {
+        id: 31,
+        name: "\u5E9E\u85B0\u7439\u4E0E\u51B3\u6F9C\u793E"
+      },
+      {
+        id: 32,
+        name: "\u9C81\u8FC5\u7684\u5DE5\u4F5C"
+      },
+      {
+        id: 33,
+        name: "\u5218\u6D77\u7C9F"
+      },
+      {
+        id: 34,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 35,
+        name: "\u56FD\u5B66\u7814\u7A76"
+      },
+      {
+        id: 36,
+        name: "\u5728\u6C11\u65CF\u5316\u5B9E\u8DF5\u4E2D\u7684\u753B\u5BB6\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 37,
+        name: "\u5F20\u5927\u5343\u53CA\u5176\u4ED6\u4F20\u7EDF\u4E3B\u4E49\u753B\u5BB6"
+      },
+      {
+        id: 38,
+        name: "\u7B2C\u4E09\u5385\u548C\u65B0\u7684\u6728\u523B\u7EC4\u7EC7"
+      },
+      {
+        id: 39,
+        name: "\u897F\u65B9\u6587\u660E\u7684\u5F71\u54CD\u4E0E\u4F20\u7EDF\u601D\u60F3\u7684\u8C03\u9002 \u56FD\u7EDF\u533A\u7684\u827A\u672F"
+      }
+    ],
+    contributor: "\u6765\u8D22",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-8b2e132409d98872a5680b9104e7d99d",
+    name: "\u5927\u56FD\u5175\u5668",
+    shortName: "\u5927\u56FD\u5175\u5668",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 200 \u9053\u9898",
+    file: "community-8b2e132409d98872a5680b9104e7d99d.json",
+    questionCount: 200,
+    lectures: [
+      {
+        id: 1,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9AD8\u5C04\u70AE\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 2,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u69B4\u5F39\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 3,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u6731\u5FB7\u5143\u5E05\u4E0E\u201C\u4E2D\u56FD\u9769\u547D\u7B2C\u4E00\u67AA\u201D"
+      },
+      {
+        id: 4,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u5C1A\u5408\u9662\u58EB\u8C08\u5E38\u89C4\u5F39\u836F\u9632\u9759\u7535\u5B89\u5168"
+      },
+      {
+        id: 5,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u4EAB\u8A89\u4E16\u754C\u7684\u56FD\u4EA763\u5F0F\u706B\u7BAD\u70AE"
+      },
+      {
+        id: 6,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6218\u7565\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 7,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u9AD8\u5C04\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 8,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA754\u5F0F\u624B\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 9,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA7125\u6BEB\u7C73\u7834\u7532\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 10,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u8BA9\u4E2D\u534E\u6C11\u65CF\u4E3A\u4E4B\u9A84\u50B2\u7684\u201C\u4E24\u5F39\u4E00\u661F\u201D"
+      },
+      {
+        id: 11,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u6A2A\u7A7A\u51FA\u4E16\u7684\u4E2D\u56FD\u201C\u672B\u654F\u5F39\u201D"
+      },
+      {
+        id: 12,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u51B2\u950B\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 13,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u738B\u54F2\u8363\u9662\u58EB\u8C08\u88C5\u7532\u9632\u62A4\u4E0E\u53CD\u88C5\u7532\u5F39\u836F\u7684\u53D1\u5C55"
+      },
+      {
+        id: 14,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u5B64\u80C6\u82F1\u96C4\u5218\u5149\u5B50\u4E0E50\u5F0F\u51B2\u950B\u67AA"
+      },
+      {
+        id: 15,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u82F1\u96C4\u673A\u67AA\u624B\u5F90\u6CFD\u8D35\u4E0E56\u5F0F\u8F7B\u673A\u67AA"
+      },
+      {
+        id: 16,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u6B65\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 17,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u672B\u654F\u5F39\u7684\u4F5C\u7528\u539F\u7406\u548C\u7ED3\u6784"
+      },
+      {
+        id: 18,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6218\u7565\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 19,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u8230\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 20,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7834\u7532\u5F39\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 21,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u8FEB\u51FB\u70AE\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 22,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA756\u5F0F\u8F7B\u673A\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 23,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9632\u7A7A\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 24,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u6C38\u624D\u9662\u58EB\u8C08\u5BFC\u5F39\u6B66\u5668\u7684\u4F5C\u6218\u539F\u7406"
+      },
+      {
+        id: 25,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u624B\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 26,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u8FEB\u51FB\u70AE\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 27,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6B65\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 28,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7A7F\u7532\u5F39\u7684\u4F5C\u7528\u539F\u7406\u548C\u7ED3\u6784"
+      },
+      {
+        id: 29,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u624B\u67AA\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 30,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u6211\u519B\u7528\u5BFC\u5F39\u6E38\u51FB\u6218\u51FB\u843D\u7F8E\u5236U-2\u9AD8\u7A7A\u4FA6\u5BDF\u673A"
+      },
+      {
+        id: 31,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u673A\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 32,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA771\u5F0F100\u6BEB\u7C73\u8131\u58F3\u7A7F\u7532\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 33,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u51B2\u950B\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 34,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u6B65\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 35,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u519B\u5DE5\u6CF0\u6597\u5218\u9F0E\u7684\u8FEB\u51FB\u70AE\u60C5\u7F18"
+      },
+      {
+        id: 36,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9632\u7A7A\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 37,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u611F\u52A8\u4E2D\u56FD\u7684\u6392\u96F7\u82F1\u96C4\u675C\u5BCC\u56FD"
+      },
+      {
+        id: 38,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u9AD8\u5C04\u70AE\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 39,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA7\u7EA2\u7BAD73\u53CD\u5766\u514B\u5BFC\u5F39\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 40,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7A7F\u7532\u5F39\u7684\u6982\u5FF5\u548C\u53D1\u5C55\u53F2"
+      },
+      {
+        id: 41,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u69B4\u5F39\u70AE\u7684\u6982\u5FF5\u548C\u7ED3\u6784"
+      },
+      {
+        id: 42,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u9886\u5148\u4E16\u754C\u7684\u56FD\u4EA7\u7EA2\u7BAD\u7CFB\u5217\u53CD\u5766\u514B\u5BFC\u5F39"
+      },
+      {
+        id: 43,
+        name: "\u4E2D\u56FD\u6545\u4E8B\uFF1A\u6D77\u4E0A\u60CA\u96F7\u56FD\u4EA7\u201C\u9E70\u51FB\u201D\u7CFB\u5217\u53CD\u8230\u5BFC\u5F39"
+      },
+      {
+        id: 44,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u89E3\u653E\u519B\u70AE\u51FB\u82F1\u56FD\u201C\u7D2B\u77F3\u82F1\u201D\u53F7\u519B\u8230"
+      },
+      {
+        id: 45,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A1974\u5E74\u897F\u6C99\u6D77\u6218\u4E2D\u201C\u5C0F\u8247\u6253\u5927\u8230\u201D"
+      },
+      {
+        id: 46,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5218\u6C38\u624D\u9662\u58EB\u8C08\u5BFC\u5F39\u6B66\u5668\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 47,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u5766\u514B\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 48,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA756\u5F0F\u81EA\u52A8\u6B65\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 49,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u7BAD\u70AE\u7684\u7ED3\u6784\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 50,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u5730\u96F7\u7684\u6982\u5FF5\u548C\u7ED3\u6784"
+      },
+      {
+        id: 51,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u9C9C\u4E3A\u4EBA\u77E5\u7684\u4E2D\u56FD\u667A\u9020\u201C\u516B\u4E00\u5F0F\u201D\u9A6C\u6B65\u67AA"
+      },
+      {
+        id: 52,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u7BAD\u70AE\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 53,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u7834\u7532\u5F39\u7684\u7ED3\u6784\u7C7B\u578B\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 54,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u8C08\u8FEB\u51FB\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 55,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6735\u82F1\u8D24\u9662\u58EB\u8C08\u673A\u67AA\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 56,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u738B\u6CFD\u5C71\u9662\u58EB\u8C08\u706B\u70B8\u836F\u5728\u73B0\u4EE3\u6218\u4E89\u4E2D\u7684\u4F5C\u7528"
+      },
+      {
+        id: 57,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u624B\u67AA\u7684\u5206\u7C7B\u3001\u7ED3\u6784\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 58,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5F20\u9521\u7965\u9662\u58EB\u8C08\u7535\u5B50\u5BF9\u6297\u6280\u672F\u7684\u8FD0\u7528\u4E0E\u53D1\u5C55"
+      },
+      {
+        id: 59,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u82CF\u54F2\u5B50\u9662\u58EB\u8C08\u69B4\u5F39\u70AE\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 60,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u673A\u67AA\u7684\u7ED3\u6784\u7EC4\u6210\u53CA\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 61,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u706B\u70AE\u6B66\u5668\u7684\u5206\u7C7B\u548C\u7279\u70B9"
+      },
+      {
+        id: 62,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA765\u5F0F\u53CC37\u6BEB\u7C73\u9AD8\u5C04\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 63,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u51B2\u950B\u67AA\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 64,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u8230\u5BFC\u5F39\u7684\u6982\u5FF5\u3001\u7279\u70B9\u548C\u5206\u7C7B"
+      },
+      {
+        id: 65,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6768\u6811\u5174\u9662\u58EB\u8C08\u706B\u7BAD\u5F39\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 66,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA783\u5F0F122\u6BEB\u7C73\u69B4\u5F39\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 67,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u6768\u7ECD\u537F\u9662\u58EB\u8C08\u672B\u654F\u5F39\u7684\u53D1\u5C55\u8D8B\u52BF"
+      },
+      {
+        id: 68,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u5730\u96F7\u7684\u5206\u7C7B\u548C\u5E03\u96F7\u626B\u96F7\u6280\u672F"
+      },
+      {
+        id: 69,
+        name: "\u519B\u5DE5\u6545\u4E8B\uFF1A\u674E\u9B41\u6B66\u9662\u58EB\u4E0E\u56FD\u4EA74-25\u81EA\u884C\u9AD8\u70AE"
+      },
+      {
+        id: 70,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 71,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA785\u5F0F\u51B2\u950B\u67AA\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 72,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA772\u5F0F\u53CD\u5766\u514B\u5730\u96F7\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 73,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u672B\u654F\u5F39\u7684\u6982\u5FF5\u548C\u7279\u70B9"
+      },
+      {
+        id: 74,
+        name: "\u7406\u8BBA\u6559\u5B66\uFF1A\u53CD\u5766\u514B\u5BFC\u5F39\u7684\u7ED3\u6784\u7EC4\u6210\u548C\u4F5C\u7528\u539F\u7406"
+      },
+      {
+        id: 75,
+        name: "\u7EA2\u8272\u6545\u4E8B\uFF1A\u5BF9\u5370\u81EA\u536B\u53CD\u51FB\u6218\u4E2D\u7684\u56FD\u4EA756\u5F0F\u706B\u7BAD\u7B52"
+      },
+      {
+        id: 76,
+        name: "\u9662\u58EB\u8BBF\u8C08\uFF1A\u5F20\u9521\u7965\u9662\u58EB\u8C08\u5BF9...\u9632\u7A7A\u5BFC\u5F39\u6B66\u5668\u7CFB\u7EDF\u4E2D\u7684\u5E94\u7528"
+      },
+      {
+        id: 77,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA782\u5F0F130\u6BEB\u7C73\u706B\u7BAD\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      },
+      {
+        id: 78,
+        name: "\u5B9E\u8DF5\u6559\u5B66\uFF1A\u56FD\u4EA782\u6BEB\u7C73\u8FEB\u51FB\u70AE\u62C6\u88C5\u5B9E\u9A8C"
+      }
+    ],
+    contributor: "\u8D77\u7ACB",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-907b817b0d9e9aa903ed79d8006624b0",
+    name: "\u4E66\u6CD5\u9274\u8D4F",
+    shortName: "\u4E66\u6CD5\u9274\u8D4F",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 305 \u9053\u9898",
+    file: "community-907b817b0d9e9aa903ed79d8006624b0.json",
+    questionCount: 305,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u52A0\u52D2\u6BD4\u6C34\u7A3B",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-538f00090bbd1b1402e034d8f5ed0121",
+    name: "\u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    shortName: "\u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 429 \u9053\u9898",
+    file: "community-538f00090bbd1b1402e034d8f5ed0121.json",
+    questionCount: 429,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "SaltGardenia",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 \u820C\u5C16\u4E0A\u7684\u690D\u7269\u5B66",
+    license: "\u7528\u6237\u6295\u7A3F\u5E76\u540C\u610F\u516C\u5F00\u5171\u4EAB\uFF08\u9898\u5E93\u6765\u6E90\u672A\u58F0\u660E\u5F00\u653E\u8BB8\u53EF\uFF09",
+    schemaVersion: 1
+  },
+  {
+    id: "community-716b885920a24ff7bbb9957255ab83fb",
+    name: "\u65B0\u4E2D\u56FD\u53F2",
+    shortName: "\u65B0\u4E2D\u56FD\u53F2",
+    category: "\u4E13\u4E1A\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 689 \u9053\u9898",
+    file: "community-716b885920a24ff7bbb9957255ab83fb.json",
+    questionCount: 689,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u534F\u5546\u6C11\u4E3B"
+      },
+      {
+        id: 3,
+        name: "\u6C11\u65CF\u81EA\u8C6A\u611F\u548C\u7231\u56FD\u4E3B\u4E49\u60C5\u6000\u6210\u4E3A\u65B0\u793E\u4F1A\u6F6E\u6D41"
+      },
+      {
+        id: 4,
+        name: "\u5B8F\u89C2\u8C03\u63A7\u7B49\u6539\u9769\u4E3E\u63AA\u4E0E\u5B9E\u884C\u5206\u7A0E\u5236"
+      },
+      {
+        id: 5,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u521D\u7EA7\u9636\u6BB5\u7406\u8BBA\u548C\u515A\u7684\u57FA\u672C\u8DEF\u7EBF\u7684\u5236\u5B9A"
+      },
+      {
+        id: 6,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u65F6\u4EE3\u80CC\u666F"
+      },
+      {
+        id: 7,
+        name: "\u56FD\u6C11\u7ECF\u6D4E\u548C\u653F\u6CBB\u5173\u7CFB\u7684\u8C03\u6574"
+      },
+      {
+        id: 8,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u5B9E\u73B0\u91CD\u5927\u8FDB\u5C55 \u6269\u5927\u4E2D\u7B49\u6536\u5165\u7FA4\u4F53"
+      },
+      {
+        id: 9,
+        name: "\u5728\u4E25\u5CFB\u8003\u9A8C\u4E2D\u6DF1\u5316\u6539\u9769\u5F00\u653E \u4E2D\u5171\u5341\u4E09\u5C4A\u56DB\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 10,
+        name: "\u5168\u9762\u603B\u7ED3\u515A\u7684\u767E\u5E74\u594B\u6597\u91CD\u5927\u6210\u5C31\u548C\u5386\u53F2\u7ECF\u9A8C"
+      },
+      {
+        id: 11,
+        name: "\u540C\u5468\u8FB9\u56FD\u5BB6\u53CB\u597D\u5173\u7CFB\u4E0D\u65AD\u6DF1\u5316"
+      },
+      {
+        id: 12,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u7684\u63D0\u51FA"
+      },
+      {
+        id: 13,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u5B9E\u73B0\u91CD\u5927\u8FDB\u5C55"
+      },
+      {
+        id: 14,
+        name: "\u7F14\u7ED3\u300A\u4E2D\u82CF\u53CB\u597D\u540C\u76DF\u4E92\u52A9\u6761\u7EA6\u300B"
+      },
+      {
+        id: 15,
+        name: "\u6210\u529F\u4E3E\u529E\u5317\u4EAC\u5965\u8FD0\u4F1A\u3001\u6B8B\u5965\u4F1A\u548C\u4E0A\u6D77\u4E16\u535A\u4F1A"
+      },
+      {
+        id: 16,
+        name: "\u897F\u90E8\u5927\u5F00\u53D1\u6218\u7565"
+      },
+      {
+        id: 17,
+        name: "\u300A\u8BBA\u5341\u5927\u5173\u7CFB\u300B\u7684\u53D1\u8868"
+      },
+      {
+        id: 18,
+        name: "\u6539\u9769\u5F00\u653E\u7684\u521D\u6B65\u5C55\u5F00"
+      },
+      {
+        id: 19,
+        name: "\u521D\u6B65\u5EFA\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236"
+      },
+      {
+        id: 20,
+        name: "\u201C\u5927\u8DC3\u8FDB\u201D\u4E0E\u56FD\u6C11\u7ECF\u6D4E\u7684\u8C03\u6574"
+      },
+      {
+        id: 21,
+        name: "\u62E8\u4E71\u53CD\u6B63\u4EFB\u52A1\u7684\u80DC\u5229\u5B8C\u6210"
+      },
+      {
+        id: 22,
+        name: "\u4E2D\u56FD\u7279\u8272\u54F2\u5B66\u793E\u4F1A\u79D1\u5B66"
+      },
+      {
+        id: 23,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u53D6\u5F97\u4F1F\u5927\u5386\u53F2\u6027\u6210\u5C31"
+      },
+      {
+        id: 24,
+        name: "\u4E2D\u56FD\u68A6"
+      },
+      {
+        id: 25,
+        name: "\u5F00\u5C55\u7766\u90BB\u5916\u4EA4"
+      },
+      {
+        id: 26,
+        name: "\u4E2D\u5171\u5341\u4E5D\u5927"
+      },
+      {
+        id: 27,
+        name: "\u8131\u8D2B\u653B\u575A\u6218"
+      },
+      {
+        id: 28,
+        name: "\u79EF\u6781\u5F00\u5C55\u591A\u8FB9\u5916\u4EA4\u6D3B\u52A8"
+      },
+      {
+        id: 29,
+        name: "\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u4E0E\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55 \u65B0\u53D1\u5C55\u7406\u5FF5"
+      },
+      {
+        id: 30,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 31,
+        name: "\u6C11\u65CF\u533A\u57DF\u81EA\u6CBB\u5236\u5EA6\u7684\u63A8\u884C"
+      },
+      {
+        id: 32,
+        name: "\u593A\u53D6\u65B0\u65F6\u4EE3\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u4F1F\u5927\u80DC\u5229 \u4E2D\u5171\u5341\u4E5D\u5927"
+      },
+      {
+        id: 33,
+        name: "\u73B0\u4EE3\u5316\u7ECF\u6D4E\u4F53\u7CFB"
+      },
+      {
+        id: 34,
+        name: "\u300A\u5173\u4E8E\u7ECF\u6D4E\u4F53\u5236\u6539\u9769\u7684\u51B3\u5B9A\u300B"
+      },
+      {
+        id: 35,
+        name: "\u5168\u65B9\u4F4D\u5916\u4EA4\u683C\u5C40\u7684\u5F62\u6210"
+      },
+      {
+        id: 36,
+        name: "\u6B63\u786E\u5904\u7406\u4EBA\u6C11\u5185\u90E8\u77DB\u76FE\u7406\u8BBA\u7684\u63D0\u51FA"
+      },
+      {
+        id: 37,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u6838\u5FC3\u4EF7\u503C\u89C2"
+      },
+      {
+        id: 38,
+        name: "\u65B0\u4E2D\u56FD70\u591A\u5E74\u7684\u8F89\u714C\u6210\u5C31\u4E0E\u5B9D\u8D35\u7ECF\u9A8C"
+      },
+      {
+        id: 39,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u653F\u6CBB\u5236\u5EA6\u7684\u786E\u7ACB"
+      },
+      {
+        id: 40,
+        name: "\u65B0\u65F6\u4EE3\u7684\u594B\u6597\u76EE\u6807\u4E0E\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u7684\u6218\u7565\u90E8\u7F72"
+      },
+      {
+        id: 41,
+        name: "\u6CBB\u7406\u6574\u987F"
+      },
+      {
+        id: 42,
+        name: "\u79D1\u6559\u5174\u56FD\u6218\u7565"
+      },
+      {
+        id: 43,
+        name: "\u73AF\u4FDD\u7763\u5BDF"
+      },
+      {
+        id: 44,
+        name: "\u7956\u56FD\u7EDF\u4E00\u5927\u4E1A\u7684\u65B0\u8FDB\u5C55"
+      },
+      {
+        id: 45,
+        name: "\u52A0\u5927\u73AF\u5883\u4FDD\u62A4\u529B\u5EA6"
+      },
+      {
+        id: 46,
+        name: "\u53EF\u6301\u7EED\u53D1\u5C55\u6218\u7565"
+      },
+      {
+        id: 47,
+        name: "\u6CA1\u6536\u5B98\u50DA\u8D44\u672C\uFF0C\u5EFA\u7ACB\u56FD\u8425\u7ECF\u6D4E"
+      },
+      {
+        id: 48,
+        name: "\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u5236\u5EA6\u4F18\u52BF"
+      },
+      {
+        id: 49,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u6539\u9020\u7684\u80DC\u5229\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 50,
+        name: "\u5168\u9762\u4ECE\u4E25\u6CBB\u515A\u6210\u6548\u5353\u8457 \u4E2D\u5171\u5341\u516B\u5C4A\u516D\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 51,
+        name: "\u515A\u7684\u4E8C\u5341\u5927\u7684\u53EC\u5F00\u548C\u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174 \u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174"
+      },
+      {
+        id: 52,
+        name: "\u7EDF\u4E00\u5927\u9646\u4E0E\u5EFA\u7ACB\u5404\u7EA7\u4EBA\u6C11\u653F\u6743"
+      },
+      {
+        id: 53,
+        name: "\u6297\u7F8E\u63F4\u671D\uFF0C\u4FDD\u5BB6\u536B\u56FD"
+      },
+      {
+        id: 54,
+        name: "\u63D0\u51FA\u6784\u5EFA\u793E\u4F1A\u4E3B\u4E49\u548C\u8C10\u793E\u4F1A\u6218\u7565\u76EE\u6807"
+      },
+      {
+        id: 55,
+        name: "\u53CD\u53F3\u6597\u4E89\u53CA\u5176\u6269\u5927\u5316"
+      },
+      {
+        id: 56,
+        name: "\u7EFF\u6C34\u9752\u5C71\u5C31\u662F\u91D1\u5C71\u94F6\u5C71"
+      },
+      {
+        id: 57,
+        name: "\u5F62\u6210\u4E86\u5168\u65B9\u4F4D\u3001\u591A\u5C42\u4F19\u3001\u89C1\u9886\u57DF\u7684\u5BF9\u5916\u5F00\u653E\u683C\u5C40"
+      },
+      {
+        id: 58,
+        name: "\u81EA\u4E3B\u521B\u65B0\u80FD\u529B\u5F97\u5230\u52A0\u5F3A"
+      },
+      {
+        id: 59,
+        name: "\u593A\u53D6\u5168\u9762\u5EFA\u6210\u793E\u4F1A\u4E3B\u4E49\u73B0\u4EE3\u5316\u5F3A\u56FD\u65B0\u80DC\u5229"
+      },
+      {
+        id: 60,
+        name: "1982\u5E74\u5BAA\u6CD5"
+      },
+      {
+        id: 61,
+        name: "\u5168\u9762\u6DF1\u5316\u6539\u9769\u53D6\u5F97\u91CD\u5927\u7A81\u7834 \u4E2D\u5171\u5341\u516B\u5C4A\u4E09\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 62,
+        name: "\u63A8\u52A8\u793E\u4F1A\u4E3B\u4E49\u6587\u5316\u5927\u53D1\u5C55\u5927\u7E41\u8363"
+      },
+      {
+        id: 63,
+        name: "\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u5B8F\u4F1F\u76EE\u6807\u548C\u65B0\u8981\u6C42"
+      },
+      {
+        id: 64,
+        name: "\u79EF\u6781\u5F00\u5C55\u591A\u8FB9\u5916\u4EA4"
+      },
+      {
+        id: 65,
+        name: "\u8131\u8D2B\u653B\u575A\u53D6\u5F97\u5168\u9762\u80DC\u5229"
+      },
+      {
+        id: 66,
+        name: "\u52A0\u5FEB\u8F6C\u53D8\u7ECF\u6D4E\u53D1\u5C55\u65B9\u5F0F"
+      },
+      {
+        id: 67,
+        name: "\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u76EE\u6807\u5982\u671F\u5B9E\u73B0"
+      },
+      {
+        id: 68,
+        name: "\u65B0\u4E2D\u56FD70\u591A\u5E74\u7684\u594B\u6597\u5386\u7A0B\u53CA\u5176\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 69,
+        name: "\u4E2D\u5171\u516B\u5927\u8DEF\u7EBF\u7684\u5236\u5B9A"
+      },
+      {
+        id: 70,
+        name: "\u901A\u8FC7\u300A\u5173\u4E8E\u515A\u7684\u767E\u5E74\u594B\u6597\u91CD\u5927\u6210\u5C31\u548C\u5386\u53F2\u7ECF\u9A8C\u7684\u51B3\u8BAE\u300B"
+      },
+      {
+        id: 71,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u57FA\u672C\u7ECF\u6D4E\u5236\u5EA6\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 72,
+        name: "\u8131\u79BB\u5B9E\u9645\u7684\u201C\u5927\u8DC3\u8FDB\u201D"
+      },
+      {
+        id: 73,
+        name: "\u793E\u4F1A\u4E3B\u4E49\u5EFA\u8BBE\u9053\u8DEF\u63A2\u7D22\u7684\u826F\u597D\u5F00\u7AEF"
+      },
+      {
+        id: 74,
+        name: "\u5168\u9762\u4F9D\u6CD5\u6CBB\u56FD\u8FC8\u51FA\u91CD\u5927\u6B65\u4F10 \u4E2D\u5171\u5341\u516B\u5C4A\u56DB\u4E2D\u5168\u4F1A"
+      },
+      {
+        id: 75,
+        name: "\u6E2F\u73E0\u6FB3\u5927\u6865"
+      },
+      {
+        id: 76,
+        name: "\u5B9E\u884C\u4EBA\u6C11\u4EE3\u8868\u5927\u4F1A\u5236\u5EA6"
+      },
+      {
+        id: 77,
+        name: "\u5168\u9762\u6DF1\u5316\u6539\u9769\u53D6\u5F97\u91CD\u5927\u7A81\u7834"
+      },
+      {
+        id: 78,
+        name: "\u51FA\u5E2D\u65E5\u5185\u74E6\u4F1A\u8BAE\u548C\u4E07\u9686\u4F1A\u8BAE"
+      },
+      {
+        id: 79,
+        name: "\u7ECF\u6D4E\u53D1\u5C55\u5B9E\u73B0\u8DE8\u8D8A"
+      },
+      {
+        id: 80,
+        name: "\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u8FDB\u5165\u65B0\u65F6\u4EE3"
+      },
+      {
+        id: 81,
+        name: "\u79EF\u6781\u5E94\u5BF92008\u5E74\u56FD\u9645\u91D1\u878D\u5371\u673A\u51B2\u51FB"
+      },
+      {
+        id: 82,
+        name: "\u52A0\u5FEB\u63A8\u8FDB\u4EE5\u6539\u5584\u6C11\u751F\u4E3A\u91CD\u70B9\u7684\u793E\u4F1A\u5EFA\u8BBE"
+      },
+      {
+        id: 83,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u4E3B\u8981\u5185\u5BB9"
+      },
+      {
+        id: 84,
+        name: "\u52A0\u5FEB\u5EFA\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236"
+      },
+      {
+        id: 85,
+        name: "\u6C11\u751F\u4E8B\u4E1A\u84EC\u52C3\u53D1\u5C55"
+      },
+      {
+        id: 86,
+        name: "\u591A\u515A\u5408\u4F5C\u548C\u653F\u6CBB\u534F\u5546\u5236\u5EA6\u7684\u65B0\u53D1\u5C55"
+      },
+      {
+        id: 87,
+        name: "\u59CB\u7EC8\u4E0D\u6E1D\u8D70\u548C\u5E73\u53D1\u5C55\u9053\u8DEF"
+      },
+      {
+        id: 88,
+        name: "\u65B0\u4E2D\u56FD\u7684\u6210\u7ACB"
+      },
+      {
+        id: 89,
+        name: "\u6539\u9769\u5F00\u653E\u548C\u73B0\u4EE3\u5316\u5EFA\u8BBE\u7684\u65B0\u5C40\u9762\uFF08\u4E0A\uFF09 \u4E2D\u5171\u5341\u4E8C\u5927"
+      },
+      {
+        id: 90,
+        name: "\u7F51\u7EDC\u7EFC\u5408\u6CBB\u7406\u4F53\u7CFB"
+      },
+      {
+        id: 91,
+        name: "\u5F00\u53D1\u5F00\u653E\u6D66\u4E1C"
+      },
+      {
+        id: 92,
+        name: "\u65B0\u65F6\u4EE3\u4E2D\u56FD\u7279\u8272\u793E\u4F1A\u4E3B\u4E49\u7684\u6218\u7565\u5B89\u6392"
+      },
+      {
+        id: 93,
+        name: "\u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u4E3B\u8981\u5185\u5BB9 \u9093\u5C0F\u5E73\u5357\u65B9\u8C08\u8BDD\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 94,
+        name: "\u201C\u5F15\u8FDB\u6765\u201D\u548C\u201C\u8D70\u51FA\u53BB\u201D\u6218\u7565"
+      },
+      {
+        id: 95,
+        name: "\u201C\u4E00\u4E94\u201D\u8BA1\u5212\u7684\u5236\u5B9A\u4E0E\u5B9E\u65BD"
+      },
+      {
+        id: 96,
+        name: "\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u65B0\u8981\u6C42"
+      },
+      {
+        id: 97,
+        name: "\u786E\u7ACB\u65B0\u4E2D\u56FD\u7684\u5916\u4EA4\u65B9\u9488"
+      },
+      {
+        id: 98,
+        name: "\u4E24\u5CB8\u9886\u5BFC\u4EBA\u5386\u53F2\u6027\u4F1A\u6664"
+      },
+      {
+        id: 99,
+        name: "\u8DE8\u4E16\u7EAA\u53D1\u5C55\u6218\u7565\u7684\u5236\u5B9A\u4E0E\u5B9E\u65BD"
+      },
+      {
+        id: 100,
+        name: "\u515A\u7684\u4E8C\u5341\u5927\u7684\u53EC\u5F00\u548C\u4EE5\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u5168\u9762\u63A8\u8FDB\u4E2D\u534E\u6C11\u65CF\u4F1F\u5927\u590D\u5174"
+      },
+      {
+        id: 101,
+        name: "\u56FD\u5BB6\u5BAA\u6CD5\u65E5"
+      },
+      {
+        id: 102,
+        name: "\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u4E0E\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55"
+      },
+      {
+        id: 103,
+        name: "\u65B0\u65F6\u4EE3\u7684\u594B\u6597\u76EE\u6807\u4E0E\u5168\u9762\u5EFA\u6210\u5C0F\u5EB7\u793E\u4F1A\u7684\u6218\u7565\u90E8\u7F72 \u4E2D\u5171\u5341\u516B\u5927"
+      },
+      {
+        id: 104,
+        name: "\u628A\u63E1\u65B0\u53D1\u5C55\u9636\u6BB5\u3001\u8D2F\u5F7B\u65B0\u53D1\u5C55\u7406\u5FF5\u3001\u6784\u5EFA\u65B0\u53D1\u5C55\u683C\u5C40\u3001\u63A8\u52A8\u9AD8\u8D28\u91CF\u53D1\u5C55"
+      },
+      {
+        id: 105,
+        name: "\u515A\u548C\u56FD\u5BB6\u5DE5\u4F5C\u91CD\u70B9\u8F6C\u79FB\u4E0E\u6539\u9769\u5F00\u653E\u8D77\u6B65 \u4E2D\u5171\u5341\u4E00\u5C4A\u4E09\u4E2D\u5168\u4F1A\u5F00\u542F\u6539\u9769\u5F00\u653E\u5386\u53F2\u65B0\u65F6\u671F"
+      },
+      {
+        id: 106,
+        name: "\u4F9B\u7ED9\u4FA7\u7ED3\u6784\u6027\u6539\u9769"
+      },
+      {
+        id: 107,
+        name: "\u4FC3\u8FDB\u533A\u57DF\u3001\u57CE\u4E61\u534F\u8C03\u53D1\u5C55"
+      },
+      {
+        id: 108,
+        name: "\u4E2D\u5171\u5341\u516B\u5927"
+      },
+      {
+        id: 109,
+        name: "\u53D1\u5C55\u7A33\u5B9A\u7684\u5927\u56FD\u5173\u7CFB"
+      },
+      {
+        id: 110,
+        name: "\u4FDD\u6301\u6E2F\u6FB3\u7E41\u8363\u7A33\u5B9A\u4E0E\u7956\u56FD\u7EDF\u4E00\u8FDB\u7A0B\u7684\u63A8\u8FDB \u201C\u4E09\u4E2A\u4E0D\u53D8"
+      },
+      {
+        id: 111,
+        name: "\u8FDB\u884C\u571F\u5730\u6539\u9769\uFF0C\u5E9F\u9664\u5C01\u5EFA\u571F\u5730\u5236\u5EA6"
+      },
+      {
+        id: 112,
+        name: "\u6062\u590D\u5BF9\u6FB3\u95E8\u884C\u4F7F\u4E3B\u6743"
+      },
+      {
+        id: 113,
+        name: "\u8FDB\u884C\u6C11\u4E3B\u6539\u9769\uFF0C\u6E05\u9664\u65E7\u793E\u4F1A\u9057\u6BD2"
+      },
+      {
+        id: 114,
+        name: "\u7A33\u5B9A\u7269\u4EF7\u4E0E\u7EDF\u4E00\u8D22\u7ECF\u5DE5\u4F5C"
+      },
+      {
+        id: 115,
+        name: "\u8131\u8D2B\u653B\u575A \u6D88\u9664\u7EDD\u5BF9\u8D2B\u56F0"
+      },
+      {
+        id: 116,
+        name: "\u603B\u4F53\u56FD\u5BB6\u5B89\u5168\u89C2"
+      },
+      {
+        id: 117,
+        name: "\u65B0\u751F\u4EBA\u6C11\u653F\u6743\u7684\u5DE9\u56FA"
+      },
+      {
+        id: 118,
+        name: "\u63D0\u51FA\u5168\u9762\u5EFA\u8BBE\u5C0F\u5EB7\u793E\u4F1A\u7684\u7EB2\u9886"
+      },
+      {
+        id: 119,
+        name: "\u6062\u590D\u5BF9\u9999\u6E2F\u884C\u4F7F\u4E3B\u6743"
+      },
+      {
+        id: 120,
+        name: "\u8FDB\u4E00\u6B65\u5168\u9762\u6DF1\u5316\u6539\u9769\u7684\u603B\u76EE\u6807"
+      },
+      {
+        id: 121,
+        name: "\u8FDB\u4E00\u6B65\u5168\u9762\u6DF1\u5316\u6539\u9769\u3001\u63A8\u8FDB\u4E2D\u56FD\u5F0F\u73B0\u4EE3\u5316\u7684\u91CD\u5927\u610F\u4E49"
+      },
+      {
+        id: 122,
+        name: "\u4F17\u5FD7\u6210\u57CE\u6218\u80DC\u4E25\u91CD\u81EA\u7136\u707E\u5BB3"
+      },
+      {
+        id: 123,
+        name: "\u79EF\u6781\u7A33\u59A5\u63A8\u8FDB\u6C11\u4E3B\u6CD5\u6CBB\u5EFA\u8BBE"
+      },
+      {
+        id: 124,
+        name: "\u4E2D\u5171\u5341\u4E09\u5927\u5BF9\u515A\u7684\u5EFA\u8BBE\u5168\u9762\u90E8\u7F72 \u63A8\u8FDB\u9886\u5BFC\u5236\u5EA6\u548C\u4F53\u5236\u7684\u6539\u9769"
+      },
+      {
+        id: 125,
+        name: "\u575A\u6301\u5728\u53D1\u5C55\u4E2D\u4FDD\u969C\u548C\u6539\u5584\u6C11\u751F"
+      },
+      {
+        id: 126,
+        name: "\u751F\u6001\u6587\u660E\u5236\u5EA6\u4F53\u7CFB"
+      },
+      {
+        id: 127,
+        name: "\u6CD5\u6CBB\u4E2D\u56FD"
+      },
+      {
+        id: 128,
+        name: "\u786E\u7ACB\u793E\u4F1A\u4E3B\u4E49\u5E02\u573A\u7ECF\u6D4E\u4F53\u5236\u6539\u9769\u76EE\u6807"
+      }
+    ],
+    contributor: "\u660E\u77E5",
+    source: "\u5B66\u4E60\u901A\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-b4277e8542be5cef850cc9cf939a28d5",
+    name: "\u7EA2\u8272\u65C5\u6E38\u4E0E\u6587\u5316\u4F20\u627F",
+    shortName: "\u7EA2\u8272\u65C5\u6E38\u4E0E\u6587\u5316\u4F20\u627F",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 327 \u9053\u9898",
+    file: "community-b4277e8542be5cef850cc9cf939a28d5.json",
+    questionCount: 327,
+    lectures: [
+      {
+        id: 1,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 2,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 3,
+        name: "\u65E5\u672C\u5BF9\u4E2D\u56FD\u7684\u4FB5\u7565\u53CA\u5728\u534E\u66B4\u884C\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 4,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 5,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7206\u53D1\u7684\u539F\u56E0\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 6,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 7,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E03\uFF09"
+      },
+      {
+        id: 8,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 9,
+        name: "\u65E9\u671F\u63A2\u7D22\u7684\u79EF\u6781\u8FDB\u5C55\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 10,
+        name: "\u7EDF\u4E00\u8D27\u5E01 \u5EFA\u8BBE\u57FA\u7840 \u4E3A\u6218\u4E89\u505A\u51C6\u5907"
+      },
+      {
+        id: 11,
+        name: "\u5DE5\u4E1A\u5316\u7684\u4EFB\u52A1\u548C\u53D1\u5C55\u9053\u8DEF\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 12,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u53CD\u6620\u4E86\u5386\u53F2\u7684\u5FC5\u7136\u6027(\u4E00)"
+      },
+      {
+        id: 13,
+        name: "\u6C34\u4E73\u4EA4\u878D \u8C31\u5199\u67A3\u56ED\u60C5 \u4E0A"
+      },
+      {
+        id: 14,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u56FD\u5DE5\u519C\u7EA2\u519B\u5F00\u59CB\u957F\u5F81"
+      },
+      {
+        id: 16,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 17,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u81EA\u8EAB\u5EFA\u8BBE"
+      },
+      {
+        id: 18,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 19,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7684\u53D1\u5C55\u8FC7\u7A0B\u4E0E\u53D1\u626C\u4E94\u56DB\u7CBE\u795E"
+      },
+      {
+        id: 20,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 21,
+        name: "\u56FD\u6C11\u9769\u547D\u4E0E\u56FD\u5171\u5408\u4F5C\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 22,
+        name: "\u6562\u4E8E\u6597\u4E89 \u6562\u4E8E\u80DC\u5229 \u628A\u9769\u547D\u8FDB\u884C\u5230\u5E95\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 23,
+        name: "\u820D\u5C0F\u535A\u5927 \u8BA1\u51FA\u738B\u5BB6\u576A"
+      },
+      {
+        id: 24,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u5728\u5168\u56FD\u7EDF\u6CBB\u7684\u786E\u7ACB\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 25,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 26,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 27,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u5728\u5168\u56FD\u7EDF\u6CBB\u7684\u786E\u7ACB\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 28,
+        name: "\u5927\u9769\u547D\u4E2D\u7684\u4E2D\u56FD\u5171\u4EA7\u515A"
+      },
+      {
+        id: 29,
+        name: "\u201C\u7B2C\u4E8C\u6B21\u7ED3\u5408\u201D\u601D\u60F3\u7684\u63D0\u51FA\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 30,
+        name: "\u9075\u4E49\u4F1A\u8BAE"
+      },
+      {
+        id: 31,
+        name: "\u7EA2\u519B\u957F\u5F81\u7684\u80DC\u5229"
+      },
+      {
+        id: 32,
+        name: "\u65E5\u672C\u5BF9\u4E2D\u56FD\u7684\u4FB5\u7565\u53CA\u5728\u534E\u66B4\u884C\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 33,
+        name: "\u519B\u6C11\u56E2\u7ED3\u4E00\u5BB6\u4EB2"
+      },
+      {
+        id: 34,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 35,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7206\u53D1\u7684\u539F\u56E0\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 36,
+        name: "\u72F1\u4E2D\u4E4B\u96BE \u4E0A"
+      },
+      {
+        id: 37,
+        name: "\u8FC7\u6E21\u65F6\u671F\u603B\u8DEF\u7EBF\u53CD\u6620\u4E86\u5386\u53F2\u7684\u5FC5\u7136\u6027(\u4E8C)"
+      },
+      {
+        id: 38,
+        name: "\u5175\u9A6C\u672A\u52A8 \u7CAE\u8349\u5148\u884C \u57FA\u7840\u5148\u5174"
+      },
+      {
+        id: 39,
+        name: "\u5728\u70C8\u706B\u4E2D\u6C38\u751F \u4E0A"
+      },
+      {
+        id: 40,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 41,
+        name: "\u5DE5\u4E1A\u5316\u7684\u4EFB\u52A1\u548C\u53D1\u5C55\u9053\u8DEF\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u5173\u4E8E\u6297\u65E5\u6218\u4E89\u7684\u9886\u5BFC\u6743\u95EE\u9898"
+      },
+      {
+        id: 43,
+        name: "\u6562\u4E8E\u6597\u4E89 \u6562\u4E8E\u80DC\u5229 \u628A\u9769\u547D\u8FDB\u884C\u5230\u5E95\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 44,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u516D\uFF09"
+      },
+      {
+        id: 45,
+        name: "\u6C34\u4E73\u4EA4\u878D \u8C31\u5199\u67A3\u56ED\u60C5 \u4E0B"
+      },
+      {
+        id: 46,
+        name: "\u897F\u67CF\u5761\u7CBE\u795E"
+      },
+      {
+        id: 47,
+        name: "\u8D70\u8FDB\u5FC3\u4E2D\u7684\u5723\u5730\u2014\u2014\u897F\u67CF\u5761"
+      },
+      {
+        id: 48,
+        name: "\u7EA2\u5CA9\u7CBE\u795E \u6C38\u653E\u5149\u8292"
+      },
+      {
+        id: 49,
+        name: "\u8D76\u8003\u6C38\u8FDC\u5728\u8DEF\u4E0A"
+      },
+      {
+        id: 50,
+        name: "\u5EF6\u5B89\u7CBE\u795E \u5386\u4E45\u5F25\u65B0"
+      },
+      {
+        id: 51,
+        name: "\u5728\u70C8\u706B\u4E2D\u6C38\u751F \u4E0B"
+      },
+      {
+        id: 52,
+        name: "\u72F1\u4E2D\u4E4B\u96BE \u4E0B"
+      }
+    ],
+    contributor: "W",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-18ce976f4ac4c74170852a4dacab6550",
+    name: "\u540D\u4FA6\u63A2\u67EF\u5357\u4E0E\u79D1\u5B66\u63A2\u79D8",
+    shortName: "\u540D\u4FA6\u63A2\u67EF\u5357\u4E0E\u79D1\u5B66\u63A2\u79D8",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 247 \u9053\u9898",
+    file: "community-18ce976f4ac4c74170852a4dacab6550.json",
+    questionCount: 247,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      }
+    ],
+    contributor: "\u65E9\u70B9\u7761\u89C9",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-561b4326195c4886864216cb2961efb9",
+    name: "\u4E2D\u56FD\u9053\u8DEF\u7684\u7ECF\u6D4E\u89E3\u91CA",
+    shortName: "\u4E2D\u56FD\u9053\u8DEF\u7684\u7ECF\u6D4E\u89E3\u91CA",
+    category: "\u516C\u5171\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 337 \u9053\u9898",
+    file: "community-561b4326195c4886864216cb2961efb9.json",
+    questionCount: 337,
+    lectures: [
+      {
+        id: 1,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u6709\u6548\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 2,
+        name: "\u9A6C\u514B\u601D\u7684\u542F\u793A"
+      },
+      {
+        id: 3,
+        name: "\u5F52\u7EB3\u4E0E\u5C0F\u7ED3\uFF08\u4E0A\uFF09\uFF1A\u754C\u5206\u4EA7\u6743\u7684\u610F\u4E49"
+      },
+      {
+        id: 4,
+        name: "\u5982\u4F55\u8BC4\u4EF7\u7279\u533A"
+      },
+      {
+        id: 5,
+        name: "\u524D\u4E24\u4E2A\u8F6C\u578B\u80CC\u666F\u56DE\u987E"
+      },
+      {
+        id: 6,
+        name: "\u80CC\u666F\uFF08\u4E0A\uFF09\uFF1A\u4E16\u754C\u7ECF\u6D4E\u548C\u8D38\u6613"
+      },
+      {
+        id: 7,
+        name: "\u673A\u5236\u7684\u6709\u6548\u8BBE\u8BA1"
+      },
+      {
+        id: 8,
+        name: "\u6D41\u52A8\u6027\u7684\u201C\u519C\u6C11\u5DE5\u793E\u4F1A\u201D\u53CA\u4EBA\u53E3\u7EA2\u5229\u5012U\u578B\u66F2\u7EBF"
+      },
+      {
+        id: 9,
+        name: "\u4EBA\u6C11\u516C\u793E\u5236\u4E0B\u7684\u519C\u4E1A\u7EC4\u7EC7\u5F62\u5F0F"
+      },
+      {
+        id: 10,
+        name: "\u4E3A\u4F55\u4F1A\u6709\u201C\u5173\u53E3\u201D"
+      },
+      {
+        id: 11,
+        name: "\u653E\u677E\u8BA1\u5212\u7EA6\u675F\uFF0C\u4E2D\u592E\u4E0E\u5730\u65B9\u5206\u6743"
+      },
+      {
+        id: 12,
+        name: "\u7ED3\u6784"
+      },
+      {
+        id: 13,
+        name: "\u4EBA\u53E3\u7EA2\u5229\u3001\u6539\u9769\u548C\u5168\u7403\u5316"
+      },
+      {
+        id: 14,
+        name: "\u5173\u4E8E\u81EA\u5229"
+      },
+      {
+        id: 15,
+        name: "\u57CE\u5E02\u4E0E\u4F01\u4E1A"
+      },
+      {
+        id: 16,
+        name: "\u4EA4\u6613\u6548\u7387\u4E0E\u4EA4\u6613\u8D39\u7528"
+      },
+      {
+        id: 17,
+        name: "\u5982\u4F55\u7528\u7ECF\u6D4E\u5B66\u601D\u8003\u95EE\u9898"
+      },
+      {
+        id: 18,
+        name: "\u4ECE\u571F\u5730\u79C1\u6709\u5316\u5230\u516C\u793E\u5236"
+      },
+      {
+        id: 19,
+        name: "\u4EA7\u4E1A\u7ED3\u6784\u7684\u5206\u7C7B"
+      },
+      {
+        id: 20,
+        name: "\u501F\u52A9\u6539\u9769\u7684\u7ED3\u6784\u8C03\u6574"
+      },
+      {
+        id: 21,
+        name: "\u793E\u4F1A\u6210\u672C\u95EE\u9898\u7684\u7ECF\u6D4E\u5B66\u5206\u6790"
+      },
+      {
+        id: 22,
+        name: "\u4E94\u4E2A\u95EE\u9898\u7684\u63D0\u51FA"
+      },
+      {
+        id: 23,
+        name: "\u201C\u5077\u61D2\u201D\u7684\u7ECF\u6D4E\u5B66\u91CA\u4E49"
+      },
+      {
+        id: 24,
+        name: "\u65B0\u578B\u5065\u5EB7\u4EA7\u4E1A"
+      },
+      {
+        id: 25,
+        name: "\u5168\u9762\u4F9D\u6CD5\u6CBB\u56FD"
+      },
+      {
+        id: 26,
+        name: "\u7ECF\u6D4E\u5B66\u89E3\u8BFB\u4E2D\u56FD\u7684\u5B8F\u89C2\u884C\u4E3A"
+      },
+      {
+        id: 27,
+        name: "\u793E\u4F1A\u57FA\u672C\u4EF7\u503C\u504F\u79FB"
+      },
+      {
+        id: 28,
+        name: "\u4E2D\u592E\u96C6\u6743\u4F53\u5236\u7684\u4E24\u5927\u5F0A\u7AEF"
+      },
+      {
+        id: 29,
+        name: "\u6848\u4F8B\uFF08\u4E0B\uFF09\uFF1A\u517B\u725B\u8005\u4E0E\u9EA6\u519C"
+      },
+      {
+        id: 30,
+        name: "\u8981\u7D20\u6D41\u52A8\u4E0E\u4E00\u4F53\u5316\u7684\u51B2\u7A81"
+      },
+      {
+        id: 31,
+        name: "\u81EA\u7136\u914D\u7F6E"
+      },
+      {
+        id: 32,
+        name: "\u73B0\u4EE3\u7EFC\u5408\u670D\u52A1\u4E1A"
+      },
+      {
+        id: 33,
+        name: "\u56DE\u987E\u4E0E\u5F15\u8A00\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 34,
+        name: "\u4ECE\u9AD8\u589E\u957F\u5230\u9AD8\u8D28\u91CF\u7684\u201C\u5173\u53E3\u201D"
+      },
+      {
+        id: 35,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u4E0B\u7684\u8D44\u6E90\u914D\u7F6E"
+      },
+      {
+        id: 36,
+        name: "\u7406\u89E3\u201C\u4EBA\u7C7B\u547D\u8FD0\u5171\u540C\u4F53\u201D"
+      },
+      {
+        id: 37,
+        name: "\u5BF9\u4EA7\u4E1A\u5212\u5206\u7684\u8FDB\u4E00\u6B65\u8865\u5145"
+      },
+      {
+        id: 38,
+        name: "\u7ECF\u6D4E\u5B66\u89C6\u89D2\u4E0B\u7684\u4E2D\u56FD\u653F\u7B56\u95EE\u9898"
+      },
+      {
+        id: 39,
+        name: "\u5730\u65B9\u4E3B\u4E49\u4E0E\u793E\u4F1A\u5E73\u8861\u7684\u51B2\u7A81"
+      },
+      {
+        id: 40,
+        name: "\u4E3A\u4F55\u9881\u5E03\u79C1\u6709\u5316\u7684\u300A\u571F\u5730\u6539\u9769\u6CD5\u5927\u7EB2\u300B"
+      },
+      {
+        id: 41,
+        name: "\u8FDB\u4E00\u6B65\u7684\u89E3\u91CA\u548C\u5B9E\u8DF5\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u79C1\u4EBA\u54C1\u4E0E\u57FA\u672C\u516C\u5171\u54C1\u7684\u4F9B\u7ED9\u4E0D\u5E73\u8861"
+      },
+      {
+        id: 43,
+        name: "\u77ED\u7F3A\u7684\u4FE1\u53F7\uFF1A\u914D\u989D\u5236"
+      },
+      {
+        id: 44,
+        name: "\u5185\u751F\u4EA4\u6613\u8D39\u7528\u4E0E\u4EA7\u6743\u4FDD\u62A4"
+      },
+      {
+        id: 45,
+        name: "\u516C\u793E\u5236\u4E3A\u4F55\u89E3\u4F53\u548C\u5B66\u754C\u4E89\u8BAE"
+      },
+      {
+        id: 46,
+        name: "\u7CAE\u98DF\u5B89\u5168\u3001\u51CF\u8D1F\u8FD8\u662F\u589E\u6536"
+      },
+      {
+        id: 47,
+        name: "\u4EA7\u4E1A\u7ED3\u6784\u5931\u8861\u4E0E\u521D\u6B65\u7684\u8C03\u6574"
+      },
+      {
+        id: 48,
+        name: "\u6848\u4F8B\uFF08\u4E0A\uFF09\uFF1A\u767E\u4EBA\u9010\u5154"
+      },
+      {
+        id: 49,
+        name: "\u4F9B\u7ED9\u4FA7\u6539\u9769\u3001\u57F9\u80B2\u57CE\u5E02\u7FA4\u3001\u5F3A\u5316\u5FAE\u89C2\u4E3B\u4F53"
+      },
+      {
+        id: 50,
+        name: "\u521D\u7EA7\u793E\u6548\u7387\u5206\u6790"
+      },
+      {
+        id: 51,
+        name: "\u8FDB\u4E00\u6B65\u7684\u89E3\u91CA\u548C\u5B9E\u8DF5\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 52,
+        name: "\u5E02\u573A\u914D\u7F6E\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 53,
+        name: "\u5236\u5EA6\u7684\u7ECF\u6D4E\u5B66\u4F5C\u7528\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 54,
+        name: "\u529F\u5229\u4E3B\u4E49\u80CC\u666F\u4E0B\u7684\u591A\u5143\u793E\u4F1A\u4EF7\u503C"
+      },
+      {
+        id: 55,
+        name: "\u4E0D\u5E73\u8861\u53D1\u5C55\u6A21\u5F0F\u7684\u9009\u62E9"
+      },
+      {
+        id: 56,
+        name: "\u5931\u4FE1\u7684\u6210\u672C"
+      },
+      {
+        id: 57,
+        name: "\u519C\u6751\u4E0E\u519C\u4E1A"
+      },
+      {
+        id: 58,
+        name: "\u6C11\u56FD\u540E\u671F\u91CD\u5DE5\u4E1A\u9053\u8DEF\u5931\u8D25"
+      },
+      {
+        id: 59,
+        name: "\u8BA1\u5212\u914D\u7F6E"
+      },
+      {
+        id: 60,
+        name: "\u91CD\u5DE5\u4E1A\u5316\u4E0E\u4E2D\u592E\u96C6\u6743\u4F53\u5236\u7684\u5B9E\u9A8C"
+      },
+      {
+        id: 61,
+        name: "\u6848\u4F8B\uFF08\u4E0B\uFF09\uFF1A\u533B\u60A3\u5173\u7CFB"
+      },
+      {
+        id: 62,
+        name: "\u201C\u4E09\u519C\u95EE\u9898\u201D\u5BF9\u7406\u89E3\u6211\u56FD\u7ECF\u6D4E\u7684\u91CD\u8981\u6027"
+      },
+      {
+        id: 63,
+        name: "\u5E02\u573A\u914D\u7F6E\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 64,
+        name: "\u8D44\u6E90\u6709\u6548\u914D\u7F6E\u7684\u5FC5\u8981\u6027"
+      },
+      {
+        id: 65,
+        name: "\u5F52\u7EB3\u4E0E\u5C0F\u7ED3\uFF08\u4E0B\uFF09\uFF1A\u4F01\u4E1A\u751F\u547D\u66F2\u7EBF"
+      },
+      {
+        id: 66,
+        name: "\u56DE\u987E\u4E0E\u5F15\u8A00\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 67,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u7EC8\u6781\u4F7F\u547D\uFF1A\u6700\u4F18\u5B89\u6392"
+      },
+      {
+        id: 68,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u6709\u6548\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 69,
+        name: "\u73AF\u5883\u4EA7\u4E1A"
+      },
+      {
+        id: 70,
+        name: "\u519C\u5730\u7684\u201C\u4E09\u6743\u5206\u7F6E\u201D"
+      },
+      {
+        id: 71,
+        name: "\u5236\u5EA6\u7684\u7ECF\u6D4E\u5B66\u4F5C\u7528\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 72,
+        name: "\u5730\u4EA7\u7ECF\u6D4E\u3001\u653F\u5E9C\u4E3B\u5BFC"
+      },
+      {
+        id: 73,
+        name: "\u5F15\u8A00\uFF1A\u6211\u56FD\u6539\u9769\u548C\u53D1\u5C55\u7684\u903B\u8F91"
+      },
+      {
+        id: 74,
+        name: "\u4FE1\u7528\u3001\u5112\u5B66\u4F26\u7406\u4E0E\u5546\u4E1A\u4F26\u7406"
+      },
+      {
+        id: 75,
+        name: "\u6069\u683C\u65AF\u7684\u8D21\u732E"
+      },
+      {
+        id: 76,
+        name: "\u6551\u4EA1\u591A\u4E8E\u542F\u8499"
+      },
+      {
+        id: 77,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u5E26\u6765\u7684\u51B2\u51FB\uFF1A\u6848\u4F8B\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 78,
+        name: "\u6848\u4F8B\uFF08\u4E0A\uFF09\uFF1A\u201C\u4E09\u9E7F\u5976\u7C89\u201D\u4E8B\u4EF6"
+      },
+      {
+        id: 79,
+        name: "\u627F\u5305\u5236\u4E3A\u4F55\u7559\u4E0D\u4F4F\u519C\u6C11"
+      },
+      {
+        id: 80,
+        name: "\u8270\u96BE\u75DB\u82E6\u7684\u9009\u62E9\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 81,
+        name: "\u5FAE\u89C2\u4E0E\u5236\u5EA6"
+      },
+      {
+        id: 82,
+        name: "\u91CF\u5B50\u901A\u4FE1"
+      },
+      {
+        id: 83,
+        name: "\u4EBA\u6C11\u516C\u793E\u6548\u7387\u5206\u6790"
+      },
+      {
+        id: 84,
+        name: "\u603B\u91CF"
+      },
+      {
+        id: 85,
+        name: "\u4F55\u4E3A\u7279\u533A"
+      },
+      {
+        id: 86,
+        name: "\u65B0\u578B\u88C5\u5907\u5236\u9020\u4E0E\u667A\u80FD\u5316\u5236\u9020"
+      },
+      {
+        id: 87,
+        name: "\u7528\u201C\u5927\u5386\u53F2\u89C2\u201D\u770B\u5F53\u4EE3\u4E2D\u56FD\u793E\u4F1A\u8F6C\u578B"
+      },
+      {
+        id: 88,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u4E09\u4E2A\u57FA\u672C\u7EF4\u5EA6\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 89,
+        name: "\u62D3\u5C55\u601D\u8003\u7684\u65B9\u5411"
+      },
+      {
+        id: 90,
+        name: "\u571F\u5730\u7684\u91CD\u8981\u6027"
+      },
+      {
+        id: 91,
+        name: "\u516C\u6743\u529B\u5BFC\u81F4\u7684\u793E\u4F1A\u8FD0\u884C\u6210\u672C\u95EE\u9898"
+      },
+      {
+        id: 92,
+        name: "\u201C\u65B0\u7ECF\u6D4E\u201D\u7684\u7531\u6765\u548C\u98A0\u8986\u6027\u521B\u65B0"
+      },
+      {
+        id: 93,
+        name: "\u8270\u96BE\u75DB\u82E6\u7684\u9009\u62E9\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 94,
+        name: "\u56FD\u6C11\u6559\u80B2\u4E2D\u7684\u6709\u6548\u914D\u7F6E"
+      },
+      {
+        id: 95,
+        name: "\u80CC\u666F\uFF08\u4E0B\uFF09\uFF1A\u56FD\u5185\u53D1\u5C55\u4E0D\u5E73\u8861\u56E0\u7D20"
+      },
+      {
+        id: 96,
+        name: "\u793E\u4F1A\u6CBB\u7406\u4F53\u7CFB\u6539\u9769\u7684\u6EDE\u540E"
+      },
+      {
+        id: 97,
+        name: "\u7ECF\u6D4E\u5B66\u7684\u4E09\u4E2A\u57FA\u672C\u7EF4\u5EA6\uFF08\u4E0A\uFF09"
+      },
+      {
+        id: 98,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 99,
+        name: "\u65B0\u52A8\u529B\u8F66\u4EE5\u53CA\u914D\u5957\u4F53\u7CFB"
+      },
+      {
+        id: 100,
+        name: "\u5DE5\u519C\u4E1A\u5728\u79EF\u7D2F\u4E0A\u7684\u53D6\u820D"
+      },
+      {
+        id: 101,
+        name: "\u65B0\u6750\u6599\u4E0E\u73AF\u5883\u4EA7\u4E1A"
+      },
+      {
+        id: 102,
+        name: "\u5E02\u573A\u7ECF\u6D4E\u5E26\u6765\u7684\u51B2\u51FB\uFF1A\u6848\u4F8B\uFF08\u4E0B\uFF09"
+      },
+      {
+        id: 103,
+        name: "\u5148\u8FDB\u519C\u4E1A"
+      }
+    ],
+    contributor: "kreouu",
+    source: "\u5B66\u4E60\u901A 2026\u79CB",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  },
+  {
+    id: "community-1ea90bc7b399b8f3c2a348a680e6feba",
+    name: "\u65B0\u9752\u5E74\xB7\u4E60\u515A\u53F2",
+    shortName: "\u65B0\u9752\u5E74\xB7\u4E60\u515A\u53F2",
+    category: "\u4E13\u4E1A\u8BFE\u7A0B",
+    tags: [
+      "\u5B66\u4E60\u901A\u81EA\u6D4B",
+      "\u793E\u533A\u8D21\u732E"
+    ],
+    icon: "\u{1F4DA}",
+    description: "\u5B66\u4E60\u901A\u81EA\u6D4B \xB7 332 \u9053\u9898",
+    file: "community-1ea90bc7b399b8f3c2a348a680e6feba.json",
+    questionCount: 332,
+    lectures: [
+      {
+        id: 1,
+        name: "\u5168\u90E8\u9898\u76EE"
+      },
+      {
+        id: 2,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 3,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 4,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 5,
+        name: "\u4E2D\u56FD\u5DE5\u519C\u7EA2\u519B\u5F00\u59CB\u957F\u5F81"
+      },
+      {
+        id: 6,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u6210\u7ACB\u7684\u5386\u53F2\u7279\u70B9\u548C\u5386\u53F2\u610F\u4E49"
+      },
+      {
+        id: 7,
+        name: "\u9A6C\u514B\u601D\u4E3B\u4E49\u5728\u4E2D\u56FD\u7684\u521D\u6B65\u4F20\u64AD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 8,
+        name: "\u4E2D\u56FD\u6C11\u4E3B\u9769\u547D\u7EB2\u9886\u7684\u5236\u5B9A"
+      },
+      {
+        id: 9,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 10,
+        name: "\u4E2D\u56FD\u56FD\u6C11\u515A\u4E00\u5927\u4E0E\u56FD\u6C11\u9769\u547D\u7684\u9AD8\u6F6E\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 11,
+        name: "\u4E2D\u56FD\u65E9\u671F\u9A6C\u514B\u601D\u4E3B\u4E49\u8005\u961F\u4F0D\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 12,
+        name: "\u4E2D\u56FD\u65E9\u671F\u9A6C\u514B\u601D\u4E3B\u4E49\u8005\u961F\u4F0D\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 13,
+        name: "\u56FD\u6C11\u9769\u547D\u4E0E\u56FD\u5171\u5408\u4F5C\u7684\u5EFA\u7ACB"
+      },
+      {
+        id: 14,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u4E89\u53D6\u548C\u5E73\u6C11\u4E3B\u7684\u6597\u4E89\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 15,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E03\uFF09"
+      },
+      {
+        id: 16,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u516D\uFF09"
+      },
+      {
+        id: 17,
+        name: "\u571F\u5730\u6539\u9769\u4E0E\u519C\u6C11\u7684\u5E7F\u6CDB\u53D1\u52A8"
+      },
+      {
+        id: 18,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u5EFA\u7ACB\u7684\u9636\u7EA7\u57FA\u7840\u548C\u601D\u60F3\u57FA\u7840"
+      },
+      {
+        id: 19,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 20,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 21,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 22,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 23,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u56DB\uFF09"
+      },
+      {
+        id: 24,
+        name: "\u5168\u56FD\u89E3\u653E\u6218\u4E89\u7684\u80DC\u5229\u53D1\u5C55"
+      },
+      {
+        id: 25,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u65E9\u671F\u7EC4\u7EC7\u548C\u4E2D\u5171\u4E00\u5927\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 26,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E94\uFF09"
+      },
+      {
+        id: 27,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 28,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 29,
+        name: "\u56FD\u6C11\u515A\u53D1\u52A8\u5185\u6218\u548C\u89E3\u653E\u533A\u519B\u6C11\u7684\u81EA\u536B\u6218\u4E89"
+      },
+      {
+        id: 30,
+        name: "\u6297\u65E5\u6218\u4E89\u80DC\u5229\u7684\u539F\u56E0\u548C\u57FA\u672C\u7ECF\u9A8C"
+      },
+      {
+        id: 31,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u662F\u6297\u65E5\u6218\u4E89\u7684\u4E2D\u6D41\u7825\u67F1\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 32,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 33,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u81EA\u8EAB\u5EFA\u8BBE"
+      },
+      {
+        id: 34,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u4E89\u53D6\u548C\u5E73\u6C11\u4E3B\u7684\u6597\u4E89\uFF08\u4E09\uFF09"
+      },
+      {
+        id: 35,
+        name: "\u4E2D\u5171\u4E00\u5927\u4EE3\u8868\u7684\u4EBA\u751F\u8F68\u8FF9"
+      },
+      {
+        id: 36,
+        name: "\u6297\u65E5\u6C11\u65CF\u7EDF\u4E00\u6218\u7EBF\u65B9\u9488\u7684\u5EFA\u7ACB\u4E0E\u7279\u70B9\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 37,
+        name: "\u4E94\u56DB\u8FD0\u52A8\u7684\u53D1\u5C55\u8FC7\u7A0B\u4E0E\u53D1\u626C\u4E94\u56DB\u7CBE\u795E"
+      },
+      {
+        id: 38,
+        name: "\u9075\u4E49\u4F1A\u8BAE"
+      },
+      {
+        id: 39,
+        name: "\u7EA2\u519B\u957F\u5F81\u7684\u80DC\u5229"
+      },
+      {
+        id: 40,
+        name: "\u519C\u6751\u5305\u56F4\u57CE\u5E02\uFF0C\u6B66\u88C5\u593A\u53D6\u653F\u6743\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 41,
+        name: "\u56FD\u6C11\u9769\u547D\u610F\u4E49\u3001\u5931\u8D25\u539F\u56E0\u4E0E\u7ECF\u9A8C\u6559\u8BAD\uFF08\u4E00\uFF09"
+      },
+      {
+        id: 42,
+        name: "\u5173\u4E8E\u6297\u65E5\u6218\u4E89\u7684\u9886\u5BFC\u6743\u95EE\u9898"
+      },
+      {
+        id: 43,
+        name: "\u571F\u5730\u9769\u547D\u6218\u4E89\u7684\u5174\u8D77\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 44,
+        name: "\u4E2D\u56FD\u5171\u4EA7\u515A\u7684\u65E9\u671F\u7EC4\u7EC7\u548C\u4E2D\u5171\u4E00\u5927\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 45,
+        name: "\u5927\u9769\u547D\u4E2D\u7684\u4E2D\u56FD\u5171\u4EA7\u515A"
+      },
+      {
+        id: 46,
+        name: "\u4E2D\u56FD\u653F\u5E9C\u4E3A\u4EC0\u4E48\u9AD8\u8C03\u7EAA\u5FF5\u6297\u6218\u80DC\u522970\u5468\u5E74\uFF1F\uFF08\u4E8C\uFF09"
+      },
+      {
+        id: 47,
+        name: "\u4E2D\u56FD\u653F\u5E9C\u4E3A\u4EC0\u4E48\u9AD8\u8C03\u7EAA\u5FF5\u6297\u6218\u80DC\u522970\u5468\u5E74\uFF1F\uFF08\u4E00\uFF09"
+      }
+    ],
+    contributor: "\u6843",
+    source: "\u81EA\u6D4B",
+    license: "\u5141\u8BB8",
+    schemaVersion: 1
+  }
+];
+
+// ../hfut-quiz_cf/src/utils/communityBankContract.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var MAX_BANK_BYTES = 5e6;
+var MAX_BANK_SINGLE_ROW_BYTES = 15e5;
+var MAX_BANK_CHUNK_BYTES = 3e5;
+var MAX_BANK_QUESTIONS = 2e3;
+var COMMUNITY_SUBJECT = /^community-[a-f0-9]{32}$/;
+var COMMUNITY_QUESTION = /^COMM-([a-f0-9]{32})-Q([1-9]\d*)$/;
+var CATEGORIES = ["\u4E13\u4E1A\u8BFE\u7A0B", "\u516C\u5171\u8BFE\u7A0B", "\u601D\u60F3\u653F\u6CBB", "\u5176\u4ED6"];
+var SOURCES = ["\u5B66\u4E60\u901A\u81EA\u6D4B", "\u96E8\u8BFE\u5802\u81EA\u6D4B", "\u8BFE\u7A0B\u4E60\u9898", "\u6155\u8BFE", "\u4E2A\u4EBA\u6574\u7406", "\u5176\u4ED6"];
+var TYPES = ["single", "multiple", "judgment", "fill", "big"];
+var check = /* @__PURE__ */ __name((ok, msg) => {
+  if (!ok) throw Error(msg);
+}, "check");
+var plain = /* @__PURE__ */ __name((x, max, required = true) => {
+  check(typeof x === "string" && x.length <= max, "\u6587\u672C\u7C7B\u578B\u6216\u957F\u5EA6\u4E0D\u5408\u6CD5");
+  const s = x.trim();
+  check(!required || s.length > 0, "\u5FC5\u586B\u5185\u5BB9\u4E3A\u7A7A");
+  check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s), "\u6587\u672C\u542B\u63A7\u5236\u5B57\u7B26");
+  check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b/i.test(s), "\u7591\u4F3C\u5305\u542B\u90AE\u7BB1\u6216\u624B\u673A\u53F7\uFF0C\u8BF7\u79FB\u9664\u4E2A\u4EBA\u4FE1\u606F");
+  check(!/<\/?(?:script|iframe|object|embed|img|svg|style)\b|!\[|data:image\//i.test(s), "\u6682\u4E0D\u652F\u6301\u56FE\u7247\u6216\u5D4C\u5165\u5F0F\u5185\u5BB9");
+  return s;
+}, "plain");
+var normalize = /* @__PURE__ */ __name((s) => s.normalize("NFKC").replace(/\s+/g, "").toLowerCase(), "normalize");
+function normalizeQuestion(q, index = 0) {
+  const fail = /* @__PURE__ */ __name((msg) => {
+    throw Error("\u7B2C " + (index + 1) + " \u9898\uFF1A" + msg);
+  }, "fail");
+  try {
+    check(q && typeof q === "object" && !Array.isArray(q), "\u9898\u76EE\u5FC5\u987B\u662F\u5BF9\u8C61");
+    check(!["image", "images", "questionImage", "imageUrl", "attachments"].some((k) => q[k]), "\u6682\u4E0D\u652F\u6301\u56FE\u7247\u9644\u4EF6\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005");
+    const type = q.type;
+    check(TYPES.includes(type), "\u4E0D\u652F\u6301\u7684\u9898\u578B");
+    const question = plain(q.question, 8e3), category = plain(q.category ?? "\u5168\u90E8\u9898\u76EE", 120);
+    const explanation = plain(q.explanation ?? "", 2e4, false);
+    let options, rawAnswer;
+    const internal = q.rawAnswer !== void 0;
+    if (type === "judgment") {
+      options = ["\u6B63\u786E", "\u9519\u8BEF"];
+      if (internal) {
+        check(Array.isArray(q.options) && q.options.length === 2 && q.options[0] === "\u6B63\u786E" && q.options[1] === "\u9519\u8BEF", "\u5224\u65AD\u9898\u9009\u9879\u987B\u4E3A\u6B63\u786E\u3001\u9519\u8BEF");
+        rawAnswer = q.rawAnswer;
+      } else {
+        check(typeof q.answer === "boolean", "\u5224\u65AD\u9898\u7B54\u6848\u987B\u4E3A true \u6216 false");
+        rawAnswer = [q.answer ? 0 : 1];
+      }
+    } else if (type === "fill" || type === "big") {
+      const answer = internal ? Array.isArray(q.options) && q.options.length === 1 ? q.options[0] : null : q.answer;
+      options = [plain(answer, 12e3)];
+      check(options[0] !== "\u70B9\u51FB\u67E5\u770B\u89E3\u6790" && options[0] !== "\u6682\u65E0\u7B54\u6848", "\u7F3A\u5C11\u660E\u786E\u53C2\u8003\u7B54\u6848");
+      rawAnswer = internal ? q.rawAnswer : [0];
+    } else {
+      check(Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 8, "\u9009\u62E9\u9898\u987B\u6709 2\u20138 \u4E2A\u9009\u9879");
+      options = q.options.map((x) => plain(x, 4e3));
+      check(new Set(options.map(normalize)).size === options.length, "\u9009\u9879\u5185\u5BB9\u91CD\u590D");
+      if (internal) rawAnswer = q.rawAnswer;
+      else if (typeof q.answer === "string" && /^[A-H]+$/i.test(q.answer.trim())) rawAnswer = [...q.answer.trim().toUpperCase()].map((x) => x.charCodeAt(0) - 65);
+      else if (Number.isInteger(q.answer)) rawAnswer = [q.answer];
+      else rawAnswer = q.answer;
+    }
+    check(Array.isArray(rawAnswer) && rawAnswer.length > 0 && rawAnswer.every((a) => Number.isInteger(a) && a >= 0 && a < options.length), "\u7B54\u6848\u7F3A\u5931\u6216\u9009\u9879\u4E0B\u6807\u8D8A\u754C");
+    check(new Set(rawAnswer).size === rawAnswer.length && (type === "multiple" || rawAnswer.length === 1), "\u7B54\u6848\u6570\u91CF\u4E0D\u7B26\u5408\u9898\u578B");
+    return { type, question, options, rawAnswer: [...rawAnswer].sort((a, b) => a - b), category, explanation };
+  } catch (e) {
+    fail(e.message);
+  }
+}
+__name(normalizeQuestion, "normalizeQuestion");
+function inspectQuestions(rows) {
+  check(Array.isArray(rows) && rows.length > 0 && rows.length <= MAX_BANK_QUESTIONS, "\u9898\u91CF\u987B\u4E3A 1\u2013" + MAX_BANK_QUESTIONS + " \u9053");
+  const questions = rows.map(normalizeQuestion), seen = /* @__PURE__ */ new Map(), duplicates = [], conflicts = [];
+  questions.forEach((q, i) => {
+    const key = JSON.stringify([q.type, normalize(q.question), q.options.map(normalize).sort()]);
+    const answer = JSON.stringify(q.rawAnswer.map((a) => normalize(q.options[a])).sort());
+    if (seen.has(key)) {
+      const old = seen.get(key);
+      (old.answer === answer ? duplicates : conflicts).push([old.index + 1, i + 1]);
+    } else seen.set(key, { index: i, answer });
+  });
+  return { questions, duplicates, conflicts, chapters: new Set(questions.map((q) => q.category)).size, missingExplanation: questions.filter((q) => !q.explanation || q.explanation === "\u6682\u65E0\u89E3\u6790").length };
+}
+__name(inspectQuestions, "inspectQuestions");
+function normalizeGitHubProfile(value = "") {
+  check(typeof value === "string" && value.length <= 100, "GitHub \u4E3B\u9875\u683C\u5F0F\u4E0D\u5408\u6CD5");
+  const raw2 = value.trim();
+  if (!raw2) return "";
+  const m = /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\/?$/i.exec(raw2);
+  check(m && !m[1].includes("--"), "\u8BF7\u8F93\u5165 https://github.com/\u7528\u6237\u540D \u683C\u5F0F\u7684 GitHub \u4E3B\u9875");
+  return "https://github.com/" + m[1].toLowerCase();
+}
+__name(normalizeGitHubProfile, "normalizeGitHubProfile");
+function validateSubmission(b) {
+  check(b && b.publishConsent === true && b.hasRights === true, "\u987B\u786E\u8BA4\u5206\u4EAB\u6743\u5229\u53CA\u516C\u5F00\u6295\u7A3F\u540C\u610F");
+  const name = plain(b.name, 100), source = plain(b.source, 500), license = plain(b.license, 300);
+  check(!/[\r\n\t]/.test(name), "\u8BFE\u7A0B\u540D\u79F0\u987B\u4E3A\u5355\u884C\u6587\u672C");
+  check(CATEGORIES.includes(b.category) && SOURCES.includes(b.sourceType), "\u8BF7\u9009\u62E9\u6709\u6548\u5206\u7C7B\u548C\u6765\u6E90");
+  const contributor = plain(b.contributor ?? "", 24, false);
+  check(!contributor || /^[\p{L}\p{N}_ -]{1,24}$/u.test(contributor) && !/\d{8,}/.test(contributor), "\u7F72\u540D\u4E0D\u5408\u6CD5\uFF0C\u8BF7\u4FEE\u6539\u6216\u533F\u540D\u6295\u7A3F");
+  const githubProfile = normalizeGitHubProfile(b.githubProfile ?? "");
+  check(!githubProfile || contributor && !/^(匿名|匿名用户|anonymous|anonymous user)$/i.test(contributor) && b.githubCoauthorConsent === true, "GitHub \u5171\u540C\u4F5C\u8005\u987B\u516C\u5F00\u7F72\u540D\u5E76\u786E\u8BA4\u672C\u4EBA\u8D26\u53F7\u53CA\u6388\u6743");
+  const report2 = inspectQuestions(b.questions);
+  check(!report2.conflicts.length, "\u5B58\u5728\u540C\u9898\u4E0D\u540C\u7B54\u6848\uFF0C\u8BF7\u5148\u6838\u5BF9\u7B2C " + report2.conflicts[0]?.join("\u3001") + " \u9898");
+  const targetSubject = b.targetSubject ?? "";
+  check(targetSubject === "" || isContributionTarget(targetSubject), "\u589E\u91CF\u6295\u7A3F\u76EE\u6807\u79D1\u76EE\u4E0D\u5408\u6CD5");
+  const submission = { name, category: b.category, sourceType: b.sourceType, source, license, contributor, hasRights: true, publishConsent: true, questions: report2.questions, ...githubProfile ? { githubProfile, githubCoauthorConsent: true } : {}, ...targetSubject ? { targetSubject } : {} };
+  check(new TextEncoder().encode(JSON.stringify(submission)).length <= MAX_BANK_BYTES, "\u9898\u5E93\u8D85\u8FC7 5 MB\uFF0C\u6682\u4E0D\u652F\u6301\u6295\u7A3F");
+  return { submission, report: report2 };
+}
+__name(validateSubmission, "validateSubmission");
+function communityQuestionBelongs(subject, id) {
+  if (subject === "microfilm") return typeof id === "string" && /^MICROFILM-[1-9]\d*$/.test(id);
+  const m = typeof id === "string" && id.match(COMMUNITY_QUESTION);
+  return !!m && subject === "community-" + m[1];
+}
+__name(communityQuestionBelongs, "communityQuestionBelongs");
+
+// src/community-registry.js
+var url = "https://raw.githubusercontent.com/Junpgle/HFUT-QuestionBank/main/hfut-quiz_cf/src/config/community-banks.json";
+var remoteIds = /* @__PURE__ */ new Set();
+var expires = 0;
+var pending = null;
+var builtIn = new Set(community_banks_default.map((x) => x.id));
+var validRegistryEntry = /* @__PURE__ */ __name((x) => !!x && (COMMUNITY_SUBJECT.test(x.id) && x.file === x.id + ".json" || x.id === "microfilm" && x.file === "microfilm.json" && x.microfilmBank === true), "validRegistryEntry");
+async function registeredCommunitySubject(subject) {
+  if (typeof subject !== "string") return false;
+  if (builtIn.has(subject)) return true;
+  if (!COMMUNITY_SUBJECT.test(subject)) return false;
+  if (Date.now() >= expires) {
+    if (!pending) pending = (async () => {
+      try {
+        const r = await fetch(url, { redirect: "error", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(4e3) });
+        if (!r.ok) throw Error("registry unavailable");
+        const data = await r.text();
+        if (data.length > 1e6) throw Error("registry too large");
+        const list = JSON.parse(data);
+        if (!Array.isArray(list) || list.some((x) => !validRegistryEntry(x))) throw Error("invalid registry");
+        remoteIds = new Set(list.map((x) => x.id));
+        expires = Date.now() + 3e5;
+      } catch {
+        expires = Date.now() + 3e4;
+      } finally {
+        pending = null;
+      }
+    })();
+    await pending;
+  }
+  return remoteIds.has(subject);
+}
+__name(registeredCommunitySubject, "registeredCommunitySubject");
+
+// src/bank-contributions.js
+var idPattern = /^[a-f0-9]{32}$/;
+var encoder = new TextEncoder();
+var send2 = /* @__PURE__ */ __name((c, data, status = 200) => {
+  c.header("Cache-Control", "no-store");
+  return c.json(data, status);
+}, "send");
+async function body(c, max = MAX_BANK_BYTES + 1e4) {
+  const length = Number(c.req.header("Content-Length") || 0);
+  if (length > max) throw Error("\u8BF7\u6C42\u8FC7\u5927");
+  const raw2 = await c.req.text();
+  if (new TextEncoder().encode(raw2).length > max) throw Error("\u8BF7\u6C42\u8FC7\u5927");
+  return JSON.parse(raw2);
+}
+__name(body, "body");
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+__name(sha256, "sha256");
+async function buildSubmissionStorage(submission) {
+  const fullPayload = JSON.stringify(submission), payloadBytes = encoder.encode(fullPayload).length;
+  if (payloadBytes > MAX_BANK_BYTES) throw Error("\u9898\u5E93\u8D85\u8FC7 5 MB\uFF0C\u6682\u4E0D\u652F\u6301\u6295\u7A3F");
+  if (payloadBytes <= MAX_BANK_SINGLE_ROW_BYTES) return { payload: fullPayload, chunks: [] };
+  const groups = [];
+  let current = [], currentBytes = 2;
+  for (const question of submission.questions) {
+    const serialized = JSON.stringify(question), size = encoder.encode(serialized).length;
+    if (size + 2 > MAX_BANK_CHUNK_BYTES) throw Error("\u5355\u9053\u9898\u76EE\u8D85\u8FC7 300 KB \u5206\u7247\u9650\u5236");
+    if (current.length && currentBytes + 1 + size > MAX_BANK_CHUNK_BYTES) {
+      groups.push(current);
+      current = [];
+      currentBytes = 2;
+    }
+    currentBytes += (current.length ? 1 : 0) + size;
+    current.push(question);
+  }
+  if (current.length) groups.push(current);
+  if (!groups.length || groups.length > 32) throw Error("\u9898\u5E93\u5206\u7247\u6570\u91CF\u8D85\u8FC7\u5B89\u5168\u4E0A\u9650");
+  const questionsSha256 = await sha256(JSON.stringify(submission.questions));
+  const chunks = await Promise.all(groups.map(async (questions, index) => {
+    const payload = JSON.stringify(questions), bytes = encoder.encode(payload).length;
+    return { index, questionCount: questions.length, payload, payloadBytes: bytes, sha256: await sha256(payload) };
+  }));
+  const metadata = { ...submission, questions: [], _storage: { mode: "chunks", chunkCount: chunks.length, payloadBytes, questionsSha256 } };
+  return { payload: JSON.stringify(metadata), chunks };
+}
+__name(buildSubmissionStorage, "buildSubmissionStorage");
+async function restoreSubmission(db, row) {
+  const stored = JSON.parse(row.payload), storage = stored?._storage;
+  if (storage?.mode !== "chunks") return stored;
+  if (!Number.isSafeInteger(storage.chunkCount) || storage.chunkCount < 1 || storage.chunkCount > 32 || !Number.isSafeInteger(storage.payloadBytes) || storage.payloadBytes < 1 || storage.payloadBytes > MAX_BANK_BYTES || !/^[a-f0-9]{64}$/.test(storage.questionsSha256 || "")) throw Error("\u6295\u7A3F\u5206\u7247\u5143\u6570\u636E\u4E0D\u5408\u6CD5");
+  const result = await db.prepare("SELECT chunk_index,question_count,payload,payload_bytes,sha256 FROM BankContributionChunks WHERE contribution_id=? ORDER BY chunk_index ASC").bind(row.id).all();
+  const records = result.results || [];
+  if (records.length !== storage.chunkCount) throw Error("\u6295\u7A3F\u5206\u7247\u6570\u91CF\u4E0D\u5B8C\u6574");
+  const questions = [];
+  for (let index = 0; index < records.length; index++) {
+    const chunk = records[index], bytes = encoder.encode(chunk.payload).length;
+    if (Number(chunk.chunk_index) !== index || bytes !== Number(chunk.payload_bytes) || bytes > MAX_BANK_CHUNK_BYTES || !/^[a-f0-9]{64}$/.test(chunk.sha256 || "") || await sha256(chunk.payload) !== chunk.sha256) throw Error("\u6295\u7A3F\u5206\u7247\u6821\u9A8C\u5931\u8D25");
+    const parsed = JSON.parse(chunk.payload);
+    if (!Array.isArray(parsed) || !parsed.length || parsed.length !== Number(chunk.question_count)) throw Error("\u6295\u7A3F\u5206\u7247\u9898\u76EE\u6570\u91CF\u4E0D\u5339\u914D");
+    questions.push(...parsed);
+    if (questions.length > MAX_BANK_QUESTIONS) throw Error("\u6295\u7A3F\u9898\u91CF\u8D85\u8FC7\u5B89\u5168\u4E0A\u9650");
+  }
+  if (questions.length !== Number(row.question_count) || await sha256(JSON.stringify(questions)) !== storage.questionsSha256) throw Error("\u6295\u7A3F\u6574\u4F53\u6821\u9A8C\u5931\u8D25");
+  const { _storage, ...metadata } = stored, submission = { ...metadata, questions };
+  if (encoder.encode(JSON.stringify(submission)).length !== storage.payloadBytes) throw Error("\u6295\u7A3F\u8FD8\u539F\u540E\u7684\u5B57\u8282\u6570\u4E0D\u5339\u914D");
+  return validateSubmission(submission).submission;
+}
+__name(restoreSubmission, "restoreSubmission");
+async function authorized(c) {
+  const secret = c.env.QBANK_CORRECTION_SECRET, header2 = c.req.header("Authorization") || "";
+  if (typeof secret !== "string" || secret.length < 32 || !header2.startsWith("Bearer ") || header2.length > 4096) return false;
+  const digest = /* @__PURE__ */ __name(async (x) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x))), "digest");
+  const [a, b] = await Promise.all([digest(secret), digest(header2.slice(7))]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+__name(authorized, "authorized");
+var ownerFields = "id,name,contributor,question_count,status,pr_number,created_at,json_extract(payload,'$.targetSubject') AS target_subject,json_extract(payload,'$.reviewNote') AS review_note";
+function registerBankContributionRoutes(app2, { dispatch = dispatchBankContribution } = {}) {
+  const submit = /* @__PURE__ */ __name(async (c, append) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    let s, storage;
+    try {
+      s = validateSubmission(await body(c)).submission;
+      if (Boolean(s.targetSubject) !== append) throw Error("\u6295\u7A3F\u65B9\u5F0F\u4E0E\u8BF7\u6C42\u8DEF\u5F84\u4E0D\u5339\u914D");
+      if (s.targetSubject && !LEGACY_TARGETS.includes(s.targetSubject) && !await registeredCommunitySubject(s.targetSubject)) throw Error("\u76EE\u6807\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u6682\u4E0D\u53EF\u7528");
+      storage = await buildSubmissionStorage(s);
+    } catch (e) {
+      return send2(c, { error: e.message || "\u9898\u5E93\u683C\u5F0F\u4E0D\u5408\u6CD5" }, 400);
+    }
+    try {
+      const id = crypto.randomUUID().replaceAll("-", ""), db = c.env.DB;
+      const statements = [db.prepare("INSERT INTO BankContributions(id,user_id,name,contributor,question_count,payload) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM BankContributions WHERE user_id=? AND created_at>datetime('now','-1 day'))<3 AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE user_id=? AND name=? AND status IN ('pending','processing','review'))").bind(id, uid, s.name, s.contributor || "\u533F\u540D\u7528\u6237", s.questions.length, storage.payload, uid, uid, s.name)];
+      for (const chunk of storage.chunks) {
+        statements.push(db.prepare("INSERT INTO BankContributionChunks(contribution_id,chunk_index,question_count,payload,payload_bytes,sha256) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM BankContributions WHERE id=?)").bind(id, chunk.index, chunk.questionCount, chunk.payload, chunk.payloadBytes, chunk.sha256, id));
+      }
+      const results = await db.batch(statements);
+      if (Number(results?.[0]?.meta?.changes) !== 1) return send2(c, { error: "\u540C\u4E00\u8BFE\u7A0B\u5DF2\u6709\u5F85\u5BA1\u6838\u6295\u7A3F\uFF0C\u6216\u4ECA\u65E5\u6295\u7A3F\u6B21\u6570\u5DF2\u8FBE 3 \u6B21" }, 409);
+      let reviewTrigger = "manual";
+      try {
+        reviewTrigger = await dispatch(c.env);
+      } catch {
+      }
+      return send2(c, { success: true, id, reviewTrigger, ...s.targetSubject ? { targetSubject: s.targetSubject } : {} }, 201);
+    } catch {
+      return send2(c, { error: "\u6295\u7A3F\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  }, "submit");
+  app2.post("/api/bank-contributions", (c) => submit(c, false));
+  app2.post("/api/bank-contributions/append", (c) => submit(c, true));
+  app2.get("/api/bank-contributions", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    try {
+      const r = await c.env.DB.prepare("SELECT " + ownerFields + " FROM BankContributions WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(uid).all();
+      return send2(c, { items: r.results || [] });
+    } catch {
+      return send2(c, { error: "\u6295\u7A3F\u8BB0\u5F55\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.post("/api/bank-contributions/cancel", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send2(c, { error: "\u8BF7\u767B\u5F55" }, 401);
+    try {
+      const b = await body(c, 1e3);
+      if (!idPattern.test(b?.id || "")) return send2(c, { error: "\u65E0\u6548\u7F16\u53F7" }, 400);
+      const [r] = await c.env.DB.batch([
+        c.env.DB.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").bind(b.id, uid),
+        c.env.DB.prepare("DELETE FROM BankContributionChunks WHERE contribution_id=? AND EXISTS(SELECT 1 FROM BankContributions WHERE id=? AND user_id=? AND status='cancelled')").bind(b.id, b.id, uid)
+      ]);
+      return r.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "\u5DF2\u8FDB\u5165\u5904\u7406\u6216\u8BB0\u5F55\u4E0D\u5B58\u5728" }, 409);
+    } catch {
+      return send2(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4" }, 503);
+    }
+  });
+  app2.get("/api/bank-contribution-jobs", async (c) => {
+    if (!await authorized(c)) return send2(c, { error: "Unauthorized" }, 401);
+    try {
+      const active = await c.env.DB.prepare("SELECT id,status,pr_number FROM BankContributions WHERE status IN ('processing','review') ORDER BY created_at LIMIT 100").all();
+      const pending2 = await c.env.DB.prepare("SELECT id,status FROM BankContributions WHERE status='pending' ORDER BY created_at LIMIT 1").all();
+      return send2(c, { items: [...active.results || [], ...pending2.results || []] });
+    } catch {
+      return send2(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+  app2.post("/api/bank-contribution-jobs", async (c) => {
+    if (!await authorized(c)) return send2(c, { error: "Unauthorized" }, 401);
+    try {
+      const b = await body(c, 2e3);
+      if (!idPattern.test(b?.id || "")) return send2(c, { error: "Invalid ID" }, 400);
+      const db = c.env.DB;
+      if (b.action === "check") {
+        const row = await db.prepare("SELECT id FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
+        return row ? send2(c, { success: true }) : send2(c, { error: "Contribution no longer active" }, 409);
+      }
+      if (b.action === "claim") {
+        await db.prepare("UPDATE BankContributions SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM BankContributions WHERE status IN ('processing','review'))").bind(b.id).run();
+        const row = await db.prepare("SELECT id,payload,question_count FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
+        if (!row) return send2(c, { error: "Not claimable" }, 409);
+        try {
+          return send2(c, { success: true, submission: await restoreSubmission(db, row) });
+        } catch (error) {
+          console.error("[bank contribution restore]", error.message);
+          return send2(c, { error: "\u6295\u7A3F\u5206\u7247\u5B8C\u6574\u6027\u6821\u9A8C\u5931\u8D25\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005" }, 500);
+        }
+      }
+      if (b.action === "reject") {
+        if (typeof b.note !== "string" || b.note.length > 300) return send2(c, { error: "Invalid review note" }, 400);
+        const r2 = await db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind(b.note, b.id).run();
+        return r2.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "No active contribution" }, 409);
+      }
+      if (!["review", "merged", "closed"].includes(b.action) || !Number.isSafeInteger(b.pr) || b.pr <= 0) return send2(c, { error: "Invalid transition" }, 400);
+      const r = await db.prepare("UPDATE BankContributions SET status=?,pr_number=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review') AND (pr_number IS NULL OR pr_number=?)").bind(b.action, b.pr, b.id, b.pr).run();
+      return r.meta.changes === 1 ? send2(c, { success: true }) : send2(c, { error: "No active contribution" }, 409);
+    } catch {
+      return send2(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+}
+__name(registerBankContributionRoutes, "registerBankContributionRoutes");
+
+// src/private-banks.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var BANK_ID = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
+var INVITE_CODE = /^QB-[A-F0-9]{32}$/;
+var SESSION_ID = /^[A-Za-z0-9_-]{32}$/;
+var MAX_PAYLOAD_BYTES = 175e4;
+var encoder2 = new TextEncoder();
+var send3 = /* @__PURE__ */ __name((c, body2, status = 200) => {
+  c.header("Cache-Control", "no-store");
+  c.header("Pragma", "no-cache");
+  c.header("Vary", "Authorization");
+  return c.json(body2, status);
+}, "send");
+var asBytes = /* @__PURE__ */ __name((value) => {
+  if (Array.isArray(value)) {
+    if (!value.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)) throw new Error("\u9898\u5E93\u4E8C\u8FDB\u5236\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E");
+    return Uint8Array.from(value);
+  }
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  const tag = value && typeof value === "object" ? Object.prototype.toString.call(value) : "";
+  if (tag === "[object ArrayBuffer]" || tag === "[object SharedArrayBuffer]") return new Uint8Array(value);
+  if (typeof value === "string") return new TextEncoder().encode(value);
+  return new Uint8Array();
+}, "asBytes");
+var toBase64 = /* @__PURE__ */ __name((bytes) => {
+  const input = asBytes(bytes);
+  let binary = "";
+  for (let i = 0; i < input.length; i += 32768) binary += String.fromCharCode(...input.subarray(i, i + 32768));
+  return btoa(binary);
+}, "toBase64");
+var fromBase64 = /* @__PURE__ */ __name((value) => {
+  if (typeof value !== "string" || value.length > 3e6 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error("\u52A0\u5BC6\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E");
+  const binary = atob(value);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}, "fromBase64");
+var fromBase64Url = /* @__PURE__ */ __name((value) => {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{80,100}$/.test(value)) throw new Error("\u4E34\u65F6\u516C\u94A5\u683C\u5F0F\u4E0D\u6B63\u786E");
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = fromBase64(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  if (bytes.length !== 65 || bytes[0] !== 4) throw new Error("\u4E34\u65F6\u516C\u94A5\u683C\u5F0F\u4E0D\u6B63\u786E");
+  return bytes;
+}, "fromBase64Url");
+var uploadInfo = /* @__PURE__ */ __name((bankId, version3) => encoder2.encode("qbank-private-bank:upload:v1:" + bankId + ":" + version3), "uploadInfo");
+var uploadKeyAad = /* @__PURE__ */ __name((bankId, version3) => encoder2.encode("qbank-private-bank:upload-key:v1:" + bankId + ":" + version3), "uploadKeyAad");
+var downloadInfo = /* @__PURE__ */ __name((bankId, version3, sessionId, expiresAt) => encoder2.encode("qbank-private-bank:download:v1:" + bankId + ":" + version3 + ":" + sessionId + ":" + expiresAt), "downloadInfo");
+var downloadKeyAad = /* @__PURE__ */ __name((bankId, version3, sessionId, expiresAt) => encoder2.encode("qbank-private-bank:download-key:v1:" + bankId + ":" + version3 + ":" + sessionId + ":" + expiresAt), "downloadKeyAad");
+function privateBankSubjectId(bankId) {
+  return typeof bankId === "string" && BANK_ID.test(bankId) ? "private-" + bankId : null;
+}
+__name(privateBankSubjectId, "privateBankSubjectId");
+function privateBankIdFromSubject(subject) {
+  if (typeof subject !== "string" || !subject.startsWith("private-")) return null;
+  const id = subject.slice(8);
+  return BANK_ID.test(id) ? id : null;
+}
+__name(privateBankIdFromSubject, "privateBankIdFromSubject");
+function privateBankQuestionBelongs(subject, questionId) {
+  const bankId = privateBankIdFromSubject(subject);
+  if (!bankId || typeof questionId !== "string") return false;
+  const prefix = "PRV-" + bankId + "-Q";
+  return questionId.startsWith(prefix) && /^[1-9][0-9]*$/.test(questionId.slice(prefix.length));
+}
+__name(privateBankQuestionBelongs, "privateBankQuestionBelongs");
+async function hashPrivateInviteCode(code) {
+  const bytes = encoder2.encode(String(code || ""));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(hashPrivateInviteCode, "hashPrivateInviteCode");
+async function hashText(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder2.encode(String(value)));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(hashText, "hashText");
+function normalizeCode(value) {
+  if (typeof value !== "string" || value.length > 80) return "";
+  return value.trim().replace(/\s+/g, "").toUpperCase();
+}
+__name(normalizeCode, "normalizeCode");
+function bankMeta(row, uid) {
+  const owner = Number(row.owner_id) === Number(uid);
+  return {
+    id: privateBankSubjectId(row.bank_id),
+    bankId: row.bank_id,
+    privateBank: true,
+    owner,
+    role: owner ? "owner" : "unlocked",
+    name: row.name,
+    shortName: row.short_name || row.name,
+    category: row.category || "\u5176\u4ED6",
+    description: row.description || "\u79C1\u6709\u9898\u5E93 \xB7 \u9080\u8BF7\u7801\u89E3\u9501",
+    icon: row.icon || "\u{1F512}",
+    questionCount: Number(row.question_count) || 0,
+    version: Number(row.version) || 1,
+    updatedAt: row.updated_at || null,
+    grantCount: owner ? Number(row.grant_count) || 0 : void 0
+  };
+}
+__name(bankMeta, "bankMeta");
+function validateMetadata(body2) {
+  const raw2 = body2?.metadata;
+  if (!raw2 || typeof raw2 !== "object") throw new Error("\u9898\u5E93\u4FE1\u606F\u4E0D\u5B8C\u6574");
+  const name = String(raw2.name || "").trim();
+  const category = String(raw2.category || "\u5176\u4ED6").trim();
+  const shortName = String(raw2.shortName || name).trim();
+  const description = String(raw2.description || "").trim();
+  const icon = String(raw2.icon || "\u{1F512}").trim();
+  const questionCount = Number(raw2.questionCount);
+  if (!name || name.length > 100 || !category || category.length > 60 || !shortName || shortName.length > 60 || description.length > 300 || icon.length > 16) throw new Error("\u9898\u5E93\u540D\u79F0\u3001\u5206\u7C7B\u3001\u7B80\u4ECB\u6216\u56FE\u6807\u4E0D\u7B26\u5408\u8981\u6C42");
+  if (!Number.isSafeInteger(questionCount) || questionCount < 1 || questionCount > 1e4) throw new Error("\u9898\u76EE\u6570\u91CF\u4E0D\u5408\u6CD5");
+  return { name, category, shortName, description, icon, questionCount };
+}
+__name(validateMetadata, "validateMetadata");
+function decodeCryptoUpload(body2) {
+  const raw2 = body2?.crypto;
+  if (!raw2 || raw2.encryptionVersion !== 1) throw new Error("\u4E0D\u652F\u6301\u7684\u9898\u5E93\u52A0\u5BC6\u7248\u672C");
+  const publicKey = fromBase64Url(raw2.clientPublicKey);
+  const salt = fromBase64(raw2.salt), wrapIv = fromBase64(raw2.wrapIv), wrappedKey = fromBase64(raw2.wrappedKey);
+  const payloadIv = fromBase64(raw2.payloadIv), ciphertext = fromBase64(raw2.ciphertext);
+  const payloadBytes = Number(raw2.payloadBytes);
+  if (salt.length !== 16 || wrapIv.length !== 12 || wrappedKey.length !== 48 || payloadIv.length !== 12) throw new Error("\u52A0\u5BC6\u53C2\u6570\u957F\u5EA6\u4E0D\u6B63\u786E");
+  if (!Number.isSafeInteger(payloadBytes) || payloadBytes < 2 || payloadBytes > MAX_PAYLOAD_BYTES || ciphertext.length !== payloadBytes + 16) throw new Error("\u52A0\u5BC6\u9898\u5E93\u5927\u5C0F\u4E0D\u6B63\u786E");
+  return { publicKey, salt, wrapIv, wrappedKey, payloadIv, ciphertext, payloadBytes };
+}
+__name(decodeCryptoUpload, "decodeCryptoUpload");
+async function getServerPrivateKey(env2) {
+  const binding2 = env2.QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY;
+  if (binding2?.type === "private" && binding2.algorithm?.name === "ECDH" && binding2.algorithm?.namedCurve === "P-256" && binding2.usages?.includes("deriveBits")) return binding2;
+  if (typeof binding2 !== "string" || binding2.length > 2048) throw new Error("\u79C1\u6709\u9898\u5E93\u52A0\u5BC6\u5BC6\u94A5\u672A\u914D\u7F6E");
+  const pkcs8 = fromBase64(binding2);
+  try {
+    return await crypto.subtle.importKey(
+      "pkcs8",
+      pkcs8,
+      { name: "ECDH", namedCurve: "P-256" },
+      false,
+      ["deriveBits"]
+    );
+  } finally {
+    pkcs8.fill(0);
+  }
+}
+__name(getServerPrivateKey, "getServerPrivateKey");
+async function deriveWrappingKeyFromPublicKey(privateKey, remotePublic, salt, info) {
+  const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: remotePublic }, privateKey, 256);
+  const material = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+  new Uint8Array(shared).fill(0);
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt, info },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+__name(deriveWrappingKeyFromPublicKey, "deriveWrappingKeyFromPublicKey");
+async function deriveWrappingKey(privateKey, remotePublicBytes, salt, info) {
+  const remotePublic = await crypto.subtle.importKey("raw", remotePublicBytes, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  return deriveWrappingKeyFromPublicKey(privateKey, remotePublic, salt, info);
+}
+__name(deriveWrappingKey, "deriveWrappingKey");
+async function getActiveGrant(db, uid, bankId) {
+  return db.prepare("SELECT 1 AS ok FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL").bind(uid, bankId).first();
+}
+__name(getActiveGrant, "getActiveGrant");
+async function getAccessibleBank(db, uid, bankId) {
+  return db.prepare(
+    "SELECT b.* FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))"
+  ).bind(bankId, uid, uid).first();
+}
+__name(getAccessibleBank, "getAccessibleBank");
+async function hasAccessibleBank(db, uid, bankId) {
+  return db.prepare(
+    "SELECT 1 AS ok FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))"
+  ).bind(bankId, uid, uid).first();
+}
+__name(hasAccessibleBank, "hasAccessibleBank");
+async function getOwnedBank(db, uid, bankId) {
+  return db.prepare("SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1").bind(bankId, uid).first();
+}
+__name(getOwnedBank, "getOwnedBank");
+async function checkRateLimit(c, scope) {
+  const limiter = c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT;
+  if (!limiter) return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u9650\u6D41\u670D\u52A1\u672A\u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005" }, 503);
+  const uid = c.get("user")?.id;
+  const ip = String(c.req.header("CF-Connecting-IP") || "unknown").slice(0, 80);
+  try {
+    const result = await limiter.limit({ key: "qbank:private-bank:" + scope + ":" + uid + ":" + ip });
+    if (result?.success) return null;
+    c.header("Retry-After", "60");
+    return send3(c, { error: "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5" }, 429);
+  } catch {
+    c.header("Retry-After", "60");
+    return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u9650\u6D41\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+  }
+}
+__name(checkRateLimit, "checkRateLimit");
+function inviteCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return "QB-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+__name(inviteCode, "inviteCode");
+function normalizeExpiry(value) {
+  if (value === null || value === void 0 || value === "") return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now()) throw new Error("\u6709\u6548\u671F\u5FC5\u987B\u662F\u672A\u6765\u65F6\u95F4");
+  return date.toISOString();
+}
+__name(normalizeExpiry, "normalizeExpiry");
+function normalizeMaxUses(value, type) {
+  if (type === "dynamic") return 1;
+  if (value === null || value === void 0 || value === "") return null;
+  const count = Number(value);
+  if (!Number.isSafeInteger(count) || count < 1 || count > 1e4) throw new Error("\u4F7F\u7528\u4EBA\u6570\u4E0A\u9650\u987B\u4E3A 1 \u81F3 10000");
+  return count;
+}
+__name(normalizeMaxUses, "normalizeMaxUses");
+async function saveBank(c, bankId, updating, parsedBody = null) {
+  const uid = c.get("user")?.id;
+  if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+  const limited = await checkRateLimit(c, "write");
+  if (limited) return limited;
+  if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u9898\u5E93\u7F16\u53F7\u4E0D\u5408\u6CD5" }, 400);
+  let body2 = parsedBody;
+  if (!body2) {
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+  }
+  let metadata, cryptoData, version3;
+  try {
+    metadata = validateMetadata(body2);
+    cryptoData = decodeCryptoUpload(body2);
+    version3 = Number(body2.version);
+    if (!Number.isSafeInteger(version3) || version3 < 1) throw new Error("\u9898\u5E93\u7248\u672C\u4E0D\u5408\u6CD5");
+  } catch (error) {
+    return send3(c, { error: error.message }, 400);
+  }
+  const db = c.env.DB;
+  try {
+    const existing = await db.prepare("SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=?").bind(bankId).first();
+    if (updating) {
+      if (!existing || Number(existing.owner_id) !== uid || Number(existing.is_active) !== 1) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      if (version3 !== Number(existing.version) + 1) return send3(c, { error: "\u9898\u5E93\u7248\u672C\u5DF2\u53D8\u5316\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u540E\u91CD\u8BD5" }, 409);
+    } else {
+      if (existing) return send3(c, { error: "\u9898\u5E93\u7F16\u53F7\u5DF2\u5B58\u5728\uFF0C\u8BF7\u91CD\u65B0\u521B\u5EFA" }, 409);
+      if (version3 !== 1) return send3(c, { error: "\u65B0\u9898\u5E93\u7248\u672C\u5FC5\u987B\u4ECE 1 \u5F00\u59CB" }, 400);
+    }
+    const privateKey = await getServerPrivateKey(c.env);
+    const wrappingKey = await deriveWrappingKey(privateKey, cryptoData.publicKey, cryptoData.salt, uploadInfo(bankId, version3));
+    const rawContentKey = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: cryptoData.wrapIv, additionalData: uploadKeyAad(bankId, version3) },
+      wrappingKey,
+      cryptoData.wrappedKey
+    );
+    const validContentKey = rawContentKey.byteLength === 32;
+    new Uint8Array(rawContentKey).fill(0);
+    if (!validContentKey) return send3(c, { error: "\u9898\u5E93\u5185\u5BB9\u5BC6\u94A5\u65E0\u6548" }, 400);
+    const values = [
+      metadata.name,
+      metadata.shortName,
+      metadata.category,
+      metadata.description,
+      metadata.icon,
+      metadata.questionCount,
+      version3,
+      cryptoData.ciphertext,
+      cryptoData.payloadIv,
+      cryptoData.wrappedKey,
+      cryptoData.publicKey,
+      cryptoData.salt,
+      cryptoData.wrapIv,
+      cryptoData.payloadBytes
+    ];
+    if (updating) {
+      const result = await db.prepare(
+        "UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1"
+      ).bind(...values, bankId, uid, version3 - 1).run();
+      if (Number(result.meta?.changes) !== 1) return send3(c, { error: "\u9898\u5E93\u5DF2\u88AB\u5176\u4ED6\u64CD\u4F5C\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u540E\u91CD\u8BD5" }, 409);
+    } else {
+      await db.prepare(
+        "INSERT INTO PrivateBanks(bank_id,owner_id,name,short_name,category,description,icon,question_count,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes,is_active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)"
+      ).bind(bankId, uid, ...values).run();
+    }
+    const row = await db.prepare(
+      "SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.bank_id=?"
+    ).bind(bankId).first();
+    return send3(c, { success: true, bank: bankMeta(row, uid) }, updating ? 200 : 201);
+  } catch (error) {
+    console.error("[private bank save]", error);
+    if (String(error.message || "").includes("\u79C1\u6709\u9898\u5E93\u52A0\u5BC6\u5BC6\u94A5\u672A\u914D\u7F6E")) return send3(c, { error: error.message }, 503);
+    if (String(error.name || "").includes("OperationError")) return send3(c, { error: "\u9898\u5E93\u5BC6\u94A5\u5C01\u88C5\u9A8C\u8BC1\u5931\u8D25\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u6587\u4EF6\u5E76\u4E0A\u4F20" }, 400);
+    return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+  }
+}
+__name(saveBank, "saveBank");
+var trialInfo = /* @__PURE__ */ __name((bankId) => encoder2.encode("qbank-private-bank:trial:v1:" + bankId), "trialInfo");
+var trialAad = /* @__PURE__ */ __name((bankId) => encoder2.encode("qbank-private-bank:trial-payload:v1:" + bankId), "trialAad");
+var listingMeta = /* @__PURE__ */ __name((row) => ({ listed: row.listed === 1, trialEnabled: row.trial_enabled === 1, trialCount: Number(row.trial_count) || 0, contact: row.contact || "", creatorLabel: row.creator_label || "" }), "listingMeta");
+function sampleTrialQuestions(questions) {
+  const randomPool = new Uint32Array(1024);
+  let randomIndex = randomPool.length;
+  const randomWord = /* @__PURE__ */ __name(() => {
+    if (randomIndex === randomPool.length) {
+      crypto.getRandomValues(randomPool);
+      randomIndex = 0;
+    }
+    return randomPool[randomIndex++];
+  }, "randomWord");
+  const shuffle = /* @__PURE__ */ __name((items) => {
+    for (let i = items.length - 1; i > 0; i--) {
+      const bound = i + 1, limit = 4294967296 - 4294967296 % bound;
+      let value;
+      do {
+        value = randomWord();
+      } while (value >= limit);
+      const j = value % bound;
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }, "shuffle");
+  if (questions.length <= 30) return [...questions];
+  const groups = /* @__PURE__ */ new Map();
+  for (const [index, q] of questions.entries()) {
+    const id = Number(q?.lectureId);
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(index);
+  }
+  const buckets = shuffle([...groups.values()].map(shuffle)), chosen = [];
+  while (chosen.length < 30) {
+    for (const bucket of buckets) {
+      if (bucket.length) chosen.push(bucket.pop());
+      if (chosen.length === 30) break;
+    }
+  }
+  return chosen.sort((a, b) => a - b).map((index) => questions[index]);
+}
+__name(sampleTrialQuestions, "sampleTrialQuestions");
+async function buildTrialSnapshot(env2, row) {
+  const privateKey = await getServerPrivateKey(env2), bankId = row.bank_id, version3 = Number(row.version);
+  const uploadKey = await deriveWrappingKey(privateKey, asBytes(row.upload_public_key), asBytes(row.upload_salt), uploadInfo(bankId, version3));
+  const rawKey = await crypto.subtle.decrypt({ name: "AES-GCM", iv: asBytes(row.upload_wrap_iv), additionalData: uploadKeyAad(bankId, version3) }, uploadKey, asBytes(row.wrapped_content_key));
+  let bytes, trialBytes;
+  try {
+    const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: asBytes(row.payload_iv), additionalData: encoder2.encode("qbank-private-bank:payload:v1:" + bankId + ":" + version3) }, key, asBytes(row.payload_ciphertext)));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    if (payload.schemaVersion !== 1 || !Array.isArray(payload.questions) || payload.questions.length !== Number(row.question_count) || !Array.isArray(payload.lectures)) throw new Error("Invalid private bank payload");
+    const questions = sampleTrialQuestions(payload.questions);
+    const ids = /* @__PURE__ */ new Set();
+    for (const q of questions) {
+      if (!privateBankQuestionBelongs(privateBankSubjectId(bankId), q?.id) || ids.has(q.id)) throw new Error("Invalid trial question ID");
+      ids.add(q.id);
+    }
+    const chapterIds = new Set(questions.map((q) => Number(q.lectureId)));
+    const lectures = payload.lectures.filter((ch) => chapterIds.has(Number(ch.id))).map((ch) => ({ id: ch.id, name: ch.name }));
+    if (!questions.length || lectures.length !== chapterIds.size) throw new Error("Invalid trial chapters");
+    trialBytes = encoder2.encode(JSON.stringify({ schemaVersion: 1, lectures, questions }));
+    const publicKey = asBytes(row.upload_public_key), salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const trialKey = await deriveWrappingKey(privateKey, publicKey, salt, trialInfo(bankId));
+    const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: trialAad(bankId) }, trialKey, trialBytes));
+    return { count: questions.length, ciphertext, iv, publicKey, salt };
+  } finally {
+    new Uint8Array(rawKey).fill(0);
+    bytes?.fill(0);
+    trialBytes?.fill(0);
+  }
+}
+__name(buildTrialSnapshot, "buildTrialSnapshot");
+function registerPrivateBankListingRoutes(app2) {
+  app2.get("/api/private-banks/catalog", async (c) => {
+    const limited = await checkRateLimit(c, "public-catalog");
+    if (limited) return limited;
+    try {
+      const result = await c.env.DB.prepare("SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200").all();
+      return send3(c, { success: true, banks: (result.results || []).map((r) => ({ ...bankMeta(r, void 0), owner: false, role: "locked", ...listingMeta(r) })) });
+    } catch {
+      return send3(c, { error: "\u516C\u5F00\u79C1\u6709\u9898\u5E93\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.get("/api/private-banks/:bankId/listing", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "listing");
+    if (limited) return limited;
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u7BA1\u7406\u6743\u9650" }, 404);
+      const row = await c.env.DB.prepare("SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?").bind(bankId).first();
+      return send3(c, { success: true, listing: listingMeta(row || {}) });
+    } catch {
+      return send3(c, { error: "\u5C55\u793A\u8BBE\u7F6E\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.put("/api/private-banks/:bankId/listing", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "listing-write");
+    if (limited) return limited;
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u9519\u8BEF" }, 400);
+    }
+    if (typeof body2?.listed !== "boolean" || typeof body2?.trialEnabled !== "boolean" || typeof body2?.description !== "string" || typeof body2?.contact !== "string" || typeof body2?.creatorLabel !== "string" || body2.description.length > 300 || body2.contact.length > 300 || body2.creatorLabel.length > 60 || body2.trialEnabled && !body2.listed) return send3(c, { error: "\u5C55\u793A\u8BBE\u7F6E\u683C\u5F0F\u9519\u8BEF" }, 400);
+    try {
+      const db = c.env.DB, owned = await getOwnedBank(db, uid, bankId);
+      if (!owned) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u7BA1\u7406\u6743\u9650" }, 404);
+      const existing = await db.prepare("SELECT trial_count FROM PrivateBankListings WHERE bank_id=?").bind(bankId).first();
+      let snapshot = null;
+      if (body2.trialEnabled && !Number(existing?.trial_count)) {
+        const row2 = await getAccessibleBank(db, uid, bankId);
+        if (!row2 || Number(row2.version) !== Number(owned.version)) return send3(c, { error: "\u9898\u5E93\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
+        snapshot = await buildTrialSnapshot(c.env, row2);
+      }
+      const result = await db.batch([
+        db.prepare("INSERT INTO PrivateBankListings(bank_id,listed,trial_enabled,contact,creator_label,trial_count,trial_ciphertext,trial_iv,trial_public_key,trial_salt) SELECT ?,?,?,?, ?,COALESCE((SELECT NULLIF(trial_count,0) FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_ciphertext FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_iv FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_public_key FROM PrivateBankListings WHERE bank_id=?),?),COALESCE((SELECT trial_salt FROM PrivateBankListings WHERE bank_id=?),?) WHERE EXISTS(SELECT 1 FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1) ON CONFLICT(bank_id) DO UPDATE SET listed=excluded.listed,trial_enabled=excluded.trial_enabled,contact=excluded.contact,creator_label=excluded.creator_label,trial_count=CASE WHEN PrivateBankListings.trial_count>0 THEN PrivateBankListings.trial_count ELSE excluded.trial_count END,trial_ciphertext=COALESCE(PrivateBankListings.trial_ciphertext,excluded.trial_ciphertext),trial_iv=COALESCE(PrivateBankListings.trial_iv,excluded.trial_iv),trial_public_key=COALESCE(PrivateBankListings.trial_public_key,excluded.trial_public_key),trial_salt=COALESCE(PrivateBankListings.trial_salt,excluded.trial_salt)").bind(bankId, Number(body2.listed), Number(body2.trialEnabled), body2.contact.trim(), body2.creatorLabel.trim(), bankId, snapshot?.count || 0, bankId, snapshot?.ciphertext || null, bankId, snapshot?.iv || null, bankId, snapshot?.publicKey || null, bankId, snapshot?.salt || null, bankId, uid, owned.version),
+        db.prepare("UPDATE PrivateBanks SET description=? WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1").bind(body2.description.trim(), bankId, uid, owned.version)
+      ]);
+      if (Number(result[0]?.meta?.changes) !== 1 || Number(result[1]?.meta?.changes) !== 1) return send3(c, { error: "\u9898\u5E93\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
+      const row = await db.prepare("SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?").bind(bankId).first();
+      return send3(c, { success: true, listing: listingMeta(row), description: body2.description.trim() });
+    } catch (error) {
+      console.error("[private bank listing save]", error?.name);
+      return send3(c, { error: "\u5C55\u793A\u8BBE\u7F6E\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/private-banks/:bankId/trial", async (c) => {
+    const bankId = c.req.param("bankId");
+    if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u8BD5\u7528\u4E0D\u53EF\u7528" }, 404);
+    const limited = await checkRateLimit(c, "public-trial");
+    if (limited) return limited;
+    let bytes;
+    try {
+      const row = await c.env.DB.prepare("SELECT l.trial_count,l.trial_ciphertext,l.trial_iv,l.trial_public_key,l.trial_salt FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.bank_id=? AND l.listed=1 AND l.trial_enabled=1 AND b.is_active=1").bind(bankId).first();
+      if (!row) return send3(c, { error: "\u8BE5\u9898\u5E93\u672A\u5F00\u653E\u8BD5\u7528" }, 404);
+      const key = await deriveWrappingKey(await getServerPrivateKey(c.env), asBytes(row.trial_public_key), asBytes(row.trial_salt), trialInfo(bankId));
+      bytes = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: asBytes(row.trial_iv), additionalData: trialAad(bankId) }, key, asBytes(row.trial_ciphertext)));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Array.isArray(payload.questions) || payload.questions.length !== Number(row.trial_count) || payload.questions.length > 30) throw new Error("Invalid trial snapshot");
+      return send3(c, { success: true, payload });
+    } catch (error) {
+      console.error("[private bank trial]", error?.name);
+      return send3(c, { error: "\u8BD5\u7528\u6682\u4E0D\u53EF\u7528" }, 503);
+    } finally {
+      bytes?.fill(0);
+    }
+  });
+}
+__name(registerPrivateBankListingRoutes, "registerPrivateBankListingRoutes");
+function registerPrivateBankRoutes(app2) {
+  registerPrivateBankListingRoutes(app2);
+  app2.get("/api/private-banks", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "list");
+    if (limited) return limited;
+    try {
+      const result = await c.env.DB.prepare(
+        "SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) ORDER BY b.updated_at DESC"
+      ).bind(uid, uid).all();
+      return send3(c, { success: true, banks: (result.results || []).map((row) => bankMeta(row, uid)) });
+    } catch (error) {
+      console.error("[private bank list]", error);
+      return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u5217\u8868\u6682\u65F6\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.post("/api/private-banks", async (c) => {
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    return saveBank(c, body2?.bankId, false, body2);
+  });
+  app2.put("/api/private-banks/:bankId", (c) => saveBank(c, c.req.param("bankId"), true));
+  app2.post("/api/private-banks/redeem", async (c) => {
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "redeem");
+    if (limited) return limited;
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    const outcome = /* @__PURE__ */ __name((status, reason, body3, type) => {
+      console.info("[private bank redeem outcome]", JSON.stringify({ status, reason, ...type ? { type } : {} }));
+      return send3(c, body3, status);
+    }, "outcome");
+    const code = normalizeCode(body2?.code);
+    if (!INVITE_CODE.test(code)) return outcome(400, "invalid_format", { error: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF0C\u8BF7\u5B8C\u6574\u590D\u5236 QB- \u5F00\u5934\u7684\u5151\u6362\u7801", code: "INVITE_FORMAT_INVALID" });
+    try {
+      const db = c.env.DB, codeHash = await hashPrivateInviteCode(code);
+      const invite = await db.prepare(
+        "SELECT i.invite_id,i.bank_id,i.revoked_at,i.expires_at,i.max_uses,i.used_count,i.invite_type,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1"
+      ).bind(codeHash).first();
+      if (!invite) return outcome(404, "not_found", { error: "\u9080\u8BF7\u7801\u4E0D\u5B58\u5728\u6216\u5BF9\u5E94\u9898\u5E93\u5DF2\u5173\u95ED", code: "INVITE_NOT_FOUND" });
+      if (body2?.expectedBankId && invite.bank_id !== body2.expectedBankId) return outcome(404, "wrong_bank", { error: "\u9080\u8BF7\u7801\u4E0D\u5C5E\u4E8E\u5F53\u524D\u9898\u5E93", code: "INVITE_WRONG_BANK" }, invite.invite_type);
+      if (invite.revoked_at) return outcome(404, "revoked", { error: "\u9080\u8BF7\u7801\u5DF2\u64A4\u9500\uFF0C\u8BF7\u8054\u7CFB\u521B\u5EFA\u8005\u83B7\u53D6\u65B0\u7801", code: "INVITE_REVOKED" }, invite.invite_type);
+      if (invite.expires_at && invite.expires_at <= (/* @__PURE__ */ new Date()).toISOString()) return outcome(404, "expired", { error: "\u9080\u8BF7\u7801\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u8054\u7CFB\u521B\u5EFA\u8005\u83B7\u53D6\u65B0\u7801", code: "INVITE_EXPIRED" }, invite.invite_type);
+      if (Number(invite.owner_id) === uid || await getActiveGrant(db, uid, invite.bank_id)) {
+        return outcome(200, "already_unlocked", { success: true, alreadyUnlocked: true, bank: bankMeta(invite, uid) }, invite.invite_type);
+      }
+      const now = (/* @__PURE__ */ new Date()).toISOString();
+      const results = await db.batch([
+        db.prepare(
+          "UPDATE PrivateInviteCodes SET used_count=used_count+1 WHERE invite_id=? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?) AND (max_uses IS NULL OR used_count<max_uses) AND NOT EXISTS(SELECT 1 FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL)"
+        ).bind(invite.invite_id, now, uid, invite.bank_id),
+        db.prepare(
+          "INSERT INTO PrivateBankGrants(user_id,bank_id,invite_id,granted_at,revoked_at) SELECT ?,?,?,?,NULL WHERE changes()=1 ON CONFLICT(user_id,bank_id) DO UPDATE SET invite_id=excluded.invite_id,granted_at=excluded.granted_at,revoked_at=NULL"
+        ).bind(uid, invite.bank_id, invite.invite_id, now)
+      ]);
+      if (Number(results?.[0]?.meta?.changes) !== 1) {
+        if (await getActiveGrant(db, uid, invite.bank_id)) return outcome(200, "already_unlocked", { success: true, alreadyUnlocked: true, bank: bankMeta(invite, uid) }, invite.invite_type);
+        return outcome(409, "unavailable_or_exhausted", { error: "\u9080\u8BF7\u7801\u5DF2\u5931\u6548\u3001\u8FC7\u671F\u6216\u5151\u6362\u6B21\u6570\u5DF2\u7528\u5B8C", code: "INVITE_UNAVAILABLE" }, invite.invite_type);
+      }
+      if (!await getActiveGrant(db, uid, invite.bank_id)) return outcome(503, "grant_missing", { error: "\u5151\u6362\u672A\u5B8C\u6210\u6388\u6743\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005", code: "INVITE_GRANT_MISSING" }, invite.invite_type);
+      return outcome(200, "redeemed", { success: true, alreadyUnlocked: false, bank: bankMeta(invite, uid) }, invite.invite_type);
+    } catch (error) {
+      console.error("[private bank redeem]", error);
+      return send3(c, { error: "\u9080\u8BF7\u7801\u5151\u6362\u6682\u65F6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.post("/api/private-banks/:bankId/invites", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "invite");
+    if (limited) return limited;
+    if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728" }, 404);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    const type = body2?.type;
+    if (!["dynamic", "static"].includes(type)) return send3(c, { error: "\u9080\u8BF7\u7801\u7C7B\u578B\u4E0D\u6B63\u786E" }, 400);
+    let expiresAt, maxUses;
+    try {
+      expiresAt = normalizeExpiry(body2.expiresAt);
+      maxUses = normalizeMaxUses(body2.maxUses, type);
+    } catch (error) {
+      return send3(c, { error: error.message }, 400);
+    }
+    try {
+      const bank = await getOwnedBank(c.env.DB, uid, bankId);
+      if (!bank) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const code = inviteCode(), inviteId = crypto.randomUUID(), codeHash = await hashPrivateInviteCode(code);
+      const statements = [];
+      if (type === "dynamic") statements.push(c.env.DB.prepare(
+        "UPDATE PrivateInviteCodes SET revoked_at=CURRENT_TIMESTAMP WHERE bank_id=? AND invite_type='dynamic' AND revoked_at IS NULL"
+      ).bind(bankId));
+      statements.push(c.env.DB.prepare(
+        "INSERT INTO PrivateInviteCodes(invite_id,bank_id,code_hash,invite_type,max_uses,used_count,expires_at,revoked_at) VALUES(?,?,?,?,?,0,?,NULL)"
+      ).bind(inviteId, bankId, codeHash, type, maxUses, expiresAt));
+      await c.env.DB.batch(statements);
+      return send3(c, { success: true, code, invite: { id: inviteId, type, maxUses, usedCount: 0, expiresAt, createdAt: (/* @__PURE__ */ new Date()).toISOString() } }, 201);
+    } catch (error) {
+      console.error("[private bank invite create]", error);
+      return send3(c, { error: "\u9080\u8BF7\u7801\u521B\u5EFA\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/private-banks/:bankId/invites", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "manage-invites");
+    if (limited) return limited;
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const result = await c.env.DB.prepare(
+        "SELECT invite_id AS id,invite_type AS type,max_uses AS maxUses,used_count AS usedCount,expires_at AS expiresAt,revoked_at AS revokedAt,created_at AS createdAt FROM PrivateInviteCodes WHERE bank_id=? ORDER BY created_at DESC"
+      ).bind(bankId).all();
+      return send3(c, { success: true, invites: result.results || [] });
+    } catch (error) {
+      return send3(c, { error: "\u9080\u8BF7\u7801\u5217\u8868\u6682\u65F6\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.post("/api/private-banks/:bankId/invites/:inviteId/revoke", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId"), inviteId = c.req.param("inviteId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "invite");
+    if (limited) return limited;
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const result = await c.env.DB.prepare(
+        "UPDATE PrivateInviteCodes SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE invite_id=? AND bank_id=?"
+      ).bind(inviteId, bankId).run();
+      if (Number(result.meta?.changes) !== 1) return send3(c, { error: "\u9080\u8BF7\u7801\u4E0D\u5B58\u5728" }, 404);
+      return send3(c, { success: true });
+    } catch (error) {
+      return send3(c, { error: "\u9080\u8BF7\u7801\u64A4\u9500\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/private-banks/:bankId/grants", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "manage-grants");
+    if (limited) return limited;
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const result = await c.env.DB.prepare(
+        "SELECT g.user_id AS userId,u.username AS username,g.granted_at AS grantedAt FROM PrivateBankGrants g JOIN Users u ON u.id=g.user_id WHERE g.bank_id=? AND g.revoked_at IS NULL ORDER BY g.granted_at DESC"
+      ).bind(bankId).all();
+      return send3(c, { success: true, grants: result.results || [] });
+    } catch (error) {
+      return send3(c, { error: "\u6388\u6743\u7528\u6237\u5217\u8868\u6682\u65F6\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.delete("/api/private-banks/:bankId/grants/:userId", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId"), target = Number(c.req.param("userId"));
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "manage");
+    if (limited) return limited;
+    if (!Number.isSafeInteger(target) || target <= 0) return send3(c, { error: "\u7528\u6237\u7F16\u53F7\u4E0D\u6B63\u786E" }, 400);
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const result = await c.env.DB.prepare(
+        "UPDATE PrivateBankGrants SET revoked_at=COALESCE(revoked_at,CURRENT_TIMESTAMP) WHERE bank_id=? AND user_id=? AND revoked_at IS NULL"
+      ).bind(bankId, target).run();
+      if (Number(result.meta?.changes) !== 1) return send3(c, { error: "\u8BE5\u7528\u6237\u6CA1\u6709\u6709\u6548\u6388\u6743" }, 404);
+      return send3(c, { success: true });
+    } catch (error) {
+      return send3(c, { error: "\u64A4\u9500\u7528\u6237\u6388\u6743\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.delete("/api/private-banks/:bankId", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "manage");
+    if (limited) return limited;
+    try {
+      if (!await getOwnedBank(c.env.DB, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      const result = await c.env.DB.prepare("DELETE FROM PrivateBanks WHERE bank_id=? AND owner_id=?").bind(bankId, uid).run();
+      if (Number(result.meta?.changes) !== 1) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u4F60\u6CA1\u6709\u7BA1\u7406\u6743\u9650" }, 404);
+      return send3(c, { success: true });
+    } catch (error) {
+      return send3(c, { error: "\u9898\u5E93\u5220\u9664\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.post("/api/private-banks/:bankId/attempts", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "stats");
+    if (limited) return limited;
+    if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    if (!Array.isArray(body2?.results)) return send3(c, { error: "\u7B54\u9898\u7EDF\u8BA1\u683C\u5F0F\u4E0D\u6B63\u786E" }, 400);
+    try {
+      const db = c.env.DB;
+      const bank = await getAccessibleBank(db, uid, bankId);
+      if (!bank) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+      const privacy = c.get("privacy") || {};
+      const enabled = privacy.shareStats === true && typeof privacy.statsEpoch === "string" && privacy.statsEpoch.length > 0;
+      const userHash = enabled ? await hashText("qbank-private-bank-stats:v1:" + bankId + ":" + uid + ":" + String(c.env.JWT_SECRET || "")) : null;
+      const ack = [], rows = [], seen = /* @__PURE__ */ new Set();
+      const prefix = "PRV-" + bankId + "-Q";
+      for (const item of body2.results.slice(0, 100)) {
+        if (!item || typeof item.attemptId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId) || typeof item.questionId !== "string" || item.questionId.length > 160 || typeof item.isCorrect !== "boolean") continue;
+        if (seen.has(item.attemptId)) continue;
+        seen.add(item.attemptId);
+        if (!item.questionId.startsWith(prefix) || !/^[1-9][0-9]*$/.test(item.questionId.slice(prefix.length))) continue;
+        ack.push(item.attemptId);
+        if (enabled && item.statsEpoch === privacy.statsEpoch && Number.isSafeInteger(Number(item.version)) && Number(item.version) === Number(bank.version)) rows.push([bankId, item.attemptId, item.questionId, userHash, item.isCorrect ? 1 : 0]);
+      }
+      const statements = [];
+      for (let i = 0; i < rows.length; i += 15) {
+        const chunk = rows.slice(i, i + 15);
+        statements.push(db.prepare(
+          "INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct) VALUES " + chunk.map(() => "(?,?,?,?,?)").join(",") + " ON CONFLICT(bank_id,attempt_id) DO NOTHING"
+        ).bind(...chunk.flat()));
+      }
+      if (statements.length) await db.batch(statements);
+      return send3(c, { success: true, statsAck: ack });
+    } catch (error) {
+      console.error("[private bank stats]", error?.message || error);
+      return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u7EDF\u8BA1\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.get("/api/private-banks/:bankId/ranking", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "read");
+    if (limited) return limited;
+    if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+    try {
+      const db = c.env.DB;
+      if (!await getAccessibleBank(db, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+      const rawLimit = Number.parseInt(c.req.query("limit") || "20", 10);
+      const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 20;
+      const result = await db.prepare(
+        "SELECT question_id,COUNT(*) AS total_attempts,SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) AS error_count,COUNT(DISTINCT user_hash) AS user_count FROM PrivateBankAttemptReceipts WHERE bank_id=? GROUP BY question_id HAVING SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)>0 ORDER BY SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) DESC,(1.0*SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0)) DESC,COUNT(*) DESC LIMIT ?"
+      ).bind(bankId, limit).all();
+      return send3(c, { success: true, ranking: (result.results || []).map((item, index) => ({
+        rank: index + 1,
+        questionId: item.question_id,
+        errorCount: Number(item.error_count) || 0,
+        totalAttempts: Number(item.total_attempts) || 0,
+        errorRate: item.total_attempts > 0 ? Math.round(item.error_count / item.total_attempts * 100) : 0,
+        userCount: Number(item.user_count) || 0
+      })) });
+    } catch (error) {
+      console.error("[private bank ranking]", error?.message || error);
+      return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u6613\u9519\u699C\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+  app2.post("/api/private-banks/:bankId/session", async (c) => {
+    const uid = c.get("user")?.id, bankId = c.req.param("bankId");
+    if (!Number.isSafeInteger(uid) || uid <= 0) return send3(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const limited = await checkRateLimit(c, "read");
+    if (limited) return limited;
+    if (!BANK_ID.test(bankId || "")) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send3(c, { error: "\u8BF7\u6C42\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    const sessionId = body2?.sessionId;
+    if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) return send3(c, { error: "\u4E00\u6B21\u6027\u4F1A\u8BDD\u7F16\u53F7\u4E0D\u6B63\u786E" }, 400);
+    let clientPublicKey;
+    try {
+      clientPublicKey = fromBase64Url(body2?.clientPublicKey);
+    } catch (error) {
+      return send3(c, { error: error.message }, 400);
+    }
+    let stage = "load-authorized-bank";
+    try {
+      const db = c.env.DB;
+      const row = await getAccessibleBank(db, uid, bankId);
+      if (!row) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+      stage = "load-server-private-key";
+      const privateKey = await getServerPrivateKey(c.env);
+      stage = "import-client-public-key";
+      let clientPublic;
+      try {
+        clientPublic = await crypto.subtle.importKey("raw", clientPublicKey, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      } catch (error) {
+        console.warn("[private bank session client key rejected]", error?.name || "Error", error?.message || String(error));
+        return send3(c, { error: "\u6D4F\u89C8\u5668\u751F\u6210\u7684\u672C\u6B21\u8BFB\u53D6\u516C\u94A5\u65E0\u6548\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u540E\u91CD\u8BD5" }, 400);
+      }
+      const sessionHash = await hashText(sessionId);
+      const expiresAt = new Date(Date.now() + 2 * 6e4).toISOString();
+      const version3 = Number(row.version) || 1;
+      stage = "unwrap-upload-content-key";
+      const uploadKey = await deriveWrappingKey(privateKey, asBytes(row.upload_public_key), asBytes(row.upload_salt), uploadInfo(bankId, version3));
+      const rawContentKey = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: asBytes(row.upload_wrap_iv), additionalData: uploadKeyAad(bankId, version3) },
+        uploadKey,
+        asBytes(row.wrapped_content_key)
+      );
+      try {
+        if (rawContentKey.byteLength !== 32) return send3(c, { error: "\u9898\u5E93\u5BC6\u94A5\u6570\u636E\u635F\u574F" }, 503);
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+        stage = "wrap-content-key-for-client-session";
+        const sessionKey = await deriveWrappingKeyFromPublicKey(privateKey, clientPublic, salt, downloadInfo(bankId, version3, sessionId, expiresAt));
+        const wrappedKey = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: wrapIv, additionalData: downloadKeyAad(bankId, version3, sessionId, expiresAt) },
+          sessionKey,
+          rawContentKey
+        );
+        stage = "persist-one-time-session";
+        const inserted = await db.prepare(
+          "INSERT INTO PrivateBankSessions(session_id_hash,user_id,bank_id,expires_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))) ON CONFLICT(session_id_hash) DO NOTHING"
+        ).bind(sessionHash, uid, bankId, expiresAt, bankId, uid, uid).run();
+        if (Number(inserted.meta?.changes) !== 1) {
+          if (!await hasAccessibleBank(db, uid, bankId)) return send3(c, { error: "\u9898\u5E93\u4E0D\u5B58\u5728\u6216\u65E0\u6743\u8BBF\u95EE" }, 404);
+          return send3(c, { error: "\u672C\u6B21\u89E3\u5BC6\u4F1A\u8BDD\u5DF2\u7ECF\u4F7F\u7528\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u9898\u5E93" }, 409);
+        }
+        return send3(c, {
+          success: true,
+          bank: bankMeta(row, uid),
+          sessionId,
+          version: version3,
+          wrapSalt: toBase64(salt),
+          wrapIv: toBase64(wrapIv),
+          wrappedKey: toBase64(new Uint8Array(wrappedKey)),
+          payloadIv: toBase64(asBytes(row.payload_iv)),
+          ciphertext: toBase64(asBytes(row.payload_ciphertext)),
+          payloadBytes: Number(row.payload_bytes) || 0,
+          expiresAt
+        });
+      } finally {
+        new Uint8Array(rawContentKey).fill(0);
+      }
+    } catch (error) {
+      console.error("[private bank encrypted read]", stage, error?.name || "Error", error?.message || String(error));
+      if (String(error.message || "").includes("\u79C1\u6709\u9898\u5E93\u52A0\u5BC6\u5BC6\u94A5\u672A\u914D\u7F6E")) return send3(c, { error: error.message }, 503);
+      return send3(c, { error: "\u79C1\u6709\u9898\u5E93\u52A0\u5BC6\u8BFB\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+}
+__name(registerPrivateBankRoutes, "registerPrivateBankRoutes");
+
+// src/announcements.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var text = /* @__PURE__ */ __name((value, limit) => typeof value === "string" ? value.trim().slice(0, limit) : "", "text");
+var httpsUrl = /* @__PURE__ */ __name((value) => {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url2 = new URL(value);
+    return url2.protocol === "https:" ? url2.href : null;
+  } catch {
+    return null;
+  }
+}, "httpsUrl");
+function parseAnnouncements(raw2, now = Date.now()) {
+  if (raw2 == null || raw2 === "") return [];
+  let parsed;
+  try {
+    parsed = JSON.parse(raw2);
+  } catch {
+    throw new Error("\u516C\u544A\u914D\u7F6E\u4E0D\u662F\u6709\u6548 JSON");
+  }
+  if (!Array.isArray(parsed)) throw new Error("\u516C\u544A\u914D\u7F6E\u5FC5\u987B\u662F JSON \u6570\u7EC4");
+  const seen = /* @__PURE__ */ new Set();
+  return parsed.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item) || item.enabled === false) return [];
+    const id = text(item.id, 80);
+    const title2 = text(item.title, 160);
+    const content = text(item.content, 6e3);
+    const placement = item.placement === "modal" || item.placement === "banner" ? item.placement : null;
+    if (!id || !title2 || !content || !placement || seen.has(id)) return [];
+    const startAt = item.startAt == null || item.startAt === "" ? null : Date.parse(item.startAt);
+    const endAt = item.endAt == null || item.endAt === "" ? null : Date.parse(item.endAt);
+    if (startAt !== null && (!Number.isFinite(startAt) || now < startAt) || endAt !== null && (!Number.isFinite(endAt) || now >= endAt)) return [];
+    seen.add(id);
+    const level = ["info", "warning", "urgent"].includes(item.level) ? item.level : "warning";
+    const priority = Number(item.priority);
+    const footerLinkUrl = httpsUrl(item.footerLinkUrl);
+    return [{
+      id,
+      title: title2,
+      content,
+      emphasis: text(item.emphasis, 2e3),
+      level,
+      placement,
+      courseId: text(item.courseId, 100) || null,
+      dateLabel: text(item.dateLabel, 80),
+      footerText: text(item.footerText, 500),
+      footerLinkText: footerLinkUrl ? text(item.footerLinkText, 100) : "",
+      footerLinkUrl,
+      showHanziChanges: item.showHanziChanges === true,
+      rememberDismissal: item.rememberDismissal !== false,
+      priority: Number.isFinite(priority) ? Math.max(-1e3, Math.min(1e3, priority)) : 0,
+      startAt: item.startAt == null || item.startAt === "" ? null : String(item.startAt),
+      endAt: item.endAt == null || item.endAt === "" ? null : String(item.endAt)
+    }];
+  }).sort((a, b) => b.priority - a.priority);
+}
+__name(parseAnnouncements, "parseAnnouncements");
+function registerAnnouncementRoutes(app2) {
+  app2.get("/api/announcements", async (c) => {
+    try {
+      const row = await c.env.DB.prepare(
+        "SELECT value, updated_at FROM SystemConfig WHERE key = ?"
+      ).bind("announcements").first();
+      const announcements = parseAnnouncements(row?.value, Date.now());
+      c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+      return c.json({
+        success: true,
+        announcements,
+        updatedAt: row?.updated_at || null
+      });
+    } catch (error) {
+      console.error("[Announcements Error]", error?.message || error);
+      c.header("Cache-Control", "no-store");
+      return c.json({ success: false, error: "\u516C\u544A\u670D\u52A1\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+}
+__name(registerAnnouncementRoutes, "registerAnnouncementRoutes");
+
+// src/question-corrections.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/utils/correctionContract.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var CORRECTION_PREFIX = "<qbank-correction-v2>";
+var CORRECTION_TYPES = { answer: "\u7B54\u6848\u52D8\u8BEF", explanation: "\u89E3\u6790\u52D8\u8BEF", both: "\u7B54\u6848\u53CA\u89E3\u6790\u52D8\u8BEF", question: "\u9898\u5E72\u53CA\u9009\u9879\u52D8\u8BEF" };
+var isObjective = /* @__PURE__ */ __name((type) => ["single", "multiple", "judgment"].includes(type), "isObjective");
+var same = /* @__PURE__ */ __name((a, b) => JSON.stringify(a) === JSON.stringify(b), "same");
+var object = /* @__PURE__ */ __name((x) => x && typeof x === "object" && !Array.isArray(x), "object");
+var validText = /* @__PURE__ */ __name((x, max) => typeof x === "string" && x.length <= max && !!x.trim(), "validText");
+var publicCorrectionText = /* @__PURE__ */ __name((s) => !/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s) && !/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s), "publicCorrectionText");
+var changedText = /* @__PURE__ */ __name((x, max) => validText(x, max) && publicCorrectionText(x), "changedText");
+var sort = /* @__PURE__ */ __name((a) => [...a].sort((a2, b) => a2 - b), "sort");
+function validIndices(a, type, n) {
+  return Array.isArray(a) && a.length > 0 && a.length <= n && a.every((i) => Number.isInteger(i) && i >= 0 && i < n) && new Set(a).size === a.length && (type === "multiple" || a.length === 1);
+}
+__name(validIndices, "validIndices");
+function validateTypedCorrection(input, stem, original) {
+  if (!object(input) || typeof input.kind !== "string" || !Object.hasOwn(CORRECTION_TYPES, input.kind) || !object(input.baseline) || !object(input.changes)) return null;
+  const { kind, baseline: b, changes: c } = input;
+  if (!["single", "multiple", "judgment", "fill", "big"].includes(b.type) || !Array.isArray(b.options) || !b.options.length || b.options.length > 32 || b.options.some((x) => typeof x !== "string" || x.length > 12e3) || !validIndices(b.answer, b.type, b.options.length)) return null;
+  if (!isObjective(b.type) && (b.options.length !== 1 || b.answer[0] !== 0)) return null;
+  const baseline = { type: b.type, options: b.options, answer: sort(b.answer) }, changes = {};
+  const allowed = kind === "answer" ? ["answer"] : kind === "explanation" ? ["explanation"] : kind === "both" ? ["answer", "explanation"] : ["stem", "options"];
+  if (Object.keys(c).some((k) => !allowed.includes(k))) return null;
+  if (kind === "answer" || kind === "both") {
+    if (isObjective(b.type)) {
+      if (!validIndices(c.answer, b.type, b.options.length) || same(sort(c.answer), baseline.answer)) return null;
+      changes.answer = sort(c.answer);
+    } else {
+      if (!changedText(c.answer, 12e3) || c.answer.trim() === b.options[0].trim()) return null;
+      changes.answer = c.answer.trim();
+    }
+  }
+  if (kind === "explanation" || kind === "both") {
+    if (!changedText(c.explanation, 5e3) || c.explanation.trim() === original) return null;
+    changes.explanation = c.explanation.trim();
+  }
+  if (kind === "question") {
+    if (Object.hasOwn(c, "stem")) {
+      if (!changedText(c.stem, 8e3) || c.stem.trim() === stem) return null;
+      changes.stem = c.stem.trim();
+    }
+    if (Object.hasOwn(c, "options")) {
+      if (!["single", "multiple"].includes(b.type) || !Array.isArray(c.options) || c.options.length !== b.options.length || same(c.options, b.options)) return null;
+      if (c.options.some((x, i) => x !== b.options[i] && !changedText(x, 4e3))) return null;
+      const options = c.options.map((x, i) => x === b.options[i] ? x : x.trim());
+      if (same(options, b.options) || new Set(options.map((x) => x.normalize("NFKC").replace(/\s+/g, "").toLowerCase())).size !== options.length) return null;
+      if (options.some((x, i) => x !== b.options[i] && b.options.includes(x))) return null;
+      changes.options = options;
+    }
+    if (!Object.keys(changes).length) return null;
+  }
+  return { kind, baseline, changes };
+}
+__name(validateTypedCorrection, "validateTypedCorrection");
+var encodeCorrection = /* @__PURE__ */ __name((x) => CORRECTION_PREFIX + JSON.stringify(x), "encodeCorrection");
+function decodeCorrection(s) {
+  if (typeof s !== "string" || !s.startsWith(CORRECTION_PREFIX)) return null;
+  return JSON.parse(s.slice(CORRECTION_PREFIX.length));
+}
+__name(decodeCorrection, "decodeCorrection");
+function correctionKind(s) {
+  try {
+    return decodeCorrection(s)?.kind || "explanation";
+  } catch {
+    return "explanation";
+  }
+}
+__name(correctionKind, "correctionKind");
+
+// src/question-corrections.js
+var correctionIds = {
+  ...Object.fromEntries(["cql-hanzi", "cql-career", "cql-sociology"].map((id) => [id, new RegExp("^CQL-" + id.slice(4).toUpperCase() + "-\\d+$")])),
+  innovation: /^(L[1-7]-\d+|OLD-99-\d+)$/,
+  maogai: /^MG-\d+$/,
+  "hgdmy-maogai": /^HGD-MG-\d+$/,
+  "english-culture": /^ENG-CUL-\d+$/,
+  "cultural-relics": /^RELICS-\d+$/,
+  microfilm: /^MICROFILM-[1-9]\d*$/,
+  ...Object.fromEntries(["sizheng", "mayuan", "jingang", "xigai", "xingce", "gongtongti"].map((s) => ["hgdmy-" + s, new RegExp("^HGD-" + s.toUpperCase() + "-Q\\d+$")]))
+};
+var uuid = /^[a-f0-9-]{36}$/;
+var send4 = /* @__PURE__ */ __name((c, data, status = 200) => {
+  c.header("Cache-Control", "no-store");
+  return c.json(data, status);
+}, "send");
+var clean = /* @__PURE__ */ __name((value, max) => typeof value === "string" && value.length <= max ? value.trim() : null, "clean");
+var publicText = /* @__PURE__ */ __name((s) => !/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s) && !/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s), "publicText");
+function validateCorrection(b, communityRegistered = false) {
+  if (!b || typeof b.questionId !== "string" || b.publishConsent !== true) return null;
+  if (!(Object.hasOwn(correctionIds, b.subject) && (correctionIds[b.subject].test(b.questionId) || supplementBelongs(b.subject, b.questionId))) && !(communityRegistered && (communityQuestionBelongs(b.subject, b.questionId) || supplementBelongs(b.subject, b.questionId)))) return null;
+  const stem = clean(b.stem, 8e3), original = clean(b.original, 2e4), proposed = clean(b.proposed, 5e3), reason = clean(b.reason, 1e3), alias = clean(b.contributor, 24);
+  if (!stem || original === null || !reason || alias === null || !publicText(reason)) return null;
+  let saved = proposed;
+  if (b.correction !== void 0) {
+    const typed = validateTypedCorrection(b.correction, stem, original);
+    if (!typed) return null;
+    saved = encodeCorrection(typed);
+    if (saved.length > 125e3) return null;
+  } else if (!proposed || proposed === original || !publicText(proposed) || proposed.startsWith(CORRECTION_PREFIX)) return null;
+  if (alias && (!/^[\p{L}\p{N}_ -]{1,24}$/u.test(alias) || /\d{8,}/.test(alias))) return null;
+  return { stem, original, proposed: saved, reason, contributor: alias || "\u533F\u540D\u7528\u6237" };
+}
+__name(validateCorrection, "validateCorrection");
+var BodyError = class extends Error {
+  static {
+    __name(this, "BodyError");
+  }
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+};
+async function readBody(c) {
+  const body2 = await c.req.text();
+  if (body2.length > 16e4) throw new BodyError("\u8BF7\u6C42\u4F53\u8FC7\u5927", 413);
+  try {
+    return JSON.parse(body2);
+  } catch {
+    throw new BodyError("\u65E0\u6548\u8BF7\u6C42\u4F53", 400);
+  }
+}
+__name(readBody, "readBody");
+async function isJob(c) {
+  const secret = c.env.QBANK_CORRECTION_SECRET, provided = c.req.header("Authorization") || "";
+  if (typeof secret !== "string" || secret.length < 32 || !provided.startsWith("Bearer ") || provided.length > 4096) return false;
+  const digest = /* @__PURE__ */ __name(async (x) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x))), "digest");
+  const [a, b] = await Promise.all([digest(secret), digest(provided.slice(7))]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+__name(isJob, "isJob");
+var fields = "id,subject,question_id,stem,original,proposed,reason,contributor,status,batch_key,pr_number,created_at";
+function registerCorrectionRoutes(app2) {
+  app2.post("/api/question-corrections", async (c) => {
+    const uid = c.get("user")?.id;
+    try {
+      const b = await readBody(c), v = validateCorrection(b, await registeredCommunitySubject(b?.subject));
+      if (!v) return send4(c, { error: "\u8BF7\u586B\u5199\u6709\u6548\u52D8\u8BEF\u3001\u7406\u7531\u53CA\u516C\u5F00\u786E\u8BA4\uFF1B\u4E0D\u5F97\u5305\u542B\u4E2A\u4EBA\u4FE1\u606F\u3001\u94FE\u63A5\u6216 HTML" }, 400);
+      const id = crypto.randomUUID();
+      const r = await c.env.DB.prepare("INSERT OR IGNORE INTO QuestionCorrections(id,user_id,subject,question_id,stem,original,proposed,reason,contributor) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM QuestionCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<10").bind(id, uid, b.subject, b.questionId, v.stem, v.original, v.proposed, v.reason, v.contributor, uid).run();
+      if (r.meta.changes !== 1) return send4(c, { error: "\u540C\u4E00\u9898\u5DF2\u6709\u5F85\u5904\u7406\u52D8\u8BEF\uFF0C\u6216\u4ECA\u65E5\u63D0\u4EA4\u6B21\u6570\u5DF2\u8FBE\u4E0A\u9650\uFF0810\u6761\uFF09" }, 409);
+      return send4(c, { success: true, id }, 201);
+    } catch (err) {
+      if (err instanceof BodyError) return send4(c, { error: err.message }, err.status);
+      return send4(c, { error: "\u6682\u65F6\u65E0\u6CD5\u63D0\u4EA4\u52D8\u8BEF\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/question-corrections", async (c) => {
+    try {
+      const r = await c.env.DB.prepare("SELECT id,subject,question_id,stem,contributor,status,pr_number,created_at,proposed FROM QuestionCorrections WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(c.get("user")?.id).all();
+      return send4(c, { items: (r.results || []).map(({ proposed, ...row }) => ({ ...row, kind: correctionKind(proposed) })) });
+    } catch {
+      return send4(c, { error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u52D8\u8BEF" }, 503);
+    }
+  });
+  app2.post("/api/question-corrections/cancel", async (c) => {
+    try {
+      const b = await readBody(c);
+      if (!uuid.test(b?.id)) return send4(c, { error: "\u65E0\u6548\u8BB0\u5F55" }, 400);
+      const r = await c.env.DB.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").bind(b.id, c.get("user")?.id).run();
+      return r.meta.changes === 1 ? send4(c, { success: true }) : send4(c, { error: "\u5DF2\u8FDB\u5165\u5904\u7406\u6216\u4E0D\u5C5E\u4E8E\u5F53\u524D\u8D26\u53F7\uFF0C\u8BF7\u8054\u7CFB\u7EF4\u62A4\u8005" }, 409);
+    } catch (err) {
+      if (err instanceof BodyError) return send4(c, { error: err.message }, err.status);
+      return send4(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4" }, 503);
+    }
+  });
+  app2.get("/api/correction-jobs", async (c) => {
+    if (!await isJob(c)) return send4(c, { error: "Unauthorized" }, 401);
+    try {
+      const active = await c.env.DB.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE status IN ('processing','review') ORDER BY created_at LIMIT 500").all();
+      const pending2 = await c.env.DB.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE status='pending' ORDER BY created_at LIMIT 100").all();
+      return send4(c, { items: [...active.results || [], ...pending2.results || []] });
+    } catch {
+      return send4(c, { error: "Queue unavailable" }, 503);
+    }
+  });
+  app2.post("/api/correction-jobs", async (c) => {
+    if (!await isJob(c)) return send4(c, { error: "Unauthorized" }, 401);
+    try {
+      const b = await readBody(c), ids = b?.ids;
+      if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((id) => !uuid.test(id))) return send4(c, { error: "Invalid IDs" }, 400);
+      const db = c.env.DB;
+      if (b.action === "claim" && uuid.test(b.batch)) {
+        await db.batch(ids.map((id) => db.prepare("UPDATE QuestionCorrections SET status='processing',batch_key=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch, id)));
+        const r = await db.prepare("SELECT " + fields + " FROM QuestionCorrections WHERE batch_key=? AND status='processing' ORDER BY created_at").bind(b.batch).all();
+        return send4(c, { items: r.results || [] });
+      }
+      if (b.action === "check" && uuid.test(b.batch)) {
+        const r = await db.prepare("SELECT id FROM QuestionCorrections WHERE batch_key=? AND status='processing' AND NOT EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals w WHERE w.user_id=QuestionCorrections.user_id AND w.resumed_at IS NULL)").bind(b.batch).all();
+        return send4(c, { active: (r.results || []).map((x) => x.id) });
+      }
+      if (b.action === "status" && ["review", "merged", "closed", "conflict"].includes(b.status) && (b.status === "conflict" || Number.isSafeInteger(b.pr) && b.pr > 0)) {
+        await db.batch(ids.map((id) => db.prepare("UPDATE QuestionCorrections SET status=?,pr_number=COALESCE(?,pr_number),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review')").bind(b.status, b.pr || null, id)));
+        return send4(c, { success: true });
+      }
+      return send4(c, { error: "Invalid action" }, 400);
+    } catch (err) {
+      if (err instanceof BodyError) return send4(c, { error: err.message }, err.status);
+      return send4(c, { error: "Queue update failed" }, 503);
+    }
+  });
+}
+__name(registerCorrectionRoutes, "registerCorrectionRoutes");
+
 // src/site-metrics.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var allowedOrigins = /* @__PURE__ */ new Set(["https://qbank.junpgle.me", "https://cxcy.junpgle.me"]);
-var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var uuid2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var chinaDay = /* @__PURE__ */ __name((now = Date.now()) => new Date(now + 8 * 36e5).toISOString().slice(0, 10), "chinaDay");
 function isLocalMetricsOrigin(origin) {
   try {
-    const url = new URL(origin);
-    return ["http:", "https:"].includes(url.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) && url.origin === origin;
+    const url2 = new URL(origin);
+    return ["http:", "https:"].includes(url2.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(url2.hostname) && url2.origin === origin;
   } catch {
     return false;
   }
 }
 __name(isLocalMetricsOrigin, "isLocalMetricsOrigin");
-var registeredCache = /* @__PURE__ */ new WeakMap();
+var ONLINE_TTL = 18e4;
+var onlineSelect = "SELECT online_count,online_refreshed_at FROM SiteMetricTotals WHERE id=1";
+var firstRow = /* @__PURE__ */ __name((r) => r?.results?.[0], "firstRow");
+function requireTotals(row) {
+  if (!row) throw Error("SiteMetricTotals missing; apply migration 0012");
+  return row;
+}
+__name(requireTotals, "requireTotals");
+async function resolveOnlineCount(db, row, now) {
+  requireTotals(row);
+  if (Number(row.online_refreshed_at) > now - ONLINE_TTL) return Number(row.online_count);
+  const threshold = new Date(now - 18e4).toISOString();
+  const [, snapshot] = await db.batch([
+    db.prepare("UPDATE SiteMetricTotals SET online_count=(SELECT COUNT(*) FROM UserPresence WHERE last_seen>?),online_refreshed_at=? WHERE id=1 AND online_refreshed_at<=?").bind(threshold, now, now - ONLINE_TTL),
+    db.prepare(onlineSelect)
+  ]);
+  return Number(requireTotals(firstRow(snapshot)).online_count);
+}
+__name(resolveOnlineCount, "resolveOnlineCount");
+async function readOnlineCount(db, now = Date.now()) {
+  const [snapshot] = await db.batch([db.prepare(onlineSelect)]);
+  return resolveOnlineCount(db, firstRow(snapshot), now);
+}
+__name(readOnlineCount, "readOnlineCount");
 async function collectMetrics(db, now, visitId = null) {
-  const day2 = chinaDay(now), threshold = new Date(now - 18e4).toISOString();
-  const cached = registeredCache.get(db), useCached = cached && now < cached.until;
-  const statements = [];
+  const day2 = chinaDay(now), statements = [];
   if (visitId) statements.push(db.prepare("INSERT INTO SitePageViews(visit_id,day) VALUES(?,?) ON CONFLICT(visit_id) DO NOTHING").bind(visitId, day2));
   const offset = statements.length;
-  statements.push(
-    db.prepare("SELECT COALESCE(SUM(page_views),0) AS total_views, COALESCE(SUM(CASE WHEN day=? THEN page_views ELSE 0 END),0) AS today_views, (SELECT value FROM SystemConfig WHERE key='historical_page_views_estimate') AS historical_estimate FROM SiteDailyMetrics").bind(day2),
-    db.prepare("SELECT COUNT(*) AS count FROM UserPresence WHERE last_seen>?").bind(threshold)
-  );
-  if (!useCached) statements.push(db.prepare("SELECT COUNT(*) AS count FROM Users WHERE email_verified=1"));
+  statements.push(db.prepare("SELECT t.registered_count,t.measured_page_views,t.online_count,t.online_refreshed_at,COALESCE(d.page_views,0) AS today_views,(SELECT value FROM SystemConfig WHERE key='historical_page_views_estimate') AS historical_estimate FROM SiteMetricTotals t LEFT JOIN SiteDailyMetrics d ON d.day=? WHERE t.id=1").bind(day2));
   const result = await db.batch(statements);
-  const registered = useCached ? cached.count : Number(result[offset + 2]?.results?.[0]?.count || 0);
-  if (!useCached) registeredCache.set(db, { count: registered, until: now + 3e5 });
-  const row = result[offset]?.results?.[0] || {};
+  const row = requireTotals(firstRow(result[offset]));
   const rawEstimate = Number(row.historical_estimate ?? 0);
   const historicalPageViewsEstimate = Number.isSafeInteger(rawEstimate) && rawEstimate >= 0 ? rawEstimate : 0;
-  const measuredPageViews = Number(row.total_views || 0);
-  return { day: day2, pageViews: Number(row.today_views || 0), totalPageViews: measuredPageViews + historicalPageViewsEstimate, measuredPageViews, historicalPageViewsEstimate, registeredCount: registered, onlineCount: Number(result[offset + 1]?.results?.[0]?.count || 0) };
+  const measuredPageViews = Number(row.measured_page_views);
+  return { day: day2, pageViews: Number(row.today_views), totalPageViews: measuredPageViews + historicalPageViewsEstimate, measuredPageViews, historicalPageViewsEstimate, registeredCount: Number(row.registered_count), onlineCount: await resolveOnlineCount(db, row, now) };
 }
 __name(collectMetrics, "collectMetrics");
 function recordSiteVisit(db, id, now = Date.now()) {
-  if (typeof id !== "string" || !uuid.test(id)) return Promise.reject(Error("invalid visit id"));
+  if (typeof id !== "string" || !uuid2.test(id)) return Promise.reject(Error("invalid visit id"));
   return collectMetrics(db, now, id);
 }
 __name(recordSiteVisit, "recordSiteVisit");
@@ -1883,8 +5970,7 @@ function readSiteMetrics(db, now = Date.now()) {
   return collectMetrics(db, now);
 }
 __name(readSiteMetrics, "readSiteMetrics");
-function invalidateRegisteredCount(db) {
-  registeredCache.delete(db);
+function invalidateRegisteredCount(_db) {
 }
 __name(invalidateRegisteredCount, "invalidateRegisteredCount");
 function registerSiteMetricsRoutes(app2) {
@@ -1911,8 +5997,10 @@ function registerSiteMetricsRoutes(app2) {
     if (!allowedOrigins.has(origin)) return c.json({ error: "\u4E0D\u652F\u6301\u7684\u8BBF\u95EE\u6765\u6E90" }, 403);
     const len = Number(c.req.header("Content-Length") || 0);
     if (len > 64) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
-    const id = (await c.req.text()).trim();
-    if (!uuid.test(id)) return c.json({ error: "\u65E0\u6548\u8BBF\u95EE\u6807\u8BC6" }, 400);
+    const raw2 = await c.req.text();
+    if (raw2.length > 64) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
+    const id = raw2.trim();
+    if (!uuid2.test(id)) return c.json({ error: "\u65E0\u6548\u8BBF\u95EE\u6807\u8BC6" }, 400);
     try {
       return c.json({ success: true, ...await recordSiteVisit(c.env.DB, id) });
     } catch (e) {
@@ -1923,56 +6011,209 @@ function registerSiteMetricsRoutes(app2) {
 }
 __name(registerSiteMetricsRoutes, "registerSiteMetricsRoutes");
 
+// src/anonymous-attempts.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
 // src/attempt-stats.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var validAttemptId = /* @__PURE__ */ __name((id) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id), "validAttemptId");
-var toAttemptKey = /* @__PURE__ */ __name((raw2) => String(raw2 ?? "").replace(/["\\]/g, "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "Unknown", "toAttemptKey");
-function prepareAttemptStats(db, uid, results) {
-  const list = Array.isArray(results) ? results.slice(0, 100) : [];
-  const seen = /* @__PURE__ */ new Set(), ack = [], rows = [], legacy = [];
-  for (const x of list) {
-    if (!x || typeof x.questionId !== "string" || !x.questionId || x.questionId.length > 160 || x.questionId.startsWith("custom_")) continue;
-    if (x.attemptId === void 0) {
-      legacy.push(x);
-      continue;
-    }
-    if (!validAttemptId(x.attemptId) || typeof x.isCorrect !== "boolean") throw Error("\u65E0\u6548\u7B54\u9898\u7EDF\u8BA1\u4E8B\u4EF6");
+
+// src/anonymous-attempts.js
+var anonymousAnswerKey = /* @__PURE__ */ __name((value) => value === "\u5FD8\u8BB0\u4E86" ? "\u5FD8\u8BB0\u4E86" : typeof value === "string" && /^[A-Z]{1,26}$/.test(value) ? [...new Set(value)].sort().join("") : "Unknown", "anonymousAnswerKey");
+function prepareAnonymousStats(db, results, enabled = true, epoch = null) {
+  const ack = [], rows = [], seen = /* @__PURE__ */ new Set();
+  for (const x of Array.isArray(results) ? results.slice(0, 100) : []) {
+    if (!x || typeof x.questionId !== "string" || !x.questionId || x.questionId.length > 160 || x.questionId.startsWith("custom_") || x.questionId.startsWith("PRV-")) continue;
+    if (!validAttemptId(x.attemptId) || typeof x.isCorrect !== "boolean") continue;
     if (seen.has(x.attemptId)) continue;
     seen.add(x.attemptId);
     ack.push(x.attemptId);
-    rows.push([uid, x.attemptId, x.questionId, String(x.questionTitle || "").slice(0, 4e3), String(x.category || "").slice(0, 300), x.isCorrect ? 1 : 0, toAttemptKey(x.userAnswer)]);
+    if (enabled && epoch && x.statsEpoch === epoch) rows.push([x.attemptId, x.questionId, String(x.questionTitle || "").slice(0, 4e3), String(x.category || "").slice(0, 300), x.isCorrect ? 1 : 0, anonymousAnswerKey(x.userAnswer)]);
   }
   const statements = [];
-  for (let i = 0; i < rows.length; i += 14) {
-    const chunk = rows.slice(i, i + 14);
-    statements.push(db.prepare("INSERT INTO QuestionAttemptReceipts(user_id,attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES " + chunk.map(() => "(?,?,?,?,?,?,?)").join(",") + " ON CONFLICT(user_id,attempt_id) DO NOTHING").bind(...chunk.flat()));
+  for (let i = 0; i < rows.length; i += 15) {
+    const chunk = rows.slice(i, i + 15);
+    statements.push(db.prepare("INSERT INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES " + chunk.map(() => "(?,?,?,?,?,?)").join(",") + " ON CONFLICT(attempt_id) DO NOTHING").bind(...chunk.flat()));
   }
-  return { statements, ack, legacy };
+  return { statements, ack };
 }
-__name(prepareAttemptStats, "prepareAttemptStats");
+__name(prepareAnonymousStats, "prepareAnonymousStats");
 
 // src/progress-merge.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+
+// ../hfut-quiz_cf/src/utils/hanziRevision.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var HANZI_ALIASES = Object.freeze({
+  "CQL-HANZI-253": "CQL-HANZI-251",
+  "CQL-HANZI-9": "CQL-HANZI-255",
+  "CQL-HANZI-265": "CQL-HANZI-102",
+  "CQL-HANZI-257": "CQL-HANZI-252",
+  "CQL-HANZI-262": "CQL-HANZI-123",
+  "CQL-HANZI-256": "CQL-HANZI-144",
+  // Verified by 12/02 audit: historical merges predating the immediate old bank.
+  "CQL-HANZI-62": "CQL-HANZI-99",
+  "CQL-HANZI-91": "CQL-HANZI-97",
+  "CQL-HANZI-103": "CQL-HANZI-254"
+});
+var canonicalHanziId = /* @__PURE__ */ __name((id) => typeof id === "string" && Object.hasOwn(HANZI_ALIASES, id) ? HANZI_ALIASES[id] : id, "canonicalHanziId");
+var HANZI_CHANGES = Object.freeze([
+  {
+    "questionId": "CQL-HANZI-46",
+    "question": "\u53E4\u4EE3\u6587\u732E\u7684\u8BB0\u8F7D\u548C\u5546\u4EE3\u7532\u9AA8\u6587\u7684\u5B57\u5F62\u53CD\u6620\u51FA\u7684\u4E8B\u5B9E\u8868\u660E\uFF0C\u65E9\u5728\uFF08\uFF09\u6211\u4EEC\u7684\u5148\u6C11\u5DF2\u62E5\u6709\u4E86\u521D\u6B65\u7684\u6587\u5B57\u4F53\u7CFB\u3002",
+    "oldAnswer": "A\uFF08\u590F\u4EE3\u521D\u5E74\uFF09",
+    "newAnswer": "B\uFF08\u5546\u4EE3\u521D\u5E74\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-16",
+    "question": "\u201C\u53CD\u8BAD\u201D\uFF0C\u662F\u6307\u4E00\u4E2A\u5B57\u5177\u6709\u76F8\u53CD\u76F8\u5BF9\u7684\u4E24\u4E2A\u4E49\u9879\u3002\u300A\u4E66\xB7\u6CF0\u8A93\u300B\uFF1A\u201C\u4E88\u6709\u4E71\u81E3\u5341\u4EBA\u3002\u201D\u8BE5\u53E5\u4E2D\u7684\u201C\u4E71\u201D\u7684\u610F\u601D\u662F",
+    "oldAnswer": "A\uFF08\u52A8\u4E71\uFF09",
+    "newAnswer": "D\uFF08\u6CBB\u7406\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-99",
+    "question": "\u201C\u6709\u9A6C\u80FD\u884C\u5343\u91CC,\u6709\u6C34\u80FD\u517B\u9C7C\u867E,\u6709\u4EBA\u4E0D\u662F\u4F60\u6211,\u6709\u571F\u80FD\u79CD\u5E84\u7A3C\u3002\u201D(\u5B57\u8C1C,\u6253\u4E00\u6C49\u5B57)\u8BF7\u95EE\u5728\u8BE5\u6BB5\u6587\u5B57\u4E2D,\u6240\u8FD0\u7528\u7684\u6700\u5178\u578B\u7684\u4E00\u79CD\u5F62\u8C8C\u4FEE\u8F9E\u65B9\u6CD5\u662F\n\u8FD9\u6BB5\u6587\u5B57\u6240\u7528\u7684\u4FEE\u8F9E\u65B9\u6CD5\u4E3B\u8981\u662F",
+    "oldAnswer": "A\uFF08\u5408\u5F62\uFF09",
+    "newAnswer": "B\uFF08\u589E\u7B14\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-252",
+    "question": "\u4E16\u754C\u4E0A\u6700\u53E4\u8001\u7684\u56DB\u5927\u81EA\u6E90\u6587\u5B57\u4E2D\uFF0C\u552F\u4E00\u6CBF\u7528\u81F3\u4ECA\u7684\u6587\u5B57\u662F",
+    "oldAnswer": "C\uFF08\u7532\u9AA8\u6587\uFF09",
+    "newAnswer": "C\uFF08\u6C49\u5B57\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-257"
+  },
+  {
+    "questionId": "CQL-HANZI-142",
+    "question": "\u6C49\u5B57\u7684\u4F5C\u7528\u4E3B\u8981\u6709",
+    "oldAnswer": "ABE\uFF08\u8BB0\u5F55\u8BED\u8A00\uFF0C\u4F7F\u6211\u4EEC\u7684\u8BED\u8A00\u5177\u6709\u4E86\u8D85\u8D8A\u65F6\u7A7A\u7684\u4F5C\u7528\uFF1B\u4F7F\u6211\u4EEC\u601D\u7EF4\u66F4\u52A0\u53D1\u8FBE\uFF0C\u53D8\u5F97\u66F4\u52A0\u806A\u660E\uFF1B\u5229\u4E8E\u7EF4\u62A4\u6211\u4EEC\u56FD\u5BB6\u7684\u7EDF\u4E00\uFF09",
+    "newAnswer": "ABCDE\uFF08\u8BB0\u5F55\u8BED\u8A00\uFF0C\u4F7F\u6211\u4EEC\u7684\u8BED\u8A00\u5177\u6709\u4E86\u8D85\u8D8A\u65F6\u7A7A\u7684\u4F5C\u7528\uFF1B\u4F7F\u6211\u4EEC\u601D\u7EF4\u66F4\u52A0\u53D1\u8FBE\uFF0C\u53D8\u5F97\u66F4\u52A0\u806A\u660E\uFF1B\u4F7F\u6211\u4EEC\u80FD\u591F\u4ECE\u5BB9\u5730\u5BA1\u89C6\u548C\u6574\u7406\u8BED\u8A00\u7684\u89C4\u5219\uFF0C\u4F7F\u6C49\u8BED\u8A00\u66F4\u52A0\u5B8C\u5584\uFF1B\u4E3A\u6211\u56FD\u79D1\u5B66\u6587\u5316\u7684\u5EFA\u7ACB\u548C\u53D1\u5C55\u51C6\u5907\u4E86\u5FC5\u8981\u6761\u4EF6\uFF1B\u6709\u5229\u4E8E\u7EF4\u62A4\u6211\u4EEC\u56FD\u5BB6\u7684\u7EDF\u4E00\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-140",
+    "question": "\u4E0B\u5217\u5404\u9879\u5BF9\u5E94\u6B63\u786E\u7684\u6709",
+    "oldAnswer": "ACDE\uFF08\u65E5\u3001\u6708\u3001\u6C34\u3001\u706B \u8C61\u5F62\uFF1B\u6B66\u3001\u4FE1\u3001\u4ECE\u3001\u6797 \u4F1A\u610F\uFF1B\u6C5F\u3001\u6CB3\u3001\u56FA\u3001\u9600 \u5F62\u58F0\uFF1B\u5317\u3001\u4EE4\u3001\u8003\u3001\u8001 \u5047\u501F\uFF09",
+    "newAnswer": "ACD\uFF08\u65E5\u3001\u6708\u3001\u6C34\u3001\u706B\xA0 \xA0 \u8C61\u5F62\uFF1B\u6B66\u3001\u4FE1\u3001\u4ECE\u3001\u6797\xA0 \xA0 \u4F1A\u610F\uFF1B\u6C5F\u3001\u6CB3\u3001\u56FA\u3001\u9600\xA0 \xA0 \u5F62\u58F0\uFF09",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  },
+  {
+    "questionId": "CQL-HANZI-144",
+    "question": "\u8054\u8FB9\u7684\u4F5C\u7528\u4E3B\u8981\u6709",
+    "oldAnswer": "ABDE\uFF08\u5177\u6709\u4EE5\u5F62\u793A\u610F\u529F\u80FD\uFF1B\u5177\u6709\u60C5\u666F\u518D\u73B0\u529F\u80FD\uFF1B\u80FD\u6FC0\u53D1\u8054\u60F3\uFF0C\u6709\u5229\u4E8E\u4F5C\u54C1\u7684\u6709\u6548\u4F20\u64AD\uFF1B\u6709\u5229\u4E8E\u5F3A\u5316\u8BC9\u6C42\uFF0C\u8425\u9020\u6C1B\u56F4\uFF09",
+    "newAnswer": "ABCDE\uFF08\u8054\u8FB9\u5177\u6709\u4EE5\u5F62\u793A\u610F\u7684\u4F5C\u7528\uFF1B\u8054\u8FB9\u5177\u6709\u60C5\u666F\u518D\u73B0\u7684\u529F\u80FD\uFF1B\u8054\u8FB9\u80FD\u6FC0\u53D1\u4EBA\u4EEC\u7684\u8054\u60F3\uFF0C\uFF1B\u6709\u5229\u4E8E\u8425\u9020\u6C1B\u56F4\uFF1B\u6709\u5229\u4E8E\u5F3A\u5316\u8BC9\u6C42\uFF09",
+    "optionChanged": true,
+    "answerChanged": true,
+    "primary": false,
+    "legacyQuestionId": "CQL-HANZI-256"
+  },
+  {
+    "questionId": "CQL-HANZI-212",
+    "question": "\u6C49\u5B57\u4E2D\u7684\u8C61\u601D\u7EF4\u5C31\u662F\u5F62\u8C61\u601D\u7EF4\u3002",
+    "oldAnswer": "\u9519\u8BEF",
+    "newAnswer": "\u6B63\u786E",
+    "optionChanged": false,
+    "answerChanged": true,
+    "primary": true
+  }
+]);
+var HANZI_CHANGE_BY_ID = Object.freeze(Object.fromEntries(HANZI_CHANGES.map((x) => [x.questionId, x])));
+var HANZI_REVISION_AT = Date.parse("2026-12-04T16:36:00+08:00");
+function migrateHanziHistoryEntry(h) {
+  if (!h?.questionId) return h;
+  const id = canonicalHanziId(h.questionId);
+  return { ...h, questionId: id, ...id !== h.questionId ? { hanziLegacyQuestionId: h.hanziLegacyQuestionId || h.questionId } : {} };
+}
+__name(migrateHanziHistoryEntry, "migrateHanziHistoryEntry");
+
+// src/progress-merge.js
 var FIELDS = ["brushedIds", "memorizedIds", "masteredIds", "wrongIds", "favoriteIds"];
 var isOfficial = /* @__PURE__ */ __name((id) => typeof id === "string" && id.length > 0 && id.length <= 160 && !id.startsWith("custom_"), "isOfficial");
-var historyKey = /* @__PURE__ */ __name((h) => JSON.stringify([String(h?.id ?? ""), String(h?.questionId ?? ""), String(h?.timestamp ?? "")]), "historyKey");
+var historyKey = /* @__PURE__ */ __name((h) => JSON.stringify([String(h?.id ?? ""), String(canonicalHanziId(h?.questionId) ?? ""), String(h?.timestamp ?? "")]), "historyKey");
 var validHistory = /* @__PURE__ */ __name((h) => h && isOfficial(h.questionId) && typeof h.timestamp === "string" && Number.isFinite(Date.parse(h.timestamp)), "validHistory");
+var isPrivateQuestionId = /* @__PURE__ */ __name((id) => typeof id === "string" && id.startsWith("PRV-"), "isPrivateQuestionId");
+var privateBankIdFromQuestionId = /* @__PURE__ */ __name((id) => typeof id === "string" ? id.match(/^PRV-([a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-Q[1-9][0-9]*$/)?.[1] || null : null, "privateBankIdFromQuestionId");
+var sanitizeHistoryEntry = /* @__PURE__ */ __name((raw2) => {
+  const h = migrateHanziHistoryEntry(raw2);
+  if (!isPrivateQuestionId(h?.questionId)) return h;
+  const safe = {};
+  for (const key of ["id", "questionId", "timestamp", "action", "isCorrect", "source", "objectiveCorrect"]) if (h[key] !== void 0) safe[key] = h[key];
+  if (typeof h.countMastered === "boolean") safe.countMastered = h.countMastered;
+  const answerRevisionVersion = Number(h.answerRevisionVersion);
+  if (Number.isSafeInteger(answerRevisionVersion) && answerRevisionVersion > 0) safe.answerRevisionVersion = answerRevisionVersion;
+  return safe;
+}, "sanitizeHistoryEntry");
 function normalizeProgress(input = {}, limit = Infinity) {
   input = input || {};
   const out = {};
-  for (const k of FIELDS) out[k] = [...new Set(Array.from(Array.isArray(input[k]) || input[k] instanceof Set ? input[k] : []).filter(isOfficial))].sort();
+  for (const k of FIELDS) out[k] = [...new Set(Array.from(Array.isArray(input[k]) || input[k] instanceof Set ? input[k] : []).filter(isOfficial).map(canonicalHanziId))].sort();
   const map = /* @__PURE__ */ new Map();
-  for (const h of Array.isArray(input.history) ? input.history : []) if (validHistory(h) && !map.has(historyKey(h))) map.set(historyKey(h), h);
+  for (const raw2 of Array.isArray(input.history) ? input.history : []) {
+    const h = sanitizeHistoryEntry(raw2);
+    if (!validHistory(h)) continue;
+    const key = historyKey(h), previous = map.get(key);
+    if (!previous) {
+      map.set(key, h);
+      continue;
+    }
+    const previousRevision = Number(previous.answerRevisionVersion) || 0;
+    const nextRevision = Number(h.answerRevisionVersion) || 0;
+    let selected = !previous.hanziLegacyQuestionId && h.hanziLegacyQuestionId ? h : previous;
+    const revision = Math.max(previousRevision, nextRevision);
+    if (revision > 0 && Number(selected.answerRevisionVersion) !== revision) selected = { ...selected, answerRevisionVersion: revision };
+    const countMastered = previous.countMastered === false || h.countMastered === false ? false : previous.countMastered === true || h.countMastered === true ? true : void 0;
+    if (typeof countMastered === "boolean" && selected.countMastered !== countMastered) selected = { ...selected, countMastered };
+    map.set(key, selected);
+  }
   out.history = [...map.values()].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp) || historyKey(a).localeCompare(historyKey(b))).slice(0, limit);
   return out;
 }
 __name(normalizeProgress, "normalizeProgress");
+function canonicalOp(o) {
+  if (FIELDS.includes(o.field)) {
+    const key = canonicalHanziId(o.key);
+    return { ...o, key, value: o.value === null ? null : key };
+  }
+  if (o.field === "history") {
+    if (o.value !== null) {
+      const value = sanitizeHistoryEntry(o.value);
+      return { ...o, value, key: historyKey(value) };
+    }
+    try {
+      const [id, questionId, timestamp] = JSON.parse(o.key);
+      return { ...o, key: historyKey({ id, questionId, timestamp }) };
+    } catch {
+      return o;
+    }
+  }
+  return o;
+}
+__name(canonicalOp, "canonicalOp");
 function applyOps(input, ops, limit = Infinity) {
   const out = normalizeProgress(input);
   const maps = Object.fromEntries([...FIELDS, "history"].map((k) => [k, new Map(out[k].map((v) => [k === "history" ? historyKey(v) : v, v]))]));
-  for (const o of ops) {
+  for (const raw2 of ops) {
+    const o = canonicalOp(raw2);
     const m = maps[o.field];
     if (!m) continue;
     if (o.value === null) m.delete(o.key);
@@ -1996,6 +6237,36 @@ var parse = /* @__PURE__ */ __name((x) => {
   }
 }, "parse");
 var rowProgress = /* @__PURE__ */ __name((row) => normalizeProgress(Object.fromEntries([...FIELDS, "history"].map((k, i) => [k, parse(row?.[COLS[i]])])), 500), "rowProgress");
+var containsPrivateProgress = /* @__PURE__ */ __name((value) => {
+  const p = normalizeProgress(value || {});
+  return FIELDS.some((field) => p[field].some((id) => isPrivateQuestionId(id))) || p.history.some((item) => isPrivateQuestionId(item.questionId));
+}, "containsPrivateProgress");
+var filterPrivateProgress = /* @__PURE__ */ __name((value, allowed) => {
+  const p = normalizeProgress(value || {});
+  for (const field of FIELDS) p[field] = p[field].filter((id) => {
+    if (!isPrivateQuestionId(id)) return true;
+    const bankId = privateBankIdFromQuestionId(id);
+    return !!bankId && allowed.has(bankId);
+  });
+  p.history = p.history.filter((item) => {
+    if (!isPrivateQuestionId(item.questionId)) return true;
+    const bankId = privateBankIdFromQuestionId(item.questionId);
+    return !!bankId && allowed.has(bankId);
+  });
+  return normalizeProgress(p);
+}, "filterPrivateProgress");
+var filterPrivateOps = /* @__PURE__ */ __name((ops, allowed) => (ops || []).filter((o) => {
+  let questionId = o.field === "history" ? o.value === null ? (() => {
+    try {
+      return JSON.parse(o.key)?.[1] || "";
+    } catch {
+      return "";
+    }
+  })() : o.value?.questionId : o.key;
+  if (!isPrivateQuestionId(questionId)) return true;
+  const bankId = privateBankIdFromQuestionId(questionId);
+  return !!bankId && allowed.has(bankId);
+}), "filterPrivateOps");
 function validateOps(ops) {
   if (!Array.isArray(ops) || ops.length > 15e3) throw Error("\u65E0\u6548\u8FDB\u5EA6\u589E\u91CF");
   const ids = /* @__PURE__ */ new Set();
@@ -2003,19 +6274,72 @@ function validateOps(ops) {
     if (!o || typeof o.id !== "string" || !/^[a-f0-9-]{36}$/i.test(o.id) || ids.has(o.id) || typeof o.key !== "string" || o.key.length > 500 || ![...FIELDS, "history"].includes(o.field)) throw Error("\u65E0\u6548\u8FDB\u5EA6\u4E8B\u4EF6");
     ids.add(o.id);
     if (o.field === "history") {
-      if (o.value !== null && (!validHistory(o.value) || historyKey(o.value) !== o.key || JSON.stringify(o.value).length > 16e3)) throw Error("\u65E0\u6548\u5386\u53F2\u8BB0\u5F55");
+      if (o.value !== null && (!validHistory(o.value) || historyKey(o.value) !== o.key && JSON.stringify([String(o.value.id ?? ""), String(o.value.questionId ?? ""), String(o.value.timestamp ?? "")]) !== o.key || JSON.stringify(o.value).length > 16e3)) throw Error("\u65E0\u6548\u5386\u53F2\u8BB0\u5F55");
     } else if (!isOfficial(o.key) || o.value !== null && o.value !== o.key) throw Error("\u65E0\u6548\u9898\u76EE\u72B6\u6001");
     return { id: o.id, field: o.field, key: o.key, value: o.value };
   });
 }
 __name(validateOps, "validateOps");
+var collectPrivateBankIds = /* @__PURE__ */ __name((rawBefore, ops, legacy) => {
+  const bankIds = /* @__PURE__ */ new Set();
+  const addId = /* @__PURE__ */ __name((id) => {
+    const bankId = privateBankIdFromQuestionId(id);
+    if (bankId) bankIds.add(bankId);
+  }, "addId");
+  for (const snapshot of [rawBefore, legacy]) {
+    if (!snapshot) continue;
+    const p = normalizeProgress(snapshot);
+    for (const field of FIELDS) for (const id of p[field]) addId(id);
+    for (const item of p.history) addId(item.questionId);
+  }
+  for (const o of ops || []) {
+    const id = o?.field === "history" ? o.value === null ? (() => {
+      try {
+        return JSON.parse(o.key)?.[1] || "";
+      } catch {
+        return "";
+      }
+    })() : o.value?.questionId : o?.key;
+    addId(id);
+  }
+  return bankIds;
+}, "collectPrivateBankIds");
 async function mergeUserProgress(db, uid, { ops = null, legacy = null } = {}) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const row = await db.prepare("SELECT * FROM UserProgress WHERE user_id=?").bind(uid).first();
-    const before = rowProgress(row);
-    if (!ops?.length && !legacy) return before;
-    const after = ops ? applyOps(before, ops, 500) : mergeLegacy(before, legacy, 500);
-    if (row && JSON.stringify(before) === JSON.stringify(after)) return after;
+    const rawBefore = rowProgress(row);
+    let before = rawBefore, acceptedOps = ops, acceptedLegacy = legacy;
+    if (containsPrivateProgress(rawBefore) || ops?.some((o) => isPrivateQuestionId(o.field === "history" ? o.value === null ? (() => {
+      try {
+        return JSON.parse(o.key)?.[1] || "";
+      } catch {
+        return "";
+      }
+    })() : o.value?.questionId : o.key)) || containsPrivateProgress(legacy)) {
+      const idList = [...collectPrivateBankIds(rawBefore, ops, legacy)];
+      const existingBanks = /* @__PURE__ */ new Set();
+      const allowed = /* @__PURE__ */ new Set();
+      for (let i = 0; i < idList.length; i += 45) {
+        const chunk = idList.slice(i, i + 45);
+        const placeholders = chunk.map(() => "?").join(",");
+        const bankRows = await db.prepare(
+          `SELECT b.bank_id,CASE WHEN b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL) THEN 1 ELSE 0 END AS can_sync FROM PrivateBanks b WHERE b.is_active=1 AND b.bank_id IN (${placeholders})`
+        ).bind(uid, uid, ...chunk).all();
+        for (const item of bankRows.results || []) {
+          const bankId = String(item.bank_id);
+          existingBanks.add(bankId);
+          if (Number(item.can_sync) === 1) allowed.add(bankId);
+        }
+      }
+      before = filterPrivateProgress(rawBefore, existingBanks);
+      if (ops) acceptedOps = filterPrivateOps(ops, allowed);
+      if (legacy) acceptedLegacy = filterPrivateProgress(legacy, allowed);
+    }
+    const storedProgress = row ? Object.fromEntries([...FIELDS, "history"].map((field, i) => [field, parse(row[COLS[i]])])) : null;
+    const needsSanitize = !!row && JSON.stringify(storedProgress) !== JSON.stringify(before);
+    if (!acceptedOps?.length && !acceptedLegacy && !needsSanitize) return before;
+    const after = acceptedOps ? applyOps(before, acceptedOps, 500) : acceptedLegacy ? mergeLegacy(before, acceptedLegacy, 500) : before;
+    if (row && !needsSanitize && JSON.stringify(before) === JSON.stringify(after)) return after;
     const ts = new Date(Math.max(Date.now(), (Date.parse(row?.updated_at) || 0) + 1)).toISOString();
     const values = [...FIELDS, "history"].map((k) => JSON.stringify(after[k]));
     const result = row ? await db.prepare("UPDATE UserProgress SET brushed_ids=?,memorized_ids=?,mastered_ids=?,wrong_ids=?,favorite_ids=?,history=?,updated_at=? WHERE user_id=? AND updated_at IS ?").bind(...values, ts, uid, row.updated_at).run() : await db.prepare("INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO NOTHING").bind(uid, ...values, ts).run();
@@ -2029,61 +6353,6 @@ __name(mergeUserProgress, "mergeUserProgress");
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 
-// node_modules/hono/dist/hono.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-
-// node_modules/hono/dist/hono-base.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-
-// node_modules/hono/dist/compose.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
-  return (context, next) => {
-    let index = -1;
-    return dispatch(0);
-    async function dispatch(i) {
-      if (i <= index) {
-        throw new Error("next() called multiple times");
-      }
-      index = i;
-      let res;
-      let isError = false;
-      let handler;
-      if (middleware[i]) {
-        handler = middleware[i][0][0];
-        context.req.routeIndex = i;
-      } else {
-        handler = i === middleware.length && next || void 0;
-      }
-      if (handler) {
-        try {
-          res = await handler(context, () => dispatch(i + 1));
-        } catch (err) {
-          if (err instanceof Error && onError) {
-            context.error = err;
-            res = await onError(err, context);
-            isError = true;
-          } else {
-            throw err;
-          }
-        }
-      } else {
-        if (context.finalized === false && onNotFound) {
-          res = await onNotFound(context);
-        }
-      }
-      if (res && (context.finalized === false || isError)) {
-        context.res = res;
-      }
-      return context;
-    }
-    __name(dispatch, "dispatch");
-  };
-}, "compose");
-
 // node_modules/hono/dist/context.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
@@ -2095,6 +6364,35 @@ init_performance2();
 // node_modules/hono/dist/http-exception.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+var HTTPException = class extends Error {
+  static {
+    __name(this, "HTTPException");
+  }
+  res;
+  status;
+  /**
+  * Creates an instance of `HTTPException`.
+  * @param status - HTTP status code for the exception. Defaults to 500.
+  * @param options - Additional options for the exception.
+  */
+  constructor(status = 500, options) {
+    super(options?.message, { cause: options?.cause });
+    this.res = options?.res;
+    this.status = status;
+  }
+  /**
+  * Returns the response object associated with the exception.
+  * If a response object is not provided, a new response is created with the error message and status code.
+  * @returns The response object.
+  */
+  getResponse() {
+    if (this.res) return new Response(this.res.body, {
+      status: this.status,
+      headers: this.res.headers
+    });
+    return new Response(this.message, { status: this.status });
+  }
+};
 
 // node_modules/hono/dist/request/constants.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -2104,88 +6402,96 @@ var GET_MATCH_RESULT = /* @__PURE__ */ Symbol();
 // node_modules/hono/dist/utils/body.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+
+// node_modules/hono/dist/utils/buffer.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// node_modules/hono/dist/utils/crypto.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// node_modules/hono/dist/utils/buffer.js
+var bufferToFormData = /* @__PURE__ */ __name((arrayBuffer, contentType) => {
+  return new Response(arrayBuffer, { headers: { "Content-Type": contentType.replace(/^[^;]+/, (mediaType) => mediaType.toLowerCase()) } }).formData();
+}, "bufferToFormData");
+
+// node_modules/hono/dist/utils/body.js
+var MAX_NESTED_OBJECTS = 1e4;
+var isRawRequest = /* @__PURE__ */ __name((request) => "headers" in request, "isRawRequest");
 var parseBody = /* @__PURE__ */ __name(async (request, options = /* @__PURE__ */ Object.create(null)) => {
   const { all = false, dot = false } = options;
-  const headers = request instanceof HonoRequest ? request.raw.headers : request.headers;
-  const contentType = headers.get("Content-Type");
-  if (contentType?.startsWith("multipart/form-data") || contentType?.startsWith("application/x-www-form-urlencoded")) {
-    return parseFormData(request, { all, dot });
-  }
+  const mediaType = (isRawRequest(request) ? request.headers : request.raw.headers).get("Content-Type")?.split(";")[0].trim().toLowerCase();
+  if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") return parseFormData(request, {
+    all,
+    dot
+  });
   return {};
 }, "parseBody");
 async function parseFormData(request, options) {
-  const formData = await request.formData();
-  if (formData) {
-    return convertFormDataToBodyData(formData, options);
-  }
+  if (!isRawRequest(request) && request.bodyCache.formData) return convertFormDataToBodyData(await request.bodyCache.formData, options);
+  const headers = isRawRequest(request) ? request.headers : request.raw.headers;
+  const arrayBuffer = await request.arrayBuffer();
+  const formDataPromise = bufferToFormData(arrayBuffer, headers.get("Content-Type") || "");
+  if (!isRawRequest(request)) request.bodyCache.formData = formDataPromise;
+  const formData = await formDataPromise;
+  if (formData) return convertFormDataToBodyData(formData, options);
   return {};
 }
 __name(parseFormData, "parseFormData");
 function convertFormDataToBodyData(formData, options) {
   const form = /* @__PURE__ */ Object.create(null);
+  const nestingState = { count: 0 };
   formData.forEach((value, key) => {
-    const shouldParseAllValues = options.all || key.endsWith("[]");
-    if (!shouldParseAllValues) {
-      form[key] = value;
-    } else {
-      handleParsingAllValues(form, key, value);
+    if (!(options.all || key.endsWith("[]"))) form[key] = value;
+    else handleParsingAllValues(form, key, value);
+  });
+  if (options.dot) Object.entries(form).forEach(([key, value]) => {
+    if (key.includes(".")) {
+      handleParsingNestedValues(form, key, value, nestingState);
+      delete form[key];
     }
   });
-  if (options.dot) {
-    Object.entries(form).forEach(([key, value]) => {
-      const shouldParseDotValues = key.includes(".");
-      if (shouldParseDotValues) {
-        handleParsingNestedValues(form, key, value);
-        delete form[key];
-      }
-    });
-  }
   return form;
 }
 __name(convertFormDataToBodyData, "convertFormDataToBodyData");
 var handleParsingAllValues = /* @__PURE__ */ __name((form, key, value) => {
   if (form[key] !== void 0) {
-    if (Array.isArray(form[key])) {
-      ;
-      form[key].push(value);
-    } else {
-      form[key] = [form[key], value];
-    }
-  } else {
-    if (!key.endsWith("[]")) {
-      form[key] = value;
-    } else {
-      form[key] = [value];
-    }
-  }
+    if (Array.isArray(form[key])) form[key].push(value);
+    else form[key] = [form[key], value];
+  } else if (!key.endsWith("[]")) form[key] = value;
+  else form[key] = [value];
 }, "handleParsingAllValues");
-var handleParsingNestedValues = /* @__PURE__ */ __name((form, key, value) => {
+var handleParsingNestedValues = /* @__PURE__ */ __name((form, key, value, state) => {
+  if (/(?:^|\.)(?:__proto__|constructor\.prototype)\./.test(key)) return;
   let nestedForm = form;
-  const keys = key.split(".");
+  const keys = key.split(".", 34);
+  if (keys.length > 33) throwNestingLimitExceeded();
   keys.forEach((key2, index) => {
-    if (index === keys.length - 1) {
-      nestedForm[key2] = value;
-    } else {
+    if (index === keys.length - 1) nestedForm[key2] = value;
+    else {
       if (!nestedForm[key2] || typeof nestedForm[key2] !== "object" || Array.isArray(nestedForm[key2]) || nestedForm[key2] instanceof File) {
+        if (state.count++ >= MAX_NESTED_OBJECTS) throwNestingLimitExceeded();
         nestedForm[key2] = /* @__PURE__ */ Object.create(null);
       }
       nestedForm = nestedForm[key2];
     }
   });
 }, "handleParsingNestedValues");
+var throwNestingLimitExceeded = /* @__PURE__ */ __name(() => {
+  throw new Error("Nesting limit exceeded");
+}, "throwNestingLimitExceeded");
 
 // node_modules/hono/dist/utils/url.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var splitPath = /* @__PURE__ */ __name((path) => {
   const paths = path.split("/");
-  if (paths[0] === "") {
-    paths.shift();
-  }
+  if (paths[0] === "") paths.shift();
   return paths;
 }, "splitPath");
-var splitRoutingPath = /* @__PURE__ */ __name((routePath) => {
-  const { groups, path } = extractGroupsFromPath(routePath);
+var splitRoutingPath = /* @__PURE__ */ __name((routePath2) => {
+  const { groups, path } = extractGroupsFromPath(routePath2);
   const paths = splitPath(path);
   return replaceGroupMarks(paths, groups);
 }, "splitRoutingPath");
@@ -2196,34 +6502,42 @@ var extractGroupsFromPath = /* @__PURE__ */ __name((path) => {
     groups.push([mark, match2]);
     return mark;
   });
-  return { groups, path };
+  return {
+    groups,
+    path
+  };
 }, "extractGroupsFromPath");
 var replaceGroupMarks = /* @__PURE__ */ __name((paths, groups) => {
   for (let i = groups.length - 1; i >= 0; i--) {
     const [mark] = groups[i];
-    for (let j = paths.length - 1; j >= 0; j--) {
-      if (paths[j].includes(mark)) {
-        paths[j] = paths[j].replace(mark, groups[i][1]);
-        break;
-      }
+    for (let j = paths.length - 1; j >= 0; j--) if (paths[j].includes(mark)) {
+      paths[j] = paths[j].replace(mark, groups[i][1]);
+      break;
     }
   }
   return paths;
 }, "replaceGroupMarks");
 var patternCache = {};
 var getPattern = /* @__PURE__ */ __name((label, next) => {
-  if (label === "*") {
-    return "*";
-  }
+  if (label === "*") return "*";
   const match2 = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
   if (match2) {
     const cacheKey = `${label}#${next}`;
     if (!patternCache[cacheKey]) {
-      if (match2[2]) {
-        patternCache[cacheKey] = next && next[0] !== ":" && next[0] !== "*" ? [cacheKey, match2[1], new RegExp(`^${match2[2]}(?=/${next})`)] : [label, match2[1], new RegExp(`^${match2[2]}$`)];
-      } else {
-        patternCache[cacheKey] = [label, match2[1], true];
-      }
+      if (match2[2]) patternCache[cacheKey] = next && next[0] !== ":" && next[0] !== "*" ? [
+        cacheKey,
+        match2[1],
+        new RegExp(`^(?:${match2[2]})(?=/${next})`)
+      ] : [
+        label,
+        match2[1],
+        new RegExp(`^(?:${match2[2]})$`)
+      ];
+      else patternCache[cacheKey] = [
+        label,
+        match2[1],
+        true
+      ];
     }
     return patternCache[cacheKey];
   }
@@ -2242,203 +6556,172 @@ var tryDecode = /* @__PURE__ */ __name((str, decoder) => {
     });
   }
 }, "tryDecode");
-var tryDecodeURI = /* @__PURE__ */ __name((str) => tryDecode(str, decodeURI), "tryDecodeURI");
+var decodeURIWithPreservedPercent = /* @__PURE__ */ __name((value) => decodeURI(value.includes("%25") ? value.replace(/%25/g, "%2525") : value), "decodeURIWithPreservedPercent");
 var getPath = /* @__PURE__ */ __name((request) => {
-  const url = request.url;
-  const start = url.indexOf("/", url.indexOf(":") + 4);
+  const url2 = request.url;
+  const start = url2.charCodeAt(0) === 47 ? 0 : url2.indexOf("/", url2.indexOf(":") + 4);
   let i = start;
-  for (; i < url.length; i++) {
-    const charCode = url.charCodeAt(i);
+  for (; i < url2.length; i++) {
+    const charCode = url2.charCodeAt(i);
     if (charCode === 37) {
-      const queryIndex = url.indexOf("?", i);
-      const path = url.slice(start, queryIndex === -1 ? void 0 : queryIndex);
-      return tryDecodeURI(path.includes("%25") ? path.replace(/%25/g, "%2525") : path);
-    } else if (charCode === 63) {
-      break;
-    }
+      const queryIndex = url2.indexOf("?", i);
+      const hashIndex = url2.indexOf("#", i);
+      const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
+      const path = url2.slice(start, end);
+      const decoded = tryDecode(path, decodeURIWithPreservedPercent);
+      if (/%(?![0-9A-Fa-f]{2})/.test(path)) {
+        const rewritten = new URL("http://localhost");
+        rewritten.pathname = decoded.replace(/[\\\t\n\r]/g, encodeURIComponent);
+        if (tryDecode(rewritten.pathname, decodeURIWithPreservedPercent) !== decoded) return tryDecode(path.replace(/%(?![0-9A-Fa-f]{2})/g, "%25"), decodeURIWithPreservedPercent);
+      }
+      return decoded;
+    } else if (charCode === 63 || charCode === 35) break;
   }
-  return url.slice(start, i);
+  return url2.slice(start, i);
 }, "getPath");
 var getPathNoStrict = /* @__PURE__ */ __name((request) => {
   const result = getPath(request);
   return result.length > 1 && result.at(-1) === "/" ? result.slice(0, -1) : result;
 }, "getPathNoStrict");
 var mergePath = /* @__PURE__ */ __name((base, sub, ...rest) => {
-  if (rest.length) {
-    sub = mergePath(sub, ...rest);
-  }
+  if (rest.length) sub = mergePath(sub, ...rest);
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 }, "mergePath");
 var checkOptionalParameter = /* @__PURE__ */ __name((path) => {
-  if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) {
-    return null;
-  }
+  if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) return null;
   const segments = path.split("/");
   const results = [];
   let basePath = "";
   segments.forEach((segment) => {
-    if (segment !== "" && !/\:/.test(segment)) {
-      basePath += "/" + segment;
-    } else if (/\:/.test(segment)) {
-      if (/\?/.test(segment)) {
-        if (results.length === 0 && basePath === "") {
-          results.push("/");
-        } else {
-          results.push(basePath);
-        }
-        const optionalSegment = segment.replace("?", "");
+    if (segment !== "" && !/\:/.test(segment)) basePath += "/" + segment;
+    else if (/\:/.test(segment)) {
+      if (segment.charCodeAt(segment.length - 1) === 63) {
+        if (results.length === 0 && basePath === "") results.push("/");
+        else results.push(basePath);
+        const optionalSegment = segment.slice(0, -1);
         basePath += "/" + optionalSegment;
         results.push(basePath);
-      } else {
-        basePath += "/" + segment;
-      }
+      } else basePath += "/" + segment;
     }
   });
   return results.filter((v, i, a) => a.indexOf(v) === i);
 }, "checkOptionalParameter");
+var tryDecodeURIComponent = /* @__PURE__ */ __name((str) => str.indexOf("%") !== -1 ? tryDecode(str, decodeURIComponent_) : str, "tryDecodeURIComponent");
 var _decodeURI = /* @__PURE__ */ __name((value) => {
-  if (!/[%+]/.test(value)) {
-    return value;
-  }
-  if (value.indexOf("+") !== -1) {
-    value = value.replace(/\+/g, " ");
-  }
-  return value.indexOf("%") !== -1 ? tryDecode(value, decodeURIComponent_) : value;
+  if (value.indexOf("+") !== -1) value = value.replace(/\+/g, " ");
+  return tryDecodeURIComponent(value);
 }, "_decodeURI");
-var _getQueryParam = /* @__PURE__ */ __name((url, key, multiple) => {
+var _getQueryParam = /* @__PURE__ */ __name((url2, key, multiple) => {
+  const hashIndex = url2.indexOf("#", 8);
+  if (hashIndex !== -1) url2 = url2.slice(0, hashIndex);
   let encoded;
-  if (!multiple && key && !/[%+]/.test(key)) {
-    let keyIndex2 = url.indexOf("?", 8);
-    if (keyIndex2 === -1) {
-      return void 0;
-    }
-    if (!url.startsWith(key, keyIndex2 + 1)) {
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
-    }
+  if (!multiple && key && !/[%+&=]/.test(key)) {
+    const queryIndex = url2.indexOf("?", 8);
+    let keyIndex2 = queryIndex;
+    if (keyIndex2 === -1) return;
+    if (!url2.startsWith(key, keyIndex2 + 1)) keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
     while (keyIndex2 !== -1) {
-      const trailingKeyCode = url.charCodeAt(keyIndex2 + key.length + 1);
-      if (trailingKeyCode === 61) {
-        const valueIndex = keyIndex2 + key.length + 2;
-        const endIndex = url.indexOf("&", valueIndex);
-        return _decodeURI(url.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
-      } else if (trailingKeyCode == 38 || isNaN(trailingKeyCode)) {
+      const trailingKeyCode = url2.charCodeAt(keyIndex2 + key.length + 1);
+      if (trailingKeyCode === 61 || trailingKeyCode === 38 || isNaN(trailingKeyCode)) {
+        if (keyIndex2 > queryIndex && /(?:^|&)[^=&]*[%+]/.test(url2.slice(queryIndex + 1, keyIndex2))) break;
+        if (trailingKeyCode === 61) {
+          const valueIndex = keyIndex2 + key.length + 2;
+          const endIndex = url2.indexOf("&", valueIndex);
+          return _decodeURI(url2.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
+        }
         return "";
       }
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
+      keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
     }
-    encoded = /[%+]/.test(url);
-    if (!encoded) {
-      return void 0;
-    }
+    encoded = /[%+]/.test(url2);
+    if (!encoded) return;
   }
-  const results = {};
-  encoded ??= /[%+]/.test(url);
-  let keyIndex = url.indexOf("?", 8);
+  const results = /* @__PURE__ */ Object.create(null);
+  encoded ??= /[%+]/.test(url2);
+  let keyIndex = url2.indexOf("?", 8);
   while (keyIndex !== -1) {
-    const nextKeyIndex = url.indexOf("&", keyIndex + 1);
-    let valueIndex = url.indexOf("=", keyIndex);
-    if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) {
-      valueIndex = -1;
-    }
-    let name = url.slice(
-      keyIndex + 1,
-      valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex
-    );
-    if (encoded) {
-      name = _decodeURI(name);
-    }
+    const nextKeyIndex = url2.indexOf("&", keyIndex + 1);
+    let valueIndex = url2.indexOf("=", keyIndex);
+    if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) valueIndex = -1;
+    let name = url2.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
+    if (encoded) name = _decodeURI(name);
     keyIndex = nextKeyIndex;
-    if (name === "") {
-      continue;
-    }
+    if (name === "") continue;
     let value;
-    if (valueIndex === -1) {
-      value = "";
-    } else {
-      value = url.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
-      if (encoded) {
-        value = _decodeURI(value);
-      }
+    if (valueIndex === -1) value = "";
+    else {
+      value = url2.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
+      if (encoded) value = _decodeURI(value);
     }
     if (multiple) {
-      if (!(results[name] && Array.isArray(results[name]))) {
-        results[name] = [];
-      }
-      ;
+      if (!(results[name] && Array.isArray(results[name]))) results[name] = [];
       results[name].push(value);
-    } else {
-      results[name] ??= value;
-    }
+    } else results[name] ??= value;
   }
   return key ? results[key] : results;
 }, "_getQueryParam");
 var getQueryParam = _getQueryParam;
-var getQueryParams = /* @__PURE__ */ __name((url, key) => {
-  return _getQueryParam(url, key, true);
+var getQueryParams = /* @__PURE__ */ __name((url2, key) => {
+  return _getQueryParam(url2, key, true);
 }, "getQueryParams");
 var decodeURIComponent_ = decodeURIComponent;
 
 // node_modules/hono/dist/request.js
-var tryDecodeURIComponent = /* @__PURE__ */ __name((str) => tryDecode(str, decodeURIComponent_), "tryDecodeURIComponent");
 var HonoRequest = class {
   static {
     __name(this, "HonoRequest");
   }
   /**
-   * `.raw` can get the raw Request object.
-   *
-   * @see {@link https://hono.dev/docs/api/request#raw}
-   *
-   * @example
-   * ```ts
-   * // For Cloudflare Workers
-   * app.post('/', async (c) => {
-   *   const metadata = c.req.raw.cf?.hostMetadata?
-   *   ...
-   * })
-   * ```
-   */
+  * `.raw` can get the raw Request object.
+  *
+  * @see {@link https://hono.dev/docs/api/request#raw}
+  *
+  * @example
+  * ```ts
+  * // For Cloudflare Workers
+  * app.post('/', async (c) => {
+  *   const metadata = c.req.raw.cf?.hostMetadata?
+  *   ...
+  * })
+  * ```
+  */
   raw;
   #validatedData;
-  // Short name of validatedData
   #matchResult;
   routeIndex = 0;
   /**
-   * `.path` can get the pathname of the request.
-   *
-   * @see {@link https://hono.dev/docs/api/request#path}
-   *
-   * @example
-   * ```ts
-   * app.get('/about/me', (c) => {
-   *   const pathname = c.req.path // `/about/me`
-   * })
-   * ```
-   */
+  * `.path` can get the pathname of the request.
+  *
+  * @see {@link https://hono.dev/docs/api/request#path}
+  *
+  * @example
+  * ```ts
+  * app.get('/about/me', (c) => {
+  *   const pathname = c.req.path // `/about/me`
+  * })
+  * ```
+  */
   path;
   bodyCache = {};
   constructor(request, path = "/", matchResult = [[]]) {
     this.raw = request;
     this.path = path;
     this.#matchResult = matchResult;
-    this.#validatedData = {};
   }
   param(key) {
     return key ? this.#getDecodedParam(key) : this.#getAllDecodedParams();
   }
   #getDecodedParam(key) {
-    const paramKey = this.#matchResult[0][this.routeIndex][1][key];
+    const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key];
     const param = this.#getParamValue(paramKey);
-    return param && /\%/.test(param) ? tryDecodeURIComponent(param) : param;
+    return param && tryDecodeURIComponent(param);
   }
   #getAllDecodedParams() {
     const decoded = {};
-    const keys = Object.keys(this.#matchResult[0][this.routeIndex][1]);
+    const keys = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
     for (const key of keys) {
       const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key]);
-      if (value !== void 0) {
-        decoded[key] = /\%/.test(value) ? tryDecodeURIComponent(value) : value;
-      }
+      if (value !== void 0) decoded[key] = tryDecodeURIComponent(value);
     }
     return decoded;
   }
@@ -2452,146 +6735,153 @@ var HonoRequest = class {
     return getQueryParams(this.url, key);
   }
   header(name) {
-    if (name) {
-      return this.raw.headers.get(name) ?? void 0;
-    }
-    const headerData = {};
+    if (name) return this.raw.headers.get(name) ?? void 0;
+    const headerData = /* @__PURE__ */ Object.create(null);
     this.raw.headers.forEach((value, key) => {
       headerData[key] = value;
     });
     return headerData;
   }
   async parseBody(options) {
-    return this.bodyCache.parsedBody ??= await parseBody(this, options);
+    return parseBody(this, options);
   }
   #cachedBody = /* @__PURE__ */ __name((key) => {
     const { bodyCache, raw: raw2 } = this;
     const cachedBody = bodyCache[key];
-    if (cachedBody) {
-      return cachedBody;
-    }
-    const anyCachedKey = Object.keys(bodyCache)[0];
-    if (anyCachedKey) {
-      return bodyCache[anyCachedKey].then((body) => {
-        if (anyCachedKey === "json") {
-          body = JSON.stringify(body);
-        }
-        return new Response(body)[key]();
-      });
-    }
+    if (cachedBody) return cachedBody;
+    for (const anyCachedKey in bodyCache) return bodyCache[anyCachedKey].then((body2) => {
+      if (anyCachedKey === "json") body2 = JSON.stringify(body2);
+      const contentType = anyCachedKey === "formData" ? void 0 : raw2.headers.get("content-type");
+      return new Response(body2, { headers: contentType ? { "Content-Type": contentType } : void 0 })[key]();
+    });
     return bodyCache[key] = raw2[key]();
   }, "#cachedBody");
   /**
-   * `.json()` can parse Request body of type `application/json`
-   *
-   * @see {@link https://hono.dev/docs/api/request#json}
-   *
-   * @example
-   * ```ts
-   * app.post('/entry', async (c) => {
-   *   const body = await c.req.json()
-   * })
-   * ```
-   */
+  * `.json()` can parse Request body of type `application/json`
+  *
+  * @see {@link https://hono.dev/docs/api/request#json}
+  *
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.json()
+  * })
+  * ```
+  */
   json() {
-    return this.#cachedBody("text").then((text) => JSON.parse(text));
+    return this.#cachedBody("text").then((text2) => JSON.parse(text2));
   }
   /**
-   * `.text()` can parse Request body of type `text/plain`
-   *
-   * @see {@link https://hono.dev/docs/api/request#text}
-   *
-   * @example
-   * ```ts
-   * app.post('/entry', async (c) => {
-   *   const body = await c.req.text()
-   * })
-   * ```
-   */
+  * `.text()` can parse Request body of type `text/plain`
+  *
+  * @see {@link https://hono.dev/docs/api/request#text}
+  *
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.text()
+  * })
+  * ```
+  */
   text() {
     return this.#cachedBody("text");
   }
   /**
-   * `.arrayBuffer()` parse Request body as an `ArrayBuffer`
-   *
-   * @see {@link https://hono.dev/docs/api/request#arraybuffer}
-   *
-   * @example
-   * ```ts
-   * app.post('/entry', async (c) => {
-   *   const body = await c.req.arrayBuffer()
-   * })
-   * ```
-   */
+  * `.arrayBuffer()` parse Request body as an `ArrayBuffer`
+  *
+  * @see {@link https://hono.dev/docs/api/request#arraybuffer}
+  *
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.arrayBuffer()
+  * })
+  * ```
+  */
   arrayBuffer() {
     return this.#cachedBody("arrayBuffer");
   }
   /**
-   * Parses the request body as a `Blob`.
-   * @example
-   * ```ts
-   * app.post('/entry', async (c) => {
-   *   const body = await c.req.blob();
-   * });
-   * ```
-   * @see https://hono.dev/docs/api/request#blob
-   */
+  * `.bytes()` parses the request body as a `Uint8Array`.
+  *
+  * @see {@link https://hono.dev/docs/api/request#bytes}
+  *
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.bytes()
+  * })
+  * ```
+  */
+  bytes() {
+    return this.#cachedBody("arrayBuffer").then((buffer) => new Uint8Array(buffer));
+  }
+  /**
+  * Parses the request body as a `Blob`.
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.blob();
+  * });
+  * ```
+  * @see https://hono.dev/docs/api/request#blob
+  */
   blob() {
     return this.#cachedBody("blob");
   }
   /**
-   * Parses the request body as `FormData`.
-   * @example
-   * ```ts
-   * app.post('/entry', async (c) => {
-   *   const body = await c.req.formData();
-   * });
-   * ```
-   * @see https://hono.dev/docs/api/request#formdata
-   */
+  * Parses the request body as `FormData`.
+  * @example
+  * ```ts
+  * app.post('/entry', async (c) => {
+  *   const body = await c.req.formData();
+  * });
+  * ```
+  * @see https://hono.dev/docs/api/request#formdata
+  */
   formData() {
     return this.#cachedBody("formData");
   }
   /**
-   * Adds validated data to the request.
-   *
-   * @param target - The target of the validation.
-   * @param data - The validated data to add.
-   */
+  * Adds validated data to the request.
+  *
+  * @param target - The target of the validation.
+  * @param data - The validated data to add.
+  */
   addValidatedData(target, data) {
-    this.#validatedData[target] = data;
+    (this.#validatedData ??= {})[target] = data;
   }
   valid(target) {
-    return this.#validatedData[target];
+    return this.#validatedData?.[target];
   }
   /**
-   * `.url()` can get the request url strings.
-   *
-   * @see {@link https://hono.dev/docs/api/request#url}
-   *
-   * @example
-   * ```ts
-   * app.get('/about/me', (c) => {
-   *   const url = c.req.url // `http://localhost:8787/about/me`
-   *   ...
-   * })
-   * ```
-   */
+  * `.url` can get the request url strings.
+  *
+  * @see {@link https://hono.dev/docs/api/request#url}
+  *
+  * @example
+  * ```ts
+  * app.get('/about/me', (c) => {
+  *   const url = c.req.url // `http://localhost:8787/about/me`
+  *   ...
+  * })
+  * ```
+  */
   get url() {
     return this.raw.url;
   }
   /**
-   * `.method()` can get the method name of the request.
-   *
-   * @see {@link https://hono.dev/docs/api/request#method}
-   *
-   * @example
-   * ```ts
-   * app.get('/about/me', (c) => {
-   *   const method = c.req.method // `GET`
-   * })
-   * ```
-   */
+  * `.method` can get the method name of the request.
+  *
+  * @see {@link https://hono.dev/docs/api/request#method}
+  *
+  * @example
+  * ```ts
+  * app.get('/about/me', (c) => {
+  *   const method = c.req.method // `GET`
+  * })
+  * ```
+  */
   get method() {
     return this.raw.method;
   }
@@ -2599,51 +6889,51 @@ var HonoRequest = class {
     return this.#matchResult;
   }
   /**
-   * `.matchedRoutes()` can return a matched route in the handler
-   *
-   * @deprecated
-   *
-   * Use matchedRoutes helper defined in "hono/route" instead.
-   *
-   * @see {@link https://hono.dev/docs/api/request#matchedroutes}
-   *
-   * @example
-   * ```ts
-   * app.use('*', async function logger(c, next) {
-   *   await next()
-   *   c.req.matchedRoutes.forEach(({ handler, method, path }, i) => {
-   *     const name = handler.name || (handler.length < 2 ? '[handler]' : '[middleware]')
-   *     console.log(
-   *       method,
-   *       ' ',
-   *       path,
-   *       ' '.repeat(Math.max(10 - path.length, 0)),
-   *       name,
-   *       i === c.req.routeIndex ? '<- respond from here' : ''
-   *     )
-   *   })
-   * })
-   * ```
-   */
+  * `.matchedRoutes` can return a matched route in the handler
+  *
+  * @deprecated
+  *
+  * Use matchedRoutes helper defined in "hono/route" instead.
+  *
+  * @see {@link https://hono.dev/docs/api/request#matchedroutes}
+  *
+  * @example
+  * ```ts
+  * app.use('*', async function logger(c, next) {
+  *   await next()
+  *   c.req.matchedRoutes.forEach(({ handler, method, path }, i) => {
+  *     const name = handler.name || (handler.length < 2 ? '[handler]' : '[middleware]')
+  *     console.log(
+  *       method,
+  *       ' ',
+  *       path,
+  *       ' '.repeat(Math.max(10 - path.length, 0)),
+  *       name,
+  *       i === c.req.routeIndex ? '<- respond from here' : ''
+  *     )
+  *   })
+  * })
+  * ```
+  */
   get matchedRoutes() {
     return this.#matchResult[0].map(([[, route]]) => route);
   }
   /**
-   * `routePath()` can retrieve the path registered within the handler
-   *
-   * @deprecated
-   *
-   * Use routePath helper defined in "hono/route" instead.
-   *
-   * @see {@link https://hono.dev/docs/api/request#routepath}
-   *
-   * @example
-   * ```ts
-   * app.get('/posts/:id', (c) => {
-   *   return c.json({ path: c.req.routePath })
-   * })
-   * ```
-   */
+  * `.routePath` can retrieve the path registered within the handler
+  *
+  * @deprecated
+  *
+  * Use routePath helper defined in "hono/route" instead.
+  *
+  * @see {@link https://hono.dev/docs/api/request#routepath}
+  *
+  * @example
+  * ```ts
+  * app.get('/posts/:id', (c) => {
+  *   return c.json({ path: c.req.routePath })
+  * })
+  * ```
+  */
   get routePath() {
     return this.#matchResult[0].map(([[, route]]) => route)[this.routeIndex].path;
   }
@@ -2665,32 +6955,20 @@ var raw = /* @__PURE__ */ __name((value, callbacks) => {
 }, "raw");
 var resolveCallback = /* @__PURE__ */ __name(async (str, phase, preserveCallbacks, context, buffer) => {
   if (typeof str === "object" && !(str instanceof String)) {
-    if (!(str instanceof Promise)) {
-      str = str.toString();
-    }
-    if (str instanceof Promise) {
-      str = await str;
-    }
+    if (!(str instanceof Promise)) str = str.toString();
+    if (str instanceof Promise) str = await str;
   }
   const callbacks = str.callbacks;
-  if (!callbacks?.length) {
-    return Promise.resolve(str);
-  }
-  if (buffer) {
-    buffer[0] += str;
-  } else {
-    buffer = [str];
-  }
-  const resStr = Promise.all(callbacks.map((c) => c({ phase, buffer, context }))).then(
-    (res) => Promise.all(
-      res.filter(Boolean).map((str2) => resolveCallback(str2, phase, false, context, buffer))
-    ).then(() => buffer[0])
-  );
-  if (preserveCallbacks) {
-    return raw(await resStr, callbacks);
-  } else {
-    return resStr;
-  }
+  if (!callbacks?.length) return Promise.resolve(str);
+  if (buffer) buffer[0] += str;
+  else buffer = [str];
+  const resStr = Promise.all(callbacks.map((c) => c({
+    phase,
+    buffer,
+    context
+  }))).then((res) => Promise.all(res.filter(Boolean).map((str2) => resolveCallback(str2, phase, false, context, buffer))).then(() => buffer[0]));
+  if (preserveCallbacks) return raw(await resStr, callbacks);
+  else return resStr;
 }, "resolveCallback");
 
 // node_modules/hono/dist/context.js
@@ -2701,6 +6979,7 @@ var setDefaultContentType = /* @__PURE__ */ __name((contentType, headers) => {
     ...headers
   };
 }, "setDefaultContentType");
+var createResponseInstance = /* @__PURE__ */ __name((body2, init) => new Response(body2, init), "createResponseInstance");
 var Context = class {
   static {
     __name(this, "Context");
@@ -2708,36 +6987,36 @@ var Context = class {
   #rawRequest;
   #req;
   /**
-   * `.env` can get bindings (environment variables, secrets, KV namespaces, D1 database, R2 bucket etc.) in Cloudflare Workers.
-   *
-   * @see {@link https://hono.dev/docs/api/context#env}
-   *
-   * @example
-   * ```ts
-   * // Environment object for Cloudflare Workers
-   * app.get('*', async c => {
-   *   const counter = c.env.COUNTER
-   * })
-   * ```
-   */
+  * `.env` can get bindings (environment variables, secrets, KV namespaces, D1 database, R2 bucket etc.) in Cloudflare Workers.
+  *
+  * @see {@link https://hono.dev/docs/api/context#env}
+  *
+  * @example
+  * ```ts
+  * // Environment object for Cloudflare Workers
+  * app.get('*', async c => {
+  *   const counter = c.env.COUNTER
+  * })
+  * ```
+  */
   env = {};
   #var;
   finalized = false;
   /**
-   * `.error` can get the error object from the middleware if the Handler throws an error.
-   *
-   * @see {@link https://hono.dev/docs/api/context#error}
-   *
-   * @example
-   * ```ts
-   * app.use('*', async (c, next) => {
-   *   await next()
-   *   if (c.error) {
-   *     // do something...
-   *   }
-   * })
-   * ```
-   */
+  * `.error` can get the error object from the middleware if the Handler throws an error.
+  *
+  * @see {@link https://hono.dev/docs/api/context#error}
+  *
+  * @example
+  * ```ts
+  * app.use('*', async (c, next) => {
+  *   await next()
+  *   if (c.error) {
+  *     // do something...
+  *   }
+  * })
+  * ```
+  */
   error;
   #status;
   #executionCtx;
@@ -2749,11 +7028,11 @@ var Context = class {
   #matchResult;
   #path;
   /**
-   * Creates an instance of the Context class.
-   *
-   * @param req - The Request object.
-   * @param options - Optional configuration options for the context.
-   */
+  * Creates an instance of the Context class.
+  *
+  * @param req - The Request object.
+  * @param options - Optional configuration options for the context.
+  */
   constructor(req, options) {
     this.#rawRequest = req;
     if (options) {
@@ -2765,349 +7044,374 @@ var Context = class {
     }
   }
   /**
-   * `.req` is the instance of {@link HonoRequest}.
-   */
+  * `.req` is the instance of {@link HonoRequest}.
+  */
   get req() {
     this.#req ??= new HonoRequest(this.#rawRequest, this.#path, this.#matchResult);
     return this.#req;
   }
   /**
-   * @see {@link https://hono.dev/docs/api/context#event}
-   * The FetchEvent associated with the current request.
-   *
-   * @throws Will throw an error if the context does not have a FetchEvent.
-   */
+  * @see {@link https://hono.dev/docs/api/context#event}
+  * The FetchEvent associated with the current request.
+  *
+  * @throws Will throw an error if the context does not have a FetchEvent.
+  */
   get event() {
-    if (this.#executionCtx && "respondWith" in this.#executionCtx) {
-      return this.#executionCtx;
-    } else {
-      throw Error("This context has no FetchEvent");
-    }
+    if (this.#executionCtx && "respondWith" in this.#executionCtx) return this.#executionCtx;
+    else throw Error("This context has no FetchEvent");
   }
   /**
-   * @see {@link https://hono.dev/docs/api/context#executionctx}
-   * The ExecutionContext associated with the current request.
-   *
-   * @throws Will throw an error if the context does not have an ExecutionContext.
-   */
+  * @see {@link https://hono.dev/docs/api/context#executionctx}
+  * The ExecutionContext associated with the current request.
+  *
+  * @throws Will throw an error if the context does not have an ExecutionContext.
+  */
   get executionCtx() {
-    if (this.#executionCtx) {
-      return this.#executionCtx;
-    } else {
-      throw Error("This context has no ExecutionContext");
-    }
+    if (this.#executionCtx) return this.#executionCtx;
+    else throw Error("This context has no ExecutionContext");
   }
   /**
-   * @see {@link https://hono.dev/docs/api/context#res}
-   * The Response object for the current request.
-   */
+  * @see {@link https://hono.dev/docs/api/context#res}
+  * The Response object for the current request.
+  */
   get res() {
-    return this.#res ||= new Response(null, {
-      headers: this.#preparedHeaders ??= new Headers()
-    });
+    return this.#res ||= createResponseInstance(null, { headers: this.#preparedHeaders ??= new Headers() });
   }
   /**
-   * Sets the Response object for the current request.
-   *
-   * @param _res - The Response object to set.
-   */
+  * Sets the Response object for the current request.
+  *
+  * @param _res - The Response object to set.
+  */
   set res(_res) {
     if (this.#res && _res) {
-      _res = new Response(_res.body, _res);
+      _res = createResponseInstance(_res.body, _res);
       for (const [k, v] of this.#res.headers.entries()) {
-        if (k === "content-type") {
-          continue;
-        }
+        if (k === "content-type") continue;
         if (k === "set-cookie") {
           const cookies = this.#res.headers.getSetCookie();
           _res.headers.delete("set-cookie");
-          for (const cookie of cookies) {
-            _res.headers.append("set-cookie", cookie);
-          }
-        } else {
-          _res.headers.set(k, v);
-        }
+          for (const cookie of cookies) _res.headers.append("set-cookie", cookie);
+        } else _res.headers.set(k, v);
       }
     }
     this.#res = _res;
     this.finalized = true;
   }
   /**
-   * `.render()` can create a response within a layout.
-   *
-   * @see {@link https://hono.dev/docs/api/context#render-setrenderer}
-   *
-   * @example
-   * ```ts
-   * app.get('/', (c) => {
-   *   return c.render('Hello!')
-   * })
-   * ```
-   */
+  * `.render()` can create a response within a layout.
+  *
+  * @see {@link https://hono.dev/docs/api/context#render-setrenderer}
+  *
+  * @example
+  * ```ts
+  * app.get('/', (c) => {
+  *   return c.render('Hello!')
+  * })
+  * ```
+  */
   render = /* @__PURE__ */ __name((...args) => {
     this.#renderer ??= (content) => this.html(content);
     return this.#renderer(...args);
   }, "render");
   /**
-   * Sets the layout for the response.
-   *
-   * @param layout - The layout to set.
-   * @returns The layout function.
-   */
+  * Sets the layout for the response.
+  *
+  * @param layout - The layout to set.
+  * @returns The layout function.
+  */
   setLayout = /* @__PURE__ */ __name((layout) => this.#layout = layout, "setLayout");
   /**
-   * Gets the current layout for the response.
-   *
-   * @returns The current layout function.
-   */
+  * Gets the current layout for the response.
+  *
+  * @returns The current layout function.
+  */
   getLayout = /* @__PURE__ */ __name(() => this.#layout, "getLayout");
   /**
-   * `.setRenderer()` can set the layout in the custom middleware.
-   *
-   * @see {@link https://hono.dev/docs/api/context#render-setrenderer}
-   *
-   * @example
-   * ```tsx
-   * app.use('*', async (c, next) => {
-   *   c.setRenderer((content) => {
-   *     return c.html(
-   *       <html>
-   *         <body>
-   *           <p>{content}</p>
-   *         </body>
-   *       </html>
-   *     )
-   *   })
-   *   await next()
-   * })
-   * ```
-   */
+  * `.setRenderer()` can set the layout in the custom middleware.
+  *
+  * @see {@link https://hono.dev/docs/api/context#render-setrenderer}
+  *
+  * @example
+  * ```tsx
+  * app.use('*', async (c, next) => {
+  *   c.setRenderer((content) => {
+  *     return c.html(
+  *       <html>
+  *         <body>
+  *           <p>{content}</p>
+  *         </body>
+  *       </html>
+  *     )
+  *   })
+  *   await next()
+  * })
+  * ```
+  */
   setRenderer = /* @__PURE__ */ __name((renderer) => {
     this.#renderer = renderer;
   }, "setRenderer");
   /**
-   * `.header()` can set headers.
-   *
-   * @see {@link https://hono.dev/docs/api/context#header}
-   *
-   * @example
-   * ```ts
-   * app.get('/welcome', (c) => {
-   *   // Set headers
-   *   c.header('X-Message', 'Hello!')
-   *   c.header('Content-Type', 'text/plain')
-   *
-   *   return c.body('Thank you for coming')
-   * })
-   * ```
-   */
+  * `.header()` can set headers.
+  *
+  * @see {@link https://hono.dev/docs/api/context#header}
+  *
+  * @example
+  * ```ts
+  * app.get('/welcome', (c) => {
+  *   // Set headers
+  *   c.header('X-Message', 'Hello!')
+  *   c.header('Content-Type', 'text/plain')
+  *
+  *   // Append multiple headers using the append option (e.g. Vary)
+  *   c.header('Vary', 'Accept-Encoding', { append: true })
+  *   c.header('Vary', 'User-Agent', { append: true })
+  *
+  *   return c.body('Thank you for coming')
+  * })
+  * ```
+  */
   header = /* @__PURE__ */ __name((name, value, options) => {
-    if (this.finalized) {
-      this.#res = new Response(this.#res.body, this.#res);
-    }
+    if (this.finalized && !this.#res.bodyUsed) this.#res = createResponseInstance(this.#res.body, this.#res);
     const headers = this.#res ? this.#res.headers : this.#preparedHeaders ??= new Headers();
-    if (value === void 0) {
-      headers.delete(name);
-    } else if (options?.append) {
-      headers.append(name, value);
-    } else {
-      headers.set(name, value);
-    }
+    if (value === void 0) headers.delete(name);
+    else if (options?.append) headers.append(name, value);
+    else headers.set(name, value);
   }, "header");
   status = /* @__PURE__ */ __name((status) => {
     this.#status = status;
   }, "status");
   /**
-   * `.set()` can set the value specified by the key.
-   *
-   * @see {@link https://hono.dev/docs/api/context#set-get}
-   *
-   * @example
-   * ```ts
-   * app.use('*', async (c, next) => {
-   *   c.set('message', 'Hono is hot!!')
-   *   await next()
-   * })
-   * ```
-   */
+  * `.set()` can set the value specified by the key.
+  *
+  * @see {@link https://hono.dev/docs/api/context#set-get}
+  *
+  * @example
+  * ```ts
+  * app.use('*', async (c, next) => {
+  *   c.set('message', 'Hono is hot!!')
+  *   await next()
+  * })
+  * ```
+  */
   set = /* @__PURE__ */ __name((key, value) => {
     this.#var ??= /* @__PURE__ */ new Map();
     this.#var.set(key, value);
   }, "set");
   /**
-   * `.get()` can use the value specified by the key.
-   *
-   * @see {@link https://hono.dev/docs/api/context#set-get}
-   *
-   * @example
-   * ```ts
-   * app.get('/', (c) => {
-   *   const message = c.get('message')
-   *   return c.text(`The message is "${message}"`)
-   * })
-   * ```
-   */
+  * `.get()` can use the value specified by the key.
+  *
+  * @see {@link https://hono.dev/docs/api/context#set-get}
+  *
+  * @example
+  * ```ts
+  * app.get('/', (c) => {
+  *   const message = c.get('message')
+  *   return c.text(`The message is "${message}"`)
+  * })
+  * ```
+  */
   get = /* @__PURE__ */ __name((key) => {
     return this.#var ? this.#var.get(key) : void 0;
   }, "get");
   /**
-   * `.var` can access the value of a variable.
-   *
-   * @see {@link https://hono.dev/docs/api/context#var}
-   *
-   * @example
-   * ```ts
-   * const result = c.var.client.oneMethod()
-   * ```
-   */
-  // c.var.propName is a read-only
+  * `.var` can access the value of a variable.
+  *
+  * @see {@link https://hono.dev/docs/api/context#var}
+  *
+  * @example
+  * ```ts
+  * const result = c.var.client.oneMethod()
+  * ```
+  */
   get var() {
-    if (!this.#var) {
-      return {};
-    }
+    if (!this.#var) return {};
     return Object.fromEntries(this.#var);
   }
   #newResponse(data, arg, headers) {
-    const responseHeaders = this.#res ? new Headers(this.#res.headers) : this.#preparedHeaders ?? new Headers();
-    if (typeof arg === "object" && "headers" in arg) {
-      const argHeaders = arg.headers instanceof Headers ? arg.headers : new Headers(arg.headers);
-      for (const [key, value] of argHeaders) {
-        if (key.toLowerCase() === "set-cookie") {
-          responseHeaders.append(key, value);
-        } else {
-          responseHeaders.set(key, value);
-        }
-      }
+    let responseHeaders = this.#res ? new Headers(this.#res.headers) : this.#preparedHeaders;
+    if (typeof arg === "object" && arg.headers) {
+      responseHeaders ??= new Headers();
+      for (const [key, value] of new Headers(arg.headers)) if (key === "set-cookie") responseHeaders.append(key, value);
+      else responseHeaders.set(key, value);
     }
     if (headers) {
-      for (const [k, v] of Object.entries(headers)) {
-        if (typeof v === "string") {
-          responseHeaders.set(k, v);
-        } else {
+      if (!responseHeaders) {
+        let count = 0;
+        for (const k in headers) if (++count > 1 || typeof headers[k] !== "string") {
+          responseHeaders = new Headers();
+          break;
+        }
+      }
+      if (responseHeaders) for (const k in headers) {
+        const v = headers[k];
+        if (typeof v === "string") responseHeaders.set(k, v);
+        else {
           responseHeaders.delete(k);
-          for (const v2 of v) {
-            responseHeaders.append(k, v2);
-          }
+          for (const v2 of v) responseHeaders.append(k, v2);
         }
       }
     }
     const status = typeof arg === "number" ? arg : arg?.status ?? this.#status;
-    return new Response(data, { status, headers: responseHeaders });
+    return createResponseInstance(data, {
+      status,
+      headers: responseHeaders ?? headers
+    });
   }
   newResponse = /* @__PURE__ */ __name((...args) => this.#newResponse(...args), "newResponse");
   /**
-   * `.body()` can return the HTTP response.
-   * You can set headers with `.header()` and set HTTP status code with `.status`.
-   * This can also be set in `.text()`, `.json()` and so on.
-   *
-   * @see {@link https://hono.dev/docs/api/context#body}
-   *
-   * @example
-   * ```ts
-   * app.get('/welcome', (c) => {
-   *   // Set headers
-   *   c.header('X-Message', 'Hello!')
-   *   c.header('Content-Type', 'text/plain')
-   *   // Set HTTP status code
-   *   c.status(201)
-   *
-   *   // Return the response body
-   *   return c.body('Thank you for coming')
-   * })
-   * ```
-   */
+  * `.body()` can return the HTTP response.
+  * You can set headers with `.header()` and set HTTP status code with `.status`.
+  * This can also be set in `.text()`, `.json()` and so on.
+  *
+  * @see {@link https://hono.dev/docs/api/context#body}
+  *
+  * @example
+  * ```ts
+  * app.get('/welcome', (c) => {
+  *   // Set headers
+  *   c.header('X-Message', 'Hello!')
+  *   c.header('Content-Type', 'text/plain')
+  *   // Set HTTP status code
+  *   c.status(201)
+  *
+  *   // Return the response body
+  *   return c.body('Thank you for coming')
+  * })
+  * ```
+  */
   body = /* @__PURE__ */ __name((data, arg, headers) => this.#newResponse(data, arg, headers), "body");
   /**
-   * `.text()` can render text as `Content-Type:text/plain`.
-   *
-   * @see {@link https://hono.dev/docs/api/context#text}
-   *
-   * @example
-   * ```ts
-   * app.get('/say', (c) => {
-   *   return c.text('Hello!')
-   * })
-   * ```
-   */
-  text = /* @__PURE__ */ __name((text, arg, headers) => {
-    return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text) : this.#newResponse(
-      text,
-      arg,
-      setDefaultContentType(TEXT_PLAIN, headers)
-    );
+  * `.text()` can render text as `Content-Type:text/plain`.
+  *
+  * @see {@link https://hono.dev/docs/api/context#text}
+  *
+  * @example
+  * ```ts
+  * app.get('/say', (c) => {
+  *   return c.text('Hello!')
+  * })
+  * ```
+  */
+  text = /* @__PURE__ */ __name((text2, arg, headers) => {
+    return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text2) : this.#newResponse(text2, arg, setDefaultContentType(TEXT_PLAIN, headers));
   }, "text");
   /**
-   * `.json()` can render JSON as `Content-Type:application/json`.
-   *
-   * @see {@link https://hono.dev/docs/api/context#json}
-   *
-   * @example
-   * ```ts
-   * app.get('/api', (c) => {
-   *   return c.json({ message: 'Hello!' })
-   * })
-   * ```
-   */
-  json = /* @__PURE__ */ __name((object, arg, headers) => {
-    return this.#newResponse(
-      JSON.stringify(object),
-      arg,
-      setDefaultContentType("application/json", headers)
-    );
+  * `.json()` can render JSON as `Content-Type:application/json`.
+  *
+  * @see {@link https://hono.dev/docs/api/context#json}
+  *
+  * @example
+  * ```ts
+  * app.get('/api', (c) => {
+  *   return c.json({ message: 'Hello!' })
+  * })
+  * ```
+  */
+  json = /* @__PURE__ */ __name((object2, arg, headers) => {
+    return this.#newResponse(JSON.stringify(object2), arg, setDefaultContentType("application/json", headers));
   }, "json");
   html = /* @__PURE__ */ __name((html, arg, headers) => {
     const res = /* @__PURE__ */ __name((html2) => this.#newResponse(html2, arg, setDefaultContentType("text/html; charset=UTF-8", headers)), "res");
     return typeof html === "object" ? resolveCallback(html, HtmlEscapedCallbackPhase.Stringify, false, {}).then(res) : res(html);
   }, "html");
   /**
-   * `.redirect()` can Redirect, default status code is 302.
-   *
-   * @see {@link https://hono.dev/docs/api/context#redirect}
-   *
-   * @example
-   * ```ts
-   * app.get('/redirect', (c) => {
-   *   return c.redirect('/')
-   * })
-   * app.get('/redirect-permanently', (c) => {
-   *   return c.redirect('/', 301)
-   * })
-   * ```
-   */
+  * `.redirect()` can Redirect, default status code is 302.
+  *
+  * @see {@link https://hono.dev/docs/api/context#redirect}
+  *
+  * @example
+  * ```ts
+  * app.get('/redirect', (c) => {
+  *   return c.redirect('/')
+  * })
+  * app.get('/redirect-permanently', (c) => {
+  *   return c.redirect('/', 301)
+  * })
+  * ```
+  */
   redirect = /* @__PURE__ */ __name((location, status) => {
     const locationString = String(location);
-    this.header(
-      "Location",
-      // Multibyes should be encoded
-      // eslint-disable-next-line no-control-regex
-      !/[^\x00-\xFF]/.test(locationString) ? locationString : encodeURI(locationString)
-    );
+    this.header("Location", !/[^\x00-\xFF]/.test(locationString) ? locationString : encodeURI(locationString));
     return this.newResponse(null, status ?? 302);
   }, "redirect");
   /**
-   * `.notFound()` can return the Not Found Response.
-   *
-   * @see {@link https://hono.dev/docs/api/context#notfound}
-   *
-   * @example
-   * ```ts
-   * app.get('/notfound', (c) => {
-   *   return c.notFound()
-   * })
-   * ```
-   */
+  * `.notFound()` can return the Not Found Response.
+  *
+  * @see {@link https://hono.dev/docs/api/context#notfound}
+  *
+  * @example
+  * ```ts
+  * app.get('/notfound', (c) => {
+  *   return c.notFound()
+  * })
+  * ```
+  */
   notFound = /* @__PURE__ */ __name(() => {
-    this.#notFoundHandler ??= () => new Response();
+    this.#notFoundHandler ??= () => createResponseInstance();
     return this.#notFoundHandler(this);
   }, "notFound");
 };
 
+// node_modules/hono/dist/hono.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// node_modules/hono/dist/hono-base.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// node_modules/hono/dist/compose.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
+  return (context, next) => {
+    let index = -1;
+    return dispatch(0);
+    async function dispatch(i) {
+      if (i <= index) throw new Error("next() called multiple times");
+      index = i;
+      let res;
+      let isError = false;
+      let handler;
+      if (middleware[i]) {
+        handler = middleware[i][0][0];
+        context.req.routeIndex = i;
+      } else handler = i === middleware.length && next || void 0;
+      if (handler) try {
+        res = await handler(context, () => dispatch(i + 1));
+      } catch (err) {
+        if (err instanceof Error && onError) {
+          context.error = err;
+          res = await onError(err, context);
+          isError = true;
+        } else throw err;
+      }
+      else if (context.finalized === false && onNotFound) res = await onNotFound(context);
+      if (res && (context.finalized === false || isError)) context.res = res;
+      return context;
+    }
+    __name(dispatch, "dispatch");
+  };
+}, "compose");
+
+// node_modules/hono/dist/helper/route/index.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var matchedRoutes = /* @__PURE__ */ __name((c) => c.req[GET_MATCH_RESULT][0].map(([[, route]]) => route), "matchedRoutes");
+var routePath = /* @__PURE__ */ __name((c, index) => matchedRoutes(c).at(index ?? c.req.routeIndex)?.path ?? "", "routePath");
+
 // node_modules/hono/dist/router.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var METHOD_NAME_ALL = "ALL";
-var METHOD_NAME_ALL_LOWERCASE = "all";
-var METHODS = ["get", "post", "put", "delete", "options", "patch"];
+var METHODS = [
+  "get",
+  "post",
+  "put",
+  "delete",
+  "options",
+  "patch",
+  "query"
+];
 var MESSAGE_MATCHER_IS_ALREADY_BUILT = "Can not add a route since the matcher is already built.";
 var UnsupportedPathError = class extends Error {
   static {
@@ -3119,6 +7423,63 @@ var UnsupportedPathError = class extends Error {
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
+
+// node_modules/hono/dist/utils/mount.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var countTrailingSlashes = /* @__PURE__ */ __name((path) => {
+  let index = path.length;
+  while (index > 0 && path.charCodeAt(index - 1) === 47) index--;
+  return path.length - index;
+}, "countTrailingSlashes");
+var getPathPrefixLength = /* @__PURE__ */ __name((c, pathPrefix, routePath2) => {
+  if (!/[:*]/.test(pathPrefix)) return pathPrefix.length;
+  const path = c.req.path;
+  const matchResult = c.req[GET_MATCH_RESULT];
+  const paramNames = /* @__PURE__ */ new Set();
+  let length = 0;
+  for (const part of splitRoutingPath(pathPrefix)) {
+    if (part[0] === ":" && part.endsWith("}?")) throw new Error(`mount(): Optional regular expression parameters are not supported in "${routePath2}".`);
+    const pattern = getPattern(part);
+    if (pattern && pattern !== "*") {
+      const name = pattern[1];
+      if (paramNames.has(name)) throw new Error(`mount(): Duplicate path parameter "${name}" in "${routePath2}".`);
+      paramNames.add(name);
+    }
+    if (pattern && pattern !== "*" && pattern[2] !== true) {
+      const value = matchResult.length === 2 ? matchResult[1][matchResult[0][c.req.routeIndex][1][pattern[1]]] : matchResult[0][c.req.routeIndex][1][pattern[1]];
+      length += value.length + 1;
+    } else if (pattern || part.endsWith("*")) {
+      const end = path.indexOf("/", length + 1);
+      length = end === -1 ? path.length : end;
+    } else length += part.length + 1;
+  }
+  return length;
+}, "getPathPrefixLength");
+var createMountedRequest = /* @__PURE__ */ __name((c, pathPrefix, routePath2) => {
+  if (/[^/]\*$/.test(routePath2)) throw new Error(`mount(): Wildcard must follow "/" in "${routePath2}".`);
+  const prefixLength = getPathPrefixLength(c, pathPrefix, routePath2);
+  const path = c.req.path.slice(prefixLength) || "/";
+  if (prefixLength > c.req.path.length || path[0] !== "/" || /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(path)) throw new HTTPException(400, { message: "Invalid mounted path" });
+  const rawUrl = c.req.raw.url;
+  if (/^[^/?#]*\/\/[^/?#\\]*[?#\\]/.test(rawUrl)) throw new HTTPException(400, { message: "Invalid mounted path" });
+  const rawPathEnd = rawUrl.search(/[?#]/);
+  const rawTrailingSlashes = countTrailingSlashes(rawPathEnd === -1 ? rawUrl : rawUrl.slice(0, rawPathEnd));
+  if (rawTrailingSlashes > 1 && countTrailingSlashes(c.req.path) === rawTrailingSlashes - 1) throw new HTTPException(400, { message: "Invalid mounted path" });
+  const url2 = new URL(rawUrl);
+  url2.pathname = path.replace(/[\\\t\n\r]/g, encodeURIComponent);
+  if (path.includes("%")) {
+    let decoded;
+    try {
+      decoded = decodeURI(path);
+    } catch {
+    }
+    if (decoded === void 0) {
+      if (tryDecode(url2.pathname, (value) => decodeURI(value.replace(/%25/g, "%2525"))) !== path) throw new HTTPException(400, { message: "Invalid mounted path" });
+    }
+  }
+  return new Request(url2, c.req.raw);
+}, "createMountedRequest");
 
 // node_modules/hono/dist/hono-base.js
 var notFoundHandler = /* @__PURE__ */ __name((c) => {
@@ -3132,9 +7493,9 @@ var errorHandler = /* @__PURE__ */ __name((err, c) => {
   console.error(err);
   return c.text("Internal Server Error", 500);
 }, "errorHandler");
-var Hono = class _Hono {
+var Hono = class Hono2 {
   static {
-    __name(this, "_Hono");
+    __name(this, "Hono");
   }
   get;
   post;
@@ -3142,30 +7503,23 @@ var Hono = class _Hono {
   delete;
   options;
   patch;
+  query;
   all;
   on;
   use;
-  /*
-    This class is like an abstract class and does not have a router.
-    To use it, inherit the class and implement router in the constructor.
-  */
   router;
   getPath;
-  // Cannot use `#` because it requires visibility at JavaScript runtime.
   _basePath = "/";
   #path = "/";
   routes = [];
   constructor(options = {}) {
-    const allMethods = [...METHODS, METHOD_NAME_ALL_LOWERCASE];
-    allMethods.forEach((method) => {
+    [...METHODS, "all"].forEach((method) => {
       this[method] = (args1, ...args) => {
-        if (typeof args1 === "string") {
-          this.#path = args1;
-        } else {
-          this.#addRoute(method, this.#path, args1);
-        }
+        const methodName = method.toUpperCase();
+        if (typeof args1 === "string") this.#path = args1;
+        else this.#addRoute(methodName, this.#path, args1);
         args.forEach((handler) => {
-          this.#addRoute(method, this.#path, handler);
+          this.#addRoute(methodName, this.#path, handler);
         });
         return this;
       };
@@ -3174,22 +7528,20 @@ var Hono = class _Hono {
       for (const p of [path].flat()) {
         this.#path = p;
         for (const m of [method].flat()) {
-          handlers.map((handler) => {
-            this.#addRoute(m.toUpperCase(), this.#path, handler);
-          });
+          const methodName = m.toUpperCase();
+          for (const handler of handlers) this.#addRoute(methodName, this.#path, handler);
         }
       }
       return this;
     };
     this.use = (arg1, ...handlers) => {
-      if (typeof arg1 === "string") {
-        this.#path = arg1;
-      } else {
+      if (typeof arg1 === "string") this.#path = arg1;
+      else {
         this.#path = "*";
         handlers.unshift(arg1);
       }
       handlers.forEach((handler) => {
-        this.#addRoute(METHOD_NAME_ALL, this.#path, handler);
+        this.#addRoute("ALL", this.#path, handler);
       });
       return this;
     };
@@ -3198,7 +7550,7 @@ var Hono = class _Hono {
     this.getPath = strict ?? true ? options.getPath ?? getPath : getPathNoStrict;
   }
   #clone() {
-    const clone = new _Hono({
+    const clone = new Hono2({
       router: this.router,
       getPath: this.getPath
     });
@@ -3208,142 +7560,140 @@ var Hono = class _Hono {
     return clone;
   }
   #notFoundHandler = notFoundHandler;
-  // Cannot use `#` because it requires visibility at JavaScript runtime.
   errorHandler = errorHandler;
   /**
-   * `.route()` allows grouping other Hono instance in routes.
-   *
-   * @see {@link https://hono.dev/docs/api/routing#grouping}
-   *
-   * @param {string} path - base Path
-   * @param {Hono} app - other Hono instance
-   * @returns {Hono} routed Hono instance
-   *
-   * @example
-   * ```ts
-   * const app = new Hono()
-   * const app2 = new Hono()
-   *
-   * app2.get("/user", (c) => c.text("user"))
-   * app.route("/api", app2) // GET /api/user
-   * ```
-   */
+  * `.route()` allows grouping other Hono instance in routes.
+  *
+  * @see {@link https://hono.dev/docs/api/routing#grouping}
+  *
+  * @param {string} path - base Path
+  * @param {Hono} app - other Hono instance
+  * @returns {Hono} routed Hono instance
+  *
+  * @example
+  * ```ts
+  * const app = new Hono()
+  * const app2 = new Hono()
+  *
+  * app2.get("/user", (c) => c.text("user"))
+  * app.route("/api", app2) // GET /api/user
+  * ```
+  */
   route(path, app2) {
     const subApp = this.basePath(path);
     app2.routes.map((r) => {
       let handler;
-      if (app2.errorHandler === errorHandler) {
-        handler = r.handler;
-      } else {
+      if (app2.errorHandler === errorHandler) handler = r.handler;
+      else {
         handler = /* @__PURE__ */ __name(async (c, next) => (await compose([], app2.errorHandler)(c, () => r.handler(c, next))).res, "handler");
         handler[COMPOSED_HANDLER] = r.handler;
       }
-      subApp.#addRoute(r.method, r.path, handler);
+      subApp.#addRoute(r.method, r.path, handler, r.basePath);
     });
     return this;
   }
   /**
-   * `.basePath()` allows base paths to be specified.
-   *
-   * @see {@link https://hono.dev/docs/api/routing#base-path}
-   *
-   * @param {string} path - base Path
-   * @returns {Hono} changed Hono instance
-   *
-   * @example
-   * ```ts
-   * const api = new Hono().basePath('/api')
-   * ```
-   */
+  * `.basePath()` allows base paths to be specified.
+  *
+  * @see {@link https://hono.dev/docs/api/routing#base-path}
+  *
+  * @param {string} path - base Path
+  * @returns {Hono} changed Hono instance
+  *
+  * @example
+  * ```ts
+  * const api = new Hono().basePath('/api')
+  * ```
+  */
   basePath(path) {
     const subApp = this.#clone();
     subApp._basePath = mergePath(this._basePath, path);
     return subApp;
   }
   /**
-   * `.onError()` handles an error and returns a customized Response.
-   *
-   * @see {@link https://hono.dev/docs/api/hono#error-handling}
-   *
-   * @param {ErrorHandler} handler - request Handler for error
-   * @returns {Hono} changed Hono instance
-   *
-   * @example
-   * ```ts
-   * app.onError((err, c) => {
-   *   console.error(`${err}`)
-   *   return c.text('Custom Error Message', 500)
-   * })
-   * ```
-   */
+  * `.onError()` handles an error and returns a customized Response.
+  *
+  * @see {@link https://hono.dev/docs/api/hono#error-handling}
+  *
+  * @param {ErrorHandler} handler - request Handler for error
+  * @returns {Hono} changed Hono instance
+  *
+  * @example
+  * ```ts
+  * app.onError((err, c) => {
+  *   console.error(`${err}`)
+  *   return c.text('Custom Error Message', 500)
+  * })
+  * ```
+  */
   onError = /* @__PURE__ */ __name((handler) => {
     this.errorHandler = handler;
     return this;
   }, "onError");
   /**
-   * `.notFound()` allows you to customize a Not Found Response.
-   *
-   * @see {@link https://hono.dev/docs/api/hono#not-found}
-   *
-   * @param {NotFoundHandler} handler - request handler for not-found
-   * @returns {Hono} changed Hono instance
-   *
-   * @example
-   * ```ts
-   * app.notFound((c) => {
-   *   return c.text('Custom 404 Message', 404)
-   * })
-   * ```
-   */
+  * `.notFound()` allows you to customize a Not Found Response.
+  *
+  * @see {@link https://hono.dev/docs/api/hono#not-found}
+  *
+  * @param {NotFoundHandler} handler - request handler for not-found
+  * @returns {Hono} changed Hono instance
+  *
+  * @example
+  * ```ts
+  * app.notFound((c) => {
+  *   return c.text('Custom 404 Message', 404)
+  * })
+  * ```
+  */
   notFound = /* @__PURE__ */ __name((handler) => {
     this.#notFoundHandler = handler;
     return this;
   }, "notFound");
   /**
-   * `.mount()` allows you to mount applications built with other frameworks into your Hono application.
-   *
-   * @see {@link https://hono.dev/docs/api/hono#mount}
-   *
-   * @param {string} path - base Path
-   * @param {Function} applicationHandler - other Request Handler
-   * @param {MountOptions} [options] - options of `.mount()`
-   * @returns {Hono} mounted Hono instance
-   *
-   * @example
-   * ```ts
-   * import { Router as IttyRouter } from 'itty-router'
-   * import { Hono } from 'hono'
-   * // Create itty-router application
-   * const ittyRouter = IttyRouter()
-   * // GET /itty-router/hello
-   * ittyRouter.get('/hello', () => new Response('Hello from itty-router'))
-   *
-   * const app = new Hono()
-   * app.mount('/itty-router', ittyRouter.handle)
-   * ```
-   *
-   * @example
-   * ```ts
-   * const app = new Hono()
-   * // Send the request to another application without modification.
-   * app.mount('/app', anotherApp, {
-   *   replaceRequest: (req) => req,
-   * })
-   * ```
-   */
+  * `.mount()` allows you to mount applications built with other frameworks into your Hono application.
+  *
+  * @deprecated Use `mount()` from `hono/mount` instead. `.mount()` will be removed in v5.
+  *
+  * @see {@link https://hono.dev/docs/api/hono#mount}
+  *
+  * @param {string} path - base Path
+  * @param {Function} applicationHandler - other Request Handler
+  * @param {MountOptions} [options] - options of `.mount()`
+  * @returns {Hono} mounted Hono instance
+  * @throws {Error} If automatic request rewriting encounters duplicate path parameter names or an optional regular expression parameter.
+  * @throws {HTTPException} With status 400 if automatic request rewriting cannot safely preserve the routed path.
+  *
+  * @example
+  * ```ts
+  * import { Router as IttyRouter } from 'itty-router'
+  * import { Hono } from 'hono'
+  * // Create itty-router application
+  * const ittyRouter = IttyRouter()
+  * // GET /itty-router/hello
+  * ittyRouter.get('/hello', () => new Response('Hello from itty-router'))
+  *
+  * const app = new Hono()
+  * app.mount('/itty-router', ittyRouter.handle)
+  * ```
+  *
+  * @example
+  * ```ts
+  * const app = new Hono()
+  * // Send the request to another application without modification.
+  * app.mount('/app', anotherApp, {
+  *   replaceRequest: (req) => req,
+  * })
+  * ```
+  */
   mount(path, applicationHandler, options) {
     let replaceRequest;
     let optionHandler;
     if (options) {
-      if (typeof options === "function") {
-        optionHandler = options;
-      } else {
+      if (typeof options === "function") optionHandler = options;
+      else {
         optionHandler = options.optionHandler;
-        if (options.replaceRequest === false) {
-          replaceRequest = /* @__PURE__ */ __name((request) => request, "replaceRequest");
-        } else {
-          replaceRequest = options.replaceRequest;
-        }
+        if (options.replaceRequest === false) replaceRequest = /* @__PURE__ */ __name((request) => request, "replaceRequest");
+        else replaceRequest = options.replaceRequest;
       }
     }
     const getOptions = optionHandler ? (c) => {
@@ -3357,42 +7707,35 @@ var Hono = class _Hono {
       }
       return [c.env, executionContext];
     };
-    replaceRequest ||= (() => {
-      const mergedPath = mergePath(this._basePath, path);
-      const pathPrefixLength = mergedPath === "/" ? 0 : mergedPath.length;
-      return (request) => {
-        const url = new URL(request.url);
-        url.pathname = url.pathname.slice(pathPrefixLength) || "/";
-        return new Request(url, request);
-      };
-    })();
+    const defaultReplaceRequest = /* @__PURE__ */ __name((c) => {
+      const mountedRoutePath = routePath(c);
+      return createMountedRequest(c, mountedRoutePath.replace(/\/?\*$/, ""), mountedRoutePath);
+    }, "defaultReplaceRequest");
     const handler = /* @__PURE__ */ __name(async (c, next) => {
-      const res = await applicationHandler(replaceRequest(c.req.raw), ...getOptions(c));
-      if (res) {
-        return res;
-      }
+      const res = await applicationHandler(replaceRequest ? replaceRequest(c.req.raw) : defaultReplaceRequest(c), ...getOptions(c));
+      if (res) return res;
       await next();
     }, "handler");
-    this.#addRoute(METHOD_NAME_ALL, mergePath(path, "*"), handler);
+    this.#addRoute("ALL", mergePath(path, "*"), handler);
     return this;
   }
-  #addRoute(method, path, handler) {
-    method = method.toUpperCase();
+  #addRoute(method, path, handler, baseRoutePath) {
     path = mergePath(this._basePath, path);
-    const r = { basePath: this._basePath, path, method, handler };
+    const r = {
+      basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
+      path,
+      method,
+      handler
+    };
     this.router.add(method, path, [handler, r]);
     this.routes.push(r);
   }
   #handleError(err, c) {
-    if (err instanceof Error) {
-      return this.errorHandler(err, c);
-    }
+    if (err instanceof Error) return this.errorHandler(err, c);
     throw err;
   }
   #dispatch(request, executionCtx, env2, method) {
-    if (method === "HEAD") {
-      return (async () => new Response(null, await this.#dispatch(request, executionCtx, env2, "GET")))();
-    }
+    if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request, executionCtx, env2, "GET")))();
     const path = this.getPath(request, { env: env2 });
     const matchResult = this.router.match(method, path);
     const c = new Context(request, {
@@ -3411,19 +7754,13 @@ var Hono = class _Hono {
       } catch (err) {
         return this.#handleError(err, c);
       }
-      return res instanceof Promise ? res.then(
-        (resolved) => resolved || (c.finalized ? c.res : this.#notFoundHandler(c))
-      ).catch((err) => this.#handleError(err, c)) : res ?? this.#notFoundHandler(c);
+      return res instanceof Promise ? res.then((resolved) => resolved || (c.finalized ? c.res : this.#notFoundHandler(c))).catch((err) => this.#handleError(err, c)) : res ?? this.#notFoundHandler(c);
     }
     const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
     return (async () => {
       try {
         const context = await composed(c);
-        if (!context.finalized) {
-          throw new Error(
-            "Context is not finalized. Did you forget to return a Response object or `await next()`?"
-          );
-        }
+        if (!context.finalized) throw new Error("Context is not finalized. Did you forget to return a Response object or `await next()`?");
         return context.res;
       } catch (err) {
         return this.#handleError(err, c);
@@ -3431,62 +7768,53 @@ var Hono = class _Hono {
     })();
   }
   /**
-   * `.fetch()` will be entry point of your app.
-   *
-   * @see {@link https://hono.dev/docs/api/hono#fetch}
-   *
-   * @param {Request} request - request Object of request
-   * @param {Env} Env - env Object
-   * @param {ExecutionContext} - context of execution
-   * @returns {Response | Promise<Response>} response of request
-   *
-   */
+  * `.fetch()` will be entry point of your app.
+  *
+  * @see {@link https://hono.dev/docs/api/hono#fetch}
+  *
+  * @param {Request} request - request Object of request
+  * @param {Env} env - env Object
+  * @param {ExecutionContext} executionCtx - context of execution
+  * @returns {Response | Promise<Response>} response of request
+  *
+  */
   fetch = /* @__PURE__ */ __name((request, ...rest) => {
     return this.#dispatch(request, rest[1], rest[0], request.method);
   }, "fetch");
   /**
-   * `.request()` is a useful method for testing.
-   * You can pass a URL or pathname to send a GET request.
-   * app will return a Response object.
-   * ```ts
-   * test('GET /hello is ok', async () => {
-   *   const res = await app.request('/hello')
-   *   expect(res.status).toBe(200)
-   * })
-   * ```
-   * @see https://hono.dev/docs/api/hono#request
-   */
+  * `.request()` is a useful method for testing.
+  * You can pass a URL or pathname to send a GET request.
+  * app will return a Response object.
+  * ```ts
+  * test('GET /hello is ok', async () => {
+  *   const res = await app.request('/hello')
+  *   expect(res.status).toBe(200)
+  * })
+  * ```
+  * @see https://hono.dev/docs/api/hono#request
+  */
   request = /* @__PURE__ */ __name((input, requestInit, Env, executionCtx) => {
-    if (input instanceof Request) {
-      return this.fetch(requestInit ? new Request(input, requestInit) : input, Env, executionCtx);
-    }
+    if (input instanceof Request) return this.fetch(requestInit ? new Request(input, requestInit) : input, Env, executionCtx);
     input = input.toString();
-    return this.fetch(
-      new Request(
-        /^https?:\/\//.test(input) ? input : `http://localhost${mergePath("/", input)}`,
-        requestInit
-      ),
-      Env,
-      executionCtx
-    );
+    return this.fetch(new Request(/^https?:\/\//.test(input) ? input : `http://localhost${mergePath("/", input)}`, requestInit), Env, executionCtx);
   }, "request");
   /**
-   * `.fire()` automatically adds a global fetch event listener.
-   * This can be useful for environments that adhere to the Service Worker API, such as non-ES module Cloudflare Workers.
-   * @deprecated
-   * Use `fire` from `hono/service-worker` instead.
-   * ```ts
-   * import { Hono } from 'hono'
-   * import { fire } from 'hono/service-worker'
-   *
-   * const app = new Hono()
-   * // ...
-   * fire(app)
-   * ```
-   * @see https://hono.dev/docs/api/hono#fire
-   * @see https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
-   * @see https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/
-   */
+  * `.fire()` automatically adds a global fetch event listener.
+  * This can be useful for environments that adhere to the Service Worker API, such as non-ES module Cloudflare Workers.
+  * @deprecated
+  * Use `fire` from `hono/service-worker` instead.
+  * ```ts
+  * import { Hono } from 'hono'
+  * import { fire } from 'hono/service-worker'
+  *
+  * const app = new Hono()
+  * // ...
+  * fire(app)
+  * ```
+  * @see https://hono.dev/docs/api/hono#fire
+  * @see https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
+  * @see https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/
+  */
   fire = /* @__PURE__ */ __name(() => {
     addEventListener("fetch", (event) => {
       event.respondWith(this.#dispatch(event.request, event, void 0, event.request.method));
@@ -3494,13 +7822,14 @@ var Hono = class _Hono {
   }, "fire");
 };
 
-// node_modules/hono/dist/router/reg-exp-router/index.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-
 // node_modules/hono/dist/router/reg-exp-router/router.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+
+// node_modules/hono/dist/router/utils.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var createNullObject = /* @__PURE__ */ __name(() => /* @__PURE__ */ Object.create(null), "createNullObject");
 
 // node_modules/hono/dist/router/reg-exp-router/matcher.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -3509,18 +7838,14 @@ var emptyParam = [];
 function match(method, path) {
   const matchers = this.buildAllMatchers();
   const match2 = /* @__PURE__ */ __name(((method2, path2) => {
-    const matcher = matchers[method2] || matchers[METHOD_NAME_ALL];
+    const matcher = matchers[method2] || matchers["ALL"];
     const staticMatch = matcher[2][path2];
-    if (staticMatch) {
-      return staticMatch;
-    }
+    if (staticMatch) return staticMatch;
     const match3 = path2.match(matcher[0]);
-    if (!match3) {
-      return [[], emptyParam];
-    }
+    if (!match3) return [[], emptyParam];
     const index = match3.indexOf("", 1);
     return [matcher[1][index], match3];
-  }), "match2");
+  }), "match");
   this.match = match2;
   return match2(method, path);
 }
@@ -3530,112 +7855,88 @@ __name(match, "match");
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var LABEL_REG_EXP_STR = "[^/]+";
-var ONLY_WILDCARD_REG_EXP_STR = ".*";
-var TAIL_WILDCARD_REG_EXP_STR = "(?:|/.*)";
+var ONLY_WILDCARD_REG_EXP_STR = "[^]*";
+var TAIL_WILDCARD_REG_EXP_STR = "(?:|/[^]*)";
 var PATH_ERROR = /* @__PURE__ */ Symbol();
-var regExpMetaChars = new Set(".\\+*[^]$()");
+var regExpMetaChars = /* @__PURE__ */ new Set(".\\+*[^]$()");
 function compareKey(a, b) {
-  if (a.length === 1) {
-    return b.length === 1 ? a < b ? -1 : 1 : -1;
-  }
-  if (b.length === 1) {
-    return 1;
-  }
-  if (a === ONLY_WILDCARD_REG_EXP_STR || a === TAIL_WILDCARD_REG_EXP_STR) {
-    return 1;
-  } else if (b === ONLY_WILDCARD_REG_EXP_STR || b === TAIL_WILDCARD_REG_EXP_STR) {
-    return -1;
-  }
-  if (a === LABEL_REG_EXP_STR) {
-    return 1;
-  } else if (b === LABEL_REG_EXP_STR) {
-    return -1;
-  }
+  if (a.length === 1) return b.length === 1 ? a < b ? -1 : 1 : -1;
+  if (b.length === 1) return 1;
+  if (a === "[^]*" || a === "(?:|/[^]*)") return b === "[^]*" ? -1 : 1;
+  else if (b === "[^]*" || b === "(?:|/[^]*)") return -1;
+  if (a === "[^/]+") return 1;
+  else if (b === "[^/]+") return -1;
   return a.length === b.length ? a < b ? -1 : 1 : b.length - a.length;
 }
 __name(compareKey, "compareKey");
-var Node = class _Node {
+var Node = class Node2 {
   static {
-    __name(this, "_Node");
+    __name(this, "Node");
   }
   #index;
   #varIndex;
-  #children = /* @__PURE__ */ Object.create(null);
-  insert(tokens, index, paramMap, context, pathErrorCheckOnly) {
-    if (tokens.length === 0) {
-      if (this.#index !== void 0) {
-        throw PATH_ERROR;
-      }
-      if (pathErrorCheckOnly) {
-        return;
-      }
-      this.#index = index;
-      return;
-    }
-    const [token, ...restTokens] = tokens;
-    const pattern = token === "*" ? restTokens.length === 0 ? ["", "", ONLY_WILDCARD_REG_EXP_STR] : ["", "", LABEL_REG_EXP_STR] : token === "/*" ? ["", "", TAIL_WILDCARD_REG_EXP_STR] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
-    let node;
-    if (pattern) {
-      const name = pattern[1];
-      let regexpStr = pattern[2] || LABEL_REG_EXP_STR;
-      if (name && pattern[2]) {
-        if (regexpStr === ".*") {
-          throw PATH_ERROR;
+  #children = createNullObject();
+  insert(tokens, index, paramMap, context, keys) {
+    let node = this;
+    for (let i = 0, len = tokens.length; i < len; i++) {
+      const token = tokens[i];
+      const pattern = token.length === 1 ? token === "*" ? i === len - 1 ? [
+        "",
+        "",
+        ONLY_WILDCARD_REG_EXP_STR
+      ] : [
+        "",
+        "",
+        LABEL_REG_EXP_STR
+      ] : null : token === "/*" ? [
+        "",
+        "",
+        TAIL_WILDCARD_REG_EXP_STR
+      ] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+      let nextNode;
+      if (pattern) {
+        const name = pattern[1];
+        let regexpStr = pattern[2] || "[^/]+";
+        if (name && pattern[2]) {
+          if (new RegExp(regexpStr).test("")) throw PATH_ERROR;
+          regexpStr = regexpStr.replace(/^\((?!\?:)(?=[^)]+\)$)/, "(?:");
+          if (/\((?!\?:)/.test(regexpStr)) throw PATH_ERROR;
+          if (regexpStr.length === 1 && regExpMetaChars.has(regexpStr)) throw PATH_ERROR;
         }
-        regexpStr = regexpStr.replace(/^\((?!\?:)(?=[^)]+\)$)/, "(?:");
-        if (/\((?!\?:)/.test(regexpStr)) {
-          throw PATH_ERROR;
+        keys.push(regexpStr);
+        nextNode = node.#children[regexpStr];
+        if (!nextNode) {
+          if (regexpStr !== "[^]*" && regexpStr !== "(?:|/[^]*)") {
+            for (const k in node.#children) if ((regexpStr.length > 1 || k.length > 1) && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
+          }
+          nextNode = node.#children[regexpStr] = new Node2();
         }
-      }
-      node = this.#children[regexpStr];
-      if (!node) {
-        if (Object.keys(this.#children).some(
-          (k) => k !== ONLY_WILDCARD_REG_EXP_STR && k !== TAIL_WILDCARD_REG_EXP_STR
-        )) {
-          throw PATH_ERROR;
-        }
-        if (pathErrorCheckOnly) {
-          return;
-        }
-        node = this.#children[regexpStr] = new _Node();
         if (name !== "") {
-          node.#varIndex = context.varIndex++;
+          nextNode.#varIndex ??= context.varIndex++;
+          paramMap.push([name, nextNode.#varIndex]);
+        }
+      } else {
+        keys.push(token);
+        nextNode = node.#children[token];
+        if (!nextNode) {
+          for (const k in node.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
+          nextNode = node.#children[token] = new Node2();
         }
       }
-      if (!pathErrorCheckOnly && name !== "") {
-        paramMap.push([name, node.#varIndex]);
-      }
-    } else {
-      node = this.#children[token];
-      if (!node) {
-        if (Object.keys(this.#children).some(
-          (k) => k.length > 1 && k !== ONLY_WILDCARD_REG_EXP_STR && k !== TAIL_WILDCARD_REG_EXP_STR
-        )) {
-          throw PATH_ERROR;
-        }
-        if (pathErrorCheckOnly) {
-          return;
-        }
-        node = this.#children[token] = new _Node();
-      }
+      node = nextNode;
     }
-    node.insert(restTokens, index, paramMap, context, pathErrorCheckOnly);
+    if (node.#index !== void 0) throw PATH_ERROR;
+    node.#index = index;
   }
   buildRegExpStr() {
-    const childKeys = Object.keys(this.#children).sort(compareKey);
-    const strList = childKeys.map((k) => {
+    const strList = Object.keys(this.#children).sort(compareKey).map((k) => {
       const c = this.#children[k];
-      return (typeof c.#varIndex === "number" ? `(${k})@${c.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + c.buildRegExpStr();
-    });
-    if (typeof this.#index === "number") {
-      strList.unshift(`#${this.#index}`);
-    }
-    if (strList.length === 0) {
-      return "";
-    }
-    if (strList.length === 1) {
-      return strList[0];
-    }
+      const childStr = c.buildRegExpStr();
+      return childStr === "" ? "" : (typeof c.#varIndex === "number" ? `(${k})@${c.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + childStr;
+    }).filter(Boolean);
+    if (typeof this.#index === "number" && this.#index !== -1) strList.unshift(`#${this.#index}`);
+    if (strList.length === 0) return "";
+    if (strList.length === 1) return strList[0];
     return "(?:" + strList.join("|") + ")";
   }
 };
@@ -3649,40 +7950,55 @@ var Trie = class {
   }
   #context = { varIndex: 0 };
   #root = new Node();
-  insert(path, index, pathErrorCheckOnly) {
+  #index = 0;
+  paths = createNullObject();
+  insert(path, isStatic) {
+    const keys = [];
+    if (isStatic) {
+      this.#root.insert(path.split(""), -1, [], this.#context, keys);
+      this.paths[path] = [
+        -1,
+        [],
+        keys
+      ];
+      return;
+    }
     const paramAssoc = [];
     const groups = [];
+    let markedPath = path;
     for (let i = 0; ; ) {
       let replaced = false;
-      path = path.replace(/\{[^}]+\}/g, (m) => {
+      markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m) => {
         const mark = `@\\${i}`;
         groups[i] = [mark, m];
         i++;
         replaced = true;
         return mark;
       });
-      if (!replaced) {
+      if (!replaced) break;
+    }
+    const tokens = markedPath.match(/(?::[^\/]+)|(?:\/\*$)|./gs) || [];
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const [mark] = groups[i];
+      for (let j = tokens.length - 1; j >= 0; j--) if (tokens[j].indexOf(mark) !== -1) {
+        tokens[j] = tokens[j].replace(mark, groups[i][1]);
         break;
       }
     }
-    const tokens = path.match(/(?::[^\/]+)|(?:\/\*$)|./g) || [];
-    for (let i = groups.length - 1; i >= 0; i--) {
-      const [mark] = groups[i];
-      for (let j = tokens.length - 1; j >= 0; j--) {
-        if (tokens[j].indexOf(mark) !== -1) {
-          tokens[j] = tokens[j].replace(mark, groups[i][1]);
-          break;
-        }
-      }
-    }
-    this.#root.insert(tokens, index, paramAssoc, this.#context, pathErrorCheckOnly);
-    return paramAssoc;
+    this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys);
+    this.paths[path] = [
+      this.#index++,
+      paramAssoc,
+      keys
+    ];
   }
   buildRegExp() {
     let regexp = this.#root.buildRegExpStr();
-    if (regexp === "") {
-      return [/^$/, [], []];
-    }
+    if (regexp === "") return [
+      /^$/,
+      [],
+      []
+    ];
     let captureIndex = 0;
     const indexReplacementMap = [];
     const paramReplacementMap = [];
@@ -3697,203 +8013,100 @@ var Trie = class {
       }
       return "";
     });
-    return [new RegExp(`^${regexp}`), indexReplacementMap, paramReplacementMap];
+    return [
+      new RegExp(`^${regexp}`),
+      indexReplacementMap,
+      paramReplacementMap
+    ];
   }
 };
 
 // node_modules/hono/dist/router/reg-exp-router/router.js
-var nullMatcher = [/^$/, [], /* @__PURE__ */ Object.create(null)];
-var wildcardRegExpCache = /* @__PURE__ */ Object.create(null);
-function buildWildcardRegExp(path) {
-  return wildcardRegExpCache[path] ??= new RegExp(
-    path === "*" ? "" : `^${path.replace(
-      /\/\*$|([.\\+*[^\]$()])/g,
-      (_, metaChar) => metaChar ? `\\${metaChar}` : "(?:|/.*)"
-    )}$`
-  );
+function endsWithWildcard(keys) {
+  const tail = keys[keys.length - 1];
+  return tail === "[^]*" || tail === "(?:|/[^]*)";
 }
-__name(buildWildcardRegExp, "buildWildcardRegExp");
-function clearWildcardRegExpCache() {
-  wildcardRegExpCache = /* @__PURE__ */ Object.create(null);
+__name(endsWithWildcard, "endsWithWildcard");
+function covers(wildcard, target) {
+  const last = wildcard.length - 1;
+  for (let i = 0; i < last; i++) if (wildcard[i] !== target[i]) return false;
+  return wildcard[last] === "[^]*" || target.length === last || target[last] === "/";
 }
-__name(clearWildcardRegExpCache, "clearWildcardRegExpCache");
-function buildMatcherFromPreprocessedRoutes(routes) {
-  const trie = new Trie();
-  const handlerData = [];
-  if (routes.length === 0) {
-    return nullMatcher;
-  }
-  const routesWithStaticPathFlag = routes.map(
-    (route) => [!/\*|\/:/.test(route[0]), ...route]
-  ).sort(
-    ([isStaticA, pathA], [isStaticB, pathB]) => isStaticA ? 1 : isStaticB ? -1 : pathA.length - pathB.length
-  );
-  const staticMap = /* @__PURE__ */ Object.create(null);
-  for (let i = 0, j = -1, len = routesWithStaticPathFlag.length; i < len; i++) {
-    const [pathErrorCheckOnly, path, handlers] = routesWithStaticPathFlag[i];
-    if (pathErrorCheckOnly) {
-      staticMap[path] = [handlers.map(([h]) => [h, /* @__PURE__ */ Object.create(null)]), emptyParam];
-    } else {
-      j++;
-    }
-    let paramAssoc;
-    try {
-      paramAssoc = trie.insert(path, j, pathErrorCheckOnly);
-    } catch (e) {
-      throw e === PATH_ERROR ? new UnsupportedPathError(path) : e;
-    }
-    if (pathErrorCheckOnly) {
-      continue;
-    }
-    handlerData[j] = handlers.map(([h, paramCount]) => {
-      const paramIndexMap = /* @__PURE__ */ Object.create(null);
-      paramCount -= 1;
-      for (; paramCount >= 0; paramCount--) {
-        const [key, value] = paramAssoc[paramCount];
-        paramIndexMap[key] = value;
-      }
-      return [h, paramIndexMap];
-    });
-  }
-  const [regexp, indexReplacementMap, paramReplacementMap] = trie.buildRegExp();
-  for (let i = 0, len = handlerData.length; i < len; i++) {
-    for (let j = 0, len2 = handlerData[i].length; j < len2; j++) {
-      const map = handlerData[i][j]?.[1];
-      if (!map) {
-        continue;
-      }
-      const keys = Object.keys(map);
-      for (let k = 0, len3 = keys.length; k < len3; k++) {
-        map[keys[k]] = paramReplacementMap[map[keys[k]]];
-      }
-    }
-  }
-  const handlerMap = [];
-  for (const i in indexReplacementMap) {
-    handlerMap[i] = handlerData[indexReplacementMap[i]];
-  }
-  return [regexp, handlerMap, staticMap];
-}
-__name(buildMatcherFromPreprocessedRoutes, "buildMatcherFromPreprocessedRoutes");
-function findMiddleware(middleware, path) {
-  if (!middleware) {
-    return void 0;
-  }
-  for (const k of Object.keys(middleware).sort((a, b) => b.length - a.length)) {
-    if (buildWildcardRegExp(k).test(path)) {
-      return [...middleware[k]];
-    }
-  }
-  return void 0;
-}
-__name(findMiddleware, "findMiddleware");
+__name(covers, "covers");
 var RegExpRouter = class {
   static {
     __name(this, "RegExpRouter");
   }
   name = "RegExpRouter";
-  #middleware;
-  #routes;
+  #handlers;
+  #tries;
   constructor() {
-    this.#middleware = { [METHOD_NAME_ALL]: /* @__PURE__ */ Object.create(null) };
-    this.#routes = { [METHOD_NAME_ALL]: /* @__PURE__ */ Object.create(null) };
+    this.#handlers = { ["ALL"]: [] };
+    this.#tries = { ["ALL"]: new Trie() };
+  }
+  #insertPath(method, path) {
+    try {
+      this.#tries[method].insert(path, !/\*|\/:/.test(path));
+    } catch (e) {
+      throw e === PATH_ERROR ? new UnsupportedPathError(path) : e;
+    }
   }
   add(method, path, handler) {
-    const middleware = this.#middleware;
-    const routes = this.#routes;
-    if (!middleware || !routes) {
-      throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    const handlers = this.#handlers;
+    if (!handlers) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    const tries = this.#tries;
+    if (!handlers[method]) {
+      tries[method] = new Trie();
+      handlers[method] = [...handlers["ALL"]];
+      for (const p in tries["ALL"].paths) this.#insertPath(method, p);
     }
-    if (!middleware[method]) {
-      ;
-      [middleware, routes].forEach((handlerMap) => {
-        handlerMap[method] = /* @__PURE__ */ Object.create(null);
-        Object.keys(handlerMap[METHOD_NAME_ALL]).forEach((p) => {
-          handlerMap[method][p] = [...handlerMap[METHOD_NAME_ALL][p]];
-        });
-      });
-    }
-    if (path === "/*") {
-      path = "*";
-    }
-    const paramCount = (path.match(/\/:/g) || []).length;
-    if (/\*$/.test(path)) {
-      const re = buildWildcardRegExp(path);
-      if (method === METHOD_NAME_ALL) {
-        Object.keys(middleware).forEach((m) => {
-          middleware[m][path] ||= findMiddleware(middleware[m], path) || findMiddleware(middleware[METHOD_NAME_ALL], path) || [];
-        });
-      } else {
-        middleware[method][path] ||= findMiddleware(middleware[method], path) || findMiddleware(middleware[METHOD_NAME_ALL], path) || [];
-      }
-      Object.keys(middleware).forEach((m) => {
-        if (method === METHOD_NAME_ALL || method === m) {
-          Object.keys(middleware[m]).forEach((p) => {
-            re.test(p) && middleware[m][p].push([handler, paramCount]);
-          });
-        }
-      });
-      Object.keys(routes).forEach((m) => {
-        if (method === METHOD_NAME_ALL || method === m) {
-          Object.keys(routes[m]).forEach(
-            (p) => re.test(p) && routes[m][p].push([handler, paramCount])
-          );
-        }
-      });
-      return;
-    }
+    if (path === "/*") path = "*";
+    const methods = method === "ALL" ? Object.keys(handlers) : [method];
     const paths = checkOptionalParameter(path) || [path];
-    for (let i = 0, len = paths.length; i < len; i++) {
-      const path2 = paths[i];
-      Object.keys(routes).forEach((m) => {
-        if (method === METHOD_NAME_ALL || method === m) {
-          routes[m][path2] ||= [
-            ...findMiddleware(middleware[m], path2) || findMiddleware(middleware[METHOD_NAME_ALL], path2) || []
-          ];
-          routes[m][path2].push([handler, paramCount - len + i + 1]);
-        }
-      });
+    for (const path2 of paths) for (const m of methods) {
+      if (!tries[m].paths[path2]) this.#insertPath(m, path2);
+      handlers[m].push([handler, path2]);
     }
   }
   match = match;
   buildAllMatchers() {
-    const matchers = /* @__PURE__ */ Object.create(null);
-    Object.keys(this.#routes).concat(Object.keys(this.#middleware)).forEach((method) => {
-      matchers[method] ||= this.#buildMatcher(method);
-    });
-    this.#middleware = this.#routes = void 0;
-    clearWildcardRegExpCache();
+    const matchers = createNullObject();
+    for (const method of Object.keys(this.#handlers)) matchers[method] = this.#buildMatcher(method);
+    this.#handlers = this.#tries = void 0;
     return matchers;
   }
   #buildMatcher(method) {
-    const routes = [];
-    let hasOwnRoute = method === METHOD_NAME_ALL;
-    [this.#middleware, this.#routes].forEach((r) => {
-      const ownRoute = r[method] ? Object.keys(r[method]).map((path) => [path, r[method][path]]) : [];
-      if (ownRoute.length !== 0) {
-        hasOwnRoute ||= true;
-        routes.push(...ownRoute);
-      } else if (method !== METHOD_NAME_ALL) {
-        routes.push(
-          ...Object.keys(r[METHOD_NAME_ALL]).map((path) => [path, r[METHOD_NAME_ALL][path]])
-        );
-      }
+    const handlers = this.#handlers[method];
+    const trie = this.#tries[method];
+    const staticMap = createNullObject();
+    const handlerData = [];
+    const [regexp, indexReplacementMap, paramReplacementMap] = trie.buildRegExp();
+    const own2 = createNullObject();
+    const entries = handlers.map(([h, p], i) => {
+      (own2[p] ??= []).push(i);
+      return [h, trie.paths[p][1].reduceRight((map, [key, varIndex]) => {
+        map[key] = paramReplacementMap[varIndex];
+        return map;
+      }, createNullObject())];
     });
-    if (!hasOwnRoute) {
-      return null;
-    } else {
-      return buildMatcherFromPreprocessedRoutes(routes);
+    const wildcards = Object.keys(own2).filter((p) => endsWithWildcard(trie.paths[p][2]));
+    for (const path in trie.paths) {
+      const [index, , keys] = trie.paths[path];
+      const indexes = [...own2[path]];
+      for (const p of wildcards) if (p !== path && covers(trie.paths[p][2], keys)) indexes.push(...own2[p]);
+      const data = indexes.sort((a, b) => a - b).map((i) => entries[i]);
+      if (index === -1) {
+        const last = Math.max(-1, ...data.flatMap(([, map]) => Object.values(map)));
+        staticMap[path] = [data, last === -1 ? emptyParam : path.match(regexp).slice(0, last + 1)];
+      } else handlerData[index] = data;
     }
+    return [
+      regexp,
+      indexReplacementMap.map((i) => handlerData[i]),
+      staticMap
+    ];
   }
 };
-
-// node_modules/hono/dist/router/reg-exp-router/prepared-router.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-
-// node_modules/hono/dist/router/smart-router/index.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
 
 // node_modules/hono/dist/router/smart-router/router.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -3909,15 +8122,15 @@ var SmartRouter = class {
     this.#routers = init.routers;
   }
   add(method, path, handler) {
-    if (!this.#routes) {
-      throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
-    }
-    this.#routes.push([method, path, handler]);
+    if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    this.#routes.push([
+      method,
+      path,
+      handler
+    ]);
   }
   match(method, path) {
-    if (!this.#routes) {
-      throw new Error("Fatal error");
-    }
+    if (!this.#routes) throw new Error("Fatal error");
     const routers = this.#routers;
     const routes = this.#routes;
     const len = routers.length;
@@ -3926,14 +8139,10 @@ var SmartRouter = class {
     for (; i < len; i++) {
       const router = routers[i];
       try {
-        for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) {
-          router.add(...routes[i2]);
-        }
+        for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) router.add(...routes[i2]);
         res = router.match(method, path);
       } catch (e) {
-        if (e instanceof UnsupportedPathError) {
-          continue;
-        }
+        if (e instanceof UnsupportedPathError) continue;
         throw e;
       }
       this.match = router.match.bind(router);
@@ -3941,23 +8150,15 @@ var SmartRouter = class {
       this.#routes = void 0;
       break;
     }
-    if (i === len) {
-      throw new Error("Fatal error");
-    }
+    if (i === len) throw new Error("Fatal error");
     this.name = `SmartRouter + ${this.activeRouter.name}`;
     return res;
   }
   get activeRouter() {
-    if (this.#routes || this.#routers.length !== 1) {
-      throw new Error("No active router has been determined yet.");
-    }
+    if (this.#routes || this.#routers.length !== 1) throw new Error("No active router has been determined yet.");
     return this.#routers[0];
   }
 };
-
-// node_modules/hono/dist/router/trie-router/index.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
 
 // node_modules/hono/dist/router/trie-router/router.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -3966,88 +8167,66 @@ init_performance2();
 // node_modules/hono/dist/router/trie-router/node.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var emptyParams = /* @__PURE__ */ Object.create(null);
-var Node2 = class _Node2 {
+var emptyParams = createNullObject();
+var order = 0;
+var Node3 = class Node4 {
   static {
-    __name(this, "_Node");
+    __name(this, "Node");
   }
-  #methods;
-  #children;
-  #patterns;
-  #order = 0;
+  #methods = [];
+  #children = createNullObject();
+  #patterns = [];
+  #pattern;
   #params = emptyParams;
-  constructor(method, handler, children) {
-    this.#children = children || /* @__PURE__ */ Object.create(null);
-    this.#methods = [];
-    if (method && handler) {
-      const m = /* @__PURE__ */ Object.create(null);
-      m[method] = { handler, possibleKeys: [], score: 0 };
-      this.#methods = [m];
-    }
-    this.#patterns = [];
-  }
   insert(method, path, handler) {
-    this.#order = ++this.#order;
     let curNode = this;
     const parts = splitRoutingPath(path);
-    const possibleKeys = [];
-    for (let i = 0, len = parts.length; i < len; i++) {
-      const p = parts[i];
-      const nextP = parts[i + 1];
-      const pattern = getPattern(p, nextP);
-      const key = Array.isArray(pattern) ? pattern[0] : p;
-      if (key in curNode.#children) {
-        curNode = curNode.#children[key];
-        if (pattern) {
-          possibleKeys.push(pattern[1]);
-        }
-        continue;
+    const possibleKeys = /* @__PURE__ */ new Set();
+    let i = 0;
+    for (const p of parts) {
+      const nextP = parts[++i];
+      const pattern = getPattern(p, nextP) || (nextP === void 0 && p && p.indexOf("*") === p.length - 1 ? p : null);
+      const isParam = Array.isArray(pattern);
+      const key = isParam ? pattern[0] : pattern || p;
+      const child = curNode.#children[key] ||= new Node4();
+      if (pattern && !child.#pattern) {
+        child.#pattern = pattern;
+        curNode.#patterns.push(child);
       }
-      curNode.#children[key] = new _Node2();
-      if (pattern) {
-        curNode.#patterns.push(pattern);
-        possibleKeys.push(pattern[1]);
-      }
-      curNode = curNode.#children[key];
+      curNode = child;
+      if (isParam) possibleKeys.add(pattern[1]);
     }
-    curNode.#methods.push({
-      [method]: {
-        handler,
-        possibleKeys: possibleKeys.filter((v, i, a) => a.indexOf(v) === i),
-        score: this.#order
-      }
-    });
-    return curNode;
+    const methodMap = createNullObject();
+    methodMap[method] = {
+      handler,
+      possibleKeys: [...possibleKeys],
+      score: ++order
+    };
+    curNode.#methods.push(methodMap);
   }
-  #getHandlerSets(node, method, nodeParams, params) {
-    const handlerSets = [];
+  #pushHandlerSets(handlerSets, node, method, nodeParams, params) {
     for (let i = 0, len = node.#methods.length; i < len; i++) {
       const m = node.#methods[i];
-      const handlerSet = m[method] || m[METHOD_NAME_ALL];
-      const processedSet = {};
-      if (handlerSet !== void 0) {
-        handlerSet.params = /* @__PURE__ */ Object.create(null);
+      const handlerSet = m[method] || m["ALL"];
+      if (handlerSet) {
+        handlerSet.params = createNullObject();
         handlerSets.push(handlerSet);
-        if (nodeParams !== emptyParams || params && params !== emptyParams) {
-          for (let i2 = 0, len2 = handlerSet.possibleKeys.length; i2 < len2; i2++) {
-            const key = handlerSet.possibleKeys[i2];
-            const processed = processedSet[handlerSet.score];
-            handlerSet.params[key] = params?.[key] && !processed ? params[key] : nodeParams[key] ?? params?.[key];
-            processedSet[handlerSet.score] = true;
-          }
+        for (let i2 = 0, len2 = handlerSet.possibleKeys.length; i2 < len2; i2++) {
+          const key = handlerSet.possibleKeys[i2];
+          handlerSet.params[key] = params?.[key] && !i2 ? params[key] : nodeParams[key] ?? params?.[key];
         }
       }
     }
-    return handlerSets;
   }
   search(method, path) {
     const handlerSets = [];
     this.#params = emptyParams;
-    const curNode = this;
-    let curNodes = [curNode];
+    let curNodes = [this];
     const parts = splitPath(path);
     const curNodesQueue = [];
-    for (let i = 0, len = parts.length; i < len; i++) {
+    const len = parts.length;
+    let partOffsets = null;
+    for (let i = 0; i < len; i++) {
       const part = parts[i];
       const isLast = i === len - 1;
       const tempNodes = [];
@@ -4057,57 +8236,54 @@ var Node2 = class _Node2 {
         if (nextNode) {
           nextNode.#params = node.#params;
           if (isLast) {
-            if (nextNode.#children["*"]) {
-              handlerSets.push(
-                ...this.#getHandlerSets(nextNode.#children["*"], method, node.#params)
-              );
-            }
-            handlerSets.push(...this.#getHandlerSets(nextNode, method, node.#params));
-          } else {
-            tempNodes.push(nextNode);
-          }
+            if (nextNode.#children["*"]) this.#pushHandlerSets(handlerSets, nextNode.#children["*"], method, node.#params);
+            this.#pushHandlerSets(handlerSets, nextNode, method, node.#params);
+          } else tempNodes.push(nextNode);
         }
-        for (let k = 0, len3 = node.#patterns.length; k < len3; k++) {
-          const pattern = node.#patterns[k];
+        for (const child of node.#patterns) {
+          const pattern = child.#pattern;
           const params = node.#params === emptyParams ? {} : { ...node.#params };
-          if (pattern === "*") {
-            const astNode = node.#children["*"];
-            if (astNode) {
-              handlerSets.push(...this.#getHandlerSets(astNode, method, node.#params));
-              astNode.#params = params;
-              tempNodes.push(astNode);
+          if (typeof pattern === "string") {
+            if (pattern === "*" || part.startsWith(pattern.slice(0, -1))) {
+              this.#pushHandlerSets(handlerSets, child, method, node.#params);
+              if (pattern === "*") {
+                child.#params = params;
+                tempNodes.push(child);
+              }
             }
             continue;
           }
-          const [key, name, matcher] = pattern;
-          if (!part && !(matcher instanceof RegExp)) {
-            continue;
-          }
-          const child = node.#children[key];
-          const restPathString = parts.slice(i).join("/");
-          if (matcher instanceof RegExp) {
+          const [, name, matcher] = pattern;
+          if (!part && matcher === true) continue;
+          if (matcher !== true) {
+            if (!partOffsets) {
+              partOffsets = [];
+              let offset = path[0] === "/" ? 1 : 0;
+              for (let p = 0; p < len; p++) {
+                partOffsets[p] = offset;
+                offset += parts[p].length + 1;
+              }
+            }
+            const restPathString = path.slice(partOffsets[i]);
             const m = matcher.exec(restPathString);
             if (m) {
-              params[name] = m[0];
-              handlerSets.push(...this.#getHandlerSets(child, method, node.#params, params));
-              if (Object.keys(child.#children).length) {
+              if (!Object.hasOwn(params, name)) params[name] = m[0];
+              this.#pushHandlerSets(handlerSets, child, method, node.#params, params);
+              if (m[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node.#params, params);
+              for (const _ in child.#children) {
                 child.#params = params;
-                const componentCount = m[0].match(/\//)?.length ?? 0;
-                const targetCurNodes = curNodesQueue[componentCount] ||= [];
-                targetCurNodes.push(child);
+                const componentCount = m[0].match(/\//g)?.length ?? 0;
+                (curNodesQueue[componentCount] ||= []).push(child);
+                break;
               }
               continue;
             }
           }
           if (matcher === true || matcher.test(part)) {
-            params[name] = part;
+            if (!Object.hasOwn(params, name)) params[name] = part;
             if (isLast) {
-              handlerSets.push(...this.#getHandlerSets(child, method, params, node.#params));
-              if (child.#children["*"]) {
-                handlerSets.push(
-                  ...this.#getHandlerSets(child.#children["*"], method, params, node.#params)
-                );
-              }
+              this.#pushHandlerSets(handlerSets, child, method, params, node.#params);
+              if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node.#params);
             } else {
               child.#params = params;
               tempNodes.push(child);
@@ -4115,13 +8291,12 @@ var Node2 = class _Node2 {
           }
         }
       }
-      curNodes = tempNodes.concat(curNodesQueue.shift() ?? []);
+      const shifted = curNodesQueue.shift();
+      curNodes = shifted ? tempNodes.concat(shifted) : tempNodes;
     }
-    if (handlerSets.length > 1) {
-      handlerSets.sort((a, b) => {
-        return a.score - b.score;
-      });
-    }
+    if (handlerSets[1]) handlerSets.sort((a, b) => {
+      return a.score - b.score;
+    });
     return [handlerSets.map(({ handler, params }) => [handler, params])];
   }
 };
@@ -4132,40 +8307,32 @@ var TrieRouter = class {
     __name(this, "TrieRouter");
   }
   name = "TrieRouter";
-  #node;
-  constructor() {
-    this.#node = new Node2();
-  }
+  #node = new Node3();
   add(method, path, handler) {
-    const results = checkOptionalParameter(path);
-    if (results) {
-      for (let i = 0, len = results.length; i < len; i++) {
-        this.#node.insert(method, results[i], handler);
-      }
-      return;
-    }
-    this.#node.insert(method, path, handler);
+    for (const result of checkOptionalParameter(path) || [path]) this.#node.insert(method, result, handler);
   }
   match(method, path) {
     return this.#node.search(method, path);
   }
 };
 
+// node_modules/hono/dist/router/trie-router/index.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
 // node_modules/hono/dist/hono.js
-var Hono2 = class extends Hono {
+var Hono3 = class extends Hono {
   static {
     __name(this, "Hono");
   }
   /**
-   * Creates an instance of the Hono class.
-   *
-   * @param options - Optional configuration options for the Hono instance.
-   */
+  * Creates an instance of the Hono class.
+  *
+  * @param options - Optional configuration options for the Hono instance.
+  */
   constructor(options = {}) {
     super(options);
-    this.router = options.router ?? new SmartRouter({
-      routers: [new RegExpRouter(), new TrieRouter()]
-    });
+    this.router = options.router ?? new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] });
   }
 };
 
@@ -4173,37 +8340,36 @@ var Hono2 = class extends Hono {
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var cors = /* @__PURE__ */ __name((options) => {
-  const defaults = {
-    origin: "*",
-    allowMethods: ["GET", "HEAD", "PUT", "POST", "DELETE", "PATCH"],
-    allowHeaders: [],
-    exposeHeaders: []
-  };
   const opts = {
-    ...defaults,
+    origin: "*",
+    allowMethods: [
+      "GET",
+      "HEAD",
+      "PUT",
+      "POST",
+      "DELETE",
+      "PATCH",
+      "QUERY"
+    ],
+    allowHeaders: [],
+    exposeHeaders: [],
     ...options
   };
+  const exposeHeadersStr = opts.exposeHeaders?.length ? opts.exposeHeaders.join(",") : void 0;
+  const allowHeadersStr = opts.allowHeaders?.length ? opts.allowHeaders.join(",") : void 0;
   const findAllowOrigin = ((optsOrigin) => {
     if (typeof optsOrigin === "string") {
-      if (optsOrigin === "*") {
-        return () => optsOrigin;
-      } else {
-        return (origin) => optsOrigin === origin ? origin : null;
-      }
-    } else if (typeof optsOrigin === "function") {
-      return optsOrigin;
-    } else {
-      return (origin) => optsOrigin.includes(origin) ? origin : null;
-    }
+      if (optsOrigin === "*") return () => optsOrigin;
+      else return (origin) => optsOrigin === origin ? origin : null;
+    } else if (typeof optsOrigin === "function") return optsOrigin;
+    else return (origin) => optsOrigin.includes(origin) ? origin : null;
   })(opts.origin);
   const findAllowMethods = ((optsAllowMethods) => {
-    if (typeof optsAllowMethods === "function") {
-      return optsAllowMethods;
-    } else if (Array.isArray(optsAllowMethods)) {
-      return () => optsAllowMethods;
-    } else {
-      return () => [];
-    }
+    if (typeof optsAllowMethods === "function") return async (origin, c) => (await optsAllowMethods(origin, c)).join(",");
+    else if (Array.isArray(optsAllowMethods)) {
+      const methodsStr = optsAllowMethods.join(",");
+      return () => methodsStr;
+    } else return () => "";
   })(opts.allowMethods);
   return /* @__PURE__ */ __name(async function cors2(c, next) {
     function set(key, value) {
@@ -4211,35 +8377,21 @@ var cors = /* @__PURE__ */ __name((options) => {
     }
     __name(set, "set");
     const allowOrigin = await findAllowOrigin(c.req.header("origin") || "", c);
-    if (allowOrigin) {
-      set("Access-Control-Allow-Origin", allowOrigin);
-    }
-    if (opts.credentials) {
-      set("Access-Control-Allow-Credentials", "true");
-    }
-    if (opts.exposeHeaders?.length) {
-      set("Access-Control-Expose-Headers", opts.exposeHeaders.join(","));
-    }
+    if (allowOrigin) set("Access-Control-Allow-Origin", allowOrigin);
+    if (opts.credentials) set("Access-Control-Allow-Credentials", "true");
+    if (exposeHeadersStr) set("Access-Control-Expose-Headers", exposeHeadersStr);
     if (c.req.method === "OPTIONS") {
-      if (opts.origin !== "*") {
-        set("Vary", "Origin");
-      }
-      if (opts.maxAge != null) {
-        set("Access-Control-Max-Age", opts.maxAge.toString());
-      }
+      if (opts.origin !== "*") c.res.headers.append("Vary", "Origin");
+      if (opts.maxAge != null) set("Access-Control-Max-Age", opts.maxAge.toString());
       const allowMethods = await findAllowMethods(c.req.header("origin") || "", c);
-      if (allowMethods.length) {
-        set("Access-Control-Allow-Methods", allowMethods.join(","));
-      }
-      let headers = opts.allowHeaders;
-      if (!headers?.length) {
+      if (allowMethods) set("Access-Control-Allow-Methods", allowMethods);
+      let headersStr = allowHeadersStr;
+      if (!headersStr) {
         const requestHeaders = c.req.header("Access-Control-Request-Headers");
-        if (requestHeaders) {
-          headers = requestHeaders.split(/\s*,\s*/);
-        }
+        if (requestHeaders) headersStr = requestHeaders.split(",").map((h) => h.trim()).join(",");
       }
-      if (headers?.length) {
-        set("Access-Control-Allow-Headers", headers.join(","));
+      if (headersStr) {
+        set("Access-Control-Allow-Headers", headersStr);
         c.res.headers.append("Vary", "Access-Control-Request-Headers");
       }
       c.res.headers.delete("Content-Length");
@@ -4251,15 +8403,41 @@ var cors = /* @__PURE__ */ __name((options) => {
       });
     }
     await next();
-    if (opts.origin !== "*") {
-      c.header("Vary", "Origin", { append: true });
-    }
-  }, "cors2");
+    if (opts.origin !== "*") c.header("Vary", "Origin", { append: true });
+  }, "cors");
 }, "cors");
+
+// src/preview-origin.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+function isQbankPrPreviewOrigin(origin) {
+  return typeof origin === "string" && /^https:\/\/pr-[1-9]\d*\.question-bank-456\.pages\.dev$/.test(origin);
+}
+__name(isQbankPrPreviewOrigin, "isQbankPrPreviewOrigin");
 
 // node_modules/hono/dist/middleware/jwt/index.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
+
+// node_modules/hono/dist/utils/jwt/jwa.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var AlgorithmTypes = /* @__PURE__ */ (function(AlgorithmTypes2) {
+  AlgorithmTypes2["HS256"] = "HS256";
+  AlgorithmTypes2["HS384"] = "HS384";
+  AlgorithmTypes2["HS512"] = "HS512";
+  AlgorithmTypes2["RS256"] = "RS256";
+  AlgorithmTypes2["RS384"] = "RS384";
+  AlgorithmTypes2["RS512"] = "RS512";
+  AlgorithmTypes2["PS256"] = "PS256";
+  AlgorithmTypes2["PS384"] = "PS384";
+  AlgorithmTypes2["PS512"] = "PS512";
+  AlgorithmTypes2["ES256"] = "ES256";
+  AlgorithmTypes2["ES384"] = "ES384";
+  AlgorithmTypes2["ES512"] = "ES512";
+  AlgorithmTypes2["EdDSA"] = "EdDSA";
+  return AlgorithmTypes2;
+})({});
 
 // node_modules/hono/dist/middleware/jwt/jwt.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -4285,15 +8463,19 @@ init_performance2();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var decodeBase64Url = /* @__PURE__ */ __name((str) => {
-  return decodeBase64(str.replace(/_|-/g, (m) => ({ _: "/", "-": "+" })[m] ?? m));
+  return decodeBase64(str.replace(/_|-/g, (m) => ({
+    _: "/",
+    "-": "+"
+  })[m] ?? m));
 }, "decodeBase64Url");
-var encodeBase64Url = /* @__PURE__ */ __name((buf) => encodeBase64(buf).replace(/\/|\+/g, (m) => ({ "/": "_", "+": "-" })[m] ?? m), "encodeBase64Url");
+var encodeBase64Url = /* @__PURE__ */ __name((buf) => encodeBase64(buf).replace(/\/|\+/g, (m) => ({
+  "/": "_",
+  "+": "-"
+})[m] ?? m), "encodeBase64Url");
 var encodeBase64 = /* @__PURE__ */ __name((buf) => {
   let binary = "";
   const bytes = new Uint8Array(buf);
-  for (let i = 0, len = bytes.length; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
+  for (let i = 0, len = bytes.length; i < len; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary);
 }, "encodeBase64");
 var decodeBase64 = /* @__PURE__ */ __name((str) => {
@@ -4306,65 +8488,6 @@ var decodeBase64 = /* @__PURE__ */ __name((str) => {
   }
   return bytes;
 }, "decodeBase64");
-
-// node_modules/hono/dist/utils/jwt/jwa.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-var AlgorithmTypes = /* @__PURE__ */ ((AlgorithmTypes2) => {
-  AlgorithmTypes2["HS256"] = "HS256";
-  AlgorithmTypes2["HS384"] = "HS384";
-  AlgorithmTypes2["HS512"] = "HS512";
-  AlgorithmTypes2["RS256"] = "RS256";
-  AlgorithmTypes2["RS384"] = "RS384";
-  AlgorithmTypes2["RS512"] = "RS512";
-  AlgorithmTypes2["PS256"] = "PS256";
-  AlgorithmTypes2["PS384"] = "PS384";
-  AlgorithmTypes2["PS512"] = "PS512";
-  AlgorithmTypes2["ES256"] = "ES256";
-  AlgorithmTypes2["ES384"] = "ES384";
-  AlgorithmTypes2["ES512"] = "ES512";
-  AlgorithmTypes2["EdDSA"] = "EdDSA";
-  return AlgorithmTypes2;
-})(AlgorithmTypes || {});
-
-// node_modules/hono/dist/utils/jwt/jws.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-
-// node_modules/hono/dist/helper/adapter/index.js
-init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
-init_performance2();
-var knownUserAgents = {
-  deno: "Deno",
-  bun: "Bun",
-  workerd: "Cloudflare-Workers",
-  node: "Node.js"
-};
-var getRuntimeKey = /* @__PURE__ */ __name(() => {
-  const global = globalThis;
-  const userAgentSupported = typeof navigator !== "undefined" && true;
-  if (userAgentSupported) {
-    for (const [runtimeKey, userAgent] of Object.entries(knownUserAgents)) {
-      if (checkUserAgentEquals(userAgent)) {
-        return runtimeKey;
-      }
-    }
-  }
-  if (typeof global?.EdgeRuntime === "string") {
-    return "edge-light";
-  }
-  if (global?.fastly !== void 0) {
-    return "fastly";
-  }
-  if (global?.process?.release?.name === "node") {
-    return "node";
-  }
-  return "other";
-}, "getRuntimeKey");
-var checkUserAgentEquals = /* @__PURE__ */ __name((platform2) => {
-  const userAgent = "Cloudflare-Workers";
-  return userAgent.startsWith(platform2);
-}, "checkUserAgentEquals");
 
 // node_modules/hono/dist/utils/jwt/types.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -4428,9 +8551,7 @@ var JwtTokenIssuedAt = class extends Error {
     __name(this, "JwtTokenIssuedAt");
   }
   constructor(currentTimestamp, iat) {
-    super(
-      `Invalid "iat" claim, must be a valid number lower than "${currentTimestamp}" (iat: "${iat}")`
-    );
+    super(`Invalid "iat" claim, must be a valid number lower than "${currentTimestamp}" (iat: "${iat}")`);
     this.name = "JwtTokenIssuedAt";
   }
 };
@@ -4447,8 +8568,8 @@ var JwtHeaderInvalid = class extends Error {
   static {
     __name(this, "JwtHeaderInvalid");
   }
-  constructor(header) {
-    super(`jwt header is invalid: ${JSON.stringify(header)}`);
+  constructor(header2) {
+    super(`jwt header is invalid: ${JSON.stringify(header2)}`);
     this.name = "JwtHeaderInvalid";
   }
 };
@@ -4456,8 +8577,8 @@ var JwtHeaderRequiresKid = class extends Error {
   static {
     __name(this, "JwtHeaderRequiresKid");
   }
-  constructor(header) {
-    super(`required "kid" in jwt header: ${JSON.stringify(header)}`);
+  constructor(header2) {
+    super(`required "kid" in jwt header: ${JSON.stringify(header2)}`);
     this.name = "JwtHeaderRequiresKid";
   }
 };
@@ -4502,29 +8623,43 @@ var JwtTokenAudience = class extends Error {
     __name(this, "JwtTokenAudience");
   }
   constructor(expected, aud) {
-    super(
-      `expected audience "${Array.isArray(expected) ? expected.join(", ") : expected}", got "${aud}"`
-    );
+    super(`expected audience "${Array.isArray(expected) ? expected.join(", ") : expected}", got "${aud}"`);
     this.name = "JwtTokenAudience";
   }
 };
-var CryptoKeyUsage = /* @__PURE__ */ ((CryptoKeyUsage2) => {
-  CryptoKeyUsage2["Encrypt"] = "encrypt";
-  CryptoKeyUsage2["Decrypt"] = "decrypt";
-  CryptoKeyUsage2["Sign"] = "sign";
-  CryptoKeyUsage2["Verify"] = "verify";
-  CryptoKeyUsage2["DeriveKey"] = "deriveKey";
-  CryptoKeyUsage2["DeriveBits"] = "deriveBits";
-  CryptoKeyUsage2["WrapKey"] = "wrapKey";
-  CryptoKeyUsage2["UnwrapKey"] = "unwrapKey";
-  return CryptoKeyUsage2;
-})(CryptoKeyUsage || {});
 
 // node_modules/hono/dist/utils/jwt/utf8.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
 var utf8Encoder = new TextEncoder();
 var utf8Decoder = new TextDecoder();
+
+// node_modules/hono/dist/utils/jwt/jws.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// node_modules/hono/dist/helper/adapter/index.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var knownUserAgents = {
+  deno: "Deno",
+  bun: "Bun",
+  workerd: "Cloudflare-Workers",
+  node: "Node.js"
+};
+var getRuntimeKey = /* @__PURE__ */ __name(() => {
+  const global = globalThis;
+  if (typeof navigator !== "undefined" && true) {
+    for (const [runtimeKey, userAgent] of Object.entries(knownUserAgents)) if (checkUserAgentEquals(userAgent)) return runtimeKey;
+  }
+  if (typeof global?.EdgeRuntime === "string") return "edge-light";
+  if (global?.fastly !== void 0) return "fastly";
+  if (global?.process?.release?.name === "node") return "node";
+  return "other";
+}, "getRuntimeKey");
+var checkUserAgentEquals = /* @__PURE__ */ __name((platform2) => {
+  return "Cloudflare-Workers".startsWith(platform2);
+}, "checkUserAgentEquals");
 
 // node_modules/hono/dist/utils/jwt/jws.js
 async function signing(privateKey, alg, data) {
@@ -4540,69 +8675,51 @@ async function verifying(publicKey, alg, signature, data) {
 }
 __name(verifying, "verifying");
 function pemToBinary(pem) {
-  return decodeBase64(pem.replace(/-+(BEGIN|END).*/g, "").replace(/\s/g, ""));
+  return decodeBase64(pem.replace(/-+(BEGIN|END).*?-+/g, "").replace(/\s/g, ""));
 }
 __name(pemToBinary, "pemToBinary");
 async function importPrivateKey(key, alg) {
-  if (!crypto.subtle || !crypto.subtle.importKey) {
-    throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
-  }
+  if (!crypto.subtle || !crypto.subtle.importKey) throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
   if (isCryptoKey(key)) {
-    if (key.type !== "private" && key.type !== "secret") {
-      throw new Error(
-        `unexpected key type: CryptoKey.type is ${key.type}, expected private or secret`
-      );
-    }
+    if (key.type !== "private" && key.type !== "secret") throw new Error(`unexpected key type: CryptoKey.type is ${key.type}, expected private or secret`);
     return key;
   }
-  const usages = [CryptoKeyUsage.Sign];
-  if (typeof key === "object") {
-    return await crypto.subtle.importKey("jwk", key, alg, false, usages);
-  }
-  if (key.includes("PRIVATE")) {
-    return await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, false, usages);
-  }
+  const usages = ["sign"];
+  if (typeof key === "object") return await crypto.subtle.importKey("jwk", key, alg, false, usages);
+  if (key.includes("PRIVATE")) return await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, false, usages);
   return await crypto.subtle.importKey("raw", utf8Encoder.encode(key), alg, false, usages);
 }
 __name(importPrivateKey, "importPrivateKey");
 async function importPublicKey(key, alg) {
-  if (!crypto.subtle || !crypto.subtle.importKey) {
-    throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
-  }
+  if (!crypto.subtle || !crypto.subtle.importKey) throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
   if (isCryptoKey(key)) {
-    if (key.type === "public" || key.type === "secret") {
-      return key;
-    }
+    if (key.type === "public" || key.type === "secret") return key;
     key = await exportPublicJwkFrom(key);
   }
-  if (typeof key === "string" && key.includes("PRIVATE")) {
-    const privateKey = await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, true, [
-      CryptoKeyUsage.Sign
-    ]);
-    key = await exportPublicJwkFrom(privateKey);
-  }
-  const usages = [CryptoKeyUsage.Verify];
-  if (typeof key === "object") {
-    return await crypto.subtle.importKey("jwk", key, alg, false, usages);
-  }
-  if (key.includes("PUBLIC")) {
-    return await crypto.subtle.importKey("spki", pemToBinary(key), alg, false, usages);
-  }
+  if (typeof key === "string" && key.includes("PRIVATE")) key = await exportPublicJwkFrom(await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, true, ["sign"]));
+  const usages = ["verify"];
+  if (typeof key === "object") return await crypto.subtle.importKey("jwk", key, alg, false, usages);
+  if (key.includes("PUBLIC")) return await crypto.subtle.importKey("spki", pemToBinary(key), alg, false, usages);
   return await crypto.subtle.importKey("raw", utf8Encoder.encode(key), alg, false, usages);
 }
 __name(importPublicKey, "importPublicKey");
 async function exportPublicJwkFrom(privateKey) {
-  if (privateKey.type !== "private") {
-    throw new Error(`unexpected key type: ${privateKey.type}`);
-  }
-  if (!privateKey.extractable) {
-    throw new Error("unexpected private key is unextractable");
-  }
+  if (privateKey.type !== "private") throw new Error(`unexpected key type: ${privateKey.type}`);
+  if (!privateKey.extractable) throw new Error("unexpected private key is unextractable");
   const jwk = await crypto.subtle.exportKey("jwk", privateKey);
   const { kty } = jwk;
   const { alg, e, n } = jwk;
   const { crv, x, y } = jwk;
-  return { kty, alg, e, n, crv, x, y, key_ops: [CryptoKeyUsage.Verify] };
+  return {
+    kty,
+    alg,
+    e,
+    n,
+    crv,
+    x,
+    y,
+    key_ops: ["verify"]
+  };
 }
 __name(exportPublicJwkFrom, "exportPublicJwkFrom");
 function getKeyAlgorithm(name) {
@@ -4610,94 +8727,67 @@ function getKeyAlgorithm(name) {
     case "HS256":
       return {
         name: "HMAC",
-        hash: {
-          name: "SHA-256"
-        }
+        hash: { name: "SHA-256" }
       };
     case "HS384":
       return {
         name: "HMAC",
-        hash: {
-          name: "SHA-384"
-        }
+        hash: { name: "SHA-384" }
       };
     case "HS512":
       return {
         name: "HMAC",
-        hash: {
-          name: "SHA-512"
-        }
+        hash: { name: "SHA-512" }
       };
     case "RS256":
       return {
         name: "RSASSA-PKCS1-v1_5",
-        hash: {
-          name: "SHA-256"
-        }
+        hash: { name: "SHA-256" }
       };
     case "RS384":
       return {
         name: "RSASSA-PKCS1-v1_5",
-        hash: {
-          name: "SHA-384"
-        }
+        hash: { name: "SHA-384" }
       };
     case "RS512":
       return {
         name: "RSASSA-PKCS1-v1_5",
-        hash: {
-          name: "SHA-512"
-        }
+        hash: { name: "SHA-512" }
       };
     case "PS256":
       return {
         name: "RSA-PSS",
-        hash: {
-          name: "SHA-256"
-        },
+        hash: { name: "SHA-256" },
         saltLength: 32
-        // 256 >> 3
       };
     case "PS384":
       return {
         name: "RSA-PSS",
-        hash: {
-          name: "SHA-384"
-        },
+        hash: { name: "SHA-384" },
         saltLength: 48
-        // 384 >> 3
       };
     case "PS512":
       return {
         name: "RSA-PSS",
-        hash: {
-          name: "SHA-512"
-        },
+        hash: { name: "SHA-512" },
         saltLength: 64
-        // 512 >> 3,
       };
     case "ES256":
       return {
         name: "ECDSA",
-        hash: {
-          name: "SHA-256"
-        },
+        hash: { name: "SHA-256" },
         namedCurve: "P-256"
       };
     case "ES384":
       return {
         name: "ECDSA",
-        hash: {
-          name: "SHA-384"
-        },
+        hash: { name: "SHA-384" },
         namedCurve: "P-384"
       };
     case "ES512":
       return {
         name: "ECDSA",
-        hash: {
-          name: "SHA-512"
-        },
+        hash: { name: "SHA-512" },
         namedCurve: "P-521"
       };
     case "EdDSA":
@@ -4711,10 +8801,7 @@ function getKeyAlgorithm(name) {
 }
 __name(getKeyAlgorithm, "getKeyAlgorithm");
 function isCryptoKey(key) {
-  const runtime = getRuntimeKey();
-  if (runtime === "node" && !!crypto.webcrypto) {
-    return key instanceof crypto.webcrypto.CryptoKey;
-  }
+  if (getRuntimeKey() === "node" && !!crypto.webcrypto) return key instanceof crypto.webcrypto.CryptoKey;
   return key instanceof CryptoKey;
 }
 __name(isCryptoKey, "isCryptoKey");
@@ -4723,10 +8810,12 @@ __name(isCryptoKey, "isCryptoKey");
 var encodeJwtPart = /* @__PURE__ */ __name((part) => encodeBase64Url(utf8Encoder.encode(JSON.stringify(part)).buffer).replace(/=/g, ""), "encodeJwtPart");
 var encodeSignaturePart = /* @__PURE__ */ __name((buf) => encodeBase64Url(buf).replace(/=/g, ""), "encodeSignaturePart");
 var decodeJwtPart = /* @__PURE__ */ __name((part) => JSON.parse(utf8Decoder.decode(decodeBase64Url(part))), "decodeJwtPart");
-function isTokenHeader(obj) {
+var normalizeTyp = /* @__PURE__ */ __name((typ) => typ.toLowerCase().replace(/^application\//, ""), "normalizeTyp");
+var isTyp = /* @__PURE__ */ __name((value, expected) => typeof value === "string" && [expected].flat().some((typ) => normalizeTyp(typ) === normalizeTyp(value)), "isTyp");
+function isTokenHeader(obj, typ) {
   if (typeof obj === "object" && obj !== null) {
     const objWithAlg = obj;
-    return "alg" in objWithAlg && Object.values(AlgorithmTypes).includes(objWithAlg.alg) && (!("typ" in objWithAlg) || objWithAlg.typ === "JWT");
+    return "alg" in objWithAlg && Object.values(AlgorithmTypes).includes(objWithAlg.alg) && (typ === void 0 ? !("typ" in objWithAlg) || isTyp(objWithAlg.typ, "JWT") : isTyp(objWithAlg.typ, typ)) && !("crit" in objWithAlg);
   }
   return false;
 }
@@ -4736,162 +8825,117 @@ var sign = /* @__PURE__ */ __name(async (payload, privateKey, alg = "HS256") => 
   let encodedHeader;
   if (typeof privateKey === "object" && "alg" in privateKey) {
     alg = privateKey.alg;
-    encodedHeader = encodeJwtPart({ alg, typ: "JWT", kid: privateKey.kid });
-  } else {
-    encodedHeader = encodeJwtPart({ alg, typ: "JWT" });
-  }
+    encodedHeader = encodeJwtPart({
+      alg,
+      typ: "JWT",
+      kid: privateKey.kid
+    });
+  } else encodedHeader = encodeJwtPart({
+    alg,
+    typ: "JWT"
+  });
   const partialToken = `${encodedHeader}.${encodedPayload}`;
   const signaturePart = await signing(privateKey, alg, utf8Encoder.encode(partialToken));
-  const signature = encodeSignaturePart(signaturePart);
-  return `${partialToken}.${signature}`;
+  return `${partialToken}.${encodeSignaturePart(signaturePart)}`;
 }, "sign");
 var verify = /* @__PURE__ */ __name(async (token, publicKey, algOrOptions) => {
-  if (!algOrOptions) {
-    throw new JwtAlgorithmRequired();
-  }
-  const {
-    alg,
-    iss,
-    nbf = true,
-    exp = true,
-    iat = true,
-    aud
-  } = typeof algOrOptions === "string" ? { alg: algOrOptions } : algOrOptions;
-  if (!alg) {
-    throw new JwtAlgorithmRequired();
-  }
+  if (!algOrOptions) throw new JwtAlgorithmRequired();
+  const { alg, iss, nbf = true, exp = true, iat = true, aud, typ } = typeof algOrOptions === "string" ? { alg: algOrOptions } : algOrOptions;
+  if (!alg) throw new JwtAlgorithmRequired();
   const tokenParts = token.split(".");
-  if (tokenParts.length !== 3) {
-    throw new JwtTokenInvalid(token);
+  if (tokenParts.length !== 3) throw new JwtTokenInvalid(token);
+  const { header: header2, payload } = decode(token);
+  if (!isTokenHeader(header2, typ)) throw new JwtHeaderInvalid(header2);
+  if (header2.alg !== alg) throw new JwtAlgorithmMismatch(alg, header2.alg);
+  const now = Math.floor(Date.now() / 1e3);
+  if (nbf && payload.nbf !== void 0) {
+    if (typeof payload.nbf !== "number" || !Number.isFinite(payload.nbf) || payload.nbf > now) throw new JwtTokenNotBefore(token);
   }
-  const { header, payload } = decode(token);
-  if (!isTokenHeader(header)) {
-    throw new JwtHeaderInvalid(header);
+  if (exp && payload.exp !== void 0) {
+    if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp) || payload.exp <= now) throw new JwtTokenExpired(token);
   }
-  if (header.alg !== alg) {
-    throw new JwtAlgorithmMismatch(alg, header.alg);
-  }
-  const now = Date.now() / 1e3 | 0;
-  if (nbf && payload.nbf && payload.nbf > now) {
-    throw new JwtTokenNotBefore(token);
-  }
-  if (exp && payload.exp && payload.exp <= now) {
-    throw new JwtTokenExpired(token);
-  }
-  if (iat && payload.iat && now < payload.iat) {
-    throw new JwtTokenIssuedAt(now, payload.iat);
+  if (iat && payload.iat !== void 0) {
+    if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat) || now < payload.iat) throw new JwtTokenIssuedAt(now, payload.iat);
   }
   if (iss) {
-    if (!payload.iss) {
-      throw new JwtTokenIssuer(iss, null);
-    }
-    if (typeof iss === "string" && payload.iss !== iss) {
-      throw new JwtTokenIssuer(iss, payload.iss);
-    }
-    if (iss instanceof RegExp && !iss.test(payload.iss)) {
-      throw new JwtTokenIssuer(iss, payload.iss);
-    }
+    if (!payload.iss) throw new JwtTokenIssuer(iss, null);
+    if (typeof iss === "string" && payload.iss !== iss) throw new JwtTokenIssuer(iss, payload.iss);
+    if (iss instanceof RegExp && !iss.test(payload.iss)) throw new JwtTokenIssuer(iss, payload.iss);
   }
   if (aud) {
-    if (!payload.aud) {
-      throw new JwtPayloadRequiresAud(payload);
-    }
-    const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    const matched = audiences.some(
-      (payloadAud) => aud instanceof RegExp ? aud.test(payloadAud) : typeof aud === "string" ? payloadAud === aud : Array.isArray(aud) && aud.includes(payloadAud)
-    );
-    if (!matched) {
-      throw new JwtTokenAudience(aud, payload.aud);
-    }
+    if (!payload.aud) throw new JwtPayloadRequiresAud(payload);
+    if (!(Array.isArray(payload.aud) ? payload.aud : [payload.aud]).some((payloadAud) => aud instanceof RegExp ? aud.test(payloadAud) : typeof aud === "string" ? payloadAud === aud : Array.isArray(aud) && aud.includes(payloadAud))) throw new JwtTokenAudience(aud, payload.aud);
   }
   const headerPayload = token.substring(0, token.lastIndexOf("."));
-  const verified = await verifying(
-    publicKey,
-    alg,
-    decodeBase64Url(tokenParts[2]),
-    utf8Encoder.encode(headerPayload)
-  );
-  if (!verified) {
-    throw new JwtTokenSignatureMismatched(token);
+  let signature;
+  try {
+    signature = decodeBase64Url(tokenParts[2]);
+  } catch {
+    throw new JwtTokenInvalid(token);
   }
+  if (encodeSignaturePart(signature.buffer) !== tokenParts[2]) throw new JwtTokenInvalid(token);
+  if (!await verifying(publicKey, alg, signature, utf8Encoder.encode(headerPayload))) throw new JwtTokenSignatureMismatched(token);
   return payload;
 }, "verify");
 var symmetricAlgorithms = [
-  AlgorithmTypes.HS256,
-  AlgorithmTypes.HS384,
-  AlgorithmTypes.HS512
+  "HS256",
+  "HS384",
+  "HS512"
 ];
 var verifyWithJwks = /* @__PURE__ */ __name(async (token, options, init) => {
   const verifyOpts = options.verification || {};
-  const header = decodeHeader(token);
-  if (!isTokenHeader(header)) {
-    throw new JwtHeaderInvalid(header);
-  }
-  if (!header.kid) {
-    throw new JwtHeaderRequiresKid(header);
-  }
-  if (symmetricAlgorithms.includes(header.alg)) {
-    throw new JwtSymmetricAlgorithmNotAllowed(header.alg);
-  }
-  if (!options.allowedAlgorithms.includes(header.alg)) {
-    throw new JwtAlgorithmNotAllowed(header.alg, options.allowedAlgorithms);
-  }
+  const header2 = decodeHeader(token);
+  if (!isTokenHeader(header2, verifyOpts.typ)) throw new JwtHeaderInvalid(header2);
+  if (!header2.kid) throw new JwtHeaderRequiresKid(header2);
+  if (symmetricAlgorithms.includes(header2.alg)) throw new JwtSymmetricAlgorithmNotAllowed(header2.alg);
+  if (!options.allowedAlgorithms.includes(header2.alg)) throw new JwtAlgorithmNotAllowed(header2.alg, options.allowedAlgorithms);
+  let verifyKeys = options.keys ? [...options.keys] : void 0;
   if (options.jwks_uri) {
     const response = await fetch(options.jwks_uri, init);
-    if (!response.ok) {
-      throw new Error(`failed to fetch JWKS from ${options.jwks_uri}`);
-    }
+    if (!response.ok) throw new Error(`failed to fetch JWKS from ${options.jwks_uri}`);
     const data = await response.json();
-    if (!data.keys) {
-      throw new Error('invalid JWKS response. "keys" field is missing');
-    }
-    if (!Array.isArray(data.keys)) {
-      throw new Error('invalid JWKS response. "keys" field is not an array');
-    }
-    if (options.keys) {
-      options.keys.push(...data.keys);
-    } else {
-      options.keys = data.keys;
-    }
-  } else if (!options.keys) {
-    throw new Error('verifyWithJwks requires options for either "keys" or "jwks_uri" or both');
-  }
-  const matchingKey = options.keys.find((key) => key.kid === header.kid);
-  if (!matchingKey) {
-    throw new JwtTokenInvalid(token);
-  }
-  if (matchingKey.alg && matchingKey.alg !== header.alg) {
-    throw new JwtAlgorithmMismatch(matchingKey.alg, header.alg);
-  }
+    if (!data.keys) throw new Error('invalid JWKS response. "keys" field is missing');
+    if (!Array.isArray(data.keys)) throw new Error('invalid JWKS response. "keys" field is not an array');
+    verifyKeys ??= [];
+    verifyKeys.push(...data.keys);
+  } else if (!verifyKeys) throw new Error('verifyWithJwks requires options for either "keys" or "jwks_uri" or both');
+  const matchingKey = verifyKeys.find((key) => key.kid === header2.kid);
+  if (!matchingKey) throw new JwtTokenInvalid(token);
+  if (matchingKey.alg && matchingKey.alg !== header2.alg) throw new JwtAlgorithmMismatch(matchingKey.alg, header2.alg);
   return await verify(token, matchingKey, {
-    alg: header.alg,
+    alg: header2.alg,
     ...verifyOpts
   });
 }, "verifyWithJwks");
 var decode = /* @__PURE__ */ __name((token) => {
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new JwtTokenInvalid(token);
   try {
-    const [h, p] = token.split(".");
-    const header = decodeJwtPart(h);
-    const payload = decodeJwtPart(p);
     return {
-      header,
-      payload
+      header: decodeJwtPart(parts[0]),
+      payload: decodeJwtPart(parts[1])
     };
   } catch {
     throw new JwtTokenInvalid(token);
   }
 }, "decode");
 var decodeHeader = /* @__PURE__ */ __name((token) => {
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new JwtTokenInvalid(token);
   try {
-    const [h] = token.split(".");
-    return decodeJwtPart(h);
+    return decodeJwtPart(parts[0]);
   } catch {
     throw new JwtTokenInvalid(token);
   }
 }, "decodeHeader");
 
 // node_modules/hono/dist/utils/jwt/index.js
-var Jwt = { sign, verify, decode, verifyWithJwks };
+var Jwt = {
+  sign,
+  verify,
+  decode,
+  verifyWithJwks
+};
 
 // node_modules/hono/dist/middleware/jwt/jwt.js
 var verifyWithJwks2 = Jwt.verifyWithJwks;
@@ -6654,7 +10698,11 @@ var bcryptjs_default = {
 };
 
 // src/index.js
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+// src/email-service.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
 
 // node_modules/resend/dist/index.mjs
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -6810,7 +10858,7 @@ function decodeWords(str) {
       }
     ).replace(/(\?=)?__\x00JOIN\x00__(=\?([^?]+)\?[QqBb]\?)?/g, "").replace(/(=\?[^?]+\?[QqBb]\?[^?]*\?=)\s+(?==\?[^?]+\?[QqBb]\?[^?]*\?=)/g, "$1").replace(
       /=\?([\w_\-*]+)\?([QqBb])\?([^?]*)\?=/g,
-      (m, charset, encoding, text) => decodeWord(charset, encoding, text)
+      (m, charset, encoding, text2) => decodeWord(charset, encoding, text2)
     );
     if (joinString && result.indexOf("\uFFFD") >= 0) {
       joinString = false;
@@ -6846,9 +10894,9 @@ function decodeURIComponentWithCharset(encodedStr, charset) {
   return getDecoder(charset).decode(byteStr);
 }
 __name(decodeURIComponentWithCharset, "decodeURIComponentWithCharset");
-function decodeParameterValueContinuations(header) {
+function decodeParameterValueContinuations(header2) {
   let paramKeys = /* @__PURE__ */ new Map();
-  Object.keys(header.params).forEach((key) => {
+  Object.keys(header2.params).forEach((key) => {
     let match2 = key.match(/\*((\d+)\*?)?$/);
     if (!match2) {
       return;
@@ -6865,16 +10913,16 @@ function decodeParameterValueContinuations(header) {
     } else {
       paramVal = paramKeys.get(actualKey);
     }
-    let value = header.params[key];
+    let value = header2.params[key];
     if (nr === 0 && match2[0].charAt(match2[0].length - 1) === "*" && (match2 = value.match(/^([^']*)'[^']*'(.*)$/))) {
       paramVal.charset = match2[1] || "utf-8";
       value = match2[2];
     }
     paramVal.values.push({ nr, value });
-    delete header.params[key];
+    delete header2.params[key];
   });
   paramKeys.forEach((paramVal, key) => {
-    header.params[key] = decodeURIComponentWithCharset(
+    header2.params[key] = decodeURIComponentWithCharset(
       paramVal.values.sort((a, b) => a.nr - b.nr).map((a) => a.value).join(""),
       paramVal.charset
     );
@@ -10546,10 +14594,10 @@ var PostalMime = class _PostalMime {
       }
     }
     for (const key of ["subject", "message-id", "in-reply-to", "references"]) {
-      const header = this.root.headers.find((line) => line.key === key);
-      if (header && header.value) {
+      const header2 = this.root.headers.find((line) => line.key === key);
+      if (header2 && header2.value) {
         const camelKey = toCamelCase(key);
-        message[camelKey] = decodeWords(header.value);
+        message[camelKey] = decodeWords(header2.value);
       }
     }
     let dateHeader = this.root.headers.find((line) => line.key === "date");
@@ -10599,7 +14647,7 @@ var PostalMime = class _PostalMime {
 
 // node_modules/resend/dist/index.mjs
 var import_standardwebhooks = __toESM(require_dist(), 1);
-var version2 = "6.39.0";
+var version2 = "6.41.0";
 function buildPaginationUrl(base, options) {
   const queryString = buildPaginationQuery(options);
   return queryString ? `${base}?${queryString}` : base;
@@ -10624,8 +14672,8 @@ var ApiKeys = class {
     return await this.resend.post("/api-keys", payload, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/api-keys", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/api-keys", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(id, payload, requestOptions = {}) {
     return await this.resend.patch(`/api-keys/${id}`, payload, requestOptions);
@@ -10652,8 +14700,8 @@ var AutomationRuns = class {
       searchParams.set("status", statusValue);
     }
     const qs = searchParams.toString();
-    const url = qs ? `/automations/${options.automationId}/runs?${qs}` : `/automations/${options.automationId}/runs`;
-    return await this.resend.get(url, requestOptions);
+    const url2 = qs ? `/automations/${options.automationId}/runs?${qs}` : `/automations/${options.automationId}/runs`;
+    return await this.resend.get(url2, requestOptions);
   }
   async cancel(options, requestOptions = {}) {
     return await this.resend.post(`/automations/${options.automationId}/runs/${options.runId}/cancel`, void 0, requestOptions);
@@ -10679,9 +14727,9 @@ var CONTACT_UPDATE_FIELDS = {
   properties: "properties"
 };
 var ADD_TO_SEGMENT_FIELDS = { segmentId: "segment_id" };
-function renameFields(config2, fields) {
+function renameFields(config2, fields2) {
   const result = {};
-  for (const sdkField of Object.keys(fields)) result[fields[sdkField]] = config2[sdkField];
+  for (const sdkField of Object.keys(fields2)) result[fields2[sdkField]] = config2[sdkField];
   return result;
 }
 __name(renameFields, "renameFields");
@@ -10779,8 +14827,8 @@ var Automations = class {
     const params = [buildPaginationQuery(options)];
     if (options.status) params.push(`status=${encodeURIComponent(options.status)}`);
     const qs = params.filter(Boolean).join("&");
-    const url = qs ? `/automations?${qs}` : "/automations";
-    return await this.resend.get(url, requestOptions);
+    const url2 = qs ? `/automations?${qs}` : "/automations";
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/automations/${id}`, requestOptions);
@@ -10871,12 +14919,12 @@ var Batch$1 = class {
   async create(payload, requestOptions) {
     const emails = [];
     for (const email of payload) {
-      const body = { ...email };
-      if (body.react) {
-        body.html = await render(body.react);
-        body.react = void 0;
+      const body2 = { ...email };
+      if (body2.react) {
+        body2.html = await render(body2.react);
+        body2.react = void 0;
       }
-      emails.push(parseEmailToApiOptions(body));
+      emails.push(parseEmailToApiOptions(body2));
     }
     const headers = new Headers({ "x-batch-validation": requestOptions?.batchValidation ?? "strict" });
     for (const [key, value] of new Headers(requestOptions?.headers || void 0)) headers.set(key, value);
@@ -10914,19 +14962,19 @@ var Broadcasts = class {
     return await this.resend.post(`/broadcasts/${id}/send`, { scheduled_at: payload?.scheduledAt }, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/broadcasts", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/broadcasts", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/broadcasts/${id}`, requestOptions);
   }
   async recipients(id, options, requestOptions = {}) {
-    const url = `/broadcasts/${id}/recipients?${buildRecipientsQuery(options)}`;
-    return await this.resend.get(url, requestOptions);
+    const url2 = `/broadcasts/${id}/recipients?${buildRecipientsQuery(options)}`;
+    return await this.resend.get(url2, requestOptions);
   }
   async clickedLinks(id, options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl(`/broadcasts/${id}/clicked-links`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/broadcasts/${id}/clicked-links`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async remove(id, requestOptions = {}) {
     return await this.resend.delete(`/broadcasts/${id}`, void 0, requestOptions);
@@ -11005,8 +15053,8 @@ var ContactProperties = class {
     return await this.resend.post("/contact-properties", apiOptions, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/contact-properties", options);
-    const response = await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/contact-properties", options);
+    const response = await this.resend.get(url2, requestOptions);
     if (response.data) return {
       data: {
         ...response.data,
@@ -11079,8 +15127,8 @@ var ContactImports = class {
     const searchParams = new URLSearchParams(buildPaginationQuery(options));
     if (options.status !== void 0) searchParams.set("status", options.status);
     const queryString = searchParams.toString();
-    const url = queryString ? `/contacts/imports?${queryString}` : "/contacts/imports";
-    return this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/contacts/imports?${queryString}` : "/contacts/imports";
+    return this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return this.resend.get(`/contacts/imports/${id}`, requestOptions);
@@ -11126,8 +15174,8 @@ var ContactSegments = class {
         name: "missing_required_field"
       }
     };
-    const url = buildPaginationUrl(`/contacts/${options.email ? options.email : options.contactId}/segments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/contacts/${options.email ? options.email : options.contactId}/segments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async add(options, requestOptions = {}) {
     if (!options.contactId && !options.email) return {
@@ -11186,8 +15234,8 @@ var ContactTopics = class {
         name: "missing_required_field"
       }
     };
-    const url = buildPaginationUrl(`/contacts/${options.email ? options.email : options.id}/topics`, options);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/contacts/${options.email ? options.email : options.id}/topics`, options);
+    return this.resend.get(url2, requestOptions);
   }
 };
 function isLegacyCreateContactOptions(payload) {
@@ -11236,11 +15284,11 @@ var Contacts = class {
   async list(options = {}, requestOptions = {}) {
     const segmentId = options.segmentId ?? options.audienceId;
     if (!segmentId) {
-      const url2 = buildPaginationUrl("/contacts", options);
-      return await this.resend.get(url2, requestOptions);
+      const url3 = buildPaginationUrl("/contacts", options);
+      return await this.resend.get(url3, requestOptions);
     }
-    const url = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     if (typeof options === "string") return this.resend.get(`/contacts/${options}`, requestOptions);
@@ -11355,8 +15403,8 @@ var Domains = class {
     return await this.resend.post("/domains", parseDomainToApiOptions(payload), requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/domains", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/domains", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/domains/${id}`, requestOptions);
@@ -11391,10 +15439,20 @@ var Attachments$1 = class {
   }
   async list(options, requestOptions = {}) {
     const { emailId } = options;
-    const url = buildPaginationUrl(`/emails/${emailId}/attachments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/emails/${emailId}/attachments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
+function buildQueryUrl(base, params = {}) {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === void 0) continue;
+    searchParams.set(key, Array.isArray(value) ? value.join(",") : String(value));
+  }
+  const queryString = searchParams.toString();
+  return queryString ? `${base}?${queryString}` : base;
+}
+__name(buildQueryUrl, "buildQueryUrl");
 var Attachments = class {
   static {
     __name(this, "Attachments");
@@ -11408,8 +15466,8 @@ var Attachments = class {
   }
   async list(options, requestOptions = {}) {
     const { emailId } = options;
-    const url = buildPaginationUrl(`/emails/receiving/${emailId}/attachments`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/emails/receiving/${emailId}/attachments`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
 var Receiving = class {
@@ -11428,8 +15486,16 @@ var Receiving = class {
     return await this.resend.get(path, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/emails/receiving", options);
-    return await this.resend.get(url, requestOptions);
+    const { to, startDate, endDate, limit } = options;
+    const url2 = buildQueryUrl("/emails/receiving", {
+      to,
+      start_date: startDate,
+      end_date: endDate,
+      limit,
+      after: "after" in options ? options.after : void 0,
+      before: "before" in options ? options.before : void 0
+    });
+    return await this.resend.get(url2, requestOptions);
   }
   async forward(options, requestOptions = {}) {
     const { emailId, to, from } = options;
@@ -11493,7 +15559,7 @@ var Receiving = class {
     }, requestOptions);
   }
   async forwardWrapped(email, options, requestOptions) {
-    const { to, from, subject, text, html } = options;
+    const { to, from, subject, text: text2, html } = options;
     if (!email.raw?.download_url) return {
       data: null,
       error: {
@@ -11513,18 +15579,18 @@ var Receiving = class {
       from,
       to,
       subject,
-      text,
+      text: text2,
       html,
       attachments: [{
         filename: "forwarded_message.eml",
-        content: Buffer.from(raw2.content).toString("base64"),
+        content: encodeBase643(new Uint8Array(raw2.content)),
         content_type: "message/rfc822"
       }]
     }, requestOptions);
   }
-  async downloadRaw(url, signal) {
+  async downloadRaw(url2, signal) {
     try {
-      const response = await fetch(url, { signal });
+      const response = await fetch(url2, { signal });
       if (!response.ok) return {
         content: null,
         error: {
@@ -11562,16 +15628,16 @@ var Emails = class {
     return this.create(payload, requestOptions);
   }
   async create(payload, requestOptions = {}) {
-    const body = { ...payload };
-    if (payload.react) body.html = await render(payload.react);
-    return await this.resend.post("/emails", parseEmailToApiOptions(body), requestOptions);
+    const body2 = { ...payload };
+    if (payload.react) body2.html = await render(payload.react);
+    return await this.resend.post("/emails", parseEmailToApiOptions(body2), requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/emails/${id}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/emails", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/emails", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(payload, requestOptions = {}) {
     return await this.resend.patch(`/emails/${payload.id}`, { scheduled_at: payload.scheduledAt }, requestOptions);
@@ -11584,8 +15650,8 @@ var Emails = class {
   }
   async metrics(options = {}, requestOptions = {}) {
     const queryString = buildMetricsQuery(options);
-    const url = queryString ? `/emails/metrics?${queryString}` : "/emails/metrics";
-    return await this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/emails/metrics?${queryString}` : "/emails/metrics";
+    return await this.resend.get(url2, requestOptions);
   }
 };
 function buildMetricsQuery(options) {
@@ -11622,8 +15688,8 @@ var Events$1 = class {
     return await this.resend.get(`/events/${encodeURIComponent(identifier)}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/events", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/events", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(identifier, payload, requestOptions = {}) {
     return await this.resend.patch(`/events/${encodeURIComponent(identifier)}`, payload, requestOptions);
@@ -11669,16 +15735,6 @@ var InboxAgent = class {
     }, requestOptions);
   }
 };
-function buildInboxCursorUrl(base, options = {}) {
-  const searchParams = new URLSearchParams();
-  for (const [key, value] of Object.entries(options)) {
-    if (value === void 0) continue;
-    searchParams.set(key, Array.isArray(value) ? value.join(",") : String(value));
-  }
-  const queryString = searchParams.toString();
-  return queryString ? `${base}?${queryString}` : base;
-}
-__name(buildInboxCursorUrl, "buildInboxCursorUrl");
 var InboxDrafts = class {
   static {
     __name(this, "InboxDrafts");
@@ -11690,12 +15746,12 @@ var InboxDrafts = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/drafts`, {
+    const url2 = buildQueryUrl(`${inboxPath}/drafts`, {
       limit,
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async create(payload, options = {}) {
     const inboxPath = buildInboxPath(payload);
@@ -11781,8 +15837,8 @@ var InboxThreadEmails = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { inboxId, emailAddress, threadId, ...pagination } = options;
-    const url = buildPaginationUrl(`${inboxPath}/threads/${threadId}/emails`, pagination);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`${inboxPath}/threads/${threadId}/emails`, pagination);
+    return this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
@@ -11793,12 +15849,12 @@ var InboxThreadEmails = class {
   async reply(payload, options = {}) {
     const inboxPath = buildInboxPath(payload);
     if (!inboxPath) return missingInboxError();
-    const { threadId, emailId, cc, bcc, html, text, subject, replyAll, attachments, headers } = payload;
+    const { threadId, emailId, cc, bcc, html, text: text2, subject, replyAll, attachments, headers } = payload;
     return this.resend.post(`${inboxPath}/threads/${threadId}/emails/${emailId}/reply`, {
       cc,
       bcc,
       html,
-      text,
+      text: text2,
       subject,
       reply_all: replyAll,
       attachments: parseAttachments(attachments),
@@ -11808,13 +15864,13 @@ var InboxThreadEmails = class {
   async forward(payload, options = {}) {
     const inboxPath = buildInboxPath(payload);
     if (!inboxPath) return missingInboxError();
-    const { threadId, emailId, to, cc, bcc, html, text, subject, attachments, headers } = payload;
+    const { threadId, emailId, to, cc, bcc, html, text: text2, subject, attachments, headers } = payload;
     return this.resend.post(`${inboxPath}/threads/${threadId}/emails/${emailId}/forward`, {
       to,
       cc,
       bcc,
       html,
-      text,
+      text: text2,
       subject,
       attachments: parseAttachments(attachments),
       headers
@@ -11860,7 +15916,7 @@ var InboxThreads = class {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { folders, labels, read, limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/threads`, {
+    const url2 = buildQueryUrl(`${inboxPath}/threads`, {
       folders,
       labels,
       read,
@@ -11868,13 +15924,13 @@ var InboxThreads = class {
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async search(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
     if (!inboxPath) return missingInboxError();
     const { folders, labels, read, query, from, to, cc, bcc, hasAttachment, startDate, endDate, limit, after, before } = options;
-    const url = buildInboxCursorUrl(`${inboxPath}/threads/search`, {
+    const url2 = buildQueryUrl(`${inboxPath}/threads/search`, {
       folders,
       labels,
       read,
@@ -11890,7 +15946,7 @@ var InboxThreads = class {
       after,
       before
     });
-    return this.resend.get(url, requestOptions);
+    return this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const inboxPath = buildInboxPath(options);
@@ -11932,8 +15988,8 @@ var Inboxes = class {
     }, options);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/inboxes", options);
-    return this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/inboxes", options);
+    return this.resend.get(url2, requestOptions);
   }
   async get(idOrEmail, requestOptions = {}) {
     return this.resend.get(`/inboxes/${encodeURIComponent(idOrEmail)}`, requestOptions);
@@ -11956,8 +16012,8 @@ var Logs = class {
     this.resend = resend;
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/logs", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/logs", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/logs/${id}`, requestOptions);
@@ -11971,8 +16027,8 @@ var OAuthGrants = class {
     this.resend = resend;
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/oauth/grants", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/oauth/grants", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async revoke(id, requestOptions = {}) {
     return await this.resend.delete(`/oauth/grants/${id}`, void 0, requestOptions);
@@ -11989,8 +16045,8 @@ var Segments = class {
     return await this.resend.post("/segments", payload, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/segments", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/segments", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(id, requestOptions = {}) {
     return await this.resend.get(`/segments/${id}`, requestOptions);
@@ -12038,8 +16094,8 @@ var Suppressions = class {
   }
   async list(options = {}, requestOptions = {}) {
     const queryString = buildSuppressionsQuery(options);
-    const url = queryString ? `/suppressions?${queryString}` : "/suppressions";
-    return this.resend.get(url, requestOptions);
+    const url2 = queryString ? `/suppressions?${queryString}` : "/suppressions";
+    return this.resend.get(url2, requestOptions);
   }
   async get(idOrEmail, requestOptions = {}) {
     if (!idOrEmail) return missingIdentifierError();
@@ -12118,9 +16174,9 @@ var Templates = class {
     return new ChainableTemplateResult(this.performCreate(payload, requestOptions), this.publish.bind(this));
   }
   async performCreate(payload, requestOptions) {
-    const body = { ...payload };
-    if (payload.react) body.html = await render(payload.react);
-    return this.resend.post("/templates", parseTemplateToApiOptions(body), requestOptions);
+    const body2 = { ...payload };
+    if (payload.react) body2.html = await render(payload.react);
+    return this.resend.post("/templates", parseTemplateToApiOptions(body2), requestOptions);
   }
   async remove(identifier, requestOptions = {}) {
     return await this.resend.delete(`/templates/${identifier}`, void 0, requestOptions);
@@ -12149,9 +16205,9 @@ var Topics = class {
     this.resend = resend;
   }
   async create(payload, requestOptions = {}) {
-    const { defaultSubscription, ...body } = payload;
+    const { defaultSubscription, ...body2 } = payload;
     return await this.resend.post("/topics", {
-      ...body,
+      ...body2,
       default_subscription: defaultSubscription
     }, requestOptions);
   }
@@ -12215,8 +16271,8 @@ var Attempts = class {
   }
   async list(options, requestOptions = {}) {
     const { webhookId, eventId } = options;
-    const url = buildPaginationUrl(`/webhooks/${webhookId}/events/${eventId}/attempts`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/webhooks/${webhookId}/events/${eventId}/attempts`, options);
+    return await this.resend.get(url2, requestOptions);
   }
 };
 var Events = class {
@@ -12229,8 +16285,8 @@ var Events = class {
   }
   async list(options, requestOptions = {}) {
     const { webhookId } = options;
-    const url = buildPaginationUrl(`/webhooks/${webhookId}/events`, options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl(`/webhooks/${webhookId}/events`, options);
+    return await this.resend.get(url2, requestOptions);
   }
   async get(options, requestOptions = {}) {
     const { webhookId, eventId } = options;
@@ -12256,8 +16312,8 @@ var Webhooks = class {
     return await this.resend.get(`/webhooks/${id}`, requestOptions);
   }
   async list(options = {}, requestOptions = {}) {
-    const url = buildPaginationUrl("/webhooks", options);
-    return await this.resend.get(url, requestOptions);
+    const url2 = buildPaginationUrl("/webhooks", options);
+    return await this.resend.get(url2, requestOptions);
   }
   async update(id, payload, requestOptions = {}) {
     return await this.resend.patch(`/webhooks/${id}`, payload, requestOptions);
@@ -12475,27 +16531,50 @@ var Resend = class {
   }
 };
 
+// src/email-service.js
+function verificationMailFrom(env2) {
+  return env2.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
+}
+__name(verificationMailFrom, "verificationMailFrom");
+async function sendVerificationMail(env2, mail) {
+  const key = env2.RESEND_API_KEY?.trim();
+  if (!key?.startsWith("re_")) throw new Error("\u90AE\u4EF6\u670D\u52A1\u5BC6\u94A5\u672A\u914D\u7F6E\u6216\u683C\u5F0F\u4E0D\u6B63\u786E");
+  return new Resend(key).emails.send({ ...mail, from: verificationMailFrom(env2) });
+}
+__name(sendVerificationMail, "sendVerificationMail");
+
 // src/learning-sync.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var validSubject = /* @__PURE__ */ __name((s) => typeof s === "string" && ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics"].includes(s), "validSubject");
-var prefixes = { innovation: /^(OLD-|L\d+-)/, maogai: /^MG-/, "hgdmy-maogai": /^HGD-MG-/, "english-culture": /^ENG-CUL-/, "cultural-relics": /^RELICS-/ };
+var courseQuizSubjects = ["cql-xingce-2026-spring", "cql-hanzi", "cql-career", "cql-sociology"];
+var legacySubject = /* @__PURE__ */ __name((s) => typeof s === "string" && ["innovation", "maogai", "hgdmy-maogai", "english-culture", "cultural-relics", "microfilm", "hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti", ...courseQuizSubjects].includes(s), "legacySubject");
+async function resolveSubject(db, uid, subject) {
+  if (legacySubject(subject) || await registeredCommunitySubject(subject)) return { valid: true, privateBankAuthorized: false };
+  const bankId = privateBankIdFromSubject(subject);
+  if (!bankId) return { valid: false, privateBankAuthorized: false };
+  const row = await db.prepare("SELECT 1 AS ok FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))").bind(bankId, uid, uid).first();
+  return row ? { valid: true, privateBankAuthorized: true } : { valid: false, privateBankAuthorized: false };
+}
+__name(resolveSubject, "resolveSubject");
+var prefixes = { ...Object.fromEntries(courseQuizSubjects.map((id) => [id, new RegExp("^CQL-" + id.slice(4).toUpperCase() + "-\\d+$")])), innovation: /^(OLD-|L\d+-)/, maogai: /^MG-/, "hgdmy-maogai": /^HGD-MG-/, "english-culture": /^ENG-CUL-/, "cultural-relics": /^RELICS-/, microfilm: /^MICROFILM-[1-9]\d*$/, "hgdmy-sizheng": /^HGD-SIZHENG-Q\d+$/, "hgdmy-mayuan": /^HGD-MAYUAN-Q\d+$/, "hgdmy-jingang": /^HGD-JINGANG-Q\d+$/, "hgdmy-xigai": /^HGD-XIGAI-Q\d+$/, "hgdmy-xingce": /^HGD-XINGCE-Q\d+$/, "hgdmy-gongtongti": /^HGD-GONGTONGTI-Q\d+$/ };
 var day = /* @__PURE__ */ __name((s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "day");
-function clean(e, subject) {
+function clean2(e, subject, privateBankAuthorized = false) {
   if (!e || typeof e.id !== "string" || !/^[a-f0-9-]{36}$/i.test(e.id) || !Number.isSafeInteger(e.at) || e.at < 15778368e5 || e.at > Date.now() + 864e5 || !day(e.day)) throw Error("\u65E0\u6548\u5B66\u4E60\u4E8B\u4EF6");
   const base = { id: e.id, kind: e.kind, at: e.at, day: e.day };
   if (e.kind === "plan") {
     const p = e.plan;
     if (!p || !day(p.exam) || !Number.isInteger(p.reserve) || p.reserve < 0 || p.reserve > 30 || typeof p.scope !== "string" || p.scope.length > 200) throw Error("\u65E0\u6548\u8003\u8BD5\u8BA1\u5212");
     if (p.target !== void 0 && ![0.85, 0.9, 0.95].includes(p.target)) throw Error("\u65E0\u6548\u76EE\u6807\u8BB0\u5FC6\u7387");
-    return { ...base, plan: { exam: p.exam, reserve: p.reserve, scope: p.scope, target: p.target ?? 0.9 } };
+    if (p.startDay !== void 0 && (!day(p.startDay) || p.startDay > e.day)) throw Error("\u65E0\u6548\u8BA1\u5212\u8D77\u59CB\u65E5\u671F");
+    return { ...base, plan: { exam: p.exam, reserve: p.reserve, scope: p.scope, target: p.target ?? 0.9, ...p.startDay ? { startDay: p.startDay } : {} } };
   }
-  if (typeof e.questionId !== "string" || e.questionId.length > 100 || !prefixes[subject].test(e.questionId)) throw Error("\u65E0\u6548\u9898\u76EE ID");
-  if (e.kind === "intro") return { ...base, questionId: e.questionId, ...e.difficult === true ? { difficult: true } : {} };
-  if (e.kind === "rate" && [1, 2, 3, 4].includes(e.rating)) return { ...base, questionId: e.questionId, rating: e.rating, ...e.source === "practice" ? { source: "practice" } : {} };
+  const validQuestionId = typeof e.questionId === "string" && e.questionId.length <= 100 && (prefixes[subject]?.test(e.questionId) || communityQuestionBelongs(subject, e.questionId) || supplementBelongs(subject, e.questionId) || privateBankAuthorized && privateBankQuestionBelongs(subject, e.questionId));
+  if (!validQuestionId) throw Error("\u65E0\u6548\u9898\u76EE ID");
+  if (e.kind === "intro") return { ...base, questionId: e.questionId, ...e.difficult === true ? { difficult: true } : {}, ...typeof e.relearnOf === "string" && /^[a-f0-9-]{36}$/i.test(e.relearnOf) ? { relearnOf: e.relearnOf } : {} };
+  if (e.kind === "rate" && [1, 2, 3, 4].includes(e.rating)) return { ...base, questionId: e.questionId, rating: e.rating, ...e.source === "practice" ? { source: "practice" } : {}, ...e.rating === 1 && e.relearned === true ? { relearned: true } : {} };
   throw Error("\u65E0\u6548\u4E8B\u4EF6\u7C7B\u578B");
 }
-__name(clean, "clean");
+__name(clean2, "clean");
 function insertStatements(db, uid, subject, items) {
   const statements = [];
   for (let i = 0; i < items.length; i += 20) {
@@ -12516,19 +16595,26 @@ function registerLearningRoutes(app2) {
     const uid = c.get("user")?.id;
     c.header("Cache-Control", "no-store");
     if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
-    let subject, after, items;
+    let subject, after, body2;
     try {
       const raw2 = await c.req.text();
       if (raw2.length > 8e4) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
-      const body = JSON.parse(raw2);
-      subject = body.subject;
-      after = body.after ?? 0;
-      if (!validSubject(subject) || !Number.isSafeInteger(after) || after < 0 || !Array.isArray(body.events) || body.events.length > 50) throw Error("\u65E0\u6548\u540C\u6B65\u8BF7\u6C42");
-      items = body.events.map((e) => clean(e, subject));
+      body2 = JSON.parse(raw2);
+      subject = body2.subject;
+      after = body2.after ?? 0;
+      if (!Number.isSafeInteger(after) || after < 0 || !Array.isArray(body2.events) || body2.events.length > 50) throw Error("\u65E0\u6548\u540C\u6B65\u8BF7\u6C42");
     } catch {
       return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u6216\u6E38\u6807\u65E0\u6548" }, 400);
     }
     try {
+      const subjectInfo = await resolveSubject(c.env.DB, uid, subject);
+      if (!subjectInfo.valid) return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u6216\u6E38\u6807\u65E0\u6548" }, 400);
+      let items;
+      try {
+        items = body2.events.map((e) => clean2(e, subject, subjectInfo.privateBankAuthorized));
+      } catch {
+        return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u6216\u6E38\u6807\u65E0\u6548" }, 400);
+      }
       const db = c.env.DB;
       const select = selectPage(db, uid, subject, after);
       const res = items.length ? (await db.batch([...insertStatements(db, uid, subject, items), select])).at(-1) : await select.all();
@@ -12541,25 +16627,41 @@ function registerLearningRoutes(app2) {
   app2.post("/api/learning/events", async (c) => {
     const uid = c.get("user")?.id;
     if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+    let subject, events;
     try {
       const raw2 = await c.req.text();
       if (raw2.length > 8e4) return c.json({ error: "\u8BF7\u6C42\u8FC7\u5927" }, 413);
-      const { subject, events } = JSON.parse(raw2);
-      if (!validSubject(subject) || !Array.isArray(events) || events.length > 50) throw Error("\u65E0\u6548\u79D1\u76EE\u6216\u4E8B\u4EF6\u6570");
-      const items = events.map((e) => clean(e, subject));
+      ({ subject, events } = JSON.parse(raw2));
+      if (!Array.isArray(events) || events.length > 50) throw Error("\u65E0\u6548\u4E8B\u4EF6\u6570");
+    } catch (e) {
+      console.error("[learning upload]", e);
+      return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u683C\u5F0F\u65E0\u6548" }, 400);
+    }
+    try {
+      const subjectInfo = await resolveSubject(c.env.DB, uid, subject);
+      if (!subjectInfo.valid) return c.json({ error: "\u65E0\u6548\u79D1\u76EE" }, 400);
+      let items;
+      try {
+        items = events.map((e) => clean2(e, subject, subjectInfo.privateBankAuthorized));
+      } catch (e) {
+        console.error("[learning upload]", e);
+        return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u65E0\u6548" }, 400);
+      }
       if (items.length) await c.env.DB.batch(insertStatements(c.env.DB, uid, subject, items));
       c.header("Cache-Control", "no-store");
       return c.json({ success: true, userId: uid });
     } catch (e) {
       console.error("[learning upload]", e);
-      return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u4E0A\u4F20\u5931\u8D25" }, 400);
+      return c.json({ error: "\u5B66\u4E60\u4E8B\u4EF6\u4E0A\u4F20\u6682\u4E0D\u53EF\u7528" }, 503);
     }
   });
   app2.get("/api/learning/events", async (c) => {
     const uid = c.get("user")?.id, subject = c.req.query("subject"), after = Number(c.req.query("after") || 0);
     if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
-    if (!validSubject(subject) || !Number.isSafeInteger(after) || after < 0) return c.json({ error: "\u65E0\u6548\u79D1\u76EE\u6216\u6E38\u6807" }, 400);
+    if (!Number.isSafeInteger(after) || after < 0) return c.json({ error: "\u65E0\u6548\u79D1\u76EE\u6216\u6E38\u6807" }, 400);
     try {
+      const subjectInfo = await resolveSubject(c.env.DB, uid, subject);
+      if (!subjectInfo.valid) return c.json({ error: "\u65E0\u6548\u79D1\u76EE\u6216\u6E38\u6807" }, 400);
       const res = await c.env.DB.prepare("SELECT seq,payload FROM LearningEvents WHERE user_id=? AND subject=? AND seq>? ORDER BY seq LIMIT 201").bind(uid, subject, after).all();
       const rows = res.results || [], page = rows.slice(0, 200);
       c.header("Cache-Control", "no-store");
@@ -12571,6 +16673,467 @@ function registerLearningRoutes(app2) {
   });
 }
 __name(registerLearningRoutes, "registerLearningRoutes");
+
+// src/study-time.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+
+// ../hfut-quiz_cf/src/utils/studyTimeIntervals.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var DAY_SECONDS = 86400;
+var MODES = ["quiz", "memorize", "smart-learning", "mistakes", "favorites"];
+var utcDay = /* @__PURE__ */ __name((s) => Math.floor(s / DAY_SECONDS), "utcDay");
+var isSubject = /* @__PURE__ */ __name((s) => typeof s === "string" && s.length > 0 && s.length <= 160 && /^[a-zA-Z0-9_-]+$/.test(s), "isSubject");
+function validSpan(x, day2) {
+  return Array.isArray(x) && x.length === 4 && Number.isSafeInteger(x[0]) && Number.isSafeInteger(x[1]) && x[0] >= 0 && x[1] > x[0] && x[1] - x[0] <= DAY_SECONDS && isSubject(x[2]) && MODES.includes(x[3]) && (day2 === void 0 || utcDay(x[0]) === day2 && utcDay(x[1] - 1) === day2);
+}
+__name(validSpan, "validSpan");
+function mergeSpans(...lists) {
+  const events = [];
+  for (const list of lists) for (const x of list || []) if (validSpan(x)) {
+    const key = x[2] + ":" + x[3];
+    events.push([x[0], key, 1], [x[1], key, -1]);
+  }
+  events.sort((a, b) => a[0] - b[0]);
+  const active = /* @__PURE__ */ new Map(), out = [];
+  let previous = null;
+  for (let i = 0; i < events.length; ) {
+    const at = events[i][0];
+    if (previous !== null && at > previous && active.size) {
+      const key = [...active.keys()].sort()[0], [subject, mode] = key.split(":");
+      const last = out.at(-1);
+      if (last && last[1] === previous && last[2] === subject && last[3] === mode) last[1] = at;
+      else out.push([previous, at, subject, mode]);
+    }
+    while (i < events.length && events[i][0] === at) {
+      const [, key, delta] = events[i++], n = (active.get(key) || 0) + delta;
+      if (n) active.set(key, n);
+      else active.delete(key);
+    }
+    previous = at;
+  }
+  return out;
+}
+__name(mergeSpans, "mergeSpans");
+
+// src/study-time.js
+var PAGE = 30;
+var MAX_SPANS = 4096;
+function validateStudyDays(body2, now = Date.now()) {
+  if (!body2 || !Array.isArray(body2.days) || body2.days.length > 10 || !(body2.before === null || body2.before === void 0 || Number.isSafeInteger(body2.before))) throw Error("\u65E0\u6548\u5B66\u4E60\u65F6\u957F\u8BF7\u6C42");
+  const seen = /* @__PURE__ */ new Set(), end = Math.floor(now / 1e3) + 60;
+  return body2.days.map((row) => {
+    if (!row || !Number.isSafeInteger(row.day) || row.day < 0 || row.day > utcDay(end) || seen.has(row.day) || !Array.isArray(row.spans) || row.spans.length > MAX_SPANS || row.spans.some((x) => !validSpan(x, row.day) || x[1] > end || x[2].startsWith("custom_"))) throw Error("\u65E0\u6548\u5B66\u4E60\u65F6\u957F\u533A\u95F4");
+    seen.add(row.day);
+    return { day: row.day, spans: mergeSpans(row.spans) };
+  });
+}
+__name(validateStudyDays, "validateStudyDays");
+async function mergeStudyDay(db, uid, day2, spans) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const row = await db.prepare("SELECT payload,version FROM StudyTimeDays WHERE user_id=? AND day=?").bind(uid, day2).first();
+    const old = row ? JSON.parse(row.payload) : [], merged = mergeSpans(old, spans), payload = JSON.stringify(merged);
+    if (merged.length > MAX_SPANS || payload.length > 2e5) throw Error("\u6BCF\u65E5\u5B66\u4E60\u533A\u95F4\u8D85\u51FA\u989D\u5EA6");
+    if (row && payload === row.payload) return { day: day2, spans: merged };
+    const res = row ? await db.prepare("UPDATE StudyTimeDays SET payload=?,version=version+1 WHERE user_id=? AND day=? AND version=?").bind(payload, uid, day2, row.version).run() : await db.prepare("INSERT INTO StudyTimeDays(user_id,day,payload) VALUES(?,?,?) ON CONFLICT(user_id,day) DO NOTHING").bind(uid, day2, payload).run();
+    if (res.meta?.changes === 1) return { day: day2, spans: merged };
+  }
+  throw Error("\u5B66\u4E60\u65F6\u957F\u5E76\u53D1\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+}
+__name(mergeStudyDay, "mergeStudyDay");
+function registerStudyTimeRoutes(app2) {
+  app2.post("/api/study-time/exchange", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const uid = c.get("user")?.id;
+    if (!Number.isSafeInteger(uid) || uid <= 0) return c.json({ error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    if (!c.get("privacy")?.cloudSync) return c.json({ error: "\u4E91\u540C\u6B65\u5DF2\u5173\u95ED" }, 403);
+    let body2, days;
+    try {
+      if (Number(c.req.header("content-length") || 0) > 3e5) return c.json({ error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      const raw2 = await c.req.text();
+      if (raw2.length > 3e5) return c.json({ error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      body2 = JSON.parse(raw2);
+      days = validateStudyDays(body2);
+    } catch (e) {
+      return c.json({ error: "\u5B66\u4E60\u65F6\u957F\u8BF7\u6C42\u65E0\u6548" }, 400);
+    }
+    try {
+      const db = c.env.DB, updated = [];
+      for (const { day: day2, spans } of days) updated.push(await mergeStudyDay(db, uid, day2, spans));
+      const before = body2.before ?? utcDay(Math.floor(Date.now() / 1e3)) + 2;
+      const res = await db.prepare("SELECT day,payload FROM StudyTimeDays WHERE user_id=? AND day<? ORDER BY day DESC LIMIT ?").bind(uid, before, PAGE + 1).all();
+      const data = res.results || [], rows = data.slice(0, PAGE).map((row) => ({ day: row.day, spans: JSON.parse(row.payload) }));
+      return c.json({ success: true, userId: uid, updated, rows, nextBefore: data.length > PAGE ? rows.at(-1).day : null });
+    } catch (e) {
+      const msg = String(e?.message || "");
+      if (msg.includes("\u989D\u5EA6")) return c.json({ error: msg }, 413);
+      if (msg.includes("\u5E76\u53D1")) return c.json({ error: msg }, 409);
+      console.warn("[Study time] sync failed", e.message);
+      return c.json({ error: "\u5B66\u4E60\u65F6\u957F\u4E91\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
+  });
+}
+__name(registerStudyTimeRoutes, "registerStudyTimeRoutes");
+
+// src/resource-guard.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var STATE_KEY = "qbank-resource-guard:v1";
+var CACHE_MS = 3e4;
+var DAYTIME_STALE_MS = 40 * 6e4;
+var NIGHTTIME_STALE_MS = 2 * 60 * 6e4;
+var DAYTIME_HANDOVER_STALE_MS = 75 * 6e4;
+var DAY_MS = 24 * 60 * 6e4;
+var EDGE_CACHE_URL = "https://qbank-resource-guard.internal/state";
+var RESOURCE_LIMITS = Object.freeze({
+  workersRequests: 1e5,
+  d1RowsRead: 5e6,
+  d1RowsWritten: 1e5
+});
+var LEVELS = [
+  { level: 0, mode: "normal", label: "\u6B63\u5E38\u8FD0\u884C" },
+  { level: 1, mode: "warning", label: "\u8D44\u6E90\u9884\u8B66" },
+  { level: 2, mode: "sync-paused", label: "\u4E91\u540C\u6B65\u6682\u505C" },
+  { level: 3, mode: "restricted", label: "\u975E\u6838\u5FC3\u670D\u52A1\u6682\u505C" },
+  { level: 4, mode: "critical", label: "\u6838\u5FC3\u4FDD\u62A4\u6A21\u5F0F" }
+];
+var cachedState = null;
+var cachedUntil = 0;
+var pendingRead = null;
+var utcDay2 = /* @__PURE__ */ __name((now) => new Date(now).toISOString().slice(0, 10), "utcDay");
+var nextUtcMidnight = /* @__PURE__ */ __name((now) => new Date(Date.UTC(
+  new Date(now).getUTCFullYear(),
+  new Date(now).getUTCMonth(),
+  new Date(now).getUTCDate() + 1
+)).toISOString(), "nextUtcMidnight");
+function beijingHour(timestamp) {
+  return (new Date(timestamp).getUTCHours() + 8) % 24;
+}
+__name(beijingHour, "beijingHour");
+function resourceMonitorStaleAfterMs(lastCheckedAt, now = Date.now()) {
+  const checkedAt = typeof lastCheckedAt === "number" ? lastCheckedAt : Date.parse(lastCheckedAt);
+  if (!Number.isFinite(checkedAt)) return NIGHTTIME_STALE_MS;
+  const currentIsDaytime = beijingHour(now) >= 8;
+  const lastCheckWasDaytime = beijingHour(checkedAt) >= 8;
+  if (!currentIsDaytime) return NIGHTTIME_STALE_MS;
+  return lastCheckWasDaytime ? DAYTIME_STALE_MS : DAYTIME_HANDOVER_STALE_MS;
+}
+__name(resourceMonitorStaleAfterMs, "resourceMonitorStaleAfterMs");
+function defaultState(now = Date.now()) {
+  return {
+    day: utcDay2(now),
+    level: 0,
+    mode: "normal",
+    label: "\u6B63\u5E38\u8FD0\u884C",
+    monitorReady: false,
+    metrics: null,
+    lastCheckedAt: null,
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+}
+__name(defaultState, "defaultState");
+function levelForRatio(ratio) {
+  if (ratio >= 0.95) return 4;
+  if (ratio >= 0.9) return 3;
+  if (ratio >= 0.85) return 2;
+  if (ratio >= 0.8) return 1;
+  return 0;
+}
+__name(levelForRatio, "levelForRatio");
+function modeForLevel(level) {
+  return LEVELS[Math.max(0, Math.min(4, Number(level) || 0))];
+}
+__name(modeForLevel, "modeForLevel");
+async function readEdgeCache(now) {
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return null;
+    const response = await cache.match(new Request(EDGE_CACHE_URL));
+    if (!response) return null;
+    return normalizeStoredState(await response.json(), now);
+  } catch {
+    return null;
+  }
+}
+__name(readEdgeCache, "readEdgeCache");
+async function writeEdgeCache(state) {
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return;
+    await cache.put(new Request(EDGE_CACHE_URL), new Response(JSON.stringify(state), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" }
+    }));
+  } catch {
+  }
+}
+__name(writeEdgeCache, "writeEdgeCache");
+async function clearEdgeCache() {
+  try {
+    const cache = globalThis.caches?.default;
+    if (cache) await cache.delete(new Request(EDGE_CACHE_URL));
+  } catch {
+  }
+}
+__name(clearEdgeCache, "clearEdgeCache");
+function normalizeStoredState(value, now = Date.now()) {
+  const fallback = defaultState(now);
+  if (!value || typeof value !== "object" || value.day !== fallback.day) return fallback;
+  const level = Math.max(0, Math.min(4, Number(value.level) || 0));
+  const mode = modeForLevel(level);
+  return {
+    ...fallback,
+    ...value,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: value.monitorReady === true,
+    stale: false,
+    resetAt: fallback.resetAt
+  };
+}
+__name(normalizeStoredState, "normalizeStoredState");
+function clearResourceGuardCache() {
+  cachedState = null;
+  cachedUntil = 0;
+  pendingRead = null;
+}
+__name(clearResourceGuardCache, "clearResourceGuardCache");
+async function readResourceGuardState(env2, now = Date.now()) {
+  if (cachedState && cachedState.day === utcDay2(now) && now < cachedUntil) {
+    if (cachedState.monitorReady && cachedState.lastCheckedAt && now - Date.parse(cachedState.lastCheckedAt) > resourceMonitorStaleAfterMs(cachedState.lastCheckedAt, now)) {
+      const level = Math.max(2, cachedState.level);
+      const mode = modeForLevel(level);
+      return { ...cachedState, level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" };
+    }
+    return cachedState;
+  }
+  if (!env2?.RESOURCE_GUARD) {
+    const state = defaultState(now);
+    cachedState = state;
+    cachedUntil = now + CACHE_MS;
+    return state;
+  }
+  const edgeState = await readEdgeCache(now);
+  if (edgeState) {
+    cachedState = edgeState;
+    cachedUntil = now + CACHE_MS;
+    if (edgeState.monitorReady && edgeState.lastCheckedAt && now - Date.parse(edgeState.lastCheckedAt) > resourceMonitorStaleAfterMs(edgeState.lastCheckedAt, now)) {
+      const level = Math.max(2, edgeState.level), mode = modeForLevel(level);
+      return { ...edgeState, level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" };
+    }
+    return edgeState;
+  }
+  if (pendingRead) return pendingRead;
+  pendingRead = (async () => {
+    try {
+      const stored = await env2.RESOURCE_GUARD.get(STATE_KEY, "json");
+      const state = normalizeStoredState(stored, now);
+      if (state.monitorReady && state.lastCheckedAt && now - Date.parse(state.lastCheckedAt) > resourceMonitorStaleAfterMs(state.lastCheckedAt, now)) {
+        const level = Math.max(2, state.level);
+        const mode = modeForLevel(level);
+        Object.assign(state, { level, mode: mode.mode, label: mode.label, stale: true, reason: "monitor_stale" });
+      }
+      cachedState = state;
+      cachedUntil = now + CACHE_MS;
+      await writeEdgeCache(state);
+      return state;
+    } catch {
+      const fallback = cachedState || {
+        ...defaultState(now),
+        level: 2,
+        mode: "sync-paused",
+        label: "\u4E91\u540C\u6B65\u6682\u505C",
+        reason: "guard_state_unavailable"
+      };
+      cachedState = fallback;
+      cachedUntil = now + 5e3;
+      return fallback;
+    } finally {
+      pendingRead = null;
+    }
+  })();
+  return pendingRead;
+}
+__name(readResourceGuardState, "readResourceGuardState");
+function resourceGuardDecision(path, method, state) {
+  const level = Number(state?.level) || 0;
+  const essentialAccountPaths = /* @__PURE__ */ new Set(["/api/register", "/api/verify-email"]);
+  if (method === "OPTIONS" || path === "/api/login" || path === "/api/resource-status" || essentialAccountPaths.has(path)) return null;
+  const warningPaths = /* @__PURE__ */ new Set([
+    "/api/site-metrics",
+    "/api/site-metrics/visit",
+    "/api/onlineCount",
+    "/api/getWrongQuestionRanking",
+    "/api/SystemConfig",
+    "/api/announcements",
+    "/api/heartbeat",
+    "/api/batchRecord"
+  ]);
+  const privateBankPath = path.startsWith("/api/private-banks");
+  if (privateBankPath && state?.monitorReady !== true) return { blocked: true, level: Math.max(1, level), reason: "resource_monitor_unavailable" };
+  if (level >= 1 && (warningPaths.has(path) || privateBankPath)) return { blocked: true, level, reason: "optional_service" };
+  const syncPaths = /* @__PURE__ */ new Set([
+    "/api/sync-all",
+    "/api/secureSync",
+    "/api/userProgress",
+    "/api/user/report-bundle",
+    "/api/learning/exchange",
+    "/api/learning/events",
+    "/api/study-time/exchange",
+    "/api/site-sync",
+    "/api/site-sync/exchange",
+    "/api/site-sync/course"
+  ]);
+  if (level >= 2 && (syncPaths.has(path) || path.startsWith("/api/site-sync/"))) {
+    return { blocked: true, level, reason: "cloud_sync" };
+  }
+  const restrictedPaths = [
+    "/api/bank-contributions",
+    "/api/question-corrections",
+    "/api/correction-jobs",
+    "/api/bank-contribution-jobs"
+  ];
+  const restricted = restrictedPaths.some((prefix) => path === prefix || path.startsWith(prefix + "/"));
+  if (level >= 3 && restricted) return { blocked: true, level, reason: "non_core_service" };
+  if (level >= 4) {
+    const securityPaths = /* @__PURE__ */ new Set([
+      "/api/password-reset/request",
+      "/api/password-reset/confirm",
+      "/api/account/privacy",
+      "/api/account/privacy/withdraw",
+      "/api/account/delete"
+    ]);
+    if (!securityPaths.has(path)) return { blocked: true, level, reason: "critical_protection" };
+  }
+  return null;
+}
+__name(resourceGuardDecision, "resourceGuardDecision");
+function resourceProtectionResponse(state) {
+  const resetAt = state?.resetAt || nextUtcMidnight(Date.now());
+  const seconds = Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1e3));
+  return {
+    status: 503,
+    retryAfter: seconds,
+    body: {
+      error: "\u670D\u52A1\u5668\u6B63\u5728\u8FDB\u884C\u8D44\u6E90\u4FDD\u62A4\uFF0C\u4E91\u7AEF\u529F\u80FD\u6682\u65F6\u6682\u505C\uFF1B\u672C\u5730\u9898\u5E93\u548C\u5B66\u4E60\u8BB0\u5F55\u4E0D\u53D7\u5F71\u54CD\u3002",
+      code: "RESOURCE_PROTECTION_ACTIVE",
+      resourceStatus: state
+    }
+  };
+}
+__name(resourceProtectionResponse, "resourceProtectionResponse");
+function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWritten }, now = Date.now()) {
+  const actualRatios = {
+    workersRequests: Math.max(0, Number(workersRequests) || 0) / RESOURCE_LIMITS.workersRequests,
+    d1RowsRead: Math.max(0, Number(d1RowsRead) || 0) / RESOURCE_LIMITS.d1RowsRead,
+    d1RowsWritten: Math.max(0, Number(d1RowsWritten) || 0) / RESOURCE_LIMITS.d1RowsWritten
+  };
+  const actualRatio = Math.max(...Object.values(actualRatios));
+  const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+  const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
+  const projectedRatio = elapsedRatio >= 1 / 48 ? actualRatio / elapsedRatio : actualRatio;
+  const riskRatio = Math.max(actualRatio, projectedRatio);
+  return {
+    level: levelForRatio(riskRatio),
+    actualRatio,
+    projectedRatio,
+    riskRatio,
+    elapsedRatio,
+    actualRatios
+  };
+}
+__name(calculateResourceLevel, "calculateResourceLevel");
+async function refreshResourceGuard(env2, { now = Date.now(), fetcher = fetch } = {}) {
+  if (!env2?.RESOURCE_GUARD) return { ...defaultState(now), reason: "kv_binding_missing" };
+  const token = env2.QBANK_CF_ANALYTICS_TOKEN;
+  const accountTag = env2.QBANK_CF_ACCOUNT_ID;
+  if (typeof token !== "string" || !token.trim() || typeof accountTag !== "string" || !accountTag.trim()) {
+    const previous2 = await env2.RESOURCE_GUARD.get(STATE_KEY, "json").catch(() => null);
+    const state2 = { ...normalizeStoredState(previous2, now), monitorReady: false, reason: "analytics_token_missing" };
+    if (previous2?.day === utcDay2(now) && previous2?.monitorReady === true) {
+      state2.level = Math.max(2, state2.level);
+      const mode2 = modeForLevel(state2.level);
+      state2.mode = mode2.mode;
+      state2.label = mode2.label;
+      await env2.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state2), { expirationTtl: 172800 }).catch(() => {
+      });
+    }
+    clearResourceGuardCache();
+    await clearEdgeCache();
+    cachedState = state2;
+    cachedUntil = now + CACHE_MS;
+    return state2;
+  }
+  const day2 = utcDay2(now);
+  const start = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate())).toISOString();
+  const end = new Date(now).toISOString();
+  const query = `query QbankResourceGuard($accountTag:String!, $startTime:DateTime!, $endTime:DateTime!, $day:Date!) {
+    viewer { accounts(filter:{accountTag:$accountTag}) {
+      workersInvocationsAdaptive(limit:10000,filter:{datetime_geq:$startTime,datetime_lt:$endTime}) { sum { requests } }
+      d1AnalyticsAdaptiveGroups(limit:10000,filter:{date_geq:$day,date_leq:$day}) { sum { rowsRead rowsWritten } }
+    }}
+  }`;
+  const response = await fetcher("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ query, variables: { accountTag, startTime: start, endTime: end, day: day2 } })
+  });
+  if (!response?.ok) throw new Error("Cloudflare Analytics API request failed");
+  const payload = await response.json();
+  if (Array.isArray(payload?.errors) && payload.errors.length) throw new Error("Cloudflare Analytics API returned GraphQL errors");
+  const account = payload?.data?.viewer?.accounts?.[0];
+  if (!account) throw new Error("Cloudflare Analytics account metrics unavailable");
+  const workerRows = account.workersInvocationsAdaptive;
+  const d1Rows = account.d1AnalyticsAdaptiveGroups;
+  if (!Array.isArray(workerRows) || !Array.isArray(d1Rows) || workerRows.length >= 1e4 || d1Rows.length >= 1e4) {
+    throw new Error("Cloudflare Analytics metrics were incomplete");
+  }
+  const metrics = {
+    workersRequests: workerRows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.requests) || 0), 0),
+    d1RowsRead: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsRead) || 0), 0),
+    d1RowsWritten: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsWritten) || 0), 0)
+  };
+  const calculated = calculateResourceLevel(metrics, now);
+  const previousRaw = await env2.RESOURCE_GUARD.get(STATE_KEY, "json").catch(() => null);
+  const previous = normalizeStoredState(previousRaw, now);
+  const level = previous.day === day2 ? Math.max(previous.level, calculated.level) : calculated.level;
+  const mode = modeForLevel(level);
+  const state = {
+    day: day2,
+    level,
+    mode: mode.mode,
+    label: mode.label,
+    monitorReady: true,
+    metrics: {
+      ...metrics,
+      limits: RESOURCE_LIMITS,
+      actualRatio: calculated.actualRatio,
+      projectedRatio: calculated.projectedRatio,
+      riskRatio: calculated.riskRatio,
+      percentages: {
+        workersRequests: Math.round(metrics.workersRequests / RESOURCE_LIMITS.workersRequests * 1e3) / 10,
+        d1RowsRead: Math.round(metrics.d1RowsRead / RESOURCE_LIMITS.d1RowsRead * 1e3) / 10,
+        d1RowsWritten: Math.round(metrics.d1RowsWritten / RESOURCE_LIMITS.d1RowsWritten * 1e3) / 10
+      }
+    },
+    lastCheckedAt: new Date(now).toISOString(),
+    resetAt: nextUtcMidnight(now),
+    stale: false
+  };
+  await env2.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state), { expirationTtl: 172800 });
+  await clearEdgeCache();
+  clearResourceGuardCache();
+  cachedState = state;
+  cachedUntil = now + CACHE_MS;
+  return state;
+}
+__name(refreshResourceGuard, "refreshResourceGuard");
 
 // src/site-sync.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -12618,9 +17181,11 @@ function mergeMetrics(a, b) {
     const seconds = { ...first.seconds };
     for (const [device, value] of Object.entries(second.seconds))
       seconds[device] = Math.max(seconds[device] || 0, value);
+    const secondEntries = Object.entries(seconds);
+    const cappedSeconds = secondEntries.length > 30 ? Object.fromEntries(secondEntries.sort((x, y) => y[1] - x[1]).slice(0, 30)) : seconds;
     const questions = [.../* @__PURE__ */ new Set([...first.questions, ...second.questions])].sort();
     if (questions.length > 3e3) throw new Error("\u6BCF\u65E5\u9898\u76EE\u7EDF\u8BA1\u8D85\u51FA\u989D\u5EA6");
-    out[day2] = { seconds, questions };
+    out[day2] = { seconds: cappedSeconds, questions };
   }
   return out;
 }
@@ -12690,28 +17255,28 @@ function userId(c) {
   return id;
 }
 __name(userId, "userId");
-function send2(c, p, status = 200) {
+function send5(c, p, status = 200) {
   c.header("Cache-Control", "no-store");
   return c.json(p, status);
 }
-__name(send2, "send");
+__name(send5, "send");
 function registerSiteSyncRoutes(app2) {
   app2.post("/api/site-sync/exchange", async (c) => {
     let id;
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send5(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
     const length = Number(c.req.header("content-length") || 0);
-    if (length > 22e4) return send2(c, { error: "\u540C\u6B65\u6570\u636E\u8D85\u8FC7 220 KB \u4E0A\u9650" }, 413);
+    if (length > 22e4) return send5(c, { error: "\u540C\u6B65\u6570\u636E\u8D85\u8FC7 220 KB \u4E0A\u9650" }, 413);
     let input;
     try {
-      const text = await c.req.text();
-      if (text.length > 22e4) return send2(c, { error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
-      input = parseSnapshot(JSON.parse(text));
+      const text2 = await c.req.text();
+      if (text2.length > 22e4) return send5(c, { error: "\u540C\u6B65\u6570\u636E\u8FC7\u5927" }, 413);
+      input = parseSnapshot(JSON.parse(text2));
     } catch {
-      return send2(c, { error: "\u8BF7\u6C42 JSON \u65E0\u6548" }, 400);
+      return send5(c, { error: "\u8BF7\u6C42 JSON \u65E0\u6548" }, 400);
     }
     try {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -12719,26 +17284,26 @@ function registerSiteSyncRoutes(app2) {
         const old = prior ? parseSnapshot(JSON.parse(prior.payload)) : empty();
         const merged = mergeSnapshots(old, input);
         const payload = JSON.stringify(merged);
-        if (payload.length > 19e4) return send2(c, { error: "\u4E91\u7AEF\u8BB0\u5F55\u8D85\u8FC7\u5355\u7528\u6237 190 KB \u4E0A\u9650\uFF0C\u8BF7\u6E05\u7406\u8BB0\u5F55\u6216\u5148\u5BFC\u51FA\u5907\u4EFD" }, 413);
+        if (payload.length > 19e4) return send5(c, { error: "\u4E91\u7AEF\u8BB0\u5F55\u8D85\u8FC7\u5355\u7528\u6237 190 KB \u4E0A\u9650\uFF0C\u8BF7\u6E05\u7406\u8BB0\u5F55\u6216\u5148\u5BFC\u51FA\u5907\u4EFD" }, 413);
         if (prior && payload === JSON.stringify(old))
-          return send2(c, { success: true, version: prior.version, ...merged });
+          return send5(c, { success: true, version: prior.version, ...merged });
         if (!prior) {
           const created = await c.env.DB.prepare(
             "INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES (?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING"
           ).bind(id, payload).run();
-          if (created.meta?.changes === 1) return send2(c, { success: true, version: 1, ...merged });
+          if (created.meta?.changes === 1) return send5(c, { success: true, version: 1, ...merged });
         } else {
           const changed = await c.env.DB.prepare(
             "UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?"
           ).bind(payload, id, prior.version).run();
-          if (changed.meta?.changes === 1) return send2(c, { success: true, version: prior.version + 1, ...merged });
+          if (changed.meta?.changes === 1) return send5(c, { success: true, version: prior.version + 1, ...merged });
         }
       }
-      return send2(c, { error: "\u540C\u65F6\u5B58\u5728\u591A\u4E2A\u540C\u6B65\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 409);
+      return send5(c, { error: "\u540C\u65F6\u5B58\u5728\u591A\u4E2A\u540C\u6B65\u66F4\u65B0\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 409);
     } catch (err) {
-      if (String(err?.message || err).includes("\u989D\u5EA6")) return send2(c, { error: err.message }, 413);
+      if (String(err?.message || err).includes("\u989D\u5EA6")) return send5(c, { error: err.message }, 413);
       console.error("[Site Sync]", err);
-      return send2(c, { error: "\u4E91\u7AEF\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 500);
+      return send5(c, { error: "\u4E91\u7AEF\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 500);
     }
   });
   app2.post("/api/site-sync/course", async (c) => {
@@ -12746,29 +17311,29 @@ function registerSiteSyncRoutes(app2) {
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send5(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
     let input;
     try {
       input = await c.req.json();
     } catch {
-      return send2(c, { error: "\u65E0\u6548 JSON" }, 400);
+      return send5(c, { error: "\u65E0\u6548 JSON" }, 400);
     }
     if (!validCourse(input?.course) || typeof input?.disabled !== "boolean" || !validTime(input?.t) || !validDevice(input?.d))
-      return send2(c, { error: "\u65E0\u6548\u7684\u8BFE\u7A0B\u8BBE\u7F6E" }, 400);
+      return send5(c, { error: "\u65E0\u6548\u7684\u8BFE\u7A0B\u8BBE\u7F6E" }, 400);
     const patch = { records: {}, reading: {}, controls: { [input.course]: { disabled: input.disabled, t: input.t, d: input.d } } };
     try {
       for (let attempt = 0; attempt < 5; attempt++) {
         const prev = await c.env.DB.prepare("SELECT payload,version FROM SiteSyncState WHERE user_id=?").bind(id).first();
         const merged = mergeSnapshots(prev ? parseSnapshot(JSON.parse(prev.payload)) : empty(), patch);
-        const body = JSON.stringify(merged);
-        const result = prev ? await c.env.DB.prepare("UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?").bind(body, id, prev.version).run() : await c.env.DB.prepare("INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES(?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING").bind(id, body).run();
-        if (result.meta?.changes === 1) return send2(c, { success: true, control: merged.controls[input.course] });
+        const body2 = JSON.stringify(merged);
+        const result = prev ? await c.env.DB.prepare("UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?").bind(body2, id, prev.version).run() : await c.env.DB.prepare("INSERT INTO SiteSyncState(user_id,payload,version,updated_at) VALUES(?,?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO NOTHING").bind(id, body2).run();
+        if (result.meta?.changes === 1) return send5(c, { success: true, control: merged.controls[input.course] });
       }
-      return send2(c, { error: "\u5E76\u53D1\u4FEE\u6539\u51B2\u7A81\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
+      return send5(c, { error: "\u5E76\u53D1\u4FEE\u6539\u51B2\u7A81\uFF0C\u8BF7\u91CD\u8BD5" }, 409);
     } catch (err) {
       console.error("[Site Sync control]", err);
-      return send2(c, { error: "\u8BFE\u7A0B\u8BBE\u7F6E\u66F4\u65B0\u5931\u8D25" }, 500);
+      return send5(c, { error: "\u8BFE\u7A0B\u8BBE\u7F6E\u66F4\u65B0\u5931\u8D25" }, 500);
     }
   });
   app2.delete("/api/site-sync", async (c) => {
@@ -12776,10 +17341,15 @@ function registerSiteSyncRoutes(app2) {
     try {
       id = userId(c);
     } catch {
-      return send2(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      return send5(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
     }
-    await c.env.DB.prepare("DELETE FROM SiteSyncState WHERE user_id=?").bind(id).run();
-    return send2(c, { success: true });
+    try {
+      await c.env.DB.prepare("DELETE FROM SiteSyncState WHERE user_id=?").bind(id).run();
+      return send5(c, { success: true });
+    } catch (err) {
+      console.error("[Site Sync delete]", err);
+      return send5(c, { error: "\u6E05\u9664\u4E91\u7AEF\u8BB0\u5F55\u6682\u4E0D\u53EF\u7528" }, 503);
+    }
   });
 }
 __name(registerSiteSyncRoutes, "registerSiteSyncRoutes");
@@ -12787,16 +17357,16 @@ __name(registerSiteSyncRoutes, "registerSiteSyncRoutes");
 // src/password-reset.js
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_performance2();
-var GENERIC = "\u5982\u679C\u90AE\u7BB1\u5BF9\u5E94\u5DF2\u9A8C\u8BC1\u7684\u8D26\u53F7\uFF0C\u9A8C\u8BC1\u7801\u5C06\u53D1\u9001\u5230\u8BE5\u90AE\u7BB1\uFF0C\u8BF7\u6CE8\u610F\u67E5\u6536\u3002";
+var GENERIC = "\u5982\u679C\u90AE\u7BB1\u5BF9\u5E94\u5DF2\u6CE8\u518C\u7684\u8D26\u53F7\uFF0C\u9A8C\u8BC1\u7801\u5C06\u53D1\u9001\u5230\u8BE5\u90AE\u7BB1\uFF0C\u8BF7\u6CE8\u610F\u67E5\u6536\uFF08\u5305\u62EC\u5783\u573E\u90AE\u4EF6\uFF09\u3002";
 var CODE_LIFE_MS = 10 * 60 * 1e3;
 var RESEND_MS = 60 * 1e3;
 var WINDOW_MS = 60 * 60 * 1e3;
 var MAX_EMAILS_PER_USER = 3;
 var MAX_REQUESTS_PER_IP = 10;
 var MAX_GUESSES = 5;
-var noStore = /* @__PURE__ */ __name((c, body, status = 200) => {
+var noStore = /* @__PURE__ */ __name((c, body2, status = 200) => {
   c.header("Cache-Control", "no-store");
-  return c.json(body, status);
+  return c.json(body2, status);
 }, "noStore");
 var generic = /* @__PURE__ */ __name((c) => noStore(c, { success: true, message: GENERIC }), "generic");
 var validEmail = /* @__PURE__ */ __name((value) => typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "validEmail");
@@ -12835,12 +17405,14 @@ function resetReplyError(c) {
   return noStore(c, { error: "\u9A8C\u8BC1\u7801\u9519\u8BEF\u3001\u5DF2\u8FC7\u671F\u6216\u5C1D\u8BD5\u6B21\u6570\u8FC7\u591A\uFF0C\u8BF7\u91CD\u65B0\u7533\u8BF7" }, 400);
 }
 __name(resetReplyError, "resetReplyError");
-function registerPasswordResetRoutes(app2, { sendMail } = {}) {
+function registerPasswordResetRoutes(app2, { sendMail, invalidateRegisteredCount: invalidateRegisteredCount2 = /* @__PURE__ */ __name(() => {
+}, "invalidateRegisteredCount"), invalidateAuthState: invalidateAuthState2 = /* @__PURE__ */ __name(() => {
+}, "invalidateAuthState") } = {}) {
   app2.post("/api/password-reset/request", async (c) => {
     let email;
     try {
-      const body = await c.req.json();
-      email = typeof body?.email === "string" ? body.email.trim() : "";
+      const body2 = await c.req.json();
+      email = typeof body2?.email === "string" ? body2.email.trim() : "";
     } catch {
       return noStore(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
     }
@@ -12859,43 +17431,59 @@ function registerPasswordResetRoutes(app2, { sendMail } = {}) {
       const rate = await c.env.DB.prepare(
         "SELECT requests FROM PasswordResetIpRate WHERE ip_hash=?"
       ).bind(ipKey).first();
-      if ((rate?.requests || 0) > MAX_REQUESTS_PER_IP) return generic(c);
+      if ((rate?.requests || 0) > MAX_REQUESTS_PER_IP) {
+        console.info("[Password reset] IP rate limited");
+        return generic(c);
+      }
       const users = await c.env.DB.prepare(
-        "SELECT id,email FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2"
+        "SELECT id,email,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2"
       ).bind(email).all();
-      if (users.results.length !== 1) return generic(c);
+      if (users.results.length !== 1) {
+        console.info("[Password reset] No unique account match");
+        return generic(c);
+      }
       const user = users.results[0];
-      const existing = await c.env.DB.prepare(
-        "SELECT last_sent_at,window_start,window_count FROM PasswordResetRequests WHERE user_id=?"
-      ).bind(user.id).first();
-      if (existing && now - existing.last_sent_at < RESEND_MS) return generic(c);
-      const count = existing && existing.window_start === start ? existing.window_count : 0;
-      if (count >= MAX_EMAILS_PER_USER) return generic(c);
       const code = secureCode();
       const codeHash = await hmac(c.env.JWT_SECRET, "password-reset-code:" + user.id + ":" + code);
-      await c.env.DB.prepare(`
+      const reservation = await c.env.DB.prepare(`
         INSERT INTO PasswordResetRequests
           (user_id,code_hash,expires_at,attempts,last_sent_at,window_start,window_count)
-        VALUES(?,?,?,0,?,?,?)
+        VALUES(?,?,?,0,?,?,1)
         ON CONFLICT(user_id) DO UPDATE SET
           code_hash=excluded.code_hash,expires_at=excluded.expires_at,
           attempts=0,last_sent_at=excluded.last_sent_at,
-          window_start=excluded.window_start,window_count=excluded.window_count
-      `).bind(user.id, codeHash, now + CODE_LIFE_MS, now, start, count + 1).run();
-      const from = c.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-      const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;line-height:1.7"><h2>Question-Bank \u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801</h2><p>\u60A8\u6B63\u5728\u4E3A Question-Bank\uFF08J's \u901A\u884C\u8BC1\uFF09\u8D26\u53F7\u91CD\u7F6E\u5BC6\u7801\uFF0C\u9A8C\u8BC1\u7801\u5982\u4E0B\uFF1A</p><p style="font-size:28px;letter-spacing:6px;font-weight:bold">` + code + "</p><p>\u9A8C\u8BC1\u7801\u6709\u6548\u671F\u4E3A 10 \u5206\u949F\uFF0C\u8BF7\u52FF\u8F6C\u53D1\u3002\u5982\u975E\u672C\u4EBA\u64CD\u4F5C\uFF0C\u8BF7\u5FFD\u7565\u6B64\u90AE\u4EF6\u3002</p></div>";
-      const result = await (sendMail ? sendMail({ from, to: user.email, subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801", html }) : new Resend(c.env.RESEND_API_KEY).emails.send({
-        from,
-        to: user.email,
-        subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801",
-        html
-      }));
-      if (result?.error) {
-        console.error("[Password reset] Email provider error:", result.error.message);
+          window_count=CASE WHEN PasswordResetRequests.window_start=excluded.window_start
+            THEN PasswordResetRequests.window_count+1 ELSE 1 END,
+          window_start=excluded.window_start
+        WHERE PasswordResetRequests.last_sent_at<=?
+          AND (PasswordResetRequests.window_start<excluded.window_start
+            OR (PasswordResetRequests.window_start=excluded.window_start AND PasswordResetRequests.window_count<?))
+      `).bind(user.id, codeHash, now + CODE_LIFE_MS, now, start, now - RESEND_MS, MAX_EMAILS_PER_USER).run();
+      if (reservation.meta.changes !== 1) {
+        console.info("[Password reset] Account rate limited");
+        return generic(c);
       }
+      const from = verificationMailFrom(c.env);
+      const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;line-height:1.7"><h2>Question-Bank \u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801</h2><p>\u60A8\u6B63\u5728\u4E3A Question-Bank\uFF08J's \u901A\u884C\u8BC1\uFF09\u8D26\u53F7\u627E\u56DE\u5BC6\u7801\u3002\u5C1A\u672A\u9A8C\u8BC1\u7684\u8D26\u53F7\u4E5F\u53EF\u4F7F\u7528\u6B64\u9A8C\u8BC1\u7801\u5B8C\u6210\u90AE\u7BB1\u9A8C\u8BC1\u3002\u9A8C\u8BC1\u7801\u5982\u4E0B\uFF1A</p><p style="font-size:28px;letter-spacing:6px;font-weight:bold">` + code + "</p><p>\u9A8C\u8BC1\u7801\u6709\u6548\u671F\u4E3A 10 \u5206\u949F\uFF0C\u8BF7\u52FF\u8F6C\u53D1\u3002\u5982\u975E\u672C\u4EBA\u64CD\u4F5C\uFF0C\u8BF7\u5FFD\u7565\u6B64\u90AE\u4EF6\u3002</p></div>";
+      const mail = { from, to: user.email, subject: "\u3010Question-Bank\u3011\u5BC6\u7801\u91CD\u7F6E\u9A8C\u8BC1\u7801", html };
+      let accepted = false;
+      try {
+        const result = await (sendMail ? sendMail(mail) : sendVerificationMail(c.env, mail));
+        accepted = !result?.error && !!result?.data?.id;
+      } catch {
+        console.error("[Password reset] Email transport exception");
+      }
+      if (!accepted) {
+        console.error("[Password reset] Email not accepted");
+        await c.env.DB.prepare(`
+          UPDATE PasswordResetRequests SET expires_at=0,last_sent_at=0,
+            window_count=MAX(window_count-1,0)
+          WHERE user_id=? AND code_hash=?
+        `).bind(user.id, codeHash).run();
+      } else console.info("[Password reset] Email accepted");
       return generic(c);
     } catch (err) {
-      console.error("[Password reset] Request failed:", err?.message || err);
+      console.error("[Password reset] Request failed");
       return noStore(c, { error: "\u90AE\u4EF6\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5" }, 503);
     }
   });
@@ -12914,47 +17502,290 @@ function registerPasswordResetRoutes(app2, { sendMail } = {}) {
       return noStore(c, { error: "\u65B0\u5BC6\u7801\u5FC5\u987B\u4E3A 8 \u81F3 128 \u4E2A\u5B57\u7B26" }, 400);
     try {
       const users = await c.env.DB.prepare(
-        "SELECT id FROM Users WHERE lower(email)=lower(?) AND email_verified=1 LIMIT 2"
+        "SELECT id,email_verified FROM Users WHERE lower(email)=lower(?) LIMIT 2"
       ).bind(email).all();
       if (users.results.length !== 1) return resetReplyError(c);
       const id = users.results[0].id, now = Date.now();
       const row = await c.env.DB.prepare(
-        "SELECT code_hash,expires_at,attempts FROM PasswordResetRequests WHERE user_id=?"
-      ).bind(id).first();
-      if (!row || row.expires_at <= now || row.attempts >= MAX_GUESSES) return resetReplyError(c);
+        "UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND expires_at>? AND attempts<? RETURNING code_hash,expires_at,attempts"
+      ).bind(id, now, MAX_GUESSES).first();
+      if (!row || row.expires_at <= now) return resetReplyError(c);
       const expected = await hmac(c.env.JWT_SECRET, "password-reset-code:" + id + ":" + code);
       if (!sameHash(row.code_hash, expected)) {
-        await c.env.DB.prepare(
-          "UPDATE PasswordResetRequests SET attempts=attempts+1 WHERE user_id=? AND attempts<?"
-        ).bind(id, MAX_GUESSES).run();
         return resetReplyError(c);
       }
       const hash2 = await bcryptjs_default.hash(password, 10);
+      const confirmedAt = Date.now();
+      const proof = `EXISTS (SELECT 1 FROM PasswordResetRequests
+        WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<=?)`;
       const result = await c.env.DB.batch([
         c.env.DB.prepare(`
+          DELETE FROM AccountConsents WHERE user_id=?
+          AND EXISTS (SELECT 1 FROM Users WHERE id=? AND lower(email)=lower(?)
+            AND COALESCE(email_verified,0)=0)
+          AND ${proof}
+        `).bind(id, id, email, id, expected, confirmedAt, MAX_GUESSES),
+        c.env.DB.prepare(`
           UPDATE Users SET password_hash=?,salt=NULL,is_legacy=0,
+              email_verified=1,verification_code=NULL,code_expires_at=NULL,
               token_version=COALESCE(token_version,0)+1
-          WHERE id=? AND EXISTS (
-            SELECT 1 FROM PasswordResetRequests
-            WHERE user_id=? AND code_hash=? AND expires_at>? AND attempts<?
-          )
-        `).bind(hash2, id, id, expected, now, MAX_GUESSES),
+          WHERE id=? AND lower(email)=lower(?) AND ${proof}
+        `).bind(hash2, id, email, id, expected, confirmedAt, MAX_GUESSES),
         c.env.DB.prepare(
           "DELETE FROM PasswordResetRequests WHERE user_id=? AND code_hash=?"
         ).bind(id, expected)
       ]);
-      if (result[0]?.meta?.changes !== 1) return resetReplyError(c);
-      return noStore(c, { success: true, message: "\u5BC6\u7801\u5DF2\u4FEE\u6539\u6210\u529F\uFF0C\u8BF7\u5728\u6240\u6709\u8BBE\u5907\u91CD\u65B0\u767B\u5F55\u3002" });
+      if (result[1]?.meta?.changes !== 1) return resetReplyError(c);
+      invalidateAuthState2(id);
+      if (Number(users.results[0].email_verified || 0) === 0) invalidateRegisteredCount2(c.env.DB);
+      return noStore(c, { success: true, message: "\u90AE\u7BB1\u5DF2\u9A8C\u8BC1\uFF0C\u5BC6\u7801\u5DF2\u4FEE\u6539\u6210\u529F\uFF0C\u8BF7\u4F7F\u7528\u65B0\u5BC6\u7801\u91CD\u65B0\u767B\u5F55\uFF1B\u5982\u5C1A\u672A\u5B8C\u6210\u9690\u79C1\u6388\u6743\uFF0C\u8BF7\u5728\u767B\u5F55\u540E\u786E\u8BA4\u3002" });
     } catch (err) {
-      console.error("[Password reset] Confirm failed:", err?.message || err);
+      console.error("[Password reset] Confirm failed");
       return noStore(c, { error: "\u5BC6\u7801\u91CD\u7F6E\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 503);
     }
   });
 }
 __name(registerPasswordResetRoutes, "registerPasswordResetRoutes");
 
+// src/login-identifier.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+async function authenticateLoginIdentifier(db, identifier, password, verifyPassword) {
+  if (typeof identifier !== "string" || typeof password !== "string" || !password) return null;
+  const account = identifier.trim();
+  if (!account) return null;
+  const candidates = [];
+  const byUsername = await db.prepare("SELECT * FROM Users WHERE username = ?").bind(account).first();
+  if (byUsername) candidates.push(byUsername);
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)) {
+    const { results } = await db.prepare("SELECT * FROM Users WHERE lower(email) = lower(?) LIMIT 2").bind(account).all();
+    if (results.length === 1 && Number(results[0].email_verified) === 1 && !candidates.some((user) => user.id === results[0].id)) {
+      candidates.push(results[0]);
+    }
+  }
+  const matched = [];
+  for (const user of candidates) {
+    if (await verifyPassword(user, password)) matched.push(user);
+  }
+  return matched.length === 1 ? matched[0] : null;
+}
+__name(authenticateLoginIdentifier, "authenticateLoginIdentifier");
+
+// src/public-interaction.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+function publicInteractionRetired(path) {
+  let decoded = String(path);
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+  }
+  return /^\/api\/(?:comments|explanations|thread|batch-threads)(?:\/|$)/i.test(decoded);
+}
+__name(publicInteractionRetired, "publicInteractionRetired");
+
+// src/account-privacy.js
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_performance2();
+var POLICY_VERSION = "2026-12-07-v4";
+var rightsPaths = /* @__PURE__ */ new Set(["/api/account/privacy", "/api/account/privacy/withdraw", "/api/account/export", "/api/account/delete"]);
+var isAccountRightsPath = /* @__PURE__ */ __name((path) => rightsPaths.has(path), "isAccountRightsPath");
+function privacyStatus(row) {
+  const withdrawn = !!row?.withdrawn_at && !row?.resumed_at;
+  const accountAccepted = !withdrawn && row?.policy_version === POLICY_VERSION && !!row?.terms_accepted_at && !!row?.transfer_accepted_at;
+  const mode = accountAccepted && ["local", "cloud"].includes(row?.mode) ? row.mode : null;
+  const accepted = !!mode;
+  return { version: POLICY_VERSION, accountAccepted, accepted, mode, cloudSync: mode === "cloud", shareStats: accepted && Number(row?.share_stats) === 1, statsEpoch: accepted && Number(row?.share_stats) === 1 ? row.stats_epoch : null, state: withdrawn ? "withdrawn" : accepted ? "accepted" : accountAccepted ? "pending" : row?.policy_version ? "outdated" : "pending", consent: row?.policy_version ? { policy_version: row.policy_version, terms_accepted_at: row.terms_accepted_at, transfer_accepted_at: row.transfer_accepted_at } : null, withdrawal: row?.withdrawn_at ? { scope: row.scope, withdrawn_at: row.withdrawn_at, resumed_at: row.resumed_at || null } : null };
+}
+__name(privacyStatus, "privacyStatus");
+async function readPrivacyStatus(db, uid) {
+  const row = await db.prepare(`SELECT a.policy_version,a.terms_accepted_at,a.transfer_accepted_at,w.scope,w.withdrawn_at,w.resumed_at,p.mode,p.share_stats,p.stats_epoch
+ FROM Users u LEFT JOIN AccountConsents a ON a.user_id=u.id
+ LEFT JOIN AccountPrivacyWithdrawals w ON w.user_id=u.id LEFT JOIN AccountLearningPreferences p ON p.user_id=u.id WHERE u.id=?`).bind(uid).first();
+  return privacyStatus(row);
+}
+__name(readPrivacyStatus, "readPrivacyStatus");
+var exportSections = {
+  profile: ["Users", "id,username,email,email_verified,created_at", "id"],
+  consent: ["AccountConsents", "policy_version,terms_accepted_at,transfer_accepted_at", "user_id"],
+  withdrawal: ["AccountPrivacyWithdrawals", "scope,withdrawn_at,resumed_at", "user_id"],
+  progress: ["UserProgress", "brushed_ids,wrong_ids,mastered_ids,memorized_ids,favorite_ids,history,updated_at", "user_id"],
+  learning: ["LearningEvents", "subject,event_id,payload", "user_id"],
+  studyTime: ["StudyTimeDays", "day,payload", "user_id"],
+  siteSync: ["SiteSyncState", "payload,version,updated_at", "user_id"],
+  attempts: ["QuestionAttemptReceipts", "attempt_id,question_id,question_title,category,is_correct,answer_key", "user_id"],
+  comments: ["Comments", "id,question_id,content,created_at", "user_id"],
+  explanations: ["Explanations", "id,question_id,content,created_at", "user_id"],
+  commentLikes: ["CommentLikes", "comment_id,created_at", "user_id"],
+  explanationLikes: ["ExplanationLikes", "explanation_id,created_at", "user_id"],
+  preferences: ["AccountLearningPreferences", "mode,share_stats,updated_at", "user_id"],
+  presence: ["UserPresence", "last_seen", "user_id"],
+  bankContributions: ["BankContributions", "id,name,contributor,question_count,payload,status,pr_number,created_at,updated_at", "user_id"],
+  privateBankGrants: ["PrivateBankGrants", "bank_id,invite_id,granted_at,revoked_at", "user_id"],
+  corrections: ["QuestionCorrections", "id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at", "user_id"]
+};
+var accountExportSections = Object.keys(exportSections);
+var validConsent = /* @__PURE__ */ __name((b) => b?.policyVersion === POLICY_VERSION && b.consent === true && b.transferConsent === true, "validConsent");
+function consentStatement(db, username, email, code) {
+  return db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+    SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users
+    WHERE username=? AND lower(email)=lower(?) AND email_verified=0 AND verification_code=?
+    ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
+      terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION, username, email, code);
+}
+__name(consentStatement, "consentStatement");
+function registerAccountPrivacyRoutes(app2, { bcrypt, verifyLegacyPassword: verifyLegacyPassword2, invalidateRegisteredCount: invalidateRegisteredCount2 = /* @__PURE__ */ __name(() => {
+}, "invalidateRegisteredCount"), invalidateAuthState: invalidateAuthState2 = /* @__PURE__ */ __name(() => {
+}, "invalidateAuthState") }) {
+  const send6 = /* @__PURE__ */ __name((c, body2, status = 200) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(body2, status);
+  }, "send");
+  const id = /* @__PURE__ */ __name((c) => c.get("user")?.id, "id");
+  const validId = /* @__PURE__ */ __name((uid) => Number.isSafeInteger(uid) && uid > 0, "validId");
+  app2.get("/api/account/privacy", async (c) => {
+    if (!validId(id(c))) return send6(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    try {
+      return send6(c, await readPrivacyStatus(c.env.DB, id(c)));
+    } catch {
+      return send6(c, { error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u534F\u8BAE\u72B6\u6001" }, 503);
+    }
+  });
+  app2.post("/api/account/privacy", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send6(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send6(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.policyVersion !== POLICY_VERSION || !["local", "cloud"].includes(body2.mode) || typeof body2.shareStats !== "boolean") return send6(c, { error: "\u8BF7\u9009\u62E9\u5B66\u4E60\u6570\u636E\u4FDD\u5B58\u65B9\u5F0F\u53CA\u7EDF\u8BA1\u8D21\u732E\u8BBE\u7F6E" }, 400);
+    try {
+      const db = c.env.DB;
+      const previous = await readPrivacyStatus(db, uid);
+      if (!previous.accountAccepted && !validConsent(body2)) return send6(c, { error: "\u8BF7\u5148\u786E\u8BA4\u8D26\u53F7\u5FC5\u8981\u5904\u7406\u53CA\u5355\u72EC\u7684\u5883\u5916\u5904\u7406\u8BF4\u660E" }, 400);
+      const statements = [];
+      if (!previous.accountAccepted) statements.push(
+        db.prepare(`INSERT INTO AccountConsents(user_id,policy_version,terms_accepted_at,transfer_accepted_at)
+        SELECT id,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1
+        ON CONFLICT(user_id) DO UPDATE SET policy_version=excluded.policy_version,
+        terms_accepted_at=excluded.terms_accepted_at,transfer_accepted_at=excluded.transfer_accepted_at`).bind(POLICY_VERSION, uid),
+        db.prepare("UPDATE AccountPrivacyWithdrawals SET resumed_at=CURRENT_TIMESTAMP WHERE user_id=? AND resumed_at IS NULL").bind(uid)
+      );
+      statements.push(db.prepare(`INSERT INTO AccountLearningPreferences(user_id,mode,share_stats,stats_epoch,updated_at) SELECT id,?,?,?,CURRENT_TIMESTAMP FROM Users WHERE id=? AND email_verified=1 ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,share_stats=excluded.share_stats,stats_epoch=CASE WHEN AccountLearningPreferences.share_stats=1 AND excluded.share_stats=1 THEN AccountLearningPreferences.stats_epoch ELSE excluded.stats_epoch END,updated_at=excluded.updated_at`).bind(body2.mode, body2.shareStats ? 1 : 0, body2.shareStats ? crypto.randomUUID() : null, uid));
+      const index = statements.length - 1;
+      if (body2.mode === "local") statements.push(db.prepare("DELETE FROM UserPresence WHERE user_id=?").bind(uid));
+      const results = await db.batch(statements);
+      if (results[index].meta.changes !== 1) return send6(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728" }, 401);
+      invalidateAuthState2(uid);
+      return send6(c, { success: true, ...await readPrivacyStatus(db, uid) });
+    } catch {
+      return send6(c, { error: "\u4FDD\u5B58\u534F\u8BAE\u72B6\u6001\u5931\u8D25" }, 503);
+    }
+  });
+  app2.post("/api/account/privacy/withdraw", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send6(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send6(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.confirm !== true || !["all", "transfer"].includes(body2.scope)) return send6(c, { error: "\u8BF7\u786E\u8BA4\u64A4\u56DE\u8303\u56F4" }, 400);
+    try {
+      const db = c.env.DB;
+      const [result] = await db.batch([
+        db.prepare(`INSERT INTO AccountPrivacyWithdrawals(user_id,scope,withdrawn_at,resumed_at)
+          SELECT id,?,CURRENT_TIMESTAMP,NULL FROM Users WHERE id=? AND email_verified=1
+          ON CONFLICT(user_id) DO UPDATE SET
+            scope=CASE WHEN resumed_at IS NULL AND scope='all' THEN 'all' ELSE excluded.scope END,
+            withdrawn_at=CASE WHEN resumed_at IS NULL THEN withdrawn_at ELSE excluded.withdrawn_at END,resumed_at=NULL`).bind(body2.scope, uid),
+        db.prepare("DELETE FROM UserPresence WHERE user_id=?").bind(uid),
+        db.prepare("DELETE FROM AccountLearningPreferences WHERE user_id=?").bind(uid),
+        db.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid),
+        db.prepare("DELETE FROM BankContributionChunks WHERE contribution_id IN (SELECT id FROM BankContributions WHERE user_id=? AND status='cancelled')").bind(uid),
+        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
+      ]);
+      if (result.meta.changes !== 1) return send6(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728" }, 401);
+      invalidateAuthState2(uid);
+      return send6(c, { success: true, ...await readPrivacyStatus(db, uid) });
+    } catch {
+      return send6(c, { error: "\u64A4\u56DE\u672A\u786E\u8BA4\u6210\u529F\uFF0C\u8BF7\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.get("/api/account/export", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send6(c, { error: "\u8BF7\u5148\u767B\u5F55" }, 401);
+    const section = c.req.query("section");
+    if (!section) return send6(c, { sections: accountExportSections });
+    if (!Object.hasOwn(exportSections, section)) return send6(c, { error: "\u65E0\u6548\u5BFC\u51FA\u7C7B\u522B" }, 400);
+    const cursor = Number(c.req.query("cursor") || 0);
+    if (!Number.isSafeInteger(cursor) || cursor < 0) return send6(c, { error: "\u65E0\u6548\u6E38\u6807" }, 400);
+    const [table, cols, owner] = exportSections[section];
+    const pageSize = section === "bankContributions" ? 2 : 25;
+    try {
+      const result = await c.env.DB.prepare("SELECT rowid AS export_cursor," + cols + " FROM " + table + " WHERE " + owner + "=? AND rowid>? ORDER BY rowid LIMIT ?").bind(uid, cursor, pageSize).all();
+      const rows = result.results || [];
+      let items = rows.map(({ export_cursor, ...row }) => row);
+      if (section === "bankContributions" && rows.length) {
+        const chunkResults = await c.env.DB.batch(rows.map((row) => c.env.DB.prepare(
+          "SELECT chunk_index,question_count,payload,payload_bytes,sha256 FROM BankContributionChunks WHERE contribution_id=? ORDER BY chunk_index"
+        ).bind(row.id)));
+        items = items.map((row, index) => ({ ...row, chunks: chunkResults[index]?.results || [] }));
+      }
+      return send6(c, { section, items, nextCursor: rows.length === pageSize ? rows.at(-1).export_cursor : null });
+    } catch {
+      return send6(c, { error: "\u6570\u636E\u5BFC\u51FA\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5" }, 503);
+    }
+  });
+  app2.post("/api/account/delete", async (c) => {
+    const uid = id(c);
+    if (!validId(uid)) return send6(c, { error: "\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+    let body2;
+    try {
+      body2 = await c.req.json();
+    } catch {
+      return send6(c, { error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+    }
+    if (body2?.confirm !== true || typeof body2.password !== "string" || !body2.password || body2.password.length > 4096) return send6(c, { error: "\u8BF7\u786E\u8BA4\u6CE8\u9500\u5E76\u8F93\u5165\u5F53\u524D\u5BC6\u7801" }, 400);
+    const db = c.env.DB;
+    try {
+      const now = Date.now(), window = Math.floor(now / 9e5) * 9e5;
+      const rate = await db.prepare(`INSERT INTO AccountDeleteRate(user_id,window_start,attempts)
+        SELECT id,?,1 FROM Users WHERE id=? AND email_verified=1
+        ON CONFLICT(user_id) DO UPDATE SET attempts=CASE WHEN window_start<excluded.window_start THEN 1 ELSE attempts+1 END,
+          window_start=MAX(window_start,excluded.window_start) RETURNING attempts`).bind(window, uid).first();
+      if (!rate) return send6(c, { error: "\u8D26\u53F7\u4E0D\u5B58\u5728\u6216\u767B\u5F55\u5931\u6548" }, 401);
+      if (rate.attempts > 5) return send6(c, { error: "\u5C1D\u8BD5\u6B21\u6570\u8FC7\u591A\uFF0C\u8BF715\u5206\u949F\u540E\u91CD\u8BD5" }, 429);
+      const user = await db.prepare("SELECT id,password_hash,salt,is_legacy,token_version FROM Users WHERE id=? AND email_verified=1").bind(uid).first();
+      if (!user || Number(user.token_version || 0) !== Number(c.get("user")?.token_version || 0)) return send6(c, { error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548" }, 401);
+      const valid = user.is_legacy == 1 || user.salt && user.salt.length > 5 ? verifyLegacyPassword2(body2.password, user.salt, user.password_hash) : await bcrypt.compare(body2.password, user.password_hash);
+      if (!valid) return send6(c, { error: "\u5F53\u524D\u5BC6\u7801\u4E0D\u6B63\u786E" }, 403);
+      const result = await db.prepare("DELETE FROM Users WHERE id=? AND email_verified=1 AND password_hash=? AND token_version=?").bind(uid, user.password_hash, user.token_version || 0).run();
+      if (result.meta.changes !== 1) return send6(c, { error: "\u8D26\u53F7\u72B6\u6001\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u540E\u91CD\u8BD5" }, 409);
+      invalidateAuthState2(uid);
+      invalidateRegisteredCount2(db);
+      return send6(c, { success: true });
+    } catch (e) {
+      console.error("[Account deletion] operation failed");
+      return send6(c, { error: "\u6CE8\u9500\u672A\u786E\u8BA4\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8BD5\u6216\u8054\u7CFB\u7EF4\u62A4\u8005" }, 503);
+    }
+  });
+}
+__name(registerAccountPrivacyRoutes, "registerAccountPrivacyRoutes");
+
 // src/index.js
-var app = new Hono2();
+var app = new Hono3();
+var authStateCache = /* @__PURE__ */ new Map();
+var AUTH_STATE_CACHE_MS = 2e4;
+var AUTH_STATE_STALE_MS = 15 * 6e4;
+function cacheAuthState(uid, value) {
+  authStateCache.set(String(uid), value);
+  if (authStateCache.size > 2e3) authStateCache.delete(authStateCache.keys().next().value);
+}
+__name(cacheAuthState, "cacheAuthState");
 var getJwtSecret = /* @__PURE__ */ __name((env2) => {
   if (!env2?.JWT_SECRET) {
     throw new Error("\u672A\u914D\u7F6E JWT_SECRET \u73AF\u5883\u53D8\u91CF");
@@ -12968,8 +17799,8 @@ var allowedOrigins2 = /* @__PURE__ */ new Set([
 ]);
 function isLocalOrigin(origin) {
   try {
-    const url = new URL(origin);
-    return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    const url2 = new URL(origin);
+    return (url2.protocol === "http:" || url2.protocol === "https:") && (url2.hostname === "localhost" || url2.hostname === "127.0.0.1" || url2.hostname === "[::1]");
   } catch {
     return false;
   }
@@ -12981,37 +17812,57 @@ app.use("*", cors({
     if (allowedOrigins2.has(origin)) {
       return origin;
     }
-    if (isLocalOrigin(origin)) {
+    if (isLocalOrigin(origin) || isQbankPrPreviewOrigin(origin)) {
       return origin;
     }
     return "";
   }, "origin"),
   allowHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  exposeHeaders: ["Content-Length"],
+  exposeHeaders: ["Content-Length", "Retry-After"],
   maxAge: 86400,
   credentials: true
 }));
 app.use("/api/*", async (c, next) => {
-  const url = new URL(c.req.url);
-  const path = url.pathname;
+  const url2 = new URL(c.req.url);
+  const path = url2.pathname;
   const method = c.req.method;
   if (method === "OPTIONS") return c.text("", 204);
+  if (publicInteractionRetired(path)) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "\u516C\u5F00\u8BC4\u8BBA\u548C\u7528\u6237\u8D21\u732E\u89E3\u6790\u5DF2\u505C\u6B62" }, 410);
+  }
+  const guardState = await readResourceGuardState(c.env);
+  const guardDecision = resourceGuardDecision(path, method, guardState);
+  if (guardDecision?.blocked) {
+    const protectedResponse = resourceProtectionResponse(guardState);
+    c.header("Cache-Control", "no-store");
+    c.header("Retry-After", String(protectedResponse.retryAfter));
+    return c.json(protectedResponse.body, protectedResponse.status);
+  }
+  const rateScope = contributionRateScope(path, method);
+  if (rateScope) {
+    const limited = await checkContributionIp(c, rateScope);
+    if (limited) return limited;
+  }
   const publicPaths = [
     "/api/login",
     "/api/register",
     "/api/onlineCount",
     "/api/site-metrics/visit",
     "/api/site-metrics",
+    "/api/resource-status",
     "/api/verify-email",
     "/api/password-reset/request",
     "/api/password-reset/confirm",
     "/api/getWrongQuestionRanking",
     "/api/recoverOutageStats",
-    "/api/SystemConfig"
+    "/api/SystemConfig",
+    "/api/announcements",
+    "/api/correction-jobs",
+    "/api/bank-contribution-jobs"
   ];
-  const isPublicGet = method === "GET" && (path === "/api/comments" || path === "/api/explanations" || path.startsWith("/api/comments/") || path.startsWith("/api/explanations/") || path.startsWith("/api/thread/"));
-  if (publicPaths.includes(path) || isPublicGet) {
+  if (publicPaths.includes(path) || method === "GET" && (path === "/api/private-banks/catalog" || /^\/api\/private-banks\/[a-z0-9-]{1,48}\/trial$/.test(path))) {
     return await next();
   }
   const authHeader = c.req.header("Authorization");
@@ -13026,18 +17877,56 @@ app.use("/api/*", async (c, next) => {
     return c.json({ error: "\u670D\u52A1\u7AEF\u8BA4\u8BC1\u914D\u7F6E\u5F02\u5E38" }, 500);
   }
   const token = authHeader.split(" ")[1];
+  let payload;
   try {
-    const payload = await verify2(token, jwtSecret, "HS256");
-    const account = await c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(payload.id).first();
-    if (!account || Number(account.token_version || 0) !== Number(payload.token_version || 0)) {
-      return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
-    }
-    c.set("user", payload);
-    await next();
-  } catch (e) {
-    console.error(`[Auth Error] ${path}: ${e.message}`);
+    payload = await verify2(token, jwtSecret, "HS256");
+  } catch {
     return c.json({ error: "\u8EAB\u4EFD\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
   }
+  if (rateScope) {
+    const limited = await checkContributionUser(c, rateScope, payload.id);
+    if (limited) return limited;
+  }
+  const uid = payload.id, now = Date.now();
+  let authState = authStateCache.get(String(uid));
+  if (!authState || now - (authState.retryAt || authState.cachedAt) >= AUTH_STATE_CACHE_MS) {
+    try {
+      const [account, privacy] = await Promise.all([
+        c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(uid).first(),
+        readPrivacyStatus(c.env.DB, uid)
+      ]);
+      if (!account || Number(account.token_version || 0) !== Number(payload.token_version || 0)) {
+        authStateCache.delete(String(uid));
+        return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+      }
+      authState = { tokenVersion: Number(account.token_version || 0), privacy, cachedAt: now, retryAt: now };
+      cacheAuthState(uid, authState);
+    } catch {
+      if (!authState || now - authState.cachedAt >= AUTH_STATE_STALE_MS) {
+        return c.json({ error: "\u8EAB\u4EFD\u9A8C\u8BC1\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", code: "AUTH_BACKEND_UNAVAILABLE" }, 503);
+      }
+      authState = { ...authState, retryAt: now };
+      cacheAuthState(uid, authState);
+    }
+  }
+  if (!authState || Number(authState.tokenVersion) !== Number(payload.token_version || 0)) {
+    return c.json({ error: "\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 401);
+  }
+  c.set("user", payload);
+  if (!isAccountRightsPath(path)) {
+    const privacy = authState.privacy;
+    if (!privacy.accepted) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ error: "\u8BF7\u5148\u786E\u8BA4\u8D26\u53F7\u534F\u8BAE\u5E76\u9009\u62E9\u5B66\u4E60\u65B9\u5F0F", code: "PRIVACY_CONSENT_REQUIRED", privacy }, 403);
+    }
+    c.set("privacy", privacy);
+    const privateBankContentPath = path === "/api/private-banks" || path.startsWith("/api/private-banks/");
+    if (!privacy.cloudSync && !["/api/sync-all", "/api/batchRecord", "/api/question-corrections", "/api/question-corrections/cancel", "/api/bank-contributions", "/api/bank-contributions/append", "/api/bank-contributions/cancel"].includes(path) && !privateBankContentPath) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ error: "\u5F53\u524D\u4E3A\u672C\u5730\u5B66\u4E60\u6A21\u5F0F\uFF0C\u4E91\u540C\u6B65\u5DF2\u5173\u95ED", code: "CLOUD_SYNC_DISABLED", privacy }, 403);
+    }
+  }
+  await next();
 });
 function verifyLegacyPassword(plainPassword, salt, targetHash) {
   try {
@@ -13050,28 +17939,23 @@ function verifyLegacyPassword(plainPassword, salt, targetHash) {
       hash2.update(value);
       value = hash2.digest();
     }
-    return value.toString("base64") === targetHash;
+    const actual = value.toString("base64");
+    if (typeof targetHash !== "string" || actual.length !== targetHash.length) return false;
+    return timingSafeEqual(Buffer.from(actual, "utf8"), Buffer.from(targetHash, "utf8"));
   } catch (e) {
     return false;
   }
 }
 __name(verifyLegacyPassword, "verifyLegacyPassword");
 function generateCode() {
-  return Math.floor(1e5 + Math.random() * 9e5).toString();
+  const sample = new Uint32Array(1);
+  const ceiling = Math.floor(4294967296 / 1e6) * 1e6;
+  do {
+    crypto.getRandomValues(sample);
+  } while (sample[0] >= ceiling);
+  return String(sample[0] % 1e6).padStart(6, "0");
 }
 __name(generateCode, "generateCode");
-async function getOptionalUserId(c) {
-  const authHeader = c.req.header("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  try {
-    const payload = await verify2(authHeader.split(" ")[1], getJwtSecret(c.env), "HS256");
-    const account = await c.env.DB.prepare("SELECT token_version FROM Users WHERE id=? AND email_verified=1").bind(payload.id).first();
-    return account && Number(account.token_version || 0) === Number(payload.token_version || 0) ? payload.id : null;
-  } catch {
-    return null;
-  }
-}
-__name(getOptionalUserId, "getOptionalUserId");
 function safeParseJsonArray(raw2) {
   try {
     const parsed = JSON.parse(raw2 || "[]");
@@ -13093,50 +17977,31 @@ function formatProgressRow(row) {
   };
 }
 __name(formatProgressRow, "formatProgressRow");
-var toStatsKey = /* @__PURE__ */ __name((raw2) => {
-  const s = String(raw2 ?? "").replace(/["\\]/g, "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
-  return s || "Unknown";
-}, "toStatsKey");
-function buildStatsStatements(db, results) {
-  if (!Array.isArray(results) || results.length === 0) return [];
-  const stmt = db.prepare(`
-    INSERT INTO QuestionStats (question_id, question_title, category, error_count, total_attempts, option_stats)
-    VALUES (?, ?, ?, ?, 1, json_object(?, 1))
-      ON CONFLICT(question_id) DO UPDATE SET
-      error_count = error_count + excluded.error_count,
-      total_attempts = total_attempts + 1,
-      option_stats = CASE
-        WHEN excluded.error_count > 0 AND ? IS NOT NULL THEN
-          json_set(COALESCE(option_stats, '{}'), '$."' || ? || '"', COALESCE(json_extract(option_stats, '$."' || ? || '"'), 0) + 1)
-        ELSE option_stats END
-  `);
-  return results.filter((item) => item && item.questionId).slice(0, 100).map((item) => {
-    const isErr = item.isCorrect ? 0 : 1;
-    const key = toStatsKey(item.userAnswer);
-    return stmt.bind(
-      item.questionId,
-      item.questionTitle || "",
-      item.category || "",
-      isErr,
-      key,
-      key,
-      key,
-      key
-    );
-  });
-}
-__name(buildStatsStatements, "buildStatsStatements");
 app.post("/api/sync-all", async (c) => {
+  let body2;
+  try {
+    body2 = await c.req.json();
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
   try {
     const user = c.get("user");
-    const {
+    let {
       progress = null,
       progressOps = null,
       heartbeat = true,
       stats = null,
       pullProgress = false,
       checkVersion = false
-    } = await c.req.json();
+    } = body2 || {};
+    const privacy = c.get("privacy");
+    const guardState = await readResourceGuardState(c.env);
+    if (guardState.level >= 1) {
+      heartbeat = false;
+      stats = null;
+      checkVersion = false;
+    }
+    if (!privacy.cloudSync && (progress !== null || progressOps !== null || pullProgress || heartbeat !== false)) return c.json({ error: "\u4E91\u540C\u6B65\u5DF2\u5173\u95ED\uFF0C\u8BF7\u66F4\u65B0\u5BA2\u6237\u7AEF", code: "CLOUD_SYNC_DISABLED", privacy }, 403);
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const writeTasks = [];
     let mergedProgress = null, validatedOps = null;
@@ -13150,8 +18015,8 @@ app.post("/api/sync-all", async (c) => {
     } else if (progress) {
       mergedProgress = await mergeUserProgress(c.env.DB, user.id, { legacy: progress });
     }
-    const attemptStats = prepareAttemptStats(c.env.DB, user.id, stats);
-    const statsStatements = [...attemptStats.statements, ...buildStatsStatements(c.env.DB, attemptStats.legacy)];
+    const attemptStats = prepareAnonymousStats(c.env.DB, stats, privacy.shareStats, privacy.statsEpoch);
+    const statsStatements = attemptStats.statements;
     if (statsStatements.length > 0) {
       writeTasks.push(...statsStatements);
     }
@@ -13161,24 +18026,20 @@ app.post("/api/sync-all", async (c) => {
       ).bind(user.id, now, now));
     }
     if (writeTasks.length > 0) await c.env.DB.batch(writeTasks);
-    const threshold = new Date(Date.now() - 180 * 1e3).toISOString();
-    const readTasks = [
-      c.env.DB.prepare("SELECT count(*) as count FROM UserPresence WHERE last_seen > ?").bind(threshold)
-    ];
+    const readTasks = [];
     if (pullProgress && mergedProgress === null) {
       readTasks.push(c.env.DB.prepare("SELECT * FROM UserProgress WHERE user_id = ?").bind(user.id));
     }
     if (checkVersion) {
       readTasks.push(c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'"));
     }
-    const readResults = await c.env.DB.batch(readTasks);
+    const readResults = readTasks.length ? await c.env.DB.batch(readTasks) : [];
     let idx = 0;
-    const onlineRow = readResults[idx++]?.results?.[0];
-    const responsePayload = {
-      success: true,
-      onlineCount: onlineRow?.count || 0,
-      statsAck: attemptStats.ack
-    };
+    const responsePayload = { success: true, statsAck: attemptStats.ack };
+    responsePayload.resourceStatus = guardState;
+    if (guardState.level < 1) {
+      responsePayload.onlineCount = await readOnlineCount(c.env.DB);
+    }
     if (mergedProgress !== null) responsePayload.progress = mergedProgress;
     if (validatedOps !== null) {
       responsePayload.progressProtocol = 2;
@@ -13195,101 +18056,93 @@ app.post("/api/sync-all", async (c) => {
     c.header("Cache-Control", "no-store");
     return c.json(responsePayload);
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error("[SyncAll Error]", e?.message || e);
+    return c.json({ error: "\u540C\u6B65\u670D\u52A1\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
-app.get("/api/thread/:questionId", async (c) => {
-  const questionId = c.req.param("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  try {
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-      `).bind(currentUserId, questionId),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id = ? ORDER BY e.votes DESC
-      `).bind(currentUserId, questionId)
-    ]);
-    return c.json({
-      comments: commentsRes.results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })),
-      explanations: explanationsRes.results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id }))
-    });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
+app.get("/api/resource-status", async (c) => {
+  const state = await readResourceGuardState(c.env);
+  c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=30");
+  return c.json({ success: true, ...state });
 });
 app.get("/api/SystemConfig", async (c) => {
   const key = c.req.query("key");
-  const data = await c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = ?").bind(key).first();
-  c.header("Cache-Control", "public, max-age=300");
-  return c.json({ success: true, ...data });
+  if (key !== "app_version") return c.json({ error: "\u65E0\u6548\u914D\u7F6E\u9879" }, 400);
+  try {
+    const data = await c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = ?").bind(key).first();
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json({ success: true, ...data || {} });
+  } catch (e) {
+    console.error("[SystemConfig Error]", e?.message || e);
+    return c.json({ error: "\u914D\u7F6E\u670D\u52A1\u6682\u4E0D\u53EF\u7528" }, 503);
+  }
 });
 app.post("/api/batchRecord", async (c) => {
+  let results;
   try {
-    const { results } = await c.req.json();
-    const attemptStats = prepareAttemptStats(c.env.DB, c.get("user").id, results);
-    const batch = [...attemptStats.statements, ...buildStatsStatements(c.env.DB, attemptStats.legacy)];
+    ({ results } = await c.req.json());
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
+  try {
+    const attemptStats = prepareAnonymousStats(c.env.DB, results, c.get("privacy").shareStats, c.get("privacy").statsEpoch);
+    const batch = attemptStats.statements;
     if (batch.length) await c.env.DB.batch(batch);
     return c.json({ success: true, statsAck: attemptStats.ack });
   } catch (e) {
-    console.error("[BatchRecord Error]", e.message);
-    return c.json({ error: e.message }, 500);
+    console.error("[BatchRecord Error]", e?.message || e);
+    return c.json({ error: "\u7EDF\u8BA1\u4E0A\u62A5\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
 app.post("/api/register", async (c) => {
+  let body2;
   try {
-    const { username, password, email } = await c.req.json();
+    body2 = await c.req.json();
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
+  try {
+    const { username, password, email, policyVersion, consent, transferConsent } = body2 || {};
+    if (!validConsent({ policyVersion, consent, transferConsent })) return c.json({ error: "\u8BF7\u9605\u8BFB\u5E76\u540C\u610F\u5F53\u524D\u9690\u79C1\u653F\u7B56\u3001\u670D\u52A1\u6761\u6B3E\u53CA\u5355\u72EC\u7684\u5883\u5916\u5904\u7406\u8BF4\u660E" }, 400);
     const cleanUsername = String(username || "").trim();
     const cleanEmail = String(email || "").trim();
     const rawPassword = String(password || "");
     if (cleanUsername.length < 2 || cleanUsername.length > 32) {
       return c.json({ error: "\u7528\u6237\u540D\u957F\u5EA6\u9700\u5728 2 \u5230 32 \u4E2A\u5B57\u7B26\u4E4B\u95F4" }, 400);
     }
-    if (rawPassword.length < 6) {
-      return c.json({ error: "\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u4E3A 6 \u4F4D" }, 400);
+    if (rawPassword.length < 6 || rawPassword.length > 128) {
+      return c.json({ error: "\u5BC6\u7801\u957F\u5EA6\u9700\u5728 6 \u5230 128 \u4F4D\u4E4B\u95F4" }, 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return c.json({ error: "\u8BF7\u8F93\u5165\u6709\u6548\u7684\u7535\u5B50\u90AE\u7BB1" }, 400);
     }
-    const exist = await c.env.DB.prepare("SELECT id, email_verified, code_expires_at FROM Users WHERE username = ? OR email = ?").bind(cleanUsername, cleanEmail).first();
+    const matches = await c.env.DB.prepare("SELECT id, username, email, email_verified, code_expires_at FROM Users WHERE username = ? OR lower(email) = lower(?)").bind(cleanUsername, cleanEmail).all();
+    if (matches.results.length > 1) return c.json({ error: "\u7528\u6237\u540D\u6216\u90AE\u7BB1\u5DF2\u88AB\u4F7F\u7528" }, 400);
+    const exist = matches.results[0];
+    if (exist) {
+      if (exist.email_verified === 1 || exist.username !== cleanUsername || String(exist.email).toLowerCase() !== cleanEmail.toLowerCase()) return c.json({ error: "\u7528\u6237\u540D\u6216\u90AE\u7BB1\u5DF2\u88AB\u4F7F\u7528" }, 400);
+      if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1e3) {
+        return c.json({ error: "\u9A8C\u8BC1\u7801\u53D1\u9001\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7 1 \u5206\u949F\u540E\u518D\u8BD5" }, 429);
+      }
+    }
     const code = generateCode();
     const expiresAt = Date.now() + 15 * 60 * 1e3;
     const passwordHash = await bcryptjs_default.hash(rawPassword, 10);
     if (exist) {
-      if (exist.email_verified === 1) return c.json({ error: "\u8BE5\u7528\u6237\u5DF2\u6FC0\u6D3B" }, 400);
-      if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1e3) {
-        return c.json({ error: "\u9A8C\u8BC1\u7801\u53D1\u9001\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7 1 \u5206\u949F\u540E\u518D\u8BD5" }, 429);
-      }
-      await c.env.DB.prepare("UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ?").bind(passwordHash, code, expiresAt, exist.id).run();
+      const saved = await c.env.DB.batch([
+        c.env.DB.prepare("UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0").bind(passwordHash, code, expiresAt, exist.id),
+        consentStatement(c.env.DB, cleanUsername, cleanEmail, code)
+      ]);
+      if (saved[0]?.meta?.changes !== 1) return c.json({ error: "\u8D26\u53F7\u72B6\u6001\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" }, 409);
     } else {
-      await c.env.DB.prepare("INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)").bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt).run();
+      await c.env.DB.batch([
+        c.env.DB.prepare("INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)").bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt),
+        consentStatement(c.env.DB, cleanUsername, cleanEmail, code)
+      ]);
     }
-    const rawApiKey = c.env.RESEND_API_KEY;
-    if (!rawApiKey) {
-      console.error("[Email Error] \u7F3A\u5931 RESEND_API_KEY \u73AF\u5883\u53D8\u91CF");
-      return c.json({ error: "\u540E\u7AEF\u672A\u914D\u7F6E\u90AE\u4EF6\u670D\u52A1\u5BC6\u94A5" }, 500);
-    }
-    const apiKey = rawApiKey.trim();
-    if (!apiKey.startsWith("re_")) {
-      console.error(`[Email Error] API Key \u683C\u5F0F\u4E0D\u6B63\u786E\u3002\u5F53\u524D Key \u524D\u7F00: ${apiKey.substring(0, 3)}...`);
-      return c.json({ error: "\u90AE\u4EF6\u670D\u52A1\u914D\u7F6E\u9519\u8BEF (Invalid Key Format)" }, 500);
-    }
-    const resend = new Resend(apiKey);
-    const fromEmail = c.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
-    console.log(`[Email Debug] \u5C1D\u8BD5\u53D1\u9001\u9A8C\u8BC1\u7801\u81F3: ${cleanEmail} (\u4F7F\u7528 Key: ${apiKey.substring(0, 7)}***)`);
+    console.log("[Email] Registration verification requested");
     try {
-      const result = await resend.emails.send({
-        from: fromEmail,
+      const result = await sendVerificationMail(c.env, {
         to: cleanEmail,
         subject: "\u3010J's \u901A\u884C\u8BC1\u3011\u6CE8\u518C\u9A8C\u8BC1\u7801",
         html: `
@@ -13300,14 +18153,14 @@ app.post("/api/register", async (c) => {
           </div>
         `
       });
-      if (result.error) {
-        console.error("[Resend API Error]", result.error);
-        return c.json({ error: `\u90AE\u4EF6\u670D\u52A1\u8FD4\u56DE\u9519\u8BEF: ${result.error.message}` }, 500);
+      if (result?.error || !result?.data?.id) {
+        console.error("[Resend] Registration delivery failed");
+        return c.json({ error: "\u90AE\u4EF6\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 500);
       }
       console.log("[Resend Success] \u90AE\u4EF6\u5DF2\u5165\u961F:", result.data.id);
     } catch (mailErr) {
-      console.error("[Resend Runtime Exception]", mailErr.message);
-      return c.json({ error: "\u65E0\u6CD5\u8FDE\u63A5\u90AE\u4EF6\u670D\u52A1: " + mailErr.message }, 500);
+      console.error("[Resend] Registration delivery exception");
+      return c.json({ error: "\u65E0\u6CD5\u8FDE\u63A5\u90AE\u4EF6\u670D\u52A1\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" }, 500);
     }
     return c.json({ success: true, message: "\u9A8C\u8BC1\u7801\u5DF2\u53D1\u9001" });
   } catch (e) {
@@ -13316,246 +18169,132 @@ app.post("/api/register", async (c) => {
   }
 });
 app.post("/api/verify-email", async (c) => {
+  let body2;
   try {
-    const { email, code } = await c.req.json();
-    const user = await c.env.DB.prepare("SELECT * FROM Users WHERE email = ?").bind(email).first();
+    body2 = await c.req.json();
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
+  try {
+    const { email, code } = body2 || {};
+    if (typeof email !== "string" || typeof code !== "string" || !/^\d{6}$/.test(code)) return c.json({ error: "\u8BF7\u8F93\u5165\u6709\u6548\u90AE\u7BB1\u548C\u516D\u4F4D\u9A8C\u8BC1\u7801" }, 400);
+    const users = await c.env.DB.prepare("SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2").bind(email.trim()).all();
+    const user = users.results.length === 1 ? users.results[0] : null;
     if (!user) return c.json({ error: "\u7528\u6237\u4E0D\u5B58\u5728" }, 404);
     if (user.verification_code !== code) return c.json({ error: "\u9A8C\u8BC1\u7801\u9519\u8BEF" }, 400);
     if (Date.now() > user.code_expires_at) return c.json({ error: "\u9A8C\u8BC1\u7801\u5DF2\u8FC7\u671F" }, 400);
-    await c.env.DB.prepare(
-      "UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ?"
-    ).bind(user.id).run();
+    const agreed = await c.env.DB.prepare("SELECT policy_version FROM AccountConsents WHERE user_id=?").bind(user.id).first();
+    if (agreed?.policy_version !== POLICY_VERSION) return c.json({ error: "\u8BF7\u8FD4\u56DE\u6CE8\u518C\u9875\u540C\u610F\u6700\u65B0\u534F\u8BAE\u5E76\u91CD\u65B0\u53D1\u9001\u9A8C\u8BC1\u7801" }, 400);
+    const verified = await c.env.DB.prepare(
+      "UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ? AND email_verified=0 AND verification_code=? AND code_expires_at>?"
+    ).bind(user.id, code, Date.now()).run();
+    if (verified.meta.changes !== 1) return c.json({ error: "\u9A8C\u8BC1\u7801\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u7533\u8BF7" }, 400);
     invalidateRegisteredCount(c.env.DB);
     return c.json({ success: true, message: "\u8D26\u53F7\u5DF2\u6FC0\u6D3B" });
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error("[VerifyEmail Error]", e?.message || e);
+    return c.json({ error: "\u9A8C\u8BC1\u670D\u52A1\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
 app.post("/api/login", async (c) => {
+  let body2;
   try {
-    const { username, password } = await c.req.json();
-    const user = await c.env.DB.prepare("SELECT * FROM Users WHERE username = ?").bind(username).first();
-    if (!user) return c.json({ error: "\u7528\u6237\u4E0D\u5B58\u5728" }, 401);
-    const dbPassword = user.password_hash || user.password;
-    let isValid = false;
-    if (user.is_legacy == 1 || user.salt && user.salt.length > 5) {
-      isValid = verifyLegacyPassword(password, user.salt, dbPassword);
-      if (isValid) {
-        const newHash = await bcryptjs_default.hash(password, 10);
-        await c.env.DB.prepare("UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?").bind(newHash, user.id).run();
-      }
-    } else {
-      isValid = await bcryptjs_default.compare(password, dbPassword);
+    body2 = await c.req.json();
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
+  try {
+    const { username, password } = body2 || {};
+    if (typeof password !== "string" || password.length > 128) {
+      return c.json({ error: "\u7528\u6237\u540D\u3001\u90AE\u7BB1\u6216\u5BC6\u7801\u683C\u5F0F\u65E0\u6548" }, 400);
     }
-    if (!isValid) return c.json({ error: "\u5BC6\u7801\u9519\u8BEF" }, 401);
+    const isLegacy = /* @__PURE__ */ __name((user2) => user2.is_legacy == 1 || user2.salt && user2.salt.length > 5, "isLegacy");
+    const user = await authenticateLoginIdentifier(c.env.DB, username, password, async (candidate, secret) => {
+      const hash2 = candidate.password_hash || candidate.password;
+      if (!hash2) return false;
+      return isLegacy(candidate) ? verifyLegacyPassword(secret, candidate.salt, hash2) : bcryptjs_default.compare(secret, hash2);
+    });
+    if (!user) return c.json({ error: "\u7528\u6237\u540D\u3001\u90AE\u7BB1\u6216\u5BC6\u7801\u9519\u8BEF" }, 401);
     if (user.email_verified === 0) return c.json({ error: "\u8BF7\u5148\u5B8C\u6210\u90AE\u7BB1\u9A8C\u8BC1", needVerify: true }, 403);
+    const guardState = await readResourceGuardState(c.env);
+    if (isLegacy(user) && guardState.level < 1) {
+      const newHash = await bcryptjs_default.hash(password, 10);
+      await c.env.DB.prepare("UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?").bind(newHash, user.id).run();
+    }
     const token = await sign2({
       id: user.id,
       username: user.username,
       token_version: Number(user.token_version || 0),
       exp: Math.floor(Date.now() / 1e3) + 60 * 60 * 24 * 30
     }, getJwtSecret(c.env), "HS256");
+    const privacy = await readPrivacyStatus(c.env.DB, user.id);
+    if (guardState.level >= 1 || !privacy.accepted || !privacy.cloudSync) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ success: true, token, user: { id: user.id, username: user.username, email: user.email }, privacy, initialProgress: null, resourceStatus: guardState });
+    }
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const threshold = new Date(Date.now() - 180 * 1e3).toISOString();
-    const [, progressRes, onlineRes, versionRes] = await c.env.DB.batch([
+    const [, progressRes, versionRes] = await c.env.DB.batch([
       c.env.DB.prepare("INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?").bind(user.id, now, now),
       c.env.DB.prepare("SELECT * FROM UserProgress WHERE user_id = ?").bind(user.id),
-      c.env.DB.prepare("SELECT count(*) as count FROM UserPresence WHERE last_seen > ?").bind(threshold),
       c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'")
     ]);
     const progress = progressRes?.results?.[0];
-    const onlineRow = onlineRes?.results?.[0];
+    const onlineCount = await readOnlineCount(c.env.DB);
     const versionRow = versionRes?.results?.[0];
     return c.json({
       success: true,
       token,
       user: { id: user.id, username: user.username, email: user.email },
+      privacy,
       initialProgress: formatProgressRow(progress),
-      onlineCount: onlineRow?.count || 0,
-      appVersion: versionRow ? { success: true, ...versionRow } : null
+      onlineCount,
+      appVersion: versionRow ? { success: true, ...versionRow } : null,
+      resourceStatus: guardState
     });
-  } catch (e) {
-    return c.json({ error: "\u767B\u5F55\u5F02\u5E38: " + e.message }, 500);
+  } catch {
+    return c.json({ error: "\u767B\u5F55\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", code: "AUTH_BACKEND_UNAVAILABLE" }, 503);
   }
-});
-app.get("/api/comments", async (c) => {
-  const questionId = c.req.query("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  const { results } = await c.env.DB.prepare(`
-    SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-           (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Comments c
-           LEFT JOIN Users u ON c.user_id = u.id
-           LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-    WHERE c.question_id = ? ORDER BY c.created_at DESC LIMIT 50
-  `).bind(currentUserId, questionId).all();
-  return c.json(results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-app.post("/api/comments", async (c) => {
-  const user = c.get("user");
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: "\u7F3A\u5C11\u9898\u76EE ID" }, 400);
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const inserted = await c.env.DB.prepare(
-    "INSERT INTO Comments (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, likes, created_at"
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    comment: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-app.put("/api/comments/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const res = await c.env.DB.prepare("UPDATE Comments SET content = ? WHERE id = ? AND user_id = ?").bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u66F4\u65B0\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u8BC4\u8BBA\u4E0D\u5B58\u5728" }, 403);
-});
-app.post("/api/comments/:id/like", async (c) => {
-  try {
-    const user = c.get("user");
-    const commentId = c.req.param("id");
-    const liked = await c.env.DB.prepare("SELECT 1 FROM CommentLikes WHERE user_id = ? AND comment_id = ?").bind(user.id, commentId).first();
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare("DELETE FROM CommentLikes WHERE user_id = ? AND comment_id = ?").bind(user.id, commentId),
-        c.env.DB.prepare("UPDATE Comments SET likes = MAX(0, likes - 1) WHERE id = ?").bind(commentId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare("INSERT INTO CommentLikes (user_id, comment_id) VALUES (?, ?)").bind(user.id, commentId),
-        c.env.DB.prepare("UPDATE Comments SET likes = likes + 1 WHERE id = ?").bind(commentId)
-      ]);
-    }
-    const updated = await c.env.DB.prepare("SELECT likes FROM Comments WHERE id = ?").bind(commentId).first();
-    return c.json({ liked: !liked, likes: updated?.likes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-app.delete("/api/comments/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare("DELETE FROM Comments WHERE id = ? AND user_id = ?").bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u5220\u9664\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u8BC4\u8BBA\u4E0D\u5B58\u5728" }, 403);
-});
-app.get("/api/explanations", async (c) => {
-  const questionId = c.req.query("questionId");
-  const currentUserId = await getOptionalUserId(c);
-  const { results } = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-           (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-           LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-    WHERE e.question_id = ? ORDER BY e.votes DESC
-  `).bind(currentUserId, questionId).all();
-  return c.json(results.map((r) => ({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id })));
-});
-app.get("/api/explanations/:id", async (c) => {
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare(`
-    SELECT e.*, COALESCE(u.username, '\u533F\u540D\u7528\u6237') as author
-    FROM Explanations e
-           LEFT JOIN Users u ON e.user_id = u.id
-    WHERE e.id = ?
-  `).bind(id).first();
-  if (!res) return c.json({ error: "\u89E3\u6790\u4E0D\u5B58\u5728" }, 404);
-  return c.json({ ...res, authorId: res.user_id });
-});
-app.post("/api/explanations", async (c) => {
-  const user = c.get("user");
-  const { questionId, content } = await c.req.json();
-  if (!questionId) return c.json({ error: "\u7F3A\u5C11\u9898\u76EE ID" }, 400);
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const inserted = await c.env.DB.prepare(
-    "INSERT INTO Explanations (question_id, user_id, content) VALUES (?, ?, ?) RETURNING id, question_id, user_id, content, votes, created_at"
-  ).bind(questionId, user.id, content.trim()).first();
-  return c.json({
-    success: true,
-    explanation: inserted ? {
-      ...inserted,
-      author: user.username,
-      authorId: user.id,
-      createdAt: inserted.created_at,
-      liked: false
-    } : null
-  });
-});
-app.put("/api/explanations/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const { content } = await c.req.json();
-  if (!content?.trim()) return c.json({ error: "\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A" }, 400);
-  const res = await c.env.DB.prepare("UPDATE Explanations SET content = ? WHERE id = ? AND user_id = ?").bind(content, id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u66F4\u65B0\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u89E3\u6790\u4E0D\u5B58\u5728" }, 403);
-});
-app.post("/api/explanations/:id/vote", async (c) => {
-  try {
-    const user = c.get("user");
-    const expId = c.req.param("id");
-    const liked = await c.env.DB.prepare("SELECT 1 FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?").bind(user.id, expId).first();
-    if (liked) {
-      await c.env.DB.batch([
-        c.env.DB.prepare("DELETE FROM ExplanationLikes WHERE user_id = ? AND explanation_id = ?").bind(user.id, expId),
-        c.env.DB.prepare("UPDATE Explanations SET votes = MAX(0, votes - 1) WHERE id = ?").bind(expId)
-      ]);
-    } else {
-      await c.env.DB.batch([
-        c.env.DB.prepare("INSERT INTO ExplanationLikes (user_id, explanation_id) VALUES (?, ?)").bind(user.id, expId),
-        c.env.DB.prepare("UPDATE Explanations SET votes = votes + 1 WHERE id = ?").bind(expId)
-      ]);
-    }
-    const updated = await c.env.DB.prepare("SELECT votes FROM Explanations WHERE id = ?").bind(expId).first();
-    return c.json({ liked: !liked, votes: updated?.votes ?? 0 });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
-  }
-});
-app.delete("/api/explanations/:id", async (c) => {
-  const user = c.get("user");
-  const id = c.req.param("id");
-  const res = await c.env.DB.prepare("DELETE FROM Explanations WHERE id = ? AND user_id = ?").bind(id, user.id).run();
-  if (res.meta.changes > 0) return c.json({ success: true });
-  return c.json({ error: "\u5220\u9664\u5931\u8D25\uFF0C\u65E0\u6743\u64CD\u4F5C\u6216\u89E3\u6790\u4E0D\u5B58\u5728" }, 403);
 });
 app.get("/api/user/comments", async (c) => {
-  const user = c.get("user");
-  const { results } = await c.env.DB.prepare(`
-    SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
-  `).bind(user.id).all();
-  return c.json(results.map((r) => ({
-    id: r.id,
-    questionId: r.question_id,
-    content: r.content,
-    likes: r.likes,
-    createdAt: r.created_at
-  })));
+  c.header("Cache-Control", "no-store");
+  try {
+    const user = c.get("user");
+    const { results } = await c.env.DB.prepare(`
+      SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
+    `).bind(user.id).all();
+    return c.json(results.map((r) => ({
+      id: r.id,
+      questionId: r.question_id,
+      content: r.content,
+      likes: r.likes,
+      createdAt: r.created_at
+    })));
+  } catch (e) {
+    console.error("[UserComments Error]", e?.message || e);
+    return c.json({ error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u8BC4\u8BBA" }, 503);
+  }
 });
 app.get("/api/user/explanations", async (c) => {
-  const user = c.get("user");
-  const { results } = await c.env.DB.prepare(`
-    SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
-  `).bind(user.id).all();
-  return c.json(results.map((r) => ({
-    id: r.id,
-    questionId: r.question_id,
-    content: r.content,
-    votes: r.votes,
-    createdAt: r.created_at
-  })));
+  c.header("Cache-Control", "no-store");
+  try {
+    const user = c.get("user");
+    const { results } = await c.env.DB.prepare(`
+      SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
+    `).bind(user.id).all();
+    return c.json(results.map((r) => ({
+      id: r.id,
+      questionId: r.question_id,
+      content: r.content,
+      votes: r.votes,
+      createdAt: r.created_at
+    })));
+  } catch (e) {
+    console.error("[UserExplanations Error]", e?.message || e);
+    return c.json({ error: "\u6682\u65F6\u65E0\u6CD5\u8BFB\u53D6\u89E3\u6790" }, 503);
+  }
 });
 app.get("/api/user/report-bundle", async (c) => {
+  c.header("Cache-Control", "no-store");
   try {
     const user = c.get("user");
     const [progressRes, commentsRes, explanationsRes] = await c.env.DB.batch([
@@ -13582,14 +18321,24 @@ app.get("/api/user/report-bundle", async (c) => {
       }))
     });
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error("[ReportBundle Error]", e?.message || e);
+    return c.json({ error: "\u4E2A\u4EBA\u62A5\u544A\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
+var parseOptionStats = /* @__PURE__ */ __name((raw2) => {
+  try {
+    return raw2 ? JSON.parse(raw2) : {};
+  } catch {
+    return {};
+  }
+}, "parseOptionStats");
 app.get("/api/getWrongQuestionRanking", async (c) => {
   try {
-    const limit = parseInt(c.req.query("limit") || "20");
+    const rawLimit = Number.parseInt(c.req.query("limit") || "20", 10);
+    const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 20;
     const subject = c.req.query("subject");
-    let querySql = "SELECT * FROM QuestionStats WHERE error_count > 0";
+    const baseSql = "SELECT * FROM QuestionStats WHERE error_count > 0 AND question_id NOT LIKE 'CQL-XINGCE-2026-SPRING-%' AND question_id NOT LIKE 'PRV-%'";
+    let querySql = baseSql;
     let params = [];
     if (subject === "maogai") {
       querySql += " AND question_id LIKE 'MG-%'";
@@ -13597,29 +18346,33 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
       querySql += " AND question_id LIKE 'HGD-MG-%'";
     } else if (subject === "english-culture") {
       querySql += " AND question_id LIKE 'ENG-CUL-%'";
+    } else if (subject === "microfilm") {
+      querySql += " AND question_id LIKE 'MICROFILM-%'";
     } else if (subject === "cultural-relics") {
       querySql += " AND question_id LIKE 'RELICS-%'";
+    } else if (["hgdmy-sizheng", "hgdmy-mayuan", "hgdmy-jingang", "hgdmy-xigai", "hgdmy-xingce", "hgdmy-gongtongti"].includes(subject)) {
+      querySql += " AND question_id LIKE ?";
+      params.push("HGD-" + subject.slice(6).toUpperCase() + "-%");
+    } else if (["cql-xingce-2026-spring", "cql-hanzi", "cql-career", "cql-sociology"].includes(subject)) {
+      querySql += " AND question_id LIKE ?";
+      params.push("CQL-" + subject.slice(4).toUpperCase() + "-%");
+    } else if (typeof subject === "string" && subject.startsWith("community-")) {
+      if (!await registeredCommunitySubject(subject)) return c.json({ success: true, ranking: [] });
+      querySql += " AND question_id LIKE ?";
+      params.push("COMM-" + subject.slice(10) + "-Q%");
     } else if (subject === "innovation") {
-      querySql += " AND question_id NOT LIKE 'MG-%' AND question_id NOT LIKE 'HGD-MG-%' AND question_id NOT LIKE 'ENG-CUL-%' AND question_id NOT LIKE 'RELICS-%'";
+      querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
+    }
+    if (isContributionTarget(subject)) {
+      const filter = querySql.slice(baseSql.length).replace(/^ AND /, "");
+      if (filter) {
+        querySql = baseSql + " AND ((" + filter + ") OR question_id GLOB ?)";
+        params.push("SUP-" + subject + "-*-Q[0-9]*");
+      }
     }
     querySql += " ORDER BY error_count DESC LIMIT ?";
     params.push(limit);
     const { results } = await c.env.DB.prepare(querySql).bind(...params).all();
-    const counts = /* @__PURE__ */ new Map();
-    let countsAvailable = true;
-    if (results.length) {
-      const ids = results.map((x) => x.question_id);
-      try {
-        for (let i = 0; i < ids.length; i += 90) {
-          const chunk = ids.slice(i, i + 90);
-          const res = await c.env.DB.prepare("SELECT question_id,COUNT(DISTINCT user_id) AS wrong_users FROM QuestionAttemptReceipts WHERE is_correct=0 AND question_id IN (" + chunk.map(() => "?").join(",") + ") GROUP BY question_id").bind(...chunk).all();
-          for (const row of res.results || []) counts.set(row.question_id, row.wrong_users);
-        }
-      } catch (e) {
-        countsAvailable = false;
-        console.warn("\u65B0\u7248\u51FA\u9519\u4EBA\u6570\u5C1A\u4E0D\u53EF\u7528", e);
-      }
-    }
     c.header("Cache-Control", "public, max-age=300");
     return c.json({
       success: true,
@@ -13629,103 +18382,97 @@ app.get("/api/getWrongQuestionRanking", async (c) => {
         questionTitle: item.question_title,
         category: item.category,
         errorCount: item.error_count,
-        ...countsAvailable ? { trackedWrongUsers: counts.get(item.question_id) ?? 0 } : {},
         totalAttempts: item.total_attempts,
         errorRate: item.total_attempts > 0 ? Math.round(item.error_count / item.total_attempts * 100) : 0,
-        optionStats: item.option_stats ? JSON.parse(item.option_stats) : {}
+        optionStats: parseOptionStats(item.option_stats)
       }))
     });
   } catch (e) {
-    return c.json({ success: false, error: e.message }, 500);
-  }
-});
-app.post("/api/batch-threads", async (c) => {
-  try {
-    const { questionIds } = await c.req.json();
-    const uniqueIds = Array.from(
-      new Set((Array.isArray(questionIds) ? questionIds : []).map((id) => String(id || "").trim()).filter(Boolean))
-    ).slice(0, 50);
-    if (uniqueIds.length === 0) return c.json({ threads: {} });
-    const currentUserId = await getOptionalUserId(c);
-    const placeholders = uniqueIds.map(() => "?").join(",");
-    const [commentsRes, explanationsRes] = await c.env.DB.batch([
-      c.env.DB.prepare(`
-        SELECT c.*, COALESCE(u.username, '\u7528\u6237' || c.user_id) as author,
-               (CASE WHEN cl.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Comments c
-        LEFT JOIN Users u ON c.user_id = u.id
-        LEFT JOIN CommentLikes cl ON c.id = cl.comment_id AND cl.user_id = ?
-        WHERE c.question_id IN (${placeholders}) ORDER BY c.created_at DESC
-      `).bind(currentUserId, ...uniqueIds),
-      c.env.DB.prepare(`
-        SELECT e.*, COALESCE(u.username, '\u7528\u6237' || e.user_id) as author,
-               (CASE WHEN el.user_id IS NOT NULL THEN 1 ELSE 0 END) as liked
-        FROM Explanations e
-        LEFT JOIN Users u ON e.user_id = u.id
-        LEFT JOIN ExplanationLikes el ON e.id = el.explanation_id AND el.user_id = ?
-        WHERE e.question_id IN (${placeholders}) ORDER BY e.votes DESC
-      `).bind(currentUserId, ...uniqueIds)
-    ]);
-    const threads = {};
-    for (const qid of uniqueIds) {
-      threads[qid] = { comments: [], explanations: [] };
-    }
-    for (const r of commentsRes.results) {
-      const t = threads[r.question_id];
-      if (t && t.comments.length < 50) {
-        t.comments.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-    for (const r of explanationsRes.results) {
-      const t = threads[r.question_id];
-      if (t) {
-        t.explanations.push({ ...r, liked: !!r.liked, createdAt: r.created_at, authorId: r.user_id });
-      }
-    }
-    return c.json({ threads });
-  } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error("[WrongRanking Error]", e?.message || e);
+    return c.json({ success: false, error: "\u6392\u884C\u699C\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
 app.post("/api/heartbeat", async (c) => {
-  const user = c.get("user");
-  const now = (/* @__PURE__ */ new Date()).toISOString();
-  await c.env.DB.prepare("INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?").bind(user.id, now, now).run();
-  return c.json({ ok: true });
+  try {
+    const user = c.get("user");
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    await c.env.DB.prepare("INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?").bind(user.id, now, now).run();
+    return c.json({ ok: true });
+  } catch (e) {
+    console.error("[Heartbeat Error]", e?.message || e);
+    return c.json({ error: "\u5FC3\u8DF3\u66F4\u65B0\u6682\u4E0D\u53EF\u7528" }, 503);
+  }
 });
 app.get("/api/onlineCount", async (c) => {
-  const threshold = new Date(Date.now() - 180 * 1e3).toISOString();
-  const res = await c.env.DB.prepare("SELECT count(*) as count FROM UserPresence WHERE last_seen > ?").bind(threshold).first();
-  c.header("Cache-Control", "public, max-age=60");
-  return c.json({ count: res.count || 0 });
+  try {
+    const count = await readOnlineCount(c.env.DB);
+    c.header("Cache-Control", "no-store");
+    return c.json({ count });
+  } catch (e) {
+    console.error("[OnlineCount Error]", e?.message || e);
+    return c.json({ error: "\u5728\u7EBF\u4EBA\u6570\u6682\u4E0D\u53EF\u7528" }, 503);
+  }
 });
 app.get("/api/userProgress", async (c) => {
   c.header("Cache-Control", "no-store");
-  const user = c.get("user");
-  const res = await c.env.DB.prepare("SELECT * FROM UserProgress WHERE user_id = ?").bind(user.id).first();
-  if (!res) return c.json({ found: false });
-  return c.json({
-    found: true,
-    progress: formatProgressRow(res)
-  });
-});
-app.post("/api/secureSync", async (c) => {
   try {
     const user = c.get("user");
-    const d = await c.req.json();
+    const res = await c.env.DB.prepare("SELECT * FROM UserProgress WHERE user_id = ?").bind(user.id).first();
+    if (!res) return c.json({ found: false });
+    return c.json({
+      found: true,
+      progress: formatProgressRow(res)
+    });
+  } catch (e) {
+    console.error("[UserProgress Error]", e?.message || e);
+    return c.json({ error: "\u8FDB\u5EA6\u8BFB\u53D6\u6682\u4E0D\u53EF\u7528" }, 503);
+  }
+});
+app.post("/api/secureSync", async (c) => {
+  let d;
+  try {
+    d = await c.req.json();
+  } catch {
+    return c.json({ error: "\u65E0\u6548\u8BF7\u6C42" }, 400);
+  }
+  try {
+    const user = c.get("user");
     const progress = await mergeUserProgress(c.env.DB, user.id, { legacy: d });
     c.header("Cache-Control", "no-store");
     return c.json({ success: true, progress });
   } catch (e) {
-    return c.json({ error: e.message }, 500);
+    console.error("[SecureSync Error]", e?.message || e);
+    return c.json({ error: "\u8FDB\u5EA6\u540C\u6B65\u6682\u4E0D\u53EF\u7528" }, 500);
   }
 });
 app.post("/api/recoverOutageStats", async (c) => c.json({ success: true }));
 registerSiteSyncRoutes(app);
 registerLearningRoutes(app);
+registerStudyTimeRoutes(app);
 registerSiteMetricsRoutes(app);
-registerPasswordResetRoutes(app);
-var index_default = app;
+var invalidateAuthState = /* @__PURE__ */ __name((uid) => authStateCache.delete(String(uid)), "invalidateAuthState");
+registerPasswordResetRoutes(app, { invalidateRegisteredCount, invalidateAuthState });
+registerAccountPrivacyRoutes(app, { bcrypt: bcryptjs_default, verifyLegacyPassword, invalidateRegisteredCount, invalidateAuthState });
+registerCorrectionRoutes(app);
+registerBankContributionRoutes(app);
+registerPrivateBankRoutes(app);
+registerAnnouncementRoutes(app);
+var index_default = {
+  fetch(request, env2, ctx) {
+    return app.fetch(request, env2, ctx);
+  },
+  async scheduled(controller, env2, ctx) {
+    const jobs = [refreshResourceGuard(env2).catch(() => {
+      console.warn("[Resource guard] Analytics refresh failed; retaining the last known protection state");
+    })];
+    if (env2.DB) jobs.push(env2.DB.prepare("DELETE FROM PrivateBankSessions WHERE expires_at < ?").bind((/* @__PURE__ */ new Date()).toISOString()).run().catch(() => {
+      console.warn("[Private bank sessions] Expired session cleanup failed");
+    }));
+    const job = Promise.all(jobs);
+    if (ctx?.waitUntil) ctx.waitUntil(job);
+    else await job;
+  }
+};
 export {
   index_default as default
 };

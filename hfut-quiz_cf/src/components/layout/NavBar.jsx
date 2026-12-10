@@ -470,10 +470,10 @@ function NavStandardActions({ settingsItems, compact = false }) {
 
   return (
     <>
-      {wide && <NavThemeMenu compact={compact} />}
-      {fullscreenInline && <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />}
       {wide && <GitHubLink compact={compact} />}
+      {wide && <NavThemeMenu compact={compact} />}
       <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} fullscreenInMenu={!fullscreenInline} compact={compact} />
+      {fullscreenInline && <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />}
     </>
   );
 }

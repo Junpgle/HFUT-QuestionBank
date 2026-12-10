@@ -573,21 +573,19 @@ export const SubjectSelector = ({
                                                         {(() => {
                                                             const masteredPercent = Math.min(100, Math.max(0, ((subject.masteredCount || 0) / subject.totalCount) * 100));
                                                             const brushedPercent = Math.min(100, Math.max(masteredPercent, ((subject.brushedCount || 0) / subject.totalCount) * 100));
-                                                            const brushedOnlyPercent = Math.max(0, brushedPercent - masteredPercent);
                                                             return (
                                                                 <>
+                                                                    {/* 蓝色先铺出完整刷题范围，绿色覆盖其上的已掌握范围，避免两段拼接产生缝隙。 */}
                                                                     <div
-                                                                        className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-[width] duration-500 dark:bg-emerald-400"
+                                                                        className="absolute inset-y-0 left-0 rounded-full bg-blue-500/90 transition-[width] duration-500 dark:bg-blue-400/90"
+                                                                        style={{ width: `${brushedPercent}%` }}
+                                                                        title={`已刷 ${subject.brushedCount || 0} 题`}
+                                                                    />
+                                                                    <div
+                                                                        className="absolute inset-y-0 left-0 z-10 rounded-full bg-emerald-400 transition-[width] duration-500 dark:bg-emerald-400"
                                                                         style={{ width: `${masteredPercent}%` }}
                                                                         title={`已掌握 ${subject.masteredCount || 0} 题`}
                                                                     />
-                                                                    {brushedOnlyPercent > 0 && (
-                                                                        <div
-                                                                            className="absolute inset-y-0 rounded-full bg-blue-600 transition-[left,width] duration-500 dark:bg-blue-400"
-                                                                            style={{ left: `${masteredPercent}%`, width: `${brushedOnlyPercent}%` }}
-                                                                            title={`已刷未掌握 ${Math.max(0, (subject.brushedCount || 0) - (subject.masteredCount || 0))} 题`}
-                                                                        />
-                                                                    )}
                                                                 </>
                                                             );
                                                         })()}

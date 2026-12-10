@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Test direct-commit release-note enrichment
+        run: node --test scripts/enrich-release-notes.test.mjs
       # 5.29.0 仍有旧流程的直接提交，先保留完整提交日志。
       - name: Select release notes format
         id: config
@@ -36,6 +38,10 @@ jobs:
           target-branch: main
           config-file: ${{ steps.config.outputs.file }}
           manifest-file: .release-please-manifest.json
+      - name: Include direct main commits in release notes
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/enrich-release-notes.mjs
       - name: Add community contributors to release notes and changelog
         if: steps.release.outputs.releases_created == 'true'
         env:

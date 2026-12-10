@@ -51,7 +51,7 @@ import {QuestionCompare} from './components/QuestionCompare';
 import {searchQuestionBank,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
-import {ExamUpdateReminder} from './components/ExamUpdateReminder.jsx';
+import {AnnouncementBanner} from './components/AnnouncementBanner.jsx';
 import {CloudSyncNotice} from './components/CloudSyncNotice';
 import {QuizSidebar} from './components/QuizSidebar';
 import {QuizNavControls} from './components/QuizNavControls';
@@ -144,6 +144,21 @@ function App({active=true}) {
     const starNotice=useStarNotice();
     const initialUser = api.getCurrentUser();
     const [currentUser, setCurrentUser] = useState(initialUser);
+    const [announcements, setAnnouncements] = useState([]);
+    useEffect(() => {
+        let active = true;
+        const loadAnnouncements = () => api.getAnnouncements().then(result => {
+            if (active) setAnnouncements(Array.isArray(result?.announcements) ? result.announcements : []);
+        }).catch(error => {
+            if (active) console.warn('公告读取失败，暂时隐藏动态公告', error?.message || error);
+        });
+        loadAnnouncements();
+        window.addEventListener('focus', loadAnnouncements);
+        return () => {
+            active = false;
+            window.removeEventListener('focus', loadAnnouncements);
+        };
+    }, []);
     // 账号页修改授权后更新常驻容器，避免继续沿用过时的云同步权限。
     useEffect(() => {
         const refreshUser = () => {
@@ -4130,6 +4145,7 @@ function App({active=true}) {
             <SubjectSelector
                 key={String(currentUser?.id ?? 'guest')}
                 allSubjects={allSubjects}
+                announcements={announcements}
                 showUploadModal={showUploadModal}
                 setShowUploadModal={setShowUploadModal}
                 showAiModal={showAiModal}
@@ -4259,18 +4275,13 @@ function App({active=true}) {
                         <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>openTrialUnlock({mode:'dashboard'})} className="min-h-9 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">解锁完整题库</button><button type="button" onClick={switchSubject} className="min-h-9 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200">退出试用</button></div>
                     </section>}
                     <div className="flex flex-col gap-3 lg:col-span-12">
-                    {!activeTrialSubject&&<><ExamUpdateReminder /><CloudSyncNotice user={currentUser}/></>}
-                    {selectedSubject === 'cql-hanzi' && (
-                        <section aria-labelledby="hanzi-bank-notice-title" className="lg:col-span-12 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
-                            <div className="flex items-start gap-3">
-                                <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"/>
-                                <div className="min-w-0 space-y-2">
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                        <h2 id="hanzi-bank-notice-title" className="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-200">题库公告 · 已同步老师最终修正版</h2>
-                                        <span className="text-xs text-amber-700 dark:text-amber-400">2026-12-04 16:36</span>
-                                    </div>
-                                    <p className="text-sm leading-relaxed text-amber-900/90 dark:text-amber-100/90">已同步老师 12 月 4 日下午 16:36 的最终题库，234 条记录归并为 228 道题。原有学习进度自动迁移，无需重刷；旧版不再收录的题不计入当前题量。答案以老师最新题库为准。</p>
-                                    <p className="text-xs text-amber-800 dark:text-amber-200">感谢加勒比水稻与 <a href="https://github.com/gforoosge" target="_blank" rel="noopener noreferrer" className="underline">gforoosge</a> 共同提供此次修正版。</p>
+                    {!activeTrialSubject && <CloudSyncNotice user={currentUser}/>}
+                    {!activeTrialSubject && announcements.filter(announcement =>
+                        announcement.placement === 'banner' &&
+                        (!announcement.courseId || announcement.courseId === selectedSubject)
+                    ).map(announcement => (
+                        <AnnouncementBanner key={announcement.id} announcement={announcement}>
+                            {announcement.showHanziChanges && selectedSubject === 'cql-hanzi' && (
                                     <details className="rounded-xl border border-amber-200 p-3 dark:border-amber-900/60">
                                         <summary className="cursor-pointer text-sm font-bold text-amber-900 dark:text-amber-200">答案变更 · {hanziNoticeChanges.length} 道（已学过 {hanziNoticeChanges.filter(c=>hanziRevisionSeen(c.questionId)).length} 道）</summary>
                                         <p className="mt-2 text-xs text-amber-800 dark:text-amber-200">仅列出正确答案实际变化的题目；旧版冲突题仅在有学习记录证明曾接触该版本时显示。</p>
@@ -4281,10 +4292,9 @@ function App({active=true}) {
                                           </article>)}
                                         </div>
                                     </details>
-                                </div>
-                            </div>
-                        </section>
-                    )}
+                            )}
+                        </AnnouncementBanner>
+                    ))}
                     </div>
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">

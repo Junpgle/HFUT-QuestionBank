@@ -60,4 +60,10 @@ test('私有练习配置兼容旧题型并支持多选题型和自定义题量',
  },subject,2);
  assert.equal(all.quizConfig.count,'all');
  assert.deepEqual(all.quizConfig.type,['single','multiple','judgment','fill','big']);
+
+ const none=sanitizePrivatePractice({
+  ...raw,
+  quizConfig:{count:20,type:[]}
+ },subject,2);
+ assert.deepEqual(none.quizConfig.type,[]);
 });

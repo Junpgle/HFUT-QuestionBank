@@ -10,6 +10,7 @@ import {
 test('classifies Conventional Commit types and keeps unknown Chinese subjects', () => {
   assert.equal(classifyCommitSubject('feat(ui): 新增快捷入口').category, '新功能');
   assert.equal(classifyCommitSubject('fix!: 修复关键错误').category, '问题修复');
+  assert.equal(classifyCommitSubject('revert: restore previous behavior').category, '问题修复');
   assert.equal(classifyCommitSubject('style: 调整导航宽度').category, '界面与交互');
   assert.equal(classifyCommitSubject('perf(worker): reduce reads').category, '性能优化');
   assert.equal(classifyCommitSubject('docs: update guide').category, '文档更新');

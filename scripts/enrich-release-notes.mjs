@@ -12,7 +12,6 @@ const CATEGORY_ORDER = [
   '界面与交互',
   '功能优化',
   '文档更新',
-  '回滚',
   '工程与维护',
   '其他改动'
 ];
@@ -23,7 +22,7 @@ const TYPE_CATEGORY = {
   style: '界面与交互',
   refactor: '功能优化',
   docs: '文档更新',
-  revert: '回滚',
+  revert: '问题修复',
   ci: '工程与维护',
   build: '工程与维护',
   test: '工程与维护',

@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.5.0 (2026-12-10)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: support Markdown in global announcements by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/241
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.4.0...v6.5.0
+
 ## 6.4.0 (2026-12-10)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

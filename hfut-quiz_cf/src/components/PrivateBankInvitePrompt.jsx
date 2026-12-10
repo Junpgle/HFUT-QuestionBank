@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ArrowRight,ClipboardCheck,KeyRound,Loader2,LockKeyhole,X} from 'lucide-react';
+import {ArrowRight,KeyRound,Loader2,LockKeyhole,X} from 'lucide-react';
 import {api} from '../api.js';
 
 const INVITE_CODE_PATTERN=/QB-[A-F0-9]{32}/i;
@@ -67,22 +67,21 @@ function readInviteFromLocation(){
   }catch{return null;}
 }
 
-export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPrivateBank,loginOpen=false,showClipboardButton=true}){
+export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPrivateBank,loginOpen=false,isHomePage=false}){
   const [invite,setInvite]=useState(null);
   const [open,setOpen]=useState(false);
   const [redeeming,setRedeeming]=useState(false);
   const [error,setError]=useState('');
-  const [clipboardMessage,setClipboardMessage]=useState('');
-  const [feedback,setFeedback]=useState('');
   const resumeAfterLoginRef=useRef(false);
-  const autoClipboardCheckedRef=useRef(false);
+  const autoClipboardReadPromiseRef=useRef(null);
+  const autoClipboardHandledRef=useRef(false);
+  const inviteDetectedRef=useRef(false);
 
   const acceptInvite=useCallback(payload=>{
     if(!payload?.code)return;
+    inviteDetectedRef.current=true;
     setInvite(payload);
     setError('');
-    setClipboardMessage('');
-    setFeedback('');
     resumeAfterLoginRef.current=!currentUser;
     setOpen(true);
   },[currentUser]);
@@ -114,41 +113,27 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
   },[currentUser,invite,loginOpen]);
 
   useEffect(()=>{
-    if(autoClipboardCheckedRef.current)return;
-    autoClipboardCheckedRef.current=true;
-    let active=true;
-    const detectIfAlreadyAllowed=async()=>{
-      if(!navigator.clipboard?.readText||!navigator.permissions?.query)return;
-      try{
-        const permission=await navigator.permissions.query({name:'clipboard-read'});
-        if(!active||permission.state!=='granted')return;
-        const text=await navigator.clipboard.readText();
-        const parsed=parseInviteText(text);
-        if(active&&parsed)acceptInvite(parsed);
-      }catch{
-        // Browsers that do not expose clipboard-read permission fall back to
-        // the explicit button or the normal paste event.
-      }
-    };
-    detectIfAlreadyAllowed();
-    return ()=>{active=false;};
-  },[acceptInvite]);
-
-  const checkClipboard=async()=>{
-    setClipboardMessage('');
-    if(!navigator.clipboard?.readText){
-      setClipboardMessage('当前浏览器不支持剪贴板读取。可以直接粘贴完整分享内容，Qbank 会自动识别。');
-      return;
+    if(!isHomePage||autoClipboardHandledRef.current||inviteDetectedRef.current)return;
+    // readText() itself requests clipboard-read permission in browsers that
+    // support prompting. The Permissions API has no request() method.
+    // Keep the promise across StrictMode's effect replay to avoid duplicate prompts.
+    if(!autoClipboardReadPromiseRef.current){
+      autoClipboardReadPromiseRef.current=(async()=>{
+        if(typeof navigator==='undefined'||!navigator.clipboard?.readText)return '';
+        try{return await navigator.clipboard.readText();}
+        catch{return '';}
+      })();
     }
-    try{
-      const text=await navigator.clipboard.readText();
+    let active=true;
+    autoClipboardReadPromiseRef.current.then(text=>{
+      if(!active||autoClipboardHandledRef.current)return;
+      autoClipboardHandledRef.current=true;
+      if(inviteDetectedRef.current)return;
       const parsed=parseInviteText(text);
       if(parsed)acceptInvite(parsed);
-      else setClipboardMessage('剪贴板中没有发现有效的 Qbank 邀请码。');
-    }catch{
-      setClipboardMessage('浏览器未授权读取剪贴板。请将分享内容粘贴到任意输入框，Qbank 会自动识别。');
-    }
-  };
+    });
+    return ()=>{active=false;};
+  },[isHomePage,acceptInvite]);
 
   const dismiss=()=>{
     resumeAfterLoginRef.current=false;
@@ -174,7 +159,6 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
       resumeAfterLoginRef.current=false;
       setInvite(null);
       setOpen(false);
-      setFeedback(result.bank.owner?'你是该题库创建者，已经拥有访问权限，不会消耗邀请码。':result.alreadyUnlocked?'你已经拥有这份题库的访问权限，无需重复兑换。':'兑换成功，题库已加入「我解锁的」。');
     }catch(err){
       setError(err.message||'邀请码兑换失败，请稍后重试');
     }finally{
@@ -213,13 +197,6 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
           <button type="button" onClick={dismiss} disabled={redeeming} className="min-h-10 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">暂不处理</button>
         </div>
       </section>
-    </div>}
-    {!open&&showClipboardButton&&<div className="fixed bottom-24 left-3 z-[70] flex max-w-[calc(100vw-1.5rem)] flex-col items-start gap-2 sm:bottom-5 sm:left-5">
-      {clipboardMessage&&<p role="status" className="max-w-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-600 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{clipboardMessage}</p>}
-      {feedback&&<p role="status" className="max-w-xs rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs leading-relaxed text-emerald-700 shadow-lg dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300">{feedback}</p>}
-      <button type="button" onClick={checkClipboard} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg backdrop-blur transition hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-300 dark:hover:text-indigo-300">
-        <ClipboardCheck size={14}/>检测剪贴板邀请码
-      </button>
     </div>}
   </>;
 }

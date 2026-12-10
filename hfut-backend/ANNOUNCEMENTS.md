@@ -59,13 +59,13 @@ ON CONFLICT(key) DO UPDATE SET
 | --- | --- |
 | `id` | 稳定唯一 ID；用户的「不再自动弹出」按 ID 记录 |
 | `title` | 标题 |
-| `content` | 正文；用两个换行符分段 |
-| `emphasis` | 可选的重点强调内容 |
+| `content` | 正文；支持 Markdown 与 GFM（粗体、斜体、标题、列表、链接、引用、表格、任务列表等）；用空行分段 |
+| `emphasis` | 可选的重点强调内容；同样支持 Markdown |
 | `level` | `info`、`warning` 或 `urgent` |
 | `placement` | `modal` 首页弹窗，或 `banner` 题库页面横幅 |
 | `courseId` | 横幅限定的课程 ID；省略则对所有课程显示 |
 | `dateLabel` | 可选的展示日期文字 |
-| `footerText` | 可选的底部补充文字 |
+| `footerText` | 可选的底部补充文字；支持 Markdown |
 | `footerLinkText` / `footerLinkUrl` | 可选的 HTTPS 链接 |
 | `showHanziChanges` | 设为 `true` 时，在「习概」公告中附带本地计算的答案变更列表 |
 | `enabled` | 是否启用 |
@@ -88,3 +88,8 @@ ON CONFLICT(key) DO UPDATE SET
 接口使用 30 秒短缓存。修改 D1 后，通常在 30 秒内对用户生效；重新打开网站或切回标签页也会重新检查。
 
 如果修改一条公告后希望曾经选择「不再自动弹出」的用户再次看到弹窗，请更换该公告的 `id`。清空所有公告可将 `value` 更新为 `[]`。
+
+
+## Markdown 展示
+
+`content`、`emphasis` 和 `footerText` 均由前端 Markdown 组件渲染，弹窗与横幅使用同一套样式。为避免脚本注入，前端不启用原始 HTML 渲染；公告中的 HTML 标签不会作为 DOM 执行。图片语法不展示图片。

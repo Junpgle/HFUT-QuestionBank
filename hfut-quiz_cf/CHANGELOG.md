@@ -8,6 +8,55 @@
 ### 问题修复
 * fix(ui): 调整导航操作按钮顺序 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/244
 
+<!-- qbank-direct-commits:6.6.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(ui): hide mobile navigation on upward scroll ([b7a60f6](https://github.com/Junpgle/HFUT-QuestionBank/commit/b7a60f6a401fdb0d9cb27b020646f2d4dfe1b8a2)) — Junpgle
+* feat: 支持自定义练习题量和多选题型 ([83da8eb](https://github.com/Junpgle/HFUT-QuestionBank/commit/83da8eb58234ec1daa5eba6a7ee72b28b0c081e6)) — Junpgle
+* feat: 私有题库支持多题型组合筛选和自定义题量 ([94d0f43](https://github.com/Junpgle/HFUT-QuestionBank/commit/94d0f43a38e716f4fc410098d2cdb8236a66857e)) — Junpgle
+* feat: auto-detect clipboard invite on home page ([78c6f16](https://github.com/Junpgle/HFUT-QuestionBank/commit/78c6f16e54ce5fc1701be0ae1389639c62e3c182)) — Junpgle
+* feat: scope clipboard invite detection to app home ([df5efe4](https://github.com/Junpgle/HFUT-QuestionBank/commit/df5efe44bb7a50436be1d6009fedb379798f578b)) — Junpgle
+
+#### 问题修复
+
+* fix: 兼容私有练习多选题型与自定义题量记录 ([c845793](https://github.com/Junpgle/HFUT-QuestionBank/commit/c84579308b1be6d3c0556aac904ad36575186bf7)) — Junpgle
+* revert: restore full-width trial banner ([09d6383](https://github.com/Junpgle/HFUT-QuestionBank/commit/09d6383dc7106581f49ea77c69f4c92d141adf80)) — Junpgle
+* fix: 全部题型按钮支持全选与全不选切换 ([68a50a3](https://github.com/Junpgle/HFUT-QuestionBank/commit/68a50a326a2510c23e9ab25af1fe6b983120c9f8)) — Junpgle
+* fix: 私有练习记录保留全不选题型状态 ([ba64cc2](https://github.com/Junpgle/HFUT-QuestionBank/commit/ba64cc2f621ac8bb249b2a7b670d1023e8d632f4)) — Junpgle
+* revert: restore compact navigation tab sizing ([90d9e17](https://github.com/Junpgle/HFUT-QuestionBank/commit/90d9e1762cbcd4e7adcb5476e66bd9ebe8ca5f06)) — Junpgle
+* fix: remove empty dashboard announcement grid row in trial mode ([cd14b87](https://github.com/Junpgle/HFUT-QuestionBank/commit/cd14b87e4d3a1db5ae76810da1309dc85a356896)) — Junpgle
+* fix: always return promise from site metrics loader ([280f79f](https://github.com/Junpgle/HFUT-QuestionBank/commit/280f79fa394611c2506fbfe764c3a2d59cc8ace7)) — Junpgle
+
+#### 界面与交互
+
+* style: constrain private trial banner width ([edce13d](https://github.com/Junpgle/HFUT-QuestionBank/commit/edce13d94658a6beb8fc880ba7079cffecd8ad1c)) — Junpgle
+* style: balance private trial banner width ([61ae368](https://github.com/Junpgle/HFUT-QuestionBank/commit/61ae36899f9b929bcdc731c4e4f42f8a63a6cb7b)) — Junpgle
+* style: slightly widen primary navigation pill ([cd41ab6](https://github.com/Junpgle/HFUT-QuestionBank/commit/cd41ab6ff1c445c8aebc111895bcb1ccd73168c4)) — Junpgle
+* style: widen primary navigation tab items ([a5915db](https://github.com/Junpgle/HFUT-QuestionBank/commit/a5915db295b28ab4e1345bdcac5fbbbaeadf7c50)) — Junpgle
+* style: remove excess outer navigation padding ([81de5ed](https://github.com/Junpgle/HFUT-QuestionBank/commit/81de5edd63bb4317e0a53047d2afebc197d8ce14)) — Junpgle
+* style: distribute primary navigation across wider bar ([b6472b1](https://github.com/Junpgle/HFUT-QuestionBank/commit/b6472b1736f94fb81693e7b06fc8f89be254d72e)) — Junpgle
+* style: set wider desktop primary navigation width ([3914e25](https://github.com/Junpgle/HFUT-QuestionBank/commit/3914e253d2cfb54aeb2c3d2974c12c16db9d3e85)) — Junpgle
+* style: widen overall navbar container slightly ([d7e497c](https://github.com/Junpgle/HFUT-QuestionBank/commit/d7e497c0dd57571f242e192eef8af292c78f143d)) — Junpgle
+* style: slightly narrow overall navbar container ([a37a1f9](https://github.com/Junpgle/HFUT-QuestionBank/commit/a37a1f9ed906d279f1045b964b933afee81cc94c)) — Junpgle
+
+#### 工程与维护
+
+* test: 覆盖私有练习题型组合与自定义题量 ([bb1d061](https://github.com/Junpgle/HFUT-QuestionBank/commit/bb1d061dae7bf2d11953b902096e78c2a7e49a9f)) — Junpgle
+* test: 覆盖全部题型一键取消选择 ([1b4f9ee](https://github.com/Junpgle/HFUT-QuestionBank/commit/1b4f9ee6f34e1f397196f92015b74fc6587c1888)) — Junpgle
+* test: enforce async site metrics loader contract ([f7734a5](https://github.com/Junpgle/HFUT-QuestionBank/commit/f7734a5d82ae93b0e0a75825e199d0fa88528312)) — Junpgle
+
+#### 其他改动
+
+* 合并首页刷题与掌握进度展示 ([977113e](https://github.com/Junpgle/HFUT-QuestionBank/commit/977113ebf4d4a1b769a0a5c64e22913896c049a0)) — Junpgle
+* 数据报表近七天学习趋势改为双色堆叠柱状图 ([25bfeca](https://github.com/Junpgle/HFUT-QuestionBank/commit/25bfeca76fefaa623eca2efd011cc9ee9b11c5f1)) — Junpgle
+* 首页学习进度改为绿色蓝色灰色堆叠进度条 ([f1fc98e](https://github.com/Junpgle/HFUT-QuestionBank/commit/f1fc98e09b8b869d7f1db2351d230a3b8bdb9b68)) — Junpgle
+* 柔化数据报表堆叠柱形图配色与圆角 ([23317d6](https://github.com/Junpgle/HFUT-QuestionBank/commit/23317d6dc0acce0fdb50a740a45189c7b5c0b725)) — Junpgle
+* 调整学习趋势柱状图堆叠顺序并消除色块接缝 ([258bed3](https://github.com/Junpgle/HFUT-QuestionBank/commit/258bed3a163d3f3e388434697d0ff8caae5ddd36)) — Junpgle
+* 首页学习进度改为蓝底绿层覆盖式展示 ([78c81db](https://github.com/Junpgle/HFUT-QuestionBank/commit/78c81db67d2adef79b75a1d7f8f8f4dadbef0d84)) — Junpgle
+* 学习趋势柱状图改为蓝底绿层覆盖并统一圆角 ([7423e7a](https://github.com/Junpgle/HFUT-QuestionBank/commit/7423e7a0c5c28a2163e9a98b5b1f97d66cf9fd5b)) — Junpgle
+<!-- qbank-direct-commits:6.6.0:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.5.0...v6.6.0
 

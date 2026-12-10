@@ -1,6 +1,6 @@
 import { CorrectionAdoptionNotice } from './components/CorrectionAdoptionNotice.jsx';
 import { ExamUpdateReminder } from './components/ExamUpdateReminder.jsx';
-import { shouldAutoShowExamReminder } from './components/examReminder.js';
+import { isAnnouncementDismissed } from './components/examReminder.js';
 import { AppShell } from './components/layout/AppShell';
 import { PageNav } from './components/layout/AppLayout.jsx';
 import { navigateStudyPage } from './utils/studyNavigation.js';
@@ -65,6 +65,7 @@ export const SubjectSelector = ({
     navLeadActions,
     onlineCount,
     siteMetrics,
+    announcements = [],
     showStarNotice,
     onDismissStarNotice,
 }) => {
@@ -193,8 +194,15 @@ export const SubjectSelector = ({
     const CustomUploadModal = uploadModalModule?.default;
     const AIQuestionModal = aiModalModule?.default;
     const ApiSettingsModal = apiSettingsModalModule?.default;
-    // 考前提醒：进入首页时自动弹出一次，可勾选不再自动弹出。
-    const [showExamReminder, setShowExamReminder] = useState(shouldAutoShowExamReminder);
+    // 动态公告按优先级显示；关闭只影响当前页面，勾选「不再自动弹出」才写入本地记录。
+    const [closedAnnouncementIds, setClosedAnnouncementIds] = useState(() => new Set());
+    const activeModalAnnouncement = announcements.find(item =>
+        item?.placement === 'modal' && !isAnnouncementDismissed(item) && !closedAnnouncementIds.has(item.id)
+    ) || null;
+    const closeActiveModalAnnouncement = () => {
+        if (!activeModalAnnouncement) return;
+        setClosedAnnouncementIds(previous => new Set([...previous, activeModalAnnouncement.id]));
+    };
     // 未登录时点击内置题库：记录被点击的题库名并弹出登录提示。
     const [guestPrompt, setGuestPrompt] = useState(null);
     useEffect(() => {
@@ -596,7 +604,7 @@ export const SubjectSelector = ({
                     </section>
                 </main>
             </AppShell>
-            <ExamUpdateReminder open={showExamReminder} onClose={() => setShowExamReminder(false)}/>
+            <ExamUpdateReminder announcement={activeModalAnnouncement} open={Boolean(activeModalAnnouncement)} onClose={closeActiveModalAnnouncement}/>
 
 
                     

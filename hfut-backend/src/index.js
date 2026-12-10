@@ -2,6 +2,7 @@ import {contributionRateScope,checkContributionIp,checkContributionUser} from '.
 import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registerPrivateBankRoutes} from './private-banks.js';
+import {registerAnnouncementRoutes} from './announcements.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
 import {registerSiteMetricsRoutes,invalidateRegisteredCount,readOnlineCount} from './site-metrics.js';
@@ -120,6 +121,7 @@ app.use('/api/*', async (c, next) => {
     '/api/getWrongQuestionRanking',
     '/api/recoverOutageStats',
     '/api/SystemConfig',
+    '/api/announcements',
     '/api/correction-jobs',
     '/api/bank-contribution-jobs'
   ];
@@ -838,6 +840,7 @@ registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegister
 registerCorrectionRoutes(app);
 registerBankContributionRoutes(app);
 registerPrivateBankRoutes(app);
+registerAnnouncementRoutes(app);
 
 export default {
   fetch(request,env,ctx){return app.fetch(request,env,ctx);},

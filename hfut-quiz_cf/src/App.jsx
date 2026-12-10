@@ -134,6 +134,29 @@ const sanitizePrivateHistoryEntry=item=>{
     return safe;
 };
 
+const QUIZ_QUESTION_TYPES = Object.freeze([
+    {value:'single',label:'单选'},
+    {value:'multiple',label:'多选'},
+    {value:'judgment',label:'判断'},
+    {value:'fill',label:'填空'},
+    {value:'big',label:'简答'},
+]);
+const QUIZ_QUESTION_TYPE_VALUES = QUIZ_QUESTION_TYPES.map(item=>item.value);
+const normalizeQuizQuestionTypes = value => {
+    const requested = Array.isArray(value)
+        ? value
+        : (!value || value === 'all' ? QUIZ_QUESTION_TYPE_VALUES : [value]);
+    const selected = QUIZ_QUESTION_TYPE_VALUES.filter(type=>requested.includes(type));
+    return selected.length ? selected : [...QUIZ_QUESTION_TYPE_VALUES];
+};
+const toggleQuizQuestionType = (value, currentValue) => {
+    if(value==='all')return [...QUIZ_QUESTION_TYPE_VALUES];
+    const current=normalizeQuizQuestionTypes(currentValue);
+    const next=current.includes(value)?current.filter(type=>type!==value):[...current,value];
+    // 至少保留一种题型，避免用户无意间生成空练习。
+    return next.length?next:current;
+};
+
 function App({active=true}) {
     const {pathname, state: locationState, key: locationKey} = useLocation();
     const navigate = useNavigate();
@@ -689,7 +712,7 @@ function App({active=true}) {
     };
 
     // 交互状态
-    const [quizConfig, setQuizConfig] = useState({lectureId: 0, count: 20, type: 'all', filter: 'all'});
+    const [quizConfig, setQuizConfig] = useState({lectureId: 0, count: 20, customCount: 20, type: [...QUIZ_QUESTION_TYPE_VALUES], filter: 'all'});
     const [showMobilePracticeFilters, setShowMobilePracticeFilters] = useState(false);
     const [mobileDraftQuizConfig, setMobileDraftQuizConfig] = useState(null);
     const [mobileDraftThreshold, setMobileDraftThreshold] = useState(2);
@@ -2774,25 +2797,36 @@ function App({active=true}) {
     };
     const generateAndStartQuiz = async (mode = 'quiz') => {
         if(bankStatus!=='ready')return;
+        const selectedTypes=normalizeQuizQuestionTypes(quizConfig.type);
+        const requestedCount=quizConfig.count==='all'
+            ? Infinity
+            : quizConfig.count==='custom'
+                ? Number(quizConfig.customCount)
+                : Number(quizConfig.count);
+        if(quizConfig.count==='custom'&&(!Number.isSafeInteger(requestedCount)||requestedCount<1)){
+            alert('请输入大于 0 的整数题量');
+            return;
+        }
         if(activePrivateBankProvider){
             try{
-                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
+                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,type:selectedTypes,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
                 if(!selected.length){alert('该条件下没有可用题目');return;}
                 setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
             }catch(error){alert('私有题库生成练习失败：'+error.message);}
             return;
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
-        if(quizConfig.type!=='all')sourcePool=sourcePool.filter(q=>q.type===quizConfig.type);
+        sourcePool=sourcePool.filter(q=>selectedTypes.includes(q.type));
         if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?effectiveMemorizedIds:effectiveBrushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
         else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>effectiveWrongIds.has(q.id));
         else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
         else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
         else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
-        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());const limit=quizConfig.count==='all'?shuffled.length:Number(quizConfig.count);
+        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());
+        const limit=quizConfig.count==='all'?shuffled.length:Math.min(shuffled.length,Math.max(1,Math.floor(requestedCount)));
         const selected=shuffled.slice(0,limit);
-         setQuestions(mode==='memorize'?orderQuestionsBySimilarity(selected):selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
+        setQuestions(mode==='memorize'?orderQuestionsBySimilarity(selected):selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
     };
     const resumeLastSession = () => {
         const session = lastSession;
@@ -4192,8 +4226,70 @@ function App({active=true}) {
         handleMasterThresholdChange(Number.isFinite(parsedThreshold) && parsedThreshold >= 1 ? parsedThreshold : mobileDraftThreshold);
         setShowMobilePracticeFilters(false);
     };
-    const mobileQuizCountLabel = quizConfig.count === 'all' ? '全部题目' : `${quizConfig.count} 道题`;
-    const mobileQuizTypeLabel = ({all:'全部题型',single:'单选',multiple:'多选',judgment:'判断',fill:'填空',big:'简答'})[quizConfig.type] || '全部题型';
+    const renderQuestionCountPicker = (config,setConfig,id,wrapOnMobile=false) => {
+        const update=patch=>setConfig(previous=>({...((previous||config)),...patch}));
+        return (
+            <>
+                <Segmented
+                    label="题目数量"
+                    value={config.count}
+                    onChange={count=>update({count})}
+                    wrapOnMobile={wrapOnMobile}
+                    options={[10,20,50,'all','custom'].map(value=>({value,label:value==='all'?'全部':value==='custom'?'自定义':value}))}
+                />
+                {config.count==='custom'&&(
+                    <div className="mt-2 flex items-center gap-2">
+                        <label htmlFor={id} className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">自定义题量</label>
+                        <input
+                            id={id}
+                            type="number"
+                            inputMode="numeric"
+                            min="1"
+                            max="10000"
+                            step="1"
+                            value={config.customCount??20}
+                            onChange={event=>update({customCount:event.target.value})}
+                            className="h-9 w-28 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:ring-blue-950"
+                            aria-label="自定义题目数量"
+                        />
+                        <span className="text-xs text-slate-500 dark:text-slate-400">道</span>
+                    </div>
+                )}
+            </>
+        );
+    };
+    const renderQuestionTypePicker = (config,setConfig,wrapOnMobile=false) => {
+        const selected=normalizeQuizQuestionTypes(config.type);
+        const allSelected=selected.length===QUIZ_QUESTION_TYPE_VALUES.length;
+        const update=value=>setConfig(previous=>{
+            const current=previous||config;
+            return {...current,type:toggleQuizQuestionType(value,current.type)};
+        });
+        const options=[{value:'all',label:'全部'},...QUIZ_QUESTION_TYPES];
+        return (
+            <div role="group" aria-label="题目类型" className={cn(SEGMENT_TRACK,wrapOnMobile&&'flex-wrap md:flex-nowrap')}>
+                {options.map(option=>{
+                    const active=option.value==='all'?allSelected:selected.includes(option.value);
+                    return (
+                        <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={()=>update(option.value)}
+                            className={segmentedItem(active,cn(wrapOnMobile?'basis-1/3 md:basis-0 md:flex-1':'flex-1'))}
+                        >
+                            {option.label}
+                        </button>
+                    );
+                })}
+            </div>
+        );
+    };
+    const mobileQuizCountLabel = quizConfig.count === 'all' ? '全部题目' : quizConfig.count === 'custom' ? `${quizConfig.customCount || '自定义'} 道题` : `${quizConfig.count} 道题`;
+    const selectedQuizTypes=normalizeQuizQuestionTypes(quizConfig.type);
+    const mobileQuizTypeLabel = selectedQuizTypes.length===QUIZ_QUESTION_TYPE_VALUES.length
+        ? '全部题型'
+        : QUIZ_QUESTION_TYPES.filter(item=>selectedQuizTypes.includes(item.value)).map(item=>item.label).join('、');
     const mobileQuizFilterLabel = ({all:'随机',new:'未做',unmastered:'未掌握',mastered:'已掌握',wrong:'错题',favorite:'收藏'})[quizConfig.filter] || '随机';
     const renderDashboard = () => (
         <div className="flex flex-1 flex-col">
@@ -4333,13 +4429,11 @@ function App({active=true}) {
                                 </div>
                                 <div>
                                     <div className={FIELD_LABEL}>题目数量</div>
-                                    <Segmented label="题目数量" value={quizConfig.count} onChange={count => setQuizConfig({...quizConfig, count})} options={[10,20,50,'all'].map(n => ({value:n, label:n==='all'?'全部':n}))}/>
+                                    {renderQuestionCountPicker(quizConfig,setQuizConfig,'quiz-count-custom-desktop')}
                                 </div>
                                 <div>
                                     <div className={FIELD_LABEL}>题目类型</div>
-                                    <Segmented label="题目类型" value={quizConfig.type} onChange={type => setQuizConfig({...quizConfig, type})} options={[
-                                        {v:'all',l:'全部'},{v:'single',l:'单选'},{v:'multiple',l:'多选'},{v:'judgment',l:'判断'},{v:'fill',l:'填空'},{v:'big',l:'简答'},
-                                    ].map(t => ({value:t.v, label:t.l}))}/>
+                                    {renderQuestionTypePicker(quizConfig,setQuizConfig)}
                                 </div>
                                 <div className="md:col-span-2">
                                     <div className={FIELD_LABEL}>模式</div>
@@ -4429,7 +4523,7 @@ function App({active=true}) {
                                             </div>
                                             <div className="flex shrink-0 items-center gap-3">
                                                 <button type="button" onClick={() => {
-                                                    setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),count:20,type:'all',filter:'all'}));
+                                                    setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),count:20,customCount:20,type:[...QUIZ_QUESTION_TYPE_VALUES],filter:'all'}));
                                                     setMobileDraftThreshold(2);
                                                     setMobileDraftCustomThreshold('2');
                                                 }} className="text-sm font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300">重置</button>
@@ -4439,13 +4533,11 @@ function App({active=true}) {
                                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
                                             <div>
                                                 <div className={FIELD_LABEL}>题目数量</div>
-                                                <Segmented label="题目数量" value={mobileDraftQuizConfig?.count ?? quizConfig.count} onChange={count => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),count}))} options={[10,20,50,'all'].map(n => ({value:n,label:n==='all'?'全部':n}))}/>
+                                                {renderQuestionCountPicker(mobileDraftQuizConfig||quizConfig,setMobileDraftQuizConfig,'quiz-count-custom-mobile',true)}
                                             </div>
                                             <div>
                                                 <div className={FIELD_LABEL}>题目类型</div>
-                                                <Segmented wrapOnMobile label="题目类型" value={mobileDraftQuizConfig?.type ?? quizConfig.type} onChange={type => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),type}))} options={[
-                                                    {value:'all',label:'全部'},{value:'single',label:'单选'},{value:'multiple',label:'多选'},{value:'judgment',label:'判断'},{value:'fill',label:'填空'},{value:'big',label:'简答'},
-                                                ]}/>
+                                                {renderQuestionTypePicker(mobileDraftQuizConfig||quizConfig,setMobileDraftQuizConfig,true)}
                                             </div>
                                             <div>
                                                 <div className={FIELD_LABEL}>练习模式</div>

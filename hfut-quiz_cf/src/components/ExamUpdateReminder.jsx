@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Info, X } from 'lucide-react';
 import { Button } from './ui/Button.jsx';
 import { ICON_BUTTON } from './ui/styles.js';
 import { markAnnouncementDismissed } from './examReminder.js';
+import { AnnouncementMarkdown } from './AnnouncementMarkdown.jsx';
 
 const tones = {
   info: {
@@ -51,7 +52,6 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
   const tone = tones[announcement.level] || tones.warning;
   const Icon = announcement.level === 'info' ? Info : AlertTriangle;
   const titleId = 'qbank-announcement-modal-' + String(announcement.id || 'item').replace(/[^a-zA-Z0-9_-]/g, '-') + '-title';
-  const paragraphs = String(announcement.content || '').split(/\n\s*\n/).map(value => value.trim()).filter(Boolean);
 
   return (
     <div className="qbank-modal-backdrop fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4 dark:bg-black/70" onClick={finish}>
@@ -76,19 +76,21 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
           </button>
         </div>
         <div className="mt-4 space-y-3 text-sm leading-6">
-          {paragraphs.map((paragraph, index) => <p key={index} className={tone.body}>{paragraph}</p>)}
+          <AnnouncementMarkdown content={announcement.content} className={tone.body}/>
           {announcement.emphasis && (
-            <p className={'rounded-xl px-4 py-3 font-semibold ' + tone.emphasis}>{announcement.emphasis}</p>
+            <div className={'rounded-xl px-4 py-3 ' + tone.emphasis}>
+              <AnnouncementMarkdown content={announcement.emphasis}/>
+            </div>
           )}
           {(announcement.footerText || announcement.footerLinkText) && (
-            <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-              {announcement.footerText}{announcement.footerText && announcement.footerLinkText ? ' ' : ''}
+            <div className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+              {announcement.footerText && <AnnouncementMarkdown content={announcement.footerText}/>}
               {announcement.footerLinkText && announcement.footerLinkUrl && (
                 <a href={announcement.footerLinkUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   {announcement.footerLinkText}
                 </a>
               )}
-            </p>
+            </div>
           )}
         </div>
         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">

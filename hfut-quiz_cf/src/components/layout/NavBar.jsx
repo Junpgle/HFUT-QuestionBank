@@ -233,7 +233,7 @@ function NavTabs({ activeTab, onHome, vertical = false, onNavigate }) {
 
   const showIndicator = !vertical && indicator.ready;
   return (
-    <nav ref={navRef} aria-label="主导航" className={vertical ? 'flex flex-col gap-0.5' : 'no-scrollbar relative flex min-w-0 items-center gap-0.5 overflow-x-auto'}>
+    <nav ref={navRef} aria-label="主导航" className={vertical ? 'flex flex-col gap-0.5' : 'no-scrollbar relative flex min-w-0 items-center gap-1 sm:gap-1.5 overflow-x-auto'}>
       {showIndicator && (
         <span
           aria-hidden="true"
@@ -265,7 +265,7 @@ function NavTabs({ activeTab, onHome, vertical = false, onNavigate }) {
             aria-current={isActive ? 'page' : undefined}
             className={cn(
               'inline-flex h-9 shrink-0 items-center text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60',
-              vertical ? 'w-full gap-2.5 rounded-lg px-3' : 'relative z-[1] rounded-full px-2.5 sm:px-3',
+              vertical ? 'w-full gap-2.5 rounded-lg px-3' : 'relative z-[1] rounded-full px-3 sm:px-4 lg:px-6',
               isActive
                 ? (showIndicator ? 'text-slate-950 dark:text-white' : 'bg-slate-900/[.07] text-slate-950 dark:bg-white/[.12] dark:text-white')
                 : 'text-slate-600 hover:bg-slate-900/[.04] hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[.06] dark:hover:text-white',

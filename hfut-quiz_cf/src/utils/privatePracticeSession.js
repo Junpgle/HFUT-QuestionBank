@@ -1,5 +1,6 @@
 const PREFIX='qbank-private-practice-v1:';
 const modes=new Set(['quiz','memorize','mistakes','favorites']);
+const QUESTION_TYPES=['single','multiple','judgment','fill','big'];
 const key=(userId,subjectId)=>PREFIX+encodeURIComponent(String(userId))+':'+encodeURIComponent(subjectId);
 // Only persist question IDs and numeric option indices, never question text or typed answers.
 export function sanitizePrivatePractice(raw,subjectId,version){
@@ -17,7 +18,17 @@ export function sanitizePrivatePractice(raw,subjectId,version){
     if(Array.isArray(selected)&&selected.every(i=>Number.isInteger(i)&&i>=0&&i<100))selectedByQuestion[id]=selected.slice(0,100);
   }
   const config=raw.quizConfig||{};
-  const quizConfig={lectureId:Number(config.lectureId)||0,count:config.count==='all'?'all':Math.max(1,Number(config.count)||20),type:['all','single','multiple','judgment','fill','big'].includes(config.type)?config.type:'all',filter:['all','new','wrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'};
+  const requestedTypes=Array.isArray(config.type)?config.type:(!config.type||config.type==='all'?QUESTION_TYPES:[config.type]);
+  const selectedTypes=QUESTION_TYPES.filter(type=>requestedTypes.includes(type));
+  const count=config.count==='all'?'all':config.count==='custom'?'custom':Math.max(1,Math.min(10000,Math.floor(Number(config.count)||20)));
+  const customCount=Math.max(1,Math.min(10000,Math.floor(Number(config.customCount)||20)));
+  const quizConfig={
+    lectureId:Number(config.lectureId)||0,
+    count,
+    customCount,
+    type:selectedTypes.length?selectedTypes:[...QUESTION_TYPES],
+    filter:['all','new','wrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'
+  };
   return {subjectId,version:Number(version),bankVersion,mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},updatedAt:Number(raw.updatedAt)||Date.now()};
 }
 export function readPrivatePractice(userId,subjectId,version){

@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.4.0 (2026-12-10)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat: 动态公告改为 D1 读取 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/239
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.3.0...v6.4.0
+
 ## 6.3.0 (2026-12-09)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

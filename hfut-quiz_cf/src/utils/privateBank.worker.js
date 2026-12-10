@@ -100,7 +100,8 @@ async function handle(type,bankId,payload){
     let source=all;
     const config=payload.config||{};
     if(Number(config.lectureId)>0)source=source.filter(q=>Number(q.lectureId)===Number(config.lectureId));
-    if(config.type&&config.type!=='all')source=source.filter(q=>q.type===config.type);
+    if(Array.isArray(config.type))source=source.filter(q=>config.type.includes(q.type));
+    else if(config.type&&config.type!=='all')source=source.filter(q=>q.type===config.type);
     const brushed=new Set(payload.brushedIds||[]),memorized=new Set(payload.memorizedIds||[]),wrong=new Set(payload.wrongIds||[]),favorite=new Set(payload.favoriteIds||[]),mastered=new Set(payload.masteredIds||[]);
     if(config.filter==='new')source=source.filter(q=>config.mode==='memorize'?!memorized.has(q.id):!brushed.has(q.id));
     else if(config.filter==='wrong')source=source.filter(q=>wrong.has(q.id));
@@ -108,7 +109,10 @@ async function handle(type,bankId,payload){
     else if(config.filter==='unmastered')source=source.filter(q=>q.masteryEligible!==false&&!mastered.has(q.id));
     else if(config.filter==='mastered')source=source.filter(q=>q.masteryEligible!==false&&mastered.has(q.id));
     const selected=shuffled(source);
-    const limit=config.count==='all'?selected.length:Math.max(0,Number(config.count)||0);
+    const requestedLimit=config.count==='custom'?Number(config.customCount):Number(config.count);
+    const limit=config.count==='all'
+      ? selected.length
+      : Math.min(selected.length,Math.max(1,Math.floor(Number.isSafeInteger(requestedLimit)&&requestedLimit>0?requestedLimit:20)));
     const picked=selected.slice(0,limit);
     const ordered=config.mode==='memorize'?orderQuestionsBySimilarity(picked):picked;
     return ordered.map(reference);

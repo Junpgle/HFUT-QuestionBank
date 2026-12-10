@@ -542,35 +542,43 @@ export const SubjectSelector = ({
                                                     ? '用户自定义本地上传题库，纯离线安全刷题'
                                                     : (subject.description || '涵盖课程核心题库内容')}
                                             </p>
-                                            {/* 刷题进度 */}
-                                            <div className="mt-3 space-y-1.5 select-none">
-                                                <div className="flex justify-between items-center gap-2 text-xs">
-                                                    <span className="text-slate-600 dark:text-slate-400">刷题进度</span>
-                                                    <span className="font-semibold text-slate-800 tabular-nums dark:text-slate-100">
-                                                        {subject.totalCount > 0
-                                                            ? `${subject.brushedCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%)`
-                                                            : `已刷 ${subject.brushedCount || 0} 题`}
+                                            {/* 学习进度：两项数据共用一条轨道，绿色表示掌握，蓝色刻度表示刷题 */}
+                                            <div className="mt-3 space-y-2 select-none">
+                                                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+                                                    <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"/>
+                                                        <span>刷题</span>
+                                                        <span className="font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+                                                            {subject.totalCount > 0
+                                                                ? `${subject.brushedCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%`
+                                                                : `已刷 ${subject.brushedCount || 0} 题`}
+                                                        </span>
+                                                    </span>
+                                                    <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"/>
+                                                        <span>掌握</span>
+                                                        <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                                            {subject.totalCount > 0
+                                                                ? `${subject.masteredCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%`
+                                                                : `已掌握 ${subject.masteredCount || 0} 题`}
+                                                        </span>
                                                     </span>
                                                 </div>
                                                 {subject.totalCount > 0 && (
-                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-blue-600/15 dark:bg-blue-400/20">
-                                                        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-500 dark:bg-blue-400" style={{ width: `${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%` }}/>
-                                                    </div>
-                                                )}
-                                            </div>
-                                            {/* 掌握进度 */}
-                                            <div className="mt-3 space-y-1.5 select-none">
-                                                <div className="flex justify-between items-center gap-2 text-xs">
-                                                    <span className="text-slate-600 dark:text-slate-400">掌握进度</span>
-                                                    <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
-                                                        {subject.totalCount > 0
-                                                            ? `${subject.masteredCount || 0} / ${subject.totalCount} (${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%)`
-                                                            : `已掌握 ${subject.masteredCount || 0} 题`}
-                                                    </span>
-                                                </div>
-                                                {subject.totalCount > 0 && (
-                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-600/15 dark:bg-emerald-400/20">
-                                                        <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-500 dark:bg-emerald-400" style={{ width: `${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%` }}/>
+                                                    <div
+                                                        className="relative h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700"
+                                                        role="img"
+                                                        aria-label={`刷题进度 ${subject.brushedCount || 0}/${subject.totalCount}，掌握进度 ${subject.masteredCount || 0}/${subject.totalCount}`}
+                                                    >
+                                                        <div
+                                                            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-[width] duration-500 dark:bg-emerald-400"
+                                                            style={{ width: `${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%` }}
+                                                        />
+                                                        <span
+                                                            className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full border border-white bg-blue-600 shadow-sm dark:border-slate-900 dark:bg-blue-400"
+                                                            style={{ left: `${Math.min(100, Math.max(0, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100)))}%` }}
+                                                            title={`已刷 ${subject.brushedCount || 0} 题`}
+                                                        />
                                                     </div>
                                                 )}
                                             </div>

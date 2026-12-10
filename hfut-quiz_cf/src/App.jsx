@@ -4748,7 +4748,6 @@ function App({active=true}) {
                                         const rawPercent = (day.count / weeklyStats.max) * 100;
                                         const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
                                         const masteredPercent = day.count > 0 ? (day.masteredCount / day.count) * 100 : 0;
-                                        const unmasteredPercent = day.count > 0 ? (day.unmasteredCount / day.count) * 100 : 0;
                                         const tooltip = `${day.count}条学习记录 · 已掌握 ${day.masteredCount} · 未掌握 ${day.unmasteredCount}`;
                                         return (
                                             <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
@@ -4764,20 +4763,12 @@ function App({active=true}) {
                                                     >
                                                         {day.count > 0 && (
                                                             <>
-                                                                {/* 蓝色未掌握段铺在底层，绿色已掌握段叠在上层；重叠 1px 避免小数高度产生接缝。 */}
-                                                                {day.unmasteredCount > 0 && (
-                                                                    <div
-                                                                        className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-blue-400/95 to-blue-300/95 dark:from-blue-400 dark:to-blue-300"
-                                                                        style={{height: `${unmasteredPercent}%`}}
-                                                                    />
-                                                                )}
+                                                                {/* 蓝色作为整根学习记录柱的底色，绿色从底部覆盖已掌握部分；两者没有拼接缝。 */}
+                                                                <div className="absolute inset-0 bg-gradient-to-t from-blue-400/95 to-blue-300/95 dark:from-blue-400 dark:to-blue-300"/>
                                                                 {day.masteredCount > 0 && (
                                                                     <div
-                                                                        className="absolute inset-x-0 z-10 bg-gradient-to-t from-emerald-400/95 to-emerald-300/95 dark:from-emerald-400 dark:to-emerald-300"
-                                                                        style={{
-                                                                            bottom: day.unmasteredCount > 0 ? `calc(${unmasteredPercent}% - 1px)` : 0,
-                                                                            height: day.unmasteredCount > 0 ? `calc(${masteredPercent}% + 1px)` : '100%',
-                                                                        }}
+                                                                        className="absolute inset-x-0 bottom-0 z-10 rounded-t-lg bg-gradient-to-t from-emerald-400/95 to-emerald-300/95 dark:from-emerald-400 dark:to-emerald-300"
+                                                                        style={{height: `${masteredPercent}%`}}
                                                                     />
                                                                 )}
                                                             </>

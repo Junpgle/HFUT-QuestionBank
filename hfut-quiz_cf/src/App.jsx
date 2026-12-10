@@ -4738,8 +4738,8 @@ function App({active=true}) {
                             <div className="flex min-h-0 flex-1 flex-col border-t border-slate-100 pt-3 dark:border-slate-800">
                                 <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
                                     <div className="flex items-center gap-3">
-                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-500 dark:bg-emerald-400"/>已掌握</span>
-                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-blue-500 dark:bg-blue-400"/>未掌握</span>
+                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-400/90 dark:bg-emerald-300/90"/>已掌握</span>
+                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-blue-400/90 dark:bg-blue-300/90"/>未掌握</span>
                                     </div>
                                     <span>按当前掌握状态</span>
                                 </div>
@@ -4750,6 +4750,7 @@ function App({active=true}) {
                                         const masteredPercent = day.count > 0 ? (day.masteredCount / day.count) * 100 : 0;
                                         const unmasteredPercent = day.count > 0 ? (day.unmasteredCount / day.count) * 100 : 0;
                                         const tooltip = `${day.count}条学习记录 · 已掌握 ${day.masteredCount} · 未掌握 ${day.unmasteredCount}`;
+                                        const hasBothSegments = day.masteredCount > 0 && day.unmasteredCount > 0;
                                         return (
                                             <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
                                                 <div className="relative flex w-full flex-1 items-end justify-center">
@@ -4760,13 +4761,26 @@ function App({active=true}) {
                                                         title={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         aria-label={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         style={{height: `${heightPercent}%`}}
-                                                        className={cn('relative flex w-3.5 shrink-0 flex-col-reverse overflow-hidden rounded-t-md transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'ring-1 ring-blue-500/50 shadow-md shadow-blue-200/60 dark:ring-blue-400/50 dark:shadow-blue-950/40' : '', day.count === 0 ? 'bg-slate-200/80 dark:bg-slate-800' : 'bg-slate-200/30 dark:bg-slate-800/40')}
+                                                        className={cn('relative flex w-3.5 shrink-0 flex-col-reverse overflow-hidden rounded-t-lg transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'ring-1 ring-inset ring-blue-400/35 shadow-sm shadow-blue-200/30 dark:ring-blue-300/35 dark:shadow-blue-950/25' : '', day.count === 0 ? 'bg-slate-200/70 dark:bg-slate-800' : 'bg-slate-200/25 dark:bg-slate-800/35')}
                                                     >
                                                         {day.masteredCount > 0 && (
-                                                            <div style={{height: `${masteredPercent}%`}} className="w-full shrink-0 bg-gradient-to-t from-emerald-600 to-emerald-400 dark:from-emerald-500 dark:to-emerald-300"/>
+                                                            <div
+                                                                style={{height: `${masteredPercent}%`}}
+                                                                className={cn('w-full shrink-0 bg-gradient-to-t from-emerald-400/95 to-emerald-300/95 dark:from-emerald-400 dark:to-emerald-300', !hasBothSegments && 'rounded-t-lg')}
+                                                            />
                                                         )}
                                                         {day.unmasteredCount > 0 && (
-                                                            <div style={{height: `${unmasteredPercent}%`}} className="w-full shrink-0 bg-gradient-to-t from-blue-600 to-blue-400 dark:from-blue-500 dark:to-blue-300"/>
+                                                            <div
+                                                                style={{height: `${unmasteredPercent}%`}}
+                                                                className="w-full shrink-0 rounded-t-lg bg-gradient-to-t from-blue-400/95 to-blue-300/95 dark:from-blue-400 dark:to-blue-300"
+                                                            />
+                                                        )}
+                                                        {hasBothSegments && (
+                                                            <div
+                                                                aria-hidden="true"
+                                                                className="pointer-events-none absolute inset-x-0 z-10 h-[3px] bg-gradient-to-b from-emerald-300/80 to-blue-300/80 dark:from-emerald-300/70 dark:to-blue-300/70"
+                                                                style={{bottom: `${masteredPercent}%`}}
+                                                            />
                                                         )}
                                                     </div>
                                                 </div>

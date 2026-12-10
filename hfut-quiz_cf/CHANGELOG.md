@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.6.0 (2026-12-10)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(ui): 调整导航操作按钮顺序 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/244
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.5.0...v6.6.0
+
 ## 6.5.0 (2026-12-10)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

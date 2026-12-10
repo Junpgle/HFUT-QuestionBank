@@ -39,7 +39,7 @@ export function loadSiteMetrics(api,{readOnly=false,force=false}={}){
   // Subsequent reads can reuse the persisted snapshot across component remounts.
   if(!shouldRecordVisit&&!force){
     const cached=readSiteMetricsCache(),age=Date.now()-Number(cached?.fetchedAt);
-    if(cached&&Number.isFinite(age)&&age>=0&&age<CACHE_TTL_MS)return cached;
+    if(cached&&Number.isFinite(age)&&age>=0&&age<CACHE_TTL_MS)return Promise.resolve(cached);
   }
   request=(shouldRecordVisit?api.recordSiteVisit(visitId):api.readSiteMetrics()).then(data=>{
     const fresh=cacheSiteMetrics(data);

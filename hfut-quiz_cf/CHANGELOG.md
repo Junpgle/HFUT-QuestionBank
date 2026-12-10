@@ -58,6 +58,10 @@
 * 学习趋势柱状图改为蓝底绿层覆盖并统一圆角 ([7423e7a](https://github.com/Junpgle/HFUT-QuestionBank/commit/7423e7a0c5c28a2163e9a98b5b1f97d66cf9fd5b)) — Junpgle
 <!-- qbank-direct-commits:6.6.0:end -->
 
+### 共同协作者
+
+- CH3OH（参与本次版本全部改动的需求讨论与方案协商）
+
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.5.0...v6.6.0
 
 ## 6.5.0 (2026-12-10)

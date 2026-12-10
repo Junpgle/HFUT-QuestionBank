@@ -85,7 +85,7 @@ jobs:
         working-directory: hfut-backend
         run: |
           node --check src/private-banks.js
-          node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs src/private-banks.test.mjs
+          node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs src/private-banks.test.mjs src/announcements.test.mjs
       - name: Install frontend dependencies
         working-directory: hfut-quiz_cf
         run: npm ci
@@ -98,6 +98,7 @@ jobs:
       - name: Check Worker source
         run: |
           node --check hfut-backend/src/index.js
+          node --check hfut-backend/src/announcements.js
           node --check hfut-backend/src/learning-sync.js
           node --check hfut-backend/src/private-banks.js
           node --check hfut-backend/scripts/generate-private-bank-key.mjs

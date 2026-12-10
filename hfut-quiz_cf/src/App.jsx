@@ -4372,9 +4372,9 @@ function App({active=true}) {
                         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white">免费试用</span><strong className="text-sm text-indigo-950 dark:text-indigo-100">当前体验 {activeTrialSubject.trialCount} 道固定试用题</strong></div><p className="mt-1 text-xs leading-relaxed text-indigo-800/80 dark:text-indigo-200/80">完整题库共 {activeTrialSubject.fullQuestionCount} 道；搜索、学习、错题和速览均只在试用题范围内运行。试用进度保存在本机，解锁后可迁移。</p></div>
                         <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>openTrialUnlock({mode:'dashboard'})} className="min-h-9 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">解锁完整题库</button><button type="button" onClick={switchSubject} className="min-h-9 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-200">退出试用</button></div>
                     </section>}
-                    <div className="flex flex-col gap-3 lg:col-span-12">
-                    {!activeTrialSubject && <CloudSyncNotice user={currentUser}/>}
-                    {!activeTrialSubject && announcements.filter(announcement =>
+                    {!activeTrialSubject && <div className="flex flex-col gap-3 lg:col-span-12">
+                    <CloudSyncNotice user={currentUser}/>
+                    {announcements.filter(announcement =>
                         announcement.placement === 'banner' &&
                         (!announcement.courseId || announcement.courseId === selectedSubject)
                     ).map(announcement => (
@@ -4393,7 +4393,7 @@ function App({active=true}) {
                             )}
                         </AnnouncementBanner>
                     ))}
-                    </div>
+                    </div>}
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">
                         <section className="rounded-card border border-slate-200/80 bg-white p-4 shadow-lg shadow-slate-200/60 sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">

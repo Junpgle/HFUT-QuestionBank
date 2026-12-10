@@ -37,3 +37,27 @@ test('答案修订后续练会话清除旧答案状态，章节失效时取消�
  assert.equal(restored.quizConfig.lectureId,0);
  assert.equal(restored.questions[0].type,'single');
 });
+
+test('私有练习配置兼容旧题型并支持多选题型和自定义题量',()=>{
+ const legacy=sanitizePrivatePractice({
+  ...raw,
+  quizConfig:{lectureId:2,count:20,type:'single',filter:'all'}
+ },subject,2);
+ assert.deepEqual(legacy.quizConfig.type,['single']);
+ assert.equal(legacy.quizConfig.count,20);
+
+ const combined=sanitizePrivatePractice({
+  ...raw,
+  quizConfig:{lectureId:2,count:'custom',customCount:'37',type:['single','fill'],filter:'all'}
+ },subject,2);
+ assert.deepEqual(combined.quizConfig.type,['single','fill']);
+ assert.equal(combined.quizConfig.count,'custom');
+ assert.equal(combined.quizConfig.customCount,37);
+
+ const all=sanitizePrivatePractice({
+  ...raw,
+  quizConfig:{count:'all',type:'all'}
+ },subject,2);
+ assert.equal(all.quizConfig.count,'all');
+ assert.deepEqual(all.quizConfig.type,['single','multiple','judgment','fill','big']);
+});

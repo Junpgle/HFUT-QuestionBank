@@ -19,6 +19,7 @@ const inflightRequests = new Map();
 // Shared across route/component remounts; auth-scoped list and public catalog have separate TTLs.
 const privateBankListCache=createTimedRequestCache(60_000);
 const privateBankCatalogCache=createTimedRequestCache(5*60_000);
+const announcementCache=createTimedRequestCache(30_000);
 const invalidatePrivateBankCaches=()=>{privateBankListCache.invalidate();privateBankCatalogCache.invalidate();};
 
 // Session-only fallback used when the Worker cannot verify stored privacy consent.
@@ -54,7 +55,7 @@ let resourceStatusPromise = null;
 
 function resourceGuardThreshold(endpoint, method) {
   const path=String(endpoint||'').split('?')[0];
-  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
+  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
   if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
   if (!['/login','/register','/verify-email','/resource-status','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
@@ -497,6 +498,14 @@ export const api = {
   // 安全同步（备份进度）
   async secureSync(data) {
     return await this.request('/secureSync', 'POST', data);
+  },
+
+  // 获取动态公告（公开只读；D1 修改后最多等待短缓存过期即可生效）
+  async getAnnouncements({ force = false } = {}) {
+    return announcementCache.get('public', () => this.request('/announcements', 'GET', null, {
+      skipAuth: true,
+      cache: force ? 'no-cache' : 'default'
+    }), { force });
   },
 
   // 获取系统配置（免鉴权简单请求，无 OPTIONS 预检）

@@ -663,7 +663,7 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     padding-top: 8px;
     background: transparent;
     box-shadow: none;
-    transition: box-shadow var(--qbank-motion-feedback) ease;
+    transition: box-shadow var(--qbank-motion-feedback) ease, translate 240ms var(--qbank-motion-ease), opacity 180ms ease;
     pointer-events: none;
 }
 .app-nav[data-anchor-mode='true'] {
@@ -681,6 +681,25 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     translate: none;
     visibility: visible;
     transition: opacity 240ms var(--qbank-motion-ease), translate 260ms var(--qbank-motion-ease), visibility 0s;
+}
+/* 手机端上滑收起、下滑恢复；宽屏完全不应用这组规则。 */
+@media (max-width: 767px) {
+    .app-nav[data-scroll-hidden='true'],
+    .app-nav[data-anchor-mode='true'][data-scroll-hidden='true'] {
+        translate: 0 calc(-100% - 12px);
+        opacity: 0;
+        visibility: visible;
+        pointer-events: none;
+    }
+    .app-nav[data-scroll-hidden='true'] > .app-container { pointer-events: none; }
+    .app-nav[data-scroll-hidden='true']:focus-within,
+    .app-nav[data-anchor-mode='true'][data-scroll-hidden='true']:focus-within {
+        translate: 0 0;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .app-nav[data-scroll-hidden='true']:focus-within > .app-container { pointer-events: auto; }
 }
 .app-nav > .app-container {
     pointer-events: auto;

@@ -81,6 +81,67 @@ function useNavPlacement(anchorRef, threshold = 100) {
   return placement;
 }
 
+// 移动端按滚动方向自动收起全局顶栏；桌面端始终保持原样。
+function useMobileNavVisibility(routeKey, navRef) {
+  const [hidden, setHidden] = useState(false);
+  const previousTopRef = useRef(0);
+  const directionRef = useRef(0);
+  const directionDistanceRef = useRef(0);
+
+  useEffect(() => {
+    const viewport = document.getElementById('root');
+    if (!viewport || typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const media = window.matchMedia('(max-width: 767px)');
+    const reset = () => {
+      previousTopRef.current = Math.max(0, viewport.scrollTop);
+      directionRef.current = 0;
+      directionDistanceRef.current = 0;
+      setHidden(false);
+    };
+    reset();
+
+    const handleScroll = () => {
+      const currentTop = Math.max(0, viewport.scrollTop);
+      const delta = currentTop - previousTopRef.current;
+      previousTopRef.current = currentTop;
+
+      // 宽屏不参与自动隐藏；回到顶部、打开菜单时也立即恢复顶栏。
+      if (!media.matches || currentTop <= 48 || navRef.current?.querySelector('[aria-expanded="true"]')) {
+        directionRef.current = 0;
+        directionDistanceRef.current = 0;
+        setHidden(false);
+        return;
+      }
+      if (Math.abs(delta) < 2) return;
+
+      const direction = delta > 0 ? 1 : -1;
+      if (direction !== directionRef.current) {
+        directionRef.current = direction;
+        directionDistanceRef.current = 0;
+      }
+      directionDistanceRef.current += Math.abs(delta);
+
+      // 页面向下滚动一小段后收起；只要用户开始向回滚动，就及时恢复。
+      if (direction > 0 && currentTop > 72 && directionDistanceRef.current >= 14) {
+        setHidden(true);
+      } else if (direction < 0 && directionDistanceRef.current >= 8) {
+        setHidden(false);
+      }
+    };
+
+    viewport.addEventListener('scroll', handleScroll, { passive: true });
+    if (media.addEventListener) media.addEventListener('change', reset);
+    else media.addListener(reset);
+    return () => {
+      viewport.removeEventListener('scroll', handleScroll);
+      if (media.removeEventListener) media.removeEventListener('change', reset);
+      else media.removeListener(reset);
+    };
+  }, [routeKey, navRef]);
+
+  return hidden;
+}
+
 export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems }) {
   // 首页本身就是题库入口，因此第一排只保留数据、账号、关于。
   const homeTabs = TABS.filter(tab => tab.to !== '#/');
@@ -762,6 +823,9 @@ function NavCenterGroup({ title, centerExtra }) {
 }
 
 function NavBarContent({ title, centerExtra, back, currentBank, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
+  const location = useLocation();
+  const navRef = useRef(null);
+  const mobileScrollHidden = useMobileNavVisibility(location.key, navRef);
   const hasCenterPill = Boolean(currentBank || title);
   const placement = useNavPlacement(anchorRef, hasCenterPill ? 16 : 100);
   const scrolled = placement.floating;
@@ -780,7 +844,7 @@ function NavBarContent({ title, centerExtra, back, currentBank, actions, leadAct
     '--app-nav-top': `${placement.top ?? 0}px`,
   } : undefined;
   return (
-    <header data-app-nav data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-anchor-visible={anchorRef ? (anchorVisible ? 'true' : 'false') : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta', hasCenterPill && 'app-nav--with-bank')} style={navStyle}>
+    <header ref={navRef} data-app-nav data-scroll-hidden={mobileScrollHidden ? 'true' : undefined} data-nav-hidden={hidden ? 'true' : undefined} data-layout-mode={layoutMode} data-anchor-mode={anchorRef ? 'true' : undefined} data-anchor-visible={anchorRef ? (anchorVisible ? 'true' : 'false') : undefined} data-scrolled={scrolled ? 'true' : 'false'} className={cn('app-nav', brandMeta && 'app-nav--with-meta', hasCenterPill && 'app-nav--with-bank')} style={navStyle}>
       <div className="app-container flex items-center justify-between gap-2 sm:gap-3">
         {/* 左侧全站导航独立成块；当前题库或页面标题由中间胶囊承载。 */}
         <div className={cn('app-nav-block app-nav-primary flex min-w-0 flex-initial items-center gap-1 sm:gap-2 md:flex-none', brandMeta && 'app-nav-primary--with-meta')}>

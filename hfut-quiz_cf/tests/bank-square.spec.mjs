@@ -594,3 +594,55 @@ test('切换一级页面保留学习容器和广场筛选，不重复加载本�
     await expect(page.getByRole('heading',{name:'学习数据报表'})).toBeVisible();
     await expect(page.getByText('正在同步数据...', {exact:true})).toHaveCount(0);
 });
+
+
+test('移动端全局顶栏随滚动方向隐藏与恢复，菜单打开时保持显示，桌面端不变', async ({page}) => {
+    await seedHomeCards(page,4);
+    await page.setViewportSize({width:390,height:844});
+    await mockSignedInApi(page);
+    await page.goto('http://127.0.0.1:4175/#/');
+    await page.evaluate(()=>{
+        const spacer=document.createElement('div');
+        spacer.style.height='1600px';
+        spacer.dataset.navScrollTestSpacer='true';
+        document.getElementById('root').appendChild(spacer);
+    });
+
+    const nav=page.locator('[data-app-nav]');
+    const anchor=page.locator('[data-home-nav-buttons]');
+    await expect(anchor).toBeVisible();
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        const rect=document.querySelector('[data-home-nav-buttons]').getBoundingClientRect();
+        root.scrollTo({top:root.scrollTop+rect.bottom+160,behavior:'auto'});
+    });
+    await expect(nav).toHaveAttribute('data-anchor-visible','true');
+    await expect(nav).toHaveAttribute('data-scroll-hidden','true');
+    await expect(nav).toHaveCSS('opacity','0');
+
+    // 手指下滑（页面向上滚动）后，锚点仍在视口外，顶栏应重新出现。
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        root.scrollTo({top:Math.max(0,root.scrollTop-24),behavior:'auto'});
+    });
+    await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
+    await expect(nav).toHaveCSS('opacity','1');
+
+    const settings=nav.getByRole('button',{name:'设置',exact:true});
+    await settings.click();
+    await expect(nav.getByRole('menu',{name:'设置'})).toBeVisible();
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        root.scrollTo({top:root.scrollTop+40,behavior:'auto'});
+    });
+    await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
+    await settings.click();
+
+    // 切换到桌面宽度后，继续滚动也不应设置移动端隐藏状态。
+    await page.setViewportSize({width:1280,height:844});
+    await page.evaluate(()=>{
+        const root=document.getElementById('root');
+        root.scrollTo({top:root.scrollTop+50,behavior:'auto'});
+    });
+    await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
+});

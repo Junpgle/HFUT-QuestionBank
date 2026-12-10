@@ -542,7 +542,7 @@ export const SubjectSelector = ({
                                                     ? '用户自定义本地上传题库，纯离线安全刷题'
                                                     : (subject.description || '涵盖课程核心题库内容')}
                                             </p>
-                                            {/* 学习进度：两项数据共用一条轨道，绿色表示掌握，蓝色刻度表示刷题 */}
+                                            {/* 学习进度：绿色表示已掌握，蓝色表示已刷未掌握，灰色表示未刷 */}
                                             <div className="mt-3 space-y-2 select-none">
                                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
@@ -570,15 +570,27 @@ export const SubjectSelector = ({
                                                         role="img"
                                                         aria-label={`刷题进度 ${subject.brushedCount || 0}/${subject.totalCount}，掌握进度 ${subject.masteredCount || 0}/${subject.totalCount}`}
                                                     >
-                                                        <div
-                                                            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-[width] duration-500 dark:bg-emerald-400"
-                                                            style={{ width: `${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%` }}
-                                                        />
-                                                        <span
-                                                            className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full border border-white bg-blue-600 shadow-sm dark:border-slate-900 dark:bg-blue-400"
-                                                            style={{ left: `${Math.min(100, Math.max(0, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100)))}%` }}
-                                                            title={`已刷 ${subject.brushedCount || 0} 题`}
-                                                        />
+                                                        {(() => {
+                                                            const masteredPercent = Math.min(100, Math.max(0, ((subject.masteredCount || 0) / subject.totalCount) * 100));
+                                                            const brushedPercent = Math.min(100, Math.max(masteredPercent, ((subject.brushedCount || 0) / subject.totalCount) * 100));
+                                                            const brushedOnlyPercent = Math.max(0, brushedPercent - masteredPercent);
+                                                            return (
+                                                                <>
+                                                                    <div
+                                                                        className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-[width] duration-500 dark:bg-emerald-400"
+                                                                        style={{ width: `${masteredPercent}%` }}
+                                                                        title={`已掌握 ${subject.masteredCount || 0} 题`}
+                                                                    />
+                                                                    {brushedOnlyPercent > 0 && (
+                                                                        <div
+                                                                            className="absolute inset-y-0 rounded-full bg-blue-600 transition-[left,width] duration-500 dark:bg-blue-400"
+                                                                            style={{ left: `${masteredPercent}%`, width: `${brushedOnlyPercent}%` }}
+                                                                            title={`已刷未掌握 ${Math.max(0, (subject.brushedCount || 0) - (subject.masteredCount || 0))} 题`}
+                                                                        />
+                                                                    )}
+                                                                </>
+                                                            );
+                                                        })()}
                                                     </div>
                                                 )}
                                             </div>

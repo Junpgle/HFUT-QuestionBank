@@ -143,18 +143,14 @@ const QUIZ_QUESTION_TYPES = Object.freeze([
 ]);
 const QUIZ_QUESTION_TYPE_VALUES = QUIZ_QUESTION_TYPES.map(item=>item.value);
 const normalizeQuizQuestionTypes = value => {
-    const requested = Array.isArray(value)
-        ? value
-        : (!value || value === 'all' ? QUIZ_QUESTION_TYPE_VALUES : [value]);
-    const selected = QUIZ_QUESTION_TYPE_VALUES.filter(type=>requested.includes(type));
-    return selected.length ? selected : [...QUIZ_QUESTION_TYPE_VALUES];
+    if(Array.isArray(value))return QUIZ_QUESTION_TYPE_VALUES.filter(type=>value.includes(type));
+    if(!value||value==='all')return [...QUIZ_QUESTION_TYPE_VALUES];
+    return QUIZ_QUESTION_TYPE_VALUES.includes(value)?[value]:[...QUIZ_QUESTION_TYPE_VALUES];
 };
 const toggleQuizQuestionType = (value, currentValue) => {
-    if(value==='all')return [...QUIZ_QUESTION_TYPE_VALUES];
     const current=normalizeQuizQuestionTypes(currentValue);
-    const next=current.includes(value)?current.filter(type=>type!==value):[...current,value];
-    // 至少保留一种题型，避免用户无意间生成空练习。
-    return next.length?next:current;
+    if(value==='all')return current.length===QUIZ_QUESTION_TYPE_VALUES.length?[]:[...QUIZ_QUESTION_TYPE_VALUES];
+    return current.includes(value)?current.filter(type=>type!==value):[...current,value];
 };
 
 function App({active=true}) {
@@ -2798,6 +2794,10 @@ function App({active=true}) {
     const generateAndStartQuiz = async (mode = 'quiz') => {
         if(bankStatus!=='ready')return;
         const selectedTypes=normalizeQuizQuestionTypes(quizConfig.type);
+        if(!selectedTypes.length){
+            alert('请至少选择一种题型');
+            return;
+        }
         const requestedCount=quizConfig.count==='all'
             ? Infinity
             : quizConfig.count==='custom'
@@ -4289,7 +4289,9 @@ function App({active=true}) {
     const selectedQuizTypes=normalizeQuizQuestionTypes(quizConfig.type);
     const mobileQuizTypeLabel = selectedQuizTypes.length===QUIZ_QUESTION_TYPE_VALUES.length
         ? '全部题型'
-        : QUIZ_QUESTION_TYPES.filter(item=>selectedQuizTypes.includes(item.value)).map(item=>item.label).join('、');
+        : selectedQuizTypes.length
+            ? QUIZ_QUESTION_TYPES.filter(item=>selectedQuizTypes.includes(item.value)).map(item=>item.label).join('、')
+            : '未选题型';
     const mobileQuizFilterLabel = ({all:'随机',new:'未做',unmastered:'未掌握',mastered:'已掌握',wrong:'错题',favorite:'收藏'})[quizConfig.filter] || '随机';
     const renderDashboard = () => (
         <div className="flex flex-1 flex-col">

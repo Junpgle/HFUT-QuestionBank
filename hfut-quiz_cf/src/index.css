@@ -705,7 +705,7 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     pointer-events: auto;
     position: relative;
     width: 100%;
-    max-width: 82rem;
+    max-width: 81rem;
     margin-inline: auto;
     height: var(--qbank-nav-height);
     padding-block: 0;

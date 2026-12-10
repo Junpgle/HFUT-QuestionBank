@@ -4750,7 +4750,6 @@ function App({active=true}) {
                                         const masteredPercent = day.count > 0 ? (day.masteredCount / day.count) * 100 : 0;
                                         const unmasteredPercent = day.count > 0 ? (day.unmasteredCount / day.count) * 100 : 0;
                                         const tooltip = `${day.count}条学习记录 · 已掌握 ${day.masteredCount} · 未掌握 ${day.unmasteredCount}`;
-                                        const hasBothSegments = day.masteredCount > 0 && day.unmasteredCount > 0;
                                         return (
                                             <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
                                                 <div className="relative flex w-full flex-1 items-end justify-center">
@@ -4761,26 +4760,27 @@ function App({active=true}) {
                                                         title={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         aria-label={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         style={{height: `${heightPercent}%`}}
-                                                        className={cn('relative flex w-3.5 shrink-0 flex-col-reverse overflow-hidden rounded-t-lg transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'ring-1 ring-inset ring-blue-400/35 shadow-sm shadow-blue-200/30 dark:ring-blue-300/35 dark:shadow-blue-950/25' : '', day.count === 0 ? 'bg-slate-200/70 dark:bg-slate-800' : 'bg-slate-200/25 dark:bg-slate-800/35')}
+                                                        className={cn('relative w-3.5 shrink-0 overflow-hidden rounded-t-lg transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'ring-1 ring-inset ring-blue-400/35 shadow-sm shadow-blue-200/30 dark:ring-blue-300/35 dark:shadow-blue-950/25' : '', day.count === 0 ? 'bg-slate-200/70 dark:bg-slate-800' : 'bg-slate-200/25 dark:bg-slate-800/35')}
                                                     >
-                                                        {day.masteredCount > 0 && (
-                                                            <div
-                                                                style={{height: `${masteredPercent}%`}}
-                                                                className={cn('w-full shrink-0 bg-gradient-to-t from-emerald-400/95 to-emerald-300/95 dark:from-emerald-400 dark:to-emerald-300', !hasBothSegments && 'rounded-t-lg')}
-                                                            />
-                                                        )}
-                                                        {day.unmasteredCount > 0 && (
-                                                            <div
-                                                                style={{height: `${unmasteredPercent}%`}}
-                                                                className="w-full shrink-0 rounded-t-lg bg-gradient-to-t from-blue-400/95 to-blue-300/95 dark:from-blue-400 dark:to-blue-300"
-                                                            />
-                                                        )}
-                                                        {hasBothSegments && (
-                                                            <div
-                                                                aria-hidden="true"
-                                                                className="pointer-events-none absolute inset-x-0 z-10 h-[3px] bg-gradient-to-b from-emerald-300/80 to-blue-300/80 dark:from-emerald-300/70 dark:to-blue-300/70"
-                                                                style={{bottom: `${masteredPercent}%`}}
-                                                            />
+                                                        {day.count > 0 && (
+                                                            <>
+                                                                {/* 蓝色未掌握段铺在底层，绿色已掌握段叠在上层；重叠 1px 避免小数高度产生接缝。 */}
+                                                                {day.unmasteredCount > 0 && (
+                                                                    <div
+                                                                        className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-blue-400/95 to-blue-300/95 dark:from-blue-400 dark:to-blue-300"
+                                                                        style={{height: `${unmasteredPercent}%`}}
+                                                                    />
+                                                                )}
+                                                                {day.masteredCount > 0 && (
+                                                                    <div
+                                                                        className="absolute inset-x-0 z-10 bg-gradient-to-t from-emerald-400/95 to-emerald-300/95 dark:from-emerald-400 dark:to-emerald-300"
+                                                                        style={{
+                                                                            bottom: day.unmasteredCount > 0 ? `calc(${unmasteredPercent}% - 1px)` : 0,
+                                                                            height: day.unmasteredCount > 0 ? `calc(${masteredPercent}% + 1px)` : '100%',
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </>
                                                         )}
                                                     </div>
                                                 </div>

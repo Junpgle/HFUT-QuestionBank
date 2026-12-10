@@ -4735,22 +4735,46 @@ function App({active=true}) {
                                     <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400">{currentMasteredIds.size}</div>
                                 </div>
                             </div>
-                            <div className="flex h-28 items-end justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 lg:h-auto lg:min-h-[7rem] lg:flex-1">
-                                {weeklyStats.data.map((day, idx) => {
-                                    const rawPercent = (day.count / weeklyStats.max) * 100;
-                                    const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
-                                    return (
-                                        <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
-                                            <div className="relative flex w-full flex-1 items-end justify-center">
-                                                {day.count > 0 && (
-                                                    <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-xs text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{day.count}题</div>
-                                                )}
-                                                <div style={{height: `${heightPercent}%`}} className={cn('relative w-3.5 rounded-t-md transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'bg-gradient-to-t from-blue-600 to-blue-400 shadow-md shadow-blue-200/80 dark:from-blue-500 dark:to-blue-300 dark:shadow-blue-950/40' : (day.count > 0 ? 'bg-gradient-to-t from-blue-300 to-blue-200 group-hover/bar:from-blue-500 group-hover/bar:to-blue-300 dark:from-blue-950/80 dark:to-blue-800' : 'bg-slate-200/80 dark:bg-slate-800'))}/>
+                            <div className="flex min-h-0 flex-1 flex-col border-t border-slate-100 pt-3 dark:border-slate-800">
+                                <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                    <div className="flex items-center gap-3">
+                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-500 dark:bg-emerald-400"/>已掌握</span>
+                                        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-blue-500 dark:bg-blue-400"/>未掌握</span>
+                                    </div>
+                                    <span>按当前掌握状态</span>
+                                </div>
+                                <div className="flex h-28 items-end justify-between gap-2 lg:h-auto lg:min-h-[7rem] lg:flex-1">
+                                    {weeklyStats.data.map((day, idx) => {
+                                        const rawPercent = (day.count / weeklyStats.max) * 100;
+                                        const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
+                                        const masteredPercent = day.count > 0 ? (day.masteredCount / day.count) * 100 : 0;
+                                        const unmasteredPercent = day.count > 0 ? (day.unmasteredCount / day.count) * 100 : 0;
+                                        const tooltip = `${day.count}条学习记录 · 已掌握 ${day.masteredCount} · 未掌握 ${day.unmasteredCount}`;
+                                        return (
+                                            <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
+                                                <div className="relative flex w-full flex-1 items-end justify-center">
+                                                    {day.count > 0 && (
+                                                        <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-[10px] text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{tooltip}</div>
+                                                    )}
+                                                    <div
+                                                        title={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
+                                                        aria-label={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
+                                                        style={{height: `${heightPercent}%`}}
+                                                        className={cn('relative flex w-3.5 shrink-0 flex-col-reverse overflow-hidden rounded-t-md transition-[height,filter] duration-500 ease-out md:w-4', day.isToday ? 'ring-1 ring-blue-500/50 shadow-md shadow-blue-200/60 dark:ring-blue-400/50 dark:shadow-blue-950/40' : '', day.count === 0 ? 'bg-slate-200/80 dark:bg-slate-800' : 'bg-slate-200/30 dark:bg-slate-800/40')}
+                                                    >
+                                                        {day.masteredCount > 0 && (
+                                                            <div style={{height: `${masteredPercent}%`}} className="w-full shrink-0 bg-gradient-to-t from-emerald-600 to-emerald-400 dark:from-emerald-500 dark:to-emerald-300"/>
+                                                        )}
+                                                        {day.unmasteredCount > 0 && (
+                                                            <div style={{height: `${unmasteredPercent}%`}} className="w-full shrink-0 bg-gradient-to-t from-blue-600 to-blue-400 dark:from-blue-500 dark:to-blue-300"/>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className={cn('text-xs tabular-nums', day.isToday ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')}>{day.date}</div>
                                             </div>
-                                            <div className={cn('text-xs tabular-nums', day.isToday ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')}>{day.date}</div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    })}
+                                </div>
                             </div>
                         </Link>
                     </div>
@@ -4769,13 +4793,16 @@ function App({active=true}) {
             d.setDate(today.getDate() - i);
             d.setHours(0, 0, 0, 0);
             const dateStr = d.toLocaleDateString('zh-CN', {month: 'numeric', day: 'numeric'});
-            const count = currentHistory.filter(h => {
+            const dayEntries = currentHistory.filter(h => {
                 const hDate = new Date(h.timestamp);
                 hDate.setHours(0, 0, 0, 0);
                 return hDate.getTime() === d.getTime();
-            }).length;
+            });
+            const count = dayEntries.length;
+            const masteredCount = dayEntries.filter(entry => currentMasteredIds.has(entry.questionId)).length;
+            const unmasteredCount = count - masteredCount;
             if (count > maxCount) maxCount = count;
-            stats.push({date: dateStr, count, isToday: i === 0});
+            stats.push({date: dateStr, count, masteredCount, unmasteredCount, isToday: i === 0});
         }
         return {data: stats, max: maxCount};
     })();

@@ -705,7 +705,7 @@ body:has([role='dialog'][aria-modal='true']:not([data-qbank-mobile-search])) #ap
     pointer-events: auto;
     position: relative;
     width: 100%;
-    max-width: 80rem;
+    max-width: 82rem;
     margin-inline: auto;
     height: var(--qbank-nav-height);
     padding-block: 0;
@@ -834,20 +834,6 @@ html.dark .app-nav-tab-indicator {
     }
 }
 .app-nav--with-bank .app-nav-primary { flex: 0 0 auto; }
-
-/* 桌面端主导航使用固定的宽胶囊，并让四个页签均分可用空间；
-   这次扩展的是整个导航组件及页签点击区域，而非仅增加外侧留白。 */
-@media (min-width: 900px) {
-    .app-nav .app-nav-primary {
-        width: 36rem;
-        max-width: calc(100vw - 30rem);
-        flex: 0 0 auto;
-    }
-    .app-nav .app-nav-tabs {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-}
 
 .app-nav--with-bank .app-nav-bank {
     flex: 0 1 auto;

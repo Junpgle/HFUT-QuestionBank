@@ -192,6 +192,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/onlineCount',
     '/api/getWrongQuestionRanking',
     '/api/SystemConfig',
+    '/api/announcements',
     '/api/heartbeat',
     '/api/batchRecord'
   ]);

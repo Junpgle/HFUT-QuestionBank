@@ -303,6 +303,25 @@ function App() {
     const [showResetModal, setShowResetModal] = useState(false);
 
     const [currentMode, setCurrentMode] = useState('dashboard');
+    // 排行榜顶栏毛玻璃状态：内容滚动离开顶部（>1px）即生效
+    const [rankingScrolled, setRankingScrolled] = useState(false);
+    const rankingScrollRef = useRef(null);
+    const handleRankingScroll = () => {
+        const el = rankingScrollRef.current;
+        if (el) setRankingScrolled(el.scrollTop > 1);
+    };
+    // 刷题/背题页移动端顶栏毛玻璃状态：内容滚动离开顶部（>1px）即生效
+    const [quizScrolled, setQuizScrolled] = useState(false);
+    const quizScrollRef = useRef(null);
+    const handleQuizScroll = () => {
+        const el = quizScrollRef.current;
+        if (el) setQuizScrolled(el.scrollTop > 1);
+    };
+    useEffect(() => {
+        // 切换模式或换题时同步一次状态，避免沿用上一次的滚动位置
+        if (currentMode === 'ranking') handleRankingScroll();
+        if (['quiz', 'memorize', 'mistakes'].includes(currentMode)) setQuizScrolled(false);
+    }, [currentMode, currentIndex]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
@@ -2531,7 +2550,7 @@ function App() {
                 </div>
 
                 <div className="flex-1 flex flex-col h-screen relative">
-                    <div className="md:hidden p-4 bg-white border-b flex justify-between items-center shadow-sm z-10">
+                    <div className={`md:hidden p-4 border-b flex justify-between items-center z-10 transition-all duration-200 ${quizScrolled ? 'bg-white/80 backdrop-blur-xl border-slate-200/50 shadow-sm' : 'bg-white border-slate-200'}`}>
                         <button onClick={exitToDashboard} className="p-2 -ml-2 text-slate-600"><RotateCcw size={20}
                         /></button>
                         <span className="font-bold text-slate-700">{currentIndex + 1}/{questions.length}</span>
@@ -2540,6 +2559,8 @@ function App() {
                     </div>
 
                     <div
+                        ref={quizScrollRef}
+                        onScroll={handleQuizScroll}
                         className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex justify-center pb-12 mobile-safe-bottom">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             {/* Mobile bottom nav pill */}
@@ -3015,7 +3036,8 @@ function App() {
     // 渲染错题排行榜页面
     const renderRankingPage = () => (
         <div className="h-screen flex flex-col bg-slate-100">
-            <div className="bg-white border-b border-slate-200 p-4 md:p-6 flex justify-between items-center">
+            {/* 内容离开顶部（>1px）即给顶栏启用毛玻璃 */}
+            <div className={`z-10 p-4 md:p-6 flex justify-between items-center border-b transition-all duration-200 ${rankingScrolled ? 'bg-white/80 backdrop-blur-xl border-slate-200/50 shadow-sm' : 'bg-white border-slate-200'}`}>
                 <button
                     onClick={() => setCurrentMode('dashboard')}
                     className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-medium">
@@ -3027,7 +3049,7 @@ function App() {
                 <div className="w-20"></div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 md:p-8">
+            <div ref={rankingScrollRef} onScroll={handleRankingScroll} className="flex-1 overflow-y-auto p-4 md:p-8">
                 <div className="max-w-4xl mx-auto space-y-4">
                     {wrongQuestionRanking.length === 0 ? (
                         <div className="bg-white rounded-2xl p-8 text-center text-slate-400">

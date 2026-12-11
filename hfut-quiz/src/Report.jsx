@@ -173,6 +173,15 @@ function Report() {
   const [explanationPage, setExplanationPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
 
+  // 离开页面顶部（>1px）后立即给顶栏启用毛玻璃，避免下滑初期顶栏仍是纯白实底
+  const [navScrolled, setNavScrolled] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => setNavScrolled(window.scrollY > 1);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   useEffect(() => {
     (async () => {
       const user = AV.User.current();
@@ -729,7 +738,7 @@ function Report() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <div className="sticky top-0 bg-white border-b border-slate-200 z-10 px-4 py-3 flex items-center justify-between shadow-sm">
+      <div className={`sticky top-0 z-10 px-4 py-3 flex items-center justify-between border-b transition-all duration-200 ${navScrolled ? 'bg-white/80 backdrop-blur-xl border-slate-200/50 shadow-sm' : 'bg-white border-slate-200'}`}>
         <button onClick={() => location.href='/'} className="p-2 -ml-2 text-slate-600 hover:bg-slate-50 rounded-full flex items-center gap-1">
           <ChevronLeft size={20} /> <span className="text-sm font-bold">返回主页</span>
         </button>

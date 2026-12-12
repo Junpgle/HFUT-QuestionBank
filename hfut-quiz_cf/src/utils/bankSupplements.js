@@ -35,9 +35,9 @@ export function mergeSupplementRows(base,raw,subject){
  }
  return result;
 }
-export async function loadBankSupplements(base,subject,revision,cache='no-cache'){
+export async function loadBankSupplements(base,subject,revision,cache='no-cache',signal){
  if(!subject.supplement)return base;
- const r=await fetch('/'+subject.supplement.file+'?revision='+revision,{cache});
+ const r=await fetch('/'+subject.supplement.file+'?revision='+revision,{cache,signal});
  if(!r.ok)throw Error('增量题库加载失败：HTTP '+r.status);
  return mergeSupplementRows(base,await r.json(),subject);
 }

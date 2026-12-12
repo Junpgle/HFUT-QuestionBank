@@ -621,9 +621,13 @@ test('移动端全局顶栏随滚动方向隐藏与恢复，菜单打开时保�
     await expect(nav).toHaveCSS('opacity','0');
 
     // 手指下滑（页面向上滚动）后，锚点仍在视口外，顶栏应重新出现。
-    await page.evaluate(()=>{
+    await page.evaluate(async ()=>{
         const root=document.getElementById('root');
-        root.scrollTo({top:Math.max(0,root.scrollTop-24),behavior:'auto'});
+        // 逐帧慢滑，不能依赖一次大幅滚动才能唤回导航。
+        for (let i=0;i<10;i++) {
+            root.scrollBy({top:-1,behavior:'instant'});
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
     });
     await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
     await expect(nav).toHaveCSS('opacity','1');

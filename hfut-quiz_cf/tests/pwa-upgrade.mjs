@@ -176,12 +176,12 @@ try{
   if(changed){
     await expect.poll(async()=>{
       try{
-        return await page.evaluate(async()=>{
+        return await page.evaluate(async manualUpdates=>{
           const registration=await navigator.serviceWorker.getRegistration();
           return (manualUpdates || sessionStorage.getItem('pwa-ci-controller-changed')==='yes') &&
             registration?.active?.state==='activated' && !registration.installing && !registration.waiting &&
             navigator.serviceWorker.controller===registration.active;
-        });
+        },manualUpdates);
       }catch{return false;}
     },{timeout:45000,message:'Updated service worker must activate and claim the existing tab'}).toBe(true);
   }

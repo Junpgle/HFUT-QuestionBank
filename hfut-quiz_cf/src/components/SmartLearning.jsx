@@ -1,3 +1,4 @@
+import {estimateLearning,paceStage,recordPace} from '../learning/estimate.js';
 import {HANZI_CHANGE_BY_ID,hanziSeen} from '../utils/hanziRevision.js';
 import {useStudyTimeTracker} from '../utils/studyTime';
 import {useMovingQuestionIndicator,useQuestionMotion,useQuestionSwipe,useQuestionScrollReset} from '../utils/studyMotion';
@@ -68,43 +69,13 @@ const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
 
 // 按题型与学习环节估时（秒）；个人样本仅保存在本机，不改变记忆调度。
-const DEFAULT_PACE={judgment:[8,4,5],single:[12,6,7],multiple:[20,10,12],fill:[18,10,12],big:[40,20,25]};
-const paceStage=kind=>kind==='intro'||kind==='relearn'?0:kind==='review'?2:1;
 function readLearningPace(key){
   try{const data=JSON.parse(localStorage.getItem(key)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch{return {};}
 }
-function paceSeconds(pace,type,stage){
-  const t=Object.hasOwn(DEFAULT_PACE,type)?type:'single',base=DEFAULT_PACE[t][stage];
-  const values=Array.isArray(pace[t+':'+stage])?pace[t+':'+stage].filter(n=>Number.isFinite(n)&&n>=1&&n<=120).slice(-30).sort((a,b)=>a-b):[];
-  if(!values.length)return base;
-  const mid=Math.floor(values.length/2),median=values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
-  // 少量样本时保留默认值，避免偶然一次秒答或卡题影响全天预估。
-  const weight=values.length/(values.length+5);
-  return base*(1-weight)+median*weight;
-}
 function saveLearningPace(pace,key,type,stage,seconds){
-  if(!Object.hasOwn(DEFAULT_PACE,type)||!Number.isFinite(seconds)||seconds<1||seconds>120)return;
-  const k=type+':'+stage;
-  pace[k]=[...(Array.isArray(pace[k])?pace[k]:[]),seconds].slice(-30);
+  if(!recordPace(pace,type,stage,seconds))return;
   try{localStorage.setItem(key,JSON.stringify(pace));}catch{/* 存储不可用时仍可使用本次页面样本 */}
 }
-function estimateLearningMinutes({ids,todayIds,cards,plan,now,map,pace}){
-  if(!plan)return 0;
-  let seconds=0;
-  const planned=new Set(todayIds);
-  for(const id of ids){
-    const c=cards[id],type=map.get(id)?.type;
-    const intro=paceSeconds(pace,type,0),recall=paceSeconds(pace,type,1),review=paceSeconds(pace,type,2);
-    if(!c){if(planned.has(id))seconds+=intro+REQUIRED_STRENGTHENING*recall;continue;}
-    if(isReviewDue(c,plan,now)){seconds+=review;continue;}
-    if(c.phase!=='review'&&canRetryToday(c,now)&&localDay(c.due)<=localDay(now)){
-      seconds+=Math.max(1,REQUIRED_STRENGTHENING-(c.strengthCount||0))*recall;
-      if(c.pendingRelearn)seconds+=intro;
-    }
-  }
-  return seconds>0?Math.max(1,Math.round(seconds/60)):0;
-}
-
 export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled}){
   const hasGlobalNav=useHasPageChrome();
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
@@ -216,9 +187,9 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const covered=ids.filter(id=>state.cards[id]).length;
   const pending=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review').length;
   const due=ids.filter(id=>state.plan&&isReviewDue(state.cards[id],state.plan,now)).length;
-  const shortToday=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review'&&localDay(state.cards[id].due)<=localDay(now)).length;
+  const shortToday=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review'&&canRetryToday(state.cards[id],now)&&localDay(state.cards[id].due)<=studyDay).length;
   const todayStrengthened=ids.filter(id=>state.cards[id]?.introducedDay===localDay(now)&&state.cards[id]?.phase==='review').length;
-  const estimatedMinutes=estimateLearningMinutes({ids,todayIds,cards:state.cards,plan:state.plan,now,map,pace});
+  const estimate=active?null:estimateLearning({todayIds,cards:state.cards,plan:state.plan,now,map,pace});
   const completedReviews=ids.filter(id=>state.todayCounts[localDay(now)]?.has(id)).length;
   const activity=useMemo(()=>scopedActivity(ids,state.byQuestion),[ids,state.byQuestion]);
   const waitUntil=nextShortTime(ids,state,now);
@@ -256,7 +227,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   useEffect(()=>{if(task&&draft&&(!validDraft(draft,ids,state.cards,state.plan))&&!busy){draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);}},[task,draft,ids,state,busy,user,subject]);
   useEffect(()=>{if(task)scrollRef.current?.scrollTo({top:0});},[task]);
   useEffect(()=>{
-    if(!active||!task){taskClock.current=null;return;}
+    if(!active||!task||q?.id!==task.id){taskClock.current=null;return;}
     // 仅采集完整、持续处于前台的作答；恢复过的未提交答案不作为新样本。
     const clock={task,start:performance.now(),valid:!document.hidden&&document.hasFocus()&&!Object.keys(draftRef.current?.answer||{}).length};
     taskClock.current=clock;
@@ -264,7 +235,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     window.addEventListener('blur',invalidate);window.addEventListener('pagehide',invalidate);
     document.addEventListener('visibilitychange',invalidate);
     return ()=>{window.removeEventListener('blur',invalidate);window.removeEventListener('pagehide',invalidate);document.removeEventListener('visibilitychange',invalidate);if(taskClock.current===clock)taskClock.current=null;};
-  },[active,task,paceKey]);
+  },[active,task,paceKey,q?.id]);
   useEffect(()=>{if((inspectId||historyIndex!==null)&&taskClock.current)taskClock.current.valid=false;},[inspectId,historyIndex]);
 
   function saveAnswer(answer){const d={...(draftRef.current||draft),answer};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));}
@@ -302,7 +273,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
 
   const locked=busy;
-  const forecast=useMemo(()=>reviewForecast(ids,state.cards,state.plan,now),[ids,now,state.cards,state.plan]);
+  const forecast=useMemo(()=>active?null:reviewForecast(ids,state.cards,state.plan,now),[active,ids,now,state.cards,state.plan]);
   function startCram(){
     const window=trialMode?{date:localDay()}:publicExamWindow(subject);
     if(!window||!cramQuestions.length||locked)return;
@@ -733,7 +704,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
                           <span>预测记忆率：<strong className="text-slate-800 dark:text-slate-200">{avgRecall!==null?avgRecall+'%':'暂无'}</strong></span>
-                          <span title="按题型、剩余强化次数及本机实际学习速度估算，不含休息等待时间">预计今日还需约 {estimatedMinutes} 分钟</span>
+                          <span title="按题型、剩余强化次数及本机实际学习速度估算，不含休息等待时间">{estimate.minutes>0?`预计今日还需约 ${estimate.minutes} 分钟 · ${estimate.personal?'按个人速度':'含默认估时'}`:'今日计划已完成'}</span>
                         </div>
                         {plan.days===0&&(
                           <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
@@ -761,7 +732,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 [text-wrap:balance]">考前到期复习</h2>
                       <span className="text-sm text-slate-400 dark:text-slate-500">
-                        {forecast.days.length?'剩余 '+forecast.days.length+' 天 · 截止 '+state.plan.exam.slice(5):'考试已结束'}
+                        {forecast.days.length?'含今日 '+forecast.days.length+' 天 · 截止 '+forecast.days.at(-1).day.slice(5):'考试已结束'}
                       </span>
                     </div>
                     {forecast.days.length?(
@@ -811,11 +782,9 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
                       </p>
                     )}
                     <p className="text-sm text-slate-500 dark:text-slate-400 [text-wrap:pretty]">
-                      {due>0||pending>0
-                        ?`当前有 ${due} 道到期复习与 ${shortToday} 道今日待巩固题目`
-                        :plan.remainingNew>0
-                          ?`今日还需学习 ${plan.remainingNew} 道新题`
-                          :publicExam?'今日计划已达标，可继续无限突击':'今日计划已达标'}
+                      {plan.remainingNew+shortToday+due>0
+                        ?`剩余新题 ${plan.remainingNew} 道 · 巩固 ${shortToday} 道 · 到期复习 ${due} 道`
+                        :publicExam?'今日计划已达标，可继续无限突击':'今日计划已达标'}
                     </p>
                     <button
                       type="button"
@@ -929,6 +898,7 @@ function SmartLearningSession({
   const [mobileFooter,setMobileFooter]=useState(null);
   const secondsLeft=waitingToday?Math.ceil((waitUntil-now)/1000):0;
   const waitLabel=secondsLeft<60?secondsLeft+' 秒':Math.ceil(secondsLeft/60)+' 分钟';
+  const remainingToday=(plan?.remainingNew??0)+due+shortToday;
   const roundComplete=!cram&&!canEarlyRecall&&!waitingToday&&!shortToday;
 
   return (
@@ -950,7 +920,7 @@ function SmartLearningSession({
           }
           actions={
             <span className="md:hidden px-1.5 text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-              {cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${due+shortToday}`}
+              {cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${remainingToday}`}
             </span>
           }
         />
@@ -961,7 +931,7 @@ function SmartLearningSession({
         {hasGlobalNav?(
           <div className="shrink-0 px-4 py-3 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
             <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{cram?'无限突击':'学习进度'}</span>
-            <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">{cram?`第 ${cram.round} 轮`:`待学 ${due+shortToday}`}</span>
+            <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">{cram?`第 ${cram.round} 轮`:`待学 ${remainingToday}`}</span>
           </div>
         ):(
           <div className="shrink-0 p-6 border-b border-slate-100 flex justify-between items-center dark:border-slate-800">
@@ -1030,7 +1000,7 @@ function SmartLearningSession({
               {cram?'无限突击':'智能学习'}
             </span>
             <div className="flex items-center gap-1">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${due+shortToday}`}</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${remainingToday}`}</span>
               <FullscreenButton className="p-2 -mr-2 text-slate-600 dark:text-slate-300" size={20} />
             </div>
           </div>

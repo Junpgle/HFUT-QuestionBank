@@ -8,7 +8,7 @@ import {PageNav,useHasPageChrome} from './layout/AppLayout.jsx';
 import {ICON_BUTTON} from './ui/styles.js';
 import {WideHandToggle} from './WideHandToggle';
 import {MobileQuickAnswers} from './MobileQuickAnswers';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {memo,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useLazyPrivateQuestion} from '../utils/useLazyPrivateQuestion.js';
 import {blockPrivateQuestionCopy} from '../utils/privateQuestionCopy.js';
 import {createPortal} from 'react-dom';
@@ -43,11 +43,11 @@ import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
 import {QuestionCompare} from './QuestionCompare';
 import {orderedSimilarQuestionGroups,orderIdsBySimilarGroups} from '../utils/questionSearch.js';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
-import {readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
+import {sessionGridIds,gridOrder,readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
 import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
-import {localDay,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
+import {localDay,dayStart,dailyPlan,chooseNext,replayEvents,recallProbability,isReviewDue,nextShortTime,scopedActivity,questionMemoryStage,MEMORY_STAGES,todayQuestionIds,learningGridStatus,chooseEarlyRecall,REQUIRED_STRENGTHENING,canRetryToday,reviewForecast} from '../learning/scheduler';
 import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEvents,scheduleLearningSync,subscribeLearning,importLearning} from '../learning/store';
 
 function ExcludedQuestionRow({item,provider,scrollRef,disabled,onRestore}){
@@ -99,6 +99,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
   const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
+  const allowedIds=useMemo(()=>new Set(ids),[ids]);
   const [privateSimilarGroups,setPrivateSimilarGroups]=useState(null);
   const localSimilarGroups=useMemo(()=>privateBankProvider?[]:orderedSimilarQuestionGroups(all).map(group=>group.map(index=>all[index]?.id).filter(Boolean)),[all,privateBankProvider]);
   useEffect(()=>{
@@ -123,21 +124,23 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const publicExam=trialMode?{date:localDay(now)}:publicExamWindow(subject,now);
   const cramQuestions=useMemo(()=>eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),[all,state.plan?.scope,exclusions]);
   const studyDay=localDay(now);
+  // 题号和当日配额只依赖学习日期；短时回忆、等待倒计时仍使用实时 now。
+  const dayTime=dayStart(studyDay);
   const extra=extraDay===studyDay;
-  const plan=state.plan?dailyPlan(ids,state.cards,state.plan,now):null;
+  const plan=useMemo(()=>state.plan?dailyPlan(ids,state.cards,state.plan,dayTime):null,[ids,state,dayTime]);
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
-  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority}),[orderedIds,state,now,priority]);
-  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true}):todayIds,[extra,orderedIds,state,now,priority,todayIds]);
+  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority}),[orderedIds,state,dayTime,priority]);
+  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,extra:true}):todayIds,[extra,orderedIds,state,dayTime,priority,todayIds]);
   const sessionDayRef=useRef(studyDay);
   useEffect(()=>{
     if(!active)return;
     const newDay=sessionDayRef.current!==studyDay;
     sessionDayRef.current=studyDay;
     setSessionQuestionIds(prev=>{
-      const next=[...new Set([...(newDay?[]:prev),...sprintIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
+      const next=[...sessionGridIds(allowedIds,newDay?[]:prev,sprintIds,task?.id)];
       return next.length===prev.length&&next.every((id,i)=>id===prev[i])?prev:next;
     });
-  },[active,sprintIds,task,ids,studyDay]);
+  },[active,sprintIds,task,allowedIds,studyDay]);
 
   useEffect(()=>{
     alive.current=true;
@@ -184,18 +187,33 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     }
   },[active,task,data,busy,syncing,ids,orderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);
 
-  const covered=ids.filter(id=>state.cards[id]).length;
-  const pending=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review').length;
-  const due=ids.filter(id=>state.plan&&isReviewDue(state.cards[id],state.plan,now)).length;
-  const shortToday=ids.filter(id=>state.cards[id]&&state.cards[id].phase!=='review'&&canRetryToday(state.cards[id],now)&&localDay(state.cards[id].due)<=studyDay).length;
-  const todayStrengthened=ids.filter(id=>state.cards[id]?.introducedDay===localDay(now)&&state.cards[id]?.phase==='review').length;
+  const {covered,pending,due,shortToday,todayStrengthened,completedReviews}=useMemo(()=>{
+    const counts={covered:0,pending:0,due:0,shortToday:0,todayStrengthened:0,completedReviews:0};
+    const reviewed=state.todayCounts[studyDay];
+    for(const id of ids){
+      if(reviewed?.has(id))counts.completedReviews++;
+      const card=state.cards[id];
+      if(!card)continue;
+      counts.covered++;
+      if(card.phase==='review'){
+        if(card.introducedDay===studyDay)counts.todayStrengthened++;
+        if(isReviewDue(card,state.plan,dayTime))counts.due++;
+      }else{
+        counts.pending++;
+        if(canRetryToday(card,dayTime)&&localDay(card.due)<=studyDay)counts.shortToday++;
+      }
+    }
+    return counts;
+  },[ids,state,studyDay,dayTime]);
   const estimate=active?null:estimateLearning({todayIds,cards:state.cards,plan:state.plan,now,map,pace});
-  const completedReviews=ids.filter(id=>state.todayCounts[localDay(now)]?.has(id)).length;
-  const activity=useMemo(()=>scopedActivity(ids,state.byQuestion),[ids,state.byQuestion]);
-  const waitUntil=nextShortTime(ids,state,now);
-  const previewIds=eligibleLearningQuestions(all,scope,exclusions).map(q=>q.id);
-  const excludedQuestions=useMemo(()=>all.filter(q=>exclusions.ids.includes(q.id)),[all,exclusions.ids]);
-  const excludedCount=all.length-eligibleLearningQuestions(all,'all',exclusions).length;
+  const activity=useMemo(()=>!active&&showReport?scopedActivity(ids,state.byQuestion):null,[active,showReport,ids,state.byQuestion]);
+  const waitUntil=useMemo(()=>active?nextShortTime(ids,state,now):null,[active,ids,state,now]);
+  const previewIds=useMemo(()=>eligibleLearningQuestions(all,scope,exclusions).map(q=>q.id),[all,scope,exclusions]);
+  const excludedQuestions=useMemo(()=>{
+    const excluded=new Set(exclusions.ids);
+    return all.filter(q=>excluded.has(q.id));
+  },[all,exclusions.ids]);
+  const excludedCount=useMemo(()=>all.length-eligibleLearningQuestions(all,'all',exclusions).length,[all,exclusions]);
   function updateExclusions(next){
     setExclusions(next);
     if(!writeExclusions(user,subject,next))setError('无法保存跳过设置，本次学习仍会应用。');
@@ -208,8 +226,8 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   }
   const previewReserve=Math.max(0,Number(reserve)||0);
   const previewStartDay=state.plan&&state.plan.exam===exam&&state.plan.reserve===previewReserve&&state.plan.scope===scope?state.plan.startDay:localDay(now);
-  const preview=exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:previewReserve,startDay:previewStartDay},now):null;
-  const probabilities=ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
+  const preview=!active&&exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:previewReserve,startDay:previewStartDay},now):null;
+  const probabilities=active?[]:ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
   const coveragePct=Math.round((100*covered)/Math.max(1,ids.length));
   const displayQuestionId=inspectId||(historyIndex!==null?history[historyIndex]?.task?.id:task?.id);
@@ -280,19 +298,39 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     // Keep any existing learning draft and plan; only leave the active view.
     setActive(false);setTask(null);setInspectId(null);setHistoryIndex(null);setCramExam(window.date);
   }
+  const recent=useMemo(()=>new Map(history.map((entry,i)=>[entry.task.id,i])),[history]);
+  const currentId=task?.id;
+  const grid=useMemo(()=>{
+    if(!active)return null;
+    const daily=sessionGridIds(allowedIds,sessionQuestionIds,sprintIds,currentId);
+    const {ordered,olderCount}=gridOrder(allowedIds,daily,state.cards,showLearnedGrid);
+    const entries=ordered.map(id=>({
+      id,status:learningGridStatus(state.cards[id],state.plan,dayTime),
+      strength:state.cards[id]?.strengthCount||0,
+      available:id===currentId||recent.has(id)||Boolean(state.cards[id]),
+    }));
+    return {entries,olderCount};
+  },[active,allowedIds,sessionQuestionIds,sprintIds,currentId,state,showLearnedGrid,dayTime,recent]);
+  const selectGrid=useCallback(id=>{
+    if(locked)return;
+    if(id===currentId){setInspectId(null);setHistoryIndex(null);return;}
+    if(recent.has(id)){setInspectId(null);setHistoryIndex(recent.get(id));return;}
+    if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
+  },[locked,currentId,recent,state.cards,map]);
+  const toggleLearnedGrid=useCallback(()=>setShowLearnedGrid(v=>!v),[]);
   if(cramExam){
     return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
   }
   const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
   if(active){
-    const inspectedQ=inspectId&&ids.includes(inspectId)&&state.cards[inspectId]?map.get(inspectId):null;
+    const inspectedQ=inspectId&&allowedIds.has(inspectId)&&state.cards[inspectId]?map.get(inspectId):null;
     const viewing=historyIndex!==null?history[historyIndex]:null;
     const inspectedEvent=inspectedQ?(state.byQuestion[inspectedQ.id]||[]).at(-1):null;
     const displayTask=inspectedQ?{id:inspectedQ.id,kind:inspectedEvent?.kind==='intro'?'intro':'recall'}:viewing?viewing.task:task;
     const displayQ=displayTask?(privateBankProvider?(privateDisplayQuestion?.id===displayTask.id?privateDisplayQuestion:null):(inspectedQ||viewing?.q||q)):null;
     const displayAnswer=inspectedQ?{}:viewing?viewing.answer:(draft?.answer||{});
-    const displaySimilarGroup=(similarGroupIdsById.get(displayTask?.id)||[]).filter(id=>ids.includes(id));
+    const displaySimilarGroup=(similarGroupIdsById.get(displayTask?.id)||[]).filter(id=>allowedIds.has(id));
     const similarGroupPosition=displaySimilarGroup.indexOf(displayTask?.id)+1;
     const isHistory=Boolean(inspectedQ||viewing);
     const returnCurrent=()=>{setInspectId(null);setHistoryIndex(null);};
@@ -300,25 +338,12 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const canNext=Boolean(inspectedQ)||historyIndex!==null;
     const goPrev=()=>{if(locked||!canPrev)return;if(inspectedQ){setInspectId(null);setHistoryIndex(history.length-1);}else setHistoryIndex(i=>i===null?history.length-1:Math.max(0,i-1));};
     const goNext=()=>{if(locked||!canNext)return;if(inspectedQ)returnCurrent();else setHistoryIndex(i=>i>=history.length-1?null:i+1);};
-    const recent=new Map(history.map((entry,i)=>[entry.task.id,i]));
-    const dailyIds=[...new Set([...sessionQuestionIds,...sprintIds,...(task?[task.id]:[])])].filter(id=>ids.includes(id));
-    // Previously learned questions are browsable even after reloading or starting another session.
-    // Preserve today's numbering and append other learned cards only when requested.
-    const learnedIds=ids.filter(id=>state.cards[id]&&!dailyIds.includes(id));
-    const gridIds=showLearnedGrid?[...dailyIds,...learnedIds]:dailyIds;
-    const questionGrid=gridIds.map(id=>({id,status:learningGridStatus(state.cards[id],state.plan,now),strength:state.cards[id]?.strengthCount||0,available:id===task?.id||recent.has(id)||Boolean(state.cards[id])}));
     const earlyRecall=!task?chooseEarlyRecall({ids:orderedIds,state,now}):null;
     const startEarlyRecall=()=>{
       if(locked||task||!earlyRecall||!state.plan)return;
       returnCurrent();
       const d={task:earlyRecall,version:cardVersion(state.cards[earlyRecall.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};
       draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(earlyRecall);
-    };
-    const selectGrid=id=>{
-      if(locked)return;
-      if(id===task?.id){returnCurrent();return;}
-      if(recent.has(id)){setInspectId(null);setHistoryIndex(recent.get(id));return;}
-      if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
     };
     return (
         <SmartLearningSession
@@ -339,11 +364,11 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
          similarGroupSize={displaySimilarGroup.length}
          similarGroupPosition={similarGroupPosition}
         card={displayQ?state.cards[displayQ.id]:null}
-        questionGrid={questionGrid}
+        questionGrid={grid.entries}
         onSelectGrid={selectGrid}
         showLearnedGrid={showLearnedGrid}
-        onToggleLearnedGrid={()=>setShowLearnedGrid(v=>!v)}
-        olderLearnedCount={learnedIds.length}
+        onToggleLearnedGrid={toggleLearnedGrid}
+        olderLearnedCount={grid.olderCount}
         isInspection={Boolean(inspectedQ)}
         plan={extra&&plan?{...plan,quota:plan.todayNew+plan.unseen.length,remainingNew:plan.unseen.length,backlogRemaining:0}:plan}
         sprint={extra}
@@ -1087,7 +1112,7 @@ function SmartLearningSession({
   );
 }
 
-function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onToggleLearned,olderCount,cram=false}){
+const LearningQuestionGrid=memo(function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onToggleLearned,olderCount,cram=false}){
   const scrollRef=useRef(null),currentRef=useRef(null);
   const currentIndex=entries.findIndex(entry=>entry.id===currentId);
   const gridRef=useMovingQuestionIndicator(currentId+':'+currentIndex+':'+entries.length);
@@ -1146,7 +1171,7 @@ function LearningQuestionGrid({entries,currentId,busy,onSelect,showLearned,onTog
       <p className="shrink-0 px-1 text-xs text-slate-400 dark:text-slate-500">{cram?'已答题可点击回顾，下一题由突击调度安排。':'已学题可点击查看，未学题由智能学习安排。'}</p>
     </section>
   );
-}
+});
 
 function QuestionStageProgress({card,now,isHistory,historyPos,relearning=false}){
   const stage=relearning?{index:1,label:'重新学习',detail:'重新记忆正确答案，之后再次独立回忆'}:questionMemoryStage(card,now);

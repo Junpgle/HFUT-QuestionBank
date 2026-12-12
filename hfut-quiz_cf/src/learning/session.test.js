@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readDraft,writeDraft,readExclusions,writeExclusions,clearPrivateSubjectSession} from './session.js';
+import {sessionGridIds,gridOrder,readDraft,writeDraft,readExclusions,writeExclusions,clearPrivateSubjectSession} from './session.js';
 
 function withStorage(run){
   const previous=globalThis.localStorage;
@@ -37,4 +37,19 @@ test('deleting a private subject clears any legacy draft, exclusions and timing 
     clearPrivateSubjectSession(user,subject);
     assert.equal(storage._values.size,0);
   });
+});
+
+test('今日题号保留原顺序，去重、跳过并追加范围内的当前题',()=>{
+  const allowed=new Set(['a','b','c','d','e']);
+  const daily=sessionGridIds(allowed,['b','skipped','a'],['a','c','b'],'d');
+  assert.deepEqual([...daily],['b','a','c','d']);
+  assert.deepEqual([...sessionGridIds(allowed,[],['c','a'],'skipped')],['c','a']);
+});
+
+test('切换已学题目时今日编号不变，旧题按学习范围顺序追加',()=>{
+  const allowed=new Set(['z','b','c','d','a']);
+  const cards={z:{},c:{},a:{},other:{}};
+  const daily=sessionGridIds(allowed,[],['c','b'],null);
+  assert.deepEqual(gridOrder(allowed,daily,cards,false),{ordered:['c','b'],olderCount:2});
+  assert.deepEqual(gridOrder(allowed,daily,cards,true),{ordered:['c','b','z','a'],olderCount:2});
 });

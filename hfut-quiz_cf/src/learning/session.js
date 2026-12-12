@@ -49,3 +49,24 @@ export function eligibleLearningQuestions(questions,scope,exclusions){
   const {types,ids}=normalizeExclusions(exclusions),blockedTypes=new Set(types),blockedIds=new Set(ids);
   return questions.filter(q=>q?.id&&(!scope||scope==='all'||q.category===scope)&&!blockedTypes.has(q.type)&&!blockedIds.has(q.id));
 }
+
+// 保留本轮题号，再追加新分配的题和当前题。跳过的题不再占用题号。
+export function sessionGridIds(allowed, previous, assigned, current) {
+  const daily = new Set();
+  for (const list of [previous, assigned]) {
+    for (const id of list) if (allowed.has(id)) daily.add(id);
+  }
+  if (allowed.has(current)) daily.add(current);
+  return daily;
+}
+
+export function gridOrder(allowed, daily, cards, showLearned) {
+  const ordered = [...daily];
+  let olderCount = 0;
+  for (const id of allowed) {
+    if (!cards[id] || daily.has(id)) continue;
+    olderCount++;
+    if (showLearned) ordered.push(id);
+  }
+  return {ordered, olderCount};
+}

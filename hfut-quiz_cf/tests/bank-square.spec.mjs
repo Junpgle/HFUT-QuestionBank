@@ -663,3 +663,23 @@ test('停留首页不主动下载其他路由和学习工具',async({page})=>{
     await page.evaluate(()=>new Promise(resolve=>requestIdleCallback(()=>resolve(true),{timeout:2000})));
     expect(unused).toEqual([]);
 });
+
+test('更新提示长时间无人操作或重新聚焦时保留当前页面',async({page})=>{
+    await page.clock.install();
+    await seedHomeCards(page,2);
+    await mockSignedInApi(page);
+    await page.route('**/SystemConfig?key=app_version',route=>{
+        if(route.request().method()==='OPTIONS')return route.fallback();
+        return route.fulfill({json:{success:true,value:'99.0.0'},headers:{'Access-Control-Allow-Origin':'*'}});
+    });
+    await page.goto('http://127.0.0.1:4175/#/');
+    const later=page.getByRole('button',{name:'暂不更新'});
+    await expect(later).toBeVisible({timeout:15000});
+    const origin=await page.evaluate(()=>performance.timeOrigin);
+    await page.clock.fastForward('02:00:00');
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await expect(later).toBeVisible();
+    await later.click();
+    await expect(later).toBeHidden();
+    expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
+});

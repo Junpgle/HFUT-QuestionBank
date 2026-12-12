@@ -53,7 +53,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['pwa-icon.svg'],
       manifest: {
@@ -82,9 +82,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // injectRegister:false disables the plugin's implicit autoUpdate defaults.
-        // Explicitly activate the new worker and let it control existing clients.
-        skipWaiting: true,
+        // 后台只安装，用户明确升级或旧页面全部关闭后才接管。
+        skipWaiting: false,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],

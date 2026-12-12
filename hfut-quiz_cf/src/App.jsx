@@ -819,7 +819,9 @@ function App({active=true}) {
         }
     };
     // 版本状态
-    const [showUpdateModal, setShowUpdateModal] = useState(false);
+    const [updatePending, setUpdatePending] = useState(false);
+    const showUpdateModal = updatePending && active && !inSquare && currentMode === 'dashboard'
+        && !studyCompletion && !showLoginScreen;
     const dismissedUpdateVersionRef = useRef('');
     const versionRequestRef = useRef(false);
     const lastVersionAttemptRef = useRef(0);
@@ -1006,7 +1008,7 @@ function App({active=true}) {
                     version: latestVersion,
                     log: changelog
                 });
-                setShowUpdateModal(true);
+                setUpdatePending(true);
             }
         }
     };
@@ -5204,13 +5206,13 @@ function App({active=true}) {
         <input ref={importInputRef} type="file" accept=".json,application/json" hidden onChange={handleImportProgress} />
         {active&&studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
         <UpdateNoticeModal
-            open={active&&showUpdateModal}
+            open={showUpdateModal}
             currentVersion={CURRENT_APP_VERSION}
             remoteVersionInfo={remoteVersionInfo}
             onReload={handleAppRefresh}
             onClose={() => {
                 dismissedUpdateVersionRef.current = remoteVersionInfo.version;
-                setShowUpdateModal(false);
+                setUpdatePending(false);
             }}
         />
         <PrivateBankInvitePrompt

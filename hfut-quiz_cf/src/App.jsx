@@ -1,3 +1,4 @@
+import {indexSubjectProgress} from './utils/subjectProgress.js';
 import {writeJournalWithRecovery} from './utils/journalRecovery.js';
 import {scheduleSessionSave} from './utils/sessionAutoSave.js';
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
@@ -306,19 +307,13 @@ function App({active=true}) {
             return [...previous.filter(item=>item.id!==subject.id),subject];
         });
     };
+    const progressBySubject = useMemo(() => indexSubjectProgress({
+        history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds
+    }, NON_MASTERY_QUESTION_IDS), [history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds]);
     const allSubjects = useMemo(() => {
         const baseList = [...SUBJECTS, ...privateSubjects, ...customSubjects];
         return baseList.map(s => {
-            const subjectHistory = history.filter(h => h && h.questionId && getQuestionSubjectId(h.questionId) === s.id);
-            let lastBrushed = null;
-            if (subjectHistory.length > 0) {
-                lastBrushed = subjectHistory[0].timestamp;
-            }
-
-            // 计算已刷题数与已掌握题数
-            const brushedCount = Array.from(brushedIds).filter(id => id && activeHanziId(id) && getQuestionSubjectId(id) === s.id).length;
-            const masteredCount = Array.from(masteredIds).filter(id => id && activeHanziId(id) && getQuestionSubjectId(id) === s.id && !NON_MASTERY_QUESTION_IDS.has(id)).length;
-
+            const progress = progressBySubject.get(s.id);
             // 计算总题数
             let totalCount = 0;
             if (s.id === 'innovation') totalCount = 1575;
@@ -332,14 +327,15 @@ function App({active=true}) {
 
             return {
                 ...s,
-                lastBrushedTime: lastBrushed,
-                hasLearningRecord: Boolean(lastBrushed || brushedCount || masteredCount || [...memorizedIds, ...favoriteIds, ...wrongIds].some(id => getQuestionSubjectId(id) === s.id)),
-                brushedCount,
-                masteredCount,
+                lastBrushedTime: progress?.lastBrushedTime ?? null,
+                hasLearningRecord: progress?.hasLearningRecord ?? false,
+                brushedCount: progress?.brushedCount ?? 0,
+                masteredCount: progress?.masteredCount ?? 0,
                 totalCount:totalCount+(s.supplementCount||0)
             };
         });
-    }, [customSubjects, privateSubjects, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds, customSubjectCounts]);
+    }, [customSubjects, privateSubjects, progressBySubject, customSubjectCounts]);
+    const squareSubjects = useMemo(() => allSubjects.filter(s => !s.isCustom), [allSubjects]);
     const [showUploadModal, setShowUploadModal] = useState(false);
     const [showAiModal, setShowAiModal] = useState(false);
     const [showApiSettingsModal, setShowApiSettingsModal] = useState(false);
@@ -1758,10 +1754,11 @@ function App({active=true}) {
             setBankProgress(message);
             setBankProgressIndeterminate(true);
         };
+        const downloads=new AbortController();
         const fetchBankJson=async(url,label)=>{
             if(cancelled)return null;
             setBankStep(12,`正在下载${label}文件…`);
-            const response=await fetch(url,{cache:'no-cache'});
+            const response=await fetch(url,{cache:'no-cache',signal:downloads.signal});
             if(cancelled)return null;
             if(!response.ok)throw new Error(`HTTP ${response.status}`);
             setBankStep(58,`文件已下载，正在解析${label}…`);
@@ -1777,9 +1774,11 @@ function App({active=true}) {
             setBankProgressIndeterminate(true);
             try {
                 setBankStep(4,subject.privateBank?'正在准备本次临时解密会话…':'正在检查本地题库缓存…');
-                const cachedBank = subject.privateBank ? null : await safeGet(cacheKey);
+                // 内置题库先读版本，跳过过期正文的反序列化。自建题库没有版本门槛。
+                const cachedVer = subject.privateBank || subject.isCustom ? null : await safeGet(cacheVerKey);
                 if (cancelled) return;
-                const cachedVer = subject.privateBank ? null : await safeGet(cacheVerKey);
+                const readBody = !subject.privateBank && (subject.isCustom || Number(cachedVer) === BANK_CACHE_VERSION);
+                const cachedBank = readBody ? await safeGet(cacheKey) : null;
                 if (cancelled) return;
                 
                 if (subject.isCustom) {
@@ -1845,18 +1844,20 @@ function App({active=true}) {
                         let parsed=cachedBank;
                         if(!hasCurrentCache){
                             setBankStep(12,'正在下载并解析创新创业题库文件…');
-                            const base=await loadInnovationBank({cache:'no-cache'});
+                            const base=await loadInnovationBank({cache:'no-cache',signal:downloads.signal});
                             if (cancelled) return;
                             setBankStep(76,'正在合并增量题目与记忆关键词…');
-                            parsed=await loadBankSupplements(base,subject,BANK_CACHE_VERSION);
+                            parsed=await loadBankSupplements(base,subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                             if (cancelled) return;
                         }
-                        setBankStep(94,'正在保存题库到本地缓存…');
                         setAllQuestionBank(parsed);
-                        await safeSet(cacheKey, parsed);
-                        if (cancelled) return;
-                        await safeSet(cacheVerKey, BANK_CACHE_VERSION);
-                        if (cancelled) return;
+                        if(!hasCurrentCache){
+                            setBankStep(94,'正在保存题库到本地缓存…');
+                            await safeSet(cacheKey, parsed);
+                            if (cancelled) return;
+                            await safeSet(cacheVerKey, BANK_CACHE_VERSION);
+                            if (cancelled) return;
+                        }
                         setBankStatus('ready');setBankProgress('题库已就绪');setBankPercent(100);setBankProgressIndeterminate(false);
                     } catch (error) {
                         if (cancelled) return;
@@ -1864,7 +1865,8 @@ function App({active=true}) {
                     }
                     return;
                 }
-                if (cachedBank && Number(cachedVer) === BANK_CACHE_VERSION && completeSupplements(cachedBank,subject) && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(stripSupplementRows(cachedBank)[1]) && stripSupplementRows(cachedBank)[1].length===255 && stripSupplementRows(cachedBank)[1].every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
+                const relicsRows = subject.id === RELICS_SUBJECT_ID && cachedBank ? stripSupplementRows(cachedBank)?.[1] : null;
+                if (cachedBank && completeSupplements(cachedBank,subject) && (subject.id !== RELICS_SUBJECT_ID || (Array.isArray(relicsRows) && relicsRows.length===255 && relicsRows.every(q=>Array.isArray(q.memoryKeywords)&&q.memoryKeywords.length>0)))) {
                     if (isValidBank(cachedBank)) {
                         setAllQuestionBank(cachedBank);
                         setBankStatus('ready');
@@ -1891,7 +1893,7 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/'+subject.file+'?revision='+BANK_CACHE_VERSION,'题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目、章节与记忆关键词…');
-                        const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(rawJson,subject),subject,BANK_CACHE_VERSION);
+                        const parsed=await loadBankSupplements((subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(rawJson,subject),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if(!Object.values(parsed).flat().length)throw new Error('解析结果为空');
                         setBankStep(94,'正在保存题库到本地缓存…');
@@ -1912,7 +1914,7 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/maogai_full.json?revision='+BANK_CACHE_VERSION,'毛概题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
-                        const parsed=await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const parsed=await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
@@ -1939,7 +1941,7 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION,'马院毛概题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
-                        const parsed=await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const parsed=await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
@@ -1966,7 +1968,7 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/english-culture.json?revision='+BANK_CACHE_VERSION,'英语国家社会与文化题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
-                        const parsed=await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const parsed=await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
@@ -1993,7 +1995,7 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/cultural-relics.json?revision='+BANK_CACHE_VERSION,'文物精品与中华文明题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
-                        const parsed=await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION);
+                        const parsed=await loadBankSupplements(parseCulturalRelicsJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
                             setBankStep(94,'正在保存题库到本地缓存…');
@@ -2051,7 +2053,7 @@ function App({active=true}) {
                 if (cancelled) return;
                 if (Object.keys(newBank).length > 0) {
                     setBankStep(84,'章节文件已读取，正在合并增量题目与记忆关键词…');
-                    const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION);
+                    const combined=await loadBankSupplements(newBank,subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                     if (cancelled) return;
                     setBankStep(95,'正在保存题库到本地缓存…');
                     setAllQuestionBank(combined);
@@ -2078,7 +2080,7 @@ function App({active=true}) {
             }
         };
         loadBankData();
-        return ()=>{cancelled=true;};
+        return ()=>{cancelled=true;downloads.abort();};
     }, [selectedSubject, currentUser?.id, trialSubject]);
     // 消息提示清除
     useEffect(() => {
@@ -4151,7 +4153,7 @@ function App({active=true}) {
         cloudSync: Boolean(currentUser?.privacy?.cloudSync),
     }} />;
     const renderBankSquare = (visible) => (
-        <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={allSubjects.filter(s => !s.isCustom)}
+        <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={squareSubjects}
                 choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
                 onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}
                 onTrialStart={startPrivateBankTrial}

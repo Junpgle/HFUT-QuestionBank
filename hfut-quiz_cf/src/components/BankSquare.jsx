@@ -37,24 +37,28 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
         }).catch(()=>{if(live)setCatalogError('公开私有题库暂不可用');});
         return ()=>{live=false;};
     },[active,catalogRevision]);
-    const privateSubjects=subjects.filter(subject=>subject.privateBank);
-    const publicSubjects=subjects.filter(subject=>!subject.privateBank);
-    const squareSubjects=[...publicSubjects,...catalog.map(s=>({...s,totalCount:s.questionCount,tags:['私有题库',...(s.trialEnabled?['免费试用']:[])]}))];
-    const categoryOptions=useMemo(()=>[...new Set(squareSubjects.map(subject=>subject.category||'其他'))],[squareSubjects]);
-    const tagOptions=useMemo(()=>[...new Set(squareSubjects.flatMap(subject=>getBankTags(subject,aiFiles)))],[squareSubjects]);
-    const filteredSubjects=useMemo(
-        ()=>filterByFacets(squareSubjects,{categories,tags,query,aiFiles}),
-        [squareSubjects,categories,tags,query]
-    );
-    // 题库广场统一按最近更新时间排序，不再提供独立收藏排序。
+    // 离开广场时只保留筛选状态与目录，不再为后台页面构造卡片。
+    const listing=useMemo(()=>{
+        if(!active)return null;
+        const privateSubjects=subjects.filter(s=>s.privateBank);
+        const publicSubjects=subjects.filter(s=>!s.privateBank);
+        const banks=[...publicSubjects,...catalog.map(s=>({...s,totalCount:s.questionCount,tags:['私有题库',...(s.trialEnabled?['免费试用']:[])]}))];
+        const categoryOptions=[...new Set(banks.map(s=>s.category||'其他'))];
+        const tagOptions=[...new Set(banks.flatMap(s=>getBankTags(s,aiFiles)))];
+        const authorizedIds=new Set(privateSubjects.map(s=>s.id));
+        // 先按更新时间排序，输入搜索词时只筛选，保持同一更新时间下的原始顺序。
+        const sorted=sortBanksByUpdatedAt(banks,bankUpdateTimes);
+        return {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds,sorted};
+    },[active,subjects,catalog]);
     const results=useMemo(
-        ()=>sortBanksByUpdatedAt(filteredSubjects,bankUpdateTimes),
-        [filteredSubjects]
+        ()=>listing?filterByFacets(listing.sorted,{categories,tags,query,aiFiles}):[],
+        [listing,categories,tags,query]
     );
+    if(!listing)return null;
+    const {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds}=listing;
     const filtersActive=Boolean(query.trim())||categories.length>0||tags.length>0;
     const resetFilters=()=>setFilters({query:'',categories:[],tags:[]});
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
-    if (!active) return null;
     return (
         <AppShell>
         <PageNav navActions={navActions} leadActions={navLeadActions} />
@@ -135,7 +139,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                 {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>setTrialBank(null)} onStartTrial={trial=>{setTrialBank(null);onTrialStart?.(trial);}} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id || 'private-'+raw.bankId,true);setTrialBank(null);onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
-                        const authorized=subject.privateBank&&privateSubjects.some(s=>s.id===subject.id);
+                        const authorized=subject.privateBank&&authorizedIds.has(subject.id);
                         const added=!isGuest&&isMyBank(subject,choices);
                         const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;

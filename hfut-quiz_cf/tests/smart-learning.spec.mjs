@@ -800,6 +800,10 @@ test('课程页与更新弹窗共享安全区且内部内容可滚动',async({pa
   await expect.poll(async()=>Math.round((await header.boundingBox()).y)).toBe(59);
   const scroll=page.locator('#root');
   await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
+  await scroll.evaluate(el=>el.scrollTo({top:2,behavior:'instant'}));
+  await expect(header).toHaveAttribute('data-scrolled','true');
+  await scroll.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
+  await expect(header).toHaveAttribute('data-scrolled','false');
   await scroll.evaluate(el=>el.scrollTop=500);
   await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
   await expect(header).toHaveAttribute('data-scrolled','true');

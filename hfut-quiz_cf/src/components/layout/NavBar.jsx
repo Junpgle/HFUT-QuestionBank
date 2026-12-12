@@ -22,9 +22,9 @@ const TABS = [
 
 const HOME_ICON_BUTTON = 'qb-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm outline-none transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300';
 
-// 普通页面滚动超过阈值后显示悬浮底色；首页则跟随文档中的导航占位，
+// 普通页面离开顶部后显示悬浮底色；首页则跟随文档中的导航占位，
 // 占位完全滚出视口后再吸附到顶部。
-function useNavPlacement(anchorRef, threshold = 100) {
+function useNavPlacement(anchorRef) {
   const [placement, setPlacement] = useState(() => ({ top: null, floating: false, ready: !anchorRef }));
   useLayoutEffect(() => {
     const viewport = document.getElementById('root');
@@ -47,7 +47,7 @@ function useNavPlacement(anchorRef, threshold = 100) {
             : { top, floating, ready: true }
         ));
       } else {
-        const floating = viewport.scrollTop > threshold;
+        const floating = viewport.scrollTop > 1;
         setPlacement(current => (
           current.ready && current.floating === floating && current.top === null
             ? current
@@ -77,7 +77,7 @@ function useNavPlacement(anchorRef, threshold = 100) {
       observer?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [anchorRef, threshold]);
+  }, [anchorRef]);
   return placement;
 }
 
@@ -112,7 +112,8 @@ function useMobileNavVisibility(routeKey, navRef) {
         setHidden(false);
         return;
       }
-      if (Math.abs(delta) < 2) return;
+      // 慢滑时单帧可能只有 1px，保留同向位移，由下方累计距离过滤抖动。
+      if (delta === 0) return;
 
       const direction = delta > 0 ? 1 : -1;
       if (direction !== directionRef.current) {
@@ -827,7 +828,7 @@ function NavBarContent({ title, centerExtra, back, currentBank, actions, leadAct
   const navRef = useRef(null);
   const mobileScrollHidden = useMobileNavVisibility(location.key, navRef);
   const hasCenterPill = Boolean(currentBank || title);
-  const placement = useNavPlacement(anchorRef, hasCenterPill ? 16 : 100);
+  const placement = useNavPlacement(anchorRef);
   const scrolled = placement.floating;
   const onBankBack = currentBank?.onBack || currentBank?.onSwitch;
   const resolvedBack = back

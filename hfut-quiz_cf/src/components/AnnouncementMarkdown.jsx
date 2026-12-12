@@ -1,6 +1,4 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-
+import {DeferredText} from './DeferredText.jsx';
 // 公告允许 Markdown，但不启用 rehype-raw：D1 内容中的 HTML 不会被当作 DOM 执行。
 const components = {
   h1: ({ children }) => <h3 className="my-2 text-base font-bold leading-6 first:mt-0">{children}</h3>,
@@ -53,9 +51,7 @@ export function AnnouncementMarkdown({ content, className = '' }) {
 
   return (
     <div className={className}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {source}
-      </ReactMarkdown>
+      <DeferredText content={source} components={components}/>
     </div>
   );
 }

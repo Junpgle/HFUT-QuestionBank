@@ -466,7 +466,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
             </button>
           )}
           {nav?.refresh && (
-            <button type="button" role="menuitem" onClick={() => { close(); nav.refresh(); }} disabled={nav.refreshing} aria-busy={nav.refreshing} title="重新获取网站资源和内置题库，不删除学习记录" className={NAV_MENU_ITEM_CLASS}>
+            <button type="button" role="menuitem" onClick={() => { close(); nav.refresh(); }} disabled={nav.refreshing} aria-busy={nav.refreshing} title="联网获取新版，复用未变的资源，保留学习记录" className={NAV_MENU_ITEM_CLASS}>
               {nav.refreshing ? <Loader2 size={16} aria-hidden="true" className="animate-spin" /> : <CircleArrowUp size={16} aria-hidden="true" />}<span>{nav.refreshing ? '正在升级…' : '强制升级'}</span>
             </button>
           )}

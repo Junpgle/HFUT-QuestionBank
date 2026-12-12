@@ -14,7 +14,12 @@
     <title>HFUT 刷题系统</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div role="status" style="display:grid;place-content:center;min-height:85vh;text-align:center;color:#64748b;font:15px/1.8 system-ui,sans-serif">
+        <strong style="color:#2563eb;font-size:24px">Qbank</strong>
+        正在加载应用…
+      </div>
+    </div>
     <!-- 导航栏挂在这里：#root 是滚动容器，背景模糊需要在它外面才能取到页面内容 -->
     <div id="app-nav-host"></div>
     <script type="module" src="/src/main.jsx"></script>

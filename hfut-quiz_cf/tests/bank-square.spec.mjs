@@ -650,3 +650,16 @@ test('移动端全局顶栏随滚动方向隐藏与恢复，菜单打开时保�
     });
     await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
 });
+
+test('停留首页不主动下载其他路由和学习工具',async({page})=>{
+    await mockSignedInApi(page);
+    const unused=[];
+    page.on('request',request=>{
+        const path=new URL(request.url()).pathname;
+        if(/\/(Report|Introduce|AboutPage|AccountPrivacy|SmartLearning|QuestionBankBrowse|AIQuestionModal|CustomUploadModal|ReleaseNotes)\.jsx$/.test(path))unused.push(path);
+    });
+    await page.goto('http://127.0.0.1:4175/#/');
+    await expect(page.locator('[data-home-hero]')).toBeVisible();
+    await page.evaluate(()=>new Promise(resolve=>requestIdleCallback(()=>resolve(true),{timeout:2000})));
+    expect(unused).toEqual([]);
+});

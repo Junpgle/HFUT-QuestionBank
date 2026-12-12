@@ -43,25 +43,30 @@ export function makeRefreshUrl(href, token) {
 }
 
 // 先验证网络，再等待注销与清理完成，最后进行带唯一参数的完整页面导航。
-export async function performForcedRefresh({href, token, probe, unregister, clearCaches, invalidateBanks, navigate}) {
+export async function performForcedRefresh({href, token, probe, unregister, clearCaches, invalidateBanks, navigate, reuseAssets=false}) {
   const url = makeRefreshUrl(href, token);
   const probeUrl = new URL(url);
   probeUrl.hash = '';
   await probe(probeUrl.href);
-  await unregister();
-  await clearCaches();
-  await invalidateBanks();
+  // 刷新参数绕过 Workbox 的导航回退，带内容哈希的静态文件可沿用。
+  // 加载错误页仍执行完整清理，以便修复损坏的缓存。
+  if (!reuseAssets) {
+    await unregister();
+    await clearCaches();
+    await invalidateBanks();
+  }
   navigate(url.href);
 }
 
 let reloadTask = null;
-export function forceAppReload({invalidateBanks = async () => {}} = {}) {
+export function forceAppReload({invalidateBanks = async () => {}, reuseAssets=false} = {}) {
   if (reloadTask) return reloadTask;
   const worker = navigator.serviceWorker;
   let scope;
   const task = performForcedRefresh({
     href: window.location.href,
     token: Date.now(),
+    reuseAssets,
     probe: async url => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);

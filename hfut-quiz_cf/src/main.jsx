@@ -24,7 +24,8 @@ installPointerGuard();
 const startupUrl = new URL(window.location.href);
 // Recovery uses a separate asset graph on the same origin, without installing a worker.
 const safeMode = /\/safe(?:\.html)?\/?$/.test(startupUrl.pathname);
-if (startupUrl.searchParams.has(REFRESH_PARAM)) {
+const upgrading=startupUrl.searchParams.has(REFRESH_PARAM);
+if (upgrading) {
   startupUrl.searchParams.delete(REFRESH_PARAM);
   window.history.replaceState(window.history.state, '', startupUrl.href);
 }
@@ -40,51 +41,57 @@ try {
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 initializePwaInstall(!preview && !safeMode);
-if (!preview && !safeMode) registerSW({
-  immediate: true,
-  onRegisteredSW(_swUrl, registration) {
-    if (!registration) return;
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        registration.update().catch(() => {});
-      }
-    });
-  },
-});
+// 首个路由代码到达后再安装离线资源，避免大文件预缓存与首页争抢带宽。
+function registerOfflineCache() {
+  registerSW({
+    immediate: true,
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      if (upgrading) registration.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch(() => {});
+        }
+      });
+    },
+  });
+}
 
-const App = lazy(() => import('./App.jsx'));
-const Report = lazy(() => import('./Report.jsx'));
-const Introduce = lazy(() => import('./Introduce.jsx'));
-const AboutPage = lazy(() => import('./AboutPage.jsx'));
-const Register = lazy(() => import('./Register.jsx'));
-const PasswordReset = lazy(() => import('./PasswordReset.jsx'));
-const PrivacyPage = lazy(() => import('./PrivacyPage.jsx'));
-const AccountPrivacy = lazy(() => import('./AccountPrivacy.jsx'));
+let registrationScheduled = false;
+function routePage(load) {
+  return lazy(async () => {
+    const page = await load();
+    if (!preview && !safeMode && !registrationScheduled) {
+      registrationScheduled = true;
+      window.setTimeout(registerOfflineCache, 1000);
+    }
+    return page;
+  });
+}
+
+const loadHome = () => import('./App.jsx');
+const App = routePage(loadHome);
+const Report = routePage(() => import('./Report.jsx'));
+const Introduce = routePage(() => import('./Introduce.jsx'));
+const AboutPage = routePage(() => import('./AboutPage.jsx'));
+const Register = routePage(() => import('./Register.jsx'));
+const PasswordReset = routePage(() => import('./PasswordReset.jsx'));
+const PrivacyPage = routePage(() => import('./PrivacyPage.jsx'));
+const AccountPrivacy = routePage(() => import('./AccountPrivacy.jsx'));
 
 // 页面按需加载，根布局保持挂载。
 const withSuspense = (element) => (
   <Suspense fallback={<RouteLoading />}>{element}</Suspense>
 );
 
-// 顶部导航的三个页面在空闲时预加载：切换时不必再等 chunk，也就不会闪出全屏加载页。
-const prefetchRouteChunks = () => {
-  const load = () => {
-    Promise.allSettled([
-      import('./Introduce.jsx'),
-      import('./Report.jsx'),
-      import('./AboutPage.jsx'),
-      import('./AccountPrivacy.jsx'),
-      import('./App.jsx'),
-    ]);
-  };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 2500 });
-  else window.setTimeout(load, 1200);
-};
-
 async function startApp() {
   // 本地数据库不可用或超时则留在首页，避免阻塞启动或误判已有记录。
   try {
     const currentUrl = new URL(window.location.href);
+    // 只预载已登录用户正在打开的首页或广场，与账号授权核实并行。
+    if (localStorage.getItem('auth_token') && /^(?:#\/(?:square)?(?:\?.*)?|#?)$/.test(currentUrl.hash)) {
+      loadHome().catch(() => {});
+    }
     if (!safeMode && !currentUrl.search && ['', '#', '#/'].includes(currentUrl.hash) && !localStorage.getItem('auth_token')) {
       let timer;
       const destination = await Promise.race([
@@ -135,7 +142,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 );
 
-  prefetchRouteChunks();
+
 }
 
 startApp();

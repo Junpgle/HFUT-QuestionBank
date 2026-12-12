@@ -1,7 +1,10 @@
 export function ignoreQuizShortcut(event){
   const target=event.target;
+  // 弹层打开时焦点可能还在触发按钮，不能仅靠事件目标判断。
+  const doc=target?.ownerDocument??globalThis.document;
   return !!(event.defaultPrevented||event.repeat||event.isComposing||event.keyCode===229||event.ctrlKey||event.metaKey||event.altKey||
-    target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="dialog"],dialog[open]'));
+    target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="dialog"],dialog[open]')||
+    doc?.querySelector('dialog[open],[role="dialog"][aria-modal="true"],[role="menu"],#compact-bank-navigation'));
 }
 export function optionShortcutIndex(key,count){
   const index=/^[1-8]$/.test(key)?Number(key)-1:/^[a-h]$/i.test(key)?key.toUpperCase().charCodeAt(0)-65:-1;

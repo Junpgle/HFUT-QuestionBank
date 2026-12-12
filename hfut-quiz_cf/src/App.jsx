@@ -3938,7 +3938,7 @@ function App({active=true}) {
     useEffect(()=>{
         if(!active||!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
         const onKey=e=>{
-            if(completionPendingRef.current||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
+            if(completionPendingRef.current||ignoreQuizShortcut(e))return;
             const q=currentQuestion;
             const action=quizShortcutAction(e.key,{mode:currentMode,type:q.type,answered:isAnswered,selectedCount:selectedIndices.length,optionCount:q.options?.length||0,canGoBack:currentIndex>0});
             if(!action)return;

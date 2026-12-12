@@ -210,7 +210,13 @@ test('题库广场支持搜索筛选与添加到首页，添加结果在首页�
     const addedLabel=await addButton.getAttribute('aria-label');
     await addButton.click();
     await expect(page.getByRole('button',{name:addedLabel.replace('添加到首页：','移出首页：')})).toBeVisible();
-    await page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true}).click();
+    // 题库广场中点击筛选结果可能滚动页面，移动端顶栏会按设计自动隐藏。
+    // 本用例验证添加结果的持久化，返回首页前先回到顶部恢复全局导航。
+    await page.locator('#root').evaluate(el => el.scrollTo({top:0,behavior:'instant'}));
+    const homeLink = page.locator('[data-app-nav]').getByRole('link',{name:'首页',exact:true});
+    await expect(page.locator('[data-app-nav]')).not.toHaveAttribute('data-scroll-hidden','true');
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
     await expect(page.locator('[data-home-grid]')).toBeVisible();
     await expect(homeCards).toHaveCount(initialCount+1);
     await page.reload();

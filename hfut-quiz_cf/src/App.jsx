@@ -1,3 +1,4 @@
+import {writeJournalWithRecovery} from './utils/journalRecovery.js';
 import {scheduleSessionSave} from './utils/sessionAutoSave.js';
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
 import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,mergeBoundTrialProgress} from './utils/privateBankTrialProgress.js';
@@ -84,7 +85,7 @@ import {
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
-import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
+import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
 import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {
     normalizeLastSession,
@@ -938,6 +939,7 @@ function App({active=true}) {
     const journalRef = useRef(null);
     const [journalReady,setJournalReady]=useState(false);
     const journalWriteRef=useRef(Promise.resolve());
+    const journalFailuresRef=useRef(new Map());
     const loginProgressRef=useRef(null);
     const globalSyncRef=useRef(null);
     const syncTimerRef=useRef(null);
@@ -953,12 +955,16 @@ function App({active=true}) {
         progressDirtyRef.current=!!j.pending.length;
         const uid=j.userId;
         const prior=String(previous?.userId)===String(uid)?previous:null;
-        journalWriteRef.current=journalWriteRef.current.catch(()=>{}).then(()=>withJournalLock(uid,async()=>{
-            const stored=await localforage.getItem(journalKey(uid));
-            const next=mergeJournalWrite(stored,prior,j,mode,cloud,ack);
-            await localforage.setItem(journalKey(uid),next);
-            return next;
-        })).catch(err=>{console.error('进度增量本地保存失败',err);setSyncStatus('error');setSyncMsg('本地进度保存失败');return null;});
+        journalWriteRef.current=journalWriteRef.current.catch(()=>{}).then(()=>
+            writeJournalWithRecovery(journalFailuresRef.current,prior,j,mode,cloud,ack,merge=>
+                withJournalLock(uid,async()=>{
+                    const stored=await localforage.getItem(journalKey(uid));
+                    const next=merge(stored);
+                    await localforage.setItem(journalKey(uid),next);
+                    return next;
+                })
+            )
+        ).catch(err=>{console.error('进度增量本地保存失败',err);setSyncStatus('error');setSyncMsg('本地进度保存失败');return null;});
         return journalWriteRef.current;
     };
     const applyView=rawView=>{
@@ -1164,7 +1170,8 @@ function App({active=true}) {
                 const next={...latest,view,pending,lastPull:Date.now(),dirtySince:pending.length?latest.dirtySince:0,lastChange:pending.length?latest.lastChange:0};
                 lastPullRef.current=next.lastPull;
                 applyView(view);
-                await persistJournal(next,'remote',res.progress,res.ack);
+                const saved=await persistJournal(next,'remote',res.progress,res.ack);
+                if(!saved)throw Error('云端已确认，本地进度保存失败');
                 invalidateReportBundleCache();
                 if(!keepalive){setSyncStatus('success');setSyncMsg(pending.length?'已同步，仍有待上传记录':'同步成功');}
             }

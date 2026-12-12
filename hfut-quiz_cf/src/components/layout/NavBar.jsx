@@ -295,6 +295,7 @@ function CompactBankNavigation({ activeTab, onHome }) {
     const closeOutside = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
     const closeOnEscape = event => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     };
@@ -376,6 +377,7 @@ export function NavDataMenu({ dataMenu, compact = false }) {
     const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
     const onKeyDown = event => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     };
@@ -428,6 +430,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
     const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
     const onKeyDown = event => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     };

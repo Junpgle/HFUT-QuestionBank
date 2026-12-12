@@ -50,6 +50,7 @@ export function ThemeToggleButton({ mode, onChange, compact = false }) {
     const onPointerDown = event => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
     const onKeyDown = event => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     };

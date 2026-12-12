@@ -363,6 +363,19 @@ test('option shuffle preference can be disabled and persists without resetting p
  const opts=page.getByRole('button',{name:/正确选项甲|错误选项乙/});
  await expect(opts.nth(0)).toContainText('正确选项甲');
  await expect(opts.nth(1)).toContainText('错误选项乙');
+ // 模拟弹层打开后焦点仍留在页面上，数字键不能穿透到背后的选项。
+ for(const role of ['menu','dialog']){
+   await page.evaluate(role=>{
+     const layer=document.createElement('div');
+     layer.id='test-shortcut-layer';
+     layer.setAttribute('role',role);
+     if(role==='dialog')layer.setAttribute('aria-modal','true');
+     document.body.append(layer);
+   },role);
+   await page.keyboard.press('1');
+   await expect(page.getByRole('status').filter({hasText:'回答正确'})).toHaveCount(0);
+   await page.locator('#test-shortcut-layer').evaluate(el=>el.remove());
+ }
  await page.keyboard.press('1');
  await expect(page.getByRole('status').filter({hasText:'回答正确'})).toBeVisible();
  await button(page,'记得').click();
@@ -755,7 +768,13 @@ test('题库三段导航在窄屏折叠，展开后可导航并自动关闭',asy
   const settings=header.getByRole('button',{name:'设置',exact:true});
   await settings.click();
   await expect(header.getByRole('menuitem',{name:'全屏',exact:true})).toBeVisible();
+  // 与练习页相同，在 window 上确认 Esc 已由设置菜单处理。
+  await page.evaluate(()=>window.addEventListener('keydown',event=>{
+    window.settingsEscapeHandled=event.defaultPrevented;
+  },{once:true}));
   await page.keyboard.press('Escape');
+  expect(await page.evaluate(()=>window.settingsEscapeHandled)).toBe(true);
+  await expect(settings).toBeFocused();
   await toggle.click();
   const menu=header.locator('#compact-bank-navigation');
   await expect(menu.getByRole('link',{name:'首页',exact:true})).toBeVisible();

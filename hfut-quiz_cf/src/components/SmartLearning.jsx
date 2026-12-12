@@ -909,7 +909,7 @@ function SmartLearningSession({
   useEffect(()=>{if(q?.id)onTrialQuestion?.(q.id);},[q?.id,onTrialQuestion]);
   useEffect(()=>{
     const onKey=e=>{
-      if(busy||ignoreQuizShortcut(e)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
+      if(busy||ignoreQuizShortcut(e))return;
       if(e.key==='Escape'){e.preventDefault();onExit();return;}
       if(e.key==='ArrowLeft'&&canPrev){e.preventDefault();onPrev?.();return;}
       if(e.key==='ArrowRight'&&canNext){e.preventDefault();onNext?.();}
@@ -1262,8 +1262,8 @@ function SmartLearningQuestion({
 
   useEffect(()=>{
     const onKey=e=>{
-      if(busy||isHistory||ignoreQuizShortcut(e)||e.repeat||document.querySelector('dialog[open]'))return;
-      const focused=e.target?.closest?.('button');
+      if(busy||isHistory||ignoreQuizShortcut(e))return;
+      const focused=e.target?.closest?.('button,a[href],[role="button"]');
       // 已聚焦的普通按钮交给浏览器原生激活，避免关闭解析、勘误、返回等操作被学习快捷键截获。
       if((e.key==='Enter'||e.key===' ')&&focused&&!focused.hasAttribute('data-quiz-option'))return;
       const key=e.key;

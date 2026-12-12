@@ -84,7 +84,7 @@ import {
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
-import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite,needsInitialProgressRead,parseProgressRead} from './utils/progressSync';
+import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
 import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {
     normalizeLastSession,
@@ -1154,7 +1154,7 @@ function App({active=true}) {
                     try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
                 }
             }
-            if(payload.progressOps!==null&&(res.progressProtocol!==2||!res.progress||!Array.isArray(res.ack)||ops.some(o=>!res.ack.includes(o.id))))throw Error('普通题库同步协议未更新，请先部署新版后端');
+            if(payload.progressOps!==null)validateProgressSync(res,ops);
             if(res.onlineCount!==undefined)setOnlineCount(res.onlineCount);
             if(heartbeat)lastHeartbeatAtRef.current=Date.now();
             if(payload.progressOps!==null){
@@ -4932,7 +4932,9 @@ function App({active=true}) {
                     const res = await api.loginWithProgress(username, password);
                     if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
                     lastHeartbeatAtRef.current = Date.now();
-                    loginProgressRef.current=res.privacy?.cloudSync?{uid:res.user.id,progress:res.initialProgress||{}}:null;
+                    // 登录成功不代表随附的进度完整。缺失时沿用本地日志，由常规同步恢复。
+                    loginProgressRef.current=res.privacy?.cloudSync&&hasCompleteProgress(res.initialProgress)
+                        ?{uid:res.user.id,progress:res.initialProgress}:null;
                     if(activeTrialSubject){
                         const merged=mergeBoundTrialProgress(trialProgress,readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id),trialProgress?.fingerprints||{});
                         const saved=writePrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id,merged);

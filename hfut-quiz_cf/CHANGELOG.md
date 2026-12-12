@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.6.2 (2026-12-12)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 工程与维护
+* test: 修复题库广场移动端导航测试超时 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/259
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.6.1...v6.6.2
+
 ## 6.6.1 (2026-12-12)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

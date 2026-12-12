@@ -148,6 +148,11 @@ export const api = {
       fetchOptions.keepalive = true;
     }
 
+    // 只限制登录后读取授权的等待时间，包含响应体下载。超时仍走现有本地授权流程。
+    const consentRead = method === 'GET' && safeEndpoint === '/account/privacy';
+    const controller = consentRead ? new AbortController() : null;
+    if (controller) fetchOptions.signal = controller.signal;
+    const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
     const promise = (async () => {
       const res = await fetch(url, fetchOptions);
 
@@ -181,6 +186,7 @@ export const api = {
       return data;
     })();
 
+    if (controller) promise.then(() => clearTimeout(timer), () => clearTimeout(timer));
     if (method === 'GET') {
       inflightRequests.set(key, promise);
       promise.then(() => inflightRequests.delete(key), () => inflightRequests.delete(key));

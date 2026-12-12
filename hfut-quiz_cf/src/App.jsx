@@ -10,7 +10,7 @@ import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
-import {useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
+import {lazy, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
 import {loadSiteMetrics,readSiteMetricsCache} from './utils/siteMetrics';
@@ -60,9 +60,6 @@ import {QuizSidebar} from './components/QuizSidebar';
 import {QuizNavControls} from './components/QuizNavControls';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {QuizQuestionPanel} from './components/QuizQuestionPanel';
-import SmartLearning from './components/SmartLearning';
-import {QuestionBankBrowse} from './components/QuestionBankBrowse';
-import {PrivateQuestionBankBrowse} from './components/PrivateQuestionBankBrowse.jsx';
 import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
 import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
@@ -155,6 +152,10 @@ const toggleQuizQuestionType = (value, currentValue) => {
     if(value==='all')return current.length===QUIZ_QUESTION_TYPE_VALUES.length?[]:[...QUIZ_QUESTION_TYPE_VALUES];
     return current.includes(value)?current.filter(type=>type!==value):[...current,value];
 };
+
+const SmartLearning = lazy(() => import('./components/SmartLearning.jsx'));
+const QuestionBankBrowse = lazy(() => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse})));
+const PrivateQuestionBankBrowse = lazy(() => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse})));
 
 function App({active=true}) {
     const {pathname, state: locationState, key: locationKey} = useLocation();
@@ -4068,12 +4069,8 @@ function App({active=true}) {
         resetSubjectWorkspace(restoreId, false);
         navigate('/', { replace: true, state: null });
     }, [active, pathname, locationState, locationKey, allSubjects, navigate]);
-    const handleAppRefresh = () => forceAppReload({
-        // 只标记内置题库缓存过期，保留题库内容、自定义题库和用户记录。
-        invalidateBanks: () => Promise.all([
-            ...SUBJECTS.map(subject => safeSet(getBankCacheVersionKey(subject.id), 0))
-        ]),
-    });
+    // 内置题库已有内容版本校验，升级时无需逐个清空本地版本。
+    const handleAppRefresh = () => forceAppReload({reuseAssets:true});
     const startPrivateBankTrial=({bank,bankData,rows,progress,snapshotKey})=>{
         if(!bank?.bankId||!Array.isArray(rows)||!rows.length||rows.length>30||!snapshotKey)return;
         const grouped=bankData&&Object.keys(bankData).length?bankData:rows.reduce((result,q)=>{(result[q.lectureId]??=[]).push(q);return result;},{});

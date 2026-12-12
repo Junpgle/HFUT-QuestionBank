@@ -36,3 +36,19 @@ test('完整清理后才导航，网络或清理失败时不导航', async () =>
   await assert.rejects(performForcedRefresh({...options,clearCaches:async()=>{throw Error('cache failure');}}));
   assert.deepEqual(calls,['probe','unregister']);
 });
+
+test('常规升级获取最新 HTML 并保留离线资源，网络失败时留在当前页面',async()=>{
+  const calls=[];
+  const options={
+    href:'https://example.test/#/square',token:123,reuseAssets:true,
+    probe:async url=>calls.push(url),
+    unregister:async()=>assert.fail('不应注销离线服务'),
+    clearCaches:async()=>assert.fail('不应清空缓存'),
+    invalidateBanks:async()=>assert.fail('不应覆盖题库版本'),
+    navigate:url=>calls.push(url)
+  };
+  await performForcedRefresh(options);
+  assert.deepEqual(calls,['https://example.test/?__qbank_refresh=123','https://example.test/?__qbank_refresh=123#/square']);
+  await assert.rejects(performForcedRefresh({...options,probe:async()=>{throw Error('offline');}}));
+  assert.equal(calls.length,2);
+});

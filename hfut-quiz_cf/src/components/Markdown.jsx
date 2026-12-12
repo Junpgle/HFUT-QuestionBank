@@ -1,6 +1,4 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { remarkMemoryKeywords } from '../utils/memoryKeywords.js';
+import {DeferredText} from './DeferredText.jsx';
 import { memoryKeywordClass } from './MemoryKeywordText';
 
 export function Markdown({ content, size = 'sm', className = '', memoryKeywords }) {
@@ -72,9 +70,7 @@ export function Markdown({ content, size = 'sm', className = '', memoryKeywords 
 
   return (
     <div className={`prose prose-${size} max-w-none text-slate-800 dark:text-slate-200 ${className}`}>
-      <ReactMarkdown remarkPlugins={memoryKeywords?.length?[remarkGfm,[remarkMemoryKeywords,{keywords:memoryKeywords}]]:[remarkGfm]} components={components}>
-        {content}
-      </ReactMarkdown>
+      <DeferredText content={content} components={components} memoryKeywords={memoryKeywords}/>
     </div>
   );
 }

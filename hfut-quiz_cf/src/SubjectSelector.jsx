@@ -10,7 +10,7 @@ import { cn } from './components/ui/styles.js';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { createModalLoader, useIdlePrefetch } from './components/usePreloadedLazy.js';
+import { createModalLoader } from './components/usePreloadedLazy.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { isMyBank } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
@@ -183,11 +183,7 @@ export const SubjectSelector = ({
             modalTriggerRef.current = null;
         });
     };
-    // 弹窗组件：首屏空闲时预取代码，点击时直接渲染；未就绪时先等加载完成再开始过渡。
-    useIdlePrefetch(uploadModal);
-    useIdlePrefetch(aiModal);
-    useIdlePrefetch(apiSettingsModal);
-    // 弹窗组件：预取完成时直接同步渲染；还没预取到就先显示为「待加载」，代码到达后再挂进页面。
+    // 用户打开时才加载导入、AI 出题和设置代码，沿用原有弹窗过渡。
     const [uploadModalModule, setUploadModalModule] = useModalModule(showUploadModal || fromExtensionImport, uploadModal);
     const [aiModalModule, setAiModalModule] = useModalModule(showAiModal, aiModal);
     const [apiSettingsModalModule, setApiSettingsModalModule] = useModalModule(showApiSettingsModal, apiSettingsModal);

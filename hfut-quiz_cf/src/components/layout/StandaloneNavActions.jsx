@@ -24,7 +24,7 @@ export function StandaloneNavActions({ children }) {
     };
   }, []);
   const value = useMemo(() => ({
-    refresh: () => forceAppReload(),
+    refresh: () => forceAppReload({reuseAssets:true}),
     openApiSettings: () => setShowApiSettings(true),
     account: {
       user,

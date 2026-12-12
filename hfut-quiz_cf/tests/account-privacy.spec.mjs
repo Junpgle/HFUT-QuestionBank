@@ -181,3 +181,25 @@ test('current local-only consent survives an online server response that has no 
  expect(privacy).toMatchObject({accepted:true,localOnly:true,cloudSync:false,mode:'local'});
 });
 
+
+test('校园网授权请求一直无响应时可进入离线确认，未经核实不上传',async({page})=>{
+ const calls=await setup(page,true);
+ await page.addInitScript(()=>{
+  const original=window.fetch.bind(window);
+  window.fetch=(url,options)=>{
+   if(String(url).endsWith('/api/account/privacy')&&options?.method==='GET'){
+    return new Promise((_,reject)=>options.signal?.addEventListener('abort',()=>{
+     window.privacyReadAborted=true;
+     reject(options.signal.reason);
+    },{once:true}));
+   }
+   return original(url,options);
+  };
+ });
+ await page.goto(base+'/#/');
+ const dialog=page.getByRole('dialog',{name:'离线授权确认'});
+ await expect(dialog).toBeVisible({timeout:11000});
+ expect(await page.evaluate(()=>window.privacyReadAborted)).toBe(true);
+ await expect(dialog.getByRole('button',{name:'同意并以本地模式继续'})).toBeDisabled();
+ expect(calls.some(x=>x.path==='/api/sync-all')).toBe(false);
+});

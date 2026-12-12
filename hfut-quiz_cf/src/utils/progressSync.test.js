@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress} from './progressSync.js';
+import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress,hasCompleteProgress,validateProgressSync} from './progressSync.js';
 const h=(id,q='MG-1')=>({id,questionId:q,timestamp:'2026-11-28T00:00:00Z'});
 test('first migration adds local records, never infers deletion of unseen cloud rows',()=>{
  const j=makeJournal({brushedIds:['MG-1','custom_x-Q1']});
@@ -70,4 +70,46 @@ test('本地与云端合并同一条历史时不会丢失答案修订标记',()=
  );
  assert.equal(merged.history.length,1);
  assert.equal(merged.history[0].answerRevisionVersion,5);
+});
+
+test('登录和同步区分空进度与残缺响应，缺少任何一项都不能确认上传',()=>{
+ const progress=normalizeProgress({});
+ const response={progressProtocol:2,progress,ack:['sent']};
+ const sent=[{id:'sent'}];
+ assert.equal(hasCompleteProgress(progress),true);
+ assert.doesNotThrow(()=>validateProgressSync(response,sent));
+ for(const missing of [null,undefined,{},...Object.keys(progress).map(k=>({...progress,[k]:null}))]){
+   assert.equal(hasCompleteProgress(missing),false);
+   assert.throws(()=>validateProgressSync({...response,progress:missing},sent),/不完整/);
+ }
+ for(const ack of [[],['other'],['sent','later'],['sent','sent']]){
+   assert.throws(()=>validateProgressSync({...response,ack},sent),/确认/);
+ }
+});
+
+test('断网重试期间另一台设备也提交答题，已撤销的收藏不能被旧确认恢复',()=>{
+ const initial=makeJournal({favoriteIds:['MG-1'],history:[h('local')]});
+ const sent=initial.pending;
+ const edited=observeJournal(initial,{history:[h('local'),h('later')]});
+ const other={history:[h('other')],brushedIds:['MG-2']};
+ const progress=applyOps(applyOps(other,sent),sent);
+ const ack=sent.map(op=>op.id);
+ validateProgressSync({progressProtocol:2,progress,ack},sent);
+ const pending=acknowledgeOps(edited.pending,ack);
+ const merged=reconcileProgress(progress,edited.view,pending);
+ assert.deepEqual(merged.favoriteIds,[]);
+ assert.deepEqual(merged.brushedIds,['MG-2']);
+ assert.deepEqual(merged.history.map(row=>row.id).sort(),['later','local','other']);
+ assert.equal(pending.length,2);
+});
+
+test('500 条窗口按时间和记录键共同截断，保留同毫秒溢出的记录并尊重删除',()=>{
+ const history=Array.from({length:502},(_,i)=>h(String(i).padStart(3,'0')));
+ const cloud=normalizeProgress({history:history.slice(1)},500);
+ const view=reconcileProgress(cloud,{history},[]);
+ assert.equal(view.history.length,501);
+ assert.equal(view.history.at(-1).id,'501');
+ assert.ok(!view.history.some(row=>row.id==='000'));
+ const remove={field:'history',key:historyKey(history[501]),value:null,id:'delete'};
+ assert.deepEqual(reconcileProgress(cloud,{history},[remove]),cloud);
 });

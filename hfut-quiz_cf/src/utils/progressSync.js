@@ -14,6 +14,7 @@ const sanitizeHistoryEntry=raw=>{
   if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
   return safe;
 };
+const compareHistory=(a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b));
 export function normalizeProgress(input={},limit=Infinity){
   input=input||{};
   const out={};
@@ -37,7 +38,7 @@ export function normalizeProgress(input={},limit=Infinity){
     if(typeof countMastered==='boolean'&&selected.countMastered!==countMastered)selected={...selected,countMastered};
     map.set(key,selected);
   }
-  out.history=[...map.values()].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||historyKey(a).localeCompare(historyKey(b))).slice(0,limit);
+  out.history=[...map.values()].sort(compareHistory).slice(0,limit);
   return out;
 }
 export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
@@ -76,8 +77,9 @@ export function mergeLegacy(a,b,limit=500){
 export function reconcileProgress(cloud,local,pending){
   const remote=normalizeProgress(cloud,500),old=normalizeProgress(local);
   if(remote.history.length>=500){
-    const cutoff=Date.parse(remote.history.at(-1).timestamp);
-    remote.history.push(...old.history.filter(h=>Date.parse(h.timestamp)<cutoff));
+    // 与云端排序保持一致。同一毫秒内的记录也可能分布在窗口两侧。
+    const cutoff=remote.history.at(-1);
+    remote.history.push(...old.history.filter(h=>compareHistory(h,cutoff)>0));
   }
   return applyOps(remote,pending);
 }
@@ -116,8 +118,20 @@ export function needsInitialProgressRead(view,checked){
   const p=normalizeProgress(view);
   return [...FIELDS,'history'].every(k=>p[k].length===0);
 }
+export function hasCompleteProgress(progress){
+  return [...FIELDS,'history'].every(k=>Array.isArray(progress?.[k]));
+}
+
+// 只允许本批次的确认清除待上传操作，避免误删请求途中产生的新操作。
+export function validateProgressSync(response, sent){
+  if(response?.progressProtocol!==2||!Array.isArray(response.ack))throw Error('普通题库同步协议未更新，请先部署新版后端');
+  if(!hasCompleteProgress(response.progress))throw Error('云端进度响应不完整，保留本地数据');
+  const ack=new Set(response.ack);
+  if(response.ack.length!==sent.length||sent.some(op=>!ack.has(op.id)))throw Error('云端确认与本次上传不一致，保留待同步记录');
+}
+
 export function parseProgressRead(response){
   if(response?.found===false)return normalizeProgress({});
-  if(response?.found!==true||!response.progress||![...FIELDS,'history'].every(k=>Array.isArray(response.progress[k])))throw Error('云端进度响应不完整，保留本地数据');
+  if(response?.found!==true||!hasCompleteProgress(response.progress))throw Error('云端进度响应不完整，保留本地数据');
   return normalizeProgress(response.progress);
 }

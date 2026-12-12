@@ -1,5 +1,30 @@
 # Changelog
 
+## 6.6.1 (2026-12-12)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(ui): 顶栏离开顶部即显示毛玻璃并支持慢滑唤回 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/247
+* fix(quiz): 避免菜单和弹窗中的按键误触答题或退出练习 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/250
+* fix(quiz): 切到后台时立即保存待写入的续练进度 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/251
+* fix(sync): 拒绝残缺进度和异常确认，保留同毫秒的本地历史 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/252
+* fix(sync): 本地写入失败后补存遗漏的学习进度 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/253
+* fix(learning): 按个人速度估时并校正今日待学与考前复习数量 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/254
+* fix(pwa): 后台更新等待用户确认，刷题期间不再自动刷新 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/258
+### 性能优化
+* perf(learning): 减少大题库切题和输入时的题号列表重复计算 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/255
+* perf(home): 加快首页进度汇总与广场筛选，减少无效题库读写 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/256
+* perf(home): 加快慢网首屏与强制升级，复用未变的离线资源 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/257
+### 文档更新
+* docs: 标明旧版前端已废弃并指引贡献者使用新版目录 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/246
+### 工程与维护
+* test(learning): 固定北京时间以避免每日题量测试跨时区失败 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/248
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.6.0...v6.6.1
+
 ## 6.6.0 (2026-12-10)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

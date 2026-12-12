@@ -4,6 +4,9 @@
 
 **[在线使用](https://qbank.junpgle.me/) · [题库导入教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
 
+> [!WARNING]
+> **旧版前端 `hfut-quiz/` 已废弃**，仅保留供历史查阅。开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)。
+
 ## 核心功能
 
 - **智能学习**：设置考试日期，自动规划每日学习量，穿插回忆检测、重新巩固与跨天间隔复习；支持记忆热力图和考前保持率预测。

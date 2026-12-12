@@ -4,6 +4,9 @@
 
 [在线使用](https://qbank.junpgle.me/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
 
+> [!WARNING]
+> **旧版前端 `hfut-quiz/` 已废弃**，仅保留供历史查阅。开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)。
+
 ## 快速投稿（网站或 GitHub）
 
 **GitHub 用户：** 打开 [Issue 模板选择页](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose)，选择「贡献新题库」或「补充已有题库」，上传 Qbank JSON 或仅含一份 JSON 的 ZIP，填写来源及授权。机器人自动校验、生成新题库或社区题库增量的审核 PR；旧内置题库仍须人工合并。无需 Fork 或编程。Issue、附件、讨论及 GitHub 用户名均公开；题库署名可自定义（最多 24 个字符），留空则在题库中显示为“匿名用户”，不会隐藏 Issue 页面的 GitHub 身份。

@@ -1,3 +1,4 @@
+import {scheduleSessionSave} from './utils/sessionAutoSave.js';
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
 import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,mergeBoundTrialProgress} from './utils/privateBankTrialProgress.js';
 import {makeBackup,parseBackup} from './learning/backup.js';
@@ -472,7 +473,7 @@ function App({active=true}) {
     const [lastSessions, setLastSessions] = useState({});
     const loadedSessionSubjectsRef = useRef(new Set());
     const mutatedSessionSubjectsRef = useRef(new Set());
-    const sessionAutoSaveTimerRef = useRef(null);
+    const cancelSessionSaveRef = useRef(null);
     const [privatePracticeRevision,setPrivatePracticeRevision]=useState(0);
     const privateLastSession=useMemo(()=>activePrivateBankSummary&&currentSubject?.privateBank&&bankStatus==='ready'
         ?restorePrivatePractice(readPrivatePractice(currentUser?.id,selectedSubject,currentSubject.version),activePrivateBankSummary):null,
@@ -505,10 +506,7 @@ function App({active=true}) {
             setPrivatePracticeRevision(v=>v+1);
             return;
         }
-        if (sessionAutoSaveTimerRef.current) {
-            clearTimeout(sessionAutoSaveTimerRef.current);
-            sessionAutoSaveTimerRef.current = null;
-        }
+        cancelSessionSaveRef.current?.();
         const normalized = session ? normalizeLastSession(session, subjectId) : null;
         loadedSessionSubjectsRef.current.add(subjectId);
         mutatedSessionSubjectsRef.current.add(subjectId);
@@ -1653,9 +1651,7 @@ function App({active=true}) {
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
         if (!targetSubjectId || (String(targetSubjectId).startsWith('private-')&&!activePrivateBankSummary)) return;
         if (!shouldPersistSession({ mode: currentMode, questions, currentIndex, answerResults })) return;
-        if (sessionAutoSaveTimerRef.current) {
-            clearTimeout(sessionAutoSaveTimerRef.current);
-        }
+        cancelSessionSaveRef.current?.();
         const snapshot = {
             subjectId: targetSubjectId,
             mode: currentMode,
@@ -1667,15 +1663,11 @@ function App({active=true}) {
             fillInputsByQuestion,
             updatedAt: Date.now()
         };
-        sessionAutoSaveTimerRef.current = setTimeout(() => {
-            sessionAutoSaveTimerRef.current = null;
-            setSubjectLastSession(targetSubjectId, snapshot);
-        }, 500);
+        const cancel = scheduleSessionSave(() => setSubjectLastSession(targetSubjectId, snapshot));
+        cancelSessionSaveRef.current = cancel;
         return () => {
-            if (sessionAutoSaveTimerRef.current) {
-                clearTimeout(sessionAutoSaveTimerRef.current);
-                sessionAutoSaveTimerRef.current = null;
-            }
+            cancel();
+            cancelSessionSaveRef.current = null;
         };
     }, [hydrated, selectedSubject, currentMode, questions, currentIndex, quizConfig, answerResults, selectedByQuestion, fillInputsByQuestion,activePrivateBankSummary,currentUser?.id,currentSubject?.version]);
     // 迁移旧缓存 (to subject-specific keys)
@@ -2738,10 +2730,7 @@ function App({active=true}) {
         event.target.value = '';
     };
     const performReset = async () => {
-        if (sessionAutoSaveTimerRef.current) {
-            clearTimeout(sessionAutoSaveTimerRef.current);
-            sessionAutoSaveTimerRef.current = null;
-        }
+        cancelSessionSaveRef.current?.();
         if(activeTrialSubject){
             try{
                 const subject=activeTrialSubject.learningSubject;
@@ -3872,10 +3861,7 @@ function App({active=true}) {
         if (currentIndex < questions.length - 1) changeQuestion(currentIndex + 1);
         else {
             completionPendingRef.current=true;
-            if (sessionAutoSaveTimerRef.current) {
-                clearTimeout(sessionAutoSaveTimerRef.current);
-                sessionAutoSaveTimerRef.current = null;
-            }
+            cancelSessionSaveRef.current?.();
             const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
             const results=questions.map(q=>answerResults[q.id]);
             const correct=results.filter(v=>v==='correct').length;
@@ -3894,10 +3880,7 @@ function App({active=true}) {
     };
     const exitToDashboard = () => {
         if(completionPendingRef.current)return;
-        if (sessionAutoSaveTimerRef.current) {
-            clearTimeout(sessionAutoSaveTimerRef.current);
-            sessionAutoSaveTimerRef.current = null;
-        }
+        cancelSessionSaveRef.current?.();
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
         const persistable = shouldPersistSession({
             mode: currentMode,
@@ -3961,10 +3944,7 @@ function App({active=true}) {
         return ()=>window.removeEventListener('keydown',onKey);
     });
     const resetSubjectWorkspace = (nextSubjectId = null, animate = true) => {
-        if (sessionAutoSaveTimerRef.current) {
-            clearTimeout(sessionAutoSaveTimerRef.current);
-            sessionAutoSaveTimerRef.current = null;
-        }
+        cancelSessionSaveRef.current?.();
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
         if (targetSubjectId && shouldPersistSession({
             mode: currentMode,

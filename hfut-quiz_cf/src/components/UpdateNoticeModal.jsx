@@ -85,6 +85,7 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
         </div>
 
         <footer className="shrink-0 px-4 pb-4 pt-3 sm:px-6 sm:pb-5">
+          <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">可以稍后决定，页面不会自动刷新。</p>
           {error && <p role="alert" className="mb-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2 sm:gap-3">
             <button

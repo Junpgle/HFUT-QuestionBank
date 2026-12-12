@@ -4,7 +4,6 @@ import ReactDOM from 'react-dom/client';
 import localforage from 'localforage';
 import { startupIntroductionDestination } from './utils/studyNavigation.js';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
-import { registerSW } from 'virtual:pwa-register';
 import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
@@ -42,19 +41,31 @@ try {
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 initializePwaInstall(!preview && !safeMode);
 // 首个路由代码到达后再安装离线资源，避免大文件预缓存与首页争抢带宽。
-function registerOfflineCache() {
-  registerSW({
-    immediate: true,
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return;
-      if (upgrading) registration.update().catch(() => {});
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          registration.update().catch(() => {});
-        }
-      });
-    },
+async function registerOfflineCache() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  // 原生注册不绑定 controllerchange 刷新，其他标签页升级也不打断答题。
+  const registration = await navigator.serviceWorker.register('./sw.js', {
+    updateViaCache: 'none',
+  }).catch(() => null);
+  if (!registration) return;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') registration.update().catch(() => {});
   });
+  if (!upgrading) return;
+
+  // 仅授权本次手动刷新对应的 worker，不能在后续后台检查时沿用。
+  if (!registration.installing && !registration.waiting) {
+    await registration.update().catch(() => {});
+  }
+  const candidate = registration.installing || registration.waiting;
+  if (!candidate) return;
+  const activate = () => {
+    if (candidate.state === 'installing') return;
+    candidate.removeEventListener('statechange', activate);
+    if (candidate.state === 'installed') candidate.postMessage({type:'SKIP_WAITING'});
+  };
+  candidate.addEventListener('statechange', activate);
+  activate();
 }
 
 let registrationScheduled = false;

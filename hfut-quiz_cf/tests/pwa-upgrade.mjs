@@ -30,6 +30,8 @@ const server=createServer(async(req,res)=>{
 const oldWorker=await readFile(resolve(oldDir,'sw.js'),'utf8');
 const newWorker=await readFile(resolve(newDir,'sw.js'),'utf8');
 const changed=oldWorker!==newWorker;
+// 兼容重新部署旧版时的自动接管策略。
+const manualUpdates=newWorker.includes('SKIP_WAITING');
 const entry=async dir=>{
   const html=await readFile(resolve(dir,'index.html'),'utf8');
   const match=html.match(/<script[^>]+src="([^"]+\.js)"/);
@@ -137,8 +139,29 @@ try{
   activeDir=newDir;
   await report();
   await page.goto(base+'#/?pwa=upgrade-test');
-  // Observe update activation from the current controlled document.
-  if(changed){
+  if(changed && manualUpdates){
+    await home(oldVersion);
+    await page.evaluate(async()=>{
+      window.originalController=navigator.serviceWorker.controller;
+      const registration=await navigator.serviceWorker.getRegistration();
+      await registration.update();
+    });
+    await page.waitForFunction(async()=>{
+      const registration=await navigator.serviceWorker.getRegistration();
+      return registration?.waiting?.state==='installed';
+    },null,{timeout:45000});
+    await page.evaluate(async()=>{
+      document.dispatchEvent(new Event('visibilitychange'));
+      await (await navigator.serviceWorker.getRegistration()).update();
+    });
+    assert.ok(await page.evaluate(()=>window.originalController &&
+      window.originalController===navigator.serviceWorker.controller &&
+      !sessionStorage.getItem('pwa-ci-controller-changed')),'后台更新中断了旧页面');
+    await checkStorage();
+    // 模拟手动升级的联网导航，由新页面决定何时激活，测试不发送 SKIP_WAITING。
+    await page.goto(base+'?__qbank_refresh='+Date.now()+'#/?pwa=upgrade-test');
+    await home(newVersion);
+  }else if(changed){
     await page.evaluate(async()=>{
       const registration=await navigator.serviceWorker.getRegistration();
       if(!registration)throw Error('Missing SW registration during upgrade');
@@ -153,12 +176,12 @@ try{
   if(changed){
     await expect.poll(async()=>{
       try{
-        return await page.evaluate(async()=>{
+        return await page.evaluate(async manualUpdates=>{
           const registration=await navigator.serviceWorker.getRegistration();
-          return sessionStorage.getItem('pwa-ci-controller-changed')==='yes' &&
+          return (manualUpdates || sessionStorage.getItem('pwa-ci-controller-changed')==='yes') &&
             registration?.active?.state==='activated' && !registration.installing && !registration.waiting &&
             navigator.serviceWorker.controller===registration.active;
-        });
+        },manualUpdates);
       }catch{return false;}
     },{timeout:45000,message:'Updated service worker must activate and claim the existing tab'}).toBe(true);
   }

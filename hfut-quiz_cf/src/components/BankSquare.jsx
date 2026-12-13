@@ -13,6 +13,11 @@ import {useScrollReveal} from './layout/useScrollReveal.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
+// 习概考前限时置顶：北京时间 12 月 23 日全天有效，12 月 24 日 00:00 自动失效。
+const temporaryPinnedBanks = [
+    { id: 'hgdmy-xigai', order: 0, expiresAt: Date.parse('2026-12-24T00:00:00+08:00') },
+    { id: 'private-dafd949c69664a0dbeb4ef50f6413f0b', order: 1, expiresAt: Date.parse('2026-12-24T00:00:00+08:00') },
+];
 const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
@@ -27,6 +32,12 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
     const [catalogRevision,setCatalogRevision]=useState(0);
     const [catalogError,setCatalogError]=useState('');
     const [trialBank,setTrialBank]=useState(null);
+    const [pinNow,setPinNow]=useState(()=>Date.now());
+    useEffect(()=>{
+        const nextExpiry=Math.min(...temporaryPinnedBanks.map(pin=>pin.expiresAt));
+        const timer=window.setTimeout(()=>setPinNow(Date.now()),Math.max(0,nextExpiry-Date.now()+50));
+        return ()=>window.clearTimeout(timer);
+    },[]);
     const catalogCache = useRef({revision:-1, checkedAt:0});
     useEffect(()=>{
         if(!active) { setTrialBank(null); return; }
@@ -47,15 +58,24 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
         const tagOptions=[...new Set(banks.flatMap(s=>getBankTags(s,aiFiles)))];
         const authorizedIds=new Set(privateSubjects.map(s=>s.id));
         // 先按更新时间排序，输入搜索词时只筛选，保持同一更新时间下的原始顺序。
-        const sorted=sortBanksByUpdatedAt(banks,bankUpdateTimes);
-        return {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds,sorted};
-    },[active,subjects,catalog]);
+        const pinnedOrder=new Map(temporaryPinnedBanks
+            .filter(pin=>pin.expiresAt>pinNow)
+            .map(pin=>[pin.id,pin.order]));
+        const sorted=sortBanksByUpdatedAt(banks,bankUpdateTimes).sort((a,b)=>{
+            const rankA=pinnedOrder.get(a.id),rankB=pinnedOrder.get(b.id);
+            if(rankA===undefined&&rankB===undefined)return 0;
+            if(rankA===undefined)return 1;
+            if(rankB===undefined)return -1;
+            return rankA-rankB;
+        });
+        return {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds,pinnedOrder,sorted};
+    },[active,subjects,catalog,pinNow]);
     const results=useMemo(
         ()=>listing?filterByFacets(listing.sorted,{categories,tags,query,aiFiles}):[],
         [listing,categories,tags,query]
     );
     if(!listing)return null;
-    const {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds}=listing;
+    const {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds,pinnedOrder}=listing;
     const filtersActive=Boolean(query.trim())||categories.length>0||tags.length>0;
     const resetFilters=()=>setFilters({query:'',categories:[],tags:[]});
     const addedCount=isGuest?0:publicSubjects.filter(subject=>isMyBank(subject,choices)).length;
@@ -140,6 +160,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&authorizedIds.has(subject.id);
+                        const pinned=pinnedOrder.has(subject.id);
                         const added=!isGuest&&isMyBank(subject,choices);
                         const updateBadge=getBankUpdateLabel(subject.bankUpdatedAt);
                         const Icon=subject.id==='innovation'?Brain:BookOpen;
@@ -152,6 +173,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
                                 <div className="flex shrink-0 flex-col items-end gap-1">
+                                    {pinned&&<span title="置顶至 2026 年 12 月 23 日" className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">限时置顶</span>}
                                     {updateBadge&&<span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">{updateBadge}</span>}
                                 </div>
                             </div>

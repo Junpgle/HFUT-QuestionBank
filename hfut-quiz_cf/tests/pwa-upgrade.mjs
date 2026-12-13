@@ -127,6 +127,12 @@ try{
   await waitForControl();
   await home(oldVersion);
   await checkStorage();
+
+  // The root document must be recoverable from the precache if the network drops.
+  await context.setOffline(true);
+  await page.goto(base+'#/?pwa=offline-root-check',{waitUntil:'domcontentloaded',timeout:15000});
+  await home(oldVersion);
+  await context.setOffline(false);
   // Record the actual controller replacement in the SAME tab. It survives an auto reload.
   await page.evaluate(()=>{
     sessionStorage.removeItem('pwa-ci-controller-changed');

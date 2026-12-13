@@ -2048,12 +2048,60 @@ function App({active=true}) {
                         addPrivateSubject({...bankMetadata,lectures:summary.chapters.map(ch=>({id:ch.id,name:ch.name}))});
                         setAllQuestionBank({});setBankStatus('ready');
                         setPrivateBankAccessMode(usedOffline
-                            ?{mode:'offline',expiresAt:offlineLeaseExpiresAt}
+                            ?{mode:'offline',offlineReady:true,expiresAt:offlineLeaseExpiresAt,checking:true}
                             :{mode:'online',offlineReady:Boolean(offlineStatus?.offlineReady),expiresAt:offlineStatus?.expiresAt});
                         setBankProgress(usedOffline
-                            ?'离线模式 · 授权有效至 '+privateBankOfflineTime(offlineLeaseExpiresAt)
+                            ?'离线题库已就绪，正在后台检查在线授权…'
                             :'私有题库已就绪（完整明文仅驻留独立 Worker）');
                         setBankPercent(100);setBankProgressIndeterminate(false);
+
+                        // 离线副本先进入题库，再以轻量请求静默续期；网络失败不影响当前练习。
+                        if(usedOffline){
+                            const isCurrentWorker=()=>!cancelled&&selectedSubjectRef.current===selectedSubject&&privateBankWorkerRef.current===worker;
+                            void (async()=>{
+                                try{
+                                    const device=await worker.getOfflineDeviceInfo(currentUser?.id);
+                                    if(!isCurrentWorker())return;
+                                    const result=await api.refreshPrivateBankOfflineLease(subject.bankId,device);
+                                    if(!isCurrentWorker())return;
+                                    const refreshed=await worker.refreshOfflineLease({
+                                        userId:currentUser?.id,
+                                        version:result.version,
+                                        offlineLease:result.offlineLease
+                                    });
+                                    if(!isCurrentWorker())return;
+                                    if(refreshed.versionChanged){
+                                        await worker.clearOffline(currentUser?.id).catch(()=>{});
+                                        if(!isCurrentWorker())return;
+                                        setPrivateBankAccessMode({
+                                            mode:'offline',offlineReady:false,expiresAt:offlineLeaseExpiresAt,
+                                            versionChanged:true,checking:false
+                                        });
+                                        setBankProgress('题库已有新版本，当前练习不受影响；下次进入需联网更新');
+                                    }else if(refreshed.offlineReady){
+                                        setPrivateBankAccessMode({mode:'online',offlineReady:true,expiresAt:refreshed.expiresAt});
+                                        setBankProgress('私有题库已就绪（在线授权已在后台续期）');
+                                    }else{
+                                        setPrivateBankAccessMode(previous=>previous?.mode==='offline'?{...previous,checking:false}:previous);
+                                    }
+                                }catch(error){
+                                    const status=Number(error?.status)||0;
+                                    if(status===403||status===404){
+                                        await worker.clearOffline(currentUser?.id).catch(()=>{});
+                                        if(!isCurrentWorker())return;
+                                        setPrivateBankAccessMode({
+                                            mode:'offline',offlineReady:false,expiresAt:offlineLeaseExpiresAt,
+                                            serverAccessRevoked:true,checking:false
+                                        });
+                                        setBankProgress('当前练习继续可用 · 服务器授权已失效，下次进入需重新联网授权');
+                                        return;
+                                    }
+                                    if(!isCurrentWorker())return;
+                                    setPrivateBankAccessMode(previous=>previous?.mode==='offline'?{...previous,checking:false}:previous);
+                                    console.warn('私有题库后台授权检查失败，继续使用本机有效离线授权',error?.message||error);
+                                }
+                            })();
+                        }
                     }catch(error){
                         worker?.dispose();if(privateBankWorkerRef.current===worker)privateBankWorkerRef.current=null;
                         if(cancelled)return;

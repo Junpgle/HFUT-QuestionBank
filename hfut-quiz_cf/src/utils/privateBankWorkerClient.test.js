@@ -64,7 +64,9 @@ test('private question plaintext is owned by the Worker and not the App bank sta
     readFile(new URL('./privateQuestionCopy.js',import.meta.url),'utf8')
   ]);
   assert.match(worker,/createPrivateBankReadSession/);
-  assert.match(worker,/session\.decrypt\(payload\.response\)/);
+  assert.match(worker,/active\.session\.decrypt\(response\)/);
+  assert.match(worker,/decryptPrivateBankResponse\(bankId,response,record\.privateKey/);
+  assert.match(worker,/savePrivateBankOfflinePackage/);
   assert.match(worker,/searchQuestionBank/);
   assert.match(worker,/groupSimilarQuestions/);
   assert.match(worker,/if\(type==='similarGroups'\)return getSimilarGroups\(entry\)/);

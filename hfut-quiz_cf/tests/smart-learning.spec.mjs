@@ -627,6 +627,7 @@ test.describe('wide touch hand layouts',()=>{
   await sidebar.locator('[data-qbank-question-index="49"]').evaluate(el=>el.click());
   await expect(sidebar.locator('button[aria-current="true"]')).toHaveAttribute('data-qbank-question-index','49');
   await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await expect(page.getByTestId('private-question-loading')).toHaveCount(0);
   await scroller.evaluate(el=>{el.dataset.mountProbe='retained';});
 
   await button(page,'下一题').click();

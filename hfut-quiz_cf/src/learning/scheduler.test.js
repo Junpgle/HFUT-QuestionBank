@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DAY,rateCard,recallProbability,intervalDays,dailyPlan,replayEvents,chooseNext,localDay,isReviewDue,reviewForecast,memoryLevel,dayStart,nextShortTime,FIRST_RECALL_DELAY,questionMemoryStage,todayQuestionIds,learningGridStatus,chooseEarlyRecall} from './scheduler.js';
+import {DAY,rateCard,recallProbability,intervalDays,dailyPlan,replayEvents,chooseNext,localDay,isReviewDue,reviewForecast,memoryLevel,dayStart,nextShortTime,FIRST_RECALL_DELAY,questionMemoryStage,todayQuestionIds,learningGridStatus,chooseEarlyRecall,questionSelectionWeight} from './scheduler.js';
 const t=Date.parse('2026-11-28T10:00:00+08:00');
 const p={exam:'2026-12-15',reserve:3,scope:'all'};
 const ev=(id,kind,fields={},at=t)=>({id,kind,at,day:localDay(at),...fields});
@@ -431,4 +431,50 @@ test('learning filter is part of the plan schedule and legacy plans default to a
   const reset=replayEvents([first,same,changed]);
   assert.equal(reset.plan.filter,'favorite');
   assert.equal(reset.plan.startDay,localDay(t+2*DAY));
+});
+
+
+test('熟题连续跨天答对后降低抽取权重，答错与长期未复习会重新提高权重',()=>{
+ const fresh=questionSelectionWeight('q',{},t);
+ const mature={phase:'review',stability:30,difficulty:5,lastReview:t,due:t+DAY,successfulDays:5,lapses:0};
+ const matureWeight=questionSelectionWeight('q',{q:mature},t);
+ assert.ok(matureWeight<fresh,'跨天稳定掌握应降低抽取权重');
+ const overdueWeight=questionSelectionWeight('q',{q:mature},t+120*DAY);
+ assert.ok(overdueWeight>matureWeight,'长期未复习后遗忘概率下降，应重新提高权重');
+ const failed={...mature,phase:'relearning',pendingRelearn:'failed-event',lapses:1};
+ assert.ok(questionSelectionWeight('q',{q:failed},t+DAY)>matureWeight,'答错后应优先重新巩固');
+});
+
+test('相似题只有限参考同组掌握度，不会被直接标记为已掌握',()=>{
+ const sibling={phase:'review',stability:30,difficulty:5,lastReview:t,due:t+DAY,successfulDays:5,lapses:0};
+ const cards={known:sibling};
+ const groups=new Map([['related',['related','known']]]);
+ const relatedWeight=questionSelectionWeight('related',cards,t,groups);
+ assert.ok(relatedWeight<1&&relatedWeight>=.82,'同组熟题只提供有限降权');
+ assert.equal(cards.related,undefined,'相似题不得继承掌握记录');
+ const weakCards={known:{...sibling,phase:'relearning',pendingRelearn:'f'}};
+ assert.ok(questionSelectionWeight('related',weakCards,t,groups)>1,'同组薄弱题可适度提高关注度');
+});
+
+test('熟题降权参与每日新题抽取，但相似题仍保留为未学习题',()=>{
+ const ids=['related','plain','known'];
+ const plan={exam:localDay(t+2*DAY),reserve:0,scope:'all',startDay:localDay(t)};
+ const known={phase:'review',stability:30,difficulty:5,lastReview:t-DAY,due:t+10*DAY,successfulDays:5,lapses:0};
+ const state={cards:{known},plan,step:0,lastId:null,todayCounts:{}};
+ const groups=new Map([['related',['related','known']],['known',['related','known']]]);
+ const today=todayQuestionIds({ids,state,now:t,similarGroupIdsById:groups});
+ assert.deepEqual(today,['plain'],'优先抽取没有相似熟题迁移证据的新题');
+ assert.deepEqual(todayQuestionIds({ids,state,now:t,extra:true,similarGroupIdsById:groups}),['related','plain'],'降权不是跳过或掌握标记');
+ assert.deepEqual(chooseNext({ids,state,now:t,similarGroupIdsById:groups}),{id:'plain',kind:'intro'});
+ assert.equal(state.cards.related,undefined);
+});
+
+test('到期复习优先选择更薄弱或遗忘概率更高的卡片',()=>{
+ const plan={...p,exam:localDay(t+10*DAY),reserve:0};
+ const cards={
+  familiar:{phase:'review',stability:30,difficulty:5,lastReview:t-5*DAY,due:t-DAY,successfulDays:5,lapses:0},
+  weak:{phase:'review',stability:1,difficulty:7,lastReview:t-10*DAY,due:t-DAY,successfulDays:1,lapses:1}
+ };
+ const state={cards,plan,step:10,lastId:'other',todayCounts:{}};
+ assert.deepEqual(chooseNext({ids:['familiar','weak'],state,now:t}),{id:'weak',kind:'review'});
 });

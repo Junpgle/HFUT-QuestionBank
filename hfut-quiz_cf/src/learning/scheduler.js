@@ -217,6 +217,42 @@ export function memoryLevel(card,now){
   if(card.stability>=7&&recallProbability(card,now)>=.9)return 'stable';
   return 'learning';
 }
+
+// 熟题降低抽取优先级，但不改写 FSRS 卡片或其真实到期时间。
+// 记忆越成熟，权重越低；遗忘概率随时间下降、或发生遗忘后，权重重新升高。
+function cardSelectionWeight(card,now){
+  if(!card)return 1;
+  if(card.pendingRelearn)return 2.6;
+  if(card.phase==='relearning')return 2.3;
+  if(card.phase!=='review')return 1.7;
+  const retrievability=recallProbability(card,now)??.9;
+  const maturity=Math.min(.55,
+    Math.max(0,(card.successfulDays||0)-1)*.055+
+    Math.min(1,Math.log1p(Math.max(0,card.stability||0))/Math.log(31))*.18
+  );
+  const forgettingBoost=1+clamp((.9-retrievability)*5,0,2);
+  const lapseBoost=1+Math.min(4,Math.max(0,card.lapses||0))*.15;
+  return clamp((1-maturity)*forgettingBoost*lapseBoost,.3,3);
+}
+
+// 相似题只提供有限的迁移参考：熟悉的同组题最多降低 18% 权重，
+// 薄弱的同组题最多提高 12% 权重；没有卡片的题仍然是未学习题。
+export function questionSelectionWeight(id,cards,now,similarGroupIdsById=null){
+  const ownCard=cards?.[id];
+  if(ownCard)return cardSelectionWeight(ownCard,now);
+  const group=similarGroupIdsById?.get?.(id);
+  if(!Array.isArray(group)||group.length<2)return 1;
+  let mature=0,weak=0;
+  for(const siblingId of group){
+    if(siblingId===id)continue;
+    const sibling=cards?.[siblingId];
+    if(!sibling)continue;
+    const probability=recallProbability(sibling,now);
+    if(sibling.pendingRelearn||sibling.phase==='relearning'||(sibling.phase==='review'&&probability!==null&&probability<.8))weak++;
+    else if(sibling.phase==='review'&&['stable','long'].includes(memoryLevel(sibling,now)))mature++;
+  }
+  return clamp(1-Math.min(.18,mature*.06)+Math.min(.12,weak*.04),.75,1.12);
+}
 // A stage is a categorical memory milestone, not a percentage of mastery.
 export const MEMORY_STAGES=['首次学习','短时巩固','间隔复习','稳定记忆','长期记忆'];
 export function questionMemoryStage(card,now){
@@ -257,7 +293,10 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGrou
   const p=dailyPlan(ids,cards,plan,now);
   const preferredGroup=preferredQuestionId?similarGroupById?.get?.(preferredQuestionId):null;
   const groupRank=id=>preferredGroup&&similarGroupById?.get?.(id)===preferredGroup?0:1;
-  const relearn=ids.filter(id=>cards[id]?.pendingRelearn&&cards[id].phase!=='review'&&canRetryToday(cards[id],now)&&cards[id].due<=now).sort((a,b)=>groupRank(a)-groupRank(b)||cards[a].lastReview-cards[b].lastReview);
+  const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
+  const priorityRank=id=>priority.get(id)??Number.MAX_SAFE_INTEGER;
+  const weight=id=>questionSelectionWeight(id,cards,now,similarGroupIdsById);
+  const relearn=ids.filter(id=>cards[id]?.pendingRelearn&&cards[id].phase!=='review'&&canRetryToday(cards[id],now)&&cards[id].due<=now).sort((a,b)=>weight(b)-weight(a)||priorityRank(a)-priorityRank(b)||groupRank(a)-groupRank(b)||cards[a].lastReview-cards[b].lastReview);
   // Exclude immediate same-day repeats, not the last question from a previous day.
   const candidates=ids.filter(id=>id!==lastId||(cards[id]&&localDay(cards[id].relearnedAt||cards[id].lastReview||cards[id].firstSeen)!==localDay(now)));
   const short=candidates.filter(id=>{
@@ -269,10 +308,9 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGrou
     if(firstRecall(c))return c.eligibleStep<=step||c.due<=now;
     return c.due<=now&&hasStrengthSpacing(c,step,lastId,id,now)&&(c.eligibleStep<=step||localDay(c.relearnedAt||c.lastReview||c.firstSeen)!==localDay(now));
   });
-  short.sort((a,b)=>groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
-  const due=candidates.filter(id=>isReviewDue(cards[id],plan,now)).sort((a,b)=>recallProbability(cards[a],now)-recallProbability(cards[b],now)||groupRank(a)-groupRank(b));
-  const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
-  const fresh=p.unseen.sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity)||groupRank(a)-groupRank(b))[0];
+  short.sort((a,b)=>weight(b)-weight(a)||priorityRank(a)-priorityRank(b)||groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
+  const due=candidates.filter(id=>isReviewDue(cards[id],plan,now)).sort((a,b)=>weight(b)-weight(a)||priorityRank(a)-priorityRank(b)||recallProbability(cards[a],now)-recallProbability(cards[b],now)||groupRank(a)-groupRank(b));
+  const fresh=p.unseen.sort((a,b)=>priorityRank(a)-priorityRank(b)||weight(b)-weight(a)||groupRank(a)-groupRank(b))[0];
   const allowNew=fresh&&(extra||p.remainingNew>0);
   if(short.length)return {id:short[0],kind:'recall'};
   // Mix backfilled relearning with recall instead of batching all old failures.
@@ -290,7 +328,7 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGrou
   const fallback=candidates.filter(id=>{
     const c=cards[id];
     return c&&!c.pendingRelearn&&c.phase!=='review'&&!firstRecall(c)&&c.due<=now&&canRetryToday(c,now)&&hasStrengthSpacing(c,step,lastId,id,now);
-  }).sort((a,b)=>cards[a].eligibleStep-cards[b].eligibleStep||groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
+  }).sort((a,b)=>weight(b)-weight(a)||cards[a].eligibleStep-cards[b].eligibleStep||groupRank(a)-groupRank(b)||cards[a].due-cards[b].due);
   if(fallback.length)return {id:fallback[0],kind:'recall'};
   // On a short queue, a different first-exposure card can be recalled early
   // after another task, rather than waiting out the full 30 seconds.
@@ -319,12 +357,13 @@ export function scopedActivity(ids,byQuestion){
 
 // Today's planned question IDs, not a fixed answer sequence. New introductions
 // use the same priority as chooseNext; repeated recalls keep the original ID.
-export function todayQuestionIds({ids,state,now,priorityIds=[],extra=false}){
+export function todayQuestionIds({ids,state,now,priorityIds=[],extra=false,similarGroupIdsById=null}){
   const {cards,plan,todayCounts}=state;
   if(!plan)return [];
   const day=localDay(now),p=dailyPlan(ids,cards,plan,now);
   const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
-  const fresh=[...p.unseen].sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity)).slice(0,extra?p.unseen.length:p.remainingNew);
+  const priorityRank=id=>priority.get(id)??Number.MAX_SAFE_INTEGER;
+  const fresh=[...p.unseen].sort((a,b)=>priorityRank(a)-priorityRank(b)||questionSelectionWeight(b,cards,now,similarGroupIdsById)-questionSelectionWeight(a,cards,now,similarGroupIdsById)).slice(0,extra?p.unseen.length:p.remainingNew);
   const assigned=new Set(fresh);
   for(const id of ids){
     const c=cards[id];

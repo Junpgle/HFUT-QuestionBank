@@ -130,8 +130,8 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const extra=extraDay===studyDay;
   const plan=useMemo(()=>state.plan?dailyPlan(ids,state.cards,state.plan,dayTime):null,[ids,state,dayTime]);
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
-  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority}),[orderedIds,state,dayTime,priority]);
-  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,extra:true}):todayIds,[extra,orderedIds,state,dayTime,priority,todayIds]);
+  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,similarGroupIdsById}),[orderedIds,state,dayTime,priority,similarGroupIdsById]);
+  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds,[extra,orderedIds,state,dayTime,priority,similarGroupIdsById,todayIds]);
   const sessionDayRef=useRef(studyDay);
   useEffect(()=>{
     if(!active)return;
@@ -183,7 +183,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(active&&!task&&data&&!busy){
       const resume=draftRef.current||draft;
       if(validDraft(resume,ids,state.cards,state.plan)){setTask(resume.task);return;}
-      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,preferredQuestionId:history[history.length-1]?.task?.id});
+      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,similarGroupIdsById,preferredQuestionId:history[history.length-1]?.task?.id});
       if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
     }
   },[active,task,data,busy,syncing,ids,orderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);
@@ -265,7 +265,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     const sprint=Boolean(extraMode||resumeExtra);
     setInspectId(null);setShowLearnedGrid(false);
     sessionDayRef.current=studyDay;
-    const plannedIds=sprint?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true}):todayIds;
+    const plannedIds=sprint?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds;
     setSessionQuestionIds([...new Set([...plannedIds,...(id?[id]:canResume?[draft.task.id]:[])])]);
     setExtraDay(sprint?studyDay:null);setActive(true);setHistory([]);setHistoryIndex(null);
     if(id){

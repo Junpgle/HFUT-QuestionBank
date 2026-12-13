@@ -1,5 +1,27 @@
 # Changelog
 
+## 6.9.0 (2026-12-13)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+<!-- qbank-direct-commits:6.9.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(private-banks): support 54-hour offline access ([be3fe03](https://github.com/Junpgle/HFUT-QuestionBank/commit/be3fe034bb8f5acd108fece50d17b6b292aef5e1)) — Junpgle
+
+#### 问题修复
+
+* fix(private-banks): validate offline cache bank identity ([8220733](https://github.com/Junpgle/HFUT-QuestionBank/commit/822073387855910ca1f9e4821ab8d5c23b721205)) — Junpgle
+
+#### 工程与维护
+
+* test(private-banks): cover worker-owned offline decryption ([f0c7197](https://github.com/Junpgle/HFUT-QuestionBank/commit/f0c7197e31f2242ca991e6c01ee0be821fb18085)) — Junpgle
+<!-- qbank-direct-commits:6.9.0:end -->
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.8.0...v6.9.0
+
 ## 6.8.0 (2026-12-13)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

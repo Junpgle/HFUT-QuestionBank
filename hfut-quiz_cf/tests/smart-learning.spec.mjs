@@ -619,7 +619,26 @@ test.describe('wide touch hand layouts',()=>{
   await page.setViewportSize({width:390,height:844});
   await expect(right).toBeHidden();
  });
- test('desktop quiz answer card automatically follows the active question in both directions',async({page})=>{
+ test('private question loading keeps the answer card mounted and preserves its scroll state',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto(url+'?wide-quiz=1&large=1&private-load-demo=1');
+  const sidebar=page.locator('[data-wide-study-sidebar]');
+  const scroller=page.getByTestId('quiz-sidebar-scroll');
+  await sidebar.locator('[data-qbank-question-index="49"]').evaluate(el=>el.click());
+  await expect(sidebar.locator('button[aria-current="true"]')).toHaveAttribute('data-qbank-question-index','49');
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await scroller.evaluate(el=>{el.dataset.mountProbe='retained';});
+
+  await button(page,'下一题').click();
+  await expect(page.getByTestId('private-question-loading')).toBeVisible();
+  await expect(scroller).toHaveAttribute('data-mount-probe','retained');
+  await expect(sidebar.locator('button[aria-current="true"]')).toHaveAttribute('data-qbank-question-index','50');
+  await expect(page.getByTestId('private-question-loading')).toHaveCount(0);
+  await expect(scroller).toHaveAttribute('data-mount-probe','retained');
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+});
+
+test('desktop quiz answer card automatically follows the active question in both directions',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(url+'?wide-quiz=1&large=1');

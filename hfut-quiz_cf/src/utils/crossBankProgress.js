@@ -43,7 +43,8 @@ export function mergeMatchedQuestionProgress(progress={},pairs=[]){
     const hasWrong=wrongIds.has(publicId)||wrongIds.has(privateId);
     const hasMastered=masteredIds.has(publicId)||masteredIds.has(privateId);
     const streak=Math.max(count(correctStreaks[publicId]),count(correctStreaks[privateId]));
-    const masteryEligible=pair.masteryEligible!==false;
+    const publicMasteryEligible=pair.publicMasteryEligible!==false&&pair.masteryEligible!==false;
+    const privateMasteryEligible=pair.privateMasteryEligible!==false&&pair.masteryEligible!==false;
 
     if((latest?.isCorrect===false&&hasWrong)||(!latest&&hasWrong)){
       wrongIds.add(publicId);wrongIds.add(privateId);
@@ -53,20 +54,14 @@ export function mergeMatchedQuestionProgress(progress={},pairs=[]){
       if(latest?.isCorrect===true){
         wrongIds.delete(publicId);wrongIds.delete(privateId);
       }
-      if(masteryEligible&&hasMastered){
-        masteredIds.add(publicId);masteredIds.add(privateId);
-      }else{
-        masteredIds.delete(publicId);masteredIds.delete(privateId);
-      }
-      if(masteryEligible&&streak>0){
-        correctStreaks[publicId]=streak;correctStreaks[privateId]=streak;
-      }else{
-        delete correctStreaks[publicId];delete correctStreaks[privateId];
-      }
-    }
-    if(!masteryEligible){
-      masteredIds.delete(publicId);masteredIds.delete(privateId);
-      delete correctStreaks[publicId];delete correctStreaks[privateId];
+      if(hasMastered&&publicMasteryEligible)masteredIds.add(publicId);
+      else masteredIds.delete(publicId);
+      if(hasMastered&&privateMasteryEligible)masteredIds.add(privateId);
+      else masteredIds.delete(privateId);
+      if(streak>0&&publicMasteryEligible)correctStreaks[publicId]=streak;
+      else delete correctStreaks[publicId];
+      if(streak>0&&privateMasteryEligible)correctStreaks[privateId]=streak;
+      else delete correctStreaks[privateId];
     }
   }
 

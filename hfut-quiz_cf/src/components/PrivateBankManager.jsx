@@ -92,10 +92,11 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       if(target){
         setNotice('正在读取旧版本并核对题目、答案修订和章节…');
         previousBankWorker=createPrivateBankWorker(bankId);
-        const session=await previousBankWorker.createReadSession();
+        const session=await previousBankWorker.createReadSession(api.getCurrentUser()?.id);
         const oldResponse=await api.getPrivateBankSession(bankId,{
           sessionId:session.sessionId,
-          clientPublicKey:session.clientPublicKey
+          clientPublicKey:session.clientPublicKey,
+          ...(session.deviceId?{deviceId:session.deviceId}:{})
         });
         if(Number(oldResponse?.bank?.version)!==Number(target.version))throw new Error('题库版本已变化，请刷新题库列表后重新更新');
         const oldSummary=await previousBankWorker.load(oldResponse);

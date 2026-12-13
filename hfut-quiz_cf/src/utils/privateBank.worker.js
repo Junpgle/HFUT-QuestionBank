@@ -1,6 +1,13 @@
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
 import {matchPrivateBankQuestionIds,matchPrivateBankQuestions,normalizePrivateBankQuestionAliases} from './privateBankQuestionIdentity.js';
-import {createPrivateBankReadSession} from './privateBankCrypto.js';
+import {createPrivateBankReadSession,decryptPrivateBankResponse,verifyPrivateBankOfflineLease} from './privateBankCrypto.js';
+import {
+  getOrCreatePrivateBankDevice,
+  getPrivateBankOfflineRecord,
+  savePrivateBankOfflinePackage,
+  markPrivateBankOfflineUse,
+  clearPrivateBankOfflineRecord
+} from './privateBankOfflineStorage.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
 import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
 import {buildBrowseStats,browseComparator,arrangeBrowseRows} from './browseSort.js';
@@ -10,6 +17,7 @@ import {toPrivateQuestionReference} from './privateBankReferences.js';
 
 const banks=new Map();
 const sessions=new Map();
+const offlineStatuses=new Map();
 const text=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const answerIndices=q=>{const raw=q.rawAnswer;const values=Array.isArray(raw)?raw:typeof raw==='number'?[raw]:typeof raw==='string'&&/^[A-H\s,;]+$/i.test(raw)?(raw.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(raw)];return values.map(Number);};
 const validForCram=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAnswer:q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).length>0:['single','multiple','judgment'].includes(q.type)&&Array.isArray(q.options)&&answerIndices(q).length>0&&answerIndices(q).every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));
@@ -41,33 +49,78 @@ function shuffled(items){
   for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
   return result;
 }
+function installBank(bankId,bankMeta,payloadData){
+  const subject=normalizePrivateBankMetadata({...bankMeta,lectures:payloadData.lectures});
+  if(!subject)throw new Error('私有题库授权信息不正确');
+  const bank=parsePrivateBank(payloadData,subject);
+  const byId=new Map(Object.values(bank).flat().map(q=>[q.id,q]));
+  if(!byId.size)throw new Error('题库内容为空');
+  const questionAliases=normalizePrivateBankQuestionAliases(payloadData.questionAliases,bankId,byId.keys());
+  const summary=makeSummary(bankId,subject,bank,questionAliases);
+  banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary,similarGroups:null});
+  return summary;
+}
 function getSimilarGroups(entry){
   if(!Array.isArray(entry.similarGroups))entry.similarGroups=orderedSimilarQuestionGroups(entry.all).map(group=>group.map(index=>entry.all[index]?.id).filter(Boolean));
   return entry.similarGroups;
 }
 async function handle(type,bankId,payload){
   if(type==='createReadSession'){
-    const session=await createPrivateBankReadSession(bankId);
-    sessions.set(bankId,session);
-    return {sessionId:session.sessionId,clientPublicKey:session.clientPublicKey};
+    const userId=Number(payload.userId)||0;
+    let device=null;
+    if(userId>0){
+      try{device=await getOrCreatePrivateBankDevice(userId,bankId);}
+      catch(error){console.warn('[private bank offline device unavailable]',error?.message||error);}
+    }
+    const session=await createPrivateBankReadSession(bankId,undefined,device);
+    sessions.set(bankId,{session,device,userId});
+    return {sessionId:session.sessionId,clientPublicKey:session.clientPublicKey,deviceId:session.deviceId,offlineCapable:Boolean(device)};
   }
   if(type==='load'){
-    const session=sessions.get(bankId);
-    if(!session)throw new Error('本次解密会话不存在，请重新读取题库');
+    const active=sessions.get(bankId);
+    if(!active)throw new Error('本次解密会话不存在，请重新读取题库');
     sessions.delete(bankId);
-    const payloadData=await session.decrypt(payload.response);
-    const subject=normalizePrivateBankMetadata({...payload.response.bank,lectures:payloadData.lectures});
-    if(!subject)throw new Error('私有题库授权信息不正确');
-    const bank=parsePrivateBank(payloadData,subject);
-    const byId=new Map(Object.values(bank).flat().map(q=>[q.id,q]));
-    if(!byId.size)throw new Error('题库内容为空');
-    const questionAliases=normalizePrivateBankQuestionAliases(payloadData.questionAliases,bankId,byId.keys());
-    const summary=makeSummary(bankId,subject,bank,questionAliases);
-    banks.set(bankId,{subject,bank,byId,all:[...byId.values()],summary,similarGroups:null});
+    const response=payload.response;
+    const payloadData=await active.session.decrypt(response);
+    const summary=installBank(bankId,response.bank,payloadData);
+    let offlineReady=false,expiresAt=null;
+    if(active.device&&response?.offlineLease){
+      try{
+        const lease=await verifyPrivateBankOfflineLease(response.offlineLease,{
+          bankId,userId:active.userId,deviceId:active.device.deviceId,version:response.version
+        });
+        await savePrivateBankOfflinePackage(active.device,response,lease);
+        offlineReady=true;expiresAt=lease.expiresAt;
+      }catch(error){
+        console.warn('[private bank offline cache skipped]',error?.message||error);
+      }
+    }
+    offlineStatuses.set(bankId,{mode:'online',offlineReady,expiresAt});
     return summary;
+  }
+  if(type==='loadOffline'){
+    sessions.delete(bankId);
+    const userId=Number(payload.userId);
+    const record=await getPrivateBankOfflineRecord(userId,bankId);
+    if(!record)throw new Error('本设备尚未下载该私有题库，请联网打开一次后即可离线使用');
+    const response=record.offlinePackage.response;
+    const lease=await verifyPrivateBankOfflineLease(record.offlinePackage.lease,{
+      bankId,userId,deviceId:record.deviceId,version:response.version,lastSeenAt:record.lastSeenAt
+    });
+    const payloadData=await decryptPrivateBankResponse(bankId,response,record.privateKey,{allowExpiredSession:true});
+    await markPrivateBankOfflineUse(userId,bankId);
+    const summary=installBank(bankId,response.bank,payloadData);
+    offlineStatuses.set(bankId,{mode:'offline',offlineReady:true,expiresAt:lease.expiresAt});
+    return {summary,bank:response.bank,leaseExpiresAt:lease.expiresAt};
+  }
+  if(type==='offlineStatus')return offlineStatuses.get(bankId)||null;
+  if(type==='clearOffline'){
+    await clearPrivateBankOfflineRecord(Number(payload.userId),bankId);
+    return true;
   }
   if(type==='dispose'){
     sessions.delete(bankId);
+    offlineStatuses.delete(bankId);
     const existing=banks.get(bankId);
     if(existing){
       for(const rows of Object.values(existing.bank))if(Array.isArray(rows))rows.length=0;

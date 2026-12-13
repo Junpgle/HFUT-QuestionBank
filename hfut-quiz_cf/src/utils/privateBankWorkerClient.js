@@ -26,8 +26,11 @@ export function createPrivateBankWorker(bankId){
   };
   return Object.freeze({
     bankId,
-    createReadSession:()=>call('createReadSession'),
+    createReadSession:userId=>call('createReadSession',{userId}),
     load:response=>call('load',{response}),
+    loadOffline:userId=>call('loadOffline',{userId}),
+    getOfflineStatus:()=>call('offlineStatus'),
+    clearOffline:userId=>call('clearOffline',{userId}),
     getSummary:()=>call('summary'),
     matchTrialFingerprints:fingerprints=>call('matchTrialFingerprints',{fingerprints}),
     matchQuestionIds:questions=>call('matchQuestionIds',{questions}),

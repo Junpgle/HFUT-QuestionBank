@@ -110,7 +110,7 @@ function getRequestKey(endpoint, method, body, skipAuth = false, token = '') {
 
 export const api = {
   async request(endpoint, method = 'GET', body = null, options = {}) {
-    const { skipAuth = false, keepalive = false, cache } = options;
+    const { skipAuth = false, keepalive = false, cache, timeoutMs = 0 } = options;
     const requestToken = skipAuth ? null : getToken();
     const headers = {};
     if (body !== null && body !== undefined) {
@@ -148,11 +148,13 @@ export const api = {
       fetchOptions.keepalive = true;
     }
 
-    // 只限制登录后读取授权的等待时间，包含响应体下载。超时仍走现有本地授权流程。
+    // 隐私授权与私有题库读取设置超时，避免弱网或离线时长时间阻塞本地回退。
     const consentRead = method === 'GET' && safeEndpoint === '/account/privacy';
-    const controller = consentRead ? new AbortController() : null;
+    const requestedTimeout=Number(timeoutMs);
+    const requestTimeout=consentRead?6000:Number.isFinite(requestedTimeout)&&requestedTimeout>0?Math.min(30_000,requestedTimeout):0;
+    const controller = requestTimeout>0 ? new AbortController() : null;
     if (controller) fetchOptions.signal = controller.signal;
-    const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), requestTimeout) : null;
     const promise = (async () => {
       const res = await fetch(url, fetchOptions);
 
@@ -446,7 +448,7 @@ export const api = {
   },
 
   async getPrivateBankSession(bankId, session) {
-    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session);
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session, { timeoutMs: 6000 });
   },
 
   // Private-bank aggregate stats: only opaque question IDs and answer correctness are submitted.

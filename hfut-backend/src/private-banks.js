@@ -3,6 +3,17 @@ const INVITE_CODE=/^QB-[A-F0-9]{32}$/;
 const SESSION_ID=/^[A-Za-z0-9_-]{32}$/;
 const MAX_PAYLOAD_BYTES=1_750_000;
 const encoder=new TextEncoder();
+const OFFLINE_LEASE_MS=54*60*60*1000;
+const OFFLINE_SIGNING_KV_KEY='qbank:private-bank:offline-signing-key:v1';
+const OFFLINE_SIGNING_INFO=encoder.encode('qbank-private-bank:offline-signing-key-wrap:v1');
+const SERVER_ECDH_PUBLIC_KEY=Object.freeze({
+  kty:'EC',
+  crv:'P-256',
+  x:'nKEmHB9MvlACopHdVx-dbjZnprXmYZpBpJYF6-lRiIU',
+  y:'eb7a4326BmL_m29v22lHFHpDNOQNYGgW6jB6Doq9H4s',
+  ext:true
+});
+const offlineSigningKeyCache=new WeakMap();
 
 const send=(c,body,status=200)=>{
   c.header('Cache-Control','no-store');
@@ -155,6 +166,68 @@ async function deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info)
 async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
   return deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info);
+}
+const toBase64Url=bytes=>toBase64(bytes).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+async function getOfflineSigningKey(env,serverPrivateKey){
+  const kv=env.RESOURCE_GUARD;
+  if(!kv||typeof kv.get!=='function'||typeof kv.put!=='function')throw new Error('私有题库离线授权存储未配置');
+  let cached=offlineSigningKeyCache.get(kv);
+  if(!cached){
+    cached=(async()=>{
+      const serverPublic=await crypto.subtle.importKey('jwk',SERVER_ECDH_PUBLIC_KEY,{name:'ECDH',namedCurve:'P-256'},false,[]);
+      let stored=await kv.get(OFFLINE_SIGNING_KV_KEY,'json');
+      if(typeof stored==='string'){try{stored=JSON.parse(stored);}catch{stored=null;}}
+      if(stored?.v===1&&stored.salt&&stored.iv&&stored.ciphertext&&stored.publicKey){
+        try{
+          const salt=fromBase64(stored.salt),iv=fromBase64(stored.iv),ciphertext=fromBase64(stored.ciphertext);
+          if(salt.length!==16||iv.length!==12||ciphertext.length<64)throw new Error('离线签名密钥密文长度无效');
+          const wrappingKey=await deriveWrappingKeyFromPublicKey(serverPrivateKey,serverPublic,salt,OFFLINE_SIGNING_INFO);
+          const pkcs8=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:OFFLINE_SIGNING_INFO},wrappingKey,ciphertext);
+          try{
+            const privateKey=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+            const publicKey=stored.publicKey;
+            if(publicKey?.kty!=='EC'||publicKey?.crv!=='P-256'||typeof publicKey.x!=='string'||typeof publicKey.y!=='string'||publicKey.d)throw new Error('离线签名公钥无效');
+            return {privateKey,publicKey};
+          }finally{new Uint8Array(pkcs8).fill(0);}
+        }catch(error){
+          console.warn('[private bank offline signing key] stored key unavailable; rotate',error?.name||'Error');
+        }
+      }
+      const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+      const pkcs8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',pair.privateKey));
+      try{
+        const publicKey=await crypto.subtle.exportKey('jwk',pair.publicKey);
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const wrappingKey=await deriveWrappingKeyFromPublicKey(serverPrivateKey,serverPublic,salt,OFFLINE_SIGNING_INFO);
+        const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:OFFLINE_SIGNING_INFO},wrappingKey,pkcs8);
+        await kv.put(OFFLINE_SIGNING_KV_KEY,JSON.stringify({
+          v:1,
+          salt:toBase64(salt),
+          iv:toBase64(iv),
+          ciphertext:toBase64(new Uint8Array(ciphertext)),
+          publicKey
+        }));
+        const privateKey=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+        return {privateKey,publicKey};
+      }finally{pkcs8.fill(0);}
+    })();
+    offlineSigningKeyCache.set(kv,cached);
+    cached.catch(()=>offlineSigningKeyCache.delete(kv));
+  }
+  return cached;
+}
+async function issueOfflineLease(env,serverPrivateKey,{bankId,userId,version,deviceId}){
+  const signer=await getOfflineSigningKey(env,serverPrivateKey);
+  const issuedAt=Date.now();
+  const payload={iss:'qbank-private-bank',v:1,bankId,userId:Number(userId),version:Number(version),deviceId,issuedAt,expiresAt:issuedAt+OFFLINE_LEASE_MS};
+  const encoded=toBase64Url(encoder.encode(JSON.stringify(payload)));
+  const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer.privateKey,encoder.encode(encoded));
+  return {token:encoded+'.'+toBase64Url(new Uint8Array(signature)),publicKey:signer.publicKey};
+}
+async function deviceIdForPublicKey(publicKeyBytes){
+  const digest=await crypto.subtle.digest('SHA-256',publicKeyBytes);
+  return toBase64Url(new Uint8Array(digest));
 }
 async function getActiveGrant(db,uid,bankId){
   return db.prepare('SELECT 1 AS ok FROM PrivateBankGrants WHERE user_id=? AND bank_id=? AND revoked_at IS NULL').bind(uid,bankId).first();
@@ -664,6 +737,12 @@ export function registerPrivateBankRoutes(app){
     let clientPublicKey;
     try{clientPublicKey=fromBase64Url(body?.clientPublicKey);}
     catch(error){return send(c,{error:error.message},400);}
+    let deviceId=null;
+    if(body?.deviceId!==undefined){
+      if(typeof body.deviceId!=='string'||! /^[A-Za-z0-9_-]{43}$/.test(body.deviceId))return send(c,{error:'设备离线标识不正确'},400);
+      deviceId=await deviceIdForPublicKey(clientPublicKey);
+      if(deviceId!==body.deviceId)return send(c,{error:'设备离线标识与读取公钥不匹配'},400);
+    }
     let stage='load-authorized-bank';
     try{
       const db=c.env.DB;
@@ -711,6 +790,11 @@ export function registerPrivateBankRoutes(app){
           if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
           return send(c,{error:'本次解密会话已经使用，请重新读取题库'},409);
         }
+        let offlineLease=null;
+        if(deviceId){
+          try{offlineLease=await issueOfflineLease(c.env,privateKey,{bankId,userId:uid,version,deviceId});}
+          catch(error){console.error('[private bank offline lease]',error?.name||'Error',error?.message||String(error));}
+        }
         return send(c,{
           success:true,
           bank:bankMeta(row,uid),
@@ -722,7 +806,8 @@ export function registerPrivateBankRoutes(app){
           payloadIv:toBase64(asBytes(row.payload_iv)),
           ciphertext:toBase64(asBytes(row.payload_ciphertext)),
           payloadBytes:Number(row.payload_bytes)||0,
-          expiresAt
+          expiresAt,
+          offlineLease
         });
       }finally{new Uint8Array(rawContentKey).fill(0);}
     }catch(error){

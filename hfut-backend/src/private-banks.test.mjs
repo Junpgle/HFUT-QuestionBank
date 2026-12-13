@@ -11,7 +11,12 @@ import {
   registerPrivateBankRoutes
 } from './private-banks.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from '../../hfut-quiz_cf/src/utils/privateBanks.js';
-import {encryptPrivateBankPayload,createPrivateBankReadSession} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
+import {
+  encryptPrivateBankPayload,
+  createPrivateBankReadSession,
+  decryptPrivateBankResponse,
+  verifyPrivateBankOfflineLease
+} from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
@@ -68,6 +73,15 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   const publicJwk=await crypto.subtle.exportKey('jwk',server.publicKey);
   const privatePkcs8=await crypto.subtle.exportKey('pkcs8',server.privateKey);
   const secretText=Buffer.from(privatePkcs8).toString('base64');
+  const offlineSigningStore=new Map();
+  const offlineKv={
+    async get(key,type){
+      const value=offlineSigningStore.get(key);
+      if(value==null)return null;
+      return type==='json'?JSON.parse(value):value;
+    },
+    async put(key,value){offlineSigningStore.set(key,String(value));}
+  };
   const handlers=new Map();
   registerPrivateBankRoutes({
     get:(path,handler)=>handlers.set('GET '+path,handler),
@@ -82,6 +96,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
         DB:db,
         JWT_SECRET:'test-private-stats-secret',
         QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY:secretKeyBinding?server.privateKey:secretText,
+        RESOURCE_GUARD:offlineKv,
         QBANK_PRIVATE_BANK_WRITE_LIMIT:{limit:async()=>({success:true})}
       },
       get:key=>key==='privacy'?privacy:{id:uid},
@@ -117,15 +132,23 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
     });
   };
   const readSession=async(uid=1,secretKeyBinding=false)=>{
-    const session=await createPrivateBankReadSession('alpha',publicJwk);
+    const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+    const publicKeyRaw=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+    const digest=await crypto.subtle.digest('SHA-256',publicKeyRaw);
+    const device={
+      privateKey:pair.privateKey,
+      publicKeyRaw,
+      deviceId:Buffer.from(digest).toString('base64url')
+    };
+    const session=await createPrivateBankReadSession('alpha',publicJwk,device);
     const response=await call('POST','/api/private-banks/:bankId/session',uid,{
       params:{bankId:'alpha'},
-      body:{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey},
+      body:{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey,deviceId:device.deviceId},
       secretKeyBinding
     });
-    return {session,response};
+    return {session,response,device};
   };
-  return {sqlite,db,server,publicJwk,call,payload,createBank,createInvite,readSession};
+  return {sqlite,db,server,publicJwk,call,payload,createBank,createInvite,readSession,offlineSigningStore};
 }
 
 test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性读取会话',async()=>{
@@ -143,7 +166,44 @@ test('无效客户端临时公钥会被明确拒绝，且不会消耗一次性�
   f.sqlite.close();
 });
 
-test('D1 Worker 返回普通字节数组时可完整解封装并读取私有题库',async()=>{
+test('私有题库读取会话签发 54 小时设备绑定离线授权，过期会话密文仍可在有效授权内离线解密',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const {session,response,device}=await f.readSession(1);
+  assert.equal(response.status,200);
+  assert.ok(response.body.offlineLease?.token);
+  const lease=await verifyPrivateBankOfflineLease(response.body.offlineLease,{
+    bankId:'alpha',userId:1,deviceId:device.deviceId,version:1
+  });
+  assert.equal(lease.expiresAt-lease.issuedAt,54*60*60*1000);
+  assert.equal(lease.bankId,'alpha');
+  assert.equal(lease.userId,1);
+  assert.equal(lease.deviceId,device.deviceId);
+  await assert.rejects(
+    verifyPrivateBankOfflineLease(response.body.offlineLease,{bankId:'alpha',userId:2,deviceId:device.deviceId,version:1}),
+    /不匹配/
+  );
+  await assert.rejects(
+    verifyPrivateBankOfflineLease(response.body.offlineLease,{bankId:'alpha',userId:1,deviceId:device.deviceId,version:1,now:lease.expiresAt}),
+    /已过期/
+  );
+  assert.equal((await session.decrypt(response.body)).questions[0].question,'原始私密题干');
+  const originalNow=Date.now;
+  try{
+    Date.now=()=>Date.parse(response.body.expiresAt)+1000;
+    const offlinePayload=await decryptPrivateBankResponse('alpha',response.body,device.privateKey,{
+      allowExpiredSession:true,
+      serverPublicJwk:f.publicJwk
+    });
+    assert.equal(offlinePayload.questions[0].question,'原始私密题干');
+  }finally{Date.now=originalNow;}
+  const stored=[...f.offlineSigningStore.values()].join('');
+  assert.ok(stored.length>0);
+  assert.equal(stored.includes('BEGIN PRIVATE KEY'),false);
+  f.sqlite.close();
+});
+
+testMarker
   const f=await fixture({d1ArrayBlobs:true});
   const created=await f.createBank();
   assert.equal(created.result.status,201);

@@ -48,8 +48,19 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const REPORT_BUNDLE_TTL_MS = 3 * 60 * 1000;
+const canFallbackPrivateBankOffline=error=>{
+  const status=Number(error?.status)||0;
+  return !status||status===408||status===425||status===429||status>=500;
+};
 
 const safeText = (v) => (typeof v === 'string' ? v : (v ? String(v) : ''));
+const readCachedPrivateSubjectsForReport=userId=>{
+  if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return [];
+  try{
+    const raw=JSON.parse(localStorage.getItem('qbank_private_subjects_v1:'+Number(userId))||'[]');
+    return Array.isArray(raw)?raw.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  }catch{return [];}
+};
 
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
@@ -83,7 +94,7 @@ function Report({active=true,user}) {
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
   const [customSubjects, setCustomSubjects] = useState([]);
-  const [privateSubjects,setPrivateSubjects]=useState([]);
+  const [privateSubjects,setPrivateSubjects]=useState(()=>readCachedPrivateSubjectsForReport(currentUser?.id));
   const [privateReport,setPrivateReport]=useState(null);
   const [privateReportError,setPrivateReportError]=useState('');
   const [privateReportLoading,setPrivateReportLoading]=useState(false);
@@ -92,7 +103,15 @@ function Report({active=true,user}) {
   useEffect(()=>{
     if(!active || !currentUser?.id || Date.now()-privateListChecked.current<60_000)return;
     let live=true;
-    api.getPrivateBanks().then(result=>{if(live){privateListChecked.current=Date.now();setPrivateSubjects((result?.banks||[]).map(normalizePrivateBankMetadata).filter(Boolean));}}).catch(()=>{});
+    const cached=readCachedPrivateSubjectsForReport(currentUser.id);
+    if(cached.length)setPrivateSubjects(cached);
+    api.getPrivateBanks().then(result=>{
+      if(!live||!Array.isArray(result?.banks))return;
+      privateListChecked.current=Date.now();
+      const banks=result.banks.map(normalizePrivateBankMetadata).filter(Boolean);
+      setPrivateSubjects(banks);
+      try{localStorage.setItem('qbank_private_subjects_v1:'+Number(currentUser.id),JSON.stringify(banks));}catch{}
+    }).catch(()=>{});
     return ()=>{live=false;};
   },[active,currentUser?.id]);
   const [customBanks, setCustomBanks] = useState({});
@@ -138,9 +157,22 @@ function Report({active=true,user}) {
     try{
       worker=createPrivateBankWorker(subject.bankId);
       privateWorker.current?.dispose();privateWorker.current=worker;
-      const session=await worker.createReadSession();
-      const response=await api.getPrivateBankSession(subject.bankId,{sessionId:session.sessionId,clientPublicKey:session.clientPublicKey});
-      const summary=await worker.load(response);
+      const session=await worker.createReadSession(currentUser?.id);
+      let response=null,summary=null;
+      try{
+        response=await api.getPrivateBankSession(subject.bankId,{
+          sessionId:session.sessionId,
+          clientPublicKey:session.clientPublicKey,
+          ...(session.deviceId?{deviceId:session.deviceId}:{})
+        });
+        if(!response){const authError=new Error('登录状态已失效，请联网重新登录');authError.status=401;throw authError;}
+      }catch(error){
+        if(Number(error?.status)===404)await worker.clearOffline(currentUser?.id).catch(()=>{});
+        if(!canFallbackPrivateBankOffline(error))throw error;
+        const offline=await worker.loadOffline(currentUser?.id);
+        summary=offline.summary;
+      }
+      if(!summary)summary=await worker.load(response);
       if(request===privateRequest.current)setPrivateReport(summary);
     }catch(error){
       worker?.dispose();

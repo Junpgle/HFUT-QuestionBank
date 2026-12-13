@@ -2,9 +2,11 @@
 
 ## 6.10.1 (2026-12-13)
 
-<!-- Release notes generated using configuration in .github/release.yml at main -->
+### 私有题库离线优先
 
-
+- 打开私有题库时优先验证并加载本机有效的 54 小时离线授权，成功后立即进入刷题，不等待网络。
+- 在线续期改为后台静默检查，使用轻量接口只更新设备绑定的签名凭证，不重复下载整套题库密文。
+- 网络异常不影响当前练习；检测到授权撤销或题库版本变化时清理持久化离线副本，但不打断当前已加载的练习会话。
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.10.0...v6.10.1
 

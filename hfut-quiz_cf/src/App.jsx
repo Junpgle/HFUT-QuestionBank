@@ -5051,6 +5051,7 @@ function App({active=true}) {
                     loading={rankingLoading}
                     error={rankingError}
                     emptyMessage={isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
+                    privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}
                 />
             </div>
         );

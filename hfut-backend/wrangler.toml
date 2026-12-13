@@ -5,14 +5,14 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = true
 
-[vars]
-QBANK_CF_ACCOUNT_ID = "59dccb378a4f0f52a6411bee637a2057"
-
 routes = [
   { pattern = "worker.junpgle.me", zone_name = "junpgle.me", custom_domain = true },
   { pattern = "qbank.junpgle.me/api/*", zone_name = "junpgle.me" },
   { pattern = "cxcy.junpgle.me/api/*", zone_name = "junpgle.me" }
 ]
+
+[vars]
+QBANK_CF_ACCOUNT_ID = "59dccb378a4f0f52a6411bee637a2057"
 
 [[kv_namespaces]]
 binding = "RESOURCE_GUARD"

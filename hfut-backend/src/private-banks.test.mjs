@@ -384,6 +384,8 @@ test('私有题库公开试用按章节随机固定30题，未授权者不能读
   assert.equal((await set(1,listing)).status,200);
   const catalog=await f.call('GET','/api/private-banks/catalog',undefined);
   assert.equal(catalog.status,200);
+  assert.equal(catalog.headers['Cache-Control'],'public, max-age=60');
+  assert.equal(catalog.headers.Vary,'Origin');
   assert.equal(catalog.body.banks[0].description,'公开描述');
   assert.equal(catalog.body.banks[0].role,'locked');
   assert.equal(catalog.body.banks[0].trialCount,30);

@@ -25,7 +25,7 @@ test('无公告配置时返回空数组，非法 JSON 明确报错', () => {
   assert.throws(() => parseAnnouncements('{}'), /JSON 数组/);
 });
 
-test('公开公告路由仅读取 SystemConfig 的 announcements 项并设置短缓存', async () => {
+test('公开公告路由仅读取 SystemConfig 的 announcements 项并设置五分钟缓存', async () => {
   let handler;
   let sql = '';
   let bound = [];
@@ -56,5 +56,5 @@ test('公开公告路由仅读取 SystemConfig 的 announcements 项并设置短
   assert.deepEqual(bound, ['announcements']);
   assert.deepEqual(response.body.announcements, []);
   assert.equal(response.status, 200);
-  assert.equal(headers['Cache-Control'], 'public, max-age=30, stale-while-revalidate=60');
+  assert.equal(headers['Cache-Control'], 'public, max-age=300');
 });

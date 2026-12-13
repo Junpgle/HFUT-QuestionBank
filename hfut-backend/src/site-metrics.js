@@ -4,9 +4,9 @@ export const chinaDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().sl
 export function isLocalMetricsOrigin(origin){
   try{const url=new URL(origin);return ['http:','https:'].includes(url.protocol)&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&url.origin===origin;}catch{return false;}
 }
-// A D1-backed snapshot avoids per-isolate WeakMap cache misses. A three-minute
-// refresh interval is sufficient for the online indicator and avoids repeated scans.
-const ONLINE_TTL=180000;
+// A D1-backed snapshot avoids per-isolate WeakMap cache misses. Refreshing every
+// five minutes is sufficient for the online indicator and avoids repeated scans.
+const ONLINE_TTL=300000;
 const onlineSelect='SELECT online_count,online_refreshed_at FROM SiteMetricTotals WHERE id=1';
 const firstRow=r=>r?.results?.[0];
 function requireTotals(row){
@@ -50,7 +50,8 @@ export function readSiteMetrics(db,now=Date.now()){return collectMetrics(db,now)
 export function invalidateRegisteredCount(_db){}
 export function registerSiteMetricsRoutes(app){
   app.get('/api/site-metrics',async c=>{
-    c.header('Cache-Control','no-store');
+    c.header('Cache-Control','public, max-age=240');
+    c.header('Vary','Origin');
     try{return c.json({success:true,...await readSiteMetrics(c.env.DB)});}
     catch(e){console.error('[site metrics read]',e);return c.json({error:'站点统计暂不可用'},503);}
   });

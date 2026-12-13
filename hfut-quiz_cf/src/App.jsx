@@ -735,7 +735,7 @@ function App({active=true}) {
     const [fillInputsByQuestion, setFillInputsByQuestion] = useState({});
     const [isAnswered, setIsAnswered] = useState(false);
     const [answerResults, setAnswerResults] = useState({});
-    // 首页统计：缓存先展示，在线时定期只读刷新；资源保护触发后由 API 守卫自动降频并在恢复后重试。
+    // 首页统计：缓存先展示，每五分钟只读刷新；资源保护触发后由 API 守卫自动降频并在恢复后重试。
     const [onlineCount, setOnlineCount] = useState(null);
     const [siteMetrics,setSiteMetrics]=useState(readSiteMetricsCache);
     useEffect(()=>{
@@ -746,7 +746,7 @@ function App({active=true}) {
         let active=true;
         let inFlight=false;
         let lastAttemptAt=0;
-        const refreshInterval=3*60_000;
+        const refreshInterval=5*60_000;
         const load=({force=false,immediate=false}={})=>{
             if(!active||inFlight||document.visibilityState==='hidden'||navigator.onLine===false)return;
             if(api.isCloudSyncPaused?.()){
@@ -754,7 +754,7 @@ function App({active=true}) {
                 return;
             }
             const now=Date.now();
-            const minimumInterval=immediate?0:force?3*60_000:refreshInterval;
+            const minimumInterval=immediate?0:force?5*60_000:refreshInterval;
             if(now-lastAttemptAt<minimumInterval)return;
             lastAttemptAt=now;
             inFlight=true;

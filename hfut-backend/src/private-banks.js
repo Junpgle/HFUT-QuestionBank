@@ -10,6 +10,11 @@ const send=(c,body,status=200)=>{
   c.header('Vary','Authorization');
   return c.json(body,status);
 };
+const sendPublic=(c,body,status=200)=>{
+  c.header('Cache-Control','public, max-age=60');
+  c.header('Vary','Origin');
+  return c.json(body,status);
+};
 const parseJson=(raw,fallback)=>{try{return JSON.parse(raw||'');}catch{return fallback;}};
 const asBytes=value=>{
   // D1's Worker binding returns BLOB columns as arrays of byte values.
@@ -326,7 +331,7 @@ function registerPrivateBankListingRoutes(app){
     const limited=await checkRateLimit(c,'public-catalog');if(limited)return limited;
     try{
       const result=await c.env.DB.prepare('SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200').all();
-      return send(c,{success:true,banks:(result.results||[]).map(r=>({...bankMeta(r,undefined),owner:false,role:'locked',...listingMeta(r)}))});
+      return sendPublic(c,{success:true,banks:(result.results||[]).map(r=>({...bankMeta(r,undefined),owner:false,role:'locked',...listingMeta(r)}))});
     }catch{return send(c,{error:'公开私有题库暂不可用'},503);}
   });
   app.get('/api/private-banks/:bankId/listing',async c=>{

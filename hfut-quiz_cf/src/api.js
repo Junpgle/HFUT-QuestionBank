@@ -6,7 +6,7 @@ import {createTimedRequestCache} from './utils/requestCache.js';
 import {PRIVACY_POLICY_VERSION} from './utils/privacyVersion.js';
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
-const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE);
+const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE, window.location.hostname);
 function requireApiBase() {
   if (!API_BASE) throw new Error('预览环境 API 地址配置无效');
   return API_BASE;
@@ -19,7 +19,7 @@ const inflightRequests = new Map();
 // Shared across route/component remounts; auth-scoped list and public catalog have separate TTLs.
 const privateBankListCache=createTimedRequestCache(60_000);
 const privateBankCatalogCache=createTimedRequestCache(5*60_000);
-const announcementCache=createTimedRequestCache(30_000);
+const announcementCache=createTimedRequestCache(5*60_000);
 const invalidatePrivateBankCaches=()=>{privateBankListCache.invalidate();privateBankCatalogCache.invalidate();};
 
 // Session-only fallback used when the Worker cannot verify stored privacy consent.
@@ -222,7 +222,7 @@ export const api = {
 
   // A simple public POST avoids CORS preflight and does not send account tokens.
   async readSiteMetrics() {
-    return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'no-store'});
+    return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'default'});
   },
   async recordSiteVisit(visitId) {
     if(cloudSyncPausedForSession)throw localOnlyFallbackError();
@@ -409,7 +409,7 @@ export const api = {
 
   // 私有题库：只返回当前账号已解锁的题库；题目正文单独按授权读取。
   async getPrivateBankCatalog({force=false}={}) {
-    return privateBankCatalogCache.get('public-catalog',()=>this.request('/private-banks/catalog','GET',null,{skipAuth:true,cache:'no-store'}),{force});
+    return privateBankCatalogCache.get('public-catalog',()=>this.request('/private-banks/catalog','GET',null,{skipAuth:true,cache:force?'reload':'default'}),{force});
   },
   async getPrivateBankTrial(bankId) {
     return this.request('/private-banks/'+encodeURIComponent(bankId)+'/trial','GET',null,{skipAuth:true,cache:'no-store'});
@@ -506,7 +506,7 @@ export const api = {
     return await this.request('/secureSync', 'POST', data);
   },
 
-  // 获取动态公告（公开只读；D1 修改后最多等待短缓存过期即可生效）
+  // 获取动态公告（公开只读；D1 修改后最多等待五分钟缓存过期即可生效）
   async getAnnouncements({ force = false } = {}) {
     return announcementCache.get('public', () => this.request('/announcements', 'GET', null, {
       skipAuth: true,

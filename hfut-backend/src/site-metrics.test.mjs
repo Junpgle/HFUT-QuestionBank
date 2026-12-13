@@ -43,8 +43,11 @@ test('cumulative totals survive midnight and read-only requests never increase P
  assert.equal(result.pageViews,1);assert.equal(result.totalPageViews,2);
  assert.equal((await recordSiteVisit(db,id(1),t+1000)).totalPageViews,2);
  let get,post;registerSiteMetricsRoutes({get:(_p,h)=>get=h,post:(_p,h)=>post=h});
- const ctx={env:{DB:db},req:{header:k=>k==='Origin'?'http://localhost:5173':null,text:async()=>id(3)},header:()=>{},json:(body,status=200)=>({body,status})};
+ const headers={};
+ const ctx={env:{DB:db},req:{header:k=>k==='Origin'?'http://localhost:5173':null,text:async()=>id(3)},header:(key,value)=>{headers[key]=value;},json:(body,status=200)=>({body,status})};
  assert.equal((await get(ctx)).body.totalPageViews,2);
+ assert.equal(headers['Cache-Control'],'public, max-age=240');
+ assert.equal(headers.Vary,'Origin');
  assert.equal((await post(ctx)).body.totalPageViews,2);
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM SitePageViews').get().n,2);
  sql.close();
@@ -65,16 +68,16 @@ test('estimated history is added once and kept separate from measured visits',as
  sql.close();
 });
 
-test('online snapshot is shared by DB wrappers and refreshes only after three minutes',async()=>{
+test('online snapshot is shared by DB wrappers and refreshes only after five minutes',async()=>{
  const {db,sql,statements}=fixture(),t=Date.parse('2026-11-28T15:59:59Z');
  const peer={...db};
  assert.equal(await readOnlineCount(db,t),1);
- sql.prepare('INSERT INTO UserPresence VALUES(?,?)').run(2,new Date(t+1000).toISOString());
- // Keep the first account active so the refreshed count includes both users.
- sql.prepare('UPDATE UserPresence SET last_seen=? WHERE user_id=1').run(new Date(t+120000).toISOString());
+ sql.prepare('INSERT INTO UserPresence VALUES(?,?)').run(2,new Date(t+200000).toISOString());
+ // Keep both accounts active when the five-minute snapshot is refreshed.
+ sql.prepare('UPDATE UserPresence SET last_seen=? WHERE user_id=1').run(new Date(t+240000).toISOString());
  assert.equal(await readOnlineCount(peer,t+1000),1);
- assert.equal((await readSiteMetrics(peer,t+179999)).onlineCount,1);
- assert.equal(await readOnlineCount(peer,t+180000),2);
+ assert.equal((await readSiteMetrics(peer,t+299999)).onlineCount,1);
+ assert.equal(await readOnlineCount(peer,t+300000),2);
  assert.equal(statements.filter(q=>q.includes('COUNT(*) FROM UserPresence')).length,2);
  assert.ok(sql.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM UserPresence WHERE last_seen>?").all('').some(r=>r.detail.includes('idx_user_presence_last_seen')));
  sql.close();

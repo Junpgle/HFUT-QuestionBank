@@ -2,7 +2,7 @@
 const CACHE_KEY='qbank:site-metrics:last-success:v2';
 const OLD_CACHE_KEY='qbank:site-metrics:last-success:v1';
 let visitId,request,visitRecorded=false;
-const CACHE_TTL_MS=2*60_000;
+const CACHE_TTL_MS=4*60_000;
 const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 function normalize(data){
   if(!data||typeof data!=='object')return null;

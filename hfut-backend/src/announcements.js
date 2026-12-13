@@ -65,7 +65,7 @@ export function registerAnnouncementRoutes(app) {
         "SELECT value, updated_at FROM SystemConfig WHERE key = ?"
       ).bind('announcements').first();
       const announcements = parseAnnouncements(row?.value, Date.now());
-      c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+      c.header('Cache-Control', 'public, max-age=300');
       return c.json({
         success: true,
         announcements,

@@ -114,7 +114,8 @@ async function handle(type,bankId,payload){
       ? selected.length
       : Math.min(selected.length,Math.max(1,Math.floor(Number.isSafeInteger(requestedLimit)&&requestedLimit>0?requestedLimit:20)));
     const picked=selected.slice(0,limit);
-    const ordered=config.mode==='memorize'?orderQuestionsBySimilarity(picked):picked;
+    // Private and public quiz sessions use the same similar-question grouping.
+    const ordered=orderQuestionsBySimilarity(picked);
     return ordered.map(reference);
   }
   if(type==='selectByIds'){

@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  mergeMatchedQuestionProgress,
+  mirrorMatchedLearningEvents,
+  mirroredLearningEventId,
+  isMirroredLearningEventId
+} from './crossBankProgress.js';
+
+const pair={publicId:'HGD-XIGAI-Q1',privateId:'PRV-bank-Q1',masteryEligible:true};
+
+test('仅对唯一匹配题同步刷题、背诵、掌握、错题、收藏和连续答对',()=>{
+  const result=mergeMatchedQuestionProgress({
+    brushedIds:new Set(['HGD-XIGAI-Q1','HGD-XIGAI-Q2']),
+    memorizedIds:new Set(['PRV-bank-Q1']),
+    masteredIds:new Set(['HGD-XIGAI-Q1']),
+    wrongIds:new Set(),
+    favoriteIds:new Set(['PRV-bank-Q1']),
+    correctStreaks:{'HGD-XIGAI-Q1':3},
+    history:[]
+  },[pair]);
+  for(const field of ['brushedIds','memorizedIds','masteredIds','favoriteIds']){
+    assert.equal(result[field].has(pair.publicId),true,field);
+    assert.equal(result[field].has(pair.privateId),true,field);
+  }
+  assert.equal(result.brushedIds.has('HGD-XIGAI-Q2'),true);
+  assert.equal(result.correctStreaks[pair.publicId],3);
+  assert.equal(result.correctStreaks[pair.privateId],3);
+});
+
+test('最近一次答错优先于旧掌握状态，避免错误继承掌握度',()=>{
+  const result=mergeMatchedQuestionProgress({
+    masteredIds:new Set([pair.publicId]),
+    wrongIds:new Set([pair.privateId]),
+    correctStreaks:{[pair.publicId]:5,[pair.privateId]:2},
+    history:[{questionId:pair.privateId,action:'answer',isCorrect:false,timestamp:'2026-12-13T10:00:00.000Z'}]
+  },[pair]);
+  assert.deepEqual([...result.wrongIds].sort(),[pair.privateId,pair.publicId].sort());
+  assert.equal(result.masteredIds.size,0);
+  assert.equal(Object.keys(result.correctStreaks).length,0);
+});
+
+test('后来答对可以清除另一版本的旧错题状态',()=>{
+  const result=mergeMatchedQuestionProgress({
+    masteredIds:new Set([pair.privateId]),
+    wrongIds:new Set([pair.publicId]),
+    history:[
+      {questionId:pair.publicId,action:'answer',isCorrect:false,timestamp:'2026-12-12T10:00:00.000Z'},
+      {questionId:pair.privateId,action:'answer',isCorrect:true,timestamp:'2026-12-13T10:00:00.000Z'}
+    ]
+  },[pair]);
+  assert.equal(result.wrongIds.size,0);
+  assert.deepEqual([...result.masteredIds].sort(),[pair.privateId,pair.publicId].sort());
+});
+
+test('非掌握型题目不互相继承掌握状态与连续答对次数',()=>{
+  const result=mergeMatchedQuestionProgress({
+    masteredIds:new Set([pair.publicId]),
+    correctStreaks:{[pair.publicId]:4}
+  },[{...pair,masteryEligible:false}]);
+  assert.equal(result.masteredIds.size,0);
+  assert.equal(Object.keys(result.correctStreaks).length,0);
+});
+
+test('不在匹配表中的题目保持原样',()=>{
+  const result=mergeMatchedQuestionProgress({
+    brushedIds:new Set(['HGD-XIGAI-Q2']),
+    favoriteIds:new Set(['HGD-XIGAI-Q2'])
+  },[pair]);
+  assert.deepEqual([...result.brushedIds],['HGD-XIGAI-Q2']);
+  assert.deepEqual([...result.favoriteIds],['HGD-XIGAI-Q2']);
+});
+
+test('FSRS 只镜像同题 intro/rate 事件，不复制学习计划，并防止循环镜像',()=>{
+  const introId='123e4567-e89b-42d3-a456-426614174000';
+  const rateId='123e4567-e89b-42d3-a456-426614174001';
+  const events=[
+    {id:introId,kind:'intro',questionId:pair.publicId,at:100,day:'2026-12-13',difficult:true},
+    {id:rateId,kind:'rate',questionId:pair.publicId,at:200,day:'2026-12-13',rating:3,synced:true,relearnOf:introId},
+    {id:'123e4567-e89b-42d3-a456-426614174002',kind:'plan',at:50,day:'2026-12-13',plan:{exam:'2026-12-20',reserve:2,scope:'all'}}
+  ];
+  const mirrored=mirrorMatchedLearningEvents(events,new Map([[pair.publicId,pair.privateId]]),'hgdmy-xigai');
+  assert.equal(mirrored.length,2);
+  assert.equal(mirrored[0].questionId,pair.privateId);
+  assert.equal(mirrored[0].kind,'intro');
+  assert.equal(isMirroredLearningEventId(mirrored[0].id),true);
+  assert.equal(mirrored[1].questionId,pair.privateId);
+  assert.equal(mirrored[1].relearnOf,mirrored[0].id);
+  assert.equal('synced' in mirrored[1],false);
+  assert.equal(mirrorMatchedLearningEvents(mirrored,new Map([[pair.privateId,pair.publicId]]),'private-bank').length,0);
+  assert.equal(mirroredLearningEventId('hgdmy-xigai',introId),mirrored[0].id);
+});

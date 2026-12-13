@@ -5,6 +5,7 @@ import {mergeBackup} from './backup';
 import {cardVersion} from './session';
 import {nextSyncAt,shouldSync,retryDelay} from './sync-policy';
 import {exchangePages} from './sync-transport';
+import {mirrorMatchedLearningEvents} from '../utils/crossBankProgress.js';
 const db=localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'});
 const key=(user,subject)=>String(user?.id??'guest')+':'+subject;
 const queues=new Map(), exchanges=new Map(), subscribers=new Map(), deletedSubjects=new Set();
@@ -152,6 +153,42 @@ export async function recordPractice(user,subject,questionId,isCorrect,usedHint=
   });
   if(changed&&user&&!subject.startsWith('custom_'))scheduleLearningSync(user,subject).catch(()=>{});
   return changed?next:null;
+}
+
+const matchedLearningMirrorJobs=new Map();
+export function syncMatchedLearningEvents(user,publicSubject,privateSubject,pairs){
+  if(!user||!Array.isArray(pairs)||!pairs.length)return Promise.resolve({publicToPrivate:0,privateToPublic:0});
+  const jobKey=String(user.id)+':'+publicSubject+':'+privateSubject;
+  if(matchedLearningMirrorJobs.has(jobKey))return matchedLearningMirrorJobs.get(jobKey);
+  const run=async()=>{
+    const [publicData,privateData]=await Promise.all([
+      loadLearning(user,publicSubject),
+      loadLearning(user,privateSubject)
+    ]);
+    const publicToPrivateMap=new Map(pairs.map(pair=>[pair.publicId,pair.privateId]));
+    const privateToPublicMap=new Map(pairs.map(pair=>[pair.privateId,pair.publicId]));
+    const publicMirrors=mirrorMatchedLearningEvents(publicData.events,publicToPrivateMap,publicSubject);
+    const privateMirrors=mirrorMatchedLearningEvents(privateData.events,privateToPublicMap,privateSubject);
+    const appendMissing=async(targetSubject,events)=>{
+      if(!events.length)return 0;
+      let added=0;
+      await updateLearning(user,targetSubject,old=>{
+        const existing=new Set((old.events||[]).map(event=>event?.id).filter(Boolean));
+        const missing=events.filter(event=>!existing.has(event.id));
+        if(!missing.length)return old;
+        added=missing.length;
+        return {...old,events:unionEvents(old.events,missing)};
+      });
+      if(added&&user.privacy?.cloudSync)scheduleLearningSync(user,targetSubject).catch(()=>{});
+      return added;
+    };
+    const publicToPrivate=await appendMissing(privateSubject,publicMirrors);
+    const privateToPublic=await appendMissing(publicSubject,privateMirrors);
+    return {publicToPrivate,privateToPublic};
+  };
+  const job=run().finally(()=>matchedLearningMirrorJobs.delete(jobKey));
+  matchedLearningMirrorJobs.set(jobKey,job);
+  return job;
 }
 
 export async function importLearning(user,subject,events){

@@ -132,3 +132,18 @@ test('增量题目沿用原科目同步并拒绝跨科目 ID',async()=>{
  assert.equal((await f.get(1,'innovation')).body.events[0].questionId,e.questionId);
  f.sqlite.close();
 });
+
+test('same-question mirrored FSRS events with UUIDv8 IDs are accepted for public and private subjects',async()=>{
+ const f=fixture();
+ f.sqlite.exec("INSERT INTO PrivateBanks(bank_id,owner_id,question_count,is_active) VALUES('alpha',2,1,1); INSERT INTO PrivateBankGrants(user_id,bank_id,revoked_at) VALUES(1,'alpha',NULL);");
+ const originalRate=event(1501,{kind:'rate',questionId:'HGD-XIGAI-Q1',rating:1});
+ const mirroredRate={...originalRate,id:'88888888-8888-8888-8888-888888888888',questionId:'PRV-alpha-Q1'};
+ const originalIntro=event(1502,{kind:'intro',questionId:'HGD-XIGAI-Q1',relearnOf:originalRate.id});
+ const mirroredIntro={...originalIntro,id:'88888888-8888-8888-8888-888888888889',questionId:'PRV-alpha-Q1',relearnOf:mirroredRate.id};
+ assert.equal((await f.post(1,'hgdmy-xigai',[originalRate,originalIntro])).status,200);
+ assert.equal((await f.post(1,'private-alpha',[mirroredRate,mirroredIntro])).status,200);
+ const saved=(await f.get(1,'private-alpha')).body.events;
+ assert.equal(saved.length,2);
+ assert.equal(saved.find(row=>row.id===mirroredIntro.id).relearnOf,mirroredRate.id);
+ f.sqlite.close();
+});

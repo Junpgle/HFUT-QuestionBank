@@ -64,7 +64,8 @@ import {QuizQuestionPanel} from './components/QuizQuestionPanel';
 import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
 import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
-import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents} from './learning/store';
+import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents,syncMatchedLearningEvents} from './learning/store';
+import {mergeMatchedQuestionProgress,sameProgressSet,sameProgressRecord} from './utils/crossBankProgress.js';
 import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
 import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
@@ -327,6 +328,10 @@ function App({active=true}) {
         if(raw?.deleted&&raw?.bankId){
             const bankId=String(raw.bankId),subjectId='private-'+bankId,prefix='PRV-'+bankId+'-Q';
             setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==bankId));
+            if(bankId===SHARED_XIGAI_PRIVATE_BANK_ID){
+                setSharedXigaiProgressMap(null);
+                localforage.removeItem('qbank_xigai_progress_map_v1:'+String(currentUser?.id)+':'+bankId).catch(()=>{});
+            }
             setBrushedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
             setMemorizedIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
             setMasteredIds(previous=>new Set([...previous].filter(id=>!String(id).startsWith(prefix))));
@@ -422,6 +427,8 @@ function App({active=true}) {
     selectedSubjectRef.current=selectedSubject;
     const activePrivateBankSummary=selectedSubject?.startsWith('private-')&&privateBankSummary?.bankId===selectedSubject.slice(8)?privateBankSummary:null;
     const activePrivateBankProvider=selectedSubject?.startsWith('private-')&&privateBankProvider?.bankId===selectedSubject.slice(8)?privateBankProvider:null;
+    const [sharedXigaiProgressMap,setSharedXigaiProgressMap]=useState(null);
+    const sharedRankingMatchesRef=useRef({});
     // 题库状态
     const [allQuestionBank, setAllQuestionBank] = useState({});
     // 试用进度独立保存在本机，不进入账号级进度日志或云同步。
@@ -446,6 +453,30 @@ function App({active=true}) {
     const [bankPercent, setBankPercent] = useState(0);
     const [bankProgressIndeterminate, setBankProgressIndeterminate] = useState(true);
     const [errorMsg, setErrorMsg] = useState(null);
+    // The cache contains IDs only; private question content never leaves its Worker.
+    useEffect(()=>{
+        let cancelled=false;
+        setSharedXigaiProgressMap(null);
+        if(!currentUser?.id||!privateSubjectsLoaded)return ()=>{cancelled=true;};
+        const metadata=privateSubjects.find(subject=>subject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID);
+        if(!metadata)return ()=>{cancelled=true;};
+        const key='qbank_xigai_progress_map_v1:'+String(currentUser.id)+':'+SHARED_XIGAI_PRIVATE_BANK_ID;
+        localforage.getItem(key).then(record=>{
+            if(cancelled||!record||Number(record.version)!==Number(metadata.version)||Number(record.sourceRevision)!==Number(BANK_CACHE_VERSION)||!Array.isArray(record.pairs))return;
+            const privatePrefix='PRV-'+SHARED_XIGAI_PRIVATE_BANK_ID+'-Q';
+            const seenPublic=new Set(),seenPrivate=new Set();
+            const pairs=record.pairs.filter(pair=>{
+                const publicId=String(pair?.publicId||''),privateId=String(pair?.privateId||'');
+                const publicNumber=publicId.startsWith('HGD-XIGAI-Q')?publicId.slice('HGD-XIGAI-Q'.length):'';
+                const privateNumber=privateId.startsWith(privatePrefix)?privateId.slice(privatePrefix.length):'';
+                if(!/^[1-9][0-9]*$/.test(publicNumber)||!/^[1-9][0-9]*$/.test(privateNumber)||seenPublic.has(publicId)||seenPrivate.has(privateId))return false;
+                seenPublic.add(publicId);seenPrivate.add(privateId);
+                return true;
+            }).map(pair=>({publicId:String(pair.publicId),privateId:String(pair.privateId),masteryEligible:pair.masteryEligible!==false}));
+            setSharedXigaiProgressMap({uid:String(currentUser.id),bankId:SHARED_XIGAI_PRIVATE_BANK_ID,version:Number(record.version),sourceRevision:Number(record.sourceRevision),pairs});
+        }).catch(error=>console.warn('习概同题进度映射缓存读取失败',error));
+        return ()=>{cancelled=true;};
+    },[currentUser?.id,privateSubjectsLoaded,privateSubjects]);
     useEffect(()=>{
         if(privateSubjectsLoaded&&selectedSubject?.startsWith('private-')&&!privateSubjects.some(subject=>subject.id===selectedSubject)){
             setSelectedSubject(null);
@@ -615,6 +646,12 @@ function App({active=true}) {
         return new Set(filtered);
     }, [effectiveFavoriteIds, currentSubjectQids]);
 
+    const getSharedXigaiPair = questionId => {
+        const mapping=sharedXigaiProgressMap;
+        if(!mapping||mapping.uid!==String(currentUser?.id)||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID)return null;
+        return mapping.pairs.find(pair=>pair.publicId===questionId||pair.privateId===questionId)||null;
+    };
+
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
         if (!effectiveFavoriteIds.has(questionId)) favoriteGuide.showOnce();
@@ -627,16 +664,20 @@ function App({active=true}) {
             });
             return;
         }
+        const pair=getSharedXigaiPair(questionId);
+        const ids=pair?[pair.publicId,pair.privateId]:[questionId];
+        const shouldAdd=!effectiveFavoriteIds.has(questionId);
         setFavoriteIds(prev => {
             const next = new Set(prev);
-            if (next.has(questionId)) next.delete(questionId);
-            else next.add(questionId);
+            for(const id of ids){if(shouldAdd)next.add(id);else next.delete(id);}
             return next;
         });
     };
 
     const toggleMastered = (questionId) => {
-        if (!questionId || nonMasteryQuestionIds.has(questionId)) return;
+        const pair=getSharedXigaiPair(questionId);
+        if (!questionId || nonMasteryQuestionIds.has(questionId) || pair?.masteryEligible===false) return;
+        const ids=pair?[pair.publicId,pair.privateId]:[questionId];
         const currentlyMastered = effectiveMasteredIds.has(questionId);
         if(activeTrialSubject){
             updateTrialProgress(prev=>{
@@ -649,22 +690,21 @@ function App({active=true}) {
         }
         setMasteredIds(prev => {
             const next = new Set(prev);
-            if (currentlyMastered) next.delete(questionId);
-            else next.add(questionId);
+            for(const id of ids){if(currentlyMastered)next.delete(id);else next.add(id);}
             return next;
         });
         if (currentlyMastered) {
             setCorrectStreaks(prev => {
-                if (!prev[questionId]) return prev;
+                if (!ids.some(id=>prev[id])) return prev;
                 const next = {...prev};
-                delete next[questionId];
+                for(const id of ids)delete next[id];
                 return next;
             });
         } else {
             setWrongIds(prev => {
-                if (!prev.has(questionId)) return prev;
+                if (!ids.some(id=>prev.has(id))) return prev;
                 const next = new Set(prev);
-                next.delete(questionId);
+                for(const id of ids)next.delete(id);
                 return next;
             });
         }
@@ -1596,6 +1636,95 @@ function App({active=true}) {
             return changed?next:previous;
         });
     },[hydrated]);
+    // Build a one-to-one map only for identical questions with unchanged answers.
+    useEffect(()=>{
+        if(!currentUser?.id||selectedSubject!=='private-'+SHARED_XIGAI_PRIVATE_BANK_ID||!activePrivateBankSummary||!activePrivateBankProvider||bankStatus!=='ready')return;
+        let cancelled=false;
+        const bankId=SHARED_XIGAI_PRIVATE_BANK_ID;
+        const version=Math.max(1,Number(activePrivateBankSummary.version)||1);
+        const matchKey=bankId+':'+version+':'+BANK_CACHE_VERSION;
+        (async()=>{
+            const sourceQuestions=await loadSharedXigaiRankingQuestions();
+            let matches=sharedRankingMatchesRef.current[matchKey];
+            if(!Array.isArray(matches)||matches.length!==sourceQuestions.length){
+                matches=await activePrivateBankProvider.matchQuestions(sourceQuestions);
+                if(!Array.isArray(matches)||matches.length!==sourceQuestions.length)throw new Error('同题进度映射结果不完整');
+                sharedRankingMatchesRef.current[matchKey]=matches;
+            }
+            if(cancelled)return;
+            const privateQuestions=new Map((activePrivateBankSummary.questions||[]).map(question=>[question.id,question]));
+            const privatePrefix='PRV-'+bankId+'-Q';
+            const candidates=[];
+            for(let index=0;index<sourceQuestions.length;index++){
+                const source=sourceQuestions[index],match=matches[index];
+                if(!source?.id||match?.status!=='matched'||match.answerChanged!==false||!match.previousId)continue;
+                const privateQuestion=privateQuestions.get(match.previousId);
+                if(!privateQuestion||!String(match.previousId).startsWith(privatePrefix))continue;
+                candidates.push({
+                    publicId:source.id,
+                    privateId:match.previousId,
+                    masteryEligible:source.masteryEligible!==false&&privateQuestion.masteryEligible!==false
+                        &&!NON_MASTERY_QUESTION_IDS.has(source.id)
+                        &&!(activePrivateBankSummary.nonMasteryIds||[]).includes(match.previousId)
+                });
+            }
+            const publicCounts=new Map(),privateCounts=new Map();
+            for(const pair of candidates){
+                publicCounts.set(pair.publicId,(publicCounts.get(pair.publicId)||0)+1);
+                privateCounts.set(pair.privateId,(privateCounts.get(pair.privateId)||0)+1);
+            }
+            const pairs=candidates.filter(pair=>publicCounts.get(pair.publicId)===1&&privateCounts.get(pair.privateId)===1);
+            const record={version,sourceRevision:BANK_CACHE_VERSION,pairs};
+            const storageKey='qbank_xigai_progress_map_v1:'+String(currentUser.id)+':'+bankId;
+            await localforage.setItem(storageKey,record);
+            if(cancelled)return;
+            setSharedXigaiProgressMap({uid:String(currentUser.id),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs});
+        })().catch(error=>console.warn('习概免费版与付费版同题映射生成失败，暂不跨库同步进度:',error));
+        return ()=>{cancelled=true;};
+    },[currentUser?.id,selectedSubject,bankStatus,activePrivateBankSummary,activePrivateBankProvider]);
+
+    // Merge ordinary question progress in both directions after cloud hydration.
+    useEffect(()=>{
+        const mapping=sharedXigaiProgressMap,uid=String(currentUser?.id||'');
+        if(!hydrated||!journalReady||!uid||activeTrialSubject||!mapping||mapping.uid!==uid||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID||!mapping.pairs.length)return;
+        const metadata=privateSubjects.find(subject=>subject.bankId===mapping.bankId);
+        if(!metadata||Number(metadata.version)!==Number(mapping.version))return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid)return;
+        const merged=mergeMatchedQuestionProgress({brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history},mapping.pairs);
+        if(!sameProgressSet(brushedIds,merged.brushedIds))setBrushedIds(merged.brushedIds);
+        if(!sameProgressSet(memorizedIds,merged.memorizedIds))setMemorizedIds(merged.memorizedIds);
+        if(!sameProgressSet(masteredIds,merged.masteredIds))setMasteredIds(merged.masteredIds);
+        if(!sameProgressSet(wrongIds,merged.wrongIds))setWrongIds(merged.wrongIds);
+        if(!sameProgressSet(favoriteIds,merged.favoriteIds))setFavoriteIds(merged.favoriteIds);
+        if(!sameProgressRecord(correctStreaks,merged.correctStreaks))setCorrectStreaks(merged.correctStreaks);
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,sharedXigaiProgressMap,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history]);
+
+    // Smart-learning FSRS intro/rating events are mirrored by matched question ID only.
+    useEffect(()=>{
+        const mapping=sharedXigaiProgressMap,uid=String(currentUser?.id||'');
+        if(!hydrated||!journalReady||!uid||activeTrialSubject||!mapping||mapping.uid!==uid||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID||!mapping.pairs.length)return;
+        const metadata=privateSubjects.find(subject=>subject.bankId===mapping.bankId);
+        if(!metadata||Number(metadata.version)!==Number(mapping.version))return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid)return;
+        let active=true,running=false,rerun=false;
+        const sync=async()=>{
+            if(!active)return;
+            if(running){rerun=true;return;}
+            running=true;
+            try{
+                do{
+                    rerun=false;
+                    await syncMatchedLearningEvents(currentUser,SHARED_XIGAI_SOURCE_SUBJECT_ID,'private-'+mapping.bankId,mapping.pairs);
+                }while(active&&rerun);
+            }catch(error){console.warn('习概同题智能学习进度同步失败，本地记录仍保留:',error);}
+            finally{running=false;}
+        };
+        const unsubscribePublic=subscribeLearning(currentUser,SHARED_XIGAI_SOURCE_SUBJECT_ID,sync);
+        const unsubscribePrivate=subscribeLearning(currentUser,'private-'+mapping.bankId,sync);
+        sync();
+        return ()=>{active=false;unsubscribePublic();unsubscribePrivate();};
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,sharedXigaiProgressMap,syncStatus]);
+
     // 答案修订后，只清理依赖旧答案的状态；收藏、已刷记录和历史继续保留。
     const privateAnswerRevisionChecksRef=useRef(new Set());
     useEffect(()=>{
@@ -3101,7 +3230,6 @@ function App({active=true}) {
     };
     // ✅ 改动：加载排行榜 (仅官方题库可用，带 30 分钟本地持久化缓存)
     const rankingCacheRef = useRef({});
-    const sharedRankingMatchesRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
         if (!subjectId || subjectId.startsWith('custom_')) {

@@ -619,7 +619,35 @@ test.describe('wide touch hand layouts',()=>{
   await page.setViewportSize({width:390,height:844});
   await expect(right).toBeHidden();
  });
- test('hand swap animates the actual panels and honors reduced motion',async({page})=>{
+ test('desktop quiz answer card automatically follows the active question in both directions',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(url+'?wide-quiz=1&large=1');
+  const sidebar=page.locator('[data-wide-study-sidebar]');
+  const scroller=page.getByTestId('quiz-sidebar-scroll');
+  const active=sidebar.locator('button[aria-current="true"]');
+  const expectActiveInside=()=>expect.poll(()=>active.evaluate(el=>{
+    const viewport=el.closest('[data-testid="quiz-sidebar-scroll"]').getBoundingClientRect();
+    const item=el.getBoundingClientRect();
+    return item.top>=viewport.top-1&&item.bottom<=viewport.bottom+1;
+  })).toBeTruthy();
+  await expect(scroller).toBeVisible();
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
+  await expectActiveInside();
+
+  // Trigger the navigation without Playwright scrolling the target button into view first.
+  await sidebar.locator('[data-qbank-question-index="49"]').evaluate(el=>el.click());
+  await expect(active).toHaveAttribute('data-qbank-question-index','49');
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await expectActiveInside();
+
+  await sidebar.locator('[data-qbank-question-index="0"]').evaluate(el=>el.click());
+  await expect(active).toHaveAttribute('data-qbank-question-index','0');
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollTop)).toBe(0);
+  await expectActiveInside();
+});
+
+test('hand swap animates the actual panels and honors reduced motion',async({page})=>{
   await page.goto(url+'?wide-quiz=1');
   const actions=page.locator('[data-wide-study-actions]'),question=page.locator('[data-wide-study-grid] > :first-child');
   const sidebar=page.locator('[data-wide-study-sidebar]');

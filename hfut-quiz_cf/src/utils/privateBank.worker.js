@@ -115,6 +115,34 @@ async function handle(type,bankId,payload){
     offlineStatuses.set(bankId,{mode:'offline',offlineReady:true,expiresAt:lease.expiresAt});
     return {summary,bank:response.bank,leaseExpiresAt:lease.expiresAt};
   }
+  if(type==='offlineDeviceInfo'){
+    const userId=Number(payload.userId);
+    if(!Number.isSafeInteger(userId)||userId<=0)throw new Error('请先登录后再验证离线授权');
+    const device=await getOrCreatePrivateBankDevice(userId,bankId);
+    const session=await createPrivateBankReadSession(bankId,undefined,device);
+    return {clientPublicKey:session.clientPublicKey,deviceId:device.deviceId};
+  }
+  if(type==='refreshOfflineLease'){
+    const userId=Number(payload.userId);
+    const record=await getPrivateBankOfflineRecord(userId,bankId);
+    if(!record)throw new Error('本机离线题库副本不存在，无法续期');
+    const device=await getOrCreatePrivateBankDevice(userId,bankId);
+    if(device.deviceId!==record.deviceId)throw new Error('本机离线设备身份已变化，请重新联网下载题库');
+    const serverVersion=Number(payload.version);
+    const lease=await verifyPrivateBankOfflineLease(payload.offlineLease,{
+      bankId,userId,deviceId:device.deviceId,version:serverVersion
+    });
+    const cachedResponse=record.offlinePackage.response;
+    if(Number(cachedResponse?.version)!==serverVersion){
+      offlineStatuses.set(bankId,{mode:'offline',offlineReady:false,versionChanged:true,expiresAt:lease.expiresAt});
+      return {offlineReady:false,versionChanged:true,serverVersion,expiresAt:lease.expiresAt};
+    }
+    const updatedResponse={...cachedResponse,offlineLease:payload.offlineLease};
+    await savePrivateBankOfflinePackage(device,updatedResponse,lease);
+    const status={mode:'online',offlineReady:true,expiresAt:lease.expiresAt};
+    offlineStatuses.set(bankId,status);
+    return status;
+  }
   if(type==='offlineStatus')return offlineStatuses.get(bankId)||null;
   if(type==='clearOffline'){
     await clearPrivateBankOfflineRecord(Number(payload.userId),bankId);

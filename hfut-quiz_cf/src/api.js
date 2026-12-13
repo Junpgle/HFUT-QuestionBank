@@ -451,6 +451,10 @@ export const api = {
     return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session, { timeoutMs: 6000 });
   },
 
+  async refreshPrivateBankOfflineLease(bankId, device) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/offline-lease', 'POST', device, { timeoutMs: 6000 });
+  },
+
   // Private-bank aggregate stats: only opaque question IDs and answer correctness are submitted.
   async submitPrivateBankStats(bankId, results, options = {}) {
     return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/attempts', 'POST', { results }, options);

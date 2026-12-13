@@ -30,6 +30,8 @@ export function createPrivateBankWorker(bankId){
     load:response=>call('load',{response}),
     loadOffline:userId=>call('loadOffline',{userId}),
     getOfflineStatus:()=>call('offlineStatus'),
+    getOfflineDeviceInfo:userId=>call('offlineDeviceInfo',{userId}),
+    refreshOfflineLease:options=>call('refreshOfflineLease',options),
     clearOffline:userId=>call('clearOffline',{userId}),
     getSummary:()=>call('summary'),
     matchTrialFingerprints:fingerprints=>call('matchTrialFingerprints',{fingerprints}),

@@ -43,6 +43,22 @@ test('private bank client routes read, decrypt and question operations through a
   assert.equal(worker.terminated,true);
 });
 
+test('private bank client exposes device proof and lightweight offline lease renewal',async()=>{
+  const client=createPrivateBankWorker('bank-lease');
+  const worker=MockWorker.instances.at(-1);
+  const device=await client.getOfflineDeviceInfo(7);
+  assert.equal(device.operation,'offlineDeviceInfo');
+  assert.equal(device.payload.userId,7);
+  const lease={token:'signed-lease'};
+  const result=await client.refreshOfflineLease({userId:7,version:3,offlineLease:lease});
+  assert.equal(result.operation,'refreshOfflineLease');
+  assert.equal(result.payload.userId,7);
+  assert.equal(result.payload.version,3);
+  assert.deepEqual(result.payload.offlineLease,lease);
+  client.dispose();
+  assert.equal(worker.terminated,true);
+});
+
 test('disposing the private Worker rejects pending calls and prevents reuse',async()=>{
   const client=createPrivateBankWorker('bank-b');
   const pending=client.getQuestion('PRV-bank-b-Q1');
@@ -67,6 +83,9 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(worker,/active\.session\.decrypt\(response\)/);
   assert.match(worker,/decryptPrivateBankResponse\(bankId,response,record\.privateKey/);
   assert.match(worker,/savePrivateBankOfflinePackage/);
+  assert.match(worker,/if\(type==='offlineDeviceInfo'\)/);
+  assert.match(worker,/if\(type==='refreshOfflineLease'\)/);
+  assert.match(worker,/Number\(cachedResponse\?\.version\)!==serverVersion/);
   assert.match(worker,/searchQuestionBank/);
   assert.match(worker,/groupSimilarQuestions/);
   assert.match(worker,/if\(type==='similarGroups'\)return getSimilarGroups\(entry\)/);
@@ -76,6 +95,10 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(client,/similarGroup:questionId=>call\('similarGroup'/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
+  assert.ok(app.indexOf('worker.loadOffline(currentUser?.id)')>=0);
+  assert.ok(app.indexOf('worker.loadOffline(currentUser?.id)')<app.indexOf('api.getPrivateBankSession(subject.bankId'));
+  assert.match(app,/api\.refreshPrivateBankOfflineLease\(subject\.bankId,device\)/);
+  assert.match(app,/worker\.refreshOfflineLease/);
   assert.match(app,/完整明文仅驻留独立 Worker/);
   assert.match(app,/privateActiveQuestionId/);
   assert.match(browse,/provider\.browse/);

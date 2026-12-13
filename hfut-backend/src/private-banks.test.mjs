@@ -203,6 +203,39 @@ test('私有题库读取会话签发 54 小时设备绑定离线授权，过期�
   f.sqlite.close();
 });
 
+test('离线授权续期接口只返回设备绑定凭证，不重复传输题库密文',async()=>{
+  const f=await fixture();
+  await f.createBank();
+  const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+  const publicKeyRaw=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+  const deviceId=Buffer.from(await crypto.subtle.digest('SHA-256',publicKeyRaw)).toString('base64url');
+  const response=await f.call('POST','/api/private-banks/:bankId/offline-lease',1,{
+    params:{bankId:'alpha'},
+    body:{clientPublicKey:Buffer.from(publicKeyRaw).toString('base64url'),deviceId}
+  });
+  assert.equal(response.status,200);
+  assert.equal(response.body.bankId,'alpha');
+  assert.equal(response.body.version,1);
+  assert.ok(response.body.offlineLease?.token);
+  assert.equal(Object.hasOwn(response.body,'ciphertext'),false);
+  assert.equal(Object.hasOwn(response.body,'wrappedKey'),false);
+  const mismatchedDevice=await f.call('POST','/api/private-banks/:bankId/offline-lease',1,{
+    params:{bankId:'alpha'},
+    body:{clientPublicKey:Buffer.from(publicKeyRaw).toString('base64url'),deviceId:'A'.repeat(43)}
+  });
+  assert.equal(mismatchedDevice.status,400);
+  const lease=await verifyPrivateBankOfflineLease(response.body.offlineLease,{
+    bankId:'alpha',userId:1,deviceId,version:1
+  });
+  assert.equal(lease.expiresAt-lease.issuedAt,54*60*60*1000);
+  const denied=await f.call('POST','/api/private-banks/:bankId/offline-lease',2,{
+    params:{bankId:'alpha'},
+    body:{clientPublicKey:Buffer.from(publicKeyRaw).toString('base64url'),deviceId}
+  });
+  assert.equal(denied.status,404);
+  f.sqlite.close();
+});
+
 test('D1 Worker 返回普通字节数组时可完整解封装并读取私有题库',async()=>{
   const f=await fixture({d1ArrayBlobs:true});
   const created=await f.createBank();

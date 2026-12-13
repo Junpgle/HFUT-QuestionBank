@@ -237,6 +237,12 @@ async function getAccessibleBank(db,uid,bankId){
     '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
   ).bind(bankId,uid,uid).first();
 }
+async function getAccessibleBankVersion(db,uid,bankId){
+  return db.prepare(
+    'SELECT b.bank_id,b.version FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+    '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
+  ).bind(bankId,uid,uid).first();
+}
 async function hasAccessibleBank(db,uid,bankId){
   return db.prepare(
     'SELECT 1 AS ok FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
@@ -720,6 +726,37 @@ export function registerPrivateBankRoutes(app){
     }catch(error){
       console.error('[private bank ranking]',error?.message||error);
       return send(c,{error:'私有题库易错榜暂不可用'},503);
+    }
+  });
+
+  app.post('/api/private-banks/:bankId/offline-lease',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'read');
+    if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    if(typeof body?.deviceId!=='string'||! /^[A-Za-z0-9_-]{43}$/.test(body.deviceId))return send(c,{error:'设备离线标识不正确'},400);
+    let clientPublicKey;
+    try{clientPublicKey=fromBase64Url(body?.clientPublicKey);}
+    catch(error){return send(c,{error:error.message},400);}
+    if(clientPublicKey.length!==65)return send(c,{error:'设备公钥长度不正确'},400);
+    const actualDeviceId=await deviceIdForPublicKey(clientPublicKey);
+    if(actualDeviceId!==body.deviceId)return send(c,{error:'设备离线标识与设备公钥不匹配'},400);
+    try{
+      try{await crypto.subtle.importKey('raw',clientPublicKey,{name:'ECDH',namedCurve:'P-256'},false,[]);}
+      catch{return send(c,{error:'设备公钥无效'},400);}
+      const row=await getAccessibleBankVersion(c.env.DB,uid,bankId);
+      if(!row)return send(c,{error:'题库不存在或无权访问'},404);
+      const version=Number(row.version)||1;
+      const privateKey=await getServerPrivateKey(c.env);
+      const offlineLease=await issueOfflineLease(c.env,privateKey,{bankId,userId:uid,version,deviceId:actualDeviceId});
+      return send(c,{success:true,bankId,version,offlineLease});
+    }catch(error){
+      console.error('[private bank offline lease refresh]',error?.name||'Error',error?.message||String(error));
+      if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
+      return send(c,{error:'离线授权续期失败，请稍后重试'},503);
     }
   });
 

@@ -620,7 +620,8 @@ test.describe('wide touch hand layouts',()=>{
   await expect(right).toBeHidden();
  });
  test('private question loading keeps the answer card mounted and preserves its scroll state',async({page})=>{
-  await page.setViewportSize({width:1280,height:800});
+  // A shorter desktop viewport places question 50 outside the visible answer-card area.
+  await page.setViewportSize({width:1280,height:600});
   await page.goto(url+'?wide-quiz=1&large=1&private-load-demo=1');
   const sidebar=page.locator('[data-wide-study-sidebar]');
   const scroller=page.getByTestId('quiz-sidebar-scroll');
@@ -640,7 +641,8 @@ test.describe('wide touch hand layouts',()=>{
 });
 
 test('desktop quiz answer card automatically follows the active question in both directions',async({page})=>{
-  await page.setViewportSize({width:1280,height:800});
+  // A shorter desktop viewport ensures jumping to question 50 requires scrolling.
+  await page.setViewportSize({width:1280,height:600});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(url+'?wide-quiz=1&large=1');
   const sidebar=page.locator('[data-wide-study-sidebar]');

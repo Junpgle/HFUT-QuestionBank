@@ -45,7 +45,7 @@ export function mergeMatchedQuestionProgress(progress={},pairs=[]){
     const streak=Math.max(count(correctStreaks[publicId]),count(correctStreaks[privateId]));
     const masteryEligible=pair.masteryEligible!==false;
 
-    if(latest?.isCorrect===false||(!latest&&hasWrong)){
+    if((latest?.isCorrect===false&&hasWrong)||(!latest&&hasWrong)){
       wrongIds.add(publicId);wrongIds.add(privateId);
       masteredIds.delete(publicId);masteredIds.delete(privateId);
       delete correctStreaks[publicId];delete correctStreaks[privateId];

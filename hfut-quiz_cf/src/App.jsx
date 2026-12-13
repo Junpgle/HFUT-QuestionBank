@@ -3030,12 +3030,14 @@ function App({active=true}) {
             try{
                 const result=await api.getPrivateBankRanking(bankId,LEADERBOARD_LIMIT);
                 const rows=Array.isArray(result?.ranking)?result.ranking:[];
-                const questions=rows.length?await provider.getQuestionSummaries(rows.map(item=>item.questionId)):[];
-                const byId=new Map(questions.map(question=>[question.id,question]));
-                const parsed=rows.map(item=>{
-                    const question=byId.get(item.questionId);
-                    return question?{...item,questionTitle:question.question,category:question.category||currentSubject?.name||'私有题库'}:null;
-                }).filter(Boolean);
+                const knownQuestions=activePrivateBankSummary?.bankId===bankId?activePrivateBankSummary.questions:null;
+                const questionReferences=new Map((Array.isArray(knownQuestions)?knownQuestions:[]).map(question=>[question.id,question]));
+                const parsed=rows
+                    .filter(item=>!Array.isArray(knownQuestions)||questionReferences.has(item.questionId))
+                    .map(item=>{
+                        const question=questionReferences.get(item.questionId);
+                        return {...item,category:question?.category||currentSubject?.name||'私有题库'};
+                    });
                 if(selectedSubjectRef.current===subjectId)setWrongQuestionRanking(parsed);
             }catch(error){
                 console.error('加载私有题库内部易错榜失败:',error);

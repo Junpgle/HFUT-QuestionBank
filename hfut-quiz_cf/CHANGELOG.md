@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.8.0 (2026-12-13)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+<!-- qbank-direct-commits:6.8.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(square): temporarily pin XiGai banks through Dec 23 ([d89ce0f](https://github.com/Junpgle/HFUT-QuestionBank/commit/d89ce0f8c92c5d90ce785c7930508bd2073eccc9)) — Junpgle
+<!-- qbank-direct-commits:6.8.0:end -->
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.7.0...v6.8.0
+
 ## 6.7.0 (2026-12-13)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

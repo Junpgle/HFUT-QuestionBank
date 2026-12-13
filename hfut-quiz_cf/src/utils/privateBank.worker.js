@@ -81,6 +81,7 @@ async function handle(type,bankId,payload){
     if(!active)throw new Error('本次解密会话不存在，请重新读取题库');
     sessions.delete(bankId);
     const response=payload.response;
+    if(String(response?.bank?.bankId)!==String(bankId))throw new Error('私有题库密文与题库编号不匹配');
     const payloadData=await active.session.decrypt(response);
     const summary=installBank(bankId,response.bank,payloadData);
     let offlineReady=false,expiresAt=null;
@@ -104,6 +105,7 @@ async function handle(type,bankId,payload){
     const record=await getPrivateBankOfflineRecord(userId,bankId);
     if(!record)throw new Error('本设备尚未下载该私有题库，请联网打开一次后即可离线使用');
     const response=record.offlinePackage.response;
+    if(String(response?.bank?.bankId)!==String(bankId))throw new Error('本机离线副本与当前题库编号不匹配');
     const lease=await verifyPrivateBankOfflineLease(record.offlinePackage.lease,{
       bankId,userId,deviceId:record.deviceId,version:response.version,lastSeenAt:record.lastSeenAt
     });

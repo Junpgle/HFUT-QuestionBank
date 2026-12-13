@@ -8,6 +8,40 @@
 ### 工程与维护
 * test: 修复题库广场移动端导航测试超时 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/259
 
+<!-- qbank-direct-commits:6.7.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat: add wrong and favorite filters to smart learning ([d605539](https://github.com/Junpgle/HFUT-QuestionBank/commit/d60553939ed06ea4a80187e3166cb7140bb00fe3)) — Junpgle
+* feat: downweight well-known questions in smart learning ([66657f0](https://github.com/Junpgle/HFUT-QuestionBank/commit/66657f0a8fad2527ed22055bbd813b4a838be4be)) — Junpgle
+* feat(quiz): group similar questions in regular practice ([fed378b](https://github.com/Junpgle/HFUT-QuestionBank/commit/fed378b871e8894b759f2e439abe9c6529de3959)) — Junpgle
+* feat(private-bank): group similar questions in regular practice ([8cd519f](https://github.com/Junpgle/HFUT-QuestionBank/commit/8cd519f8899d856811e653ba7e21c74a387ec0fc)) — Junpgle
+
+#### 问题修复
+
+* fix: keep current question visible in answer card ([db18a20](https://github.com/Junpgle/HFUT-QuestionBank/commit/db18a20be3ba0327e9ed22ee466a5689a055168b)) — Junpgle
+* fix(private-bank): preserve quiz shell while loading questions ([6b293c8](https://github.com/Junpgle/HFUT-QuestionBank/commit/6b293c850c7ef32b2c0311b094104af329d80fab)) — Junpgle
+* fix: pass similar question weights to smart scheduler ([b616400](https://github.com/Junpgle/HFUT-QuestionBank/commit/b616400bb0599afcb1cd15f400914338e4411cbb)) — Junpgle
+* fix: align private ranking with Worker API ([9cc2d9c](https://github.com/Junpgle/HFUT-QuestionBank/commit/9cc2d9c72e5338e65970150679b38a68420c9815)) — Junpgle
+* fix: lazy-load private ranking question text ([97e981a](https://github.com/Junpgle/HFUT-QuestionBank/commit/97e981aac118e0027c4b51329c673506bd6c41b8)) — Junpgle
+* fix: connect private Worker to ranking rows ([3c6302b](https://github.com/Junpgle/HFUT-QuestionBank/commit/3c6302bdb7d1daf0286352b327057786a956094f)) — Junpgle
+
+#### 性能优化
+
+* perf(api): reduce Worker and D1 request volume ([296495f](https://github.com/Junpgle/HFUT-QuestionBank/commit/296495fb6cf5318d1d9e50b893adc3bca0eb6aed)) — Junpgle
+
+#### 工程与维护
+
+* test: verify quiz answer card follows active question ([78543e5](https://github.com/Junpgle/HFUT-QuestionBank/commit/78543e524524ddea310057f16f4df50394c3075b)) — Junpgle
+* test: simulate private question loading without remounting quiz ([c1eaa3f](https://github.com/Junpgle/HFUT-QuestionBank/commit/c1eaa3f8ff66b5f643964edae708571b00d3f24e)) — Junpgle
+* test: preserve answer card during private question loading ([782f1e4](https://github.com/Junpgle/HFUT-QuestionBank/commit/782f1e4499251271193593de812d8fdf5c070034)) — Junpgle
+* test: wait for initial private question before navigating ([54a759c](https://github.com/Junpgle/HFUT-QuestionBank/commit/54a759c3f065df3370bd5e9426437eb4be199663)) — Junpgle
+* test(quiz): verify similar-question grouping for practice sessions ([ac48d32](https://github.com/Junpgle/HFUT-QuestionBank/commit/ac48d327298613e7c7f54184bfc6deb3c8c42ecc)) — Junpgle
+* test(quiz): exercise answer card scrolling below viewport ([cbdb2a7](https://github.com/Junpgle/HFUT-QuestionBank/commit/cbdb2a7d3c0a9ad3009edf0d6c708ae3bfe426cd)) — Junpgle
+* test: cover private ranking Worker integration ([2fdcef4](https://github.com/Junpgle/HFUT-QuestionBank/commit/2fdcef46de01064dc703172ab218707f1fb86435)) — Junpgle
+* test: simplify private ranking regression assertions ([cdee816](https://github.com/Junpgle/HFUT-QuestionBank/commit/cdee8162501ad292d6eca4fc79bf1e0abedc1638)) — Junpgle
+<!-- qbank-direct-commits:6.7.0:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.6.1...v6.7.0
 

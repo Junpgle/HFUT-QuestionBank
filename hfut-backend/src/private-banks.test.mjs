@@ -203,7 +203,7 @@ test('私有题库读取会话签发 54 小时设备绑定离线授权，过期�
   f.sqlite.close();
 });
 
-testMarker
+test('D1 Worker 返回普通字节数组时可完整解封装并读取私有题库',async()=>{
   const f=await fixture({d1ArrayBlobs:true});
   const created=await f.createBank();
   assert.equal(created.result.status,201);

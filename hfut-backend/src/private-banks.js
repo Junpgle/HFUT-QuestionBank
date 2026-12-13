@@ -167,7 +167,6 @@ async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   const remotePublic=await crypto.subtle.importKey('raw',remotePublicBytes,{name:'ECDH',namedCurve:'P-256'},false,[]);
   return deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info);
 }
-const toBase64Url=bytes=>toBase64(bytes).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
 async function getOfflineSigningKey(env,serverPrivateKey){
   const kv=env.RESOURCE_GUARD;
   if(!kv||typeof kv.get!=='function'||typeof kv.put!=='function')throw new Error('私有题库离线授权存储未配置');

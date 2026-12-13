@@ -31,13 +31,13 @@ test('将智慧马院与付费题库的同题统计合并后统一排序', () =>
     limit:50
   });
 
-  assert.deepEqual(rows.map(row => row.questionId), ['PRV-bank-Q2', 'PRV-bank-Q1']);
-  assert.equal(rows[0].errorCount, 6);
-  assert.equal(rows[0].totalAttempts, 12);
-  assert.equal(rows[0].errorRate, 50);
-  assert.equal(rows[1].errorCount, 10);
-  assert.equal(rows[1].totalAttempts, 30);
-  assert.equal(rows[1].errorRate, 33);
+  assert.deepEqual(rows.map(row => row.questionId), ['PRV-bank-Q1', 'PRV-bank-Q2']);
+  assert.equal(rows[0].errorCount, 10);
+  assert.equal(rows[0].totalAttempts, 30);
+  assert.equal(rows[0].errorRate, 33);
+  assert.equal(rows[1].errorCount, 6);
+  assert.equal(rows[1].totalAttempts, 12);
+  assert.equal(rows[1].errorRate, 50);
   assert.equal(rows[0].rank, 1);
   assert.equal(rows[1].rank, 2);
   assert.equal('userCount' in rows[0], false);

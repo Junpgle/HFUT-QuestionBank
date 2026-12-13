@@ -2827,7 +2827,8 @@ function App({active=true}) {
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());
         const limit=quizConfig.count==='all'?shuffled.length:Math.min(shuffled.length,Math.max(1,Math.floor(requestedCount)));
         const selected=shuffled.slice(0,limit);
-        setQuestions(mode==='memorize'?orderQuestionsBySimilarity(selected):selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
+        // 普通刷题与背题统一在抽样后聚合相似题，保持题目集合和独立作答记录不变。
+        setQuestions(orderQuestionsBySimilarity(selected));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
     };
     const resumeLastSession = () => {
         const session = lastSession;

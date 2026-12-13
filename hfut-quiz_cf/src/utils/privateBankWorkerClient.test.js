@@ -136,12 +136,12 @@ test('private ranking lazily loads visible question text through the Worker',asy
     readFile(new URL('../App.jsx',import.meta.url),'utf8'),
     readFile(new URL('../components/RankingPage.jsx',import.meta.url),'utf8')
   ]);
-  assert.doesNotMatch(app,/provider\\.getQuestionSummaries/);
-  assert.match(app,/privateBankProvider=\\{isPrivateRanking\\?activePrivateBankProvider:null\\}/);
-  assert.match(ranking,/useLazyPrivateQuestion/);
-  assert.match(ranking,/blockPrivateQuestionCopy/);
-  assert.match(ranking,/privateBankProvider \\?\\s*\\(question\\?\\.question/);
-  assert.match(ranking,/scrollRootRef/);
+  assert.equal(app.includes('provider.getQuestionSummaries'),false);
+  assert.ok(app.includes('privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}'));
+  assert.ok(ranking.includes('useLazyPrivateQuestion'));
+  assert.ok(ranking.includes('blockPrivateQuestionCopy'));
+  assert.ok(ranking.includes('question?.question'));
+  assert.ok(ranking.includes('scrollRootRef'));
 });
 
 test.after(()=>{

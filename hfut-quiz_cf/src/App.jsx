@@ -104,6 +104,7 @@ import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId,activeHanziId,hanziHistoryRevision} from './utils/hanziRevision.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
+import {mergePrivateAndSharedRanking} from './utils/rankingMerge.js';
 import {
     getCachedThread,
     setCachedThread,
@@ -153,6 +154,30 @@ function canFallbackToPrivateBankOffline(error){
     return status===408||status===425||status===429||status>=500;
 }
 const privateBankOfflineTime=timestamp=>new Date(Number(timestamp)).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
+const SHARED_XIGAI_PRIVATE_BANK_ID='dafd949c69664a0dbeb4ef50f6413f0b';
+const SHARED_XIGAI_SOURCE_SUBJECT_ID='hgdmy-xigai';
+const SHARED_XIGAI_SOURCE_LIMIT=100;
+let sharedXigaiRankingQuestionsPromise=null;
+
+async function loadSharedXigaiRankingQuestions(){
+    if(!sharedXigaiRankingQuestionsPromise){
+        sharedXigaiRankingQuestionsPromise=(async()=>{
+            const subject=SUBJECTS.find(item=>item.id===SHARED_XIGAI_SOURCE_SUBJECT_ID);
+            if(!subject?.file||!subject.smartAcademySlug)throw new Error('智慧马院习概题库配置不存在');
+            const response=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION,{cache:'force-cache'});
+            if(!response.ok)throw new Error('智慧马院习概题库读取失败：HTTP '+response.status);
+            const parsed=parseSmartAcademyBank(await response.json(),subject);
+            const questions=Object.values(parsed).flat();
+            if(!questions.length)throw new Error('智慧马院习概题库解析结果为空');
+            return questions;
+        })().catch(error=>{
+            sharedXigaiRankingQuestionsPromise=null;
+            throw error;
+        });
+    }
+    return sharedXigaiRankingQuestionsPromise;
+}
 
 const QUIZ_QUESTION_TYPES = Object.freeze([
     {value:'single',label:'单选'},
@@ -3076,6 +3101,7 @@ function App({active=true}) {
     };
     // ✅ 改动：加载排行榜 (仅官方题库可用，带 30 分钟本地持久化缓存)
     const rankingCacheRef = useRef({});
+    const sharedRankingMatchesRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
         if (!subjectId || subjectId.startsWith('custom_')) {
@@ -3087,9 +3113,10 @@ function App({active=true}) {
         if(subjectId.startsWith('private-')){
             const bankId=subjectId.slice(8);
             const provider=activePrivateBankProvider?.bankId===bankId?activePrivateBankProvider:null;
+            const isSharedXigaiBank=bankId===SHARED_XIGAI_PRIVATE_BANK_ID;
             if(activeTrialSubject||!provider){
                 setWrongQuestionRanking([]);
-                setRankingError('请先完整解锁并加载该私有题库，再查看内部易错榜');
+                setRankingError('请先完整解锁并加载该私有题库，再查看易错榜');
                 setRankingLoading(false);
                 return;
             }
@@ -3101,16 +3128,49 @@ function App({active=true}) {
                 const rows=Array.isArray(result?.ranking)?result.ranking:[];
                 const knownQuestions=activePrivateBankSummary?.bankId===bankId?activePrivateBankSummary.questions:null;
                 const questionReferences=new Map((Array.isArray(knownQuestions)?knownQuestions:[]).map(question=>[question.id,question]));
-                const parsed=rows
+                let parsed=rows
                     .filter(item=>!Array.isArray(knownQuestions)||questionReferences.has(item.questionId))
                     .map(item=>{
                         const question=questionReferences.get(item.questionId);
                         return {...item,category:question?.category||currentSubject?.name||'私有题库'};
                     });
+
+                // 习概付费题库直接合并智慧马院免费版的同题统计，不另设第二个榜单。
+                // 题目映射在私有 Worker 内完成；只有无歧义匹配成功的题目才会合并。
+                if(isSharedXigaiBank&&Array.isArray(knownQuestions)){
+                    try{
+                        const [sharedResult,sourceQuestions]=await Promise.all([
+                            api.getWrongQuestionRanking(SHARED_XIGAI_SOURCE_LIMIT,SHARED_XIGAI_SOURCE_SUBJECT_ID,force),
+                            loadSharedXigaiRankingQuestions()
+                        ]);
+                        if(selectedSubjectRef.current!==subjectId)return;
+                        const sharedRows=Array.isArray(sharedResult?.ranking)?sharedResult.ranking:[];
+                        if(sharedRows.length){
+                            const matchKey=bankId+':'+(Number(activePrivateBankSummary?.version)||0)+':'+BANK_CACHE_VERSION;
+                            let matches=sharedRankingMatchesRef.current[matchKey];
+                            if(!Array.isArray(matches)||matches.length!==sourceQuestions.length){
+                                matches=await provider.matchQuestions(sourceQuestions);
+                                if(selectedSubjectRef.current!==subjectId)return;
+                                sharedRankingMatchesRef.current[matchKey]=matches;
+                            }
+                            parsed=mergePrivateAndSharedRanking({
+                                privateRows:parsed,
+                                sharedRows,
+                                sourceQuestions,
+                                matches,
+                                questionReferences,
+                                limit:LEADERBOARD_LIMIT
+                            });
+                        }
+                    }catch(sharedError){
+                        // 免费版共享统计暂时不可用时，仍正常展示付费题库自己的统计。
+                        console.warn('智慧马院习概共享易错数据合并失败，暂时保留本题库统计:',sharedError);
+                    }
+                }
                 if(selectedSubjectRef.current===subjectId)setWrongQuestionRanking(parsed);
             }catch(error){
-                console.error('加载私有题库内部易错榜失败:',error);
-                if(selectedSubjectRef.current===subjectId)setRankingError(error.message||'私有题库内部易错榜暂不可用');
+                console.error('加载私有题库易错榜失败:',error);
+                if(selectedSubjectRef.current===subjectId)setRankingError(error.message||'私有题库易错榜暂不可用');
             }finally{
                 if(selectedSubjectRef.current===subjectId)setRankingLoading(false);
             }
@@ -5096,8 +5156,10 @@ function App({active=true}) {
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => {
         const isPrivateRanking=selectedSubject?.startsWith('private-');
+        const isCombinedXigaiRanking=isPrivateRanking&&selectedSubject.slice(8)===SHARED_XIGAI_PRIVATE_BANK_ID;
         const rankingBankShortName = activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name;
-        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-${isPrivateRanking?'内部':'全站'}易错榜` : (isPrivateRanking?'题库内部易错榜':'全站易错榜');
+        const rankingKind=isCombinedXigaiRanking?'综合':isPrivateRanking?'内部':'全站';
+        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-${rankingKind}易错榜` : (isCombinedXigaiRanking?'习概综合易错榜':isPrivateRanking?'题库内部易错榜':'全站易错榜');
         const rankingRows=isPrivateRanking
             ? wrongQuestionRanking.filter(item=>item?.questionId?.startsWith('PRV-'+selectedSubject.slice(8)+'-Q'))
             : wrongQuestionRanking.filter(item=>item&&getQuestionSubjectId(item.questionId)===selectedSubject);
@@ -5126,7 +5188,7 @@ function App({active=true}) {
                     onOpenQuestion={openRankingQuestion}
                     loading={rankingLoading}
                     error={rankingError}
-                    emptyMessage={isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
+                    emptyMessage={isCombinedXigaiRanking?'暂时没有易错数据。付费题库与智慧马院免费版的统计会在这里统一展示。':isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
                     privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}
                 />
             </div>

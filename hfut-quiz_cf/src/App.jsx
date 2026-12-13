@@ -1698,7 +1698,7 @@ function App({active=true}) {
         if(!hydrated||!journalReady||!uid||activeTrialSubject||!mapping||mapping.uid!==uid||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID||!mapping.pairs.length)return;
         const metadata=privateSubjects.find(subject=>subject.bankId===mapping.bankId);
         if(!metadata||Number(metadata.version)!==Number(mapping.version))return;
-        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid)return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid&&typeof navigator!=='undefined'&&navigator.onLine!==false)return;
         const merged=mergeMatchedQuestionProgress({brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history},mapping.pairs);
         if(!sameProgressSet(brushedIds,merged.brushedIds))setBrushedIds(merged.brushedIds);
         if(!sameProgressSet(memorizedIds,merged.memorizedIds))setMemorizedIds(merged.memorizedIds);
@@ -1706,7 +1706,7 @@ function App({active=true}) {
         if(!sameProgressSet(wrongIds,merged.wrongIds))setWrongIds(merged.wrongIds);
         if(!sameProgressSet(favoriteIds,merged.favoriteIds))setFavoriteIds(merged.favoriteIds);
         if(!sameProgressRecord(correctStreaks,merged.correctStreaks))setCorrectStreaks(merged.correctStreaks);
-    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,sharedXigaiProgressMap,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history]);
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,sharedXigaiProgressMap,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,syncStatus]);
 
     // Smart-learning FSRS intro/rating events are mirrored by matched question ID only.
     useEffect(()=>{
@@ -1714,7 +1714,7 @@ function App({active=true}) {
         if(!hydrated||!journalReady||!uid||activeTrialSubject||!mapping||mapping.uid!==uid||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID||!mapping.pairs.length)return;
         const metadata=privateSubjects.find(subject=>subject.bankId===mapping.bankId);
         if(!metadata||Number(metadata.version)!==Number(mapping.version))return;
-        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid)return;
+        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==uid&&typeof navigator!=='undefined'&&navigator.onLine!==false)return;
         let active=true,running=false,rerun=false;
         const sync=async()=>{
             if(!active)return;

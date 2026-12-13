@@ -8202,7 +8202,6 @@ export default App;
     };
     // ✅ 改动：加载排行榜 (仅官方题库可用，带 30 分钟本地持久化缓存)
     const rankingCacheRef = useRef({});
-    const sharedRankingMatchesRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
         if (!subjectId || subjectId.startsWith('custom_')) {

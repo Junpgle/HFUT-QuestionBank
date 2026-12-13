@@ -97,3 +97,17 @@ test('identical stems with different answers stay in one study group but retain 
  assert.deepEqual(ordered[2].rawAnswer,[1]);
  assert.notEqual(ordered[1],ordered[2]);
 });
+
+test('regular quiz sessions keep selected similar questions adjacent without dropping or merging questions',()=>{
+ const relatedA={id:'quiz-related-a',question:'Peterson 算法如何通过 flag 数组标记进入临界区？',options:['设置自己的标志','释放资源'],rawAnswer:[0],type:'single',category:'进程同步',memoryKeywords:['Peterson算法','临界区','flag数组']};
+ const unrelated={id:'quiz-unrelated',question:'银行家算法如何判断系统是否处于安全状态？',options:['安全性算法','页面置换'],rawAnswer:[0],type:'single',category:'死锁',memoryKeywords:['银行家算法','安全性算法']};
+ const relatedB={id:'quiz-related-b',question:'两个进程采用 Peterson 方案时，如何表示请求进入临界区？',options:['设置自己的标志','释放资源'],rawAnswer:[0],type:'single',category:'进程同步',memoryKeywords:['Peterson算法','临界区','flag数组']};
+ const selected=[unrelated,relatedA,relatedB];
+ const ordered=orderQuestionsBySimilarity(selected);
+ const ids=ordered.map(q=>q.id);
+ assert.equal(ids.length,selected.length);
+ assert.deepEqual(new Set(ids),new Set(selected.map(q=>q.id)));
+ assert.equal(Math.abs(ids.indexOf(relatedA.id)-ids.indexOf(relatedB.id)),1);
+ assert.deepEqual(relatedA.rawAnswer,[0]);
+ assert.deepEqual(relatedB.rawAnswer,[0]);
+});

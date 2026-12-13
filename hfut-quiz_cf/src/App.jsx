@@ -472,7 +472,11 @@ function App({active=true}) {
                 if(!/^[1-9][0-9]*$/.test(publicNumber)||!/^[1-9][0-9]*$/.test(privateNumber)||seenPublic.has(publicId)||seenPrivate.has(privateId))return false;
                 seenPublic.add(publicId);seenPrivate.add(privateId);
                 return true;
-            }).map(pair=>({publicId:String(pair.publicId),privateId:String(pair.privateId),masteryEligible:pair.masteryEligible!==false}));
+            }).map(pair=>({
+                publicId:String(pair.publicId),privateId:String(pair.privateId),
+                publicMasteryEligible:pair.publicMasteryEligible!==false&&pair.masteryEligible!==false,
+                privateMasteryEligible:pair.privateMasteryEligible!==false&&pair.masteryEligible!==false
+            }));
             setSharedXigaiProgressMap({uid:String(currentUser.id),bankId:SHARED_XIGAI_PRIVATE_BANK_ID,version:Number(record.version),sourceRevision:Number(record.sourceRevision),pairs});
         }).catch(error=>console.warn('习概同题进度映射缓存读取失败',error));
         return ()=>{cancelled=true;};
@@ -676,7 +680,10 @@ function App({active=true}) {
 
     const toggleMastered = (questionId) => {
         const pair=getSharedXigaiPair(questionId);
-        if (!questionId || nonMasteryQuestionIds.has(questionId) || pair?.masteryEligible===false) return;
+        const canMaster=pair
+            ?(questionId===pair.publicId?pair.publicMasteryEligible!==false:pair.privateMasteryEligible!==false)
+            :true;
+        if (!questionId || nonMasteryQuestionIds.has(questionId) || !canMaster) return;
         const ids=pair?[pair.publicId,pair.privateId]:[questionId];
         const currentlyMastered = effectiveMasteredIds.has(questionId);
         if(activeTrialSubject){
@@ -690,7 +697,10 @@ function App({active=true}) {
         }
         setMasteredIds(prev => {
             const next = new Set(prev);
-            for(const id of ids){if(currentlyMastered)next.delete(id);else next.add(id);}
+            for(const id of ids){
+                if(currentlyMastered)next.delete(id);
+                else if(!pair||(id===pair.publicId?pair.publicMasteryEligible!==false:pair.privateMasteryEligible!==false))next.add(id);
+            }
             return next;
         });
         if (currentlyMastered) {
@@ -1663,9 +1673,8 @@ function App({active=true}) {
                 candidates.push({
                     publicId:source.id,
                     privateId:match.previousId,
-                    masteryEligible:source.masteryEligible!==false&&privateQuestion.masteryEligible!==false
-                        &&!NON_MASTERY_QUESTION_IDS.has(source.id)
-                        &&!(activePrivateBankSummary.nonMasteryIds||[]).includes(match.previousId)
+                    publicMasteryEligible:source.masteryEligible!==false&&!NON_MASTERY_QUESTION_IDS.has(source.id),
+                    privateMasteryEligible:privateQuestion.masteryEligible!==false&&!(activePrivateBankSummary.nonMasteryIds||[]).includes(match.previousId)
                 });
             }
             const publicCounts=new Map(),privateCounts=new Map();

@@ -67,10 +67,15 @@ function WideQuizFixture(){
   const actualPanel=new URLSearchParams(location.search).has('motion-demo');
   const longPanel=new URLSearchParams(location.search).has('long-panel');
   const mobileLayout=new URLSearchParams(location.search).has('mobile-layout');
+  const privateLoadDemo=new URLSearchParams(location.search).has('private-load-demo');
   const scrollRef=useQuestionScrollReset(index);
   const preserveAnswers=new URLSearchParams(location.search).has('preserve-answers');
   const [storedSelections,setStoredSelections]=useState({});
-  const go=i=>{setSelection(preserveAnswers?(storedSelections[i]||[]):[]);setMobileAnswered(false);setIndex(i);};
+  const [privateLoading,setPrivateLoading]=useState(false);
+  const go=i=>{
+    setSelection(preserveAnswers?(storedSelections[i]||[]):[]);setMobileAnswered(false);setIndex(i);
+    if(privateLoadDemo){setPrivateLoading(true);window.setTimeout(()=>setPrivateLoading(false),160);}
+  };
   const choose=i=>{setSelection([i]);if(preserveAnswers)setStoredSelections(prev=>({...prev,[index]:[i]}));};
   const isQuiz=new URLSearchParams(location.search).get('wide-quiz')!=='memorize';
   const next=()=>go(Math.min(bank[1].length-1,index+1));
@@ -96,11 +101,17 @@ function WideQuizFixture(){
   return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">
     <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode={isQuiz?"quiz":"memorize"} isQuiz={isQuiz} onExit={()=>{}} onChangeQuestion={go}/>
     <div ref={scrollRef} data-testid="quiz-question-scroll" className={'flex-1 p-4 '+(longPanel?'overflow-y-auto min-h-0':'')}>
-      <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-        {actualPanel?<QuizQuestionPanel currentQ={bank[1][index]} motionIndex={index} onSwipeQuestion={d=>{const i=index+d;if(i>=0&&i<bank[1].length)go(i);}} isQuiz={isQuiz} isAnswered={selection.length>0} selectedIndices={selection} onOptionClick={choose}/>:<div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>}
-        <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next}/>
-      </div>
-      {longPanel&&<div style={{height:1600}} aria-hidden="true"/>}
+      {privateLoading?(
+        <div data-testid="private-question-loading" role="status" className="min-h-[55vh] flex items-center justify-center text-sm text-slate-500">正在从私密题库安全读取当前题目…</div>
+      ):(
+        <>
+          <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
+            {actualPanel?<QuizQuestionPanel currentQ={bank[1][index]} motionIndex={index} onSwipeQuestion={d=>{const i=index+d;if(i>=0&&i<bank[1].length)go(i);}} isQuiz={isQuiz} isAnswered={selection.length>0} selectedIndices={selection} onOptionClick={choose}/>:<div className="md:col-span-2"><h2>测试第{index+1}题</h2></div>}
+            <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next}/>
+          </div>
+          {longPanel&&<div style={{height:1600}} aria-hidden="true"/>}
+        </>
+      )}
     </div>
   </div>;
 }

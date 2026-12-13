@@ -287,7 +287,7 @@ export function chooseEarlyRecall({ids,state,now}){
   }).sort((a,b)=>Number(!hasStrengthSpacing(state.cards[a],state.step,state.lastId,a,now))-Number(!hasStrengthSpacing(state.cards[b],state.step,state.lastId,b,now))||Number(a===state.lastId)-Number(b===state.lastId)||state.cards[a].due-state.cards[b].due);
   return eligible.length?{id:eligible[0],kind:state.cards[eligible[0]].pendingRelearn?'relearn':'recall'}:null;
 }
-export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGroupById=null,preferredQuestionId=null}) {
+export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGroupById=null,similarGroupIdsById=null,preferredQuestionId=null}) {
   const {cards,plan,step,lastId}=state;
   if(!plan)return null;
   const p=dailyPlan(ids,cards,plan,now);

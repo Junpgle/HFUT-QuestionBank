@@ -88,6 +88,10 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: ['**/recovery.html', '**/safe.html', '**/recovery-assets/**'],
+        // Qbank uses HashRouter: every normal app navigation is served from the precached shell.
+        // Explicitly map both / and /index.html so a transient origin failure cannot strand root navigation.
+        navigateFallback: 'index.html',
+        navigateFallbackAllowlist: [/^\/(?:index\.html)?(?:\?.*)?$/],
         navigateFallbackDenylist: [/^\/api\//, /\/(?:recovery|safe)(?:\.html)?(?:\?|$)/, /[?&]__qbank_refresh=/],
         runtimeCaching: [
           {

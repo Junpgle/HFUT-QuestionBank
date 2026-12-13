@@ -131,6 +131,19 @@ test('smart learning does not render stale private question data without its mat
   assert.match(smart,/\{q&&task\?\(/);
 });
 
+test('private ranking lazily loads visible question text through the Worker',async()=>{
+  const [app,ranking]=await Promise.all([
+    readFile(new URL('../App.jsx',import.meta.url),'utf8'),
+    readFile(new URL('../components/RankingPage.jsx',import.meta.url),'utf8')
+  ]);
+  assert.doesNotMatch(app,/provider\\.getQuestionSummaries/);
+  assert.match(app,/privateBankProvider=\\{isPrivateRanking\\?activePrivateBankProvider:null\\}/);
+  assert.match(ranking,/useLazyPrivateQuestion/);
+  assert.match(ranking,/blockPrivateQuestionCopy/);
+  assert.match(ranking,/privateBankProvider \\?\\s*\\(question\\?\\.question/);
+  assert.match(ranking,/scrollRootRef/);
+});
+
 test.after(()=>{
   if(OriginalWorker===undefined)delete globalThis.Worker;
   else globalThis.Worker=OriginalWorker;

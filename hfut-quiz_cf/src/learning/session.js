@@ -50,6 +50,20 @@ export function eligibleLearningQuestions(questions,scope,exclusions){
   return questions.filter(q=>q?.id&&(!scope||scope==='all'||q.category===scope)&&!blockedTypes.has(q.type)&&!blockedIds.has(q.id));
 }
 
+export const LEARNING_FILTERS=Object.freeze(['all','wrong','favorite']);
+export function normalizeLearningFilter(value){
+  return LEARNING_FILTERS.includes(value)?value:'all';
+}
+function toQuestionIdSet(value){
+  return value instanceof Set?value:new Set(Array.isArray(value)?value:[]);
+}
+export function filterLearningQuestions(questions,filter='all',wrongIds=[],favoriteIds=[]){
+  const mode=normalizeLearningFilter(filter);
+  if(mode==='all')return questions.filter(q=>q?.id);
+  const selected=toQuestionIdSet(mode==='wrong'?wrongIds:favoriteIds);
+  return questions.filter(q=>q?.id&&selected.has(q.id));
+}
+
 // 保留本轮题号，再追加新分配的题和当前题。跳过的题不再占用题号。
 export function sessionGridIds(allowed, previous, assigned, current) {
   const daily = new Set();

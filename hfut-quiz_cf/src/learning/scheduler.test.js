@@ -417,3 +417,18 @@ test('smart learning prefers a same-group due question without changing independ
  assert.deepEqual(chooseNext({ids,state,now,similarGroupById,preferredQuestionId:'seed'}),{id:'related',kind:'review'});
  assert.notEqual(state.cards.related,state.cards.unrelated);
 });
+
+
+test('learning filter is part of the plan schedule and legacy plans default to all',()=>{
+  const legacy=replayEvents([ev('legacy','plan',{plan:p})]);
+  assert.equal(legacy.plan.filter,'all');
+  const first=ev('p1','plan',{plan:{...p,filter:'wrong'}});
+  const same=ev('p2','plan',{plan:{...p,filter:'wrong',target:.95}},t+DAY);
+  const changed=ev('p3','plan',{plan:{...p,filter:'favorite'}},t+2*DAY);
+  const preserved=replayEvents([first,same]);
+  assert.equal(preserved.plan.filter,'wrong');
+  assert.equal(preserved.plan.startDay,localDay(t));
+  const reset=replayEvents([first,same,changed]);
+  assert.equal(reset.plan.filter,'favorite');
+  assert.equal(reset.plan.startDay,localDay(t+2*DAY));
+});

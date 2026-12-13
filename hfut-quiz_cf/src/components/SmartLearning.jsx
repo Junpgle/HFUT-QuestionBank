@@ -43,7 +43,7 @@ import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
 import {QuestionCompare} from './QuestionCompare';
 import {orderedSimilarQuestionGroups,orderIdsBySimilarGroups} from '../utils/questionSearch.js';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
-import {sessionGridIds,gridOrder,readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,LEARNING_TYPES} from '../learning/session';
+import {sessionGridIds,gridOrder,readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,filterLearningQuestions,LEARNING_FILTERS,LEARNING_TYPES} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
 import {ignoreQuizShortcut,optionShortcutIndex} from '../utils/quizShortcuts';
 import {gradeFill,parseFillAnswer} from '../utils/fillAnswer';
@@ -64,6 +64,7 @@ const surface='rounded-card border border-slate-200/90 bg-white p-4 sm:p-6 shado
 const btnSecondary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600';
 const btnPrimary='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white shadow-md transition-colors disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none';
 const fieldClass='mt-1.5 block min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:focus:bg-slate-800 dark:focus:border-blue-400';
+const learningFilterLabel=filter=>filter==='wrong'?'仅学错题':filter==='favorite'?'仅学收藏':'全部题目';
 
 const event=makeLearningEvent;
 const correctIndices=q=>Array.isArray(q.rawAnswer)?q.rawAnswer.map(Number):typeof q.rawAnswer==='string'?(q.rawAnswer.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(q.rawAnswer)];
@@ -78,7 +79,7 @@ function saveLearningPace(pace,key,type,stage,seconds){
 }
 export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled}){
   const hasGlobalNav=useHasPageChrome();
-  const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[target,setTarget]=useState(.9);
+  const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[questionFilter,setQuestionFilter]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
   const [showExcluded,setShowExcluded]=useState(false);
@@ -98,7 +99,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const all=useMemo(()=>privateBankSummary?.questions||Object.values(bank).flat().filter(q=>q?.id),[bank,privateBankSummary]);
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
-  const ids=useMemo(()=>[...new Set(eligibleLearningQuestions(all,state.plan?.scope,exclusions).map(q=>q.id))],[all,state.plan,exclusions]);
+  const ids=useMemo(()=>[...new Set(filterLearningQuestions(eligibleLearningQuestions(all,state.plan?.scope,exclusions),state.plan?.filter,wrongIds,favoriteIds).map(q=>q.id))],[all,state.plan,exclusions,wrongIds,favoriteIds]);
   const allowedIds=useMemo(()=>new Set(ids),[ids]);
   const [privateSimilarGroups,setPrivateSimilarGroups]=useState(null);
   const localSimilarGroups=useMemo(()=>privateBankProvider?[]:orderedSimilarQuestionGroups(all).map(group=>group.map(index=>all[index]?.id).filter(Boolean)),[all,privateBankProvider]);
@@ -122,7 +123,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   },[similarGroups]);
   const orderedIds=useMemo(()=>orderIdsBySimilarGroups(ids,similarGroups),[ids,similarGroups]);
   const publicExam=trialMode?{date:localDay(now)}:publicExamWindow(subject,now);
-  const cramQuestions=useMemo(()=>eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),[all,state.plan?.scope,exclusions]);
+  const cramQuestions=useMemo(()=>filterLearningQuestions(eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),state.plan?.filter,wrongIds,favoriteIds),[all,state.plan?.scope,state.plan?.filter,exclusions,wrongIds,favoriteIds]);
   const studyDay=localDay(now);
   // 题号和当日配额只依赖学习日期；短时回忆、等待倒计时仍使用实时 now。
   const dayTime=dayStart(studyDay);
@@ -145,7 +146,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   useEffect(()=>{
     alive.current=true;
     let cancelled=false;
-    loadLearning(user,subject).then(value=>{if(cancelled)return;setData(value);setDraft(readDraft(user,subject));const p=replayEvents(value.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}}).catch(()=>{if(!cancelled)setError('无法读取本地学习记录，请重试。');});
+    loadLearning(user,subject).then(value=>{if(cancelled)return;setData(value);setDraft(readDraft(user,subject));const p=replayEvents(value.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setQuestionFilter(p.filter||'all');setTarget(p.target??.9);}}).catch(()=>{if(!cancelled)setError('无法读取本地学习记录，请重试。');});
     const unsubscribe=subscribeLearning(user,subject,()=>loadLearning(user,subject).then(value=>{if(!cancelled)setData(prev=>({...value,events:unionEvents(prev?.events,value.events),cursor:Math.max(prev?.cursor||0,value.cursor||0)}));}).catch(()=>{}));
     const timer=setInterval(()=>setNow(Date.now()),5000);
     return ()=>{cancelled=true;alive.current=false;clearInterval(timer);unsubscribe();};
@@ -162,7 +163,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   async function sync(reason='manual'){
     if(syncLock.current||!data||!user?.privacy?.cloudSync)return;
     syncLock.current=true;setSyncing(true);setSyncMessage('');
-    try{const next=await exchangeLearning(user,subject,reason);if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p&&!formDirty.current){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}if(reason==='manual')setSyncMessage(next.syncError||(!next.lastSyncAt?'暂未完成云同步，请稍后重试':'云端学习记录已合并'));}}
+    try{const next=await exchangeLearning(user,subject,reason);if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p&&!formDirty.current){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setQuestionFilter(p.filter||'all');setTarget(p.target??.9);}if(reason==='manual')setSyncMessage(next.syncError||(!next.lastSyncAt?'暂未完成云同步，请稍后重试':'云端学习记录已合并'));}}
     catch{if(alive.current)setSyncMessage(navigator.onLine===false?'当前网络离线，本地记录仍保留。':'云同步暂不可用，本地记录仍保留。');}
     finally{syncLock.current=false;if(alive.current)setSyncing(false);}
   }
@@ -208,7 +209,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const estimate=active?null:estimateLearning({todayIds,cards:state.cards,plan:state.plan,now,map,pace});
   const activity=useMemo(()=>!active&&showReport?scopedActivity(ids,state.byQuestion):null,[active,showReport,ids,state.byQuestion]);
   const waitUntil=useMemo(()=>active?nextShortTime(ids,state,now):null,[active,ids,state,now]);
-  const previewIds=useMemo(()=>eligibleLearningQuestions(all,scope,exclusions).map(q=>q.id),[all,scope,exclusions]);
+  const previewIds=useMemo(()=>filterLearningQuestions(eligibleLearningQuestions(all,scope,exclusions),questionFilter,wrongIds,favoriteIds).map(q=>q.id),[all,scope,exclusions,questionFilter,wrongIds,favoriteIds]);
   const excludedQuestions=useMemo(()=>{
     const excluded=new Set(exclusions.ids);
     return all.filter(q=>excluded.has(q.id));
@@ -225,7 +226,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     setHistoryIndex(null);setInspectId(null);setTask(null);setNow(Date.now());
   }
   const previewReserve=Math.max(0,Number(reserve)||0);
-  const previewStartDay=state.plan&&state.plan.exam===exam&&state.plan.reserve===previewReserve&&state.plan.scope===scope?state.plan.startDay:localDay(now);
+  const previewStartDay=state.plan&&state.plan.exam===exam&&state.plan.reserve===previewReserve&&state.plan.scope===scope&&(state.plan.filter||'all')===questionFilter?state.plan.startDay:localDay(now);
   const preview=!active&&exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:previewReserve,startDay:previewStartDay},now):null;
   const probabilities=active?[]:ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
@@ -288,7 +289,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   },[initialQuestionId,data,state.plan,busy,active,ids,onInitialQuestionHandled]);
   async function download(){try{const current=await loadLearning(user,subject);const url=URL.createObjectURL(new Blob([JSON.stringify(makeBackup(subject,current.events),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Qbank-智能学习-'+subject+'-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError('备份导出失败');}}
   async function readBackup(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;try{if(file.size>LIMIT)throw Error('备份文件超过 20 MB 上限');setBackupPreview(parseBackup(await file.text(),subject,all.map(q=>q.id)));setError('');}catch(err){setBackupPreview(null);setError(err.message||'备份格式错误');}}
-  async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
+  async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setQuestionFilter(p.filter||'all');setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
 
   const locked=busy;
   const forecast=useMemo(()=>active?null:reviewForecast(ids,state.cards,state.plan,now),[active,ids,now,state.cards,state.plan]);
@@ -439,7 +440,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
       </div>
         {showPlanForm?(
           <div className="space-y-3.5 mb-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
               <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 考试日期
                 <input type="date" min={localDay(now)} value={exam} onChange={e=>{formDirty.current=true;setExam(e.target.value);}} className={fieldClass}/>
@@ -449,9 +450,15 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
                 <input type="number" min="0" max="30" value={reserve} onChange={e=>{formDirty.current=true;setReserve(Number(e.target.value));}} className={fieldClass}/>
               </label>
               <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                学习范围
+                题目来源
+                <select value={questionFilter} onChange={e=>{formDirty.current=true;setQuestionFilter(e.target.value);}} className={fieldClass}>
+                  {LEARNING_FILTERS.map(filter=><option key={filter} value={filter}>{learningFilterLabel(filter)}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                题库分类
                 <select value={scope} onChange={e=>{formDirty.current=true;setScope(e.target.value);}} className={fieldClass}>
-                  <option value="all">全部题目</option>
+                  <option value="all">全部分类</option>
                   {[...new Set(all.map(item=>item.category).filter(Boolean))].map(c=><option key={c} value={c}>{c}</option>)}
                 </select>
               </label>
@@ -466,7 +473,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
             </div>
             {preview&&(
               <p className="text-sm font-medium text-blue-600 dark:text-blue-300">
-                范围 {previewIds.length} 题 · 今日新题目标 {preview.quota} 题（基础日均 {preview.baseQuota} 题） · 预留 {preview.reserve} 天{preview.days===0?' · 考试冲刺':''}
+                {learningFilterLabel(questionFilter)} · {previewIds.length} 题 · 今日新题目标 {preview.quota} 题（基础日均 {preview.baseQuota} 题） · 预留 {preview.reserve} 天{preview.days===0?' · 考试冲刺':''}
               </p>
             )}
           </div>
@@ -481,8 +488,12 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
               <dd className="mt-0.5 font-bold text-slate-900 dark:text-slate-100 tabular-nums">{state.plan.reserve} 天</dd>
             </div>
             <div className="rounded-xl bg-slate-50/80 dark:bg-slate-800/50 px-3.5 py-2.5">
-              <dt className="text-slate-500 dark:text-slate-400">学习范围</dt>
-              <dd className="mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">{state.plan.scope==='all'?'全部题目':state.plan.scope}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">题目来源</dt>
+              <dd className="mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">{learningFilterLabel(state.plan.filter)}</dd>
+            </div>
+            <div className="rounded-xl bg-slate-50/80 dark:bg-slate-800/50 px-3.5 py-2.5">
+              <dt className="text-slate-500 dark:text-slate-400">题库分类</dt>
+              <dd className="mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">{state.plan.scope==='all'?'全部分类':state.plan.scope}</dd>
             </div>
             <div className="rounded-xl bg-slate-50/80 dark:bg-slate-800/50 px-3.5 py-2.5">
               <dt className="text-slate-500 dark:text-slate-400">目标保持率</dt>
@@ -513,7 +524,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
           <div className="flex items-center justify-between gap-2"><button type="button" aria-expanded={showExcluded} onClick={()=>setShowExcluded(v=>!v)} className="text-xs font-semibold text-blue-600 dark:text-blue-400">手动跳过的题目（{excludedQuestions.length}）</button><button type="button" disabled={locked} onClick={()=>updateExclusions({...exclusions,ids:[]})} className="text-xs text-slate-500 hover:text-blue-600">恢复全部单题</button></div>
           {showExcluded&&<div ref={excludedScrollRef} className="max-h-56 overflow-y-auto space-y-2">{excludedQuestions.map(item=><ExcludedQuestionRow key={item.id} item={item} provider={privateBankProvider} scrollRef={excludedScrollRef} disabled={locked} onRestore={()=>updateExclusions({...exclusions,ids:exclusions.ids.filter(id=>id!==item.id)})}/>)}</div>}
         </div>}
-        {!previewIds.length&&<p className="text-xs text-amber-600 dark:text-amber-400">当前范围没有可学习的题目，请取消部分排除设置。</p>}
+        {!previewIds.length&&<p className="text-xs text-amber-600 dark:text-amber-400">当前筛选没有可学习的题目，请切换题目来源、调整题库分类或取消部分排除设置。</p>}
       </div>
       <div className="flex flex-col gap-2.5 pt-3.5 border-t border-slate-100 dark:border-slate-800">
         {!plan&&(
@@ -528,7 +539,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
                 type="button"
                 className={btnSecondary+' w-full'}
                 disabled={locked}
-                onClick={()=>{formDirty.current=false;setExam(state.plan.exam);setReserve(state.plan.reserve);setScope(state.plan.scope);setTarget(state.plan.target??.9);setEditingPlan(false);}}
+                onClick={()=>{formDirty.current=false;setExam(state.plan.exam);setReserve(state.plan.reserve);setScope(state.plan.scope);setQuestionFilter(state.plan.filter||'all');setTarget(state.plan.target??.9);setEditingPlan(false);}}
               >
                 取消
               </button>
@@ -536,11 +547,11 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
             <button
               type="button"
               className={btnPrimary+' w-full'}
-              disabled={locked||!exam||exam<localDay(now)||!Number.isInteger(reserve)||reserve<0||reserve>30}
+              disabled={locked||!previewIds.length||!exam||exam<localDay(now)||!Number.isInteger(reserve)||reserve<0||reserve>30}
               onClick={async()=>{
-                const sameSchedule=Boolean(state.plan&&state.plan.exam===exam&&state.plan.reserve===reserve&&state.plan.scope===scope);
+                const sameSchedule=Boolean(state.plan&&state.plan.exam===exam&&state.plan.reserve===reserve&&state.plan.scope===scope&&(state.plan.filter||'all')===questionFilter);
                 const startDay=sameSchedule?state.plan.startDay:localDay(now);
-                if(await commit(event('plan',{plan:{exam,reserve,scope,target,startDay}})))setEditingPlan(false);
+                if(await commit(event('plan',{plan:{exam,reserve,scope,filter:questionFilter,target,startDay}})))setEditingPlan(false);
               }}
             >
               {plan?'保存修改':'保存学习计划'}
@@ -551,7 +562,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
             type="button"
             className={btnSecondary+' w-full'}
             disabled={locked}
-            onClick={()=>{formDirty.current=false;setExam(state.plan.exam);setReserve(state.plan.reserve);setScope(state.plan.scope);setTarget(state.plan.target??.9);setEditingPlan(true);}}
+            onClick={()=>{formDirty.current=false;setExam(state.plan.exam);setReserve(state.plan.reserve);setScope(state.plan.scope);setQuestionFilter(state.plan.filter||'all');setTarget(state.plan.target??.9);setEditingPlan(true);}}
           >
             编辑学习计划
           </button>

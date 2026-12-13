@@ -113,8 +113,8 @@ export function replayEvents(events) {
     if(seen.has(e.id))continue;
     seen.add(e.id);
     if(e.kind==='plan'){
-      const sameSchedule=Boolean(plan&&plan.exam===e.plan?.exam&&plan.reserve===e.plan?.reserve&&plan.scope===e.plan?.scope);
-      plan={...e.plan,startDay:e.plan?.startDay||(sameSchedule?plan.startDay:localDay(e.at))};
+      const sameSchedule=Boolean(plan&&plan.exam===e.plan?.exam&&plan.reserve===e.plan?.reserve&&plan.scope===e.plan?.scope&&(plan.filter||'all')===(e.plan?.filter||'all'));
+      plan={...e.plan,filter:e.plan?.filter||'all',startDay:e.plan?.startDay||(sameSchedule?plan.startDay:localDay(e.at))};
       continue;
     }
     const id=canonicalHanziId(e.questionId);

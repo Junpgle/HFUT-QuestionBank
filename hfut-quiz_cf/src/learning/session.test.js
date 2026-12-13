@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sessionGridIds,gridOrder,readDraft,writeDraft,readExclusions,writeExclusions,clearPrivateSubjectSession} from './session.js';
+import {sessionGridIds,gridOrder,readDraft,writeDraft,readExclusions,writeExclusions,clearPrivateSubjectSession,filterLearningQuestions,normalizeLearningFilter} from './session.js';
 
 function withStorage(run){
   const previous=globalThis.localStorage;
@@ -52,4 +52,16 @@ test('切换已学题目时今日编号不变，旧题按学习范围顺序追�
   const daily=sessionGridIds(allowed,[],['c','b'],null);
   assert.deepEqual(gridOrder(allowed,daily,cards,false),{ordered:['c','b'],olderCount:2});
   assert.deepEqual(gridOrder(allowed,daily,cards,true),{ordered:['c','b','z','a'],olderCount:2});
+});
+
+
+test('智能学习题目来源只筛选错题或收藏，不改变全部题目集合',()=>{
+  const questions=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
+  const wrong=new Set(['a','c']);
+  const favorites=new Set(['b','c']);
+  assert.deepEqual(filterLearningQuestions(questions,'all',wrong,favorites).map(q=>q.id),['a','b','c','d']);
+  assert.deepEqual(filterLearningQuestions(questions,'wrong',wrong,favorites).map(q=>q.id),['a','c']);
+  assert.deepEqual(filterLearningQuestions(questions,'favorite',wrong,favorites).map(q=>q.id),['b','c']);
+  assert.deepEqual(filterLearningQuestions(questions,'wrong',['d'],[]).map(q=>q.id),['d']);
+  assert.equal(normalizeLearningFilter('unknown'),'all');
 });

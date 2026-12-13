@@ -1,0 +1,136 @@
+const asSet=value=>value instanceof Set?new Set(value):new Set(Array.isArray(value)?value:[]);
+const sameSet=(a,b)=>a.size===b.size&&[...a].every(value=>b.has(value));
+const count=value=>Math.max(0,Math.floor(Number(value)||0));
+
+function latestAnswer(history,ids){
+  let latest=null;
+  for(const item of Array.isArray(history)?history:[]){
+    if(item?.action!=='answer'||typeof item.isCorrect!=='boolean'||!ids.has(item.questionId))continue;
+    const parsed=Date.parse(item.timestamp);
+    const at=Number.isFinite(parsed)?parsed:0;
+    if(!latest||at>latest.at||(at===latest.at&&item.isCorrect===false&&latest.isCorrect===true)){
+      latest={at,isCorrect:item.isCorrect};
+    }
+  }
+  return latest;
+}
+
+/**
+ * Mirror only explicitly matched question pairs. Positive/negative answer
+ * conflicts are resolved by the latest answer evidence; without evidence,
+ * a wrong state wins over mastery to avoid falsely marking a question learned.
+ */
+export function mergeMatchedQuestionProgress(progress={},pairs=[]){
+  const brushedIds=asSet(progress.brushedIds);
+  const memorizedIds=asSet(progress.memorizedIds);
+  const masteredIds=asSet(progress.masteredIds);
+  const wrongIds=asSet(progress.wrongIds);
+  const favoriteIds=asSet(progress.favoriteIds);
+  const correctStreaks={...(progress.correctStreaks||{})};
+
+  for(const pair of Array.isArray(pairs)?pairs:[]){
+    const publicId=String(pair?.publicId||''),privateId=String(pair?.privateId||'');
+    if(!publicId||!privateId||publicId===privateId)continue;
+    const ids=new Set([publicId,privateId]);
+    const mirrorSet=set=>{
+      if(set.has(publicId)||set.has(privateId)){set.add(publicId);set.add(privateId);}
+    };
+    mirrorSet(brushedIds);
+    mirrorSet(memorizedIds);
+    mirrorSet(favoriteIds);
+
+    const latest=latestAnswer(progress.history,ids);
+    const hasWrong=wrongIds.has(publicId)||wrongIds.has(privateId);
+    const hasMastered=masteredIds.has(publicId)||masteredIds.has(privateId);
+    const streak=Math.max(count(correctStreaks[publicId]),count(correctStreaks[privateId]));
+    const masteryEligible=pair.masteryEligible!==false;
+
+    if(latest?.isCorrect===false||(!latest&&hasWrong)){
+      wrongIds.add(publicId);wrongIds.add(privateId);
+      masteredIds.delete(publicId);masteredIds.delete(privateId);
+      delete correctStreaks[publicId];delete correctStreaks[privateId];
+    }else{
+      if(latest?.isCorrect===true){
+        wrongIds.delete(publicId);wrongIds.delete(privateId);
+      }
+      if(masteryEligible&&hasMastered){
+        masteredIds.add(publicId);masteredIds.add(privateId);
+      }else{
+        masteredIds.delete(publicId);masteredIds.delete(privateId);
+      }
+      if(masteryEligible&&streak>0){
+        correctStreaks[publicId]=streak;correctStreaks[privateId]=streak;
+      }else{
+        delete correctStreaks[publicId];delete correctStreaks[privateId];
+      }
+    }
+    if(!masteryEligible){
+      masteredIds.delete(publicId);masteredIds.delete(privateId);
+      delete correctStreaks[publicId];delete correctStreaks[privateId];
+    }
+  }
+
+  return {brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks};
+}
+
+function subjectMask(subject){
+  const text=String(subject||'');
+  const seeds=[0x811c9dc5,0x9e3779b9,0x85ebca6b,0xc2b2ae35];
+  return seeds.map(seed=>{
+    let hash=seed;
+    for(let index=0;index<text.length;index++){
+      hash^=text.charCodeAt(index);
+      hash=Math.imul(hash,0x01000193)>>>0;
+    }
+    return hash.toString(16).padStart(8,'0');
+  }).join('');
+}
+
+/**
+ * Create a deterministic UUIDv8 for a mirrored FSRS event. Native app events
+ * use crypto.randomUUID() (UUIDv4); UUIDv8 marks a mirror so it is never
+ * mirrored back and forth between the two subject stores.
+ */
+export function mirroredLearningEventId(originSubject,eventId){
+  const source=String(eventId||'').toLowerCase().replace(/-/g,'');
+  if(!/^[0-9a-f]{32}$/.test(source)||source[12]!=='4')return null;
+  const mask=subjectMask(originSubject).split('');
+  mask[16]=(Number.parseInt(mask[16],16)&0x3).toString(16);
+  const result=source.split('').map((char,index)=>(Number.parseInt(char,16)^Number.parseInt(mask[index],16)).toString(16));
+  result[12]='8';
+  result[16]=(Number.parseInt(result[16],16)&0x3|0x8).toString(16);
+  const hex=result.join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+export function isMirroredLearningEventId(eventId){
+  return typeof eventId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId);
+}
+
+/** Convert only question-specific FSRS intro/rate events; plans stay subject-specific. */
+export function mirrorMatchedLearningEvents(events,questionIdMap,originSubject){
+  const mapping=questionIdMap instanceof Map?questionIdMap:new Map(Object.entries(questionIdMap||{}));
+  const mirrored=[];
+  for(const event of Array.isArray(events)?events:[]){
+    if(!event||isMirroredLearningEventId(event.id)||!['intro','rate'].includes(event.kind))continue;
+    const questionId=mapping.get(event.questionId);
+    const id=mirroredLearningEventId(originSubject,event.id);
+    if(!questionId||!id)continue;
+    const copy={...event,id,questionId};
+    delete copy.synced;
+    if(typeof event.relearnOf==='string'){
+      const relearnOf=mirroredLearningEventId(originSubject,event.relearnOf);
+      if(relearnOf)copy.relearnOf=relearnOf;
+      else delete copy.relearnOf;
+    }
+    mirrored.push(copy);
+  }
+  return mirrored;
+}
+
+export function sameProgressSet(a,b){return sameSet(asSet(a),asSet(b));}
+export function sameProgressRecord(a={},b={}){
+  const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+  for(const key of keys)if(count(a?.[key])!==count(b?.[key]))return false;
+  return true;
+}

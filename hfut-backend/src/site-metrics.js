@@ -50,10 +50,16 @@ export function readSiteMetrics(db,now=Date.now()){return collectMetrics(db,now)
 export function invalidateRegisteredCount(_db){}
 export function registerSiteMetricsRoutes(app){
   app.get('/api/site-metrics',async c=>{
-    c.header('Cache-Control','public, max-age=240');
-    c.header('Vary','Origin');
-    try{return c.json({success:true,...await readSiteMetrics(c.env.DB)});}
-    catch(e){console.error('[site metrics read]',e);return c.json({error:'站点统计暂不可用'},503);}
+    try{
+      const metrics=await readSiteMetrics(c.env.DB);
+      c.header('Cache-Control','public, max-age=240');
+      c.header('Vary','Origin');
+      return c.json({success:true,...metrics});
+    }catch(e){
+      c.header('Cache-Control','no-store');
+      console.error('[site metrics read]',e);
+      return c.json({error:'站点统计暂不可用'},503);
+    }
   });
   app.post('/api/site-metrics/visit',async c=>{
     c.header('Cache-Control','no-store');

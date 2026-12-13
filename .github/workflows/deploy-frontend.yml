@@ -15,6 +15,8 @@ on:
       - '.github/workflows/deploy-frontend.yml'
 permissions:
   contents: read
+# Pushing an intentional change to this workflow file also redeploys the latest published release.
+# Use workflow_dispatch for an explicit manual redeploy from the Actions UI.
 concurrency:
   group: qbank-frontend-production
   cancel-in-progress: false

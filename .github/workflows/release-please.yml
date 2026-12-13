@@ -38,7 +38,11 @@ jobs:
           target-branch: main
           config-file: ${{ steps.config.outputs.file }}
           manifest-file: .release-please-manifest.json
+      - name: Fetch tags after release creation
+        if: steps.release.outputs.releases_created == 'true'
+        run: git fetch --force --tags origin
       - name: Include direct main commits in release notes
+        if: steps.release.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/enrich-release-notes.mjs

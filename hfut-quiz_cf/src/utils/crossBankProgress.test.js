@@ -7,7 +7,7 @@ import {
   isMirroredLearningEventId
 } from './crossBankProgress.js';
 
-const pair={publicId:'HGD-XIGAI-Q1',privateId:'PRV-bank-Q1',masteryEligible:true};
+const pair={publicId:'HGD-XIGAI-Q1',privateId:'PRV-bank-Q1',publicMasteryEligible:true,privateMasteryEligible:true};
 
 test('仅对唯一匹配题同步刷题、背诵、掌握、错题、收藏和连续答对',()=>{
   const result=mergeMatchedQuestionProgress({
@@ -53,13 +53,14 @@ test('后来答对可以清除另一版本的旧错题状态',()=>{
   assert.deepEqual([...result.masteredIds].sort(),[pair.privateId,pair.publicId].sort());
 });
 
-test('非掌握型题目不互相继承掌握状态与连续答对次数',()=>{
+test('一侧为非掌握型题目时，只在允许掌握的一侧保留掌握状态',()=>{
   const result=mergeMatchedQuestionProgress({
     masteredIds:new Set([pair.publicId]),
     correctStreaks:{[pair.publicId]:4}
-  },[{...pair,masteryEligible:false}]);
-  assert.equal(result.masteredIds.size,0);
-  assert.equal(Object.keys(result.correctStreaks).length,0);
+  },[{...pair,privateMasteryEligible:false}]);
+  assert.deepEqual([...result.masteredIds],[pair.publicId]);
+  assert.equal(result.correctStreaks[pair.publicId],4);
+  assert.equal(result.correctStreaks[pair.privateId],undefined);
 });
 
 test('不在匹配表中的题目保持原样',()=>{

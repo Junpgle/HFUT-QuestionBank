@@ -5,12 +5,9 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = true
 
-routes = [
-  { pattern = "worker.junpgle.me", zone_name = "junpgle.me", custom_domain = true },
-  { pattern = "qbank.junpgle.me/api/*", zone_name = "junpgle.me" },
-  { pattern = "cxcy.junpgle.me/api/*", zone_name = "junpgle.me" }
-]
-
+# The worker.junpgle.me custom domain and same-origin /api routes for qbank/cxcy
+# are managed in Cloudflare. The GitHub Actions token is intentionally scoped to
+# Worker script deployment and does not have zone Worker Routes edit permission.
 [vars]
 QBANK_CF_ACCOUNT_ID = "59dccb378a4f0f52a6411bee637a2057"
 

@@ -4834,8 +4834,46 @@ function App({active=true}) {
             className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center text-slate-400">题库为空</div></>;
         const currentQ = currentQuestion;
         if (!currentQ) {
-            if(activePrivateBankProvider&&privateQuestionError)return <>{cardNav}<div className="h-full pt-[var(--qbank-nav-offset)] flex flex-col items-center justify-center gap-4 px-4 text-sm text-slate-500"><p>{privateQuestionError}</p><button onClick={()=>setPrivateQuestionRetry(v=>v+1)} className="rounded-xl bg-blue-600 px-4 py-2 text-white">重试</button><button onClick={exitToDashboard}>返回题库主页</button></div></>;
-            return <>{cardNav}<div className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center gap-3 text-slate-400"><span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500"/><span>{activePrivateBankProvider?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span></div></>;
+            const isPrivateLoading=Boolean(activePrivateBankProvider);
+            return (
+                <>
+                    {cardNav}
+                    <div data-wide-study="quiz" className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
+                        <QuizSidebar
+                            questions={questions}
+                            currentIndex={currentIndex}
+                            answerResults={answerResults}
+                            currentMode={currentMode}
+                            isQuiz={currentMode !== 'memorize'}
+                            onExit={exitToDashboard}
+                            onChangeQuestion={changeQuestion}
+                            hideTopControls
+                        />
+                        <div className="flex-1 flex flex-col h-full min-h-0 relative">
+                            <div ref={quizScrollRef} data-testid="quiz-question-scroll"
+                                className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
+                                <div className="w-full max-w-5xl space-y-6 md:space-y-8">
+                                    <div data-testid="private-question-loading" role={privateQuestionError?'alert':'status'}
+                                        className="min-h-[55vh] flex flex-col items-center justify-center gap-4 px-4 text-sm text-slate-500">
+                                        {privateQuestionError ? (
+                                            <>
+                                                <p>{privateQuestionError}</p>
+                                                <button onClick={()=>setPrivateQuestionRetry(v=>v+1)} className="rounded-xl bg-blue-600 px-4 py-2 text-white">重试</button>
+                                                <button onClick={exitToDashboard}>返回题库主页</button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500"/>
+                                                <span>{isPrivateLoading?'正在从私密题库安全读取当前题目…':'题目索引异常，请返回重试'}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            );
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;

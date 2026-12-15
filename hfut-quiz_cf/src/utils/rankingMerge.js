@@ -2,9 +2,9 @@ const count = value => Math.max(0, Math.floor(Number(value) || 0));
 
 /**
  * Merge private-bank attempts with a compatible public-bank ranking.
- * Only unambiguous question matches are accepted. The returned rows all use
- * private question IDs so the existing private Worker remains the sole source
- * of question content.
+ * Only one-to-one matches with unchanged answers are accepted. The returned
+ * rows all use private question IDs so the private Worker remains the sole
+ * source of question content.
  */
 export function mergePrivateAndSharedRanking({
   privateRows = [],
@@ -55,25 +55,41 @@ export function mergePrivateAndSharedRanking({
     put(row.questionId, reference, row);
   }
 
+  // A source question must map to exactly one private question and vice versa.
+  // Answer corrections are excluded because their historical wrong-rate evidence
+  // was recorded against a different answer key.
+  const candidates = [];
+  const sourceCounts = new Map();
+  const privateCounts = new Map();
   for (let index = 0; index < sourceQuestions.length; index += 1) {
     const sourceQuestion = sourceQuestions[index];
     const match = matches[index];
-    if (!sourceQuestion?.id || match?.status !== 'matched' || !match.previousId) continue;
+    if (
+      !sourceQuestion?.id ||
+      match?.status !== 'matched' ||
+      match.answerChanged !== false ||
+      !match.previousId ||
+      !references.has(match.previousId)
+    ) continue;
+    candidates.push({ sourceId: sourceQuestion.id, privateId: match.previousId });
+    sourceCounts.set(sourceQuestion.id, (sourceCounts.get(sourceQuestion.id) || 0) + 1);
+    privateCounts.set(match.previousId, (privateCounts.get(match.previousId) || 0) + 1);
+  }
 
-    const sharedRow = sharedBySourceId.get(sourceQuestion.id);
+  for (const candidate of candidates) {
+    if (sourceCounts.get(candidate.sourceId) !== 1 || privateCounts.get(candidate.privateId) !== 1) continue;
+    const sharedRow = sharedBySourceId.get(candidate.sourceId);
     if (!sharedRow) continue;
-    const reference = references.get(match.previousId);
-    if (!reference) continue;
-
-    const current = combined.get(match.previousId);
+    const reference = references.get(candidate.privateId);
+    const current = combined.get(candidate.privateId);
     put(
-      match.previousId,
+      candidate.privateId,
       reference,
       current,
       sharedRow.errorCount,
       sharedRow.totalAttempts
     );
-    const merged = combined.get(match.previousId);
+    const merged = combined.get(candidate.privateId);
     if (!merged.questionTitle && sharedRow.questionTitle) merged.questionTitle = sharedRow.questionTitle;
   }
 

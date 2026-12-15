@@ -95,11 +95,13 @@ test('private question plaintext is owned by the Worker and not the App bank sta
   assert.match(client,/similarGroup:questionId=>call\('similarGroup'/);
   assert.match(app,/createPrivateBankWorker/);
   assert.doesNotMatch(app,/createPrivateBankReadSession|parsePrivateBank/);
-  const onlineSessionIndex=app.indexOf('api.getPrivateBankSession(subject.bankId');
-  const offlineFallbackIndex=app.indexOf('worker.loadOffline(currentUser?.id)');
-  assert.ok(onlineSessionIndex>=0);
-  assert.ok(offlineFallbackIndex>onlineSessionIndex);
-  assert.ok(app.indexOf('if(!canFallbackToPrivateBankOffline(error))throw error')<offlineFallbackIndex);
+  const offlineFirstIndex=app.indexOf('await loadPrivateBankOfflineFirst({');
+  const readyIndex=app.indexOf("setAllQuestionBank({});setBankStatus('ready');",offlineFirstIndex);
+  const renewalIndex=app.indexOf('api.refreshPrivateBankOfflineLease(subject.bankId,device)',offlineFirstIndex);
+  assert.ok(offlineFirstIndex>=0);
+  assert.ok(readyIndex>offlineFirstIndex);
+  assert.ok(renewalIndex>readyIndex);
+  assert.match(app,/if\(usedOffline\)\{[\s\S]*?void \(async\(\)=>\{/);
   assert.match(app,/api\.refreshPrivateBankOfflineLease\(subject\.bankId,device\)/);
   assert.match(app,/worker\.refreshOfflineLease/);
   assert.match(app,/完整明文仅驻留独立 Worker/);

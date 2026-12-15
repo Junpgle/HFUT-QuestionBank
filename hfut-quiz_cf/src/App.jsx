@@ -7,6 +7,7 @@ import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
+import {loadPrivateBankOfflineFirst} from './utils/privateBankOfflineFirst.js';
 import {clearPrivateBankOfflineRecord} from './utils/privateBankOfflineStorage.js';
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
@@ -148,11 +149,6 @@ function readPrivateSubjectCache(userId){
 function writePrivateSubjectCache(userId,subjects){
     if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return;
     try{localStorage.setItem(privateSubjectCacheKey(userId),JSON.stringify(Array.isArray(subjects)?subjects:[]));}catch{}
-}
-function canFallbackToPrivateBankOffline(error){
-    const status=Number(error?.status)||0;
-    if(!status)return true;
-    return status===408||status===425||status===429||status>=500;
 }
 const privateBankOfflineTime=timestamp=>new Date(Number(timestamp)).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
@@ -1960,13 +1956,13 @@ function App({active=true}) {
             return data;
         };
         const loadBankData = async () => {
-            await new Promise(r => setTimeout(r, 100));
+            if(!subject.privateBank)await new Promise(r => setTimeout(r, 100));
             if (cancelled) return;
             setBankStatus('loading');
             setBankPercent(3);
             setBankProgressIndeterminate(true);
             try {
-                setBankStep(4,subject.privateBank?'正在准备本次临时解密会话…':'正在检查本地题库缓存…');
+                setBankStep(4,subject.privateBank?'正在读取本机加密题库…':'正在检查本地题库缓存…');
                 // 内置题库先读版本，跳过过期正文的反序列化。自建题库没有版本门槛。
                 const cachedVer = subject.privateBank || subject.isCustom ? null : await safeGet(cacheVerKey);
                 if (cancelled) return;
@@ -2003,48 +1999,21 @@ function App({active=true}) {
                 if (subject.privateBank) {
                     let worker=null;
                     try {
-                        setBankStep(16,'正在验证账号授权并准备本机离线密钥…');
+                        setBankStep(16,'正在验证本机 54 小时离线授权…');
                         worker=createPrivateBankWorker(subject.bankId);
-                        const session=await worker.createReadSession(currentUser?.id);
-                        if(cancelled){worker.dispose();return;}
-                        let response=null,summary=null,bankMetadata=null,offlineLeaseExpiresAt=null,offlineStatus=null,usedOffline=false;
-                        try{
-                            response=await api.getPrivateBankSession(subject.bankId,{
-                                sessionId:session.sessionId,
-                                clientPublicKey:session.clientPublicKey,
-                                ...(session.deviceId?{deviceId:session.deviceId}:{})
-                            });
-                            if(!response){
-                                const authError=new Error('登录状态已失效，请联网重新登录后再访问私有题库');
-                                authError.status=401;
-                                throw authError;
-                            }
-                        }catch(error){
-                            if(Number(error?.status)===404){
-                                await worker.clearOffline(currentUser?.id).catch(()=>{});
-                                throw error;
-                            }
-                            if(!canFallbackToPrivateBankOffline(error))throw error;
-                            setBankStep(66,'网络暂不可用，正在验证本机 54 小时离线授权…');
-                            const offline=await worker.loadOffline(currentUser?.id);
-                            summary=offline.summary;
-                            bankMetadata=offline.bank;
-                            offlineLeaseExpiresAt=offline.leaseExpiresAt;
-                            usedOffline=true;
-                        }
-                        if(cancelled){worker.dispose();return;}
-                        if(!usedOffline){
-                            setBankStep(76,'收到完整密文，正在独立 Worker 中解密并保存加密离线副本…');
-                            summary=await worker.load(response);
-                            offlineStatus=await worker.getOfflineStatus();
-                            bankMetadata=response.bank;
-                        }
+                        const {summary,bankMetadata,offlineLeaseExpiresAt,offlineStatus,usedOffline}=await loadPrivateBankOfflineFirst({
+                            worker,userId:currentUser?.id,bankId:subject.bankId,expectedVersion:subject.version,
+                            getOnlineSession:(bankId,session)=>api.getPrivateBankSession(bankId,session),
+                            isCurrent:()=>!cancelled&&selectedSubjectRef.current===selectedSubject&&String(api.getCurrentUser()?.id||'')===String(currentUser?.id||''),
+                            onOfflineMiss:()=>setBankStep(32,'本机离线授权不可用，正在联网获取题库…'),
+                            onOnlineCiphertext:()=>setBankStep(76,'收到完整密文，正在独立 Worker 中解密并保存加密离线副本…')
+                        });
                         if(!summary?.questionCount)throw new Error('题库内容为空');
                         if(cancelled){worker.dispose();return;}
                         const previous=privateBankWorkerRef.current;
                         privateBankWorkerRef.current=worker;setPrivateBankProvider(worker);setPrivateBankSummary(summary);
                         if(previous&&previous!==worker)previous.dispose();
-                        addPrivateSubject({...bankMetadata,lectures:summary.chapters.map(ch=>({id:ch.id,name:ch.name}))});
+                        if(!usedOffline)addPrivateSubject({...bankMetadata,lectures:summary.chapters.map(ch=>({id:ch.id,name:ch.name}))});
                         setAllQuestionBank({});setBankStatus('ready');
                         setPrivateBankAccessMode(usedOffline
                             ?{mode:'offline',offlineReady:true,expiresAt:offlineLeaseExpiresAt,checking:true}
@@ -2054,9 +2023,9 @@ function App({active=true}) {
                             :'私有题库已就绪（完整明文仅驻留独立 Worker）');
                         setBankPercent(100);setBankProgressIndeterminate(false);
 
-                        // 离线副本先进入题库，再以轻量请求静默续期；网络失败不影响当前练习。
+                        // UI 已 ready；在线续期仅使用轻量接口，绝不阻塞首次进入题库。
                         if(usedOffline){
-                            const isCurrentWorker=()=>!cancelled&&selectedSubjectRef.current===selectedSubject&&privateBankWorkerRef.current===worker;
+                            const isCurrentWorker=()=>!cancelled&&selectedSubjectRef.current===selectedSubject&&privateBankWorkerRef.current===worker&&String(api.getCurrentUser()?.id||'')===String(currentUser?.id||'');
                             void (async()=>{
                                 try{
                                     const device=await worker.getOfflineDeviceInfo(currentUser?.id);
@@ -3302,31 +3271,11 @@ function App({active=true}) {
         const promise=(async()=>{
             const worker=createPrivateBankWorker(bankId);
             try{
-                const session=await worker.createReadSession(userId);
-                let summary=null,bankMetadata=null;
-                try{
-                    const response=await api.getPrivateBankSession(bankId,{
-                        sessionId:session.sessionId,
-                        clientPublicKey:session.clientPublicKey,
-                        ...(session.deviceId?{deviceId:session.deviceId}:{})
-                    });
-                    if(!response){
-                        const authError=new Error('登录状态已失效，请联网重新登录后再查看综合易错榜');
-                        authError.status=401;
-                        throw authError;
-                    }
-                    summary=await worker.load(response);
-                    bankMetadata=response.bank;
-                }catch(error){
-                    if(Number(error?.status)===404){
-                        await worker.clearOffline(userId).catch(()=>{});
-                        throw error;
-                    }
-                    if(!canFallbackToPrivateBankOffline(error))throw error;
-                    const offline=await worker.loadOffline(userId);
-                    summary=offline.summary;
-                    bankMetadata=offline.bank;
-                }
+                const {summary,bankMetadata,usedOffline}=await loadPrivateBankOfflineFirst({
+                    worker,userId,bankId,expectedVersion,
+                    getOnlineSession:(id,session)=>api.getPrivateBankSession(id,session),
+                    isCurrent:()=>String(api.getCurrentUser()?.id||'')===String(uid)
+                });
                 if(!summary?.questionCount||!Array.isArray(summary.questions))throw new Error('无法取得私有题库的安全题目索引');
                 const sourceQuestions=await loadSharedXigaiRankingQuestions();
                 const matches=await worker.matchQuestions(sourceQuestions);
@@ -3346,7 +3295,7 @@ function App({active=true}) {
                 sharedRankingMatchesRef.current[matchKey]=matches;
                 const mapping={uid:String(uid),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs};
                 if(String(api.getCurrentUser()?.id||'')===String(uid))setSharedXigaiProgressMap(mapping);
-                if(String(api.getCurrentUser()?.id||'')===String(uid)&&bankMetadata?.bankId)addPrivateSubject({...bankMetadata,lectures:(summary.chapters||[]).map(ch=>({id:ch.id,name:ch.name}))});
+                if(!usedOffline&&String(api.getCurrentUser()?.id||'')===String(uid)&&bankMetadata?.bankId)addPrivateSubject({...bankMetadata,lectures:(summary.chapters||[]).map(ch=>({id:ch.id,name:ch.name}))});
                 return mapping;
             }finally{
                 worker.dispose();

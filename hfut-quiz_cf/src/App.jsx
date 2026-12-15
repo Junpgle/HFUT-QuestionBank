@@ -3345,8 +3345,8 @@ function App({active=true}) {
                 const matchKey=bankId+':'+version+':'+BANK_CACHE_VERSION;
                 sharedRankingMatchesRef.current[matchKey]=matches;
                 const mapping={uid:String(uid),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs};
-                setSharedXigaiProgressMap(mapping);
-                if(bankMetadata?.bankId)addPrivateSubject({...bankMetadata,lectures:(summary.chapters||[]).map(ch=>({id:ch.id,name:ch.name}))});
+                if(String(api.getCurrentUser()?.id||'')===String(uid))setSharedXigaiProgressMap(mapping);
+                if(String(api.getCurrentUser()?.id||'')===String(uid)&&bankMetadata?.bankId)addPrivateSubject({...bankMetadata,lectures:(summary.chapters||[]).map(ch=>({id:ch.id,name:ch.name}))});
                 return mapping;
             }finally{
                 worker.dispose();
@@ -3359,6 +3359,16 @@ function App({active=true}) {
             if(sharedXigaiMappingBuildRef.current?.promise===promise)sharedXigaiMappingBuildRef.current=null;
         }
     };
+
+    // 进入免费习概题库时后台补齐同题映射，让首页/换库触发的本地进度合并不依赖先打开付费题库。
+    useEffect(()=>{
+        if(!currentUser?.id||selectedSubject!==SHARED_XIGAI_SOURCE_SUBJECT_ID||!privateSubjectsLoaded)return;
+        const metadata=privateSubjects.find(subject=>subject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID);
+        if(!metadata)return;
+        ensureSharedXigaiProgressMapping(metadata,String(currentUser.id)).catch(error=>{
+            console.warn('进入免费习概题库时无法预先建立付费版同题映射，仍可继续正常刷题:',error);
+        });
+    },[currentUser?.id,selectedSubject,privateSubjects,privateSubjectsLoaded]);
 
     // ✅ 改动：加载排行榜 (仅官方题库可用，带 30 分钟本地持久化缓存)
     const rankingCacheRef = useRef({});

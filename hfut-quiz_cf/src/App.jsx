@@ -1693,6 +1693,8 @@ function App({active=true}) {
     },[currentUser?.id,selectedSubject,bankStatus,activePrivateBankSummary,activePrivateBankProvider]);
 
     // Merge ordinary question progress in both directions after cloud hydration.
+    // A home/bank switch is also a reconciliation boundary: apply the cached local mapping
+    // even when no progress state changed while the user was on the previous screen.
     useEffect(()=>{
         const mapping=sharedXigaiProgressMap,uid=String(currentUser?.id||'');
         if(!hydrated||!journalReady||!uid||activeTrialSubject||!mapping||mapping.uid!==uid||mapping.bankId!==SHARED_XIGAI_PRIVATE_BANK_ID||!mapping.pairs.length)return;
@@ -1706,7 +1708,7 @@ function App({active=true}) {
         if(!sameProgressSet(wrongIds,merged.wrongIds))setWrongIds(merged.wrongIds);
         if(!sameProgressSet(favoriteIds,merged.favoriteIds))setFavoriteIds(merged.favoriteIds);
         if(!sameProgressRecord(correctStreaks,merged.correctStreaks))setCorrectStreaks(merged.correctStreaks);
-    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,sharedXigaiProgressMap,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,syncStatus]);
+    },[currentUser?.id,currentUser?.privacy?.cloudSync,privateSubjects,hydrated,journalReady,activeTrialSubject,selectedSubject,sharedXigaiProgressMap,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,syncStatus]);
 
     // Smart-learning FSRS intro/rating events are mirrored by matched question ID only.
     useEffect(()=>{

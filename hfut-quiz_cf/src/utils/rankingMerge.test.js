@@ -23,9 +23,9 @@ test('将智慧马院与付费题库的同题统计合并后统一排序', () =>
       {id:'HGD-XIGAI-Q3'}
     ],
     matches: [
-      {status:'matched', previousId:'PRV-bank-Q1'},
-      {status:'matched', previousId:'PRV-bank-Q2'},
-      {status:'ambiguous', previousId:null}
+      {status:'matched', previousId:'PRV-bank-Q1', answerChanged:false},
+      {status:'matched', previousId:'PRV-bank-Q2', answerChanged:false},
+      {status:'ambiguous', previousId:null, answerChanged:false}
     ],
     questionReferences,
     limit:50
@@ -43,6 +43,43 @@ test('将智慧马院与付费题库的同题统计合并后统一排序', () =>
   assert.equal('userCount' in rows[0], false);
 });
 
+test('不把答案已修订的题目历史统计并入当前题目', () => {
+  const rows = mergePrivateAndSharedRanking({
+    privateRows: [{questionId:'PRV-bank-Q1', errorCount:2, totalAttempts:5}],
+    sharedRows: [{questionId:'HGD-XIGAI-Q1', errorCount:9, totalAttempts:10}],
+    sourceQuestions: [{id:'HGD-XIGAI-Q1'}],
+    matches: [{status:'matched', previousId:'PRV-bank-Q1', answerChanged:true}],
+    questionReferences: new Map([
+      ['PRV-bank-Q1', {id:'PRV-bank-Q1', category:'第一章'}]
+    ])
+  });
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].errorCount, 2);
+  assert.equal(rows[0].totalAttempts, 5);
+});
+
+test('同一来源题或目标题出现多重映射时，不合并歧义统计', () => {
+  const references = new Map([
+    ['PRV-bank-Q1', {id:'PRV-bank-Q1', category:'第一章'}],
+    ['PRV-bank-Q2', {id:'PRV-bank-Q2', category:'第二章'}]
+  ]);
+  const rows = mergePrivateAndSharedRanking({
+    sharedRows: [
+      {questionId:'HGD-XIGAI-Q1', errorCount:8, totalAttempts:10},
+      {questionId:'HGD-XIGAI-Q2', errorCount:6, totalAttempts:10}
+    ],
+    sourceQuestions: [{id:'HGD-XIGAI-Q1'}, {id:'HGD-XIGAI-Q2'}],
+    matches: [
+      {status:'matched', previousId:'PRV-bank-Q1', answerChanged:false},
+      {status:'matched', previousId:'PRV-bank-Q1', answerChanged:false}
+    ],
+    questionReferences: references
+  });
+
+  assert.equal(rows.length, 0);
+});
+
 test('只合并无歧义且能映射到付费题库现存题目的来源统计', () => {
   const rows = mergePrivateAndSharedRanking({
     sharedRows: [
@@ -51,8 +88,8 @@ test('只合并无歧义且能映射到付费题库现存题目的来源统计',
     ],
     sourceQuestions: [{id:'HGD-XIGAI-Q1'}, {id:'HGD-XIGAI-Q2'}],
     matches: [
-      {status:'matched', previousId:'PRV-bank-Q1'},
-      {status:'new', previousId:null}
+      {status:'matched', previousId:'PRV-bank-Q1', answerChanged:false},
+      {status:'new', previousId:null, answerChanged:false}
     ],
     questionReferences: new Map([
       ['PRV-bank-Q1', {id:'PRV-bank-Q1', category:'第一章'}]

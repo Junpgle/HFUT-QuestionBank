@@ -103,7 +103,7 @@ test('Smart Academy banks preserve source IDs, chapters, question types and answ
      assert.ok(Array.isArray(q.memoryKeywords));
    }
  }
- assert.equal(count,2931);
+ assert.equal(count,SMART_ACADEMY_BANKS.reduce((total,course)=>total+course.questionCount,0));
 });
 
 

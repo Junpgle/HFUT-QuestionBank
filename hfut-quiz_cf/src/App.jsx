@@ -105,7 +105,7 @@ import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId,activeHanziId,hanziHistoryRevision} from './utils/hanziRevision.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
-import {mergePrivateAndSharedRanking} from './utils/rankingMerge.js';
+import {mergePrivateAndSharedRanking,mergeSharedAndPrivateRanking} from './utils/rankingMerge.js';
 import {
     getCachedThread,
     setCachedThread,
@@ -3361,48 +3361,100 @@ function App({active=true}) {
             }
             return;
         }
+        const sharedBankMeta=subjectId===SHARED_XIGAI_SOURCE_SUBJECT_ID&&currentUser?.id
+            ?privateSubjects.find(subject=>subject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID)
+            :null;
+        let sharedMapping=null;
+        if(sharedBankMeta){
+            const uid=String(currentUser.id);
+            const validMapping=value=>value&&String(value.uid||uid)===uid
+                &&String(value.bankId||SHARED_XIGAI_PRIVATE_BANK_ID)===SHARED_XIGAI_PRIVATE_BANK_ID
+                &&Number(value.version)===Number(sharedBankMeta.version)
+                &&Number(value.sourceRevision)===Number(BANK_CACHE_VERSION)
+                &&Array.isArray(value.pairs);
+            if(validMapping(sharedXigaiProgressMap))sharedMapping=sharedXigaiProgressMap;
+            else{
+                try{
+                    const stored=await localforage.getItem('qbank_xigai_progress_map_v1:'+uid+':'+SHARED_XIGAI_PRIVATE_BANK_ID);
+                    if(validMapping(stored))sharedMapping={...stored,uid,bankId:SHARED_XIGAI_PRIVATE_BANK_ID};
+                }catch{}
+            }
+        }
+        const rankingCacheKey=sharedBankMeta
+            ?subjectId+':shared:'+String(currentUser?.id||'')+':'+Number(sharedBankMeta.version||1)+':'+(sharedMapping?'mapped':'unmapped')
+            :subjectId;
         if (!force) {
-            const memCached = rankingCacheRef.current[subjectId];
+            const memCached = rankingCacheRef.current[rankingCacheKey];
             if (memCached && Date.now() - memCached.ts < RANKING_CACHE_TTL) {
                 setWrongQuestionRanking(memCached.data);
                 setRankingLoading(false);
                 setRankingError('');
                 return;
             }
-            try {
-                const raw = localStorage.getItem(`app_ranking_cache_${subjectId}`);
-                if (raw) {
-                    const diskCached = JSON.parse(raw);
-                    if (diskCached && Date.now() - diskCached.ts < RANKING_CACHE_TTL && Array.isArray(diskCached.data)) {
-                        rankingCacheRef.current[subjectId] = diskCached;
-                        setWrongQuestionRanking(diskCached.data);
-                        setRankingLoading(false);
-                        setRankingError('');
-                        return;
+            // A unified ranking contains private-bank aggregate data; never persist it
+            // in the account-agnostic localStorage cache.
+            if(!sharedBankMeta){
+                try {
+                    const raw = localStorage.getItem(`app_ranking_cache_${subjectId}`);
+                    if (raw) {
+                        const diskCached = JSON.parse(raw);
+                        if (diskCached && Date.now() - diskCached.ts < RANKING_CACHE_TTL && Array.isArray(diskCached.data)) {
+                            rankingCacheRef.current[rankingCacheKey] = diskCached;
+                            setWrongQuestionRanking(diskCached.data);
+                            setRankingLoading(false);
+                            setRankingError('');
+                            return;
+                        }
                     }
+                } catch {
+                    // 忽略本地排行榜缓存解析异常
                 }
-            } catch {
-                // 忽略本地排行榜缓存解析异常
             }
         }
         setWrongQuestionRanking([]);
         setRankingLoading(true);
         setRankingError('');
         try {
-            const result = await api.getWrongQuestionRanking(LEADERBOARD_LIMIT, subjectId, force);
+            const fetchLimit=sharedBankMeta&&sharedMapping?SHARED_XIGAI_SOURCE_LIMIT:LEADERBOARD_LIMIT;
+            const result = await api.getWrongQuestionRanking(fetchLimit, subjectId, force);
             if (result && Array.isArray(result.ranking)) {
-                const parsedRanking = result.ranking
+                let parsedRanking = result.ranking
                     .filter(item => item && getQuestionSubjectId(item.questionId) === subjectId)
                     .map(item => ({
                         ...item,
                         questionId: item.questionId
                     }));
+                if(sharedBankMeta&&sharedMapping?.pairs?.length){
+                    try{
+                        const [privateResult,sourceQuestions]=await Promise.all([
+                            api.getPrivateBankRanking(SHARED_XIGAI_PRIVATE_BANK_ID,SHARED_XIGAI_SOURCE_LIMIT),
+                            loadSharedXigaiRankingQuestions()
+                        ]);
+                        if(selectedSubjectRef.current!==subjectId)return;
+                        parsedRanking=mergeSharedAndPrivateRanking({
+                            sharedRows:parsedRanking,
+                            privateRows:Array.isArray(privateResult?.ranking)?privateResult.ranking:[],
+                            sourceQuestions,
+                            pairs:sharedMapping.pairs,
+                            limit:LEADERBOARD_LIMIT
+                        });
+                    }catch(sharedError){
+                        // 付费统计不可用时仍保留免费版榜单，不阻塞用户查看。
+                        console.warn('习概付费版共享易错数据合并失败，暂时保留免费版统计:',sharedError);
+                        parsedRanking=parsedRanking.slice(0,LEADERBOARD_LIMIT);
+                    }
+                }else{
+                    parsedRanking=parsedRanking.slice(0,LEADERBOARD_LIMIT);
+                }
+                if(selectedSubjectRef.current!==subjectId)return;
                 const cacheEntry = { ts: Date.now(), data: parsedRanking };
-                rankingCacheRef.current[subjectId] = cacheEntry;
-                try {
-                    localStorage.setItem(`app_ranking_cache_${subjectId}`, JSON.stringify(cacheEntry));
-                } catch {
-                    // 忽略 localStorage 异常
+                rankingCacheRef.current[rankingCacheKey] = cacheEntry;
+                if(!sharedBankMeta){
+                    try {
+                        localStorage.setItem(`app_ranking_cache_${subjectId}`, JSON.stringify(cacheEntry));
+                    } catch {
+                        // 忽略 localStorage 异常
+                    }
                 }
                 setWrongQuestionRanking(parsedRanking);
             }
@@ -3410,7 +3462,7 @@ function App({active=true}) {
             console.error('加载错题排行榜失败:', e);
             setRankingError(e.message||'全站易错榜暂不可用');
         }finally{
-            setRankingLoading(false);
+            if(selectedSubjectRef.current===subjectId)setRankingLoading(false);
         }
     };
     const openRankingQuestion = async (rankItem) => {

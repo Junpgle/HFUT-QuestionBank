@@ -3341,7 +3341,7 @@ function App({active=true}) {
                     privateNonMasteryIds:summary.nonMasteryIds||[]
                 });
                 const record={version,sourceRevision:BANK_CACHE_VERSION,pairs};
-                await localforage.setItem(storageKey,record);
+                try{await localforage.setItem(storageKey,record);}catch(error){console.warn('习概同题映射无法持久化，本次榜单仍使用内存映射:',error);}
                 const matchKey=bankId+':'+version+':'+BANK_CACHE_VERSION;
                 sharedRankingMatchesRef.current[matchKey]=matches;
                 const mapping={uid:String(uid),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs};
@@ -5158,7 +5158,7 @@ function App({active=true}) {
                                 </button>
                             )}
                             {!currentSubject?.isCustom && !currentSubject?.privateBank && (
-                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>

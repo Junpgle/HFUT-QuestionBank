@@ -3418,6 +3418,7 @@ function App({active=true}) {
             const fetchLimit=sharedBankMeta&&sharedMapping?SHARED_XIGAI_SOURCE_LIMIT:LEADERBOARD_LIMIT;
             const result = await api.getWrongQuestionRanking(fetchLimit, subjectId, force);
             if (result && Array.isArray(result.ranking)) {
+                let sharedMergeFailed=false;
                 let parsedRanking = result.ranking
                     .filter(item => item && getQuestionSubjectId(item.questionId) === subjectId)
                     .map(item => ({
@@ -3439,7 +3440,8 @@ function App({active=true}) {
                             limit:LEADERBOARD_LIMIT
                         });
                     }catch(sharedError){
-                        // 付费统计不可用时仍保留免费版榜单，不阻塞用户查看。
+                        // 付费统计不可用时仍保留免费版榜单，不阻塞用户查看；本次不缓存回退结果。
+                        sharedMergeFailed=true;
                         console.warn('习概付费版共享易错数据合并失败，暂时保留免费版统计:',sharedError);
                         parsedRanking=parsedRanking.slice(0,LEADERBOARD_LIMIT);
                     }
@@ -3448,7 +3450,7 @@ function App({active=true}) {
                 }
                 if(selectedSubjectRef.current!==subjectId)return;
                 const cacheEntry = { ts: Date.now(), data: parsedRanking };
-                rankingCacheRef.current[rankingCacheKey] = cacheEntry;
+                if(!sharedMergeFailed)rankingCacheRef.current[rankingCacheKey] = cacheEntry;
                 if(!sharedBankMeta){
                     try {
                         localStorage.setItem(`app_ranking_cache_${subjectId}`, JSON.stringify(cacheEntry));

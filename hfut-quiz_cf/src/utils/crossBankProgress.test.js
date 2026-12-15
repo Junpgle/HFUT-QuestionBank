@@ -2,12 +2,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   mergeMatchedQuestionProgress,
+  buildMatchedQuestionProgressPairs,
   mirrorMatchedLearningEvents,
   mirroredLearningEventId,
   isMirroredLearningEventId
 } from './crossBankProgress.js';
 
 const pair={publicId:'HGD-XIGAI-Q1',privateId:'PRV-bank-Q1',publicMasteryEligible:true,privateMasteryEligible:true};
+
+test('只建立答案未变且双向唯一的习概题目映射',()=>{
+  const sourceQuestions=[
+    {id:'HGD-XIGAI-Q1'},
+    {id:'HGD-XIGAI-Q2',masteryEligible:false},
+    {id:'HGD-XIGAI-Q3'},
+    {id:'HGD-XIGAI-Q4'}
+  ];
+  const matches=[
+    {status:'matched',previousId:'PRV-bank-Q1',answerChanged:false},
+    {status:'matched',previousId:'PRV-bank-Q2',answerChanged:false},
+    {status:'matched',previousId:'PRV-bank-Q3',answerChanged:true},
+    {status:'matched',previousId:'PRV-bank-Q1',answerChanged:false}
+  ];
+  const pairs=buildMatchedQuestionProgressPairs({
+    sourceQuestions,
+    matches,
+    privateQuestions:[
+      {id:'PRV-bank-Q1'},
+      {id:'PRV-bank-Q2'},
+      {id:'PRV-bank-Q3'}
+    ],
+    bankId:'bank',
+    privateNonMasteryIds:['PRV-bank-Q2']
+  });
+  assert.deepEqual(pairs,[
+    {
+      publicId:'HGD-XIGAI-Q2',
+      privateId:'PRV-bank-Q2',
+      publicMasteryEligible:false,
+      privateMasteryEligible:false
+    }
+  ]);
+});
 
 test('仅对唯一匹配题同步刷题、背诵、掌握、错题、收藏和连续答对',()=>{
   const result=mergeMatchedQuestionProgress({

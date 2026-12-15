@@ -82,6 +82,7 @@ export const BrowseCard=memo(function BrowseCard({row,groupLabel,showAnswers,sho
     <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
       <span className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-200">第 {number} 题</span>
       <span className={'rounded-md px-2 py-1 font-bold '+getQuestionTypeBadgeClass(q.type)}>{getQuestionTypeLabel(q.type)}题</span>
+      {q.isNew===true&&<span data-new-question-badge className="rounded-md border border-blue-100 bg-blue-50 px-2 py-1 font-bold text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">新增</span>}
       <span className="min-w-0 flex-1 break-words text-slate-400 dark:text-slate-500">{q.category}</span>
       {q.masteryEligible===false&&<span className="rounded-md bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">答案有争议</span>}
       <button type="button" onClick={()=>onToggleFavorite(q.id)} aria-pressed={favorite} aria-label={favorite?'取消收藏':'收藏此题'} className={iconButton+' ml-auto '+(favorite?'!text-amber-500':'hover:!text-amber-500')}><Bookmark size={19} fill={favorite?'currentColor':'none'}/></button>

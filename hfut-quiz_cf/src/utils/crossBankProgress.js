@@ -68,6 +68,52 @@ export function mergeMatchedQuestionProgress(progress={},pairs=[]){
   return {brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks};
 }
 
+/**
+ * Build a one-to-one map for the shared Xigai public/private question banks.
+ * Only unchanged-answer matches are eligible; private question text stays in
+ * the Worker and this helper receives lightweight ID/metadata summaries only.
+ */
+export function buildMatchedQuestionProgressPairs({
+  sourceQuestions=[],
+  matches=[],
+  privateQuestions=[],
+  bankId,
+  publicIdPrefix='HGD-XIGAI-Q',
+  publicNonMasteryIds=[],
+  privateNonMasteryIds=[]
+}={}){
+  const id=String(bankId||'');
+  if(!id||!Array.isArray(sourceQuestions)||!Array.isArray(matches))return [];
+  const references=privateQuestions instanceof Map
+    ?privateQuestions
+    :new Map((Array.isArray(privateQuestions)?privateQuestions:[]).filter(question=>question?.id).map(question=>[question.id,question]));
+  const publicExcluded=publicNonMasteryIds instanceof Set?publicNonMasteryIds:new Set(publicNonMasteryIds||[]);
+  const privateExcluded=privateNonMasteryIds instanceof Set?privateNonMasteryIds:new Set(privateNonMasteryIds||[]);
+  const privatePrefix='PRV-'+id+'-Q';
+  const candidates=[];
+  for(let index=0;index<sourceQuestions.length;index++){
+    const source=sourceQuestions[index],match=matches[index];
+    const publicId=String(source?.id||''),privateId=String(match?.previousId||'');
+    const publicNumber=publicId.startsWith(publicIdPrefix)?publicId.slice(publicIdPrefix.length):'';
+    const privateNumber=privateId.startsWith(privatePrefix)?privateId.slice(privatePrefix.length):'';
+    if(!/^[1-9][0-9]*$/.test(publicNumber)||!/^[1-9][0-9]*$/.test(privateNumber)||match?.status!=='matched'||match.answerChanged!==false)continue;
+    const privateQuestion=references.get(privateId);
+    if(!privateQuestion)continue;
+    candidates.push({
+      publicId,
+      privateId,
+      publicMasteryEligible:source.masteryEligible!==false&&!publicExcluded.has(publicId),
+      privateMasteryEligible:privateQuestion.masteryEligible!==false&&!privateExcluded.has(privateId)
+    });
+  }
+  const publicCounts=new Map(),privateCounts=new Map();
+  for(const pair of candidates){
+    publicCounts.set(pair.publicId,(publicCounts.get(pair.publicId)||0)+1);
+    privateCounts.set(pair.privateId,(privateCounts.get(pair.privateId)||0)+1);
+  }
+  return candidates.filter(pair=>publicCounts.get(pair.publicId)===1&&privateCounts.get(pair.privateId)===1);
+}
+
 function subjectMask(subject){
   const text=String(subject||'');
   const seeds=[0x811c9dc5,0x9e3779b9,0x85ebca6b,0xc2b2ae35];

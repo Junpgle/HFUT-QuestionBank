@@ -28,6 +28,28 @@ test('仅对唯一匹配题同步刷题、背诵、掌握、错题、收藏和�
   assert.equal(result.correctStreaks[pair.privateId],3);
 });
 
+test('只刷过但未答对的题目也会双向计入已刷进度',()=>{
+  const fromPublic=mergeMatchedQuestionProgress({
+    brushedIds:new Set([pair.publicId]),
+    masteredIds:new Set(),
+    wrongIds:new Set(),
+    history:[]
+  },[pair]);
+  assert.equal(fromPublic.brushedIds.has(pair.publicId),true);
+  assert.equal(fromPublic.brushedIds.has(pair.privateId),true);
+  assert.equal(fromPublic.masteredIds.size,0);
+
+  const fromPrivate=mergeMatchedQuestionProgress({
+    brushedIds:new Set([pair.privateId]),
+    masteredIds:new Set(),
+    wrongIds:new Set(),
+    history:[]
+  },[pair]);
+  assert.equal(fromPrivate.brushedIds.has(pair.publicId),true);
+  assert.equal(fromPrivate.brushedIds.has(pair.privateId),true);
+  assert.equal(fromPrivate.masteredIds.size,0);
+});
+
 test('最近一次答错优先于旧掌握状态，避免错误继承掌握度',()=>{
   const result=mergeMatchedQuestionProgress({
     masteredIds:new Set([pair.publicId]),

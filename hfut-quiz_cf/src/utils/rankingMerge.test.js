@@ -145,6 +145,21 @@ test('免费版榜单也合并已解锁付费版的同题统计，并保留免�
   assert.equal(rows[0].category, '第一章');
 });
 
+test('免费版榜单会显示只有付费版作答过的同题统计',()=>{
+  const rows=mergeSharedAndPrivateRanking({
+    sharedRows:[],
+    privateRows:[{questionId:'PRV-bank-Q1',errorCount:6,totalAttempts:9}],
+    sourceQuestions:[{id:'HGD-XIGAI-Q1',question:'题目一',category:'第一章'}],
+    pairs:[{publicId:'HGD-XIGAI-Q1',privateId:'PRV-bank-Q1'}],
+    limit:50
+  });
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].questionId,'HGD-XIGAI-Q1');
+  assert.equal(rows[0].errorCount,6);
+  assert.equal(rows[0].totalAttempts,9);
+  assert.equal(rows[0].errorRate,67);
+});
+
 test('免费版榜单不合并一对多或多对一的歧义映射', () => {
   const rows = mergeSharedAndPrivateRanking({
     privateRows: [{questionId:'PRV-bank-Q1', errorCount:9, totalAttempts:10}],

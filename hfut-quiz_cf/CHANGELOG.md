@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.12.0 (2026-12-15)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 文档更新
+* docs(qbank): 完善习概新增127题解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/268
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.11.1...v6.12.0
+
 ## 6.11.1 (2026-12-13)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

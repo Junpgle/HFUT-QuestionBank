@@ -16,7 +16,7 @@ import { isMyBank } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
 import mottos from './data/mottos.json';
 import { formatDate } from './utils/date';
-import { displayOnlineCount, displayMetricCount } from './utils/siteMetrics';
+import { displayMetricCount } from './utils/siteMetrics';
 import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { useStudyTimeSummary } from './utils/studyTime';
 import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
@@ -210,7 +210,7 @@ export const SubjectSelector = ({
     const [isEditingOrder, setIsEditingOrder] = useState(false);
     // 首页标题区的站点统计：宽屏为右侧 2×2 指标网格，窄屏自动换行显示在标题下方。
     const homeStats = [
-        {icon: User, label: '在线', value: displayOnlineCount(onlineCount ?? siteMetrics?.onlineCount), title: '最近3分钟有活动的登录账号（显示下限为1）'},
+        {icon: User, label: '今日在线', value: siteMetrics?.todayVisitors ?? null, title: '今天访问过网站的独立浏览器数量，按匿名标识去重（北京时间）'},
         {icon: Eye, label: '累计浏览量', value: siteMetrics?.totalPageViews ?? null, title: '自统计功能上线以来的页面浏览次数，含游客'},
         {icon: Users, label: '累计注册人数', value: siteMetrics?.registeredCount ?? null, title: '已完成邮箱验证的账号总数'},
     ];

@@ -33,6 +33,7 @@ export function QuizQuestionPanel({
   masterThreshold = 2,
   suppressAnswerFeedback = false,
   onOptionClick,
+  onToggleAll,
   onSubmit,
   onFillInputChange,
   onFillSubmit,
@@ -64,6 +65,7 @@ export function QuizQuestionPanel({
   const [dictDownloadState, setDictDownloadState] = useState('idle'); // 'idle' | 'downloading' | 'ready' | 'fallback'
   const hintCount = hintState.key === questionKey ? hintState.count : 0;
   const activeLookup = lookupState.key === questionKey ? lookupState : { key: questionKey, tokenIndex: null, result: null };
+  const allOptionsSelected = !!currentQ.options?.length && currentQ.options.every((_, i) => selectedIndices.includes(i));
   const isFillQuiz = isQuiz && currentQ.type === 'fill';
   const blanks = isFillQuiz ? parseFillAnswer(currentQ.options?.[0], currentQ.question) : [];
   const hintInfo = isFillQuiz ? getFillHint(blanks, hintCount) : { hints: [], revealedCount: 0, totalChars: 0, hasMore: false };
@@ -435,12 +437,19 @@ export function QuizQuestionPanel({
             })}
           </div>
           {isQuiz && !isAnswered && currentQ.type === 'multiple' && (
-            <div className="flex justify-end animate-enter pt-4">
+            <div className="flex justify-end gap-2 animate-enter pt-4">
+              {onToggleAll && !!currentQ.options.length && (
+                <button type="button" onClick={onToggleAll}
+                  className={buttonClasses('secondary', 'lg', 'flex-1 sm:flex-none whitespace-nowrap')}>
+                  {allOptionsSelected ? '取消全选' : '一键全选'}
+                </button>
+              )}
               <button
+                type="button"
                 data-quiz-action
                 aria-keyshortcuts="Enter"
                 onClick={() => onSubmit()}
-                className={buttonClasses(selectedIndices.length > 0 ? 'primary' : 'secondary', 'lg', 'w-full sm:w-auto min-w-36 shadow-pop')}
+                className={buttonClasses(selectedIndices.length > 0 ? 'primary' : 'secondary', 'lg', 'flex-1 sm:flex-none whitespace-nowrap sm:min-w-36 shadow-pop')}
               >
                 确认提交 <CheckSquare size={18} />
               </button>

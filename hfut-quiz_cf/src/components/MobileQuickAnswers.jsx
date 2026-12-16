@@ -1,8 +1,9 @@
 // A second way to activate the existing answer handlers, never a second answer state.
-export function MobileQuickAnswers({questionType,optionCount=0,selectedIndices=[],disabled=false,collapsed=false,onOptionClick,onSubmit}){
+export function MobileQuickAnswers({questionType,optionCount=0,selectedIndices=[],disabled=false,collapsed=false,onOptionClick,onToggleAll,onSubmit}){
   if(!['single','multiple','judgment'].includes(questionType)||!optionCount||!onOptionClick)return null;
   const multiple=questionType==='multiple';
   const locked=disabled||collapsed;
+  const allSelected=Array.from({length:optionCount},(_,i)=>i).every(i=>selectedIndices.includes(i));
   return <div className="md:hidden w-full min-w-0">
     <div data-testid="mobile-quick-answers" data-qbank-collapse={collapsed?'closed':'open'} aria-hidden={collapsed?true:undefined}>
       <div className="qbank-collapse-inner">
@@ -17,6 +18,8 @@ export function MobileQuickAnswers({questionType,optionCount=0,selectedIndices=[
           </button>;
         })}
       </div>
+      {multiple&&onToggleAll&&<button type="button" aria-label={allSelected?'快捷取消全选':'快捷全选'} disabled={locked} onClick={onToggleAll}
+        className="min-h-11 shrink-0 rounded-xl border border-slate-200 px-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200 disabled:opacity-40">{allSelected?'取消':'全选'}</button>}
       {multiple&&<button type="button" aria-label="快捷提交答案" disabled={locked||!selectedIndices.length||!onSubmit} onClick={()=>onSubmit()}
         className="min-h-11 shrink-0 rounded-xl bg-blue-600 px-3 text-xs font-bold text-white disabled:opacity-40">提交</button>}
         </div>

@@ -4040,6 +4040,11 @@ function App({active=true}) {
             submitAnswer([idx]);
         }
     };
+    const handleToggleAll = () => {
+        if (currentMode === 'memorize' || isAnswered || currentQuestion?.type !== 'multiple') return;
+        const indices = currentQuestion.options.map((_, i) => i);
+        setSelectedIndices(prev => indices.every(i => prev.includes(i)) ? [] : indices);
+    };
     const normalizeAnswerIndices = (value) => {
         if (Array.isArray(value)) {
             return value.map(v => Number(v)).filter(v => Number.isInteger(v) && v >= 0);
@@ -5300,6 +5305,7 @@ function App({active=true}) {
                                     correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
                                     masterThreshold={masterThreshold}
                                     onOptionClick={handleOptionClick}
+                                    onToggleAll={handleToggleAll}
                                     onSubmit={submitAnswer}
                                     onFillInputChange={(i, v) => setFillInputs(prev => {
                                         const n = [...prev];
@@ -5322,6 +5328,7 @@ function App({active=true}) {
                                     optionCount={currentQ.options?.length||0}
                                     selectedIndices={selectedIndices}
                                     onOptionClick={handleOptionClick}
+                                    onToggleAll={handleToggleAll}
                                     onSubmit={submitAnswer}
                                 />
                             </div>

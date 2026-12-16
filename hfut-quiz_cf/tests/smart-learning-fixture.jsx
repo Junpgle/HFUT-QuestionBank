@@ -81,6 +81,7 @@ function WideQuizFixture(){
   const next=()=>go(Math.min(bank[1].length-1,index+1));
   const mobileQ=bank[1][index];
   const chooseMobile=i=>{if(!isQuiz||mobileAnswered)return;if(mobileQ.type==='multiple')setSelection(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);else{setSelection([i]);setMobileAnswered(true);}};
+  const toggleAllMobile=()=>{if(!isQuiz||mobileAnswered||mobileQ.type!=='multiple')return;const indices=mobileQ.options.map((_,i)=>i);setSelection(prev=>indices.every(i=>prev.includes(i))?[]:indices);};
   const submitMobile=()=>{if(selection.length)setMobileAnswered(true);};
   if(mobileLayout)return <div data-wide-study="quiz" className="h-screen flex flex-col md:flex-row">
     <QuizSidebar questions={bank[1]} currentIndex={index} answerResults={{}} currentMode={isQuiz?'quiz':'memorize'} isQuiz={isQuiz} onExit={()=>{}} onChangeQuestion={go}/>
@@ -89,8 +90,8 @@ function WideQuizFixture(){
       <div ref={scrollRef} data-testid="quiz-question-scroll" className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 lg:p-12 flex items-start justify-center">
         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
           <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-            <QuizQuestionPanel currentQ={mobileQ} motionIndex={index} isQuiz={isQuiz} isAnswered={mobileAnswered} selectedIndices={selection} onOptionClick={chooseMobile} onSubmit={submitMobile}/>
-            <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next} mobileFooter={mobileFooter} questionType={mobileQ.type} optionCount={mobileQ.options?.length||0} selectedIndices={selection} isAnswered={mobileAnswered} onOptionClick={chooseMobile} onSubmit={submitMobile}/>
+            <QuizQuestionPanel currentQ={mobileQ} motionIndex={index} isQuiz={isQuiz} isAnswered={mobileAnswered} selectedIndices={selection} onOptionClick={chooseMobile} onToggleAll={toggleAllMobile} onSubmit={submitMobile}/>
+            <QuizNavControls currentIndex={index} total={bank[1].length} isQuiz={isQuiz} onPrev={()=>go(Math.max(0,index-1))} onNext={next} onMemorizeNext={next} mobileFooter={mobileFooter} questionType={mobileQ.type} optionCount={mobileQ.options?.length||0} selectedIndices={selection} isAnswered={mobileAnswered} onOptionClick={chooseMobile} onToggleAll={toggleAllMobile} onSubmit={submitMobile}/>
           </div>
           {longPanel&&<div style={{height:1600}} data-testid="long-question-tail"/>}
         </div>

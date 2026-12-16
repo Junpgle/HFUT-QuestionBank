@@ -1409,6 +1409,11 @@ test('mobile quick answer card shares shuffled learning options, multi selection
   await expect(quick).toHaveAttribute('data-qbank-collapse','open');
   const submit=quick.getByRole('button',{name:'快捷提交答案'});
   await expect(submit).toBeDisabled();
+  await button(page,'一键全选').click();
+  await expect(quick.getByRole('button',{pressed:true})).toHaveCount(3);
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="selected"]')).toHaveCount(3);
+  await quick.getByRole('button',{name:'快捷取消全选'}).click();
+  await expect(submit).toBeDisabled();
   await choose('正确选项丙');
   await expect(quick).toHaveAttribute('data-qbank-collapse','open');
   await expect(page.getByRole('button',{name:/正确选项丙/})).toHaveAttribute('aria-pressed','true');
@@ -1435,6 +1440,11 @@ test('ordinary mobile quiz quick card synchronizes choices and is hidden in memo
   await button(page,'下一题').click();
   await expect(page.getByRole('heading',{name:'测试多选：第二题'})).toBeVisible();
   await expect(quick).toHaveAttribute('data-qbank-collapse','open');
+  await quick.getByRole('button',{name:'快捷选择 A',exact:true}).click();
+  await quick.getByRole('button',{name:'快捷全选'}).click();
+  await expect(page.locator('[data-quiz-option][data-qbank-option-result="selected"]')).toHaveCount(3);
+  await button(page,'取消全选').click();
+  await expect(quick.getByRole('button',{pressed:true})).toHaveCount(0);
   await quick.getByRole('button',{name:'快捷选择 A',exact:true}).click();
   await expect(quick).toHaveAttribute('data-qbank-collapse','open');
   await page.getByRole('button',{name:/正确选项丁/}).click();

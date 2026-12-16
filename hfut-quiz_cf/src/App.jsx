@@ -5062,13 +5062,13 @@ function App({active=true}) {
                             )}
 
                             {currentSubject?.privateBank && !activeTrialSubject && (
-                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                <button type="button" disabled={bankStatus!=='ready'||!activePrivateBankProvider||!activePrivateBankSummary} onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
                                         <span className="block min-w-0">
                                             <span className="block text-[15px] font-bold leading-6">{currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'习概综合易错榜':'题库内部易错榜'}</span>
-                                            <span className="block text-[13px] text-orange-50/90">{currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'含智慧马院免费版同题统计':'查看本题库授权用户的匿名易错统计'}</span>
+                                            <span className="block text-[13px] text-orange-50/90">{bankStatus!=='ready'?'等待题库加载完成':currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'含智慧马院免费版同题统计':'查看本题库授权用户的匿名易错统计'}</span>
                                         </span>
                                     </span>
                                     <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>

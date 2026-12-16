@@ -36,6 +36,7 @@ export function createPrivateBankWorker(bankId){
     getSummary:()=>call('summary'),
     matchTrialFingerprints:fingerprints=>call('matchTrialFingerprints',{fingerprints}),
     matchQuestionIds:questions=>call('matchQuestionIds',{questions}),
+    matchSharedQuestions:questions=>call('matchSharedQuestions',{questions}),
     matchQuestions:questions=>call('matchQuestions',{questions}),
     getQuestion:questionId=>call('getQuestion',{questionId}),
     similarGroups:()=>call('similarGroups'),

@@ -1,3 +1,11 @@
+import {needsInitialProgressRead} from './progressSync.js';
+
+// 与进度日志的首次拉取条件一致。已有本地记录时无需等待空日志恢复。
+export function canSyncMatchedProgress(journal,uid,cloudSync,initialUid,online=globalThis.navigator?.onLine!==false){
+  if(!uid||String(journal?.userId)!==String(uid))return false;
+  return !cloudSync||!online||!needsInitialProgressRead(journal.view,initialUid===String(uid));
+}
+
 const asSet=value=>value instanceof Set?new Set(value):new Set(Array.isArray(value)?value:[]);
 const sameSet=(a,b)=>a.size===b.size&&[...a].every(value=>b.has(value));
 const count=value=>Math.max(0,Math.floor(Number(value)||0));
@@ -174,4 +182,48 @@ export function sameProgressRecord(a={},b={}){
   const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
   for(const key of keys)if(count(a?.[key])!==count(b?.[key]))return false;
   return true;
+}
+
+// 仅用于习概跨库比对，不改变私有题库更新时的 ID 继承规则。
+export function matchSharedQuestions(privateQuestions,publicQuestions){
+  const clean=value=>String(value??'').normalize('NFKC').replace(/\s+/gu,'').replace(/[。.]$/u,'');
+  function key(q){
+    const stem=clean(q.question),options=(q.options||[]).map(clean);
+    if(!stem||!options.length||options.some(x=>!x)||!Array.isArray(q.rawAnswer)||!q.rawAnswer.length)return null;
+    const answers=q.rawAnswer.map(i=>options[i]);
+    if(answers.some(x=>!x))return null;
+    return JSON.stringify([q.type,stem,options.sort(),answers.sort()]);
+  }
+  const unique=questions=>{
+    const map=new Map();
+    for(const q of questions){
+      const k=key(q);
+      if(k)map.set(k,map.has(k)?null:q.id);
+    }
+    return map;
+  };
+  const paid=unique(privateQuestions),free=unique(publicQuestions);
+  return publicQuestions.map(q=>{
+    const k=key(q),previousId=free.get(k)&&paid.get(k);
+    return previousId?{previousId,status:'matched',answerChanged:false}:{previousId:null,status:'unmatched'};
+  });
+}
+
+// 仅投影浏览统计。原日志、匿名上报和全站统计仍只记录一次作答。
+export function subjectAttemptHistory(history,ids,pairs=[]){
+  const peers=new Map();
+  for(const {publicId,privateId} of pairs){
+    if(ids.has(publicId))peers.set(privateId,publicId);
+    if(ids.has(privateId))peers.set(publicId,privateId);
+  }
+  const result=[];
+  for(const h of history){
+    if(!h?.questionId)continue;
+    if(ids.has(h.questionId))result.push(h);
+    else if(peers.has(h.questionId)&&['answer','memorize'].includes(h.action)){
+      const {id,action,isCorrect,timestamp}=h;
+      result.push({id,action,isCorrect,timestamp,questionId:peers.get(h.questionId)});
+    }
+  }
+  return result;
 }

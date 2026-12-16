@@ -1,3 +1,9 @@
+import {getQuestionSubjectId} from './questionId.js';
+
+export function publicRankingRows(rows,subjectId,limit){
+  return rows.filter(item=>item&&getQuestionSubjectId(item.questionId)===subjectId).slice(0,limit);
+}
+
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
 
 /**
@@ -103,76 +109,4 @@ export function mergePrivateAndSharedRanking({
     )
     .slice(0, safeLimit)
     .map((row, index) => ({ ...row, rank: index + 1 }));
-}
-
-
-/**
- * Reverse view of the unified leaderboard: keep public question IDs so the
- * free-bank page can open its own question content. Private statistics are
- * included only through the precomputed one-to-one, unchanged-answer map.
- */
-export function mergeSharedAndPrivateRanking({
-  sharedRows = [],
-  privateRows = [],
-  sourceQuestions = [],
-  pairs = [],
-  limit = 50
-} = {}) {
-  const references = new Map(
-    (Array.isArray(sourceQuestions) ? sourceQuestions : [])
-      .filter(question => question?.id)
-      .map(question => [question.id, question])
-  );
-  const combined = new Map();
-  const privateToPublic = new Map();
-  const publicCounts = new Map();
-  const privateCounts = new Map();
-
-  for (const pair of Array.isArray(pairs) ? pairs : []) {
-    const publicId = String(pair?.publicId || '');
-    const privateId = String(pair?.privateId || '');
-    if (!publicId || !privateId || !references.has(publicId)) continue;
-    publicCounts.set(publicId, (publicCounts.get(publicId) || 0) + 1);
-    privateCounts.set(privateId, (privateCounts.get(privateId) || 0) + 1);
-    privateToPublic.set(privateId, publicId);
-  }
-
-  const put = (questionId, reference, row, extraErrorCount = 0, extraAttempts = 0) => {
-    const errorCount = count(row?.errorCount) + count(extraErrorCount);
-    const totalAttempts = count(row?.totalAttempts) + count(extraAttempts);
-    combined.set(questionId, {
-      questionId,
-      ...(row?.questionTitle ? {questionTitle: row.questionTitle} : reference?.question ? {questionTitle: reference.question} : {}),
-      category: reference?.category || row?.category || '习概',
-      errorCount,
-      totalAttempts,
-      errorRate: totalAttempts > 0 ? Math.round(errorCount / totalAttempts * 100) : 0
-    });
-  };
-
-  for (const row of Array.isArray(sharedRows) ? sharedRows : []) {
-    if (!row?.questionId) continue;
-    const reference = references.get(row.questionId);
-    if (reference) put(row.questionId, reference, row);
-  }
-
-  for (const row of Array.isArray(privateRows) ? privateRows : []) {
-    if (!row?.questionId) continue;
-    const publicId = privateToPublic.get(row.questionId);
-    if (!publicId || publicCounts.get(publicId) !== 1 || privateCounts.get(row.questionId) !== 1) continue;
-    const reference = references.get(publicId);
-    if (!reference) continue;
-    put(publicId, reference, combined.get(publicId), row.errorCount, row.totalAttempts);
-  }
-
-  const safeLimit = Math.max(1, Math.min(100, Math.floor(Number(limit) || 50)));
-  return [...combined.values()]
-    .sort((a, b) =>
-      b.errorCount - a.errorCount ||
-      b.errorRate - a.errorRate ||
-      b.totalAttempts - a.totalAttempts ||
-      a.questionId.localeCompare(b.questionId)
-    )
-    .slice(0, safeLimit)
-    .map((row, index) => ({...row, rank: index + 1}));
 }

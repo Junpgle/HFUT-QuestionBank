@@ -1,3 +1,4 @@
+import {matchSharedQuestions} from './crossBankProgress.js';
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
 import {matchPrivateBankQuestionIds,matchPrivateBankQuestions,normalizePrivateBankQuestionAliases} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession,decryptPrivateBankResponse,verifyPrivateBankOfflineLease} from './privateBankCrypto.js';
@@ -169,6 +170,7 @@ async function handle(type,bankId,payload){
     if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
     return matchPrivateBankQuestionIds(all,payload.questions);
   }
+  if(type==='matchSharedQuestions')return matchSharedQuestions(all,payload.questions);
   if(type==='matchQuestions'){
     if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
     return matchPrivateBankQuestions(all,payload.questions);

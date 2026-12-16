@@ -148,3 +148,37 @@ test('FSRS 只镜像同题 intro/rate 事件，不复制学习计划，并防止
   assert.equal(mirrorMatchedLearningEvents(mirrored,new Map([[pair.privateId,pair.publicId]]),'private-bank').length,0);
   assert.equal(mirroredLearningEventId('hgdmy-xigai',introId),mirrored[0].id);
 });
+
+import {canSyncMatchedProgress,matchSharedQuestions,subjectAttemptHistory} from './crossBankProgress.js';
+import {mergePrivateAndSharedRanking} from './rankingMerge.js';
+
+test('老用户重启后已有本地进度时无需等待空日志恢复，空日志与跨账号仍隔离',()=>{
+  const journal={userId:7,view:{brushedIds:[pair.publicId]}};
+  assert.equal(canSyncMatchedProgress(journal,'7',true,null,true),true);
+  assert.equal(canSyncMatchedProgress(journal,'8',true,null,true),false);
+  journal.view={};
+  assert.equal(canSyncMatchedProgress(journal,'7',true,null,true),false);
+  assert.equal(canSyncMatchedProgress(journal,'7',true,'7',true),true);
+  assert.equal(canSyncMatchedProgress(journal,'7',true,null,false),true);
+});
+
+test('跨库忽略占位空格和选项顺序，双向展示历史，付费空榜接收免费统计',()=>{
+  const free={id:pair.publicId,type:'single',question:'选择（）。',options:['甲','乙'],rawAnswer:[0]};
+  const paid={id:pair.privateId,type:'single',question:'选择( )',options:['乙','甲'],rawAnswer:[1]};
+  const matches=matchSharedQuestions([paid],[free]);
+  const pairs=buildMatchedQuestionProgressPairs({sourceQuestions:[free],privateQuestions:[paid],bankId:'bank',matches});
+  assert.deepEqual(pairs,[pair]);
+  for(const [from,to] of [[free,paid],[paid,free]]){
+    const history=[{id:'a',questionId:from.id,action:'answer',isCorrect:false,userAnswer:'A'}];
+    const view=subjectAttemptHistory(history,new Set([to.id]),pairs);
+    assert.equal(view[0].questionId,to.id);
+    assert.equal(view[0].userAnswer,undefined);
+    assert.equal(history[0].questionId,from.id);
+    assert.equal(mergeMatchedQuestionProgress({brushedIds:[from.id],history},pairs).brushedIds.has(to.id),true);
+  }
+  const rows=mergePrivateAndSharedRanking({sharedRows:[{questionId:free.id,errorCount:2,totalAttempts:3}],sourceQuestions:[free],matches,questionReferences:new Map([[paid.id,paid]])});
+  assert.equal(rows[0].questionId,paid.id);
+  assert.equal(rows[0].errorCount,2);
+  assert.equal(matchSharedQuestions([{...paid,rawAnswer:[0]}],[free])[0].previousId,null);
+  assert.equal(matchSharedQuestions([paid,{...paid,id:'PRV-bank-Q2'}],[free])[0].previousId,null);
+});

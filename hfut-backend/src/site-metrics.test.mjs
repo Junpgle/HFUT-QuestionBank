@@ -120,11 +120,11 @@ test('today visitors deduplicate a browser across page loads and reset at China 
 test('visit route accepts separate page and stable visitor IDs',async()=>{
  const {db}=fixture();let handler;
  registerSiteMetricsRoutes({get:()=>{},post:(_path,h)=>handler=h});
- const ids=id(200)+'\\n'+id(201);
+ const ids=id(200)+'\n'+id(201);
  const ctx={env:{DB:db},req:{header:k=>k==='Origin'?'https://qbank.junpgle.me':null,text:async()=>ids},header:()=>{},json:(body,status=200)=>({body,status})};
  const response=await handler(ctx);
  assert.equal(response.status,200);
  assert.equal(response.body.todayVisitors,1);
- const repeated=await handler({...ctx,req:{...ctx.req,text:async()=>id(202)+'\\n'+id(201)}});
+ const repeated=await handler({...ctx,req:{...ctx.req,text:async()=>id(202)+'\n'+id(201)}});
  assert.equal(repeated.body.todayVisitors,1);
 });

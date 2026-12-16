@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.13.2 (2026-12-16)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* fix(banks): 习概融合版更新时保留已核对的文字修订和填空题进度 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/273
+### 问题修复
+* fix(learning): 修复习概同题双向进度同步并仅向付费榜汇入免费统计 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/271
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.13.1...v6.13.2
+
 ## 6.13.1 (2026-12-15)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

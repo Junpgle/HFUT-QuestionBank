@@ -1,6 +1,7 @@
+import {matchBankImport} from './xigaiImport.js';
 import {matchSharedQuestions} from './crossBankProgress.js';
 import {matchTrialFingerprints} from './privateBankTrialProgress.js';
-import {matchPrivateBankQuestionIds,matchPrivateBankQuestions,normalizePrivateBankQuestionAliases} from './privateBankQuestionIdentity.js';
+import {matchPrivateBankQuestionIds,normalizePrivateBankQuestionAliases} from './privateBankQuestionIdentity.js';
 import {createPrivateBankReadSession,decryptPrivateBankResponse,verifyPrivateBankOfflineLease} from './privateBankCrypto.js';
 import {
   getOrCreatePrivateBankDevice,
@@ -173,7 +174,7 @@ async function handle(type,bankId,payload){
   if(type==='matchSharedQuestions')return matchSharedQuestions(all,payload.questions);
   if(type==='matchQuestions'){
     if(!Array.isArray(payload.questions)||payload.questions.length>10000)throw new Error('待匹配题目数量不合法');
-    return matchPrivateBankQuestions(all,payload.questions);
+    return matchBankImport(all,payload.questions,bankId,entry.summary.version);
   }
   if(type==='getQuestion')return entry.byId.get(payload.questionId)||null;
   if(type==='similarGroups')return getSimilarGroups(entry);

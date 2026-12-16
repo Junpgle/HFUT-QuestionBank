@@ -182,3 +182,13 @@ test('跨库忽略占位空格和选项顺序，双向展示历史，付费空�
   assert.equal(matchSharedQuestions([{...paid,rawAnswer:[0]}],[free])[0].previousId,null);
   assert.equal(matchSharedQuestions([paid,{...paid,id:'PRV-bank-Q2'}],[free])[0].previousId,null);
 });
+
+test('引号与填空备选分隔符按格式处理，保留空位顺序、全部备选项及干扰项',()=>{
+  const free={id:pair.publicId,type:'fill',question:'“主题”是（）。',options:['甲 / 乙'],rawAnswer:[0]};
+  const paid={...free,id:pair.privateId,question:'主题是( )',options:['乙；甲']};
+  const matched=(a,b)=>matchSharedQuestions([b],[a])[0].status==='matched';
+  assert.ok(matched(free,paid));
+  assert.ok(!matched(free,{...paid,options:['甲']}));
+  assert.ok(!matched({...free,question:'（）和（）',options:['甲；乙']},{...paid,question:'（）和（）'}));
+  assert.ok(!matched({...free,type:'single',options:['甲','乙']},{...paid,type:'single',options:['甲','丙']}));
+});

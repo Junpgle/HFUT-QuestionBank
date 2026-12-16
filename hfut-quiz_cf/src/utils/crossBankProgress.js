@@ -1,3 +1,4 @@
+import {parseFillAnswer} from './fillAnswer.js';
 import {needsInitialProgressRead} from './progressSync.js';
 
 // 与进度日志的首次拉取条件一致。已有本地记录时无需等待空日志恢复。
@@ -186,10 +187,15 @@ export function sameProgressRecord(a={},b={}){
 
 // 仅用于习概跨库比对，不改变私有题库更新时的 ID 继承规则。
 export function matchSharedQuestions(privateQuestions,publicQuestions){
-  const clean=value=>String(value??'').normalize('NFKC').replace(/\s+/gu,'').replace(/[。.]$/u,'');
+  const clean=value=>String(value??'').normalize('NFKC').replace(/[\s“”"]/gu,'').replace(/[。.]$/u,'');
   function key(q){
     const stem=clean(q.question),options=(q.options||[]).map(clean);
     if(!stem||!options.length||options.some(x=>!x)||!Array.isArray(q.rawAnswer)||!q.rawAnswer.length)return null;
+    if(q.type==='fill'){
+      if(options.length!==1||q.rawAnswer.length!==1||q.rawAnswer[0]!==0)return null;
+      const blanks=parseFillAnswer(q.options[0],q.question).map(group=>group.map(clean).sort());
+      return blanks.some(group=>group.some(x=>!x))?null:JSON.stringify([q.type,stem,blanks]);
+    }
     const answers=q.rawAnswer.map(i=>options[i]);
     if(answers.some(x=>!x))return null;
     return JSON.stringify([q.type,stem,options.sort(),answers.sort()]);

@@ -226,7 +226,7 @@ export const api = {
   async readSiteMetrics() {
     return this.request('/site-metrics','GET',null,{skipAuth:true,cache:'default'});
   },
-  async recordSiteVisit(visitId) {
+  async recordSiteVisit(visitId,visitorId=visitId) {
     if(cloudSyncPausedForSession)throw localOnlyFallbackError();
     let guardProbe=false;
     if(resourceStatusCache&&Number(resourceStatusCache.level)>0){
@@ -235,7 +235,7 @@ export const api = {
       guardProbe=true;
     }
     const response=await fetch(requireApiBase()+'/site-metrics/visit',{
-      method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId,cache:'no-store',credentials:'omit'
+      method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId+'\\n'+visitorId,cache:'no-store',credentials:'omit'
     });
     if(!response.ok){
       const failure=await response.json().catch(()=>null);
@@ -248,7 +248,7 @@ export const api = {
     const data=await response.json();
     if(data?.resourceStatus)rememberResourceStatus(data.resourceStatus);
     else if(guardProbe){resourceStatusCache=null;resourceStatusCheckedAt=0;}
-    if(!data?.success||!Number.isSafeInteger(data.pageViews)||!Number.isSafeInteger(data.registeredCount))throw new Error('站点统计响应异常');
+    if(!data?.success||!Number.isSafeInteger(data.pageViews)||!Number.isSafeInteger(data.todayVisitors)||!Number.isSafeInteger(data.registeredCount))throw new Error('站点统计响应异常');
     return data;
   },
 

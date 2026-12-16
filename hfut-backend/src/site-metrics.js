@@ -75,7 +75,7 @@ export function registerSiteMetricsRoutes(app){
     if(len>128)return c.json({error:'请求过大'},413);
     const raw=await c.req.text();
     if(raw.length>128)return c.json({error:'请求过大'},413);
-    const ids=raw.trim().split(/\\r?\\n/);
+    const ids=raw.trim().split(/\r?\n/);
     const [id,visitorId=id]=ids;
     if(ids.length>2||!uuid.test(id)||!uuid.test(visitorId))return c.json({error:'无效访问标识'},400);
     try{return c.json({success:true,...await recordSiteVisit(c.env.DB,id,Date.now(),visitorId)});}

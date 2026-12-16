@@ -422,6 +422,7 @@ function App({active=true}) {
     const selectedSubjectRef=useRef(selectedSubject);
     selectedSubjectRef.current=selectedSubject;
     const activePrivateBankSummary=selectedSubject?.startsWith('private-')&&privateBankSummary?.bankId===selectedSubject.slice(8)?privateBankSummary:null;
+    const currentChapterOptions=useMemo(()=>getSubjectChapterOptions(currentSubject,activePrivateBankSummary),[currentSubject,activePrivateBankSummary]);
     const activePrivateBankProvider=selectedSubject?.startsWith('private-')&&privateBankProvider?.bankId===selectedSubject.slice(8)?privateBankProvider:null;
     const [sharedXigaiProgressMap,setSharedXigaiProgressMap]=useState(null);
     const sharedRankingMatchesRef=useRef({});
@@ -4732,7 +4733,7 @@ function App({active=true}) {
                         setSearchKeyword={setSearchKeyword}
                         searchFilters={searchFilters}
                         setSearchFilters={setSearchFilters}
-                        chapterOptions={getSubjectChapterOptions(currentSubject)}
+                        chapterOptions={currentChapterOptions}
                         performSearch={performSearch}
                         searchResults={searchResults}
                         showSearchResults={showSearchResults}
@@ -4751,7 +4752,7 @@ function App({active=true}) {
                         setSearchKeyword={setSearchKeyword}
                         searchFilters={searchFilters}
                         setSearchFilters={setSearchFilters}
-                        chapterOptions={getSubjectChapterOptions(currentSubject)}
+                        chapterOptions={currentChapterOptions}
                         performSearch={performSearch}
                         searchResults={searchResults}
                         showSearchResults={showSearchResults}
@@ -4842,7 +4843,7 @@ function App({active=true}) {
                                         lectureId: Number(e.target.value)
                                     })} className={SELECT_CLASS}>
                                         <option value={0}>📚 综合练习 (所有章节)</option>
-                                        {getSubjectChapterOptions(currentSubject).map(l => <option key={l.id} value={l.id}>{l.name} ({activePrivateBankSummary?.chapters.find(ch=>Number(ch.id)===Number(l.id))?.count ?? allQuestionBank[l.id]?.length ?? 0}题)</option>)}
+                                        {currentChapterOptions.map(l => <option key={l.id} value={l.id}>{l.name} ({l.count ?? allQuestionBank[l.id]?.length ?? 0}题)</option>)}
                                     </select>
                                 </div>
                                 <div>
@@ -4913,7 +4914,7 @@ function App({active=true}) {
                                     <label htmlFor="quiz-lecture-select-mobile" className={FIELD_LABEL}>题库章节</label>
                                     <select id="quiz-lecture-select-mobile" value={quizConfig.lectureId} onChange={e => setQuizConfig({...quizConfig, lectureId:Number(e.target.value)})} className={SELECT_CLASS}>
                                         <option value={0}>📚 综合练习（所有章节）</option>
-                                        {getSubjectChapterOptions(currentSubject).map(l => <option key={l.id} value={l.id}>{l.name} ({activePrivateBankSummary?.chapters.find(ch=>Number(ch.id)===Number(l.id))?.count ?? allQuestionBank[l.id]?.length ?? 0}题)</option>)}
+                                        {currentChapterOptions.map(l => <option key={l.id} value={l.id}>{l.name} ({l.count ?? allQuestionBank[l.id]?.length ?? 0}题)</option>)}
                                     </select>
                                 </div>
                                 <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-700 dark:bg-slate-950/45">
@@ -5348,7 +5349,7 @@ function App({active=true}) {
                                         return n;
                                     })}
                                     onFillSubmit={submitFillAnswer}
-                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={getSubjectChapterOptions(currentSubject)} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
+                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={currentChapterOptions} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
                                 />
                                 <QuizNavControls
                                     currentIndex={currentIndex}
@@ -5575,7 +5576,7 @@ function App({active=true}) {
                 brushedIds={effectiveBrushedIds}
                 favoriteIds={effectiveFavoriteIds}
                 onToggleFavorite={toggleFavorite}
-                chapterOptions={getSubjectChapterOptions(currentSubject)}
+                chapterOptions={currentChapterOptions}
                 onAttempt={handleLearningAttempt}
                 attemptHistory={currentHistory}
                 trialMode={!!activeTrialSubject}
@@ -5586,7 +5587,7 @@ function App({active=true}) {
                 onBack={() => runTransition(() => setCurrentMode('dashboard'))}
             />}
             {currentMode === 'browse' && selectedSubject && (activePrivateBankProvider
-                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={getSubjectChapterOptions(currentSubject)} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
+                ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
                 : <QuestionBankBrowse
                     key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                     bank={allQuestionBank}

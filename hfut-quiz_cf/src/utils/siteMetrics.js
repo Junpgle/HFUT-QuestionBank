@@ -1,7 +1,19 @@
 // Keep one visit receipt per document, but always allow later read-only refreshes.
 const CACHE_KEY='qbank:site-metrics:last-success:v2';
 const OLD_CACHE_KEY='qbank:site-metrics:last-success:v1';
-let visitId,request,visitRecorded=false;
+let visitId,visitorId,request,visitRecorded=false;
+const VISITOR_KEY='qbank:anonymous-visitor:v1';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function getVisitorId(){
+  if(visitorId)return visitorId;
+  try{
+    const stored=globalThis.localStorage?.getItem(VISITOR_KEY);
+    if(UUID.test(stored||''))return visitorId=stored;
+  }catch{}
+  visitorId=crypto.randomUUID();
+  try{globalThis.localStorage?.setItem(VISITOR_KEY,visitorId);}catch{}
+  return visitorId;
+}
 const CACHE_TTL_MS=4*60_000;
 const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 function normalize(data){
@@ -13,6 +25,7 @@ function normalize(data){
     pageViews:count(data.pageViews),
     totalPageViews,
     registeredCount,
+    todayVisitors:count(data.todayVisitors),
     onlineCount:count(data.onlineCount),
     fetchedAt:count(data.fetchedAt)
   };
@@ -33,7 +46,7 @@ export function cacheSiteMetrics(raw){
 }
 export function loadSiteMetrics(api,{readOnly=false,force=false}={}){
   if(request)return request;
-  if(!readOnly&&!visitId)visitId=crypto.randomUUID();
+  if(!readOnly){if(!visitId)visitId=crypto.randomUUID();getVisitorId();}
   const shouldRecordVisit=!readOnly&&!visitRecorded;
   // The first production visit must still be recorded once per document.
   // Subsequent reads can reuse the persisted snapshot across component remounts.
@@ -41,7 +54,7 @@ export function loadSiteMetrics(api,{readOnly=false,force=false}={}){
     const cached=readSiteMetricsCache(),age=Date.now()-Number(cached?.fetchedAt);
     if(cached&&Number.isFinite(age)&&age>=0&&age<CACHE_TTL_MS)return Promise.resolve(cached);
   }
-  request=(shouldRecordVisit?api.recordSiteVisit(visitId):api.readSiteMetrics()).then(data=>{
+  request=(shouldRecordVisit?api.recordSiteVisit(visitId,visitorId):api.readSiteMetrics()).then(data=>{
     const fresh=cacheSiteMetrics(data);
     if(!fresh)throw Error('站点统计响应异常或后端尚未更新');
     if(shouldRecordVisit)visitRecorded=true;

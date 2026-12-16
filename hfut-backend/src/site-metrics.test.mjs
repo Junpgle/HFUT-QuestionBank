@@ -99,7 +99,7 @@ test('verified counter tracks lifecycle, backfill is idempotent, duplicate recei
 
 
 test('today visitors deduplicate a browser across page loads and reset at China midnight',async()=>{
- const {db,sql}=fixture(),t=Date.parse('2026-11-28T15:59:59Z'),browserA=id(100),browserB=id(101);
+ const {db,sql}=fixture(),t=Date.parse('2026-11-28T15:00:00Z'),browserA=id(100),browserB=id(101);
  const first=await recordSiteVisit(db,id(1),t,browserA);
  assert.equal(first.todayVisitors,1);
  const second=await recordSiteVisit(db,id(2),t+1000,browserA);
@@ -108,10 +108,10 @@ test('today visitors deduplicate a browser across page loads and reset at China 
  const third=await recordSiteVisit(db,id(3),t+2000,browserB);
  assert.equal(third.pageViews,3);
  assert.equal(third.todayVisitors,2);
- const nextDay=await recordSiteVisit(db,id(4),t+1000,browserA);
+ const nextDay=await recordSiteVisit(db,id(4),t+3600000,browserA);
  assert.equal(nextDay.pageViews,1);
  assert.equal(nextDay.todayVisitors,1);
- const repeated=await recordSiteVisit(db,id(5),t+2000,browserA);
+ const repeated=await recordSiteVisit(db,id(5),t+3601000,browserA);
  assert.equal(repeated.todayVisitors,1);
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM SiteDailyVisitors').get().n,3);
  sql.close();

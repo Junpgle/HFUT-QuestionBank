@@ -235,7 +235,7 @@ export const api = {
       guardProbe=true;
     }
     const response=await fetch(requireApiBase()+'/site-metrics/visit',{
-      method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId+'\\n'+visitorId,cache:'no-store',credentials:'omit'
+      method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:visitId+'\n'+visitorId,cache:'no-store',credentials:'omit'
     });
     if(!response.ok){
       const failure=await response.json().catch(()=>null);

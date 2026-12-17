@@ -4,7 +4,8 @@ import {
   classifyCommitSubject,
   collectDirectCommits,
   renderDirectCommitsBlock,
-  replaceDirectCommitsSection
+  replaceDirectCommitsSection,
+  previousReleaseTag
 } from './enrich-release-notes.mjs';
 
 test('classifies Conventional Commit types and keeps unknown Chinese subjects', () => {
@@ -65,4 +66,27 @@ test('removes stale sections without touching other release versions', () => {
   const cleaned = replaceDirectCommitsSection(withNextVersion, '6.6.0', []);
   assert.doesNotMatch(cleaned, /feat: old direct/);
   assert.match(cleaned, /## 6.7.0/);
+});
+
+test('skips generated release bumps and changelog-only maintenance', () => {
+  const commits = [
+    {sha:'a', subject:'chore(main): release 6.14.0', files:['hfut-quiz_cf/package.json']},
+    {sha:'b', subject:'docs: changelog maintenance', files:['hfut-quiz_cf/CHANGELOG.md']},
+    {sha:'c', subject:'feat: actual change', files:['hfut-quiz_cf/src/App.jsx']}
+  ];
+  assert.deepEqual(collectDirectCommits(commits).map(c=>c.sha), ['c']);
+});
+
+test('keeps a footer-less historical section inside the right release', () => {
+  const original = '## 6.14.0 (date)\n\nNo comparison footer\n\n## 6.13.3 (date)\n\n**Full Changelog**: older\n';
+  const commits = [{sha:'1234567890',subject:'feat: direct',url:'https://example.invalid/commit'}];
+  const result = replaceDirectCommitsSection(original,'6.14.0',commits);
+  assert.ok(result.indexOf('feat: direct') < result.indexOf('## 6.13.3'));
+  assert.equal(replaceDirectCommitsSection(result,'6.14.0',commits),result);
+  assert.equal(replaceDirectCommitsSection(original,'6.14.0',[]),original);
+});
+
+test('selects the prior tag only from the matching published comparison', () => {
+  assert.equal(previousReleaseTag('**Full Changelog**: https://github.com/a/b/compare/v6.13.3...v6.14.0','6.14.0'),'v6.13.3');
+  assert.equal(previousReleaseTag('https://github.com/a/b/compare/v6.13.3...v6.14.0','6.15.0'),'');
 });

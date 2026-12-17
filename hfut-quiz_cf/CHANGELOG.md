@@ -4,7 +4,13 @@
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
 
+<!-- qbank-direct-commits:6.14.0:start -->
+### 直接提交
 
+#### 新功能
+
+* feat: add select-all toggle for multiple-choice questions ([58b4743](https://github.com/Junpgle/HFUT-QuestionBank/commit/58b474360c520b6c3d3925f7cf8941eb44fafaa0)) — Junpgle
+<!-- qbank-direct-commits:6.14.0:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.13.3...v6.14.0
 
@@ -12,7 +18,18 @@
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
 
+<!-- qbank-direct-commits:6.13.3:start -->
+### 直接提交
 
+#### 问题修复
+
+* fix: sort chapter options by textbook order ([279d522](https://github.com/Junpgle/HFUT-QuestionBank/commit/279d5228ad6c0751d1d99dee6ad66a72b0d5aa9a)) — Junpgle
+* fix: correct chapter sort regex patterns ([2768b8e](https://github.com/Junpgle/HFUT-QuestionBank/commit/2768b8ee5500e8a823caab3d2f04007c2c0e01a0)) — Junpgle
+
+#### 工程与维护
+
+* test: cover chapter option ordering ([78c9617](https://github.com/Junpgle/HFUT-QuestionBank/commit/78c961772c75fe25314e1fd080e5b0b8ab26191a)) — Junpgle
+<!-- qbank-direct-commits:6.13.3:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.13.2...v6.13.3
 

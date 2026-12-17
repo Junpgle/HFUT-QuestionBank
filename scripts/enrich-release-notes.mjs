@@ -45,8 +45,9 @@ export function collectDirectCommits(commits) {
     const sha = String(commit?.sha || '');
     if (!sha || seen.has(sha)) return false;
     seen.add(sha);
+    if (/^chore\(main\): release\s/i.test(commit.subject || '') || /^docs\(release\): include direct main commits/i.test(commit.subject || '')) return false;
     const affectsFrontend = (commit.files || []).some(file =>
-      String(file).startsWith('hfut-quiz_cf/')
+      String(file).startsWith('hfut-quiz_cf/') && String(file) !== CHANGELOG_PATH
     );
     const belongsToPullRequest = (commit.associatedPullRequests || []).length > 0;
     return affectsFrontend && !belongsToPullRequest;
@@ -83,25 +84,32 @@ export function renderDirectCommitsBlock(version, commits) {
 }
 
 export function replaceDirectCommitsSection(markdown, version, commits) {
-  const startMarker = `<!-- qbank-direct-commits:${version}:start -->`;
-  const endMarker = `<!-- qbank-direct-commits:${version}:end -->`;
-  const markerPattern = new RegExp(`\\n?${escapeRegExp(startMarker)}[\\s\\S]*?${escapeRegExp(endMarker)}\\n?`, 'g');
-  const cleaned = String(markdown || '').replace(markerPattern, '').trimEnd();
+  const startMarker = '<!-- qbank-direct-commits:' + version + ':start -->';
+  const endMarker = '<!-- qbank-direct-commits:' + version + ':end -->';
+  const markerPattern = new RegExp('\\n?' + escapeRegExp(startMarker) + '[\\s\\S]*?' + escapeRegExp(endMarker) + '\\n?', 'g');
+  const original = String(markdown || '');
   const block = renderDirectCommitsBlock(version, commits);
-  if (!block) return cleaned ? `${cleaned}\n` : '';
+  if (!block && !original.includes(startMarker)) return original;
+  // Restrict edits to this version even if it lacks a generated comparison footer.
+  const headingPattern = new RegExp('^##\\s+\\[?' + escapeRegExp(version) + '(?:\\]|\\s|$)', 'm');
+  const heading = headingPattern.exec(original);
+  const from = heading ? heading.index : 0;
+  const nextHeading = heading ? /^##\s+(?:\[?\d+\.\d+\.\d+\b|Changelog\s*$)/m.exec(original.slice(from + heading[0].length)) : null;
+  const to = nextHeading ? from + heading[0].length + nextHeading.index : original.length;
+  const prefix = original.slice(0, from), suffix = original.slice(to);
+  const cleaned = original.slice(from, to).replace(markerPattern, '').trimEnd();
+  if (!block) return prefix + cleaned + (suffix ? '\n\n' : '\n') + suffix;
+  let insertAt = cleaned.indexOf('**Full Changelog**:');
+  if (insertAt < 0) insertAt = cleaned.indexOf('\n---\nThis PR was generated with');
+  const section = insertAt < 0
+    ? cleaned + '\n\n' + block
+    : cleaned.slice(0, insertAt).trimEnd() + '\n\n' + block + '\n\n' + cleaned.slice(insertAt).trimStart();
+  return prefix + section + (suffix ? '\n\n' : '\n') + suffix;
+}
 
-  const headingPattern = new RegExp(`^##\\s+${escapeRegExp(version)}(?:\\s|$)`, 'm');
-  const headingMatch = headingPattern.exec(cleaned);
-  const searchFrom = headingMatch ? headingMatch.index : 0;
-  let insertAt = cleaned.indexOf('**Full Changelog**:', searchFrom);
-  if (insertAt < 0) {
-    const generatedFooter = cleaned.indexOf('\n---\nThis PR was generated with', searchFrom);
-    insertAt = generatedFooter >= 0 ? generatedFooter : -1;
-  }
-  if (insertAt < 0) return `${cleaned}\n\n${block}\n`;
-  const before = cleaned.slice(0, insertAt).trimEnd();
-  const after = cleaned.slice(insertAt).trimStart();
-  return `${before}\n\n${block}\n\n${after}\n`;
+export function previousReleaseTag(body, version) {
+  const match = String(body || '').match(/\/compare\/(v\d+\.\d+\.\d+)\.\.\.(v\d+\.\d+\.\d+)(?:\b|$)/);
+  return match && match[2] === 'v' + version ? match[1] : '';
 }
 
 function git(args) {
@@ -150,6 +158,51 @@ function releaseVersionFromPr(pr) {
     || '';
 }
 
+async function directCommitsBetween(repo, token, baseTag, head) {
+  const candidates = getCommitsSinceTag(baseTag, head);
+  const directCommits = [];
+  for (const commit of candidates) {
+    const files = git(['diff-tree', '--root', '--no-commit-id', '--name-only', '-r', commit.sha])
+      .split(/\r?\n/).filter(Boolean);
+    if (!collectDirectCommits([{...commit, files}]).length) continue;
+    const associatedPullRequests = await githubRequest(repo, token, `/commits/${commit.sha}/pulls?per_page=100`);
+    directCommits.push({...commit, files, associatedPullRequests, repository: repo, url: `https://github.com/${repo}/commit/${commit.sha}`});
+  }
+  const selected = collectDirectCommits(directCommits);
+  return {candidates, selected};
+}
+
+async function enrichPublishedReleases(repo, token, currentVersion) {
+  // Backfill the two known regressions; also verify every currently published version.
+  const tags = [...new Set(['v6.13.3', 'v6.14.0', 'v' + currentVersion])];
+  for (const tag of tags) {
+    if (!git(['tag', '--list', tag]).trim()) {
+      if (tag === 'v' + currentVersion) {
+        console.log('Current manifest version is not tagged yet: ' + tag);
+        continue;
+      }
+      throw new Error('Missing historical tag: ' + tag);
+    }
+    const version = tag.slice(1);
+    const release = await githubRequest(repo, token, '/releases/tags/' + tag);
+    if (!release || release.draft || release.prerelease) throw new Error('Expected a published stable release: ' + tag);
+    const baseTag = previousReleaseTag(release.body, version)
+      || git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', tag + '^']).trim();
+    git(['merge-base', '--is-ancestor', baseTag, tag]);
+    const {candidates, selected} = await directCommitsBetween(repo, token, baseTag, tag);
+    const body = replaceDirectCommitsSection(release.body || '', version, selected);
+    if (body !== (release.body || '')) {
+      const updated = await githubRequest(repo, token, '/releases/' + release.id, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({body})
+      });
+      if (updated?.body !== body) throw new Error('Release note verification failed for ' + tag);
+    }
+    console.log(tag + ': verified ' + selected.length + ' direct frontend commits from ' + candidates.length + ' candidates.');
+  }
+}
+
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY;
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
@@ -159,6 +212,10 @@ async function main() {
   const manifest = JSON.parse(readFileSync('.release-please-manifest.json', 'utf8'));
   const currentVersion = manifest['hfut-quiz_cf'];
   if (!currentVersion) throw new Error('Missing hfut-quiz_cf version in .release-please-manifest.json.');
+  if (process.argv.includes('--published')) {
+    await enrichPublishedReleases(repo, token, currentVersion);
+    return;
+  }
   const baseTag = `v${currentVersion}`;
   const releasePrs = await githubRequest(repo, token, '/pulls?state=open&base=main&per_page=100');
   const releasePr = (releasePrs || []).find(pr =>
@@ -173,16 +230,7 @@ async function main() {
   const version = releaseVersionFromPr(releasePr);
   if (!version) throw new Error(`Could not determine release version from PR #${releasePr.number}.`);
 
-  const candidates = getCommitsSinceTag(baseTag, head);
-  const directCommits = [];
-  for (const commit of candidates) {
-    const files = git(['diff-tree', '--root', '--no-commit-id', '--name-only', '-r', commit.sha])
-      .split(/\r?\n/).filter(Boolean);
-    if (!files.some(file => file.startsWith('hfut-quiz_cf/'))) continue;
-    const associatedPullRequests = await githubRequest(repo, token, `/commits/${commit.sha}/pulls?per_page=100`);
-    directCommits.push({...commit, files, associatedPullRequests, repository: repo, url: `https://github.com/${repo}/commit/${commit.sha}`});
-  }
-  const selected = collectDirectCommits(directCommits);
+  const {candidates, selected} = await directCommitsBetween(repo, token, baseTag, head);
   const nextBody = replaceDirectCommitsSection(releasePr.body || '', version, selected);
   const filePath = CHANGELOG_PATH.split('/').map(encodeURIComponent).join('/');
   const file = await githubRequest(repo, token, `/contents/${filePath}?ref=${encodeURIComponent(releasePr.head.ref)}`);

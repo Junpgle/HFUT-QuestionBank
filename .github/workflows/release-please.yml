@@ -87,14 +87,19 @@ jobs:
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes-file "$notes_file"
           echo "released=true" >> "$GITHUB_OUTPUT"
-      - name: Fetch tags after release creation
-        if: steps.release.outputs.releases_created == 'true' || steps.fallback.outputs.released == 'true'
+      - name: Fetch tags for release-note verification
+        if: steps.release.outcome == 'success' || steps.fallback.outputs.released == 'true'
         run: git fetch --force --tags origin
-      - name: Include direct main commits in release notes
-        if: steps.release.outputs.releases_created == 'true' || steps.fallback.outputs.released == 'true'
+      - name: Include direct main commits in open release PR
+        if: steps.release.outcome == 'success' || steps.fallback.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/enrich-release-notes.mjs
+      - name: Verify published release notes and backfill missing direct commits
+        if: steps.release.outcome == 'success' || steps.fallback.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/enrich-release-notes.mjs --published
       - name: Add community contributors to release notes and changelog
         if: steps.release.outputs.releases_created == 'true' || steps.fallback.outputs.released == 'true'
         env:

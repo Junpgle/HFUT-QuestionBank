@@ -4,7 +4,24 @@
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
 
+<!-- qbank-direct-commits:6.15.0:start -->
+### 直接提交
 
+#### 新功能
+
+* feat(metrics): send stable anonymous visitor id ([56fb9ed](https://github.com/Junpgle/HFUT-QuestionBank/commit/56fb9edeeb2c2852d66faad72eaaf8680b2facb3)) — Junpgle
+* feat(metrics): persist anonymous daily visitor key ([fe3ccd5](https://github.com/Junpgle/HFUT-QuestionBank/commit/fe3ccd5373702f10be9cb9296cde707e62a67eed)) — Junpgle
+* feat(home): show today's unique visitors ([e0e33f1](https://github.com/Junpgle/HFUT-QuestionBank/commit/e0e33f1c6875d86853b84fa3d6861530fa4dbf27)) — Junpgle
+
+#### 问题修复
+
+* fix(metrics): encode visit and visitor IDs ([1efc216](https://github.com/Junpgle/HFUT-QuestionBank/commit/1efc21687b3a4c22660fc20048ed6d171cda60e5)) — Junpgle
+
+#### 文档更新
+
+* docs(privacy): explain anonymous daily visitor counts ([fe8ce6f](https://github.com/Junpgle/HFUT-QuestionBank/commit/fe8ce6fe235aa912f88351fc02a5d303d16d3001)) — Junpgle
+* docs(intro): describe daily visitors ([3bb2e97](https://github.com/Junpgle/HFUT-QuestionBank/commit/3bb2e97088875040e2825df2935ac2112fdd3e05)) — Junpgle
+<!-- qbank-direct-commits:6.15.0:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.14.0...v6.15.0
 

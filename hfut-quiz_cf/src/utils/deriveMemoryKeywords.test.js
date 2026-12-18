@@ -17,7 +17,7 @@ function verify(bank,count){
  }
 }
 test('all JSON banks have source-grounded keywords, with stable IDs and answers',()=>{
- const cases=[['maogai_full.json',parseMaogaiJson,1084],['hgdmy-maogai.json',parseHgdmyMaogaiJson,581],['english-culture.json',parseEnglishCultureJson,169]];
+ const cases=[['maogai_full.json',parseMaogaiJson,1084],['hgdmy-maogai.json',parseHgdmyMaogaiJson,1059],['english-culture.json',parseEnglishCultureJson,169]];
  for(const [name,parse,count] of cases){
   const source=read(name),list=source.questions||source;
   assert.ok(list.every(q=>q.memoryKeywords?.length));

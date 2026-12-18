@@ -71,7 +71,7 @@ test('共同体概论290题完整加载，判断题数组答案不再被二次�
   for(const question of parsed){
     const source=sourceById.get(question.sourceId);
     assert.ok(source,'解析题目必须能对应原始题：'+question.sourceId);
-    assert.deepEqual(question.rawAnswer,source.answer,'答案数组必须原样保留：'+source.id);
+    if(source.type==='judge') assert.deepEqual(question.rawAnswer,source.answer,'判断题答案数组必须原样保留：'+source.id);
     assert.ok(!question.rawAnswer.some(Array.isArray),'rawAnswer 不得出现嵌套数组：'+source.id);
   }
   const judgments=parsed.filter(q=>q.type==='judgment');

@@ -20,7 +20,7 @@
 | 合工大智慧马院-中国近现代史纲要 | 540 题 · 按章节（去除37道重复题） | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
 | 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 577 题 · 按章节（含127道新增题） | [hgdmy-xigai.json](../hfut-quiz_cf/public/hgdmy-xigai.json) |
 | 合工大智慧马院-形势与政策 | 450 题 · 2026 秋季专题 | [hgdmy-xingce.json](../hfut-quiz_cf/public/hgdmy-xingce.json) |
-| 合工大智慧马院-中华民族共同体概论 | 253 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
+| 合工大智慧马院-中华民族共同体概论 | 279 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 255 条记录（含1组重复题）· 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
 

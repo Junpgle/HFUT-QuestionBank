@@ -17,7 +17,7 @@ export function locate(data,subject,id){
  if(supplementBelongs(subject,id)){rows=data;getId=q=>q.id;}
  else if(subject==='innovation'){rows=Object.values(data).flat();getId=q=>q.id;}
  else if(subject==='maogai'){rows=data;field='解析';stem='题干';getId=q=>{const x=String(q['题目ID']||'');return x.startsWith('MG-')?x:x.startsWith('MG')?'MG-'+x.slice(2):'MG-'+x;};}
- else if(subject==='hgdmy-maogai'){rows=data.questions||data;field='analysis';stem='stem';getId=(q,i)=>'HGD-MG-'+(i+1);}
+ else if(subject==='hgdmy-maogai'){rows=data.questions||data;field='analysis';stem='stem';getId=(q,i)=>q.id||'HGD-MG-'+(i+1);}
  else if(subject==='english-culture'){rows=data.questions||data;getId=(q,i)=>'ENG-CUL-'+(q.source_problem_id||(i+1));}
  else if(Object.hasOwn(files,subject)&&subject.startsWith('cql-')){rows=data;getId=q=>q.id;}
  else if(subject==='microfilm'){rows=data;getId=q=>q.id;}

@@ -49,6 +49,7 @@ import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
 import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents,syncMatchedLearningEvents} from './learning/store';
+import {quizProgress} from './utils/quizProgress.js';
 import {canSyncMatchedProgress,subjectAttemptHistory,mergeMatchedQuestionProgress,buildMatchedQuestionProgressPairs,sameProgressSet,sameProgressRecord} from './utils/crossBankProgress.js';
 import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
@@ -1784,13 +1785,14 @@ function App({active=true}) {
         });
     },[hydrated]);
     // Build a one-to-one map only for identical questions with unchanged answers.
+    const privateMappingTask=useRef(null);
     useEffect(()=>{
         if(!currentUser?.id||selectedSubject!=='private-'+SHARED_XIGAI_PRIVATE_BANK_ID||!activePrivateBankSummary||!activePrivateBankProvider||bankStatus!=='ready')return;
         let cancelled=false;
         const bankId=SHARED_XIGAI_PRIVATE_BANK_ID;
         const version=Math.max(1,Number(activePrivateBankSummary.version)||1);
         const matchKey=bankId+':'+version+':'+BANK_CACHE_VERSION;
-        (async()=>{
+        const task=(async()=>{
             const sourceQuestions=await loadSharedXigaiRankingQuestions();
             let matches=sharedRankingMatchesRef.current[matchKey];
             if(!Array.isArray(matches)||matches.length!==sourceQuestions.length){
@@ -1812,9 +1814,12 @@ function App({active=true}) {
             const storageKey='qbank_xigai_progress_map_v2:'+String(currentUser.id)+':'+bankId;
             try{await localforage.setItem(storageKey,record);}catch(error){console.warn("习概同题映射仅本次生效",error);}
             if(cancelled)return;
-            setSharedXigaiProgressMap({uid:String(currentUser.id),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs});
+            const mapping={uid:String(currentUser.id),bankId,version,sourceRevision:BANK_CACHE_VERSION,pairs};
+            setSharedXigaiProgressMap(mapping);
+            return mapping;
         })().catch(error=>console.warn('习概免费版与付费版同题映射生成失败，暂不跨库同步进度:',error));
-        return ()=>{cancelled=true;};
+        privateMappingTask.current=task;
+        return ()=>{cancelled=true;privateMappingTask.current=null;};
     },[currentUser?.id,selectedSubject,bankStatus,activePrivateBankSummary,activePrivateBankProvider]);
 
     // Merge ordinary question progress in both directions after cloud hydration.
@@ -1900,7 +1905,7 @@ function App({active=true}) {
     useEffect(()=>{
         const aliases=activePrivateBankSummary?.questionAliases;
         if(!hydrated||!journalReady||!currentUser?.id||!activePrivateBankSummary||bankStatus!=='ready'||!Array.isArray(aliases)||!aliases.length)return;
-        if(currentUser?.privacy?.cloudSync&&initialReadUidRef.current!==String(currentUser.id))return;
+        if(!canSyncMatchedProgress(journalRef.current,String(currentUser.id),currentUser?.privacy?.cloudSync,initialReadUidRef.current))return;
         // Do not permanently mark a bank/version as migrated: cloud sync may
         // restore older-device progress later. Re-run only while legacy IDs exist.
         const hasLegacyProgress=aliases.some(alias=>
@@ -3216,6 +3221,12 @@ function App({active=true}) {
         setSyncMsg("进度已重置");
         setSyncStatus("success");
     };
+    const quizSnapshot=useRef(null);
+    const quizRequest=useRef(0);
+    useEffect(()=>{
+        quizSnapshot.current={brushedIds:effectiveBrushedIds,memorizedIds:effectiveMemorizedIds,aliases:activePrivateBankSummary?.questionAliases,pairs:activeSharedPairs};
+    },[effectiveBrushedIds,effectiveMemorizedIds,activePrivateBankSummary,activeSharedPairs]);
+    useEffect(()=>()=>{quizRequest.current++;},[selectedSubject,currentUser?.id,currentMode,activePrivateBankProvider,activeTrialSubject,quizConfig,currentSubject?.version]);
     const generateAndStartQuiz = async (mode = 'quiz') => {
         if(bankStatus!=='ready')return;
         const selectedTypes=normalizeQuizQuestionTypes(quizConfig.type);
@@ -3232,9 +3243,25 @@ function App({active=true}) {
             alert('请输入大于 0 的整数题量');
             return;
         }
+        const request=++quizRequest.current;
+        let done={brushedIds:effectiveBrushedIds,memorizedIds:effectiveMemorizedIds};
+        if(quizConfig.filter==='new'&&!activeTrialSubject&&currentUser?.id&&(activePrivateBankProvider||selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID)){
+            let pending;
+            if(!activeSharedPairs.length){
+                if(selectedSubject==='private-'+SHARED_XIGAI_PRIVATE_BANK_ID)pending=privateMappingTask.current;
+                if(selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID&&String(privateSubjectsOwner)===String(currentUser.id)){
+                    const meta=privateSubjects.find(item=>item.bankId===SHARED_XIGAI_PRIVATE_BANK_ID);
+                    if(meta)pending=ensureSharedXigaiProgressMapping(meta,String(currentUser.id));
+                }
+            }
+            done=await quizProgress(()=>quizSnapshot.current,pending);
+            if(request!==quizRequest.current)return;
+            if(done.incomplete&&!window.confirm('暂时无法核对习概两库进度，可能遇到已做题。继续使用本机记录开练吗？'))return;
+        }
         if(activePrivateBankProvider){
             try{
-                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,type:selectedTypes,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
+                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,type:selectedTypes,mode},brushedIds:[...done.brushedIds],memorizedIds:[...done.memorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
+                if(request!==quizRequest.current)return;
                 if(!selected.length){alert('该条件下没有可用题目');return;}
                 setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode(mode, mode);
             }catch(error){alert('私有题库生成练习失败：'+error.message);}
@@ -3242,7 +3269,7 @@ function App({active=true}) {
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
         sourcePool=sourcePool.filter(q=>selectedTypes.includes(q.type));
-        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?effectiveMemorizedIds:effectiveBrushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
+        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?done.memorizedIds:done.brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
         else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>effectiveWrongIds.has(q.id));
         else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
         else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
@@ -5557,6 +5584,19 @@ function App({active=true}) {
                         className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             {activeTrialSubject&&<div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
+                            {!activeTrialSubject&&(activePrivateBankProvider||selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID)&&(()=>{
+                                const pair=getSharedXigaiPair(currentQ.id);
+                                const oldIds=(activePrivateBankSummary?.questionAliases||[]).filter(a=>a.toId===currentQ.id).map(a=>a.fromId);
+                                const attempts=currentHistory.filter(h=>h.action==='answer'&&(h.questionId===currentQ.id||oldIds.includes(h.questionId)));
+                                const latest=Math.max(0,...attempts.map(h=>Date.parse(h.timestamp)||0));
+                                return <details key={currentQ.id} className="text-xs leading-6 text-slate-600 dark:text-slate-300 break-all">
+                                    <summary className="cursor-pointer">本题进度 · {effectiveBrushedIds.has(currentQ.id)?'已刷':'未刷'} · {effectiveMemorizedIds.has(currentQ.id)?'已背':'未背'}</summary>
+                                    <div>当前题号 {currentQ.id}</div>
+                                    {pair&&<div>同题映射 · 智慧马院 {pair.publicId} ↔ 融合版 {pair.privateId}</div>}
+                                    {oldIds.length>0&&<div>迁移前题号 {oldIds.join('、')}</div>}
+                                    <div>保留的作答记录 {attempts.length} 次{latest?' · 最近作答 '+new Date(latest).toLocaleString('zh-CN'):''}</div>
+                                </details>;
+                            })()}
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <Suspense fallback={<RouteLoading />}>
                                     <QuizQuestionPanel

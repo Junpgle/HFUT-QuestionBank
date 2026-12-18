@@ -4769,6 +4769,19 @@ function App({active=true}) {
                     </div>}
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">
+                        {lastSession && (
+                            <button type="button" onClick={resumeLastSession} data-dashboard-resume
+                                    className="md:hidden qb-press group relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
+                                <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
+                                <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
+                                <span className="relative z-10 min-w-0 flex-1">
+                                    <span className="block text-[15px] font-bold leading-6 text-white">继续上次的学习</span>
+                                    <span className="block truncate text-[13px] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                        剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
+                                </span>
+                                <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
+                            </button>
+                        )}
                         <section className="rounded-card border border-slate-200/80 bg-white p-4 shadow-lg shadow-slate-200/60 sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
                             <div className="flex items-center gap-3">
                                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Settings size={20} aria-hidden="true"/></span>
@@ -5055,7 +5068,7 @@ function App({active=true}) {
                             </button>
                             {lastSession && (
                                 <button type="button" onClick={resumeLastSession} data-dashboard-resume
-                                        className="md:col-span-2 qb-press group relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
+                                        className="hidden md:flex md:col-span-2 qb-press group relative w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
                                     <span className="relative z-10 min-w-0 flex-1">

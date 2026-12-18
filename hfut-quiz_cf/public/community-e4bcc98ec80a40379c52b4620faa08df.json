@@ -13771,5 +13771,635 @@
     "explanation": "【解析由AI生成】\n课程将人民立场与民族精神、时代精神和文艺价值导向相联系，强调作品反映人民生活并传递主流价值。",
     "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q798",
     "lectureId": 1
+  },
+  {
+    "type": "fill",
+    "question": "管党治党责任是最根本的（）责任。全面从严治党，必须增强管党治党意识、落实管党治党责任。",
+    "options": [
+      "政治"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q799",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "事在四方，要在中央。习近平党建思想深刻阐明坚持党中央权威和集中统一领导是党的领导的（）。",
+    "options": [
+      "最高原则"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q800",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "习近平总书记深刻指出：“（）是中国共产党的根本政治立场，是马克思主义政党区别于其他政党的显著标志。”",
+    "options": [
+      "人民立场"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q801",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "习近平总书记强调：“学习掌握（）的根本方法，不断增强辩证思维能力，提高驾驭复杂局面、处理复杂问题的本领。”",
+    "options": [
+      "唯物辩证法"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q802",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "（）是立党兴党之基，也是强党强国之本。习近平党建思想充满对马克思主义的坚定信仰，充满对社会主义、共产主义的坚定信念。",
+    "options": [
+      "理想信念"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q803",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "坚持（）导向，就是承认矛盾的普遍性、客观性，就是要善于把认识和化解矛盾作为打开工作局面的突破口。",
+    "options": [
+      "问题"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q804",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "在深刻把握历史规律和时代大势基础上，不被动应付问题，不消极等待变化，持续推进理论创新、实践创新、制度创新，这体现的是（）。",
+    "options": [
+      "历史主动"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q805",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "习近平党建思想源自马克思主义科学理论，植根于（），孕育于新时代全面从严治党的伟大实践。",
+    "options": [
+      "中华优秀传统文化"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q806",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "中国共产党把（）作为改造主观世界和客观世界的强大思想武器，坚持解放思想、实事求是、与时俱进、求真务实。",
+    "options": [
+      "马克思主义"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q807",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "中国共产党胸怀（）远大理想、立志于中华民族千秋伟业，坚定地把历史和人民赋予的重任扛在肩上。",
+    "options": [
+      "共产主义"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第一讲 正确理解和把握习近平党建思想",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q808",
+    "lectureId": 2
+  },
+  {
+    "type": "fill",
+    "question": "推动高质量发展，最重要是加快高水平科技自立自强，积极发展（）生产力。",
+    "options": [
+      "新质"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q809",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "2026年是“（）”开局之年，上半年中国经济“成绩单”如期揭晓，中国经济行稳致远、长期向好。",
+    "options": [
+      "十五五"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q810",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "近几年中央经济工作会议都把“培育壮大（）”作为重要战略任务部署，不断释放出更为紧迫鲜明的政策导向。",
+    "options": [
+      "新动能"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q811",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "（）服务业直接面向居民，包括餐饮零售、家政物业、文旅健康、教育培训等，贴近日常烟火，保障大众生活品质。",
+    "options": [
+      "生活性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q812",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "（）服务业服务于企业和产业链，深度嵌入生产流通环节，为制造业升级提供核心支撑。",
+    "options": [
+      "生产性"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q813",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "突出开放合作，让服务业发展空间更广。截至2026年4月，我国已形成23个自贸试验区及（）自由贸易港的格局。",
+    "options": [
+      "海南"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第二讲 科学认识当前经济热点问题",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q814",
+    "lectureId": 3
+  },
+  {
+    "type": "fill",
+    "question": "人工智能本质上是机器学习（）的过程。人工智能的发展，是一部充满理想主义、历经波折、最终在沉寂中迎来爆发的史诗。",
+    "options": [
+      "人类智能"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q815",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "人工智能的迅速发展正在深刻改变人类生产生活方式。1956年的（）会议上，“人工智能”被正式命名。",
+    "options": [
+      "达特茅斯"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q816",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "当前，（）已成为国际竞争的新焦点和经济发展的新引擎，正在对经济发展、社会进步、国际政治经济格局等方面产生重大而深远的影响。",
+    "options": [
+      "人工智能"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q817",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "人工智能与（）经济深度融合，正催生大量新产业、新业态、新模式。",
+    "options": [
+      "实体"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q818",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "1950年，被称为“计算机科学之父”的艾伦·图灵以“机器能否（）”这一简单却深刻的问题，点燃了人类探索智能机器的火苗。",
+    "options": [
+      "思考"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q819",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "人工智能的发展不仅是技术的突破，更是人类认识和改造世界能力的飞跃。它推动人类文明从工业文明向（）文明加速演进。",
+    "options": [
+      "智能"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q820",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "当前，在人工智能发展成效上，我国与美国同处（）地位。",
+    "options": [
+      "全球领先"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q821",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "我国构建全国一体化算力网，推动“（）”，实现了全国范围的算力和电力资源优化配置。",
+    "options": [
+      "东数西算"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q822",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "近年来，我国始终坚持发展和（）并重，把握人工智能发展趋势和规律，不断完善相关法律法规、政策制度、应用规范、伦理准则，确保人工智能安全、可靠、可控。",
+    "options": [
+      "安全"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第三讲 人工智能一个划时代的重大技术变革",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q823",
+    "lectureId": 4
+  },
+  {
+    "type": "fill",
+    "question": "新大众文艺的发展与国家战略目标紧密相连。聚焦2035年建成（）战略目标，我们党将“繁荣互联网条件下新大众文艺”写入“十五五”规划。",
+    "options": [
+      "文化强国"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第四讲-繁荣互联网条件下新大众文艺",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q824",
+    "lectureId": 5
+  },
+  {
+    "type": "fill",
+    "question": "文化“新三样”指网络文学、网络影视剧和（），它们凭借数字化、年轻化、互动性优势成为文化消费升级与文化产业高质量发展的核心支撑。",
+    "options": [
+      "网络游戏"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第四讲-繁荣互联网条件下新大众文艺",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q825",
+    "lectureId": 5
+  },
+  {
+    "type": "fill",
+    "question": "新大众文艺的取材来源于日常生活。它让“（）皆是素材，凡人即史诗”，从日常琐碎延伸至城乡建设、民生变迁等时代议题。",
+    "options": [
+      "生活"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第四讲-繁荣互联网条件下新大众文艺",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q826",
+    "lectureId": 5
+  },
+  {
+    "type": "fill",
+    "question": "新大众文艺的评价体系需要优化。突破“唯流量论”单一评价标准，需建立涵盖思想穿透力、艺术创新性、（）等多维评价模型。",
+    "options": [
+      "社会美誉度"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第四讲-繁荣互联网条件下新大众文艺",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q827",
+    "lectureId": 5
+  },
+  {
+    "type": "fill",
+    "question": "新大众文艺要在流量与品质间找到平衡。它需要在“流量”和“（）”之间寻求平衡，推动“算法向善”“科技向善”。",
+    "options": [
+      "留量"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第四讲-繁荣互联网条件下新大众文艺",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q828",
+    "lectureId": 5
+  },
+  {
+    "type": "fill",
+    "question": "我国在生态环境保护中坚持节约优先、保护优先、（ ）的方针。",
+    "options": [
+      "自然恢复为主"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q829",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "新时代以来，我国生态文明建设从理论到实践都发生了历史性、转折性、全局性变化，美丽中国建设迈出重大步伐，其中实现了由重点整治到（ ）的重大转变。",
+    "options": [
+      "系统治理"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q830",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "保护生态环境必须依靠制度、依靠（ ），把生态文明建设纳入制度化、法治化轨道，以严格的制度和严密的法律规范保障生态环境保护。",
+    "options": [
+      "法治"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q831",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "美丽中国“外美、内丽、气质佳”中，“气质佳”主要强调（ ）优。",
+    "options": [
+      "制度机制"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q832",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "生态环境治理要坚持精准治污、科学治污、（ ），保持力度、延伸深度、拓展广度，持续打好蓝天、碧水、净土保卫战。",
+    "options": [
+      "依法治污"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q833",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "党的十八大以来，习近平总书记对生态文明建设倾注了巨大心血，足迹遍布大江南北、城市乡村。习近平生态文明思想的历史观强调：“生态兴则（ ）兴。”",
+    "options": [
+      "文明"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第五讲-全面推进美丽中国建设",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q834",
+    "lectureId": 6
+  },
+  {
+    "type": "fill",
+    "question": "1920年，历史上第一个全球性政府间国际组织（）成立，它以促进国际合作、实现国际和平与安全为宗旨，试图通过集体安全机制维护国际安全。",
+    "options": [
+      "国际联盟;国联"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q835",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "按购买力平价计算，全球南方在世界经济中的比重超过（）%，对世界经济增长贡献率达80%，但长期以来在议题设置、规则制定和资源分配等方面被严重忽视。",
+    "options": [
+      "60"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q836",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "全球治理倡议强调主权平等、国际法治、多边主义、以人为本、行动导向五大原则支柱，同（）宗旨和原则一脉相承。",
+    "options": [
+      "《联合国宪章》;联合国宪章"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q837",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "多边主义的要义是国际上的事由大家（）着办，世界前途命运由各国共同掌握。",
+    "options": [
+      "共同商量"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q838",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "2022年，中国将南南合作援助基金整合升级为“全球发展和南南合作基金”，并增资至40亿美元，用于助力（）的脱贫减贫任务。",
+    "options": [
+      "发展中国家"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q839",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "中国积极推动制度型开放，扎实推进自由贸易试验区、海南（）建设，以制度创新引领高水平对外开放。",
+    "options": [
+      "自由贸易港"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q840",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "中国始终致力于推动文明（），推进形式多样的民间外交、城市外交、公共外交，同多国举办人文交流年、旅游年、教育年。",
+    "options": [
+      "交流互鉴"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q841",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "2026年6月17日，国务院新闻办公室发布《（）：中国的理念、倡议与行动》白皮书，系统阐释了中国参与全球治理的理念、倡议与行动。",
+    "options": [
+      "构建更加公正合理的全球治理体系"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q842",
+    "lectureId": 7
+  },
+  {
+    "type": "fill",
+    "question": "2026年5月20日，联合国大会以141票赞成通过了国际法院关于“各国应对气候变化法律义务咨询意见”的历史性决议，141张赞成票中，（）国家比例超过2/3。",
+    "options": [
+      "全球南方;南方"
+    ],
+    "rawAnswer": [
+      0
+    ],
+    "category": "第六讲 构建更加公正合理的全球治理体系",
+    "explanation": "暂无解析",
+    "id": "COMM-e4bcc98ec80a40379c52b4620faa08df-Q843",
+    "lectureId": 7
   }
 ]

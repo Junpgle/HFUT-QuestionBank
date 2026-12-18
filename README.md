@@ -53,7 +53,7 @@
 | [走进汉字文化（228 题）](hfut-quiz_cf/public/cql-hanzi.json) | [马院毛概（581 题）](hfut-quiz_cf/public/hgdmy-maogai.json) |
 | [就业指导（824 题）](hfut-quiz_cf/public/cql-career.json) | [马院思修（630 题）](hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | [社会学与中国社会（223 题）](hfut-quiz_cf/public/cql-sociology.json) | [马院马原（621 题）](hfut-quiz_cf/public/hgdmy-mayuan.json) |
-| [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院近代史纲要（527 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |
+| [创新创业（1568 题）](hfut-quiz_cf/public/innovation.json) | [马院近代史纲要（576 题）](hfut-quiz_cf/public/hgdmy-jingang.json) |
 | [毛概（1084 题）](hfut-quiz_cf/public/maogai_full.json) | [马院习概（577 题）](hfut-quiz_cf/public/hgdmy-xigai.json) |
 | [文物精品（255 题）](hfut-quiz_cf/public/cultural-relics.json) | [马院形势与政策（450 题）](hfut-quiz_cf/public/hgdmy-xingce.json) |
 | [英美文化（169 题）](hfut-quiz_cf/public/english-culture.json) | [马院共同体概论（253 题）](hfut-quiz_cf/public/hgdmy-gongtongti.json) |

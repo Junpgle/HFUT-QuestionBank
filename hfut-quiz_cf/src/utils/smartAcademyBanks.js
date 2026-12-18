@@ -89,8 +89,12 @@ export const SMART_ACADEMY_BANKS=[
     "name": "合工大智慧马院-中国近现代史纲要",
     "shortName": "马院近代史纲要",
     "sourceAuthor": "SaltGardenia",
-    "questionCount": 527,
+    "questionCount": 576,
     "lectures": [
+      {
+        "id": 0,
+        "name": "导言"
+      },
       {
         "id": 1,
         "name": "第一章"

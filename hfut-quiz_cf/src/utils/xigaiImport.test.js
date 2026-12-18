@@ -11,14 +11,15 @@ test('习概判断答案反转仍由原流程标记修订，未审核的相似�
   assert.equal(result[0].answerChanged,true);
   assert.equal(result[1].previousId,null);
 });
-test('v6 的20组已审计变体按指纹映射回旧题，未审计变体不继承ID',async()=>{
-  const old={id:'PRV-'+bank+'-Q133',type:'single',question:'关于 “六个必须坚持”，下列说法中错误是（）。',options:['坚持人民至上，体现了历史唯心主义英雄史观','坚持问题导向，体现了矛盾的普遍性和客观性','坚持守正创新，体现了变与不变、继承与发展的内在联系','坚持胸怀天下，体现了马克思主义追求人类进步和解放的崇高理想'],rawAnswer:[0],category:'导论',explanation:'解析'};
-  const incoming={...old,id:'',question:'关于“六个必须坚持”，下列说法中错误的是（）。'};
+test('v6 使用独立映射表，答案变化仍按原规则识别',async()=>{
+  const old={...question,type:'single',question:'v6测试题干',options:['甲','乙'],rawAnswer:[0],category:'导论',explanation:'解析'};
+  const incoming={...old,id:'',question:'v6测试题干'};
   const result=await matchBankImport([old],[incoming],bank,6);
   assert.equal(result[0].previousId,old.id);
   assert.equal(result[0].answerChanged,false);
-  const wrongAnswer=await matchBankImport([old],[{...incoming,rawAnswer:[1]}],bank,6);
-  assert.equal(wrongAnswer[0].previousId,null);
+  const changed=await matchBankImport([old],[{...incoming,rawAnswer:[1]}],bank,6);
+  assert.equal(changed[0].previousId,old.id);
+  assert.equal(changed[0].answerChanged,true);
 });
 test('其他题库、其他版本及未命中的选项变体不改变常规匹配行为',async()=>{
   const row={...question,type:'single',options:['甲','乙']};

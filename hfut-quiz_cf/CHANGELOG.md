@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.16.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 支持全站无级自定义字体大小 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/280
+### 问题修复
+* fix(qbank): refresh smart academy maogai to 619 questions by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/279
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.15.0...v6.16.0
+
 ## 6.15.0 (2026-12-17)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -1,12 +1,12 @@
 import {privacyRedirect} from './utils/privacyNavigation.js';
-import { clearAllInteractionCaches } from './utils/threadCache';
+import { clearAllInteractionCaches } from './utils/threadCache.js';
 
 import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
 import {createTimedRequestCache} from './utils/requestCache.js';
 import {PRIVACY_POLICY_VERSION} from './utils/privacyVersion.js';
 
-const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
-const API_BASE = resolveApiBase(preview, import.meta.env.VITE_QBANK_PREVIEW_API_BASE, window.location.hostname);
+const preview = isPreview(import.meta.env?.VITE_QBANK_PREVIEW, window.location.hostname);
+const API_BASE = resolveApiBase(preview, import.meta.env?.VITE_QBANK_PREVIEW_API_BASE, window.location.hostname);
 function requireApiBase() {
   if (!API_BASE) throw new Error('预览环境 API 地址配置无效');
   return API_BASE;
@@ -154,16 +154,32 @@ export const api = {
     const requestTimeout=consentRead?6000:Number.isFinite(requestedTimeout)&&requestedTimeout>0?Math.min(30_000,requestedTimeout):0;
     const controller = requestTimeout>0 ? new AbortController() : null;
     if (controller) fetchOptions.signal = controller.signal;
-    const timer = controller ? setTimeout(() => controller.abort(), requestTimeout) : null;
+    let timedOut = false;
+    const timeoutError = controller ? (() => {
+      const err = new Error('请求超时，请检查网络后重试');
+      err.code = 'REQUEST_TIMEOUT';
+      return err;
+    })() : null;
+    const timer = controller ? setTimeout(() => {
+      timedOut = true;
+      controller.abort(timeoutError);
+    }, requestTimeout) : null;
     const promise = (async () => {
-      const res = await fetch(url, fetchOptions);
+      let res;
+      let responseText;
+      try {
+        res = await fetch(url, fetchOptions);
 
-      if (res.status === 401 && !skipAuth && safeEndpoint !== '/login') {
-        if (getToken() === requestToken) this.logout();
-        return null;
+        if (res.status === 401 && !skipAuth && safeEndpoint !== '/login') {
+          if (getToken() === requestToken) this.logout();
+          return null;
+        }
+
+        responseText = await res.text();
+      } catch (err) {
+        if (timedOut) throw timeoutError;
+        throw err;
       }
-
-      const responseText = await res.text();
       let data;
       try {
         data = JSON.parse(responseText);
@@ -448,7 +464,7 @@ export const api = {
   },
 
   async getPrivateBankSession(bankId, session) {
-    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session, { timeoutMs: 6000 });
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/session', 'POST', session, { timeoutMs: 30000 });
   },
 
   async refreshPrivateBankOfflineLease(bankId, device) {

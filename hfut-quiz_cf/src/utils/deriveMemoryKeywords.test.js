@@ -115,7 +115,7 @@ test('academy Maogai corrections preserve IDs and restore fill semantics',()=>{
  for(const [id,answer] of Object.entries(fills)){
    const q=qs[Number(id)-1];assert.equal(q.id,'HGD-MG-'+id);assert.equal(q.type,'fill');assert.deepEqual(q.options,[answer]);assert.deepEqual(q.rawAnswer,[0]);
  }
- assert.equal(qs.filter(q=>q.type==='fill').length,22);
+ assert.equal(qs.filter(q=>q.type==='fill').length,37);
  const yes=[100,104,109,177,179,181,187,190,192,200,207,281,282,288,289,405,459,461,465,525,573];
  const no=[102,103,105,178,180,183,188,191,199,205,209,277,278,279,284,285,292,293,294,399,400,460,462,466,515,527,574];
  for(const [ids,answer] of [[yes,0],[no,1]])for(const id of ids){const q=qs[id-1];assert.equal(q.id,'HGD-MG-'+id);assert.equal(q.type,'judgment');assert.deepEqual(q.rawAnswer,[answer]);}

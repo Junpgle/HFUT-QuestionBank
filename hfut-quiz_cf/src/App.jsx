@@ -767,6 +767,15 @@ function App({active=true}) {
         const source=activeTrialSubject?(trialProgress?.history||[]):history;
         return subjectAttemptHistory(source,currentSubjectQids,activeSharedPairs);
     }, [history, currentSubjectQids, activeTrialSubject, trialProgress,activeSharedPairs]);
+    const historicalWrongIds = useMemo(() => {
+        const ids = new Set([...effectiveWrongIds].filter(id => currentSubjectQids.has(id)));
+        for (const attempt of currentHistory) {
+            if (attempt.action === 'answer' && (attempt.objectiveCorrect ?? attempt.isCorrect) === false) {
+                ids.add(attempt.questionId);
+            }
+        }
+        return ids;
+    }, [currentHistory, currentSubjectQids, effectiveWrongIds]);
     const filterProgressBySubject = (items = [], subjectId = 'all') => {
         if (subjectId === 'all') return items;
         return items.filter(item => getQuestionSubjectId(item) === subjectId);
@@ -3320,10 +3329,10 @@ function App({active=true}) {
             setCurrentMode(session.mode);
         });
     };
-    const startMistakeNotebook = async () => {
+    const startMistakeNotebook = async (ids) => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveWrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes', 'mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
-        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>effectiveWrongIds.has(q.id));
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...ids]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes', 'mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
+        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>ids.has(q.id));
         if(!wrongQs.length){alert('暂无错题记录，继续保持！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes', 'mistakes');
     };
@@ -5294,8 +5303,9 @@ function App({active=true}) {
                     {/* 右侧栏：错题与收藏并排 + 易错题排行 + 数据报表 */}
                     <div className="flex min-h-0 flex-col gap-4 lg:col-span-4 lg:h-full">
                         <div className="grid shrink-0 grid-cols-1 gap-4 md:grid-cols-2">
-                            <button type="button" onClick={startMistakeNotebook} data-qbank-page-vt style={{ viewTransitionName: 'mode-card-mistakes' }}
-                                    className="qb-press group relative flex min-h-[8.75rem] flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-red-500 via-red-500 to-rose-600 p-4 text-left text-white shadow-lg shadow-red-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-300/60 sm:p-5 dark:shadow-red-950/30 dark:hover:shadow-red-950/45">
+                            <div className="flex flex-col overflow-hidden rounded-[1.5rem] bg-rose-600 shadow-lg shadow-red-200/80 dark:shadow-red-950/30">
+                            <button type="button" onClick={() => startMistakeNotebook(effectiveWrongIds)} data-qbank-page-vt style={{ viewTransitionName: 'mode-card-mistakes' }}
+                                    className="qb-press group relative flex flex-1 flex-col justify-between gap-3 overflow-hidden bg-gradient-to-br from-red-500 to-rose-600 p-4 text-left text-white hover:brightness-105 sm:px-5">
                                 <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-110"/>
                                 <span className="relative z-10 flex items-start justify-between gap-2">
                                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><AlertTriangle size={20} aria-hidden="true"/></span>
@@ -5303,9 +5313,15 @@ function App({active=true}) {
                                 </span>
                                 <span className="relative z-10 block">
                                     <span className="block text-base font-bold leading-6">错题攻坚</span>
-                                    <span className="block text-[0.8125rem] text-red-50/90">点击开始专项复习</span>
+                                    <span className="block text-[0.8125rem] text-red-50/90">复习当前错题</span>
                                 </span>
                             </button>
+                            <button type="button" onClick={() => startMistakeNotebook(historicalWrongIds)}
+                                    title="复习所有答错过的题，答对后仍保留"
+                                    className="relative border-t border-white/25 px-4 py-2.5 text-left text-sm font-semibold text-white hover:bg-black/10 focus-visible:outline-offset-[-3px]">
+                                历史错题 · {historicalWrongIds.size}
+                            </button>
+                            </div>
                             <button type="button" onClick={startFavoriteNotebook} data-qbank-page-vt style={{ viewTransitionName: 'mode-card-favorites' }}
                                     className="qb-press group relative flex min-h-[8.75rem] flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 p-4 text-left text-white shadow-lg shadow-amber-200/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-300/60 sm:p-5 dark:shadow-amber-950/35 dark:hover:shadow-amber-950/50">
                                 <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-110"/>
@@ -5998,7 +6014,7 @@ function App({active=true}) {
                     variant="toast"
                     visible={wrongGuide.visible}
                     title="错题会自动收录"
-                    description="答错的题目会进入「错题攻坚」，回到课程主页即可集中复习。"
+                    description="答错的题目会进入「错题攻坚」，答对后仍可在「历史错题」中复习。"
                     actionLabel="知道了"
                     onAction={wrongGuide.dismiss}
                     onDismiss={wrongGuide.dismiss}

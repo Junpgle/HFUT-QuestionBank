@@ -120,14 +120,14 @@ export function QuizQuestionPanel({
 
   return (
     <div className="md:col-span-2 bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-      <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 md:mb-6">
+      <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center justify-between gap-x-2 sm:gap-x-3 gap-y-2 mb-4 md:mb-6">
         {/* 左组占满剩余宽度：空间不足时截断章节名，而不是把操作按钮挤到第二行。 */}
-        <div className="flex flex-1 items-center gap-3 min-w-0 overflow-hidden">
-          <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
-            {`${getQuestionTypeLabel(currentQ.type)}题`}
+        <div className="flex flex-1 items-center gap-1.5 sm:gap-3 min-w-0 overflow-hidden">
+          <span className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 ${getQuestionTypeBadgeClass(currentQ.type)}`}>
+            {getQuestionTypeLabel(currentQ.type)}
           </span>
           {currentQ.isNew===true&&<span data-new-question-badge className="shrink-0 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-bold text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">新增</span>}
-          <span className="text-slate-400 text-xs md:text-sm font-medium flex items-center gap-1 truncate dark:text-slate-500">{currentQ.category}</span>
+          <span className="min-w-0 text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{currentQ.category}</span>
           {currentQ.masteryEligible === false && <span className="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">答案有争议 · 不计掌握度</span>}
           {currentQ.source==='智慧马院'&&<span title="题源：学习通·学生自测，HFUT-CS-Online 整理" className="text-xs text-slate-500 dark:text-slate-400 shrink-0">智慧马院</span>}
         </div>

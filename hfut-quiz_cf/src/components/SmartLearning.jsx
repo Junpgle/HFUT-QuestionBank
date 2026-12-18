@@ -1407,11 +1407,11 @@ function SmartLearningQuestion({
       <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-stretch">
         {big?(
           <div className="md:col-span-2 bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 h-full flex flex-col dark:bg-slate-900 dark:border-slate-800">
-            <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-2 mb-4 md:mb-6">
-              <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
-                简答题
+            <div ref={toolbarRef} data-testid="question-card-toolbar" className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 md:mb-6">
+              <span className="px-2 sm:px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider shrink-0 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
+                简答
               </span>
-              {q.category&&<span className="text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
+              {q.category&&<span className="min-w-0 text-slate-400 text-xs md:text-sm font-medium truncate dark:text-slate-500">{q.category}</span>}
               <div data-question-toolbar-actions className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
                 {skipAction}
                 {compareAction}

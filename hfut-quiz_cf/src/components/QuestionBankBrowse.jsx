@@ -384,29 +384,29 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       back={{label:'返回科目主页',onClick:onBack}}
       title={
         <div className="flex w-full min-w-0 items-center justify-center gap-1.5" title={navTitle}>
-          <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 pl-1 lg:flex-initial lg:pl-0">
-            <Eye size={15} className="app-nav-bank-icon shrink-0 text-indigo-500 dark:text-indigo-400" aria-hidden="true"/>
-            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
-          </span>
+          <Eye size={15} className="app-nav-bank-icon shrink-0 text-indigo-500 dark:text-indigo-400" aria-hidden="true"/>
+          <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
+        </div>
+      }
+      centerExtra={navOrderSwitch}
+      actions={
+        <>
           <button
             type="button"
             onClick={()=>setMobileToolbarOpen(v=>!v)}
             aria-expanded={mobileToolbarOpen}
             aria-controls="browse-mobile-toolbar"
             aria-label={mobileToolbarOpen?'收起速览工具栏':'展开速览工具栏'}
-            className="qb-press relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-slate-900/[.06] hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-500/60 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100 lg:hidden"
+            className={ICON_BUTTON+' relative inline-flex lg:hidden'}
           >
-            <ChevronDown size={16} className={'transition-transform duration-200 '+(mobileToolbarOpen?'rotate-180':'')} aria-hidden="true"/>
-            {filterCount>0&&!mobileToolbarOpen&&<span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-indigo-500"/>}
+            <ChevronDown size={18} className={'transition-transform duration-200 '+(mobileToolbarOpen?'rotate-180':'')} aria-hidden="true"/>
+            {filterCount>0&&!mobileToolbarOpen&&<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500"/>}
           </button>
-        </div>
-      }
-      centerExtra={navOrderSwitch}
-      actions={
-        <button type="button" aria-label="筛选与阅读设置" title="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>setDrawer(v=>v==='settings'?null:'settings')} className={ICON_BUTTON+' relative hidden lg:inline-flex xl:hidden'}>
-          <SlidersHorizontal size={18} aria-hidden="true"/>
-          {filterCount>0&&<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500"/>}
-        </button>
+          <button type="button" aria-label="筛选与阅读设置" title="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>setDrawer(v=>v==='settings'?null:'settings')} className={ICON_BUTTON+' relative hidden lg:inline-flex xl:hidden'}>
+            <SlidersHorizontal size={18} aria-hidden="true"/>
+            {filterCount>0&&<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500"/>}
+          </button>
+        </>
       }
     />}
     <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950" data-testid="bank-browse" data-private-browse={provider?true:undefined}>

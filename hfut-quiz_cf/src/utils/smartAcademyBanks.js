@@ -206,7 +206,7 @@ export const SMART_ACADEMY_BANKS=[
     "name": "合工大智慧马院-中华民族共同体概论",
     "shortName": "马院共同体概论",
     "sourceAuthor": "SaltGardenia",
-    "questionCount": 279,
+    "questionCount": 290,
     "lectures": [
       {
         "id": 1,
@@ -281,7 +281,7 @@ export function parseSmartAcademyBank(raw,subject){
     const lectureId=chapterIds.get(q.chapter);
     const type=q.type==='judge'?'judgment':q.type==='blank'?'fill':q.type;
     let options=q.options,rawAnswer=Array.isArray(q.answer)?[...q.answer]:[q.answer];
-    if(type==='judgment'){options=['正确','错误'];rawAnswer=[q.answer];}
+    if(type==='judgment'){options=['正确','错误'];}
     if(type==='fill'){
       const blankCount=(q.question.match(/\[填空\d+\]|[（(]\s*[)）]|_{3,}/g)||[]).length;
       const answer=String(q.answer);

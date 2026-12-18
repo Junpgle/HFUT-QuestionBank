@@ -5,7 +5,7 @@ const base={id:'12345678-1234-1234-1234-123456789abc',stem:'题干',original:'�
 const cases=[
  ['innovation','L1-2',{'1':[{id:'L1-2',question:'题干',explanation:'旧解析',rawAnswer:[0]}]}],
  ['maogai','MG-1',[{题目ID:'MG-1',题干:'题干',解析:'旧解析',正确答案:'A'}]],
- ['hgdmy-maogai','HGD-MG-1',{questions:[{stem:'题干',analysis:'旧解析',answer:0}]}],
+ ['hgdmy-maogai','HGD-MG-1',{questions:[{id:'HGD-MG-1',stem:'题干',analysis:'旧解析',answer:0}]}],
  ['english-culture','ENG-CUL-17',{questions:[{source_problem_id:17,question:'题干',explanation:'旧解析',answer:'A'}]}],
  ['cultural-relics','RELICS-1',[{question:'题干',explanation:'旧解析',answer:[0]}]],
  ...['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,'HGD-'+s.toUpperCase()+'-Q2',[{id:'Q2',question:'题干',explanation:'旧解析',answer:[0]}]])

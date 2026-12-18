@@ -42,9 +42,9 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
   if (syncMsg && (syncMsg !== displaySync.msg || syncStatus !== displaySync.status)) {
     setDisplaySync({ msg: syncMsg, status: syncStatus });
   }
-  const toggleSearch = () => {
+  const toggleSearch = (event) => {
     searchGuide.dismiss();
-    onToggleSearch?.();
+    onToggleSearch?.(event?.currentTarget || null);
   };
   return (
     <>
@@ -68,7 +68,7 @@ export function DashboardNavActions({ syncMsg, syncStatus, currentUser, onToggle
           title="找题不用翻，试试搜索！"
           description="支持搜索题干、选项和解析，也可按章节、题型、作答状态和收藏筛选。"
           actionLabel="立即试试"
-          onAction={toggleSearch}
+          onAction={() => toggleSearch()}
           onDismiss={searchGuide.dismiss}
           testId="guide-search"
         />

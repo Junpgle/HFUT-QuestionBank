@@ -65,7 +65,8 @@ export function DonationModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
+      style={{ viewTransitionName: 'modal-backdrop' }}
+      className="qbank-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-6"
       onMouseDown={event => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -74,7 +75,8 @@ export function DonationModal({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="donation-dialog-title"
-        className="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        style={{ viewTransitionName: 'modal' }}
+        className="qbank-modal-panel my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">

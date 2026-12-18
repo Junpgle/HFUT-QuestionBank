@@ -1,4 +1,5 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
 
 export const motionAllowed=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -221,4 +222,244 @@ export function useQuestionScrollReset(key){
     if(key!=null&&ref.current)ref.current.scrollTop=0;
   },[key]);
   return ref;
+}
+
+function setRootClasses(classes,active){
+  const root=typeof document!=='undefined'?document.documentElement:null;
+  if(!root)return;
+  for(const cls of classes){
+    if(!cls)continue;
+    if(active)root.classList.add(cls);
+    else root.classList.remove(cls);
+  }
+}
+
+function setActiveVtFlag(el,active){
+  if(!el?.dataset)return;
+  if(active)el.dataset.qbankVtActive='true';
+  else delete el.dataset.qbankVtActive;
+}
+
+export function runSharedElementTransition({fromEl,toSelector,name='modal',update,rootClasses=['local-transition']}={}){
+  if(typeof document==='undefined'||typeof document.startViewTransition!=='function'||!motionAllowed()){
+    update?.();
+    return null;
+  }
+  const hasFrom=Boolean(fromEl&&document.contains(fromEl));
+  if(!hasFrom&&!toSelector){
+    update?.();
+    return null;
+  }
+  const prevFromName=hasFrom?fromEl.style.viewTransitionName:'';
+  setRootClasses(rootClasses,true);
+  if(hasFrom){
+    setActiveVtFlag(fromEl,true);
+    fromEl.style.viewTransitionName=name;
+  }
+  let toEl=null;
+  let prevToName='';
+  let transition;
+  try{
+    transition=document.startViewTransition(()=>{
+      flushSync(()=>{
+        if(hasFrom)fromEl.style.viewTransitionName=prevFromName;
+        update?.();
+      });
+      if(toSelector){
+        toEl=document.querySelector(toSelector);
+        if(toEl){
+          setActiveVtFlag(toEl,true);
+          prevToName=toEl.style.viewTransitionName;
+          toEl.style.viewTransitionName=name;
+        }
+      }
+    });
+  }catch{
+    if(hasFrom){
+      fromEl.style.viewTransitionName=prevFromName;
+      setActiveVtFlag(fromEl,false);
+    }
+    if(toEl){
+      toEl.style.viewTransitionName=prevToName;
+      setActiveVtFlag(toEl,false);
+    }
+    setRootClasses(rootClasses,false);
+    update?.();
+    return null;
+  }
+  transition.ready?.catch(()=>{});
+  transition.finished?.catch(()=>{}).finally(()=>{
+    if(hasFrom){
+      fromEl.style.viewTransitionName=prevFromName;
+      setActiveVtFlag(fromEl,false);
+    }
+    if(toEl){
+      toEl.style.viewTransitionName=prevToName;
+      setActiveVtFlag(toEl,false);
+    }
+    setRootClasses(rootClasses,false);
+  });
+  return transition;
+}
+
+export function useSharedModalTransition({name='modal',dialog=false,panelSelector=null}={}){
+  const triggerRef=useRef(null);
+  const seqRef=useRef(0);
+  const prevTriggerNameRef=useRef('');
+  const rootClassesRef=useRef(dialog?['local-transition','qbank-dialog-transition']:['local-transition']);
+  useEffect(()=>{
+    rootClassesRef.current=dialog?['local-transition','qbank-dialog-transition']:['local-transition'];
+  },[dialog]);
+
+  const open=useCallback(async (triggerOrEvent,applyOpen,{preload,setModule}={})=>{
+    const buttonEl=triggerOrEvent?.currentTarget||triggerOrEvent||null;
+    let loadedMod=preload?.getModule?.()||null;
+    if(preload&&!loadedMod){
+      if(buttonEl?.setAttribute)buttonEl.setAttribute('aria-busy','true');
+      try{
+        loadedMod=await preload.load();
+      }catch(error){
+        console.error('弹窗代码加载失败',error);
+        window.alert?.('页面资源加载失败，请检查网络后重试。');
+        return;
+      }finally{
+        if(buttonEl?.removeAttribute)buttonEl.removeAttribute('aria-busy');
+      }
+      if(buttonEl&&!document.contains(buttonEl)){
+        if(setModule&&loadedMod)setModule(loadedMod);
+        applyOpen?.();
+        return;
+      }
+    }
+    const commitOpen=()=>{
+      if(setModule&&loadedMod)setModule(loadedMod);
+      applyOpen?.();
+    };
+    const canTransition=typeof document!=='undefined'&&typeof document.startViewTransition==='function'&&motionAllowed()&&Boolean(buttonEl&&document.contains(buttonEl));
+    if(!canTransition){
+      triggerRef.current=null;
+      prevTriggerNameRef.current='';
+      commitOpen();
+      return;
+    }
+    const seq=++seqRef.current;
+    const classes=rootClassesRef.current;
+    const previousName=buttonEl.style.viewTransitionName||'';
+    triggerRef.current=buttonEl;
+    prevTriggerNameRef.current=previousName;
+    setRootClasses(classes,true);
+    setActiveVtFlag(buttonEl,true);
+    buttonEl.style.viewTransitionName=name;
+    let panelEl=null;
+    let transition;
+    try{
+      transition=document.startViewTransition(()=>{
+        flushSync(()=>{
+          buttonEl.style.viewTransitionName=previousName;
+          commitOpen();
+        });
+        if(panelSelector){
+          panelEl=document.querySelector(panelSelector);
+          if(panelEl){
+            setActiveVtFlag(panelEl,true);
+            panelEl.style.viewTransitionName=name;
+            panelEl.style.animation='none';
+          }
+        }
+        document.querySelectorAll('.qbank-modal-panel, .qbank-modal-backdrop').forEach(el=>{el.style.animation='none';});
+      });
+    }catch{
+      buttonEl.style.viewTransitionName=previousName;
+      setActiveVtFlag(buttonEl,false);
+      if(panelEl){
+        panelEl.style.viewTransitionName='';
+        setActiveVtFlag(panelEl,false);
+      }
+      if(seq===seqRef.current)setRootClasses(classes,false);
+      commitOpen();
+      return;
+    }
+    transition.ready?.catch(()=>{});
+    transition.finished?.catch(()=>{}).finally(()=>{
+      buttonEl.style.viewTransitionName=previousName;
+      setActiveVtFlag(buttonEl,false);
+      if(panelEl){
+        panelEl.style.viewTransitionName='';
+        setActiveVtFlag(panelEl,false);
+      }else if(panelSelector){
+        const currentPanel=document.querySelector(panelSelector);
+        if(currentPanel){
+          currentPanel.style.viewTransitionName='';
+          setActiveVtFlag(currentPanel,false);
+        }
+      }
+      if(seq===seqRef.current)setRootClasses(classes,false);
+    });
+  },[name,panelSelector]);
+
+  const close=useCallback((applyClose)=>{
+    const buttonEl=triggerRef.current;
+    const previousName=prevTriggerNameRef.current||'';
+    const canTransition=typeof document!=='undefined'&&typeof document.startViewTransition==='function'&&motionAllowed();
+    let panelEl=panelSelector&&typeof document!=='undefined'?document.querySelector(panelSelector):null;
+    if(!canTransition||(panelSelector&&!panelEl)){
+      triggerRef.current=null;
+      prevTriggerNameRef.current='';
+      applyClose?.();
+      return;
+    }
+    const seq=++seqRef.current;
+    const classes=rootClassesRef.current;
+    setRootClasses(classes,true);
+    if(panelEl){
+      setActiveVtFlag(panelEl,true);
+      panelEl.style.viewTransitionName=name;
+    }
+    let transition;
+    try{
+      transition=document.startViewTransition(()=>{
+        flushSync(()=>{
+          applyClose?.();
+          if(buttonEl&&document.contains(buttonEl)){
+            setActiveVtFlag(buttonEl,true);
+            buttonEl.style.viewTransitionName=name;
+          }
+        });
+      });
+    }catch{
+      if(buttonEl){
+        buttonEl.style.viewTransitionName=previousName;
+        setActiveVtFlag(buttonEl,false);
+      }
+      if(panelEl){
+        panelEl.style.viewTransitionName='';
+        setActiveVtFlag(panelEl,false);
+      }
+      if(seq===seqRef.current){
+        setRootClasses(classes,false);
+        triggerRef.current=null;
+        prevTriggerNameRef.current='';
+      }
+      applyClose?.();
+      return;
+    }
+    transition.ready?.catch(()=>{});
+    transition.finished?.catch(()=>{}).finally(()=>{
+      if(buttonEl){
+        buttonEl.style.viewTransitionName=previousName;
+        setActiveVtFlag(buttonEl,false);
+      }
+      if(panelEl){
+        panelEl.style.viewTransitionName='';
+        setActiveVtFlag(panelEl,false);
+      }
+      if(seq===seqRef.current){
+        setRootClasses(classes,false);
+        triggerRef.current=null;
+        prevTriggerNameRef.current='';
+      }
+    });
+  },[name,panelSelector]);
+
+  return {open,close,triggerRef};
 }

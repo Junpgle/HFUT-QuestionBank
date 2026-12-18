@@ -10,6 +10,7 @@ import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionT
 import {answerTexts,groupSimilarQuestions} from '../utils/questionSearch';
 import {parseFillAnswer} from '../utils/fillAnswer';
 import {BROWSE_SORTS,buildBrowseStats,browseComparator,arrangeBrowseRows,statsFor} from '../utils/browseSort';
+import {useSharedModalTransition} from '../utils/studyMotion';
 
 const types=['single','multiple','judgment','fill','big'];
 const buttonClass='inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400';
@@ -167,6 +168,36 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const [current,setCurrent]=useState(1);
   const [jump,setJump]=useState('');
   const [drawer,setDrawer]=useState(null);
+  const directoryTransition=useSharedModalTransition({panelSelector:'#browse-directory'});
+  const settingsTransition=useSharedModalTransition({panelSelector:'#browse-settings'});
+  const toggleDrawer=(target,triggerEl)=>{
+    if(drawer===target){
+      const t=target==='directory'?directoryTransition:settingsTransition;
+      t.close(()=>setDrawer(null));
+      return;
+    }
+    const isOverlay=target==='directory'
+      ?window.matchMedia('(max-width: 1023px)').matches
+      :window.matchMedia('(max-width: 1279px)').matches;
+    if(!drawer&&isOverlay){
+      const t=target==='directory'?directoryTransition:settingsTransition;
+      t.open(triggerEl,()=>setDrawer(target));
+    }else{
+      setDrawer(target);
+    }
+  };
+  const closeDrawer=()=>{
+    if(!drawer)return;
+    const isOverlay=drawer==='directory'
+      ?window.matchMedia('(max-width: 1023px)').matches
+      :window.matchMedia('(max-width: 1279px)').matches;
+    if(isOverlay){
+      const t=drawer==='directory'?directoryTransition:settingsTransition;
+      t.close(()=>setDrawer(null));
+    }else{
+      setDrawer(null);
+    }
+  };
   const [mobileToolbarOpen,setMobileToolbarOpen]=useState(false);
   const directoryRef=useRef(null);
   const [savedPosition,setSavedPosition]=useState(saved);
@@ -342,7 +373,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   },[]);
   useEffect(()=>{
     if(!drawer&&!mobileToolbarOpen)return;
-    const close=e=>{if(e.key==='Escape'){e.preventDefault();setDrawer(null);setMobileToolbarOpen(false);}};
+    const close=e=>{if(e.key==='Escape'){e.preventDefault();closeDrawer();setMobileToolbarOpen(false);}};
     window.addEventListener('keydown',close);
     return ()=>window.removeEventListener('keydown',close);
   },[drawer,mobileToolbarOpen]);
@@ -402,7 +433,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
             <ChevronDown size={18} className={'transition-transform duration-200 '+(mobileToolbarOpen?'rotate-180':'')} aria-hidden="true"/>
             {filterCount>0&&!mobileToolbarOpen&&<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500"/>}
           </button>
-          <button type="button" aria-label="筛选与阅读设置" title="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>setDrawer(v=>v==='settings'?null:'settings')} className={ICON_BUTTON+' relative hidden lg:inline-flex xl:hidden'}>
+          <button type="button" aria-label="筛选与阅读设置" title="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={e=>toggleDrawer('settings',e.currentTarget)} className={ICON_BUTTON+' relative hidden lg:inline-flex xl:hidden'}>
             <SlidersHorizontal size={18} aria-hidden="true"/>
             {filterCount>0&&<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500"/>}
           </button>
@@ -422,8 +453,8 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
             <FeatureGuide {...guideProps}/>
           </div>
           <span className="shrink-0 px-1 text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400" aria-label="当前浏览位置">{activeIndex+1}/{display.length}</span>
-          <button type="button" aria-label="题目目录" aria-controls="browse-directory" aria-expanded={drawer==='directory'} onClick={()=>{setMobileToolbarOpen(false);setDrawer(v=>v==='directory'?null:'directory');}} className={ICON_BUTTON+' !h-9 !w-9'}><ListOrdered size={18} aria-hidden="true"/></button>
-          <button type="button" aria-label="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>{setMobileToolbarOpen(false);setDrawer(v=>v==='settings'?null:'settings');}} className={ICON_BUTTON+' relative !h-9 !w-9'}><SlidersHorizontal size={17} aria-hidden="true"/>{filterCount>0&&<span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-indigo-500"/>}</button>
+          <button type="button" aria-label="题目目录" aria-controls="browse-directory" aria-expanded={drawer==='directory'} onClick={e=>{setMobileToolbarOpen(false);toggleDrawer('directory',e.currentTarget);}} className={ICON_BUTTON+' !h-9 !w-9'}><ListOrdered size={18} aria-hidden="true"/></button>
+          <button type="button" aria-label="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={e=>{setMobileToolbarOpen(false);toggleDrawer('settings',e.currentTarget);}} className={ICON_BUTTON+' relative !h-9 !w-9'}><SlidersHorizontal size={17} aria-hidden="true"/>{filterCount>0&&<span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-indigo-500"/>}</button>
         </div>
       )}
       {!hasGlobalNav&&(
@@ -437,8 +468,8 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400 lg:border-l lg:border-slate-200 lg:pl-3 lg:dark:border-slate-700 lg:text-sm">{subjectName}</p>
               </div>
               <div className="hidden w-72 shrink-0 lg:block xl:w-80">{orderSwitch}</div>
-              <button type="button" aria-label="题目目录" aria-controls="browse-directory" aria-expanded={drawer==='directory'} onClick={()=>setDrawer(v=>v==='directory'?null:'directory')} className={iconButton+' lg:hidden'}><ListOrdered size={20}/></button>
-              <button type="button" aria-label="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={()=>setDrawer(v=>v==='settings'?null:'settings')} className={iconButton+' relative xl:hidden'}><SlidersHorizontal size={19}/>{filterCount>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-indigo-500"/>}</button>
+              <button type="button" aria-label="题目目录" aria-controls="browse-directory" aria-expanded={drawer==='directory'} onClick={e=>toggleDrawer('directory',e.currentTarget)} className={iconButton+' lg:hidden'}><ListOrdered size={20}/></button>
+              <button type="button" aria-label="筛选与阅读设置" aria-controls="browse-settings" aria-expanded={drawer==='settings'} onClick={e=>toggleDrawer('settings',e.currentTarget)} className={iconButton+' relative xl:hidden'}><SlidersHorizontal size={19}/>{filterCount>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-indigo-500"/>}</button>
               <FullscreenButton className={iconButton} size={20}/>
             </div>
             <div className="flex items-center gap-2 px-3 pb-2 sm:px-5 lg:hidden"><div className="min-w-0 flex-1">{orderSwitch}</div><span className="shrink-0 text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400" aria-label="当前浏览位置">{activeIndex+1}/{display.length}</span></div>
@@ -448,10 +479,10 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       )}
 
     <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
-      {drawer&&<button type="button" aria-label="关闭面板" onClick={()=>setDrawer(null)} className={'qbank-modal-backdrop qbank-browse-backdrop absolute inset-0 z-20 bg-slate-950/40 backdrop-blur-[2px] '+(drawer==='directory'?'lg:hidden':'xl:hidden')}/>}
+      {drawer&&<button type="button" aria-label="关闭面板" onClick={closeDrawer} style={{viewTransitionName:'modal-backdrop'}} className={'qbank-modal-backdrop qbank-browse-backdrop absolute inset-0 z-20 bg-slate-950/45 '+(drawer==='directory'?'lg:hidden':'xl:hidden')}/>}
       <aside id="browse-directory" className={'min-h-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:static lg:z-auto lg:mb-3 lg:ml-3 lg:flex lg:w-64 lg:shrink-0 lg:overflow-hidden lg:rounded-[1.5rem] lg:border lg:border-slate-200/80 lg:bg-white/95 lg:shadow-card lg:backdrop-blur-md dark:lg:border-slate-800 dark:lg:bg-slate-900/95 2xl:w-72 '+(hasGlobalNav?'lg:mt-[calc(var(--qbank-nav-offset)+0.75rem)] ':'lg:mt-3 ')+(drawer==='directory'?`absolute ${hasGlobalNav?'top-[calc(var(--qbank-nav-offset)+0.5rem)] bottom-3':'inset-y-3'} left-3 z-30 flex w-[min(86vw,20rem)] overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/95 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95`:'hidden')}>
         <div className="shrink-0 border-b border-slate-100 p-4 dark:border-slate-800 [@media(max-height:500px)]:p-2">
-          <div className="mb-3 [@media(max-height:500px)]:mb-1 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><ListOrdered size={18} className="text-indigo-500"/>题目目录</h2><button type="button" onClick={()=>setDrawer(null)} aria-label="关闭目录" className={iconButton+' lg:hidden'}><X size={19}/></button></div>
+          <div className="mb-3 [@media(max-height:500px)]:mb-1 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><ListOrdered size={18} className="text-indigo-500"/>题目目录</h2><button type="button" onClick={closeDrawer} aria-label="关闭目录" className={iconButton+' lg:hidden'}><X size={19}/></button></div>
           <div className="flex items-end justify-between gap-2 [@media(max-height:500px)]:hidden"><span className="text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{activeIndex+1}<span className="ml-1 text-sm font-medium text-slate-400">/ {display.length}</span></span><span className="text-xs text-slate-500">浏览位置</span></div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 [@media(max-height:500px)]:hidden"><div className="h-full rounded-full bg-indigo-500 transition-[width] motion-reduce:transition-none" style={{width:progress+'%'}}/></div>
           <form onSubmit={e=>{jumpTo(e);if(filtered.some(row=>row.number===Number(jump)))setDrawer(null);}} className="mt-4 flex items-center gap-2 [@media(max-height:500px)]:mt-1">
@@ -477,7 +508,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           {hasGlobalNav&&topBanner&&<div className="mb-3 overflow-hidden rounded-xl border border-indigo-100 dark:border-indigo-900">{topBanner}</div>}
           <div className="mb-3 flex min-w-0 items-center justify-between gap-2 px-1 sm:mb-4">
             <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300"><span className="hidden text-indigo-500 sm:inline-flex"><Eye size={18}/></span><span className="truncate">{order==='similar'?'相似题聚合':'连续阅读'}</span><span className="shrink-0 text-xs font-medium text-slate-400">· {display.length} 题</span></div>
-            <button type="button" aria-label="更改排序" onClick={()=>setDrawer('settings')} className="min-w-0 truncate rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 xl:hidden">{sortLabel}{filterCount>0?' · 筛选 '+filterCount:''}</button>
+            <button type="button" aria-label="更改排序" onClick={e=>toggleDrawer('settings',e.currentTarget)} className="min-w-0 truncate rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 xl:hidden">{sortLabel}{filterCount>0?' · 筛选 '+filterCount:''}</button>
             <span className="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 xl:block">{sortLabel}</span>
             <span className="hidden shrink-0 text-xs text-slate-400 lg:block">浏览不计入掌握度</span>
           </div>
@@ -507,7 +538,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       </main>
 
       <aside id="browse-settings" className={'min-h-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 xl:static xl:z-auto xl:mb-3 xl:mr-3 xl:flex xl:w-64 xl:shrink-0 xl:overflow-hidden xl:rounded-[1.5rem] xl:border xl:border-slate-200/80 xl:bg-white/95 xl:shadow-card xl:backdrop-blur-md dark:xl:border-slate-800 dark:xl:bg-slate-900/95 2xl:w-72 '+(hasGlobalNav?'xl:mt-[calc(var(--qbank-nav-offset)+0.75rem)] ':'xl:mt-3 ')+(drawer==='settings'?`absolute ${hasGlobalNav?'top-[calc(var(--qbank-nav-offset)+0.5rem)] bottom-3':'inset-y-3'} right-3 z-30 flex w-[min(90vw,22rem)] overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/95 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95`:'hidden')}>
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 p-4 dark:border-slate-800"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><SlidersHorizontal size={18} className="text-indigo-500"/>阅读设置</h2><button type="button" aria-label="关闭阅读设置" onClick={()=>setDrawer(null)} className={iconButton+' xl:hidden'}><X size={19}/></button></div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 p-4 dark:border-slate-800"><h2 className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100"><SlidersHorizontal size={18} className="text-indigo-500"/>阅读设置</h2><button type="button" aria-label="关闭阅读设置" onClick={closeDrawer} className={iconButton+' xl:hidden'}><X size={19}/></button></div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
           <section className="space-y-2">
             <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">排序方式</h3>
@@ -527,7 +558,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           </section>
         </div>
         <div className="shrink-0 border-t border-slate-100 p-4 dark:border-slate-800">
-          <button type="button" onClick={()=>setDrawer(null)} className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700 xl:hidden">查看 {display.length} 道题</button>
+          <button type="button" onClick={closeDrawer} className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700 xl:hidden">查看 {display.length} 道题</button>
           <p className="hidden text-xs leading-relaxed text-slate-400 xl:block">仅调整阅读方式，不改变题目答案及学习记录。</p>
         </div>
       </aside>

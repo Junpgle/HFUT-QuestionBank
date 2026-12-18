@@ -232,17 +232,44 @@ html { overscroll-behavior-x: none; }
     mix-blend-mode: normal;
 }
 
-/* 题库广场：保持与课程卡片同样的共享元素弹性时序。 */
-::view-transition-group(card-bank-square) {
+/* 题库广场与数据报表：保持与课程卡片同样的共享元素弹性时序。 */
+::view-transition-group(card-bank-square),
+::view-transition-group(card-report) {
     animation-duration: var(--qbank-motion-page);
     animation-timing-function: var(--qbank-motion-ease);
     z-index: 1;
 }
-::view-transition-old(card-bank-square) {
+::view-transition-old(card-bank-square),
+::view-transition-old(card-report) {
     animation: 200ms ease both fade-out;
 }
-::view-transition-new(card-bank-square) {
+::view-transition-new(card-bank-square),
+::view-transition-new(card-report) {
     animation: 350ms ease both fade-in;
+}
+
+/* 登录页与记忆分析热力图详情卡片共享过渡 */
+::view-transition-group(login-card) {
+    animation-duration: var(--qbank-motion-page);
+    animation-timing-function: var(--qbank-motion-ease);
+    z-index: 10;
+}
+::view-transition-old(login-card) {
+    animation: 180ms ease both fade-out;
+}
+::view-transition-new(login-card) {
+    animation: 300ms var(--qbank-motion-ease) both fade-in;
+}
+::view-transition-group(memory-detail) {
+    animation-duration: var(--qbank-motion-page);
+    animation-timing-function: var(--qbank-motion-ease);
+    z-index: 5;
+}
+::view-transition-old(memory-detail) {
+    animation: 160ms ease both fade-out;
+}
+::view-transition-new(memory-detail) {
+    animation: 260ms var(--qbank-motion-ease) both fade-in;
 }
 
 /* 局部过渡（切换页签、关闭弹窗）：旧背景柔和淡出，新背景立刻静态显示，杜绝上滑闪屏 */
@@ -252,6 +279,16 @@ html { overscroll-behavior-x: none; }
 .local-transition::view-transition-new(root) {
     animation: none !important;
     opacity: 1 !important;
+}
+/* 局部弹窗过渡期间屏蔽页面/卡片级 view-transition-name，避免背景整页重绘淡入淡出。 */
+html.local-transition [data-qbank-page-vt]:not([data-qbank-vt-active="true"]) {
+    view-transition-name: none !important;
+}
+
+/* 科目卡片 ↔ 题库首页（及切换题库）共享容器过渡期间，屏蔽首页内部子卡片的独立 view-transition-name，
+   避免按钮/卡片脱离外层 card-<subject> 容器快照单独出现或消失。 */
+html.qbank-subject-transition [data-qbank-dashboard-shell] [data-qbank-page-vt] {
+    view-transition-name: none !important;
 }
 
 /* Premium spring-like elastic animations for popups and modals */
@@ -1028,7 +1065,7 @@ html.dark .app-nav[data-layout-mode='full'] .app-nav-block {
 /* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。
    view-transition-name 只在过渡进行中（html.local-transition）才挂上：
    常驻该属性会让 backdrop-filter 失效。 */
-html.local-transition:not(.qbank-compare-transition):not(:has(dialog:modal)) .app-nav { view-transition-name: app-nav; }
+html.local-transition:not(.qbank-compare-transition):not(.qbank-dialog-transition):not(:has(dialog:modal)) .app-nav { view-transition-name: app-nav; }
 ::view-transition-group(app-nav) {
     z-index: 5;
 }

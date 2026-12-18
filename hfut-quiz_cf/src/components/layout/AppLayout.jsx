@@ -1,8 +1,10 @@
-import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
 import { api } from '../../api.js';
 import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
 import { legacySquareDestination } from '../../utils/studyNavigation.js';
+import { useSharedModalTransition } from '../../utils/studyMotion.js';
+import { createModalLoader, useModalModule } from '../usePreloadedLazy.js';
 import { applyTheme, getThemeMode, initThemeListener, destroyThemeListener } from '../../utils/theme.js';
 import { applyFontScalePercent, FONT_SCALE_CHANGED_EVENT, FONT_SCALE_STORAGE_KEY, getFontScalePercent } from '../../utils/fontScale.js';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -14,7 +16,7 @@ import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
 import { DonationContext } from '../DonationContext.js';
 
-const DonationModal = lazy(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
+const donationModalLoader = createModalLoader(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
 
 // 页面只声明自己的导航配置；只有根布局创建真正的导航栏。
 function createPageChromeStore() {
@@ -187,8 +189,20 @@ function useRouteScroll() {
 export function AppLayout({ StudyComponent, ReportComponent }) {
   const [store] = useState(createPageChromeStore);
   const [donationOpen, setDonationOpen] = useState(false);
-  const openDonation = useCallback(() => setDonationOpen(true), []);
-  const closeDonation = useCallback(() => setDonationOpen(false), []);
+  const [donationModule, setDonationModule] = useModalModule(donationOpen, donationModalLoader);
+  const DonationModal = donationModule?.default;
+  const donationTransition = useSharedModalTransition();
+  const openDonation = useCallback(eventOrEl => {
+    const triggerEl = eventOrEl?.currentTarget || (eventOrEl instanceof HTMLElement ? eventOrEl : null);
+    donationTransition.open(
+      triggerEl,
+      () => setDonationOpen(true),
+      { preload: donationModalLoader, setModule: setDonationModule },
+    );
+  }, [donationTransition, setDonationModule]);
+  const closeDonation = useCallback(() => {
+    donationTransition.close(() => setDonationOpen(false));
+  }, [donationTransition]);
   useScrollReveal();
   const revisited = useRouteScroll();
   useEffect(() => {
@@ -216,7 +230,7 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
             <Outlet />
             <GlobalFooter onOpenDonation={openDonation} />
           </div>
-          {donationOpen && <Suspense fallback={null}><DonationModal open={donationOpen} onClose={closeDonation} /></Suspense>}
+          {donationOpen && DonationModal && <DonationModal open={donationOpen} onClose={closeDonation} />}
         </DonationContext.Provider>
       </PageChromeContext.Provider>
     </StandaloneNavActions>

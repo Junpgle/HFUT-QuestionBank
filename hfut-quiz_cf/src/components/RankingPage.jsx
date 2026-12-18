@@ -31,7 +31,7 @@ function RankingRow({ item, index, onOpenQuestion, privateBankProvider, scrollRo
     >
       <button
         type="button"
-        onClick={() => onOpenQuestion(item)}
+        onClick={(event) => onOpenQuestion(item, event.currentTarget)}
         className="qb-press flex w-full gap-3 rounded-card border border-slate-200/90 bg-white p-4 text-left shadow-card transition-colors hover:border-orange-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-700 md:p-5"
       >
         <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold', ['bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300'][index] || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>

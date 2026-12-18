@@ -3,6 +3,8 @@ import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {StudyTimeReport} from './components/StudyTimeReport';
 import { useStudyTimeSummary } from './utils/studyTime';
+import { navigateStudyPage } from './utils/studyNavigation.js';
+import { runSharedElementTransition, useSharedModalTransition } from './utils/studyMotion.js';
 import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
@@ -199,6 +201,17 @@ function Report({active=true,user}) {
   const [explanationPage, setExplanationPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
   useEffect(()=>{if(!active){setShowModal(null);setEditingExpId(null);setEditingCommentId(null);}},[active]);
+  const reportModalTransition = useSharedModalTransition();
+  const detailModalTransition = useSharedModalTransition();
+  const openReportModal = (triggerEl, type) => {
+    reportModalTransition.open(triggerEl, () => {
+      setShowModal(type);
+      if (type === 'comments') setCommentPage(1);
+      if (type === 'explanations') setExplanationPage(1);
+    });
+  };
+  const closeReportModal = () => reportModalTransition.close(() => setShowModal(null));
+  const closeViewingQuestion = () => detailModalTransition.close(() => setViewingQuestion(null));
 
   const loadReportBundle = useCallback(async (force = false) => {
     if (!currentUser?.privacy?.cloudSync) return;
@@ -676,7 +689,7 @@ function Report({active=true,user}) {
     }
   };
 
-  const openQuestion = async (qid) => {
+  const openQuestion = async (qid, triggerEl = null, { closeListModal = false } = {}) => {
     const normalized = normalizeQuestionId(qid);
     let q;
     if(String(normalized).startsWith('PRV-')){
@@ -696,7 +709,18 @@ function Report({active=true,user}) {
       options: Array.isArray(q.options) ? q.options.map(safeText) : [],
       rawAnswer: Array.isArray(q.rawAnswer) ? q.rawAnswer : [],
     };
-    setViewingQuestion(formatted);
+    if (closeListModal) {
+      detailModalTransition.triggerRef.current = reportModalTransition.triggerRef.current;
+      reportModalTransition.triggerRef.current = null;
+      runSharedElementTransition({
+        update: () => {
+          setShowModal(null);
+          setViewingQuestion(formatted);
+        },
+      });
+    } else {
+      detailModalTransition.open(triggerEl, () => setViewingQuestion(formatted));
+    }
 
   };
 
@@ -750,7 +774,8 @@ function Report({active=true,user}) {
 
   const renderMyCommentsSection = () => (
     <button
-      onClick={() => {
+      type="button"
+      onClick={(e) => {
         if (!currentUser) {
           alert('请登录后查看您的云端评论');
           return;
@@ -759,8 +784,7 @@ function Report({active=true,user}) {
           alert('请开启云同步后查看您的历史评论');
           return;
         }
-        setShowModal('comments');
-        setCommentPage(1);
+        openReportModal(e.currentTarget, 'comments');
       }}
       className="glass-card rounded-2xl p-6 w-full hover:shadow-lg transition-shadow bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
     >
@@ -783,7 +807,8 @@ function Report({active=true,user}) {
 
   const renderMyExplanationsSection = () => (
     <button
-      onClick={() => {
+      type="button"
+      onClick={(e) => {
         if (!currentUser) {
           alert('请登录后查看您的云端解析');
           return;
@@ -792,8 +817,7 @@ function Report({active=true,user}) {
           alert('请开启云同步后查看您的历史解析');
           return;
         }
-        setShowModal('explanations');
-        setExplanationPage(1);
+        openReportModal(e.currentTarget, 'explanations');
       }}
       className="glass-card rounded-2xl p-6 w-full hover:shadow-lg transition-shadow bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
     >
@@ -819,11 +843,11 @@ function Report({active=true,user}) {
     const totalPages = Math.ceil(userComments.length / ITEMS_PER_PAGE);
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowModal(null)}>
-        <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
+      <div style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={closeReportModal}>
+        <div style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
             <h2 className="font-bold text-slate-800 flex items-center gap-2 dark:text-slate-100"><MessageCircle size={20} className="text-blue-600 dark:text-blue-400" />我的评论</h2>
-            <button onClick={() => setShowModal(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
+            <button onClick={closeReportModal} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {userComments.length === 0 ? <p className="text-center text-slate-400 dark:text-slate-500">暂无评论</p> : paginatedComments.map((comment) => {
@@ -832,7 +856,7 @@ function Report({active=true,user}) {
               return (
                 <div key={comment.id} className="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-2 dark:bg-slate-950 dark:border-slate-800">
                   <div className="flex justify-between gap-3">
-                    <p className="min-w-0 text-sm font-medium text-slate-700 cursor-pointer hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" onClick={() => { openQuestion(comment.questionId); setShowModal(null); }}>
+                    <p className="min-w-0 text-sm font-medium text-slate-700 cursor-pointer hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" onClick={(e) => openQuestion(comment.questionId, e.currentTarget, { closeListModal: true })}>
                       <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
                       ID: {normId}
                     </p>
@@ -861,11 +885,11 @@ function Report({active=true,user}) {
     const totalPages = Math.ceil(userExplList.length / ITEMS_PER_PAGE);
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowModal(null)}>
-        <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
+      <div style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={closeReportModal}>
+        <div style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] shadow-2xl flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
             <h2 className="font-bold text-slate-800 flex items-center gap-2 dark:text-slate-100"><Zap size={20} className="text-yellow-600 dark:text-amber-500" />我的解析</h2>
-            <button onClick={() => setShowModal(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
+            <button onClick={closeReportModal} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {userExplList.length === 0 ? <p className="text-center text-slate-400 dark:text-slate-500">暂无解析</p> : paginated.map((exp) => {
@@ -874,7 +898,7 @@ function Report({active=true,user}) {
               return (
                 <div key={exp.id} className="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-2 dark:bg-blue-950/20 dark:border-blue-900/30">
                   <div className="flex justify-between gap-3">
-                    <p className="min-w-0 text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={() => { openQuestion(exp.questionId); setShowModal(null); }}>
+                    <p className="min-w-0 text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={(e) => openQuestion(exp.questionId, e.currentTarget, { closeListModal: true })}>
                       <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
                       ID: {normId}
                     </p>
@@ -922,7 +946,7 @@ function Report({active=true,user}) {
       <PageNav
         back={fromBank ? {
           label: fromBank.name ? `返回${fromBank.name}` : '返回题库',
-          onClick: () => navigate('/', { state: { restoreSubjectId: fromBank.id } }),
+          onClick: () => navigateStudyPage(navigate, '/', { state: { restoreSubjectId: fromBank.id } }),
         } : undefined}
         settingsItems={({ close }) => currentUser?.privacy?.cloudSync ? (
         <button
@@ -946,7 +970,7 @@ function Report({active=true,user}) {
           <span>{refreshingCloud ? '正在刷新云端数据…' : '刷新云端数据'}</span>
         </button>
       ) : null} />
-      <main className="flex-1">
+      <main data-qbank-page-vt style={{ viewTransitionName: 'card-report' }} className="flex-1">
         <PageHeader title="学习数据报表" />
         <div className="app-container grid flex-1 content-start gap-5 pb-10 lg:grid-cols-12">
           <aside className="flex min-w-0 flex-col gap-3 lg:col-span-4 lg:self-start">
@@ -1042,7 +1066,7 @@ function Report({active=true,user}) {
               <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-800 dark:text-slate-100"><Clock size={18} aria-hidden="true" className="text-blue-600 dark:text-blue-400" /> 详细做题记录</h2>
               <div className="space-y-1">
                 {dailyRecords.length === 0 ? <p className="py-8 text-center text-sm text-slate-600 dark:text-slate-400">本日暂无记录</p> : dailyRecords.map((h) => (
-                  <button key={h.id} type="button" onClick={() => openQuestion(h.questionId)}
+                  <button key={h.id} type="button" onClick={(e) => openQuestion(h.questionId, e.currentTarget)}
                     className="qb-press flex w-full gap-3 rounded-xl border-b border-slate-100 px-2 py-2.5 text-left last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60">
                     <span className={cn('mt-0.5 shrink-0', h.isCorrect ? 'text-green-500 dark:text-green-400' : 'text-red-500 dark:text-red-400')}>
                       {h.action === 'memorize' ? <Eye size={18} aria-hidden="true" className="text-purple-500 dark:text-purple-400" /> : (h.isCorrect ? <CheckCircle size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />)}
@@ -1072,11 +1096,11 @@ function Report({active=true,user}) {
       {showModal === 'comments' && renderCommentsModal()}
       {showModal === 'explanations' && renderExplanationsModal()}
       {viewingQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setViewingQuestion(null)}>
-          <div className="bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-card p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
+        <div style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={closeViewingQuestion}>
+          <div style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-card p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-start mb-4">
               <span className="text-xs px-2 py-1 bg-slate-100 text-slate-500 rounded dark:bg-slate-800 dark:text-slate-400">{safeText(viewingQuestion.id)}</span>
-              <button onClick={() => setViewingQuestion(null)} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
+              <button onClick={closeViewingQuestion} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-6 dark:text-slate-100">{safeText(viewingQuestion.question)}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

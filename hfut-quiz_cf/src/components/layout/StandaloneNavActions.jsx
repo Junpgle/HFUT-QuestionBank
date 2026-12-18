@@ -1,10 +1,12 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NavActionsProvider } from './NavActionsContext.jsx';
 import { forceAppReload } from '../../utils/appUpdate.js';
+import { useSharedModalTransition } from '../../utils/studyMotion.js';
+import { createModalLoader, useModalModule } from '../usePreloadedLazy.js';
 import { api } from '../../api.js';
 
-const ApiSettingsModal = lazy(() => import('../../ApiSettingsModal.jsx'));
+const apiSettingsModal = createModalLoader(() => import('../../ApiSettingsModal.jsx'));
 
 /**
  * 非首页路由（报表、关于、介绍、注册、账号等）的导航入口：与首页保持一致。
@@ -14,6 +16,9 @@ export function StandaloneNavActions({ children }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => api.getCurrentUser());
   const [showApiSettings, setShowApiSettings] = useState(false);
+  const [apiSettingsModule, setApiSettingsModule] = useModalModule(showApiSettings, apiSettingsModal);
+  const ApiSettingsModal = apiSettingsModule?.default;
+  const apiModalTransition = useSharedModalTransition();
   useEffect(() => {
     const sync = () => setUser(api.getCurrentUser());
     window.addEventListener('storage', sync);
@@ -25,20 +30,22 @@ export function StandaloneNavActions({ children }) {
   }, []);
   const value = useMemo(() => ({
     refresh: () => forceAppReload({reuseAssets:true}),
-    openApiSettings: () => setShowApiSettings(true),
+    openApiSettings: element => apiModalTransition.open(
+      element,
+      () => setShowApiSettings(true),
+      { preload: apiSettingsModal, setModule: setApiSettingsModule },
+    ),
     account: {
       user,
       login: () => navigate('/?login=1'),
       logout: () => { if (!window.confirm('确定要退出当前账号登录吗？')) return; api.logout(); setUser(null); navigate('/'); },
     },
-  }), [user, navigate]);
+  }), [user, navigate, apiModalTransition, setApiSettingsModule]);
   return (
     <NavActionsProvider value={value}>
       {children}
-      {showApiSettings && (
-        <Suspense fallback={null}>
-          <ApiSettingsModal show onClose={() => setShowApiSettings(false)} />
-        </Suspense>
+      {showApiSettings && ApiSettingsModal && (
+        <ApiSettingsModal show onClose={() => apiModalTransition.close(() => setShowApiSettings(false))} />
       )}
     </NavActionsProvider>
   );

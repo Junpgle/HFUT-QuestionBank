@@ -5,6 +5,7 @@ import {Flag,CheckCircle2,X} from 'lucide-react';
 import {api} from '../api';
 import {getQuestionSubjectId} from '../utils/questionId.js';
 import {defaultCorrectionName,correctionAttribution} from '../utils/correctionAttribution.js';
+import {useSharedModalTransition} from '../utils/studyMotion.js';
 const supported=/^(?:L[1-7]-\d+|OLD-99-\d+|MG-\d+|HGD-MG-\d+|ENG-CUL-\d+|RELICS-\d+|MICROFILM-[1-9]\d*|COMM-[a-f0-9]{32}-Q[1-9]\d*|CQL-(?:XINGCE-2026-SPRING|HANZI|CAREER|SOCIOLOGY)-\d+|HGD-(?:SIZHENG|MAYUAN|JINGANG|XIGAI|XINGCE|GONGTONGTI)-Q\d+)$/;
 const field='w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100';
 const action='text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 underline underline-offset-4';
@@ -16,6 +17,8 @@ function CorrectionForm({question,user}){
  const [open,setOpen]=useState(false),[proposed,setProposed]=useState(''),[reason,setReason]=useState(''),[name,setName]=useState(()=>defaultCorrectionName(user)),[anonymous,setAnonymous]=useState(false),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
  const [kind,setKind]=useState('explanation'),[answer,setAnswer]=useState(()=>[...(question.rawAnswer||[])]),[answerText,setAnswerText]=useState(()=>String(question.options?.[0]||'')),[stem,setStem]=useState(question.question),[options,setOptions]=useState(()=>[...(question.options||[])]);
  const dialogRef=useRef(null);
+ const dialogTransition=useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-correction-dialog]'});
+ const close=()=>{if(!busy)dialogTransition.close(()=>setOpen(false));};
  useLayoutEffect(()=>{
   if(!open||!user)return;
   const dialog=dialogRef.current;
@@ -46,13 +49,13 @@ function CorrectionForm({question,user}){
   {question.contribution?.contributor&&<p className="text-slate-500 dark:text-slate-400">题目贡献者：{question.contribution.contributor}</p>}
   <div className="flex flex-wrap gap-2 items-center justify-between">
    {question.explanationCorrection?.contributor?<span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400"><CheckCircle2 size={14}/> 感谢 {question.explanationCorrection.contributor} 帮助勘误</span>:<span className="text-slate-500 dark:text-slate-400">答案、题面及解析均可反馈勘误。</span>}
-   <button type="button" className={action+' inline-flex items-center gap-1'} onClick={()=>setOpen(v=>!v)} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>
+   <button type="button" className={action+' inline-flex items-center gap-1'} onClick={e=>{if(open)close();else dialogTransition.open(e.currentTarget,()=>setOpen(true));}} disabled={sent}><Flag size={14}/>{sent?'已提交':open?'收起勘误':'反馈勘误'}</button>
   </div>
-  {open&&(!user?<p>请先登录后提交勘误。</p>:<dialog ref={dialogRef} aria-label="提交题目勘误" className="qbank-correction-dialog qbank-native-dialog rounded-2xl bg-white text-slate-800 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();if(!busy)setOpen(false);}} onKeyDown={e=>e.stopPropagation()}>
+  {open&&(!user?<p>请先登录后提交勘误。</p>:<dialog ref={dialogRef} data-qbank-correction-dialog aria-label="提交题目勘误" className="qbank-correction-dialog qbank-native-dialog rounded-2xl bg-white text-slate-800 shadow-2xl dark:bg-slate-900 dark:text-slate-100 backdrop:bg-black/55" onCancel={e=>{e.preventDefault();close();}} onKeyDown={e=>e.stopPropagation()}>
     <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
     <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
       <h2 className="font-semibold text-base">提交题目勘误</h2>
-      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={()=>setOpen(false)} className="-m-1 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
+      <button type="button" autoFocus aria-label="关闭勘误" disabled={busy} onClick={close} className="-m-1 rounded-lg p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>
     </header>
     <div data-testid="correction-form-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-3 px-4 py-3 text-sm">
     <fieldset className="space-y-2"><legend className="font-medium">勘误类型</legend><div className="grid grid-cols-2 gap-2">{Object.entries(CORRECTION_TYPES).map(([k,label])=><label key={k} className={'flex items-center gap-2 rounded-xl border p-2.5 cursor-pointer '+(kind===k?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}><input type="radio" name="correction-kind" checked={kind===k} onChange={()=>{setKind(k);setConsent(false);}} disabled={busy}/>{label}</label>)}</div></fieldset>

@@ -14,7 +14,7 @@ export function AuthLayout({ title, description, icon: Icon, children, wideForm 
     <AppShell>
       <PageNav footerAccount={footerAccount} onHome={onHome} back={back} />
       <main className="flex min-w-0 flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-        <div className="mx-auto grid w-full max-w-md min-w-0 overflow-hidden rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg lg:max-w-[1060px] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div data-qbank-login-card className="mx-auto grid w-full max-w-md min-w-0 overflow-hidden rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg lg:max-w-[1060px] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           <aside className="relative hidden min-w-0 flex-col justify-between gap-10 overflow-hidden border-r border-blue-100 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-10 dark:border-slate-800 dark:from-slate-800 dark:via-slate-900 dark:to-blue-950/40 lg:flex xl:p-12">
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
             <div className="relative">

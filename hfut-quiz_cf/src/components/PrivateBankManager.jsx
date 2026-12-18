@@ -11,6 +11,7 @@ import {isMyBank} from '../utils/myBanks.js';
 import {safeGet} from '../utils/storage';
 import {getBankCacheKey} from '../config/quizConfig';
 import {BookOpen,KeyRound,Loader2,LockKeyhole,ShieldCheck,Upload} from 'lucide-react';
+import {useSharedModalTransition} from '../utils/studyMotion.js';
 
 const dateText=value=>value?formatInviteTimestamp(value):'永久有效';
 export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isGuest=false,onRequireLogin,onChange,onUnlockPrivateBank,onListingChanged}){
@@ -20,6 +21,9 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   // two rapid clicks from submitting the same encrypted bank version twice.
   const confirmUploadLockRef=useRef(false);
   const previewWorkerRef=useRef(null);
+  const manageModalTransition=useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-manage-dialog]'});
+  const previewModalTransition=useSharedModalTransition();
+  const previewTriggerRef=useRef(null);
   const [uploadTarget,setUploadTarget]=useState(null);
   const [pendingUpload,setPendingUpload]=useState(null);
   const [previewWorker,setPreviewWorker]=useState(null);
@@ -58,9 +62,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const owned=subjects.filter(subject=>subject.privateBank&&subject.owner);
   const unlocked=subjects.filter(subject=>subject.privateBank&&!subject.owner);
   const requireLogin=()=>{if(isGuest)onRequireLogin?.();};
-  const chooseFile=target=>{
+  const chooseFile=(target,triggerEl=null)=>{
     if(isGuest){requireLogin();return;}
     disposePreviewWorker();
+    previewTriggerRef.current=triggerEl;
     setError('');setNotice('');setPendingUpload(null);setUploadTarget(target||null);fileRef.current?.click();
   };
   const redeemInvite=async event=>{
@@ -124,7 +129,9 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         });
         previewWorkerRef.current=previousBankWorker;
         setPreviewWorker(previousBankWorker);
-        setPendingUpload({target,bankId,version,basePrepared,oldSummary,baseMatches:matches,manualMappings:[],prepared,report});
+        previewModalTransition.open(previewTriggerRef.current,()=>{
+          setPendingUpload({target,bankId,version,basePrepared,oldSummary,baseMatches:matches,manualMappings:[],prepared,report});
+        });
         setNotice('');
         queuedForPreview=true;
         return 'preview';
@@ -157,7 +164,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     try{
       await commitPreparedUpload(pending);
       disposePreviewWorker();
-      setPendingUpload(null);
+      previewModalTransition.close(()=>setPendingUpload(null));
       setUploadTarget(null);
     }catch(err){
       if(Number(err?.status)===409){
@@ -166,7 +173,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
         // resend this payload with a guessed version: refresh metadata and
         // require a new mapping preview before another update.
         disposePreviewWorker();
-        setPendingUpload(null);
+        previewModalTransition.close(()=>setPendingUpload(null));
         setUploadTarget(null);
         try{
           const latest=await api.getPrivateBanks({force:true});
@@ -219,7 +226,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const cancelPendingUpload=()=>{
     if(uploading)return;
     disposePreviewWorker();
-    setPendingUpload(null);
+    previewModalTransition.close(()=>setPendingUpload(null));
     setUploadTarget(null);
     setNotice('已取消本次题库更新，原版本保持不变。');
   };
@@ -272,10 +279,12 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     }catch(err){setError(err.message||'从本地题库创建失败');}
     finally{setCreatingLocal(false);}
   };
-  const closeManage=()=>{manageReqRef.current++;setManageBank(null);};
-  const openManage=async bank=>{
+  const closeManage=()=>{manageReqRef.current++;manageModalTransition.close(()=>setManageBank(null));};
+  const openManage=async (bank,triggerEl=null)=>{
     const reqId=++manageReqRef.current;
-    setManageBank(bank);setManageTab('invites');setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    manageModalTransition.open(triggerEl,()=>{
+      setManageBank(bank);setManageTab('invites');setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
+    });
     try{
       const [inviteResult,grantResult,listingResult]=await Promise.all([
         api.getPrivateBankInvites(bank.bankId),
@@ -346,7 +355,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     setBusyId('delete');setError('');
     try{
       await api.deletePrivateBank(manageBank.bankId);
-      setManageBank(null);setInvites([]);setGrants([]);
+      manageModalTransition.close(()=>{setManageBank(null);setInvites([]);setGrants([]);});
       onChange?.(manageBank.id,false);
       onUnlockPrivateBank?.({...manageBank,deleted:true});
       setNotice('题库已删除。');onListingChanged?.();
@@ -426,10 +435,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={()=>onChange?.(bank.id,!added)} className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">{added?'移出首页':'添加到首页'}</button>
         {isOwner
-          ?<button type="button" onClick={()=>openManage(bank)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">管理与分享</button>
+          ?<button type="button" onClick={e=>openManage(bank,e.currentTarget)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">管理与分享</button>
           :<span className="flex items-center justify-center gap-1 rounded-lg bg-slate-50 px-2 py-2 text-[0.6875rem] text-slate-500 dark:bg-slate-800 dark:text-slate-400"><ShieldCheck size={13}/> 已获授权</span>}
       </div>
-      {isOwner&&<button type="button" onClick={()=>chooseFile(bank)} disabled={uploading} className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"><Upload size={13}/> 更新题库文件</button>}
+      {isOwner&&<button type="button" onClick={e=>chooseFile(bank,e.currentTarget)} disabled={uploading} className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"><Upload size={13}/> 更新题库文件</button>}
     </article>;
   };
   const visibleBanks=bankTab==='owned'?owned:unlocked;

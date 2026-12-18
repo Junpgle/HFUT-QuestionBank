@@ -167,7 +167,7 @@ export function HomeNavButtons({ anchorRef, leadActions, actions, settingsItems 
                 key={tab.to}
                 to={tab.to.replace(/^#/, '')}
 
-                onClick={event => { if (tab.to === '#/square' && isPlainClick(event)) { event.preventDefault(); navigateStudyPage(navigate, '/square'); } }}
+                onClick={event => { if (isPlainClick(event) && tab.to.startsWith('#/')) { event.preventDefault(); navigateStudyPage(navigate, tab.to.slice(1)); } }}
                 className={cn(
                   'qb-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/60 sm:text-sm',
                   'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800 dark:hover:bg-blue-950/40 dark:hover:text-blue-300',
@@ -264,7 +264,7 @@ function NavTabs({ activeTab, onHome, vertical = false, onNavigate }) {
               if (tab.to === '#/' && onHome && pathname === '/') {
                 event.preventDefault();
                 onHome();
-              } else if ((pathname === '/square' && tab.to === '#/') || (pathname === '/' && tab.to === '#/square')) {
+              } else if (tab.to.startsWith('#/') && tab.to.slice(1) !== pathname) {
                 event.preventDefault();
                 navigateStudyPage(navigate, tab.to.slice(1));
               }

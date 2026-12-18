@@ -1,5 +1,6 @@
 import {readExtensionDraft,clearExtensionDraft,inferExtensionSourceType} from '../utils/extensionContribution.js';
 import {useState,useEffect,useLayoutEffect,useRef,useId} from 'react';
+import {useSharedModalTransition} from '../utils/studyMotion.js';
 import {UploadCloud,ChevronDown,ChevronRight,ChevronLeft,Check,CheckCircle2,FileJson,BookOpen,LibraryBig,Plus,ShieldCheck,X,RefreshCw,ExternalLink,AlertCircle} from 'lucide-react';
 import {api} from '../api';
 import {safeGet} from '../utils/storage';
@@ -32,9 +33,10 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
  let githubError='';try{if(!anonymous)normalizeGitHubProfile(githubProfile);}catch(e){githubError=e.message;}
  const [targetSubject,setTargetSubject]=useState(''),[mode,setMode]=useState('new'),[step,setStep]=useState(1),[expanded,setExpanded]=useState(false);
  const dialog=useRef(null),scrollBody=useRef(null),titleId=useId(),closeButton=useRef(null);
+ const dialogTransition=useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-contribution-dialog]'});
  useLayoutEffect(()=>{if(!open)return;const el=dialog.current;if(!el)return;el.showModal();return()=>{if(el.open)el.close();};},[open]);
  useLayoutEffect(()=>{scrollBody.current?.scrollTo({top:0,behavior:'instant'});},[step,sent]);
- const close=()=>{if(!busy)setOpen(false);};
+ const close=()=>{if(!busy)dialogTransition.close(()=>setOpen(false));};
  const changeMode=value=>{setMode(value);setTargetSubject('');setConsent(false);};
  const target=officialSubjects.find(s=>s.id===targetSubject);
  const attribution=correctionAttribution(alias,anonymous);
@@ -72,12 +74,12 @@ export function BankContribution({customSubjects=[],initialSubject='',fromExtens
  const restart=()=>{setLocal('');setFile(null);setTargetSubject('');setMode('new');setName('');setSource('');setLicense('');setGithubProfile('');setGithubCoauthorConsent(false);setRights(false);setStep(1);clear();};
  const canNext=!!report&&!report.conflicts.length&&!busy&&(mode==='new'||!!target);
  return <>
-  <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(!user){onRequireLogin?.();return;}setOpen(true);}} className="group flex w-full items-center gap-3 sm:gap-4 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900">
+  <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{if(!user){onRequireLogin?.();return;}dialogTransition.open(event.currentTarget,()=>setOpen(true));}} className="group flex w-full items-center gap-3 sm:gap-4 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900">
    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"><UploadCloud size={22}/></span>
    <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-slate-800 dark:text-slate-100">贡献题库</span><span className="mt-1 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">分享本地题库，或补充已有课程</span></span>
    <span className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-blue-600 group-hover:bg-blue-50 dark:text-blue-400 dark:group-hover:bg-blue-950/30"><span className="hidden sm:inline">开始投稿</span><ChevronRight size={18}/></span>
   </button>
-  {open&&<dialog ref={dialog} aria-labelledby={titleId} onCancel={e=>{e.preventDefault();close();}} className="m-auto w-full overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" style={{width:'min(54rem, calc(100% - var(--qbank-safe-left) - var(--qbank-safe-right) - 1.5rem))'}}>
+  {open&&<dialog ref={dialog} data-qbank-contribution-dialog aria-labelledby={titleId} onCancel={e=>{e.preventDefault();close();}} className="m-auto w-full overflow-hidden rounded-2xl sm:rounded-[1.75rem] border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/55 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" style={{width:'min(54rem, calc(100% - var(--qbank-safe-left) - var(--qbank-safe-right) - 1.5rem))'}}>
    <form onSubmit={submit} className="flex min-h-0 max-h-[inherit] flex-col" style={{maxHeight:'min(calc(var(--qbank-viewport-height) * .9), calc(var(--qbank-safe-height) - 1.5rem))'}}>
     <header className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4 dark:border-slate-800">
      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"><UploadCloud size={21}/></span>

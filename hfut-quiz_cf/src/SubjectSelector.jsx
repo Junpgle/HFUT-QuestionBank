@@ -7,10 +7,11 @@ import { navigateStudyPage } from './utils/studyNavigation.js';
 import { Banner } from './components/ui/Banner.jsx';
 import { Button, IconButton } from './components/ui/Button.jsx';
 import { cn } from './components/ui/styles.js';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { createModalLoader } from './components/usePreloadedLazy.js';
+import {Suspense,useEffect,useMemo,useState} from 'react';
+import {flushSync} from 'react-dom';
+import {Link,useNavigate,useSearchParams} from 'react-router-dom';
+import {createModalLoader} from './components/usePreloadedLazy.js';
+import {useSharedModalTransition} from './utils/studyMotion.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { isMyBank } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
@@ -107,82 +108,14 @@ export const SubjectSelector = ({
             callback();
         }
     };
-    // 记住打开弹窗的触发按钮，用于关闭时反向 Morph 缩回
-    const modalTriggerRef = useRef(null);
-    // 从指定按钮位置展开弹窗（共享元素 Morph：按钮 → 弹窗）
-    // preload 对应按需加载的弹窗：先等代码就绪再把组件模块与显示状态在同一次同步提交里挂载，避免过渡闪动。
-    const openModalFrom = async (buttonEl, setter, preload, setModule) => {
-        let loadedMod = preload?.getModule?.() || null;
-        if (preload && !loadedMod) {
-            buttonEl.setAttribute('aria-busy', 'true');
-            try {
-                loadedMod = await preload.load();
-            } catch (error) {
-                console.error('弹窗代码加载失败', error);
-                window.alert('页面资源加载失败，请检查网络后重试。');
-                return;
-            } finally {
-                buttonEl.removeAttribute('aria-busy');
-            }
-            // 等待期间按钮可能已经被卸载（例如菜单收起），这时做不了位移动画，直接打开。
-            if (!document.contains(buttonEl)) {
-                if (setModule && loadedMod) setModule(loadedMod);
-                setter(true);
-                return;
-            }
-        }
-        const applyOpen = () => {
-            if (setModule && loadedMod) setModule(loadedMod);
-            setter(true);
-        };
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            applyOpen();
-            return;
-        }
-        modalTriggerRef.current = buttonEl;
-        document.documentElement.classList.add('local-transition');
-        buttonEl.style.viewTransitionName = 'modal';
-        const t = document.startViewTransition(() => {
-            flushSync(() => {
-                buttonEl.style.viewTransitionName = '';
-                applyOpen();
-            });
-            // 过渡期间 CSS 入场动画是关掉的；过渡结束、标记移除时浏览器会让它们从头播放，弹窗就会再闪一次。
-            // 这里给本次挂载的弹窗固定关掉，入场完全由视图过渡负责。
-            document.querySelectorAll('.qbank-modal-panel, .qbank-modal-backdrop').forEach(el => { el.style.animation = 'none'; });
-        });
-        t.finished.catch(()=>{}).finally(() => {
-            buttonEl.style.viewTransitionName = '';
-            document.documentElement.classList.remove('local-transition');
-        });
-    };
-    // 关闭弹窗，反向 Morph 缩回原触发按钮位置
-    const closeModalTo = (callback) => {
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            callback();
-            return;
-        }
-        const buttonEl = modalTriggerRef.current;
-        document.documentElement.classList.add('local-transition');
-        // 关键时序：
-        // OLD 快照 → 只有弹窗内容 div 有 'modal' 名字（按钮没有）
-        // flushSync 内：callback() 卸载弹窗（'modal' 名字随之消失）→ 再给按钮设置 'modal'
-        // NEW 快照 → 只有按钮有 'modal' 名字（弹窗已不存在）
-        // 浏览器自动做反向 Morph：全屏弹窗 → 按钮尺寸位置
-        const t = document.startViewTransition(() => {
-            flushSync(() => {
-                callback();                               // ← 弹窗卸载，'modal' 名字消失
-                if (buttonEl && document.contains(buttonEl)) {
-                    buttonEl.style.viewTransitionName = 'modal'; // ← 现在只有按钮有这个名字
-                }
-            });
-        });
-        t.finished.catch(()=>{}).finally(() => {
-            if (buttonEl) buttonEl.style.viewTransitionName = '';
-            document.documentElement.classList.remove('local-transition');
-            modalTriggerRef.current = null;
-        });
-    };
+    const sharedModalTransition = useSharedModalTransition();
+    const guestModalTransition = useSharedModalTransition();
+    const openModalFrom = (buttonEl, setter, preload, setModule) => sharedModalTransition.open(
+        buttonEl,
+        () => setter(true),
+        preload ? { preload, setModule } : undefined,
+    );
+    const closeModalTo = (callback) => sharedModalTransition.close(callback);
     // 用户打开时才加载导入、AI 出题和设置代码，沿用原有弹窗过渡。
     const [uploadModalModule, setUploadModalModule] = useModalModule(showUploadModal || fromExtensionImport, uploadModal);
     const [aiModalModule, setAiModalModule] = useModalModule(showAiModal, aiModal);
@@ -407,7 +340,7 @@ export const SubjectSelector = ({
                     {/* 首页只保留常用操作入口；完整内置题库目录统一放在题库广场。 */}
                     <section className="app-container pb-10 pt-3 sm:pt-4">
                         <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:flex lg:flex-wrap lg:items-center lg:justify-end">
-                            <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" style={{ viewTransitionName: 'card-bank-square' }} title="浏览公开题库、私有题库与投稿管理">
+                            <Button size="md" variant="secondary" className="w-full lg:w-auto" onClick={openSquare} data-bank-square-trigger="true" data-qbank-page-vt style={{ viewTransitionName: 'card-bank-square' }} title="浏览公开题库、私有题库与投稿管理">
                                 <LibraryBig size={16} aria-hidden="true"/>题库广场
                             </Button>
                             <Button size="md" variant="secondary" className="w-full lg:w-auto" aria-pressed={isEditingOrder} onClick={() => setIsEditingOrder(value => !value)}>
@@ -482,14 +415,15 @@ export const SubjectSelector = ({
                                 return (
                                     <div
                                         key={subject.id}
+                                        data-qbank-page-vt
                                         style={{ viewTransitionName: `card-${subject.id}` }}
                                         role="button"
                                         tabIndex={0}
                                         aria-disabled={disabledForGuest || undefined}
-                                        onClick={async () => {
+                                        onClick={async (e) => {
                                             if (isEditingOrder) return;
                                             if (disabledForGuest) {
-                                                setGuestPrompt(subject.name);
+                                                guestModalTransition.open(e.currentTarget, () => setGuestPrompt(subject.name));
                                                 return;
                                             }
                                             setSelectedSubject(subject.id);
@@ -498,7 +432,7 @@ export const SubjectSelector = ({
                                             if (!isEditingOrder && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                                                 e.preventDefault();
                                                 if (disabledForGuest) {
-                                                    setGuestPrompt(subject.name);
+                                                    guestModalTransition.open(e.currentTarget, () => setGuestPrompt(subject.name));
                                                     return;
                                                 }
                                                 setSelectedSubject(subject.id);
@@ -624,8 +558,9 @@ export const SubjectSelector = ({
                     
             {/* 未登录时点击内置题库的提示：直接引导登录，不常驻在页面上。 */}
             {guestPrompt && (
-                <div className="qbank-modal-backdrop fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4 dark:bg-black/70" onClick={() => setGuestPrompt(null)}>
+                <div style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4 dark:bg-black/70" onClick={() => guestModalTransition.close(() => setGuestPrompt(null))}>
                     <div role="dialog" aria-modal="true" aria-labelledby="guest-prompt-title" onClick={event => event.stopPropagation()}
+                        style={{ viewTransitionName: 'modal' }}
                         className="qbank-modal-panel flex w-full max-w-md flex-col rounded-t-card border border-slate-200/90 bg-white p-5 pb-[max(1.25rem,var(--qbank-safe-bottom))] shadow-pop sm:rounded-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-start gap-3">
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"><LogIn size={22} aria-hidden="true"/></span>
@@ -633,8 +568,8 @@ export const SubjectSelector = ({
                         </div>
                         <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">未登录时只能使用自己上传的本地题库。登录后可以使用全部内置题库，学习记录也会随账号同步。</p>
                         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                            <Button variant="ghost" onClick={() => setGuestPrompt(null)}>再看看</Button>
-                            <Button variant="primary" onClick={() => { setGuestPrompt(null); onRequireLogin(); }}>
+                            <Button variant="ghost" onClick={() => guestModalTransition.close(() => setGuestPrompt(null))}>再看看</Button>
+                            <Button variant="primary" onClick={e => { setGuestPrompt(null); onRequireLogin(e); }}>
                                 <LogIn size={16} aria-hidden="true"/>去登录
                             </Button>
                         </div>

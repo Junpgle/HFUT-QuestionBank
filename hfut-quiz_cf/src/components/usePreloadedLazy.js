@@ -1,4 +1,4 @@
-import { lazy, useEffect } from 'react';
+import { lazy, useEffect, useState } from 'react';
 
 /**
  * 弹窗代码的按需加载器：页面挂载后空闲时预取，点击时若未就绪先等它加载完。
@@ -44,6 +44,24 @@ export function createModalLoader(loader) {
 // 组件挂载后空闲时预取。
 export function useIdlePrefetch(loader) {
     useEffect(() => loader.prefetch(), [loader]);
+}
+
+export function useModalModule(show, loader) {
+    const [mod, setMod] = useState(() => loader.getModule());
+    useEffect(() => {
+        if (!show || mod) return undefined;
+        let cancelled = false;
+        loader.load().then(
+            loaded => { if (!cancelled && loaded) setMod(loaded); },
+            error => {
+                if (cancelled) return;
+                console.error('弹窗代码加载失败', error);
+                window.alert('页面资源加载失败，请检查网络后重试。');
+            },
+        );
+        return () => { cancelled = true; };
+    }, [show, mod, loader]);
+    return [mod, setMod];
 }
 
 export { lazy };

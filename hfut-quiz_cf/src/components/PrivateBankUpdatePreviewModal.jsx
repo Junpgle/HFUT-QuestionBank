@@ -551,8 +551,8 @@ export function PrivateBankUpdatePreviewModal({
 
   const chapterChanges=(report.renamedChapters||0)+(report.newChapters||0);
 
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="题库更新预检">
-    <div className={'flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900 '+(canManualCompare?'max-w-4xl':'max-w-3xl')}>
+  return <div style={{viewTransitionName:'modal-backdrop'}} className="qbank-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="题库更新预检" onClick={onCancel}>
+    <div style={{viewTransitionName:'modal'}} className={'qbank-modal-panel flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900 '+(canManualCompare?'max-w-4xl':'max-w-3xl')} onClick={e=>e.stopPropagation()}>
       <header className="shrink-0 border-b border-slate-100 px-4 py-3.5 dark:border-slate-800 sm:px-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

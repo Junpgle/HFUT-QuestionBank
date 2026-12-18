@@ -242,13 +242,14 @@ export function PrivateBankManageModal({
   return (
     <dialog
       ref={dialogRef}
+      data-qbank-manage-dialog
       aria-labelledby="private-bank-manage-title"
       closedby="any"
       onCancel={event => {
         event.preventDefault();
         onClose?.();
       }}
-      className="qbank-modal-panel qbank-native-dialog m-auto w-[calc(100%-1rem)] max-w-2xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/55 backdrop:backdrop-blur-sm dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100"
+      className="qbank-modal-panel qbank-native-dialog m-auto w-[calc(100%-1rem)] max-w-2xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/55 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100"
     >
       <div className="flex max-h-[inherit] flex-col overflow-hidden">
         <header className="shrink-0 border-b border-slate-100 px-5 pt-5 pb-4 dark:border-slate-800 sm:px-6">

@@ -7,10 +7,10 @@ export function ResetConfirmModal({ open, currentUser, onCancel, onConfirm, tria
 }
 function ResetConfirmContent({currentUser,onCancel,onConfirm,trialMode=false}){
   const {panelRef:panel,backdropRef:backdrop,close:exit,isClosing}=useModalExit();
-  const close=()=>exit(onCancel);
+  const close=()=>exit(onCancel,{shared:true});
   return (
-    <div ref={backdrop} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 qbank-modal-backdrop">
-      <div ref={panel} style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white rounded-card p-6 max-w-sm w-full shadow-pop">
+    <div ref={backdrop} style={{ viewTransitionName: 'modal-backdrop' }} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 qbank-modal-backdrop" onClick={close}>
+      <div ref={panel} style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white rounded-card p-6 max-w-sm w-full shadow-pop" onClick={e=>e.stopPropagation()}>
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
             <AlertOctagon size={32} />

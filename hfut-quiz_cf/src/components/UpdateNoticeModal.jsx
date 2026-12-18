@@ -42,7 +42,6 @@ function UpdateNoticeContent({ currentVersion, remoteVersionInfo, onReload, onCl
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        style={{ viewTransitionName: 'update-notice-modal' }}
         className="qbank-modal-panel relative isolate flex min-h-0 max-h-full w-full max-w-md flex-col overflow-hidden rounded-card border border-transparent bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg md:max-w-2xl"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-blue-100 opacity-50 blur-2xl dark:bg-blue-950/30" />

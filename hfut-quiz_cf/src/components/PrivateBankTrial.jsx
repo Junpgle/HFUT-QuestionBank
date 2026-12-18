@@ -84,7 +84,7 @@ export function PrivateBankTrial({bank,currentUser,onRequireLogin,onClose,onUnlo
     }catch(err){setError(err.message||'解锁失败');}
     finally{setRedeeming(false);}
   };
-  return <dialog ref={dialog} onCancel={event=>{event.preventDefault();close();}} aria-label={unlockOnly?'解锁完整题库':'私有题库试用与解锁'} className="qbank-modal-panel qbank-native-dialog m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-xl overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-black/60 dark:bg-slate-900 dark:text-slate-100">
+  return <dialog ref={dialog} data-qbank-trial-dialog onCancel={event=>{event.preventDefault();close();}} aria-label={unlockOnly?'解锁完整题库':'私有题库试用与解锁'} className="qbank-modal-panel qbank-native-dialog m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-xl overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-black/60 dark:bg-slate-900 dark:text-slate-100">
     <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <div className="min-w-0"><h2 className="break-words text-lg font-bold">{unlockOnly?'解锁完整题库':bank.name}</h2><p className="mt-0.5 text-xs text-slate-500">共 {bank.questionCount} 题{bank.trialEnabled?' · 固定 '+bank.trialCount+' 题免费试用':''}</p></div>
       <button type="button" onClick={close} aria-label="关闭" className="shrink-0 rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={20}/></button>

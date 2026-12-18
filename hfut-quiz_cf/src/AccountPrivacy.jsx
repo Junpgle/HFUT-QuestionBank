@@ -11,6 +11,7 @@ import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
 import localforage from 'localforage';
 import {ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
+import {useSharedModalTransition} from './utils/studyMotion.js';
 
 const surface='min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
 const action='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
@@ -36,7 +37,7 @@ function Section({title,children}){
 function Modal({title,children,onClose,busy}){
  const ref=useRef(null);
  useEffect(()=>{const d=ref.current;d.showModal();return()=>{if(d.open)d.close();};},[]);
- return <dialog ref={ref} aria-labelledby="account-dialog-title" onCancel={e=>{e.preventDefault();if(!busy)onClose();}} onClick={e=>{if(e.target===ref.current&&!busy)onClose();}} className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+ return <dialog ref={ref} data-qbank-account-dialog aria-labelledby="account-dialog-title" onCancel={e=>{e.preventDefault();if(!busy)onClose();}} onClick={e=>{if(e.target===ref.current&&!busy)onClose();}} className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800"><h2 id="account-dialog-title" className="text-base font-bold">{title}</h2><button type="button" aria-label="关闭" disabled={busy} onClick={onClose} className="-my-1.5 h-10 w-10 shrink-0 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18}/></button></div>
  <div className="space-y-4 p-5">{children}</div></dialog>;
 }
@@ -49,6 +50,7 @@ export default function AccountPrivacy(){
  const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[withdrawConfirm,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
  const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(false),[clearLocal,setClearLocal]=useState(false),[deleted,setDeleted]=useState(false),[localWarning,setLocalWarning]=useState('');
  const [retry,setRetry]=useState(0);
+ const dialogTransition=useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-account-dialog]'});
  useEffect(()=>{
   let active=true;
   if(user){
@@ -68,8 +70,8 @@ export default function AccountPrivacy(){
   }
   return()=>{active=false;};
  },[user?.id,retry]);
- const close=()=>{setModal('');setPassword('');setConfirm(false);setClearLocal(false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setError('');};
- function openPrivacy(){setError('');setMessage('');setChoice(status?.mode||'');setShareStats(status?.mode?!!status.shareStats:false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setModal('privacy');}
+ const close=()=>{dialogTransition.close(()=>{setModal('');setPassword('');setConfirm(false);setClearLocal(false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setError('');});};
+ function openPrivacy(event){const trigger=event?.currentTarget||null;dialogTransition.open(trigger,()=>{setError('');setMessage('');setChoice(status?.mode||'');setShareStats(status?.mode?!!status.shareStats:false);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);setModal('privacy');});}
  function changeChoice(value){setChoice(value);setConsent(false);setTransferConsent(false);setWithdrawConfirm(false);}
  async function savePrivacy(e){
   e.preventDefault();
@@ -126,7 +128,7 @@ export default function AccountPrivacy(){
  <aside className="space-y-4">
  <section className={surface+' overflow-hidden'}><div className="h-16 bg-blue-600"/><div className="px-5 pb-5"><div className="-mt-7 mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-white bg-blue-100 text-xl font-bold text-blue-700 dark:border-slate-900 dark:bg-blue-950 dark:text-blue-300">{String(user.username||'Q').slice(0,1).toUpperCase()}</div><p className="break-words text-lg font-bold">{user.username}</p><p className="mt-2 flex items-start gap-2 text-sm text-slate-500 dark:text-slate-400"><Mail size={16} className="mt-0.5 shrink-0"/><span className="min-w-0 break-all">{user.email}</span></p><div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800"><button type="button" onClick={()=>api.logout()} className={secondary+' w-full'}><LogOut size={16}/>退出登录</button></div></div></section>
  <section className={surface+' p-5'}><div className="flex items-center gap-3"><div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl '+(accepted?'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{accepted?<Cloud size={20}/>:<CloudOff size={20}/>}</div><div><h2 className="text-sm font-semibold">云服务状态</h2><p className="text-xs text-slate-500 dark:text-slate-400">{cloud?'正常可用':status?'已关闭':'正在核实'}</p></div></div><p className={subtle+' mt-3'}>{cloud?'学习记录可在已登录设备间同步。':accepted?'在线题库可用，学习记录仅保存在当前设备。':'确认账号协议后可选择本地学习或云同步。'}</p></section>
- <Section title="账号操作"><Row stackedAtDesktop icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row stackedAtDesktop icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={()=>{setError('');setModal('delete');}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
+ <Section title="账号操作"><Row stackedAtDesktop icon={ShieldCheck} title="撤回账号授权" description="停止账号服务并退出登录，未登录仅可使用自定义题库。"><button disabled={!!busy} className={secondary} onClick={async()=>{if(!window.confirm('撤回账号必要信息处理授权？账号云服务及统计贡献将停止，在线题库将锁定；已有数据不会自动删除。'))return;setBusy('withdraw');setError('');try{const result=await api.withdrawPrivacyConsent('all');if(!result?.success)throw Error('撤回未确认成功');api.logout();}catch(e){setError(e.message);}finally{setBusy('');}}}>撤回并退出</button></Row><Row stackedAtDesktop icon={Trash2} title="永久注销账号" description="删除账号与关联云端数据，此操作不可恢复。" dangerous><button disabled={!!busy} onClick={e=>{setError('');dialogTransition.open(e.currentTarget,()=>setModal('delete'));}} className={action+' border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'}>注销账号<ChevronRight size={15}/></button></Row></Section>
  </aside>
  <div className="min-w-0 space-y-5">
  <Section title="隐私与安全">

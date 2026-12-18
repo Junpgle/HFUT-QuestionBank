@@ -17,7 +17,7 @@
 | 合工大智慧马院-毛概 | 581 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
 | 合工大智慧马院-思想道德与法治 | 630 题 · 按章节 | [hgdmy-sizheng.json](../hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | 合工大智慧马院-马克思主义基本原理 | 621 题 · 按章节 | [hgdmy-mayuan.json](../hfut-quiz_cf/public/hgdmy-mayuan.json) |
-| 合工大智慧马院-中国近现代史纲要 | 576 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
+| 合工大智慧马院-中国近现代史纲要 | 577 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
 | 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 577 题 · 按章节（含127道新增题） | [hgdmy-xigai.json](../hfut-quiz_cf/public/hgdmy-xigai.json) |
 | 合工大智慧马院-形势与政策 | 450 题 · 2026 秋季专题 | [hgdmy-xingce.json](../hfut-quiz_cf/public/hgdmy-xingce.json) |
 | 合工大智慧马院-中华民族共同体概论 | 253 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
@@ -79,7 +79,7 @@
 
 ### 智慧马院题库来源与内容许可
 
-新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，来源作者与项目维护者署名为 [SaltGardenia](https://github.com/SaltGardenia)，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 已被来源标注答案存疑，保留原始数据但不进入可练习题库，实际新增 2931 题。原始解析为空的题目分批补充 AI 辅助解析，统一标注「【解析由AI生成】」；未补全的仍显示「暂无解析」。保留题源及标准答案，补充解析未逐题核对课程原文。详见 [AI 解析补全进度](ai-explanation-progress.md)。形势与政策题库为来源项目所整理的 2026 秋季内容。
+新增六门智慧马院课程来自 [SaltGardenia/HFUT-CS-Online 的学习通学生自测题库](https://github.com/SaltGardenia/HFUT-CS-Online/tree/4928fa6a0c2eb95a40123cb068c05fdc897bb33f/src/content/quizbank/banks)，来源作者与项目维护者署名为 [SaltGardenia](https://github.com/SaltGardenia)，题源标注为「学习通·学生自测」。该部分内容遵循 [CC BY-NC-SA 4.0](../hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，仅供非商业学习交流；转换为 Qbank 题型、章节、ID 格式并在本地生成关键词。原始 2932 题中，近代史纲要 Q428 曾因选项缺失暂不进入练习；本次最新学习通导出补齐选项并核对答案后恢复练习。原始解析为空的题目分批补充 AI 辅助解析，统一标注「【解析由AI生成】」；未补全的仍显示「暂无解析」。保留题源及标准答案，补充解析未逐题核对课程原文。详见 [AI 解析补全进度](ai-explanation-progress.md)。形势与政策题库为来源项目所整理的 2026 秋季内容。
 
 文物精品与中华文明为内置题库，题目 ID 使用 `RELICS-` 前缀，参与常规云同步和学习报告。当前共 255 条记录，其中有 1 组仅括号样式不同的重复题；题干、选项、课程标准答案与原始导出一致，补充解析中的课程口径和争议说明保留。2026-12-05 对照新导出后追加多选题「古琴还有哪些别称」，未覆盖已有答案或重排旧题。题库统一归为「全部题目」，不虚构章节。为保持历史学习记录，未来新增题目请追加，不要重排现有题目。
 

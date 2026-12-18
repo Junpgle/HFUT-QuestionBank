@@ -101,7 +101,7 @@ export const parseHgdmyMaogaiJson = (data) => {
     }
 
     list.push(withMemoryKeywords({
-      id: typeof q.id === 'string' && /^HGD-MG-\\d+$/.test(q.id) ? q.id : `HGD-MG-${i + 1}`,
+      id: typeof q.id === 'string' && /^HGD-MG-\d+$/.test(q.id) ? q.id : `HGD-MG-${i + 1}`,
       type,
       question: q.stem || '',
       options,

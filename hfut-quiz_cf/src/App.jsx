@@ -5584,19 +5584,6 @@ function App({active=true}) {
                         className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             {activeTrialSubject&&<div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
-                            {!activeTrialSubject&&(activePrivateBankProvider||selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID)&&(()=>{
-                                const pair=getSharedXigaiPair(currentQ.id);
-                                const oldIds=(activePrivateBankSummary?.questionAliases||[]).filter(a=>a.toId===currentQ.id).map(a=>a.fromId);
-                                const attempts=currentHistory.filter(h=>h.action==='answer'&&(h.questionId===currentQ.id||oldIds.includes(h.questionId)));
-                                const latest=Math.max(0,...attempts.map(h=>Date.parse(h.timestamp)||0));
-                                return <details key={currentQ.id} className="text-xs leading-6 text-slate-600 dark:text-slate-300 break-all">
-                                    <summary className="cursor-pointer">本题进度 · {effectiveBrushedIds.has(currentQ.id)?'已刷':'未刷'} · {effectiveMemorizedIds.has(currentQ.id)?'已背':'未背'}</summary>
-                                    <div>当前题号 {currentQ.id}</div>
-                                    {pair&&<div>同题映射 · 智慧马院 {pair.publicId} ↔ 融合版 {pair.privateId}</div>}
-                                    {oldIds.length>0&&<div>迁移前题号 {oldIds.join('、')}</div>}
-                                    <div>保留的作答记录 {attempts.length} 次{latest?' · 最近作答 '+new Date(latest).toLocaleString('zh-CN'):''}</div>
-                                </details>;
-                            })()}
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
                                 <Suspense fallback={<RouteLoading />}>
                                     <QuizQuestionPanel
@@ -5661,6 +5648,19 @@ function App({active=true}) {
                                 </Suspense>
                                 </div></div>
                             )}
+                            {!activeTrialSubject&&(activePrivateBankProvider||selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID)&&(()=>{
+                                const pair=getSharedXigaiPair(currentQ.id);
+                                const oldIds=(activePrivateBankSummary?.questionAliases||[]).filter(a=>a.toId===currentQ.id).map(a=>a.fromId);
+                                const attempts=currentHistory.filter(h=>h.action==='answer'&&(h.questionId===currentQ.id||oldIds.includes(h.questionId)));
+                                const latest=Math.max(0,...attempts.map(h=>Date.parse(h.timestamp)||0));
+                                return <details key={currentQ.id} className="text-xs leading-6 text-slate-600 dark:text-slate-300 break-all">
+                                    <summary className="cursor-pointer">本题进度 · {effectiveBrushedIds.has(currentQ.id)?'已刷':'未刷'} · {effectiveMemorizedIds.has(currentQ.id)?'已背':'未背'}</summary>
+                                    <div>当前题号 {currentQ.id}</div>
+                                    {pair&&<div>同题映射 · 智慧马院 {pair.publicId} ↔ 融合版 {pair.privateId}</div>}
+                                    {oldIds.length>0&&<div>迁移前题号 {oldIds.join('、')}</div>}
+                                    <div>保留的作答记录 {attempts.length} 次{latest?' · 最近作答 '+new Date(latest).toLocaleString('zh-CN'):''}</div>
+                                </details>;
+                            })()}
                         </div>
                     </div>
                     <div ref={setQuizMobileFooter} data-testid="quiz-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>

@@ -121,6 +121,6 @@ test('academy Maogai latest 619-question set preserves mapped IDs and marks addi
  assert.equal(fill.type,'fill');
  assert.deepEqual(fill.options,['辩证唯物主义;唯物辩证法']);
  assert.deepEqual(fill.rawAnswer,[0]);
- assert.equal(qs.filter(q=>q.type==='judge').length,139);
+ assert.equal(qs.filter(q=>q.type==='judgment').length,139);
  assert.ok(qs.every(q=>q.memoryKeywords?.length));
 });

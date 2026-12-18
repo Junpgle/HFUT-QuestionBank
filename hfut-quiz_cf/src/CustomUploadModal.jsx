@@ -203,19 +203,19 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
           {/* 左侧栏：学科配置栏 */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">学科名称 *</label>
+              <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">学科名称 *</label>
               <input type="text" placeholder="例如：高等数学、大学物理" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} disabled={uploading}
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">简称（可选）</label>
+              <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">简称（可选）</label>
               <input type="text" placeholder="例如：高数、大物" value={shortName} onChange={(e) => setShortName(e.target.value)} disabled={uploading}
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">分类名称 *</label>
+              <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">分类名称 *</label>
               <input type="text" placeholder="例如：自建题库、公共课程、专业课" value={category} onChange={(e) => setCategory(e.target.value)} disabled={uploading} required
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
               {existingCategories && existingCategories.length > 0 && (
@@ -237,7 +237,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">图标选择（可选）</label>
+              <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">图标选择（可选）</label>
               <div className="flex gap-2 flex-wrap max-h-[120px] overflow-y-auto p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl no-scrollbar">
                 {['📚', '📖', '📝', '✏️', '🔬', '🧮', '💻', '⚛️', '🎨', '🌍', '📐', '🔭', '🧬', '🏛️', '📊'].map((emoji) => (
                   <button key={emoji} type="button" onClick={() => setIcon(emoji)} disabled={uploading}
@@ -252,7 +252,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
           {/* 右侧栏：文件与提交区 */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">题库文件 *</label>
+              <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">题库文件 *</label>
               <label className={'block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ' + (file ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800/60' : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/50')}>
                 <input ref={fileInputRef} type="file" accept=".json,.xlsx,.xls,.docx,.doc" onChange={(e) => {setFile(e.target.files[0] || null);setPreviewRows([]);setPreviewMeta(null);setError('');}} disabled={uploading} className="hidden" />
                 {file ? (

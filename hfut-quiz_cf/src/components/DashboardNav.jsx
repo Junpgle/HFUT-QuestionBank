@@ -82,7 +82,7 @@ export function DashboardMeta({ className = '', contributor, appVersion, syncMsg
   const hasDesktopMeta = Boolean(contributor || appVersion);
   if (!hasDesktopMeta && !syncMsg) return null;
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600 dark:text-slate-400', !hasDesktopMeta && 'min-[900px]:hidden', className)}>
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-slate-600 dark:text-slate-400', !hasDesktopMeta && 'min-[900px]:hidden', className)}>
       {contributor && <span>贡献者：{contributor}</span>}
       {appVersion && (
         <span title={`当前版本 v${appVersion}`} className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs font-medium dark:bg-white/10">

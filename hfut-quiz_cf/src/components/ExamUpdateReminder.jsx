@@ -68,7 +68,7 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
           <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ' + tone.icon}>
             <Icon size={22} aria-hidden="true"/>
           </span>
-          <h2 id={titleId} className={'min-w-0 flex-1 pt-1.5 text-[17px] font-semibold leading-6 ' + tone.title}>
+          <h2 id={titleId} className={'min-w-0 flex-1 pt-1.5 text-[1.0625rem] font-semibold leading-6 ' + tone.title}>
             {announcement.title}
           </h2>
           <button type="button" aria-label="关闭公告" onClick={finish} className={ICON_BUTTON + ' -mr-2 -mt-2'}>
@@ -95,7 +95,7 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
         </div>
         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           {announcement.rememberDismissal !== false ? (
-            <label className="flex cursor-pointer items-center gap-2 self-start text-[13px] text-slate-600 sm:self-auto dark:text-slate-400">
+            <label className="flex cursor-pointer items-center gap-2 self-start text-[0.8125rem] text-slate-600 sm:self-auto dark:text-slate-400">
               <input type="checkbox" checked={dontShowAgain} onChange={event => setDontShowAgain(event.target.checked)} className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"/>
               不再自动弹出此公告
             </label>

@@ -178,7 +178,7 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
         </header>
         <div className="space-y-4 p-4 sm:p-5">
           <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
-            <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">邀请题库</p>
+            <p className="text-[0.6875rem] font-semibold text-indigo-700 dark:text-indigo-300">邀请题库</p>
             <h3 className="mt-1 break-words text-base font-bold">{invite.bankName||'Qbank 私有题库'}</h3>
             {(invite.category||invite.questionCount>0)&&<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{[invite.category,invite.questionCount>0?invite.questionCount+' 道题':''].filter(Boolean).join(' · ')}</p>}
             {invite.description&&<p className="mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300">{invite.description}</p>}

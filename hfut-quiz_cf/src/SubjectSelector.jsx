@@ -325,7 +325,7 @@ export const SubjectSelector = ({
                             <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
                                 {currentUser ? (
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-[13px] font-semibold text-blue-800 shadow-card dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-blue-800 shadow-card dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
                                         <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400"/>
                                         👋 欢迎回来，{currentUser.username}
                                     </div>
@@ -339,7 +339,7 @@ export const SubjectSelector = ({
                                         <span title={`当前版本 v${CURRENT_APP_VERSION}`} className="rounded-md bg-slate-900/[.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">v{CURRENT_APP_VERSION}</span>
                                     </h1>
                                 </div>
-                                <p data-home-motto style={{'--i': 2}} className="max-w-2xl text-[17px] font-medium leading-snug text-slate-700 sm:text-xl dark:text-slate-200">{motto}</p>
+                                <p data-home-motto style={{'--i': 2}} className="max-w-2xl text-[1.0625rem] font-medium leading-snug text-slate-700 sm:text-xl dark:text-slate-200">{motto}</p>
                                 <PageNav floatingAfterAnchor leadActions={navLeadActions} navActions={{
                                     ...navActions,
                                     refresh: handleRefresh,
@@ -376,7 +376,7 @@ export const SubjectSelector = ({
                                             <Icon size={14} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
                                             <span className="truncate">{label}</span>
                                         </span>
-                                        <strong className="whitespace-nowrap text-[19px] font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                        <strong className="whitespace-nowrap text-[1.1875rem] font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
                                     </div>
                                 ))}
                                 <a href="#/report" title="查看每日学习时长" className="qb-press group flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card outline-none transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
@@ -385,7 +385,7 @@ export const SubjectSelector = ({
                                         <span className="truncate">今日学习</span>
                                         <ChevronRight size={13} aria-hidden="true" className="ml-auto shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"/>
                                     </span>
-                                    <strong className="whitespace-nowrap text-[19px] font-bold leading-none tracking-tight tabular-nums text-slate-900 group-hover:text-blue-700 dark:text-slate-50 dark:group-hover:text-blue-200">{formatStudyTime(todayStudyTime)}</strong>
+                                    <strong className="whitespace-nowrap text-[1.1875rem] font-bold leading-none tracking-tight tabular-nums text-slate-900 group-hover:text-blue-700 dark:text-slate-50 dark:group-hover:text-blue-200">{formatStudyTime(todayStudyTime)}</strong>
                                 </a>
                             </div>
                             </div>
@@ -532,15 +532,15 @@ export const SubjectSelector = ({
                                             <div className={cn(cardTile, 'mb-3 sm:mb-4', isCustom ? 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300' : (isInnovation ? 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'))}>
                                                 {isCustom ? <span className="text-2xl leading-none">{subject.icon}</span> : <Icon size={24} aria-hidden="true"/>}
                                             </div>
-                                            <h2 className="text-[17px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName || subject.name}</h2>
-                                            <p className="mt-1 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                                            <h2 className="text-[1.0625rem] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName || subject.name}</h2>
+                                            <p className="mt-1 text-[0.8125rem] leading-5 text-slate-600 dark:text-slate-400">
                                                 {isCustom
                                                     ? '用户自定义本地上传题库，纯离线安全刷题'
                                                     : (subject.description || '涵盖课程核心题库内容')}
                                             </p>
                                             {/* 学习进度：绿色表示已掌握，蓝色表示已刷未掌握，灰色表示未刷 */}
                                             <div className="mt-3 space-y-2 select-none">
-                                                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+                                                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.6875rem] sm:text-xs">
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"/>
                                                         <span>刷题</span>
@@ -629,7 +629,7 @@ export const SubjectSelector = ({
                         className="qbank-modal-panel flex w-full max-w-md flex-col rounded-t-card border border-slate-200/90 bg-white p-5 pb-[max(1.25rem,var(--qbank-safe-bottom))] shadow-pop sm:rounded-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-start gap-3">
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"><LogIn size={22} aria-hidden="true"/></span>
-                            <h2 id="guest-prompt-title" className="min-w-0 flex-1 pt-1.5 text-[17px] font-semibold leading-6 text-slate-950 dark:text-slate-50">登录后即可开始「{guestPrompt}」</h2>
+                            <h2 id="guest-prompt-title" className="min-w-0 flex-1 pt-1.5 text-[1.0625rem] font-semibold leading-6 text-slate-950 dark:text-slate-50">登录后即可开始「{guestPrompt}」</h2>
                         </div>
                         <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">未登录时只能使用自己上传的本地题库。登录后可以使用全部内置题库，学习记录也会随账号同步。</p>
                         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

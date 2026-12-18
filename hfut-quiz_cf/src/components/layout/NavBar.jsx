@@ -10,6 +10,12 @@ import { ThemeToggleButton } from '../ui/Button.jsx';
 import { useViewportMenuStyle } from '../ui/useViewportMenuStyle.js';
 import { useNavActions } from './NavActionsContext.jsx';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
+import {
+  FONT_SCALE_CHANGED_EVENT,
+  getFontScalePercent,
+  resetFontScalePercent,
+  setFontScalePercent,
+} from '../../utils/fontScale.js';
 
 export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
 // 导航页签：宽窄屏共用同一标签，窄屏通过间距适配。
@@ -353,16 +359,33 @@ export function GitHubLink({ compact = false }) {
   );
 }
 
-// 主题菜单：所有页面共用本机记录，切换后与其它入口同步。
+// 主题与字号外观菜单：所有页面共用本机记录，切换后与其它入口同步。
 function NavThemeMenu({ compact = false }) {
   const [mode, setMode] = useState(() => getThemeMode());
+  const [fontScale, setFontScale] = useState(() => getFontScalePercent());
   useEffect(() => {
-    const sync = () => setMode(getThemeMode());
-    window.addEventListener('app_theme_changed', sync);
-    return () => window.removeEventListener('app_theme_changed', sync);
+    const syncTheme = () => setMode(getThemeMode());
+    const syncFontScale = () => setFontScale(getFontScalePercent());
+    window.addEventListener('app_theme_changed', syncTheme);
+    window.addEventListener(FONT_SCALE_CHANGED_EVENT, syncFontScale);
+    return () => {
+      window.removeEventListener('app_theme_changed', syncTheme);
+      window.removeEventListener(FONT_SCALE_CHANGED_EVENT, syncFontScale);
+    };
   }, []);
   const change = next => { applyThemeMode(next); setMode(next); };
-  return <ThemeToggleButton mode={mode} onChange={change} compact={compact} />;
+  const changeFontScale = next => setFontScale(setFontScalePercent(next));
+  const resetFontScale = () => setFontScale(resetFontScalePercent());
+  return (
+    <ThemeToggleButton
+      mode={mode}
+      onChange={change}
+      fontScale={fontScale}
+      onFontScaleChange={changeFontScale}
+      onFontScaleReset={resetFontScale}
+      compact={compact}
+    />
+  );
 }
 
 // 数据管理下拉：云端备份、云端恢复、导出、导入。仅在有完整学习数据的页面显示。
@@ -737,7 +760,7 @@ function BankSwitcherMenu({ currentBank }) {
         className="qb-press flex h-9 w-full min-w-0 items-center justify-center gap-2 rounded-full px-3 text-slate-700 outline-none transition-colors hover:bg-slate-900/[.05] focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-200 dark:hover:bg-white/10"
       >
         <BookOpen size={16} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-        <span className="min-w-0 truncate text-sm font-semibold sm:text-[15px]">{currentBank.name}</span>
+        <span className="min-w-0 truncate text-sm font-semibold sm:text-[0.9375rem]">{currentBank.name}</span>
         <ChevronDown
           size={15}
           className={cn('shrink-0 text-slate-500 transition-transform duration-150 dark:text-slate-400', open && 'rotate-180')}
@@ -876,7 +899,7 @@ function NavBarContent({ title, centerExtra, back, currentBank, actions, leadAct
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors group-hover:bg-blue-700 dark:group-hover:bg-blue-500">
                 <BookOpen size={16} aria-hidden="true" />
               </span>
-              <span className="hidden text-[15px] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
+              <span className="hidden text-[0.9375rem] font-bold tracking-tight text-slate-950 sm:inline dark:text-slate-50">Qbank</span>
             </Link>
             {brandMeta && <div className="app-nav-brand-meta">{brandMeta}</div>}
           </div>

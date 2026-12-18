@@ -15,7 +15,7 @@ const BUTTON_VARIANTS = {
 };
 
 const BUTTON_SIZES = {
-  sm: 'min-h-8 px-3 text-[13px] [&_svg]:size-4',
+  sm: 'min-h-8 px-3 text-[0.8125rem] [&_svg]:size-4',
   md: 'min-h-10 px-4 text-sm [@media(pointer:coarse)]:min-h-11 [&_svg]:size-4',
   lg: 'min-h-12 px-6 text-base [@media(pointer:coarse)]:min-h-12 [&_svg]:size-5',
 };
@@ -42,9 +42,9 @@ export function segmentedItem(active, className = '') {
 }
 
 // 表单字段：标题与下拉框的统一外观（下拉箭头见 index.css 的 .qb-select）。
-export const FIELD_LABEL = 'mb-2 block text-[13px] font-medium text-slate-600 dark:text-slate-400';
+export const FIELD_LABEL = 'mb-2 block text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400';
 
-export const SELECT_CLASS = 'qb-select h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[15px] font-medium text-slate-800 outline-none transition-colors hover:bg-slate-100 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900';
+export const SELECT_CLASS = 'qb-select h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-[0.9375rem] font-medium text-slate-800 outline-none transition-colors hover:bg-slate-100 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900';
 
 // 文本输入框：高度 48px，焦点时用描边 + 柔和光环提示。
-export const INPUT_CLASS = 'h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-[15px] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500';
+export const INPUT_CLASS = 'h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-[0.9375rem] text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500';

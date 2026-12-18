@@ -588,7 +588,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         title={
           <span className="flex min-w-0 items-center gap-1.5" title={navTitle}>
             <Brain size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{navTitle}</h1>
+            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
           </span>
         }
         leadActions={
@@ -951,7 +951,7 @@ function SmartLearningSession({
               {cram
                 ? <Zap size={15} className="app-nav-bank-icon shrink-0 text-amber-500 dark:text-amber-400" aria-hidden="true"/>
                 : <Brain size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true"/>}
-              <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{sessionTitle}</h1>
+              <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{sessionTitle}</h1>
             </span>
           }
           actions={

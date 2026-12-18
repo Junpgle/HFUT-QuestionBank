@@ -2,7 +2,7 @@ export function PageHeader({ icon: Icon, title, subtitle, meta, actions, classNa
   return (
     <div className={`app-container flex flex-col gap-4 pb-2 pt-8 sm:flex-row sm:items-end sm:justify-between md:pt-12 ${className}`}>
       <div className="min-w-0 flex-1">
-        {meta && <p className="mb-2 text-[13px] text-slate-600 dark:text-slate-400">{meta}</p>}
+        {meta && <p className="mb-2 text-[0.8125rem] text-slate-600 dark:text-slate-400">{meta}</p>}
         <div className="flex items-center gap-3.5">
           {Icon && (
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.1rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.24)] sm:h-16 sm:w-16 dark:bg-blue-600">

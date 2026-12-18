@@ -18,7 +18,7 @@ const temporaryPinnedBanks = [
     { id: 'hgdmy-xigai', order: 0, expiresAt: Date.parse('2026-12-24T00:00:00+08:00') },
     { id: 'private-dafd949c69664a0dbeb4ef50f6413f0b', order: 1, expiresAt: Date.parse('2026-12-24T00:00:00+08:00') },
 ];
-const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
+const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[0.8125rem] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
 export function BankSquare({active=true, navActions, navLeadActions, children, subjects, choices, isGuest, onChange, onRequireLogin, onUnlockPrivateBank, customSubjects, currentUser, initialContribution, extensionContribution=false,onTrialProgress,onTrialResume,onTrialStart}) {
@@ -97,16 +97,16 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                             <p className="text-xs font-bold text-slate-700 dark:text-slate-200">公开分享流程</p>
                             <div className="mt-3 space-y-3">
                                 <div className="flex items-start gap-3">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">01</span>
-                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">选择题库</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">使用本地自定义题库，或上传 Qbank JSON。</p></div>
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[0.6875rem] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">01</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">选择题库</p><p className="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">使用本地自定义题库，或上传 Qbank JSON。</p></div>
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">02</span>
-                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">检查并完善信息</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">核对题目、来源、分享许可和公开署名。</p></div>
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[0.6875rem] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">02</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">检查并完善信息</p><p className="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">核对题目、来源、分享许可和公开署名。</p></div>
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">03</span>
-                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">审核通过后公开</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">提交后进入审核流程，采纳后所有用户都能使用。</p></div>
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[0.6875rem] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">03</span>
+                                    <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">审核通过后公开</p><p className="mt-0.5 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">提交后进入审核流程，采纳后所有用户都能使用。</p></div>
                                 </div>
                             </div>
                         </div>
@@ -126,7 +126,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                     </div>
                     <div className="flex flex-col gap-3">
                         <div role="group" aria-label="课程分类筛选" className="flex flex-wrap items-center gap-2">
-                            <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">分类</span>
+                            <span className="mr-1 shrink-0 text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">分类</span>
                             <button type="button" aria-pressed={categories.length===0}
                                 onClick={()=>setFilters(current=>({...current,categories:[]}))}
                                 className={tagClass(categories.length===0)}>全部</button>
@@ -137,7 +137,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                             ))}
                         </div>
                         <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2">
-                            <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">标签</span>
+                            <span className="mr-1 shrink-0 text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">标签</span>
                             <button type="button" aria-pressed={tags.length===0}
                                 onClick={()=>setFilters(current=>({...current,tags:[]}))}
                                 className={tagClass(tags.length===0)}>全部</button>
@@ -147,7 +147,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                                     className={tagClass(tags.includes(tagOption))}>{tagOption}</button>
                             ))}
                         </div>
-                        <div className="flex flex-wrap items-center justify-end gap-2 text-[13px] text-slate-600 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center justify-end gap-2 text-[0.8125rem] text-slate-600 dark:text-slate-400">
                             <span aria-live="polite" className="tabular-nums">
                                 共 {results.length} 个 · 已添加 {addedCount} 个
                                 {filtersActive&&<button type="button" onClick={resetFilters} className="ml-2 min-h-8 rounded-lg px-2 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800">重置筛选</button>}
@@ -173,12 +173,12 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
                                 <div className="flex shrink-0 flex-col items-end gap-1">
-                                    {pinned&&<span title="置顶至 2026 年 12 月 23 日" className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">限时置顶</span>}
-                                    {updateBadge&&<span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">{updateBadge}</span>}
+                                    {pinned&&<span title="置顶至 2026 年 12 月 23 日" className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[0.625rem] font-bold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">限时置顶</span>}
+                                    {updateBadge&&<span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[0.625rem] font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">{updateBadge}</span>}
                                 </div>
                             </div>
-                            <h2 className="mt-2.5 break-words text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName||subject.name}</h2>
-                            <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                            <h2 className="mt-2.5 break-words text-[0.9375rem] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName||subject.name}</h2>
+                            <p className="mt-1 line-clamp-2 text-[0.8125rem] leading-5 text-slate-600 dark:text-slate-400">
                                 {descriptionText}
                             </p>
                             {subject.contributor&&<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">贡献者：{subject.contributor}</p>}

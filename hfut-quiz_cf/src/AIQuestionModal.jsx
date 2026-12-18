@@ -192,16 +192,16 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
 
                     <div className="space-y-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">学科名称 *</label>
+                            <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">学科名称 *</label>
                             <input value={subjectName} onChange={e => setSubjectName(e.target.value)} placeholder="例如：创新创业AI模拟题" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">简称（可选）</label>
+                            <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">简称（可选）</label>
                             <input value={shortName} onChange={e => setShortName(e.target.value)} placeholder="例如：AI题库" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">分类名称 *</label>
+                            <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">分类名称 *</label>
                             <input value={category} onChange={e => setCategory(e.target.value)} placeholder="例如：自建题库、公共课程" required className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
                             {existingCategories && existingCategories.length > 0 && (
                                 <div className="mt-1.5 flex flex-wrap gap-1 items-center">
@@ -220,7 +220,7 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
                             )}
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">图标（可选）</label>
+                            <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">图标（可选）</label>
                             <div className="flex gap-2 flex-wrap max-h-[120px] overflow-y-auto p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl no-scrollbar">
                                 {['📚', '📖', '📝', '✏️', '🔬', '🧮', '💻', '⚛️', '🎨', '🌍', '📐', '🔭', '🧬', '🏛️', '📊'].map(emoji => (
                                     <button key={emoji} type="button" onClick={() => setIcon(emoji)}
@@ -239,7 +239,7 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
 
                     <div className="space-y-4">
                         <div className="space-y-1.5">
-                            <label className="text-[13px] font-medium text-slate-600 dark:text-slate-400 ml-1">出题数量</label>
+                            <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">出题数量</label>
                             <input value={questionCount} onChange={e => setQuestionCount(e.target.value)} placeholder="默认 20" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
                         </div>
                         <label className={'block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ' + (materialText.trim() ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800/60' : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/60')}>

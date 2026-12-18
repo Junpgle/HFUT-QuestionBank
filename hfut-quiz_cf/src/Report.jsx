@@ -972,7 +972,7 @@ function Report({active=true,user}) {
 
             {/* 日期选择器 */}
             <div className="space-y-2">
-              <div className="px-0.5 text-[13px] font-medium text-slate-600 dark:text-slate-400">选择学习记录日期 ({dates.length} 天)</div>
+              <div className="px-0.5 text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">选择学习记录日期 ({dates.length} 天)</div>
               <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                 <div className="flex w-max gap-2">
                   {dates.map((d) => (

@@ -153,7 +153,7 @@ function StudyPreview() {
                         <Brain size={16} aria-hidden="true" />
                     </span>
                     <span>智能学习</span>
-                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">界面示意</span>
+                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[0.6875rem] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">界面示意</span>
                 </div>
                 <div className={SEGMENT_TRACK} role="tablist" aria-label="界面预览切换">
                     <button
@@ -182,7 +182,7 @@ function StudyPreview() {
                     <div className="rounded-xl border border-slate-200/70 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-800/60">
                         <div className="flex items-center justify-between gap-2 text-sm">
                             <span className="font-semibold text-slate-700 dark:text-slate-200">今日学习计划</span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100/80 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100/80 px-2 py-0.5 text-[0.6875rem] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
                                 <Clock size={12} aria-hidden="true" /> 目标保持率 90%
                             </span>
                         </div>
@@ -253,7 +253,7 @@ function StudyPreview() {
                                             )}
                                         />
                                     </div>
-                                    <span className={cn('text-[11px]', item.today ? 'font-bold text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500')}>
+                                    <span className={cn('text-[0.6875rem]', item.today ? 'font-bold text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500')}>
                                         {item.day}
                                     </span>
                                 </div>
@@ -643,7 +643,7 @@ export default function LandingPage() {
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2">
                                             <p className="text-xl font-bold tracking-tight text-slate-950 dark:text-slate-50">Qbank</p>
-                                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">
+                                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300">
                                                 <Sparkles size={11} aria-hidden="true" /> 开源免费
                                             </span>
                                         </div>
@@ -677,7 +677,7 @@ export default function LandingPage() {
                                 <dl className="mt-6 grid grid-cols-2 gap-2.5 border-t border-slate-200/80 pt-5 sm:grid-cols-4 dark:border-slate-800/80">
                                     {heroHighlights.map(item => (
                                         <div key={item.label} className="min-w-0">
-                                            <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{item.label}</dt>
+                                            <dt className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400">{item.label}</dt>
                                             <dd className="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-slate-100">{item.value}</dd>
                                         </div>
                                     ))}

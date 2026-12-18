@@ -19,7 +19,7 @@ function SearchResultItem({res,idx,provider,scrollRef,searchKeyword,favoriteIds,
         </div>
         {matchingOptions(item,searchKeyword).slice(0,mobile?2:Infinity).map((option,i)=><span key={i} className={mobile?'line-clamp-2 text-xs text-blue-600 dark:text-blue-400':'text-xs text-blue-600 dark:text-blue-400 break-words'}>匹配选项：{option}</span>)}
         <div className={mobile?'flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400':'flex items-center justify-between'}>
-          <span className={mobile?'min-w-0 truncate':'text-[12px] text-slate-500 dark:text-slate-400'}>{item.category} · {getQuestionTypeLabel(item.type)}</span>
+          <span className={mobile?'min-w-0 truncate':'text-xs text-slate-500 dark:text-slate-400'}>{item.category} · {getQuestionTypeLabel(item.type)}</span>
           <span className={mobile?'shrink-0 font-medium text-blue-600 dark:text-blue-400':'text-blue-600 dark:text-blue-400 text-xs font-medium opacity-0 group-hover:opacity-100 transition'}>{mobile?'查看题目 →':'查看详情 →'}</span>
         </div>
       </button>

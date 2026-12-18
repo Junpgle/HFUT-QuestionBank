@@ -1066,6 +1066,7 @@ function SmartLearningSession({
                  similarGroupSize={similarGroupSize}
                  similarGroupPosition={similarGroupPosition}
                 compareBank={compareBank}
+                trialMode={trialMode}
                 onTrialUnlock={onTrialUnlock}
                 privateBankProvider={privateBankProvider}
                 attemptHistory={attemptHistory}
@@ -1210,7 +1211,7 @@ function SmartLearningQuestion({
   mobileFooter,compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,similarGroupSize=0,similarGroupPosition=0,now,busy,answer,shuffleOptions=true,isInspection=false,cram=null,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
-  onAnswer,onDone,onSkip,onTrialUnlock,
+  onAnswer,onDone,onSkip,trialMode=false,onTrialUnlock,
 }){
   const intro=task.kind==='intro';
   const selected=answer.selected||[],inputs=answer.inputs||[],result=answer.result||null;

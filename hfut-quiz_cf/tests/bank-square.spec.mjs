@@ -624,7 +624,7 @@ test('移动端全局顶栏随滚动方向隐藏与恢复，菜单打开时保�
     });
     await expect(nav).toHaveAttribute('data-anchor-visible','true');
     await expect(nav).toHaveAttribute('data-scroll-hidden','true');
-    await expect(nav).toHaveCSS('opacity','0');
+    await expect(nav.locator('.app-nav-block > :not(.app-nav-sync-slot)').first()).toHaveCSS('opacity','0');
 
     // 手指下滑（页面向上滚动）后，锚点仍在视口外，顶栏应重新出现。
     await page.evaluate(async ()=>{
@@ -636,7 +636,7 @@ test('移动端全局顶栏随滚动方向隐藏与恢复，菜单打开时保�
         }
     });
     await expect(nav).not.toHaveAttribute('data-scroll-hidden','true');
-    await expect(nav).toHaveCSS('opacity','1');
+    await expect(nav.locator('.app-nav-block > :not(.app-nav-sync-slot)').first()).toHaveCSS('opacity','1');
 
     const settings=nav.getByRole('button',{name:'设置',exact:true});
     await settings.click();

@@ -4,7 +4,7 @@ const bank='dafd949c69664a0dbeb4ef50f6413f0b';
 // 仅用于从第 5 版更新。索引为逐题复核过的「新内容摘要 → 旧内容摘要」。
 // 摘要包含题型、题干、完整选项和答案，不依赖导入顺序或线上随机 ID。
 // Q573 的正误发生反转，必须走普通答案修订流程，不能加入此表。
-const revisions=new Map([
+const revisionsV5=new Map([
   ['818a29cf2c25260fc9b6ffe1368101e5cb203cf405fb1dd917022ceb6d5b4d8a','49777b7780407f9fc66b7304e1273a9f6f3c1d55e64e36c66834921236e2e258'], // Q15
   ['ddd151d541e66459922d4aa43b023cb1946a00cc1f1b2ab6799646119432b897','0d4a2ab815433f436d6b3b93dd2996d9d24a0c9496294f2132e3033e10d28fa8'], // Q18
   ['6524147298df541e875d1f1d5d031d69491548e323d4cd020ff2aefbbca8b575','9f556a76fca21db2ab70fbd7f0bc47072bc7e9f6ef45d2bae2c9d59829442d57'], // Q43
@@ -34,6 +34,34 @@ const revisions=new Map([
   ['73dc75668f81f42b3f633c7d81128cff83e5f88b823b32eccdc60c4b4215d2e5','5954767e66ec1e26fc49a9eb99500f044c1cffe5f0949dd2474f80a34f81b91e'], // Q567
 ]);
 
+
+// v6 -> v7: 20 audited wording/option-normalization changes.
+// Each key is the incoming v7 fingerprint; each value is the exact v6 private
+// question fingerprint. This restores the known historical IDs without relying
+// on question order. These pairs were checked to preserve the selected answer.
+const revisionsV6=new Map([
+  ['4a70c31780714579007bc8a3883588cd80c944e516b8de8985bd2aed6edd86e8','cab22d56f61689a6b8cdb3614f06c3d4a7df75a1533c420b1055c32085ce4422'], // Q451 -> private Q133
+  ['1c72e787b8f6062fbfaef20689acf69be749ed1750a73905c018926e8558cae5','ad986a3fd8f8d39bfc1dab10238331475e6be3760e879933a71424f24ec204a2'], // Q457 -> private Q1506
+  ['de1f8e49f79f68ad4449a1f53d62ff4608670b7668b5158029dfe1c50971b846','e8787df22dacdbde78e7baff95f90ff16b0de93bda673f448307fe61c9b609e7'], // Q465 -> private Q1512
+  ['2b4fd8dc384cd851dda16aac1f3df63bafdf4736ca8c900dc47ebbc598d5180d','a6403f5c0448a65f6a3279966bb8d7f92dd1d0d05ec321cbf28cae737aaead24'], // Q466 -> private Q1513
+  ['8449edfcc6fb86b4d3b24ec2ff91f97476444d8a5fe13d6017390dd9e32eb394','264f5804b131231c9fda26983511e61a61fdd0c46e5fb6adb4237e45ab32bbc5'], // Q473 -> private Q168
+  ['ddd6a86f87102896bf44cf888b1ee295f58e1e62f641b978b3755fca18da2891','9fb5f5de385cce2312b6d02d874d1f3170f3a4997895df5d5986da5c2b1c3676'], // Q481 -> private Q184
+  ['6f6782fb9adaacdd30146ca14db0e6cff090ae9fa1f22659500536d77ec2d29a','16e6fcc065edb0f99ae96c915fb847fc1217c3088942dfe91a4fbba7656a8b84'], // Q482 -> private Q1522
+  ['1f478595c368a709033ea28b77a0bfda026df269082e00ec413c1709a16ff2cc','6aa42dad4b5caeaf6a3a673bbc2d04b81bed74a7272e24101deb100fe8bea508'], // Q485 -> private Q178
+  ['275a7a4c6225bd2bca0b4bcfb7f6e530ab463bfc49b71fb26e72bf65d37e8824','74d5bf8efaa0dcdc91eaaebea5c8b05c5abb85eb71b1c0ae9a59a3517734c9b7'], // Q492 -> private Q200
+  ['c8b7a11c900cfbf9c5dc29587baccae2aebc5b0c83f8ea6c40fa8a06e7948b88','e009779ac3db67045ae9731f5b44f913afdc92ca41494df33520c58310f722e7'], // Q493 -> private Q203
+  ['d5059415d267edd235888e9db5a4ffc6c836b5a61336c73703838cd7b308a950','d60ec952e6c75b6c91d5ea1588198fa00449edbb010dcfdcfa60a192c4441c7e'], // Q497 -> private Q1526
+  ['9b74b5b7c08a39a730f7980322f281ba6501dbfee92a07724a49f786bffbc3aa','95175b1b8c33b7ee902a621d8fdb6f1d2d762fcd754b0f2e2eb1c84acc436d6a'], // Q498 -> private Q1527
+  ['4d9dd4bec74cfcc30b5deace3b15b3eff2614916a004dc6e70a0c1eb342ef3f3','8f31676d0ceb5f562085c049f55534750683471c5d01401557668e23a10973f0'], // Q501 -> private Q1530
+  ['5d5f145b5224a65111f763f077188e08b1d6eb87c4049cf48e6f9cc487cea6c1','8ae13e584bf3674151c81028a6e55b1ce096e6a8fe40108e10dd6a34445b6657'], // Q508 -> private Q220
+  ['6307ce4cac8ac87941b5c8114425fabec8640d01b0ee0851f94aec1763737160','d7b7785ecf0dd1e3a747abe71ea180429a7ec0a1c96d4a6b7639098a962753ca'], // Q527 -> private Q1599
+  ['3c366f92522492074f542a0267b35bcaa69b0de9fc9110ef33eb1927ae267aa6','52e800dbab7f79fca0e9b996194afdb4ae79b164aa7eb8b6621d853ad932e18b'], // Q528 -> private Q1545
+  ['0c4597dfca614cadbb621ebe02dc1a366689ced75575ed048136ca0aa371a4aa','11ba669bfb80f9eebe5a63558c049143cee712a43c0c9751b473330ecb9e14d4'], // Q532 -> private Q1600
+  ['21d3cc0a96ac20dee4b42617c21abcc1315c5ee41010da88f1c132ecad3be58d','61a75d5aac69f067443641c02190c314471652f0fb887fa07ac97e1241b930ac'], // Q537 -> private Q1553
+  ['49b709e4a0a8610658f56448b44cdfe5b9b9d9d505ee1c39067cfcea052af3a7','73dc75668f81f42b3f633c7d81128cff83e5f88b823b32eccdc60c4b4215d2e5'], // Q567 -> private Q1567
+  ['645589586857837d52ef1e7c55bf711e7a5a5aadb47a66bfdae8dab00263bac9','30ddf9bb404fe1ffa4006ced1d84fe105b0ff2baa3e836cef9dc24c4c659a87d'], // Q575 -> private Q1571
+]);
+
 async function fingerprint(q){
   const value=JSON.stringify([privateBankQuestionIdentity(q),privateBankAnswerIdentity(q)]);
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
@@ -41,7 +69,7 @@ async function fingerprint(q){
 }
 
 export async function matchBankImport(existing,incoming,bankId,version){
-  if(bankId!==bank||version!==5)return matchPrivateBankQuestions(existing,incoming);
+  if(bankId!==bank||![5,6].includes(version))return matchPrivateBankQuestions(existing,incoming);
   const [previous,current]=await Promise.all([existing,incoming].map(list=>Promise.all(list.map(fingerprint))));
   const unique=new Map();
   previous.forEach((key,index)=>unique.set(key,unique.has(key)?null:existing[index]));

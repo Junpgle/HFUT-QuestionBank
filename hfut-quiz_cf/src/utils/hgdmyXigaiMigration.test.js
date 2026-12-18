@@ -57,3 +57,24 @@ test('习概扩容保留原450题身份与进度键，并明确标记127道新�
     assert.equal(question.isNew,true,'新增标记必须传递到前端题目对象：'+addedQuestion.id);
   }
 });
+
+
+test('共同体概论290题完整加载，判断题数组答案不再被二次包装',()=>{
+  const raw=JSON.parse(readFileSync(new URL('../../public/hgdmy-gongtongti.json',import.meta.url),'utf8'));
+  assert.equal(raw.length,290,'共同体原始 JSON 应为290题');
+  const course=SMART_ACADEMY_BANKS.find(item=>item.id==='hgdmy-gongtongti');
+  assert.ok(course,'共同体题库配置必须存在');
+  assert.equal(course.questionCount,290,'题库配置题量应与原始 JSON 一致');
+  const parsed=Object.values(parseSmartAcademyBank(raw,{...course,smartAcademySlug:course.slug})).flat();
+  assert.equal(parsed.length,290,'解析后必须保留全部290题');
+  const sourceById=new Map(raw.map(q=>[q.id,q]));
+  for(const question of parsed){
+    const source=sourceById.get(question.sourceId);
+    assert.ok(source,'解析题目必须能对应原始题：'+question.sourceId);
+    assert.deepEqual(question.rawAnswer,source.answer,'答案数组必须原样保留：'+source.id);
+    assert.ok(!question.rawAnswer.some(Array.isArray),'rawAnswer 不得出现嵌套数组：'+source.id);
+  }
+  const judgments=parsed.filter(q=>q.type==='judgment');
+  assert.ok(judgments.length>=11,'应覆盖新增的判断题');
+  assert.ok(judgments.every(q=>q.rawAnswer.length===1&&Number.isInteger(q.rawAnswer[0])&&q.rawAnswer[0]>=0&&q.rawAnswer[0]<=1));
+});

@@ -1524,7 +1524,7 @@ function SmartLearningQuestion({
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
             <CollapsibleExplanation key={q.id}>
               {q.explanation&&<Markdown content={q.explanation} memoryKeywords={q.memoryKeywords}/>}
-              <QuestionCorrection question={q}/>
+              <QuestionCorrection question={q} trialMode={trialMode}/>
             </CollapsibleExplanation>
           </div>
         </div>

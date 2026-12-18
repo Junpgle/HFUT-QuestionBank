@@ -508,6 +508,30 @@ export const api = {
     return result;
   },
 
+  async submitPrivateBankCorrection(bankId, payload) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/corrections', 'POST', payload);
+  },
+
+  async getPrivateBankCorrections(bankId) {
+    return await this.request('/private-banks/' + encodeURIComponent(bankId) + '/corrections');
+  },
+
+  async updatePrivateBankCorrectionStatus(bankId, correctionId, status) {
+    const result=await this.request('/private-banks/' + encodeURIComponent(bankId) + '/corrections/' + encodeURIComponent(correctionId) + '/status', 'POST', { status });
+    if(result?.success)invalidatePrivateBankCaches();
+    return result;
+  },
+
+  async getMyPrivateBankCorrections() {
+    return await this.request('/private-banks/corrections/mine');
+  },
+
+  async cancelPrivateBankCorrection(bankId, correctionId) {
+    const result=await this.request('/private-banks/' + encodeURIComponent(bankId) + '/corrections/' + encodeURIComponent(correctionId) + '/cancel', 'POST', {});
+    if(result?.success)invalidatePrivateBankCaches();
+    return result;
+  },
+
   // 聚合同步（心跳 + 进度双向同步 + 统计 + 版本检查）
   async syncAll(payload, options = {}) {
     return await this.request('/sync-all', 'POST', payload, options);

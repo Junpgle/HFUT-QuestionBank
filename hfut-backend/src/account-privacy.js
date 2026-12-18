@@ -32,6 +32,7 @@ const exportSections={
  presence:['UserPresence','last_seen','user_id'],
  bankContributions:['BankContributions','id,name,contributor,question_count,payload,status,pr_number,created_at,updated_at','user_id'],
  privateBankGrants:['PrivateBankGrants','bank_id,invite_id,granted_at,revoked_at','user_id'],
+ privateBankCorrections:['PrivateBankCorrections','id,bank_id,question_id,kind,status,bank_version,created_at,updated_at','user_id'],
  corrections:['QuestionCorrections','id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at','user_id']
 };
 export const accountExportSections=Object.keys(exportSections);
@@ -93,7 +94,8 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
         db.prepare('DELETE FROM AccountLearningPreferences WHERE user_id=?').bind(uid),
         db.prepare("UPDATE BankContributions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid),
         db.prepare("DELETE FROM BankContributionChunks WHERE contribution_id IN (SELECT id FROM BankContributions WHERE user_id=? AND status='cancelled')").bind(uid),
-        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid)
+        db.prepare("UPDATE QuestionCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status IN ('pending','processing')").bind(uid),
+        db.prepare("UPDATE PrivateBankCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='open'").bind(uid)
       ]);
       if(result.meta.changes!==1)return send(c,{error:'账号不存在'},401);
       invalidateAuthState(uid);

@@ -3,7 +3,7 @@ import {CollapsibleExplanation} from './CollapsibleExplanation';
 import { Markdown } from './Markdown';
 import { QuestionCorrection } from './QuestionCorrection.jsx';
 
-export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newComment,setNewComment,submitLocalNote,formatDate}) {
+export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newComment,setNewComment,submitLocalNote,formatDate,trialMode=false}) {
     const noteList = Array.isArray(customNotes?.[currentQ.id]) ? customNotes[currentQ.id] : [];
     const hasExplanation = currentQ.explanation && currentQ.explanation !== '暂无解析';
     return (
@@ -13,7 +13,7 @@ export function QuizDiscussionPanel({currentQ,customNotes,commentSectionRef,newC
             <div className="text-blue-900 dark:text-blue-300">
             <CollapsibleExplanation key={currentQ.id} icon={<BookOpen size={18} className="text-blue-600 dark:text-blue-400"/>}>
             <Markdown content={hasExplanation ? currentQ.explanation : '暂无解析'} memoryKeywords={currentQ.memoryKeywords} size="sm" className="text-blue-800 leading-relaxed opacity-90 text-sm md:text-base flex-1 dark:text-blue-200" />
-            <QuestionCorrection question={currentQ}/>
+            <QuestionCorrection question={currentQ} trialMode={trialMode}/>
             </CollapsibleExplanation></div>
           </div>
         )}

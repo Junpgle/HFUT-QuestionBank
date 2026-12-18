@@ -1,4 +1,7 @@
+import {validateTypedCorrection} from '../../hfut-quiz_cf/src/utils/correctionContract.js';
+
 const BANK_ID=/^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
+const CORRECTION_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const INVITE_CODE=/^QB-[A-F0-9]{32}$/;
 const SESSION_ID=/^[A-Za-z0-9_-]{32}$/;
 const MAX_PAYLOAD_BYTES=1_750_000;
@@ -110,7 +113,8 @@ function bankMeta(row,uid){
     hasAiExplanation:Number(row.has_ai_explanation)===1,
     version:Number(row.version)||1,
     updatedAt:row.updated_at||null,
-    grantCount:owner?Number(row.grant_count)||0:undefined
+    grantCount:owner?Number(row.grant_count)||0:undefined,
+    openCorrectionCount:owner?Number(row.open_correction_count)||0:undefined
   };
 }
 function validateMetadata(body){
@@ -340,7 +344,9 @@ async function saveBank(c,bankId,updating,parsedBody=null){
     }
     const row=await db.prepare(
         'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at,'+
-        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.bank_id=?'
+        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count,'+
+        "(SELECT count(*) FROM PrivateBankCorrections c WHERE c.bank_id=b.bank_id AND c.status='open') AS open_correction_count "+
+        'FROM PrivateBanks b WHERE b.bank_id=?'
     ).bind(bankId).first();
     return send(c,{success:true,bank:bankMeta(row,uid)},updating?200:201);
   }catch(error){
@@ -468,8 +474,235 @@ function registerPrivateBankListingRoutes(app){
   });
 }
 
+const correctionInfo=(bankId,id)=>encoder.encode('qbank-private-bank:correction:v1:'+bankId+':'+id);
+const correctionAad=(bankId,id,questionId)=>encoder.encode('qbank-private-bank:correction-payload:v1:'+bankId+':'+id+':'+questionId);
+const VALID_CORRECTION_STATUSES=new Set(['open','resolved','dismissed']);
+async function encryptPrivateCorrection(env,bankId,id,questionId,payloadObj){
+  const privateKey=await getServerPrivateKey(env);
+  const ephemeral=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  const publicKey=new Uint8Array(await crypto.subtle.exportKey('raw',ephemeral.publicKey));
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const bytes=encoder.encode(JSON.stringify(payloadObj));
+  try{
+    const key=await deriveWrappingKey(privateKey,publicKey,salt,correctionInfo(bankId,id));
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:correctionAad(bankId,id,questionId)},key,bytes));
+    return {ciphertext,iv,publicKey,salt};
+  }finally{bytes.fill(0);}
+}
+async function decryptPrivateCorrection(env,row){
+  const privateKey=await getServerPrivateKey(env);
+  const key=await deriveWrappingKey(privateKey,asBytes(row.payload_public_key),asBytes(row.payload_salt),correctionInfo(row.bank_id,row.id));
+  let bytes;
+  try{
+    bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:asBytes(row.payload_iv),additionalData:correctionAad(row.bank_id,row.id,row.question_id)},key,asBytes(row.payload_ciphertext)));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }finally{bytes?.fill(0);}
+}
+function validatePrivateCorrectionBody(bankId,body){
+  const questionId=typeof body?.questionId==='string'?body.questionId.trim():'';
+  if(!privateBankQuestionBelongs(privateBankSubjectId(bankId),questionId))return null;
+  const stem=typeof body?.stem==='string'?body.stem.trim():'';
+  if(!stem||stem.length>8000)return null;
+  const originalRaw=body?.original===undefined?'暂无解析':body.original;
+  if(typeof originalRaw!=='string')return null;
+  const original=(originalRaw.trim()||'暂无解析');
+  if(original.length>5000)return null;
+  const correction=validateTypedCorrection(body?.correction,stem,original);
+  if(!correction)return null;
+  const reason=typeof body?.reason==='string'?body.reason.trim():'';
+  if(!reason||reason.length>1000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/u.test(reason))return null;
+  return {questionId,stem,original,correction,reason,anonymous:Boolean(body?.anonymous)};
+}
+function registerPrivateBankCorrectionRoutes(app){
+  app.get('/api/private-banks/corrections/mine',async c=>{
+    const uid=c.get('user')?.id;
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'correction-read');if(limited)return limited;
+    try{
+      const result=await c.env.DB.prepare(
+        'SELECT c.id,c.bank_id,c.question_id,c.kind,c.status,c.bank_version,c.payload_ciphertext,c.payload_iv,c.payload_public_key,c.payload_salt,c.created_at,c.updated_at,'+
+        'b.name AS bank_name,b.owner_id,b.is_active,g.user_id AS granted_user_id '+
+        'FROM PrivateBankCorrections c '+
+        'JOIN PrivateBanks b ON b.bank_id=c.bank_id '+
+        'LEFT JOIN PrivateBankGrants g ON g.bank_id=c.bank_id AND g.user_id=c.user_id AND g.revoked_at IS NULL '+
+        'WHERE c.user_id=? ORDER BY c.created_at DESC LIMIT 50'
+      ).bind(uid).all();
+      const items=[];
+      for(const row of result.results||[]){
+        const hasAccess=Number(row.is_active)===1&&(Number(row.owner_id)===uid||row.granted_user_id!=null);
+        let stem='',reason='',anonymous=false;
+        if(hasAccess){
+          try{
+            const payload=await decryptPrivateCorrection(c.env,row);
+            stem=typeof payload?.stem==='string'?payload.stem:'';
+            reason=typeof payload?.reason==='string'?payload.reason:'';
+            anonymous=Boolean(payload?.anonymous);
+          }catch(error){console.error('[private bank correction mine decrypt]',error?.name||'Error');}
+        }
+        items.push({
+          id:row.id,
+          bankId:row.bank_id,
+          bankName:row.bank_name,
+          questionId:row.question_id,
+          kind:row.kind,
+          status:row.status,
+          bankVersion:Number(row.bank_version)||1,
+          createdAt:row.created_at,
+          updatedAt:row.updated_at,
+          ...(hasAccess?{stem,reason,anonymous}:{})
+        });
+      }
+      return send(c,{success:true,items});
+    }catch(error){
+      console.error('[private bank correction mine]',error?.name||'Error');
+      return send(c,{error:'私有题库勘误记录暂时不可用'},503);
+    }
+  });
+
+  app.post('/api/private-banks/:bankId/corrections',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'correction-write');if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const validated=validatePrivateCorrectionBody(bankId,body);
+    if(!validated)return send(c,{error:'请填写有效的勘误内容和理由；不得包含链接或异常字符'},400);
+    try{
+      const db=c.env.DB;
+      const bank=await getAccessibleBankVersion(db,uid,bankId);
+      if(!bank)return send(c,{error:'题库不存在或无权访问'},404);
+      const id=crypto.randomUUID();
+      const version=Number(bank.version)||1;
+      const encrypted=await encryptPrivateCorrection(c.env,bankId,id,validated.questionId,{
+        stem:validated.stem,
+        original:validated.original,
+        correction:validated.correction,
+        reason:validated.reason,
+        anonymous:validated.anonymous
+      });
+      const result=await db.prepare(
+        "INSERT OR IGNORE INTO PrivateBankCorrections(id,bank_id,user_id,question_id,kind,status,bank_version,payload_ciphertext,payload_iv,payload_public_key,payload_salt) "+
+        "SELECT ?,?,?,?,?,'open',?,?,?,?,? WHERE (SELECT COUNT(*) FROM PrivateBankCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<20"
+      ).bind(id,bankId,uid,validated.questionId,validated.correction.kind,version,encrypted.ciphertext,encrypted.iv,encrypted.publicKey,encrypted.salt,uid).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'同一题已有待处理勘误，或今日私有题库勘误提交已达上限（20条）'},409);
+      return send(c,{success:true,id,status:'open',bankVersion:version},201);
+    }catch(error){
+      console.error('[private bank correction create]',error?.name||'Error');
+      if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
+      return send(c,{error:'私有题库勘误提交失败，请稍后重试'},503);
+    }
+  });
+
+  app.get('/api/private-banks/:bankId/corrections',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'correction-read');if(limited)return limited;
+    if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或你没有管理权限'},404);
+    try{
+      const db=c.env.DB;
+      if(!await getOwnedBank(db,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await db.prepare(
+        'SELECT c.id,c.bank_id,c.question_id,c.kind,c.status,c.bank_version,c.payload_ciphertext,c.payload_iv,c.payload_public_key,c.payload_salt,c.created_at,c.updated_at,u.username '+
+        "FROM PrivateBankCorrections c JOIN Users u ON u.id=c.user_id WHERE c.bank_id=? AND c.status<>'cancelled' "+
+        "ORDER BY CASE WHEN c.status='open' THEN 0 ELSE 1 END,c.created_at DESC LIMIT 100"
+      ).bind(bankId).all();
+      const items=[];
+      for(const row of result.results||[]){
+        try{
+          const payload=await decryptPrivateCorrection(c.env,row);
+          const anonymous=Boolean(payload?.anonymous);
+          items.push({
+            id:row.id,
+            bankId:row.bank_id,
+            questionId:row.question_id,
+            kind:row.kind,
+            status:row.status,
+            bankVersion:Number(row.bank_version)||1,
+            createdAt:row.created_at,
+            updatedAt:row.updated_at,
+            anonymous,
+            submitter:anonymous?'匿名用户':(row.username||'已授权用户'),
+            stem:typeof payload?.stem==='string'?payload.stem:'',
+            original:typeof payload?.original==='string'?payload.original:'暂无解析',
+            correction:payload?.correction||null,
+            reason:typeof payload?.reason==='string'?payload.reason:'',
+            decryptError:false
+          });
+        }catch(error){
+          console.error('[private bank correction decrypt]',error?.name||'Error');
+          items.push({
+            id:row.id,
+            bankId:row.bank_id,
+            questionId:row.question_id,
+            kind:row.kind,
+            status:row.status,
+            bankVersion:Number(row.bank_version)||1,
+            createdAt:row.created_at,
+            updatedAt:row.updated_at,
+            anonymous:false,
+            submitter:'已授权用户',
+            stem:'',
+            original:'暂无解析',
+            correction:null,
+            reason:'',
+            decryptError:true
+          });
+        }
+      }
+      return send(c,{success:true,items});
+    }catch(error){
+      console.error('[private bank correction list]',error?.name||'Error');
+      if(String(error.message||'').includes('私有题库加密密钥未配置'))return send(c,{error:error.message},503);
+      return send(c,{error:'私有题库勘误列表暂时不可用'},503);
+    }
+  });
+
+  app.post('/api/private-banks/:bankId/corrections/:correctionId/status',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId'),correctionId=c.req.param('correctionId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'correction-write');if(limited)return limited;
+    if(!BANK_ID.test(bankId||'')||!CORRECTION_ID.test(correctionId||''))return send(c,{error:'勘误记录不存在'},404);
+    let body;
+    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    const status=body?.status;
+    if(!VALID_CORRECTION_STATUSES.has(status))return send(c,{error:'无效的勘误状态'},400);
+    try{
+      const db=c.env.DB;
+      if(!await getOwnedBank(db,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const result=await db.prepare(
+        "UPDATE PrivateBankCorrections SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND bank_id=? AND status<>'cancelled'"
+      ).bind(status,correctionId,bankId).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'勘误记录不存在或已撤回'},404);
+      return send(c,{success:true,id:correctionId,status});
+    }catch(error){
+      console.error('[private bank correction status]',error?.name||'Error');
+      return send(c,{error:'更新勘误状态失败，请稍后重试'},503);
+    }
+  });
+
+  app.post('/api/private-banks/:bankId/corrections/:correctionId/cancel',async c=>{
+    const uid=c.get('user')?.id,bankId=c.req.param('bankId'),correctionId=c.req.param('correctionId');
+    if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
+    const limited=await checkRateLimit(c,'correction-write');if(limited)return limited;
+    if(!BANK_ID.test(bankId||'')||!CORRECTION_ID.test(correctionId||''))return send(c,{error:'勘误记录不存在'},404);
+    try{
+      const result=await c.env.DB.prepare(
+        "UPDATE PrivateBankCorrections SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND bank_id=? AND user_id=? AND status='open'"
+      ).bind(correctionId,bankId,uid).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'勘误记录不存在或已处理，无法撤回'},404);
+      return send(c,{success:true,id:correctionId,status:'cancelled'});
+    }catch(error){
+      console.error('[private bank correction cancel]',error?.name||'Error');
+      return send(c,{error:'撤回勘误失败，请稍后重试'},503);
+    }
+  });
+}
+
 export function registerPrivateBankRoutes(app){
   registerPrivateBankListingRoutes(app);
+  registerPrivateBankCorrectionRoutes(app);
   app.get('/api/private-banks',async c=>{
     const uid=c.get('user')?.id;
     if(!Number.isSafeInteger(uid)||uid<=0)return send(c,{error:'请先登录'},401);
@@ -478,7 +711,8 @@ export function registerPrivateBankRoutes(app){
     try{
       const result=await c.env.DB.prepare(
         'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at,'+
-        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
+        '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count,'+
+        "(SELECT count(*) FROM PrivateBankCorrections c WHERE c.bank_id=b.bank_id AND c.status='open') AS open_correction_count "+
         'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
         'ORDER BY b.updated_at DESC'
       ).bind(uid,uid).all();

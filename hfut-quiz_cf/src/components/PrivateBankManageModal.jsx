@@ -4,11 +4,13 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Flag,
   History,
   Info,
   KeyRound,
   Loader2,
   LockKeyhole,
+  RefreshCw,
   Settings2,
   Share2,
   Sparkles,
@@ -17,6 +19,29 @@ import {
   X,
 } from 'lucide-react';
 import { formatInviteTimestamp } from '../utils/privateBankInviteView.js';
+import { CORRECTION_TYPES, isObjective } from '../utils/correctionContract.js';
+
+const CORRECTION_STATUS_META = {
+  open: {
+    label: '待处理',
+    badgeClass: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25',
+  },
+  resolved: {
+    label: '已处理',
+    badgeClass: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/20',
+  },
+  dismissed: {
+    label: '已忽略',
+    badgeClass: 'bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600/30',
+  },
+};
+
+function formatAnswerText(answer, baseline) {
+  if (Array.isArray(answer) && Array.isArray(baseline?.options) && isObjective(baseline?.type)) {
+    return answer.map(index => `${String.fromCharCode(65 + index)}. ${baseline.options[index] ?? ''}`).join('；');
+  }
+  return String(answer ?? '');
+}
 
 const dateText = value => (value ? formatInviteTimestamp(value) : '永久有效');
 
@@ -154,6 +179,11 @@ export function PrivateBankManageModal({
   onRevokeInvite,
   grants,
   onRevokeGrant,
+  corrections = [],
+  loadingCorrections = false,
+  onRefreshCorrections,
+  onUpdateCorrectionStatus,
+  onCopyCorrection,
   listing,
   onListingChange,
   savingListing,
@@ -168,6 +198,7 @@ export function PrivateBankManageModal({
   const onCloseRef = useRef(onClose);
   const copyTimerRef = useRef(null);
   const [copiedValue, setCopiedValue] = useState('');
+  const [correctionFilter, setCorrectionFilter] = useState('open');
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -233,9 +264,13 @@ export function PrivateBankManageModal({
 
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
+  const openCorrectionCount = corrections.filter(item => item.status === 'open').length;
+  const visibleCorrections = correctionFilter === 'open' ? corrections.filter(item => item.status === 'open') : corrections;
+
   const tabs = [
     { id: 'invites', label: '邀请码', Icon: KeyRound, count: groupedInvites.active.length },
     { id: 'grants', label: '已授权', Icon: Users, count: grants.length },
+    { id: 'corrections', label: '勘误反馈', Icon: Flag, count: openCorrectionCount },
     { id: 'settings', label: '展示设置', Icon: Settings2, count: null },
   ];
 
@@ -291,7 +326,7 @@ export function PrivateBankManageModal({
           <div
             role="tablist"
             aria-label="管理分类"
-            className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-100/90 p-1 dark:bg-slate-950/80"
+            className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100/90 p-1 sm:grid-cols-4 dark:bg-slate-950/80"
           >
             {tabs.map(tab => {
               const selected = activeTab === tab.id;
@@ -599,6 +634,217 @@ export function PrivateBankManageModal({
                         <Users size={18} aria-hidden="true" />
                       </span>
                       <p className="text-xs font-medium text-slate-500 dark:text-slate-400">暂时没有其他用户解锁。</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'corrections' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80">
+                      <button
+                        type="button"
+                        onClick={() => setCorrectionFilter('open')}
+                        aria-pressed={correctionFilter === 'open'}
+                        className={
+                          'rounded-lg px-3 py-1.5 text-xs font-bold transition ' +
+                          (correctionFilter === 'open'
+                            ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white')
+                        }
+                      >
+                        待处理 ({openCorrectionCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCorrectionFilter('all')}
+                        aria-pressed={correctionFilter === 'all'}
+                        className={
+                          'rounded-lg px-3 py-1.5 text-xs font-bold transition ' +
+                          (correctionFilter === 'all'
+                            ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white')
+                        }
+                      >
+                        全部 ({corrections.length})
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onRefreshCorrections}
+                      disabled={loadingCorrections}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                    >
+                      <RefreshCw size={13} className={loadingCorrections ? 'animate-spin' : ''} aria-hidden="true" />
+                      刷新
+                    </button>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 rounded-xl bg-indigo-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">
+                    <Info size={15} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                    <span>
+                      已授权用户的勘误反馈已加密存储，仅作为创建者的你可解密查看。核对无误后请更新本地题库 JSON 并通过「更新题库文件」发布新版本，然后在此标记为已处理。
+                    </span>
+                  </div>
+
+                  {visibleCorrections.length ? (
+                    <div className="space-y-3">
+                      {visibleCorrections.map(item => {
+                        const statusMeta = CORRECTION_STATUS_META[item.status] || CORRECTION_STATUS_META.open;
+                        const changes = item.correction?.changes || {};
+                        const baseline = item.correction?.baseline || {};
+                        const outdated = Number(item.bankVersion) < Number(bank.version);
+                        const isBusy = busyId === 'corr-' + item.id;
+                        return (
+                          <article
+                            key={item.id}
+                            className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                <code className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                  {item.questionId}
+                                </code>
+                                <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                                  {CORRECTION_TYPES[item.kind] || item.kind}
+                                </span>
+                                <span className={'rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ' + statusMeta.badgeClass}>
+                                  {statusMeta.label}
+                                </span>
+                                {outdated && (
+                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.6875rem] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                    来自旧版 v{item.bankVersion}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+                                {item.submitter} · {formatInviteTimestamp(item.createdAt)}
+                              </span>
+                            </div>
+
+                            {item.decryptError ? (
+                              <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/40 dark:text-red-300">
+                                该条勘误加密数据无法解密，可能使用了旧的密钥格式。
+                              </p>
+                            ) : (
+                              <div className="space-y-2.5 text-xs">
+                                {item.stem && (
+                                  <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-950/60">
+                                    <p className="font-semibold text-slate-500 dark:text-slate-400">原题干</p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{item.stem}</p>
+                                  </div>
+                                )}
+
+                                {changes.stem && (
+                                  <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/40 px-3 py-2 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                                    <p className="font-semibold text-indigo-700 dark:text-indigo-300">建议题干</p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{changes.stem}</p>
+                                  </div>
+                                )}
+
+                                {Array.isArray(changes.options) && (
+                                  <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/40 px-3 py-2 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                                    <p className="font-semibold text-indigo-700 dark:text-indigo-300">建议选项</p>
+                                    <ul className="mt-1 space-y-1 text-slate-800 dark:text-slate-100">
+                                      {changes.options.map((opt, idx) => (
+                                        <li key={idx} className="break-words">
+                                          {String.fromCharCode(65 + idx)}. {opt}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+
+                                {changes.answer !== undefined && (
+                                  <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-3 py-2 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                                    <p className="font-semibold text-emerald-700 dark:text-emerald-300">建议答案</p>
+                                    {baseline.answer && (
+                                      <p className="mt-1 break-words text-slate-500 line-through dark:text-slate-400">
+                                        原答案：{formatAnswerText(baseline.answer, baseline)}
+                                      </p>
+                                    )}
+                                    <p className="mt-0.5 whitespace-pre-wrap break-words font-medium text-slate-800 dark:text-slate-100">
+                                      {formatAnswerText(changes.answer, baseline)}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {changes.explanation && (
+                                  <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/40 px-3 py-2 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                                    <p className="font-semibold text-indigo-700 dark:text-indigo-300">建议解析</p>
+                                    {item.original && item.original !== '暂无解析' && (
+                                      <p className="mt-1 whitespace-pre-wrap break-words text-slate-500 dark:text-slate-400">
+                                        原解析：{item.original}
+                                      </p>
+                                    )}
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{changes.explanation}</p>
+                                  </div>
+                                )}
+
+                                {item.reason && (
+                                  <div className="rounded-xl bg-amber-50/60 px-3 py-2 dark:bg-amber-950/25">
+                                    <p className="font-semibold text-amber-800 dark:text-amber-300">勘误理由与依据</p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200">{item.reason}</p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                              {!item.decryptError && (
+                                <button
+                                  type="button"
+                                  onClick={() => onCopyCorrection?.(item)}
+                                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                >
+                                  <Copy size={13} aria-hidden="true" />
+                                  复制详情
+                                </button>
+                              )}
+                              {item.status === 'open' ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => onUpdateCorrectionStatus?.(item, 'dismissed')}
+                                    className="rounded-xl border border-slate-200/80 bg-slate-100/80 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200/70 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                  >
+                                    忽略
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => onUpdateCorrectionStatus?.(item, 'resolved')}
+                                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                                  >
+                                    <Check size={13} aria-hidden="true" />
+                                    {isBusy ? '更新中…' : '标记已处理'}
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => onUpdateCorrectionStatus?.(item, 'open')}
+                                  className="rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                  {isBusy ? '更新中…' : '重新打开'}
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center dark:border-slate-800">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                        <Flag size={18} aria-hidden="true" />
+                      </span>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {correctionFilter === 'open' ? '暂无待处理的勘误反馈。' : '还没有收到任何勘误反馈。'}
+                      </p>
                     </div>
                   )}
                 </div>

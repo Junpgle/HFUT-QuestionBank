@@ -1,3 +1,4 @@
+import {CORRECTION_TYPES,isObjective} from '../utils/correctionContract.js';
 import {useEffect,useRef,useState} from 'react';
 import {formatInviteTimestamp,groupInvites} from '../utils/privateBankInviteView.js';
 import {api} from '../api.js';
@@ -47,7 +48,9 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   const [invites,setInvites]=useState([]);
   const groupedInvites=groupInvites(invites,inviteNow);
   const [grants,setGrants]=useState([]);
+  const [corrections,setCorrections]=useState([]);
   const [loadingManage,setLoadingManage]=useState(false);
+  const [loadingCorrections,setLoadingCorrections]=useState(false);
   const [inviteType,setInviteType]=useState('dynamic');
   const [maxUses,setMaxUses]=useState('');
   const [expiresAt,setExpiresAt]=useState('');
@@ -280,21 +283,23 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     finally{setCreatingLocal(false);}
   };
   const closeManage=()=>{manageReqRef.current++;manageModalTransition.close(()=>setManageBank(null));};
-  const openManage=async (bank,triggerEl=null)=>{
+  const openManage=async (bank,triggerEl=null,initialTab='invites')=>{
     const reqId=++manageReqRef.current;
     manageModalTransition.open(triggerEl,()=>{
-      setManageBank(bank);setManageTab('invites');setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
+      setManageBank(bank);setManageTab(initialTab);setHistoryOpen(false);setListing(null);setInvites([]);setGrants([]);setCorrections([]);setInviteType('dynamic');setMaxUses('');setExpiresAt('');setNewCode('');setError('');setNotice('');setLoadingManage(true);
     });
     try{
-      const [inviteResult,grantResult,listingResult]=await Promise.all([
+      const [inviteResult,grantResult,listingResult,correctionResult]=await Promise.all([
         api.getPrivateBankInvites(bank.bankId),
         api.getPrivateBankGrants(bank.bankId),
-        api.getPrivateBankListing(bank.bankId).catch(()=>null)
+        api.getPrivateBankListing(bank.bankId).catch(()=>null),
+        api.getPrivateBankCorrections(bank.bankId).catch(()=>null)
       ]);
       if(reqId!==manageReqRef.current)return;
       if(listingResult?.listing)setListing({...listingResult.listing,description:bank.description||''});
       setInvites(inviteResult?.invites||[]);
       setGrants(grantResult?.grants||[]);
+      setCorrections(Array.isArray(correctionResult?.items)?correctionResult.items:[]);
     }catch(err){if(reqId===manageReqRef.current)setError(err.message||'读取题库管理信息失败');}
     finally{if(reqId===manageReqRef.current)setLoadingManage(false);}
   };
@@ -319,6 +324,60 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     setInvites(inviteResult?.invites||[]);
     setInviteNow(Date.now());
     setGrants(grantResult?.grants||[]);
+  };
+  const refreshCorrections=async()=>{
+    if(!manageBank||loadingCorrections)return;
+    setLoadingCorrections(true);setError('');
+    try{
+      const result=await api.getPrivateBankCorrections(manageBank.bankId);
+      const next=Array.isArray(result?.items)?result.items:[];
+      setCorrections(next);
+      const openCount=next.filter(item=>item.status==='open').length;
+      const updated={...manageBank,openCorrectionCount:openCount};
+      setManageBank(updated);
+      onUnlockPrivateBank?.(updated);
+    }catch(err){setError(err.message||'刷新勘误反馈失败');}
+    finally{setLoadingCorrections(false);}
+  };
+  const updateCorrectionStatus=async(item,nextStatus)=>{
+    if(!manageBank||busyId)return;
+    setBusyId('corr-'+item.id);setError('');setNotice('');
+    try{
+      const result=await api.updatePrivateBankCorrectionStatus(manageBank.bankId,item.id,nextStatus);
+      if(!result?.success)throw new Error('更新勘误状态失败');
+      const next=corrections.map(row=>row.id===item.id?{...row,status:nextStatus,updatedAt:new Date().toISOString()}:row);
+      setCorrections(next);
+      const openCount=next.filter(row=>row.status==='open').length;
+      const updated={...manageBank,openCorrectionCount:openCount};
+      setManageBank(updated);
+      onUnlockPrivateBank?.(updated);
+      setNotice(nextStatus==='resolved'?'已标记为已处理，记得更新题库 JSON 使修改生效。':nextStatus==='dismissed'?'已忽略该勘误反馈。':'已重新打开该勘误反馈。');
+    }catch(err){setError(err.message||'更新勘误状态失败');}
+    finally{setBusyId('');}
+  };
+  const copyCorrectionDetail=async item=>{
+    const changes=item.correction?.changes||{};
+    const baseline=item.correction?.baseline||{};
+    const formatAnswer=(ans)=>{
+      if(Array.isArray(ans)&&Array.isArray(baseline.options)&&isObjective(baseline.type)){
+        return ans.map(i=>`${String.fromCharCode(65+i)}. ${baseline.options[i]??''}`).join('；');
+      }
+      return String(ans??'');
+    };
+    const lines=[
+      `题号：${item.questionId}`,
+      `类型：${CORRECTION_TYPES[item.kind]||item.kind}`,
+      `提交者：${item.submitter}（题库 v${item.bankVersion}）`,
+      item.stem?`原题干：${item.stem}`:'',
+      changes.stem?`建议题干：${changes.stem}`:'',
+      Array.isArray(changes.options)?`建议选项：\n${changes.options.map((opt,i)=>`${String.fromCharCode(65+i)}. ${opt}`).join('\n')}`:'',
+      changes.answer!==undefined?`建议答案：${formatAnswer(changes.answer)}`:'',
+      item.original?`原解析：${item.original}`:'',
+      changes.explanation?`建议解析：${changes.explanation}`:'',
+      item.reason?`勘误理由：${item.reason}`:''
+    ].filter(Boolean).join('\n');
+    try{await navigator.clipboard.writeText(lines);setNotice('勘误详情已复制，可用于对照修改题库 JSON。');}
+    catch{setNotice('剪贴板复制失败，请手动选中复制。');}
   };
   const createInvite=async()=>{
     if(!manageBank||creatingInvite)return;
@@ -429,7 +488,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           <span className="text-xl" aria-hidden="true">{bank.icon||'🔒'}</span>
           <div className="min-w-0"><h4 className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{bank.name}</h4><p className="mt-1 text-[0.6875rem] text-slate-400">v{bank.version} · {bank.questionCount} 题</p></div>
         </div>
-        {isOwner&&<span className="shrink-0 rounded-full bg-indigo-50 px-2 py-1 text-[0.625rem] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">创建者</span>}
+        {isOwner&&<div className="flex shrink-0 items-center gap-1.5">
+          {Number(bank.openCorrectionCount)>0&&<button type="button" onClick={e=>openManage(bank,e.currentTarget,'corrections')} className="rounded-full bg-amber-50 px-2 py-1 text-[0.625rem] font-bold text-amber-700 ring-1 ring-inset ring-amber-600/20 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300">勘误 {bank.openCorrectionCount}</button>}
+          <span className="rounded-full bg-indigo-50 px-2 py-1 text-[0.625rem] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">创建者</span>
+        </div>}
       </div>
       <p className="mt-2 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{bank.description||bank.category}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -515,6 +577,11 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       onRevokeInvite={revokeInvite}
       grants={grants}
       onRevokeGrant={revokeGrant}
+      corrections={corrections}
+      loadingCorrections={loadingCorrections}
+      onRefreshCorrections={refreshCorrections}
+      onUpdateCorrectionStatus={updateCorrectionStatus}
+      onCopyCorrection={copyCorrectionDetail}
       listing={listing}
       onListingChange={setListing}
       savingListing={savingListing}

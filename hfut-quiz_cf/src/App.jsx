@@ -5616,6 +5616,7 @@ function App({active=true}) {
                                         setNewComment={setNewComment}
                                         submitLocalNote={submitLocalNote}
                                         formatDate={formatDate}
+                                        trialMode={!!activeTrialSubject}
                                     />
                                 </Suspense>
                                 </div></div>

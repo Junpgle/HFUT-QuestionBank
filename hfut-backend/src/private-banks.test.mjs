@@ -21,6 +21,7 @@ import {
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
 const aiExplanationMigration=readFileSync(new URL('../migrations/0016_private_bank_ai_explanation.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
+const privateCorrectionsMigration=readFileSync(new URL('../migrations/0017_private_bank_corrections.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
@@ -34,6 +35,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
   if(progressIndex)sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   sqlite.exec(privateStatsMigration);
+  sqlite.exec(privateCorrectionsMigration);
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
     new Uint8Array(buffer).set(bytes);
@@ -41,7 +43,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   };
   const normalizeRow=row=>{
     if((!crossRealmBlobs&&!d1ArrayBlobs)||!row)return row;
-    for(const key of ['payload_ciphertext','payload_iv','wrapped_content_key','upload_public_key','upload_salt','upload_wrap_iv','trial_ciphertext','trial_iv','trial_public_key','trial_salt']){
+    for(const key of ['payload_ciphertext','payload_iv','payload_public_key','payload_salt','wrapped_content_key','upload_public_key','upload_salt','upload_wrap_iv','trial_ciphertext','trial_iv','trial_public_key','trial_salt']){
       if(Buffer.isBuffer(row[key])||row[key] instanceof Uint8Array)row[key]=d1ArrayBlobs?Array.from(row[key]):toCrossRealmArrayBuffer(row[key]);
     }
     return row;
@@ -669,5 +671,123 @@ test('私有题库上传和更新可保存并公开返回 hasAiExplanation 标�
   const catalogAfter=await f.call('GET','/api/private-banks/catalog');
   assert.equal(catalogAfter.status,200);
   assert.equal(catalogAfter.body.banks[0].hasAiExplanation,false);
+  f.sqlite.close();
+});
+
+test('私有题库勘误反馈支持加密存储、创建者解密处理、匿名反馈与权限隔离',async()=>{
+  const f=await fixture({crossRealmBlobs:true});
+  const createRes=await f.call('POST','/api/private-banks',1,{
+    body:{
+      bankId:'alpha',
+      version:1,
+      metadata:{name:'勘误私有题库',shortName:'勘误私有',category:'专业课程',description:'测试',icon:'🔒',questionCount:1},
+      crypto:await encryptPrivateBankPayload(f.payload('私有题库原题干'),'alpha',1,f.publicJwk)
+    }
+  });
+  assert.equal(createRes.status,201);
+  assert.equal(createRes.body.bank.openCorrectionCount,0);
+
+  const invite=await f.createInvite('dynamic');
+  const redeem=await f.call('POST','/api/private-banks/redeem',2,{body:{code:invite.body.code}});
+  assert.equal(redeem.status,200);
+
+  const validCorrection={
+    kind:'both',
+    baseline:{type:'single',options:['正确项','干扰项'],answer:[0]},
+    changes:{answer:[1],explanation:'应选 B，教材第 42 页明确说明'}
+  };
+
+  // 1. 未授权用户无法提交或查看
+  const unauthSubmit=await f.call('POST','/api/private-banks/:bankId/corrections',3,{
+    params:{bankId:'alpha'},
+    body:{questionId:'PRV-alpha-Q1',stem:'私有题库原题干',original:'暂无解析',correction:validCorrection,reason:'依据教材第42页',anonymous:false}
+  });
+  assert.equal(unauthSubmit.status,404);
+
+  // 2. 已授权用户提交实名勘误，数据库密文不可包含明文
+  const submitRes=await f.call('POST','/api/private-banks/:bankId/corrections',2,{
+    params:{bankId:'alpha'},
+    body:{questionId:'PRV-alpha-Q1',stem:'私有题库原题干',original:'暂无解析',correction:validCorrection,reason:'依据教材第42页',anonymous:false}
+  });
+  assert.equal(submitRes.status,201);
+  assert.equal(submitRes.body.status,'open');
+  const rawRow=f.sqlite.prepare('SELECT payload_ciphertext FROM PrivateBankCorrections WHERE id=?').get(submitRes.body.id);
+  const rawText=Buffer.from(rawRow.payload_ciphertext).toString('utf8');
+  assert.equal(rawText.includes('私有题库原题干'),false);
+  assert.equal(rawText.includes('依据教材第42页'),false);
+
+  // 3. 同一题重复待处理勘误返回 409
+  const dupRes=await f.call('POST','/api/private-banks/:bankId/corrections',2,{
+    params:{bankId:'alpha'},
+    body:{questionId:'PRV-alpha-Q1',stem:'私有题库原题干',original:'暂无解析',correction:validCorrection,reason:'再次提交',anonymous:false}
+  });
+  assert.equal(dupRes.status,409);
+
+  // 4. 非创建者不能读取题库勘误收件箱或修改状态
+  const nonOwnerList=await f.call('GET','/api/private-banks/:bankId/corrections',2,{params:{bankId:'alpha'}});
+  assert.equal(nonOwnerList.status,404);
+  const nonOwnerStatus=await f.call('POST','/api/private-banks/:bankId/corrections/:correctionId/status',2,{
+    params:{bankId:'alpha',correctionId:submitRes.body.id},
+    body:{status:'resolved'}
+  });
+  assert.equal(nonOwnerStatus.status,404);
+
+  // 5. 创建者在列表中看到 openCorrectionCount=1，并可解密查看
+  const ownerBanks=await f.call('GET','/api/private-banks',1);
+  assert.equal(ownerBanks.body.banks[0].openCorrectionCount,1);
+  const unlockedBanks=await f.call('GET','/api/private-banks',2);
+  assert.equal(unlockedBanks.body.banks[0].openCorrectionCount,undefined);
+
+  const ownerList=await f.call('GET','/api/private-banks/:bankId/corrections',1,{params:{bankId:'alpha'}});
+  assert.equal(ownerList.status,200);
+  assert.equal(ownerList.body.items.length,1);
+  assert.equal(ownerList.body.items[0].submitter,'alice');
+  assert.equal(ownerList.body.items[0].stem,'私有题库原题干');
+  assert.equal(ownerList.body.items[0].reason,'依据教材第42页');
+  assert.deepEqual(ownerList.body.items[0].correction.changes.answer,[1]);
+
+  // 6. 创建者标记已处理后，计数归零，且用户可再次提交新勘误（匿名）
+  const resolveRes=await f.call('POST','/api/private-banks/:bankId/corrections/:correctionId/status',1,{
+    params:{bankId:'alpha',correctionId:submitRes.body.id},
+    body:{status:'resolved'}
+  });
+  assert.equal(resolveRes.status,200);
+  const ownerBanksAfter=await f.call('GET','/api/private-banks',1);
+  assert.equal(ownerBanksAfter.body.banks[0].openCorrectionCount,0);
+
+  const anonRes=await f.call('POST','/api/private-banks/:bankId/corrections',2,{
+    params:{bankId:'alpha'},
+    body:{questionId:'PRV-alpha-Q1',stem:'私有题库原题干',original:'暂无解析',correction:validCorrection,reason:'匿名补充依据',anonymous:true}
+  });
+  assert.equal(anonRes.status,201);
+  const ownerList2=await f.call('GET','/api/private-banks/:bankId/corrections',1,{params:{bankId:'alpha'}});
+  assert.equal(ownerList2.body.items[0].id,anonRes.body.id);
+  assert.equal(ownerList2.body.items[0].submitter,'匿名用户');
+  assert.equal(ownerList2.body.items[0].anonymous,true);
+
+  // 7. 用户本人可查看自己的私有勘误并撤回 open 状态的勘误
+  const mineRes=await f.call('GET','/api/private-banks/corrections/mine',2);
+  assert.equal(mineRes.status,200);
+  assert.equal(mineRes.body.items.length,2);
+  assert.equal(mineRes.body.items[0].stem,'私有题库原题干');
+
+  const cancelRes=await f.call('POST','/api/private-banks/:bankId/corrections/:correctionId/cancel',2,{
+    params:{bankId:'alpha',correctionId:anonRes.body.id}
+  });
+  assert.equal(cancelRes.status,200);
+  assert.equal(cancelRes.body.status,'cancelled');
+
+  // 8. 授权被撤销后，用户查询 mine 不再返回题干与理由明文
+  const revokeRes=await f.call('DELETE','/api/private-banks/:bankId/grants/:userId',1,{params:{bankId:'alpha',userId:'2'}});
+  assert.equal(revokeRes.status,200);
+  const mineAfterRevoke=await f.call('GET','/api/private-banks/corrections/mine',2);
+  assert.equal(mineAfterRevoke.status,200);
+  assert.equal(mineAfterRevoke.body.items[0].stem,undefined);
+  assert.equal(mineAfterRevoke.body.items[0].reason,undefined);
+
+  // 9. 删除题库级联清理勘误记录
+  const delRes=await f.call('DELETE','/api/private-banks/:bankId',1,{params:{bankId:'alpha'}});
+  assert.equal(delRes.status,200);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankCorrections WHERE bank_id=?').get('alpha').n,0);
   f.sqlite.close();
 });

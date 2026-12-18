@@ -2,14 +2,68 @@ import {useRef,useState} from 'react';
 import {useLazyPrivateQuestion} from '../utils/useLazyPrivateQuestion.js';
 import {blockPrivateQuestionCopy} from '../utils/privateQuestionCopy.js';
 import {useResultReflow} from '../utils/studyMotion';
-import { Search, Star, X, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import {defaultSearchFilters} from '../utils/questionSearch';
+import {buttonClasses, SELECT_CLASS} from './ui/styles.js';
+import { Search, Star, X, SlidersHorizontal, ChevronDown, RotateCcw, Loader2 } from 'lucide-react';
 import { getQuestionTypeLabel } from '../utils/questionType';
 import { matchingOptions } from '../utils/questionSearch';
 
-function SearchResultItem({res,idx,provider,scrollRef,searchKeyword,favoriteIds,onOpen,mobile=false}){
+function SearchResultItem({res,idx,provider,scrollRef,searchKeyword,favoriteIds,onOpen,mobile=false,embedded=false,currentQuestionId=null}){
   const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?res.id:null,scrollRef,'240px 0px');
   const item=provider?question:res;
   const resultKey=String(res.id??idx);
+  const isCurrent=Boolean(item&&currentQuestionId!=null&&item.id===currentQuestionId);
+  const matched=item?matchingOptions(item,searchKeyword):[];
+
+  if(embedded){
+    const compareCardKey=`search:${res.id??resultKey}`;
+    return <div ref={provider?hostRef:undefined} onCopy={provider?blockPrivateQuestionCopy:undefined} className={provider?'select-none':''} data-qbank-result-key={resultKey}>
+      {item?(
+        <button
+          type="button"
+          data-qbank-compare-card={`search:${item.id}`}
+          onClick={e=>onOpen(provider?item:idx,e.currentTarget)}
+          className={`group flex w-full flex-col gap-2 rounded-2xl border p-3.5 text-left transition-all ${
+            isCurrent
+              ? 'border-blue-200 bg-blue-50/50 hover:border-blue-300 hover:bg-blue-50/80 dark:border-blue-900/60 dark:bg-blue-950/20 dark:hover:border-blue-700'
+              : 'border-slate-200/80 bg-white hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-blue-700/70 dark:hover:bg-blue-950/20'
+          }`}
+        >
+          <div className="flex items-start justify-between gap-2.5">
+            <span className="min-w-0 flex-1 text-sm font-semibold leading-relaxed text-slate-800 transition-colors group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-300">
+              {item.question}
+            </span>
+            {favoriteIds?.has(item.id)&&<Star size={15} aria-label="已收藏" className="mt-0.5 shrink-0 fill-amber-400 text-amber-500"/>}
+          </div>
+          {matched.length>0&&(
+            <div className="flex flex-wrap gap-1.5">
+              {matched.slice(0,3).map((option,i)=>(
+                <span key={i} className="inline-flex max-w-full items-center rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 break-words dark:bg-blue-950/50 dark:text-blue-300">
+                  匹配选项：{option}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              {isCurrent&&<span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white dark:bg-blue-500">当前题</span>}
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{getQuestionTypeLabel(item.type)}</span>
+              {item.category&&<span className="max-w-[14rem] truncate text-slate-500 dark:text-slate-400">{item.category}</span>}
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-600 transition-transform group-hover:translate-x-0.5 dark:text-blue-400">
+              {isCurrent?'查看详情 →':'对比 →'}
+            </span>
+          </div>
+        </button>
+      ):(
+        <div data-qbank-compare-host={compareCardKey} aria-busy={!error} className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-3.5 py-3 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">
+          <span className="min-w-0">第 {idx+1} 题 · {error?'题目读取失败：'+error:'滚动到附近时读取题目'}</span>
+          {error&&<button type="button" onClick={retry} className="shrink-0 font-semibold text-blue-600 dark:text-blue-400">重试</button>}
+        </div>
+      )}
+    </div>;
+  }
+
   return <div ref={provider?hostRef:undefined} onCopy={provider?blockPrivateQuestionCopy:undefined} className={provider?'select-none':''} data-qbank-result-key={resultKey}>
     {item?(
       <button type="button" onClick={()=>onOpen(provider?item:idx)} className={mobile?'flex min-h-20 w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition active:border-blue-300 dark:border-slate-800 dark:bg-slate-900':'w-full text-left p-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition flex flex-col gap-1 group'}>
@@ -17,7 +71,7 @@ function SearchResultItem({res,idx,provider,scrollRef,searchKeyword,favoriteIds,
           <span className={mobile?'line-clamp-3 text-sm font-semibold leading-relaxed text-slate-800 dark:text-slate-100':''}>{item.question}</span>
           {favoriteIds?.has(item.id)&&<Star size={mobile?15:14} aria-label="已收藏" className={mobile?'mt-0.5 shrink-0 fill-amber-400 text-amber-500':'shrink-0 mt-1 fill-amber-400 text-amber-500'}/>}
         </div>
-        {matchingOptions(item,searchKeyword).slice(0,mobile?2:Infinity).map((option,i)=><span key={i} className={mobile?'line-clamp-2 text-xs text-blue-600 dark:text-blue-400':'text-xs text-blue-600 dark:text-blue-400 break-words'}>匹配选项：{option}</span>)}
+        {matched.slice(0,mobile?2:Infinity).map((option,i)=><span key={i} className={mobile?'line-clamp-2 text-xs text-blue-600 dark:text-blue-400':'text-xs text-blue-600 dark:text-blue-400 break-words'}>匹配选项：{option}</span>)}
         <div className={mobile?'flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400':'flex items-center justify-between'}>
           <span className={mobile?'min-w-0 truncate':'text-xs text-slate-500 dark:text-slate-400'}>{item.category} · {getQuestionTypeLabel(item.type)}</span>
           <span className={mobile?'shrink-0 font-medium text-blue-600 dark:text-blue-400':'text-blue-600 dark:text-blue-400 text-xs font-medium opacity-0 group-hover:opacity-100 transition'}>{mobile?'查看题目 →':'查看详情 →'}</span>
@@ -52,16 +106,24 @@ export function DashboardSearchPanel({
   embedded = false,
   desktopOnly = false,
   mobileOnly = false,
+  searching = false,
+  currentQuestionId = null,
+  scrollRootRef = null,
 }) {
   const resultRef=useResultReflow(searchResults,open&&showSearchResults&&!mobileOnly);
   const [mobileFiltersOpen,setMobileFiltersOpen]=useState(false);
+  const [embeddedFiltersOpen,setEmbeddedFiltersOpen]=useState(false);
   const mobileResultsRef=useRef(null);
+  const embeddedInputRef=useRef(null);
   if (!open) return null;
 
   const clearSearch=()=>{
     setSearchResults([]);
     setShowSearchResults(false);
     setSearchKeyword('');
+  };
+  const resetFilters=()=>{
+    setSearchFilters(defaultSearchFilters());
   };
   const selectedChapter=chapterOptions.find(item=>Number(item.id)===Number(searchFilters.lectureId));
   const activeFilterLabels=[
@@ -79,13 +141,213 @@ export function DashboardSearchPanel({
     setMobileFiltersOpen(false);
   };
 
+  if (embedded) {
+    return (
+      <section aria-label="题库搜索" className="space-y-3">
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            performSearch();
+          }}
+          className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+        >
+          <div className="relative min-w-0 flex-1 basis-full sm:basis-auto">
+            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <input
+              ref={embeddedInputRef}
+              aria-label="搜索关键词"
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.nativeEvent?.isComposing) {
+                  e.preventDefault();
+                  performSearch();
+                }
+              }}
+              placeholder="搜索题干 / 选项 / 解析关键词（可直接查看仅收藏）"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-9 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-500 dark:focus:bg-slate-900"
+            />
+            {searchKeyword && (
+              <button
+                type="button"
+                aria-label="清空关键词"
+                onClick={() => {
+                  setSearchKeyword('');
+                  embeddedInputRef.current?.focus();
+                }}
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <button
+              type="button"
+              aria-expanded={embeddedFiltersOpen}
+              onClick={() => setEmbeddedFiltersOpen(value => !value)}
+              className={buttonClasses('secondary', 'md', 'flex-1 sm:flex-initial h-11 min-h-11 px-3')}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span>筛选</span>
+              {activeFilterLabels.length > 0 && (
+                <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[0.6875rem] font-bold leading-none text-white dark:bg-blue-500">
+                  {activeFilterLabels.length}
+                </span>
+              )}
+              <ChevronDown size={14} aria-hidden="true" className={`text-slate-400 transition-transform ${embeddedFiltersOpen ? 'rotate-180' : ''}`} />
+            </button>
+            <button
+              type="submit"
+              disabled={searching}
+              className={buttonClasses('primary', 'md', 'flex-1 sm:flex-initial h-11 min-h-11 px-4')}
+            >
+              {searching ? <Loader2 size={15} aria-hidden="true" className="animate-spin" /> : <Search size={15} aria-hidden="true" />}
+              <span>搜索</span>
+            </button>
+          </div>
+        </form>
+
+        {!embeddedFiltersOpen && activeFilterLabels.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-slate-400 dark:text-slate-500">已选筛选：</span>
+            {activeFilterLabels.map((label, idx) => (
+              <span key={idx} className="rounded-lg bg-blue-50 px-2 py-0.5 font-medium text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                {label}
+              </span>
+            ))}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              重置筛选
+            </button>
+          </div>
+        )}
+
+        {embeddedFiltersOpen && (
+          <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="min-w-0 block">
+                <span className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">章节</span>
+                <select
+                  aria-label="搜索章节"
+                  value={searchFilters.lectureId}
+                  onChange={(e) => setSearchFilters({ ...searchFilters, lectureId: Number(e.target.value) })}
+                  className={`${SELECT_CLASS} h-10 bg-white text-sm dark:bg-slate-900`}
+                >
+                  <option value={0}>全部章节</option>
+                  {chapterOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                </select>
+              </label>
+              <label className="min-w-0 block">
+                <span className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">题型</span>
+                <select
+                  aria-label="搜索题型"
+                  value={searchFilters.type}
+                  onChange={(e) => setSearchFilters({ ...searchFilters, type: e.target.value })}
+                  className={`${SELECT_CLASS} h-10 bg-white text-sm dark:bg-slate-900`}
+                >
+                  <option value="all">全部题型</option>
+                  <option value="single">单选</option>
+                  <option value="multiple">多选</option>
+                  <option value="judgment">判断</option>
+                  <option value="fill">填空</option>
+                  <option value="big">简答</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <label className="flex min-h-8 cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                  <input type="checkbox" checked={searchFilters.includeAnswered} onChange={(e) => setSearchFilters({ ...searchFilters, includeAnswered: e.target.checked })} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  已作答
+                </label>
+                <label className="flex min-h-8 cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                  <input type="checkbox" checked={searchFilters.includeUnanswered} onChange={(e) => setSearchFilters({ ...searchFilters, includeUnanswered: e.target.checked })} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  未作答
+                </label>
+                <label className="flex min-h-8 cursor-pointer items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400">
+                  <input type="checkbox" checked={!!searchFilters.onlyFavorites} onChange={(e) => setSearchFilters({ ...searchFilters, onlyFavorites: e.target.checked })} className="size-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+                  仅收藏
+                </label>
+              </div>
+              {activeFilterLabels.length > 0 && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                >
+                  <RotateCcw size={12} aria-hidden="true" />
+                  重置筛选
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {searching ? (
+          <div role="status" className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-8 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+            <Loader2 size={16} aria-hidden="true" className="animate-spin text-blue-600 dark:text-blue-400" />
+            <span>正在搜索题库...</span>
+          </div>
+        ) : showSearchResults ? (
+          searchResults.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-7 text-center dark:border-slate-800 dark:bg-slate-900/40">
+              <Search size={22} aria-hidden="true" className="mb-2 text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">没有找到匹配题目</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">试试更换关键词，或调整筛选条件</p>
+              <div className="mt-3 flex items-center gap-2">
+                {activeFilterLabels.length > 0 && (
+                  <button type="button" onClick={resetFilters} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    重置筛选
+                  </button>
+                )}
+                <button type="button" onClick={clearSearch} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30">
+                  清空搜索
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>找到 <strong className="font-bold text-slate-800 dark:text-slate-100">{searchResults.length}</strong> 道题目 · 点击任意题目并排对比</span>
+                <button type="button" onClick={clearSearch} className="shrink-0 font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                  清空搜索
+                </button>
+              </div>
+              <div ref={resultRef} className="relative space-y-2">
+                {searchResults.map((res, idx) => (
+                  <SearchResultItem
+                    key={res.id ?? idx}
+                    res={res}
+                    idx={idx}
+                    provider={privateBankProvider}
+                    scrollRef={scrollRootRef || resultRef}
+                    searchKeyword={searchKeyword}
+                    favoriteIds={favoriteIds}
+                    onOpen={openSearchQuestion}
+                    embedded
+                    currentQuestionId={currentQuestionId}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        ) : null}
+      </section>
+    );
+  }
+
   return (
     <>
       {/* 桌面端保留原有布局；手机端改用独立全屏搜索层。 */}
-      <section id={embedded || mobileOnly ? undefined : "search-panel"} ref={mobileOnly ? undefined : searchSectionRef} className={`${embedded ? 'block' : mobileOnly ? 'hidden' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
+      <section id={mobileOnly ? undefined : "search-panel"} ref={mobileOnly ? undefined : searchSectionRef} className={`${mobileOnly ? 'hidden' : 'hidden md:block'} mb-6 md:mb-8 rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-white dark:bg-slate-900 shadow-sm p-4 md:p-6 animate-enter`}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-bold"><Search size={18} className="text-blue-600" /><span>题目搜索</span></div>
-          {!embedded && <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>}
+          <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-4">
           <div className="md:col-span-2"><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">关键词</label><input aria-label="搜索关键词" value={searchKeyword} onChange={(e) => setSearchKeyword(e.target.value)} onKeyDown={e => { if(e.key === "Enter" && !e.nativeEvent?.isComposing){ e.preventDefault(); performSearch(); } }} placeholder="题干 / 选项 / 解析" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500" /></div>

@@ -306,6 +306,19 @@ html { overscroll-behavior-x: none; }
     animation: var(--qbank-motion-page) ease both fade-in !important;
 }
 
+/* 题库搜索/易混题列表卡片 ↔ 对比详情卡片的共享元素 Morph */
+::view-transition-group(compare-card) {
+    animation-duration: var(--qbank-motion-page) !important;
+    animation-timing-function: var(--qbank-motion-ease) !important;
+    z-index: 10000 !important;
+}
+::view-transition-old(compare-card) {
+    animation: 160ms ease both fade-out !important;
+}
+::view-transition-new(compare-card) {
+    animation: 260ms var(--qbank-motion-ease) both fade-in !important;
+}
+
 /* A single global fallback for routes without a dedicated fullscreen control. */
 #root:has([data-fullscreen-control="inline"]) [data-fullscreen-control="fallback"] {
     display: none;
@@ -541,7 +554,20 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 .qbank-collapse-inner { min-height: 0; overflow: hidden; }
 [data-qbank-collapse="closed"] { visibility: hidden; transition: grid-template-rows var(--qbank-motion-expand) var(--qbank-motion-ease), opacity var(--qbank-motion-feedback) ease, visibility 0s var(--qbank-motion-expand); }
 .qbank-collapse-chevron { transition: transform var(--qbank-motion-expand) var(--qbank-motion-ease); }
-.qbank-native-dialog::backdrop { animation: modal-backdrop-enter var(--qbank-motion-expand) ease; }
+.qbank-native-dialog:modal { overscroll-behavior: contain; }
+.qbank-native-dialog::backdrop { animation: modal-backdrop-enter var(--qbank-motion-expand) ease; overflow: hidden; overscroll-behavior: contain; }
+@media (max-width: 639px) {
+  .qbank-compare-dialog:modal {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: var(--qbank-viewport-height, 100dvh);
+    max-width: 100%;
+    max-height: var(--qbank-viewport-height, 100dvh);
+    border-radius: 0;
+    border-width: 0;
+  }
+}
 [data-qbank-closing="true"] { pointer-events: none; }
 html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-panel { animation: none; }
 
@@ -1000,7 +1026,7 @@ html.dark .app-nav[data-layout-mode='full'] .app-nav-block {
 /* 切页时导航条独立成组：位置保持不动，只做交叉淡入，不随页面内容上滑。
    view-transition-name 只在过渡进行中（html.local-transition）才挂上：
    常驻该属性会让 backdrop-filter 失效。 */
-html.local-transition .app-nav { view-transition-name: app-nav; }
+html.local-transition:not(.qbank-compare-transition):not(:has(dialog:modal)) .app-nav { view-transition-name: app-nav; }
 ::view-transition-group(app-nav) {
     z-index: 5;
 }

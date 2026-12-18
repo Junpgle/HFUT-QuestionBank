@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.19.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(quiz): 支持重练历史错题，答对后仍保留 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/290
+### 问题修复
+* fix(quiz): 将本题进度移至答题页底部 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/288
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.18.0...v6.19.0
+
 ## 6.18.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -33,37 +33,13 @@
       "社区贡献"
     ],
     "icon": "📚",
-    "description": "智慧马院 · 843 道题",
+    "description": "学习通自测 · 798 道题",
     "file": "community-e4bcc98ec80a40379c52b4620faa08df.json",
-    "questionCount": 843,
+    "questionCount": 798,
     "lectures": [
       {
         "id": 1,
         "name": "全部题目"
-      },
-      {
-        "id": 2,
-        "name": "第一讲 正确理解和把握习近平党建思想"
-      },
-      {
-        "id": 3,
-        "name": "第二讲 科学认识当前经济热点问题"
-      },
-      {
-        "id": 4,
-        "name": "第三讲 人工智能一个划时代的重大技术变革"
-      },
-      {
-        "id": 5,
-        "name": "第四讲-繁荣互联网条件下新大众文艺"
-      },
-      {
-        "id": 6,
-        "name": "第五讲-全面推进美丽中国建设"
-      },
-      {
-        "id": 7,
-        "name": "第六讲 构建更加公正合理的全球治理体系"
       }
     ],
     "contributor": "Junpgle",

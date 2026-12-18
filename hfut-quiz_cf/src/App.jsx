@@ -4552,7 +4552,11 @@ function App({active=true}) {
         cloudSync: Boolean(currentUser?.privacy?.cloudSync),
     }} />;
     const renderBankSquare = (visible) => (
-        <Suspense fallback={<RouteLoading />}>
+        <Suspense fallback={visible ? (
+            <main style={{ viewTransitionName: 'card-bank-square' }} className="flex-1 w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                <RouteLoading />
+            </main>
+        ) : null}>
             <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={squareSubjects}
                     choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
                     onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}

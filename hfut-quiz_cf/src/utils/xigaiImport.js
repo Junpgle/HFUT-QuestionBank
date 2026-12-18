@@ -81,7 +81,7 @@ export async function matchBankImport(existing,incoming,bankId,version){
   }
   // 只在匹配阶段还原旧文案。上传仍使用用户提交的新题，常规重复检查保持生效。
   const comparable=incoming.map((q,i)=>{
-    const key=current[i],oldKey=revisions.get(key);
+    const key=current[i],oldKey=(version===5?revisionsV5:revisionsV6).get(key);
     if(!oldKey||duplicate.has(key)||seen.has(oldKey)||unique.has(key))return q;
     return unique.get(oldKey)||q;
   });

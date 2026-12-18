@@ -1,5 +1,65 @@
 # Changelog
 
+## 6.16.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 支持全站无级自定义字体大小 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/280
+### 问题修复
+* fix(qbank): refresh smart academy maogai to 619 questions by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/279
+
+<!-- qbank-direct-commits:6.16.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(question-bank): 补充近代史学习通新增题目 ([a2387f6](https://github.com/Junpgle/HFUT-QuestionBank/commit/a2387f63984eb4c16a51133404f00e71be091ee0)) — Junpgle
+* feat(question-bank): 更新近代史章节与题量 ([0e47f39](https://github.com/Junpgle/HFUT-QuestionBank/commit/0e47f392ea072af96e96bf1bd77c5d097039d1e5)) — Junpgle
+* feat(bank): supplement 37 latest Smart Academy questions ([6ba6a3a](https://github.com/Junpgle/HFUT-QuestionBank/commit/6ba6a3adeb9ebf03620e5c3306e841572f96c70a)) — Junpgle
+* feat(question-bank): 补全近代史新增49题AI解析 ([7033daa](https://github.com/Junpgle/HFUT-QuestionBank/commit/7033daa7418966f00e6703914cdb0fa2c9e9a467)) — Junpgle
+
+#### 问题修复
+
+* fix(question-bank): 核实近代史Q428选项并恢复练习 ([d72df34](https://github.com/Junpgle/HFUT-QuestionBank/commit/d72df34e248cf1a2e89e2d781208bd563551207c)) — Junpgle
+* fix(question-bank): 更新近代史可练习题量 ([63ddc43](https://github.com/Junpgle/HFUT-QuestionBank/commit/63ddc43167e11b82e39a5f13e26044a98012e018)) — Junpgle
+* fix(maogai): clarify corrected On the Ten Major Relationships answer ([7f3eb71](https://github.com/Junpgle/HFUT-QuestionBank/commit/7f3eb71e1d04c7cddfa27ebacc0a3c1c8a2f6b56)) — Junpgle
+* revert(maogai): restore standalone course bank after source clarification ([c6c5570](https://github.com/Junpgle/HFUT-QuestionBank/commit/c6c5570895ff1e02f9addc19a50f80fbdf77df08)) — Junpgle
+* revert(hgdmy-maogai): restore original 581-question baseline ([3c81d9e](https://github.com/Junpgle/HFUT-QuestionBank/commit/3c81d9eac74413925014a7cd1f688806ec2cb91e)) — Junpgle
+* revert(hgdmy-maogai): restore original 581-question baseline ([d2537e3](https://github.com/Junpgle/HFUT-QuestionBank/commit/d2537e3506ee428882dfb7a53951dc89a75854b0)) — Junpgle
+* revert(hgdmy-maogai): restore original 581-question baseline ([50b04c1](https://github.com/Junpgle/HFUT-QuestionBank/commit/50b04c19b828d140786d74f9ed6f8f34388c28ff)) — Junpgle
+
+#### 文档更新
+
+* docs(bank): enrich AI explanations for 37 new questions ([89a16fe](https://github.com/Junpgle/HFUT-QuestionBank/commit/89a16fe6ccb2a2e74acdf2b0203e37151112d553)) — Junpgle
+* docs(bank): clarify peacefulness explanation ([9d49598](https://github.com/Junpgle/HFUT-QuestionBank/commit/9d49598063e47e4dcc9d9eeab885fa1de45f6971)) — Junpgle
+* docs(bank): fact-check and qualify selected explanations ([744a6c4](https://github.com/Junpgle/HFUT-QuestionBank/commit/744a6c4df159dc83a78828d405d8dde3e3634ca1)) — Junpgle
+
+#### 工程与维护
+
+* chore(quiz): reconcile Xigai bank with latest Chaoxing export ([8a84b5d](https://github.com/Junpgle/HFUT-QuestionBank/commit/8a84b5df28987a13e26b14488113a557fa0e3376)) — Junpgle
+* chore(hgdmy-maogai): update question count to 1059 ([73617cd](https://github.com/Junpgle/HFUT-QuestionBank/commit/73617cd7d643669a077ba20f4d74a1f225e1b830)) — Junpgle
+* chore(hgdmy-maogai): update question count to 1059 ([39538bd](https://github.com/Junpgle/HFUT-QuestionBank/commit/39538bd50c4e9d3507dc3379abd1da7c04369294)) — Junpgle
+* test(hgdmy-maogai): expect expanded bank size ([a09d51b](https://github.com/Junpgle/HFUT-QuestionBank/commit/a09d51b4d1ad16ff20b89a3863e9b3748c06e82b)) — Junpgle
+* test(hgdmy-maogai): update expanded fill question count ([38d7293](https://github.com/Junpgle/HFUT-QuestionBank/commit/38d729381a174b45562356e408a21ca0a020ee7d)) — Junpgle
+* test(hgdmy-maogai): reflect updated fill answer variants ([3e3eda4](https://github.com/Junpgle/HFUT-QuestionBank/commit/3e3eda4b4dc86d6038f8cd7fb2564102e88f575f)) — Junpgle
+
+#### 其他改动
+
+* data(maogai): sync latest Chaoxing questions and fill gaps ([f5ea5d3](https://github.com/Junpgle/HFUT-QuestionBank/commit/f5ea5d39f0124d78d9f1dce3d030f57f03f6a125)) — Junpgle
+* data(hgdmy-maogai): sync latest Zhihuimayuan export and fill gaps ([196b5d8](https://github.com/Junpgle/HFUT-QuestionBank/commit/196b5d8d1193ca970f8b9923723f6368c13dbdb9)) — Junpgle
+* data(hgdmy-maogai): retain distinct judgment variants from latest export ([ffbd2ca](https://github.com/Junpgle/HFUT-QuestionBank/commit/ffbd2cab58d576c735e13715de476e114e070add)) — Junpgle
+* data(hgdmy-maogai): add source-grounded memory keywords to new questions ([eac7310](https://github.com/Junpgle/HFUT-QuestionBank/commit/eac7310ce0b52c59fb13a70b059040033caf13e5)) — Junpgle
+* data(hgdmy-maogai): validate keywords against correct answer fields ([6b91085](https://github.com/Junpgle/HFUT-QuestionBank/commit/6b910854b24ccec7d450b792ecad08d693c3fb0a)) — Junpgle
+* 去除近代史纲要37道重复题 ([75c4b42](https://github.com/Junpgle/HFUT-QuestionBank/commit/75c4b42b9b8c89001e9e81f001c0693385a5a2fd)) — Junpgle
+* 更新近代史题库登记数量 ([2b367a5](https://github.com/Junpgle/HFUT-QuestionBank/commit/2b367a5da20d48abc655ae7f5eb75dca36c7efbb)) — Junpgle
+* 兼容近代史重复题历史进度ID ([948a15b](https://github.com/Junpgle/HFUT-QuestionBank/commit/948a15b690a8a94998c25a228032ebd32345b1da)) — Junpgle
+* 调整手机端继续学习入口位置 ([bcabdb4](https://github.com/Junpgle/HFUT-QuestionBank/commit/bcabdb467e031d9376a34166988649f4d16f33ac)) — Junpgle
+<!-- qbank-direct-commits:6.16.0:end -->
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.15.0...v6.16.0
+
 ## 6.15.0 (2026-12-17)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -11,6 +11,7 @@ import {clearPrivateBankOfflineRecord} from './utils/privateBankOfflineStorage.j
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
+import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
 import {lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
@@ -5261,6 +5262,7 @@ function App({active=true}) {
         );
         if (!questions.length) return <>{cardNav}<div
             className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center text-slate-400">题库为空</div></>;
+        const quizSessionKey = `${selectedSubject}:${currentMode}:${questions.length}:${questions[0]?.id || ''}:${questions[questions.length - 1]?.id || ''}`;
         const currentQ = currentQuestion;
         if (!currentQ) {
             const isPrivateLoading=Boolean(activePrivateBankProvider);
@@ -5278,6 +5280,7 @@ function App({active=true}) {
                                 onExit={exitToDashboard}
                                 onChangeQuestion={changeQuestion}
                                 hideTopControls
+                                sessionKey={quizSessionKey}
                             />
                         </Suspense>
                         <div className="flex-1 flex flex-col h-full min-h-0 relative">
@@ -5322,6 +5325,7 @@ function App({active=true}) {
                         onExit={exitToDashboard}
                         onChangeQuestion={changeQuestion}
                         hideTopControls
+                        sessionKey={quizSessionKey}
                     />
                 </Suspense>
                 <div className="flex-1 flex flex-col h-full min-h-0 relative">
@@ -5563,6 +5567,60 @@ function App({active=true}) {
     const hasActiveQuizSession = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
     useStudyTimeTracker({user:currentUser,subject:selectedSubject,mode:currentMode,enabled:!!(active&&!inSquare&&hasActiveQuizSession&&currentQuestion&&!activeTrialSubject&&!studyCompletion&&!showLoginScreen&&!showUpdateModal)});
     useStudyTimeSync(currentUser);
+    const homeScrollTopRef = useRef(0);
+    const prevStudyScrollKeyRef = useRef(null);
+    const studyScrollViewKey = getStudyScrollViewKey({
+        active,
+        inSquare,
+        showLoginScreen,
+        hasUser: Boolean(currentUser),
+        hydrated,
+        selectedSubject,
+        hasActiveQuizSession,
+        currentMode,
+    });
+    useLayoutEffect(() => {
+        const previous = prevStudyScrollKeyRef.current;
+        prevStudyScrollKeyRef.current = studyScrollViewKey;
+        const root = document.getElementById('root');
+        if (!root) return undefined;
+        const action = resolveStudyScrollAction(previous, studyScrollViewKey, homeScrollTopRef.current);
+        let cancelled = false;
+        if (action.type === 'scroll-top') {
+            root.scrollTo({ top: action.top, left: 0, behavior: 'instant' });
+            if (action.enforceAfterRouteScroll) {
+                queueMicrotask(() => {
+                    if (!cancelled && root.scrollTop !== action.top) {
+                        root.scrollTo({ top: action.top, left: 0, behavior: 'instant' });
+                    }
+                });
+            }
+        } else if (action.type === 'restore-home') {
+            root.scrollTo({ top: action.top, left: 0, behavior: 'instant' });
+            const viewport = root.getBoundingClientRect();
+            root.querySelectorAll('.qbank-reveal, .qbank-bank-card-reveal').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.height && rect.bottom > viewport.top && rect.top < viewport.bottom) {
+                    el.classList.add('is-visible');
+                }
+            });
+        }
+        if (studyScrollViewKey === 'home') {
+            homeScrollTopRef.current = root.scrollTop;
+            const save = () => { homeScrollTopRef.current = root.scrollTop; };
+            const reset = () => { homeScrollTopRef.current = 0; };
+            root.addEventListener('scroll', save, { passive: true });
+            window.addEventListener('qbank:reset-workspace', reset);
+            return () => {
+                cancelled = true;
+                root.removeEventListener('scroll', save);
+                window.removeEventListener('qbank:reset-workspace', reset);
+            };
+        }
+        return () => {
+            cancelled = true;
+        };
+    }, [studyScrollViewKey]);
     if(!hydrated)return !active ? null : hydrationError ? (
         <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
             <section className="max-w-md text-center space-y-4" role="alert">

@@ -1,9 +1,137 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
+import {computeQuizSessionStats,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
 import {FullscreenButton} from './FullscreenButton';
 import {Button} from './ui/Button.jsx';
 import {ICON_BUTTON} from './ui/styles.js';
-import { RotateCcw } from 'lucide-react';
+import {Clock,Pause,Play,RotateCcw} from 'lucide-react';
+
+function QuizSessionStats({sessionKey,questions,answerResults,isQuiz}){
+  const timerRef=useRef({sessionKey:'',elapsedMs:0,lastStartedAt:null});
+  const [elapsedSeconds,setElapsedSeconds]=useState(0);
+  const [paused,setPaused]=useState(false);
+
+  useEffect(()=>{
+    const state=timerRef.current;
+    if(state.sessionKey!==sessionKey){
+      state.sessionKey=sessionKey;
+      state.elapsedMs=0;
+      state.lastStartedAt=paused||document.hidden?null:Date.now();
+    }else if(!paused&&!document.hidden&&state.lastStartedAt==null){
+      state.lastStartedAt=Date.now();
+    }
+
+    const computeElapsedMs=()=>
+      state.elapsedMs+(state.lastStartedAt!=null?Math.max(0,Date.now()-state.lastStartedAt):0);
+
+    const syncDisplay=()=>{
+      setElapsedSeconds(Math.floor(computeElapsedMs()/1000));
+    };
+
+    const frame=requestAnimationFrame(syncDisplay);
+
+    const handleVisibility=()=>{
+      if(document.hidden){
+        if(state.lastStartedAt!=null){
+          state.elapsedMs+=Math.max(0,Date.now()-state.lastStartedAt);
+          state.lastStartedAt=null;
+        }
+      }else if(!paused&&state.lastStartedAt==null){
+        state.lastStartedAt=Date.now();
+      }
+      syncDisplay();
+    };
+
+    document.addEventListener('visibilitychange',handleVisibility);
+    const interval=paused?null:setInterval(syncDisplay,1000);
+
+    return ()=>{
+      cancelAnimationFrame(frame);
+      if(interval!=null)clearInterval(interval);
+      document.removeEventListener('visibilitychange',handleVisibility);
+      if(state.lastStartedAt!=null){
+        state.elapsedMs+=Math.max(0,Date.now()-state.lastStartedAt);
+        state.lastStartedAt=null;
+      }
+    };
+  },[sessionKey,paused]);
+
+  const stats=computeQuizSessionStats(questions,answerResults);
+  const accuracyColor=stats.accuracy==null
+    ?'text-slate-400 dark:text-slate-500'
+    :stats.accuracy>=80
+      ?'text-emerald-600 dark:text-emerald-400'
+      :stats.accuracy>=60
+        ?'text-amber-600 dark:text-amber-400'
+        :'text-red-600 dark:text-red-400';
+  const progressPercent=stats.total>0?Math.min(100,Math.round((stats.answered/stats.total)*100)):0;
+
+  return (
+    <div data-testid="quiz-session-stats" className="border-b border-slate-100 px-4 py-3 space-y-2.5 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <Clock size={14} className="shrink-0 text-slate-400" aria-hidden="true"/>
+          <span>本次用时</span>
+          {paused&&<span className="rounded bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">已暂停</span>}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <time translate="no" className="notranslate font-mono text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">
+            {formatQuizDuration(elapsedSeconds)}
+          </time>
+          <button
+            type="button"
+            onClick={()=>setPaused(value=>!value)}
+            aria-label={paused?'继续计时':'暂停计时'}
+            title={paused?'继续计时':'暂停计时'}
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            {paused?<Play size={12} aria-hidden="true"/>:<Pause size={12} aria-hidden="true"/>}
+          </button>
+        </div>
+      </div>
+
+      {isQuiz&&(
+        <>
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 px-2 py-2 text-center dark:bg-slate-950/70">
+            <div className="min-w-0">
+              <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">准确率</p>
+              <p translate="no" className={`notranslate mt-0.5 text-xs font-bold tabular-nums ${accuracyColor}`}>
+                {stats.accuracy==null?'—':`${stats.accuracy}%`}
+              </p>
+            </div>
+            <div className="min-w-0 border-x border-slate-200/80 px-1 dark:border-slate-800">
+              <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">对 / 错</p>
+              <p translate="no" className="notranslate mt-0.5 text-xs font-bold tabular-nums">
+                <span className="text-emerald-600 dark:text-emerald-400">{stats.correct}</span>
+                <span className="mx-0.5 text-slate-300 dark:text-slate-600">/</span>
+                <span className="text-red-600 dark:text-red-400">{stats.wrong}</span>
+              </p>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">均速</p>
+              <p translate="no" className="notranslate mt-0.5 truncate text-xs font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                {formatAvgPace(elapsedSeconds,stats.answered)}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-blue-500 transition-[width] duration-300 dark:bg-blue-400"
+                style={{width:`${progressPercent}%`}}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[0.625rem] tabular-nums text-slate-400 dark:text-slate-500">
+              <span>已答 {stats.answered} / {stats.total} 题</span>
+              <span>剩余 {stats.remaining} 题</span>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function QuizSidebar({
   questions,
@@ -14,10 +142,12 @@ export function QuizSidebar({
   onExit,
   onChangeQuestion,
   hideTopControls = false,
+  sessionKey,
 }) {
   const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length+':'+(questions[currentIndex]?.id??''));
   const scrollRef=useRef(null);
   const activeQuestionId=questions[currentIndex]?.id;
+  const resolvedSessionKey=sessionKey||`${currentMode}:${questions.length}:${questions[0]?.id??''}:${questions[questions.length-1]?.id??''}`;
   useLayoutEffect(()=>{
     const scroller=scrollRef.current;
     if(!scroller||!scroller.clientHeight)return;
@@ -42,7 +172,7 @@ export function QuizSidebar({
       {hideTopControls ? (
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
           <span className="text-sm font-bold text-slate-800 dark:text-slate-100">答题卡</span>
-          <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">{currentIndex + 1} / {questions.length}</span>
+          <span translate="no" className="notranslate text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">{currentIndex + 1} / {questions.length}</span>
         </div>
       ) : (
         <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2 dark:border-slate-800">
@@ -53,6 +183,14 @@ export function QuizSidebar({
           <FullscreenButton className={ICON_BUTTON} size={18} />
         </div>
       )}
+
+      <QuizSessionStats
+        key={resolvedSessionKey}
+        sessionKey={resolvedSessionKey}
+        questions={questions}
+        answerResults={answerResults}
+        isQuiz={isQuiz}
+      />
 
       <div ref={scrollRef} data-testid="quiz-sidebar-scroll" className="flex-1 min-h-0 overflow-y-auto p-4">
         <div ref={gridRef} className="relative grid grid-cols-5 gap-2 qbank-question-grid">

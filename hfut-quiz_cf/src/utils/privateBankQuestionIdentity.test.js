@@ -322,3 +322,69 @@ test('重复题别名会迁移刷题、背诵、掌握、错题、收藏、连�
   assert.equal(result.correctStreaks['PRV-bank-Q2'],undefined);
   assert.deepEqual(result.history.map(item=>item.questionId),['PRV-bank-Q1','PRV-bank-Q1']);
 });
+
+test('题干或选项仅相差“的”字时自动唯一匹配并保留原题 ID',()=>{
+  const old=[
+    q('PRV-bank-Q17',{
+      question:'关于“六个必须坚持”，下列说法中错误是（）。',
+      options:['A. 人民至上','B. 问题导向的实践']
+    })
+  ];
+  const [match]=matchPrivateBankQuestions(old,[
+    q('temporary-133',{
+      question:'关于“六个必须坚持”，下列说法中错误的是（）。',
+      options:['A. 人民至上','B. 问题导向实践']
+    })
+  ]);
+  assert.equal(match.previousId,'PRV-bank-Q17');
+  assert.equal(match.status,'matched');
+  assert.equal(match.answerChanged,false);
+  assert.equal(match.ignoredDe,true);
+});
+
+test('同时存在精确匹配和忽略“的”匹配时优先精确匹配',()=>{
+  const old=[
+    q('PRV-bank-Q1',{question:'下列说法中错误是（）'}),
+    q('PRV-bank-Q2',{question:'下列说法中错误的是（）'})
+  ];
+  const matches=matchPrivateBankQuestions(old,[
+    q('new-1',{question:'下列说法中错误的是（）'}),
+    q('new-2',{question:'下列说法中错误是（）'})
+  ]);
+  assert.equal(matches[0].previousId,'PRV-bank-Q2');
+  assert.equal(matches[0].ignoredDe,undefined);
+  assert.equal(matches[1].previousId,'PRV-bank-Q1');
+  assert.equal(matches[1].ignoredDe,undefined);
+});
+
+test('忽略“的”匹配且答案同时修订时标记 answerChanged',()=>{
+  const old=[
+    q('PRV-bank-Q10',{
+      question:'下列说法错误是（）',
+      options:['选项甲','选项乙'],
+      rawAnswer:[0]
+    })
+  ];
+  const [match]=matchPrivateBankQuestions(old,[
+    q('new-10',{
+      question:'下列说法错误的是（）',
+      options:['选项甲','选项乙'],
+      rawAnswer:[1]
+    })
+  ]);
+  assert.equal(match.previousId,'PRV-bank-Q10');
+  assert.equal(match.answerChanged,true);
+  assert.equal(match.ignoredDe,true);
+});
+
+test('忽略“的”后若出现多对多歧义则不猜测匹配',()=>{
+  const old=[
+    q('PRV-bank-Q1',{question:'重要特征是（）'}),
+    q('PRV-bank-Q2',{question:'重要特征的是（）'})
+  ];
+  const matches=matchPrivateBankQuestions(old,[
+    q('new-1',{question:'重要的特征是（）'}),
+    q('new-2',{question:'重要特征是的（）'})
+  ]);
+  assert.equal(matches.every(match=>match.status==='new'&&!match.previousId),true);
+});

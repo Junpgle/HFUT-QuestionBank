@@ -1,11 +1,12 @@
 const normalize=value=>String(value??'').normalize('NFKC').replace(/\\s+/gu,' ').trim().toLowerCase();
+const normalizeIgnoringDe=value=>normalize(value).replace(/的/g,'');
 const answerIndependentTypes=new Set(['fill','big']);
 
-export function privateBankQuestionIdentity(question){
+function buildQuestionIdentity(question,norm){
   if(!question||typeof question!=='object')return '';
   const type=String(question.type||'').trim();
-  const stem=normalize(question.question);
-  const options=Array.isArray(question.options)?question.options.map(normalize):[];
+  const stem=norm(question.question);
+  const options=Array.isArray(question.options)?question.options.map(norm):[];
   if(!type||!stem)return '';
   // Fill-in and essay answers are stored in options[0], so they must not be
   // part of identity. For choice questions, all option text is part of identity.
@@ -14,21 +15,34 @@ export function privateBankQuestionIdentity(question){
   return JSON.stringify([type,stem,identityOptions]);
 }
 
-export function privateBankAnswerIdentity(question){
+function buildAnswerIdentity(question,norm){
   if(!question||typeof question!=='object')return '';
   const type=String(question.type||'').trim();
-  const options=Array.isArray(question.options)?question.options.map(normalize):[];
-  let answers=[];
-  if(answerIndependentTypes.has(type)){
-    answers=options.slice(0,1);
-  }else{
-    answers=(Array.isArray(question.rawAnswer)?question.rawAnswer:[])
+  const options=Array.isArray(question.options)?question.options.map(norm):[];
+  const answers=answerIndependentTypes.has(type)
+    ?options.slice(0,1)
+    :(Array.isArray(question.rawAnswer)?question.rawAnswer:[])
       .map(index=>options[Number(index)]??'')
       .filter(Boolean);
-  }
   if(!type||!answers.length)return '';
   return JSON.stringify([type,answers.sort()]);
 }
+
+export function privateBankQuestionIdentity(question){
+  return buildQuestionIdentity(question,normalize);
+}
+
+export function privateBankAnswerIdentity(question){
+  return buildAnswerIdentity(question,normalize);
+}
+
+const privateBankQuestionIdentityIgnoringDe=question=>buildQuestionIdentity(question,normalizeIgnoringDe);
+const privateBankAnswerIdentityIgnoringDe=question=>{
+  const type=String(question?.type||'').trim();
+  return answerIndependentTypes.has(type)
+    ?privateBankAnswerIdentity(question)
+    :buildAnswerIdentity(question,normalizeIgnoringDe);
+};
 
 const versionOf=question=>{
   const version=Number(question?.answerChangedAtVersion);
@@ -193,6 +207,38 @@ export function matchPrivateBankQuestions(existingQuestions,incomingQuestions){
         target.previousAnswerChangedAtVersion=Math.max(Number(target.previousAnswerChangedAtVersion)||1,versionOf(oldQuestion));
       }
     }
+  }
+  // Conservative 1-to-1 fallback: ignore differences in "的" after all exact
+  // identity passes and duplicate merges finish, never guessing ambiguous groups.
+  const claimedOldIds=new Set();
+  for(const item of result){
+    if(item.previousId)claimedOldIds.add(item.previousId);
+    for(const oldId of item.mergedPreviousIds||[])claimedOldIds.add(oldId);
+  }
+  const oldDeGroups=new Map(),newDeGroups=new Map();
+  for(const question of existingQuestions){
+    if(typeof question?.id!=='string'||!question.id||claimedOldIds.has(question.id))continue;
+    const identity=privateBankQuestionIdentityIgnoringDe(question);
+    if(identity)addToGroup(oldDeGroups,identity,question);
+  }
+  incomingQuestions.forEach((question,index)=>{
+    if(result[index]?.status!=='new')return;
+    const identity=privateBankQuestionIdentityIgnoringDe(question);
+    if(identity)addToGroup(newDeGroups,identity,index);
+  });
+  for(const [identity,newIndices] of newDeGroups){
+    const oldRows=oldDeGroups.get(identity)||[];
+    if(newIndices.length!==1||oldRows.length!==1)continue;
+    const old=oldRows[0],index=newIndices[0];
+    result[index]={
+      previousId:old.id,
+      mergedPreviousIds:[],
+      status:'matched',
+      answerChanged:privateBankAnswerIdentityIgnoringDe(old)!==privateBankAnswerIdentityIgnoringDe(incomingQuestions[index]),
+      previousLectureId:Number(old.lectureId)||null,
+      previousAnswerChangedAtVersion:versionOf(old),
+      ignoredDe:true
+    };
   }
   return result;
 }

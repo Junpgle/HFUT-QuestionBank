@@ -58,8 +58,8 @@ export function ThemeToggleButton({
   const current = THEME_OPTIONS.find(option => option.value === mode) || THEME_OPTIONS[0];
   const CurrentIcon = current.Icon;
   const triggerTitle = fontScale === DEFAULT_FONT_SCALE_PERCENT
-    ? `外观：${current.label}`
-    : `外观：${current.label} · 字号 ${fontScale}%`;
+    ? `主题：${current.label}`
+    : `主题：${current.label} · 字号 ${fontScale}%`;
   // 点菜单以外的地方或按 Esc 收起，Esc 后把焦点还给触发按钮。
   useEffect(() => {
     if (!open) return undefined;
@@ -82,7 +82,7 @@ export function ThemeToggleButton({
       <button
         ref={triggerRef}
         type="button"
-        aria-haspopup="dialog"
+        aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? 'theme-menu' : undefined}
         title={triggerTitle}
@@ -110,17 +110,17 @@ export function ThemeToggleButton({
         <div
           ref={menuRef}
           id="theme-menu"
-          role="dialog"
-          aria-label="外观设置"
+          role="menu"
+          aria-label="主题"
           style={menuStyle}
           className="app-menu absolute top-full z-[80] mt-[8px] w-[248px] max-w-[calc(100vw-24px)] rounded-[16px] border border-slate-200/80 bg-white/95 p-[6px] shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95"
         >
-          <div role="radiogroup" aria-label="主题模式">
+          <div>
             {THEME_OPTIONS.map(({value, label, hint, Icon}) => (
               <button
                 key={value}
                 type="button"
-                role="radio"
+                role="menuitemradio"
                 aria-checked={value === mode}
                 onClick={() => { setOpen(false); if (value !== mode) onChange(value); }}
                 className={cn(

@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.16.1 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* fix(banks):修复共同体概论判断题答案数组解析 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/281
+### 问题修复
+* fix: restore 20 private Qbank question mappings for v6 update by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/282
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.16.0...v6.16.1
+
 ## 6.16.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

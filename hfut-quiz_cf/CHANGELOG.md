@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.20.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(quiz): 新练习支持筛选历史错题进行背题和刷题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/291
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.19.0...v6.20.0
+
 ## 6.19.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

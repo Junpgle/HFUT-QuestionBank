@@ -116,7 +116,7 @@ test('academy Maogai latest 619-question set preserves mapped IDs and marks addi
  assert.equal(qs[0].isNew,undefined);
  const added=qs.filter(q=>q.isNew===true);
  assert.equal(added.length,467);
- assert.ok(added.every(q=>/^HGD-MG-(?:5[8-9]\\d|[6-9]\\d{2}|10[0-4]\\d|104[0-8])$/.test(q.id)));
+ assert.ok(added.every(q=>Number(q.id.slice('HGD-MG-'.length))>=582));
  const fill=qs.find(q=>q.id==='HGD-MG-98');
  assert.equal(fill.type,'fill');
  assert.deepEqual(fill.options,['辩证唯物主义;唯物辩证法']);

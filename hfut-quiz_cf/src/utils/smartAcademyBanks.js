@@ -206,7 +206,7 @@ export const SMART_ACADEMY_BANKS=[
     "name": "合工大智慧马院-中华民族共同体概论",
     "shortName": "马院共同体概论",
     "sourceAuthor": "SaltGardenia",
-    "questionCount": 253,
+    "questionCount": 279,
     "lectures": [
       {
         "id": 1,

@@ -78,7 +78,7 @@ export const parseHgdmyMaogaiJson = (data) => {
 
     let type = 'single';
     if (q.type === 'multiple') type = 'multiple';
-    else if (q.type === 'judge') type = 'judgment';
+    else if (q.type === 'judge' || q.type === 'judgment') type = 'judgment';
     else if (q.type === 'fill') type = 'fill';
 
     let options = [];
@@ -101,7 +101,7 @@ export const parseHgdmyMaogaiJson = (data) => {
     }
 
     list.push(withMemoryKeywords({
-      id: `HGD-MG-${i + 1}`,
+      id: typeof q.id === 'string' && /^HGD-MG-\d+$/.test(q.id) ? q.id : `HGD-MG-${i + 1}`,
       type,
       question: q.stem || '',
       options,
@@ -110,6 +110,7 @@ export const parseHgdmyMaogaiJson = (data) => {
       explanationCorrection: q.explanationCorrection,
       category: '全部题目',
       lectureId: 1,
+      isNew: q.isNew === true,
     },'hgdmy-maogai',q.explanationCorrection ? undefined : q.memoryKeywords));
   }
 

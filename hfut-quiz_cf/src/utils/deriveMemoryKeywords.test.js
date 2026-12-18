@@ -17,7 +17,7 @@ function verify(bank,count){
  }
 }
 test('all JSON banks have source-grounded keywords, with stable IDs and answers',()=>{
- const cases=[['maogai_full.json',parseMaogaiJson,1084],['hgdmy-maogai.json',parseHgdmyMaogaiJson,581],['english-culture.json',parseEnglishCultureJson,169]];
+ const cases=[['maogai_full.json',parseMaogaiJson,1084],['hgdmy-maogai.json',parseHgdmyMaogaiJson,619],['english-culture.json',parseEnglishCultureJson,169]];
  for(const [name,parse,count] of cases){
   const source=read(name),list=source.questions||source;
   assert.ok(list.every(q=>q.memoryKeywords?.length));
@@ -107,16 +107,21 @@ test('Smart Academy banks preserve source IDs, chapters, question types and answ
 });
 
 
-test('academy Maogai corrections preserve IDs and restore fill semantics',()=>{
+test('academy Maogai latest 619-question set preserves mapped IDs and marks additions',()=>{
  const source=read('hgdmy-maogai.json');
  const qs=parseHgdmyMaogaiJson(source)['1'];
- const fills={92:'毛泽东',93:'思想',94:'自我批评',95:'实事求是',96:'毛泽东',97:'毛泽东',98:'辩证唯物主义',176:'斗争',273:'手工业',274:'列宁',275:'毛泽东',276:'毛泽东',393:'时代化',394:'和平',395:'强',396:'江泽民',397:'邓小平',398:'邓小平',455:'邓小平',512:'江泽民',513:'先进生产力',571:'和谐'};
- assert.equal(qs.length,581);
- for(const [id,answer] of Object.entries(fills)){
-   const q=qs[Number(id)-1];assert.equal(q.id,'HGD-MG-'+id);assert.equal(q.type,'fill');assert.deepEqual(q.options,[answer]);assert.deepEqual(q.rawAnswer,[0]);
- }
- assert.equal(qs.filter(q=>q.type==='fill').length,22);
- const yes=[100,104,109,177,179,181,187,190,192,200,207,281,282,288,289,405,459,461,465,525,573];
- const no=[102,103,105,178,180,183,188,191,199,205,209,277,278,279,284,285,292,293,294,399,400,460,462,466,515,527,574];
- for(const [ids,answer] of [[yes,0],[no,1]])for(const id of ids){const q=qs[id-1];assert.equal(q.id,'HGD-MG-'+id);assert.equal(q.type,'judgment');assert.deepEqual(q.rawAnswer,[answer]);}
+ assert.equal(qs.length,619);
+ assert.equal(new Set(qs.map(q=>q.id)).size,619);
+ assert.equal(qs[0].id,'HGD-MG-1');
+ assert.notEqual(qs[0].isNew,true);
+ const added=qs.filter(q=>q.isNew===true);
+ assert.equal(added.length,449);
+ assert.ok(added.every(q=>Number(q.id.slice('HGD-MG-'.length))>=582));
+ for(const [id,index] of [['HGD-MG-25',25],['HGD-MG-61',49],['HGD-MG-81',71],['HGD-MG-87',64],['HGD-MG-261',259]]){ const q=qs.find(x=>x.id===id); assert.ok(q); assert.notEqual(q.isNew,true); assert.equal(q.question,source.questions[index].stem); }
+ const fill=qs.find(q=>q.id==='HGD-MG-98');
+ assert.equal(fill.type,'fill');
+ assert.deepEqual(fill.options,['辩证唯物主义;唯物辩证法']);
+ assert.deepEqual(fill.rawAnswer,[0]);
+ assert.equal(qs.filter(q=>q.type==='judgment').length,139);
+ assert.ok(qs.every(q=>q.memoryKeywords?.length));
 });

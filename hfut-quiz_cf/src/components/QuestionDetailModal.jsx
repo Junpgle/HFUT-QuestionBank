@@ -25,7 +25,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <Trophy size={18} className="text-amber-500" />
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">错题排行榜 #{rankInfo.rank}</span>
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{rankInfo?.scope === 'personal' ? '个人易错榜' : '错题排行榜'} #{rankInfo?.rank}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <span className={`text-xs px-2 py-1 rounded font-bold ${typeBadgeClass}`}>

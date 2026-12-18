@@ -83,7 +83,7 @@ import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHanziNotes,canonicalHanziId,activeHanziId,hanziHistoryRevision} from './utils/hanziRevision.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
-import {mergePrivateAndSharedRanking,publicRankingRows} from './utils/rankingMerge.js';
+import {mergePrivateAndSharedRanking,publicRankingRows,buildPersonalWrongRanking} from './utils/rankingMerge.js';
 import {
     getCachedThread,
     setCachedThread,
@@ -899,9 +899,25 @@ function App({active=true}) {
     },[]);
     // 新功能状态
     const [wrongQuestionRanking, setWrongQuestionRanking] = useState([]);
+    const [rankingScope, setRankingScope] = useState('global');
     const [rankingLoading,setRankingLoading]=useState(false);
     const [rankingError,setRankingError]=useState('');
     const [viewingRankQuestion, setViewingRankQuestion] = useState(null);
+    const personalWrongQuestionRanking = useMemo(() => {
+        if (currentMode !== 'ranking') return [];
+        const isPrivate = Boolean(selectedSubject?.startsWith('private-'));
+        const subjectQuestions = isPrivate
+            ? (activePrivateBankSummary?.questions || [])
+            : Object.values(allQuestionBank || {}).flat();
+        return buildPersonalWrongRanking({
+            history: currentHistory,
+            wrongIds: effectiveWrongIds,
+            questions: subjectQuestions,
+            isPrivate,
+            defaultCategory: currentSubject?.name || (isPrivate ? '私有题库' : '未分类'),
+            limit: LEADERBOARD_LIMIT
+        });
+    }, [currentMode, currentHistory, effectiveWrongIds, allQuestionBank, activePrivateBankSummary, selectedSubject, currentSubject?.name]);
     // 统一管理评论和解析的状态：{ [questionId]: { comments: [], explanations: [] } }
     const [questionThread, setQuestionThread] = useState({});
     const [showExplanationForm, setShowExplanationForm] = useState(false);
@@ -5110,7 +5126,7 @@ function App({active=true}) {
                             )}
 
                             {currentSubject?.privateBank && !activeTrialSubject && (
-                                <button type="button" disabled={bankStatus!=='ready'||!activePrivateBankProvider||!activePrivateBankSummary} onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                <button type="button" disabled={bankStatus!=='ready'||!activePrivateBankProvider||!activePrivateBankSummary} onClick={() => runTransition(() => { setRankingScope('global'); setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
@@ -5122,14 +5138,27 @@ function App({active=true}) {
                                     <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
                                 </button>
                             )}
+                            {currentSubject?.isCustom && (
+                                <button type="button" onClick={() => runTransition(() => { setRankingScope('personal'); setCurrentMode('ranking'); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                    <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
+                                    <span className="relative z-10 flex min-w-0 items-center gap-3">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
+                                        <span className="block min-w-0">
+                                            <span className="block text-[0.9375rem] font-bold leading-6">个人易错榜</span>
+                                            <span className="block text-[0.8125rem] text-orange-50/90">基于本地记录查看高频错题</span>
+                                        </span>
+                                    </span>
+                                    <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
+                                </button>
+                            )}
                             {!currentSubject?.isCustom && !currentSubject?.privateBank && (
-                                <button type="button" onClick={() => runTransition(() => { setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
+                                <button type="button" onClick={() => runTransition(() => { setRankingScope('global'); setCurrentMode('ranking'); loadWrongQuestionRanking(selectedSubject, true); })} className="md:col-span-2 qb-press group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 py-3.5 text-left text-white shadow-lg shadow-orange-200/75 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-300/60 dark:shadow-orange-950/30 dark:hover:shadow-orange-950/45">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-10 h-28 w-28 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
                                         <span className="block min-w-0">
                                             <span className="block text-[0.9375rem] font-bold leading-6">易错题排行</span>
-                                            <span className="block text-[0.8125rem] text-orange-50/90">查看全站最易错的题目</span>
+                                            <span className="block text-[0.8125rem] text-orange-50/90">查看全站或个人最易错的题目</span>
                                         </span>
                                     </span>
                                     <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
@@ -5471,12 +5500,17 @@ function App({active=true}) {
     const renderRankingPage = () => {
         const isPrivateRanking=selectedSubject?.startsWith('private-');
         const isCombinedXigaiRanking=isPrivateRanking&&selectedSubject.slice(8)===SHARED_XIGAI_PRIVATE_BANK_ID;
+        const hasGlobalRanking=!currentSubject?.isCustom;
+        const activeRankingScope=hasGlobalRanking?rankingScope:'personal';
+        const isPersonalRanking=activeRankingScope==='personal';
         const rankingBankShortName = activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name;
-        const rankingKind=isCombinedXigaiRanking?'综合':isPrivateRanking?'内部':'全站';
-        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-${rankingKind}易错榜` : (isCombinedXigaiRanking?'习概综合易错榜':isPrivateRanking?'题库内部易错榜':'全站易错榜');
-        const rankingRows=isPrivateRanking
+        const globalScopeLabel=isCombinedXigaiRanking?'综合易错':isPrivateRanking?'内部易错':'全站易错';
+        const rankingKind=isPersonalRanking?'个人':isCombinedXigaiRanking?'综合':isPrivateRanking?'内部':'全站';
+        const rankingTitle = rankingBankShortName ? `${rankingBankShortName}-${rankingKind}易错榜` : (isPersonalRanking?'个人易错榜':isCombinedXigaiRanking?'习概综合易错榜':isPrivateRanking?'题库内部易错榜':'全站易错榜');
+        const globalRankingRows=isPrivateRanking
             ? wrongQuestionRanking.filter(item=>item?.questionId?.startsWith('PRV-'+selectedSubject.slice(8)+'-Q'))
             : wrongQuestionRanking.filter(item=>item&&getQuestionSubjectId(item.questionId)===selectedSubject);
+        const displayedRankingRows=isPersonalRanking?personalWrongQuestionRanking:globalRankingRows;
         return (
             <div className="flex h-full flex-col">
                 <PageNav
@@ -5488,23 +5522,33 @@ function App({active=true}) {
                         </span>
                     }
                     back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
-                    actions={
+                    actions={!isPersonalRanking ? (
                         <IconButton label="刷新榜单" onClick={() => {
                             setWrongQuestionRanking([]);
                             loadWrongQuestionRanking(selectedSubject, true);
                         }}>
                             <RefreshCw size={18} aria-hidden="true"/>
                         </IconButton>
-                    }
+                    ) : null}
                 />
                 <Suspense fallback={<RouteLoading />}>
                     <RankingPage
-                        wrongQuestionRanking={rankingRows}
+                        wrongQuestionRanking={displayedRankingRows}
                         onOpenQuestion={openRankingQuestion}
-                        loading={rankingLoading}
-                        error={rankingError}
-                        emptyMessage={isCombinedXigaiRanking?'暂时没有易错数据。付费题库与智慧马院免费版的统计会在这里统一展示。':isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
+                        loading={isPersonalRanking?false:rankingLoading}
+                        error={isPersonalRanking?'':rankingError}
+                        emptyMessage={isPersonalRanking?'暂时没有个人错题记录。开始刷题后，错题次数和错误率会在这里实时统计。':(isCombinedXigaiRanking?'暂时没有易错数据。付费题库与智慧马院免费版的统计会在这里统一展示。':isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。')}
                         privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}
+                        scope={activeRankingScope}
+                        onScopeChange={hasGlobalRanking ? (nextScope) => {
+                            setRankingScope(nextScope);
+                            if (nextScope === 'global' && globalRankingRows.length === 0 && !rankingLoading) {
+                                loadWrongQuestionRanking(selectedSubject, false);
+                            }
+                        } : undefined}
+                        globalLabel={globalScopeLabel}
+                        personalCount={personalWrongQuestionRanking.length}
+                        globalCount={globalRankingRows.length}
                     />
                 </Suspense>
             </div>

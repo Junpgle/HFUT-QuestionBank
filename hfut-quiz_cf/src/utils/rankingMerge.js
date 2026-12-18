@@ -110,3 +110,132 @@ export function mergePrivateAndSharedRanking({
     .slice(0, safeLimit)
     .map((row, index) => ({ ...row, rank: index + 1 }));
 }
+
+function recordPersonalOptionStats(optionStats, entry, question) {
+  const options = Array.isArray(question?.options) ? question.options : null;
+  if (Array.isArray(entry?.wrongOptionTexts)) {
+    if (!options?.length) return;
+    const textToIndex = new Map();
+    options.forEach((opt, idx) => {
+      const normalized = String(opt ?? '').trim();
+      if (normalized && !textToIndex.has(normalized)) textToIndex.set(normalized, idx);
+    });
+    const matchedLetters = new Set();
+    for (const rawText of entry.wrongOptionTexts) {
+      const idx = textToIndex.get(String(rawText ?? '').trim());
+      if (Number.isInteger(idx) && idx >= 0 && idx < 26) {
+        matchedLetters.add(String.fromCharCode(65 + idx));
+      }
+    }
+    for (const letter of matchedLetters) {
+      optionStats[letter] = (optionStats[letter] || 0) + 1;
+    }
+    return;
+  }
+
+  const rawAnswer = typeof entry?.userAnswer === 'string' ? entry.userAnswer.trim().toUpperCase() : '';
+  if (!/^[A-H]+$/.test(rawAnswer)) return;
+  const maxOptions = options ? options.length : 8;
+  for (const ch of new Set(rawAnswer.split(''))) {
+    const idx = ch.charCodeAt(0) - 65;
+    if (idx >= 0 && idx < maxOptions) {
+      optionStats[ch] = (optionStats[ch] || 0) + 1;
+    }
+  }
+}
+
+/**
+ * 基于本地答题历史（及 wrongIds 兜底）实时生成个人易错榜。
+ * 私有题库模式不将题干或选项统计放入主线程榜单项中，由视图层按需从 Worker 读取。
+ */
+export function buildPersonalWrongRanking({
+  history = [],
+  wrongIds = [],
+  questions = [],
+  isPrivate = false,
+  defaultCategory = '未分类',
+  limit = 50
+} = {}) {
+  const questionMap = new Map();
+  for (const q of questions || []) {
+    if (q?.id) questionMap.set(q.id, q);
+  }
+
+  const statsMap = new Map();
+  const seenIds = new Set();
+
+  for (const h of history || []) {
+    if (!h?.questionId || h.action !== 'answer') continue;
+    if (h.id) {
+      if (seenIds.has(h.id)) continue;
+      seenIds.add(h.id);
+    }
+    if (questionMap.size > 0 && !questionMap.has(h.questionId)) continue;
+
+    const correct = h.objectiveCorrect ?? h.isCorrect;
+    if (typeof correct !== 'boolean') continue;
+
+    let entry = statsMap.get(h.questionId);
+    if (!entry) {
+      entry = { totalAttempts: 0, errorCount: 0, lastWrongAt: null, optionStats: {} };
+      statsMap.set(h.questionId, entry);
+    }
+
+    entry.totalAttempts += 1;
+    if (!correct) {
+      entry.errorCount += 1;
+      const ts = Date.parse(h.timestamp);
+      if (Number.isFinite(ts)) {
+        entry.lastWrongAt = entry.lastWrongAt === null ? ts : Math.max(entry.lastWrongAt, ts);
+      }
+      if (!isPrivate) {
+        recordPersonalOptionStats(entry.optionStats, h, questionMap.get(h.questionId));
+      }
+    }
+  }
+
+  for (const questionId of wrongIds || []) {
+    if (!questionId) continue;
+    if (questionMap.size > 0 && !questionMap.has(questionId)) continue;
+    const entry = statsMap.get(questionId);
+    if (!entry) {
+      statsMap.set(questionId, { totalAttempts: 1, errorCount: 1, lastWrongAt: null, optionStats: {} });
+    } else if (entry.errorCount === 0) {
+      entry.errorCount = 1;
+      entry.totalAttempts = Math.max(1, entry.totalAttempts);
+    }
+  }
+
+  const safeLimit = Math.max(1, Math.min(100, Math.floor(Number(limit) || 50)));
+  const rows = [];
+
+  for (const [questionId, entry] of statsMap.entries()) {
+    if (entry.errorCount <= 0) continue;
+    const question = questionMap.get(questionId);
+    const totalAttempts = entry.totalAttempts;
+    const errorCount = entry.errorCount;
+    const row = {
+      questionId,
+      ...(!isPrivate && question?.question ? { questionTitle: question.question } : {}),
+      category: question?.category || defaultCategory,
+      errorCount,
+      totalAttempts,
+      errorRate: totalAttempts > 0 ? Math.round((errorCount / totalAttempts) * 100) : 0,
+      lastWrongAt: entry.lastWrongAt,
+      ...(!isPrivate && Object.keys(entry.optionStats).length > 0 ? { optionStats: entry.optionStats } : {}),
+      scope: 'personal'
+    };
+    rows.push(row);
+  }
+
+  return rows
+    .sort((a, b) =>
+      b.errorCount - a.errorCount ||
+      b.errorRate - a.errorRate ||
+      b.totalAttempts - a.totalAttempts ||
+      (b.lastWrongAt ?? -1) - (a.lastWrongAt ?? -1) ||
+      a.questionId.localeCompare(b.questionId)
+    )
+    .slice(0, safeLimit)
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+}

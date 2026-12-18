@@ -56,12 +56,75 @@ function RankingRow({ item, index, onOpenQuestion, privateBankProvider, scrollRo
 }
 
 // 标题、返回与刷新在全局导航栏里；这里只负责榜单列表。
-export function RankingPage({ wrongQuestionRanking, onOpenQuestion, loading = false, error = '', emptyMessage = '暂无数据。', privateBankProvider = null }) {
+export function RankingPage({
+  wrongQuestionRanking,
+  onOpenQuestion,
+  loading = false,
+  error = '',
+  emptyMessage = '暂无数据。',
+  privateBankProvider = null,
+  scope = 'global',
+  onScopeChange,
+  globalLabel = '全站易错',
+  personalCount,
+  globalCount
+}) {
   const scrollRootRef = useRef(null);
+  const tabs = [
+    { id: 'global', label: globalLabel, count: globalCount },
+    { id: 'personal', label: '个人易错', count: personalCount }
+  ];
 
   return (
     <div ref={scrollRootRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-6 md:pb-6 md:pt-[calc(var(--qbank-nav-offset)+1.5rem)]">
       <div className="mx-auto flex max-w-4xl flex-col gap-3">
+        {(onScopeChange || scope === 'personal') && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {onScopeChange && (
+              <div
+                role="tablist"
+                aria-label="易错榜统计范围"
+                className="inline-flex rounded-xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-900"
+              >
+                {tabs.map(tab => {
+                  const active = scope === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => { if (!active) onScopeChange(tab.id); }}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                        active
+                          ? 'bg-white text-orange-600 shadow-sm dark:bg-slate-800 dark:text-orange-400'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                      )}
+                    >
+                      <span>{tab.label}</span>
+                      {Number.isFinite(tab.count) && tab.count > 0 && (
+                        <span className={cn(
+                          'rounded-full px-1.5 py-0.5 text-[0.6875rem] leading-none font-bold',
+                          active
+                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                            : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                        )}>
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {scope === 'personal' && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                优先基于本地答题记录统计（已登录同步时自动合并云端记录）
+              </p>
+            )}
+          </div>
+        )}
         {wrongQuestionRanking.length === 0 ? (
           <div className="rounded-card border border-slate-200/90 bg-white p-10 text-center shadow-card dark:border-slate-800 dark:bg-slate-900">
             {loading ? <RefreshCw size={32} className="mx-auto mb-3 animate-spin text-slate-400" aria-hidden="true" /> : <AlertCircle size={40} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />}

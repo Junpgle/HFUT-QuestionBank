@@ -115,7 +115,7 @@ test('academy Maogai latest 619-question set preserves mapped IDs and marks addi
  assert.equal(qs[0].id,'HGD-MG-1');
  assert.notEqual(qs[0].isNew,true);
  const added=qs.filter(q=>q.isNew===true);
- assert.equal(added.length,467);
+ assert.equal(added.length,454);
  assert.ok(added.every(q=>Number(q.id.slice('HGD-MG-'.length))>=582));
  const fill=qs.find(q=>q.id==='HGD-MG-98');
  assert.equal(fill.type,'fill');

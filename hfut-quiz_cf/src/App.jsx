@@ -389,7 +389,7 @@ function App({active=true}) {
             let totalCount = 0;
             if (s.id === 'innovation') totalCount = 1575;
             else if (s.id === 'maogai') totalCount = 1084;
-            else if (s.id === 'hgdmy-maogai') totalCount = 1059;
+            else if (s.id === 'hgdmy-maogai') totalCount = 581;
             else if (s.id === 'english-culture') totalCount = 169;
             else if (s.id === RELICS_SUBJECT_ID) totalCount = 254;
             else {

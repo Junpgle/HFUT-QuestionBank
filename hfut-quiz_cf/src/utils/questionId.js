@@ -1,5 +1,46 @@
 import {canonicalHanziId} from './hanziRevision.js';
 import {supplementSubject} from './supplementIds.js';
+// Duplicate IDs removed from the current Jingang bank; normalize historical progress to retained IDs.
+const QUESTION_ID_ALIASES = new Map([
+  ['HGD-JINGANG-Q541', 'HGD-JINGANG-Q38'],
+  ['HGD-JINGANG-Q542', 'HGD-JINGANG-Q68'],
+  ['HGD-JINGANG-Q543', 'HGD-JINGANG-Q69'],
+  ['HGD-JINGANG-Q544', 'HGD-JINGANG-Q106'],
+  ['HGD-JINGANG-Q545', 'HGD-JINGANG-Q107'],
+  ['HGD-JINGANG-Q546', 'HGD-JINGANG-Q155'],
+  ['HGD-JINGANG-Q547', 'HGD-JINGANG-Q156'],
+  ['HGD-JINGANG-Q548', 'HGD-JINGANG-Q157'],
+  ['HGD-JINGANG-Q549', 'HGD-JINGANG-Q207'],
+  ['HGD-JINGANG-Q550', 'HGD-JINGANG-Q208'],
+  ['HGD-JINGANG-Q551', 'HGD-JINGANG-Q269'],
+  ['HGD-JINGANG-Q552', 'HGD-JINGANG-Q270'],
+  ['HGD-JINGANG-Q553', 'HGD-JINGANG-Q271'],
+  ['HGD-JINGANG-Q554', 'HGD-JINGANG-Q272'],
+  ['HGD-JINGANG-Q555', 'HGD-JINGANG-Q273'],
+  ['HGD-JINGANG-Q556', 'HGD-JINGANG-Q360'],
+  ['HGD-JINGANG-Q557', 'HGD-JINGANG-Q361'],
+  ['HGD-JINGANG-Q558', 'HGD-JINGANG-Q362'],
+  ['HGD-JINGANG-Q559', 'HGD-JINGANG-Q363'],
+  ['HGD-JINGANG-Q560', 'HGD-JINGANG-Q435'],
+  ['HGD-JINGANG-Q561', 'HGD-JINGANG-Q436'],
+  ['HGD-JINGANG-Q562', 'HGD-JINGANG-Q437'],
+  ['HGD-JINGANG-Q563', 'HGD-JINGANG-Q438'],
+  ['HGD-JINGANG-Q564', 'HGD-JINGANG-Q439'],
+  ['HGD-JINGANG-Q565', 'HGD-JINGANG-Q440'],
+  ['HGD-JINGANG-Q566', 'HGD-JINGANG-Q502'],
+  ['HGD-JINGANG-Q567', 'HGD-JINGANG-Q503'],
+  ['HGD-JINGANG-Q568', 'HGD-JINGANG-Q504'],
+  ['HGD-JINGANG-Q569', 'HGD-JINGANG-Q505'],
+  ['HGD-JINGANG-Q570', 'HGD-JINGANG-Q506'],
+  ['HGD-JINGANG-Q571', 'HGD-JINGANG-Q507'],
+  ['HGD-JINGANG-Q572', 'HGD-JINGANG-Q508'],
+  ['HGD-JINGANG-Q573', 'HGD-JINGANG-Q509'],
+  ['HGD-JINGANG-Q574', 'HGD-JINGANG-Q510'],
+  ['HGD-JINGANG-Q575', 'HGD-JINGANG-Q511'],
+  ['HGD-JINGANG-Q576', 'HGD-JINGANG-Q512'],
+  ['HGD-JINGANG-Q577', 'HGD-JINGANG-Q513'],
+]);
+
 export const getQuestionSubjectId = (questionId) => {
   const qid = String(questionId || '');
   if (!qid) return null;
@@ -28,6 +69,7 @@ export const getQuestionSubjectId = (questionId) => {
 export const normalizeQuestionId = (id) => {
   if (!id) return id;
   const s = String(id).trim();
+  if (QUESTION_ID_ALIASES.has(s)) return QUESTION_ID_ALIASES.get(s);
   if (s.startsWith('MG-') || s.startsWith('MG')) {
     const numStr = s.startsWith('MG-') ? s.substring(3) : s.substring(2);
     const num = Number.parseInt(numStr, 10);

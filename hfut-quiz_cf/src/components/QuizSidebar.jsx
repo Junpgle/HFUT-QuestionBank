@@ -1,60 +1,63 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
-import {computeQuizSessionStats,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
+import {computeQuizSessionStats,createQuizSessionClock,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
 import {FullscreenButton} from './FullscreenButton';
 import {Button} from './ui/Button.jsx';
 import {ICON_BUTTON} from './ui/styles.js';
 import {Clock,Pause,Play,RotateCcw} from 'lucide-react';
 
-function QuizSessionStats({sessionKey,questions,answerResults,isQuiz}){
-  const timerRef=useRef({sessionKey:'',elapsedMs:0,lastStartedAt:null});
-  const [elapsedSeconds,setElapsedSeconds]=useState(0);
-  const [paused,setPaused]=useState(false);
+function QuizSessionStats({sessionKey,sessionClock=null,questions,answerResults,isQuiz}){
+  const [fallbackClock]=useState(()=>createQuizSessionClock(0));
+  const clock=sessionClock||fallbackClock;
+  const [elapsedSeconds,setElapsedSeconds]=useState(()=>Math.floor(clock.getElapsedMs()/1000));
+  const [clockState,setClockState]=useState(()=>clock.getState());
 
   useEffect(()=>{
-    const state=timerRef.current;
-    if(state.sessionKey!==sessionKey){
-      state.sessionKey=sessionKey;
-      state.elapsedMs=0;
-      state.lastStartedAt=paused||document.hidden?null:Date.now();
-    }else if(!paused&&!document.hidden&&state.lastStartedAt==null){
-      state.lastStartedAt=Date.now();
+    if(!sessionClock){
+      fallbackClock.reset(0);
+      fallbackClock.setVisible(!document.hidden);
+      fallbackClock.setActive(true);
     }
 
-    const computeElapsedMs=()=>
-      state.elapsedMs+(state.lastStartedAt!=null?Math.max(0,Date.now()-state.lastStartedAt):0);
-
     const syncDisplay=()=>{
-      setElapsedSeconds(Math.floor(computeElapsedMs()/1000));
+      clock.checkIdle();
+      setElapsedSeconds(Math.floor(clock.getElapsedMs()/1000));
+      const nextState=clock.getState();
+      setClockState(prev=>(
+        prev.active===nextState.active&&
+        prev.visible===nextState.visible&&
+        prev.paused===nextState.paused&&
+        prev.reviewing===nextState.reviewing&&
+        prev.idle===nextState.idle&&
+        prev.running===nextState.running
+          ?prev
+          :nextState
+      ));
     };
 
     const frame=requestAnimationFrame(syncDisplay);
+    const unsubscribe=clock.subscribe(syncDisplay);
 
     const handleVisibility=()=>{
-      if(document.hidden){
-        if(state.lastStartedAt!=null){
-          state.elapsedMs+=Math.max(0,Date.now()-state.lastStartedAt);
-          state.lastStartedAt=null;
-        }
-      }else if(!paused&&state.lastStartedAt==null){
-        state.lastStartedAt=Date.now();
+      if(!sessionClock){
+        fallbackClock.setVisible(!document.hidden);
       }
       syncDisplay();
     };
 
     document.addEventListener('visibilitychange',handleVisibility);
-    const interval=paused?null:setInterval(syncDisplay,1000);
+    const interval=clockState.running?setInterval(syncDisplay,1000):null;
 
     return ()=>{
       cancelAnimationFrame(frame);
+      unsubscribe();
       if(interval!=null)clearInterval(interval);
       document.removeEventListener('visibilitychange',handleVisibility);
-      if(state.lastStartedAt!=null){
-        state.elapsedMs+=Math.max(0,Date.now()-state.lastStartedAt);
-        state.lastStartedAt=null;
+      if(!sessionClock){
+        fallbackClock.setActive(false);
       }
     };
-  },[sessionKey,paused]);
+  },[sessionKey,sessionClock,fallbackClock,clock,clockState.running]);
 
   const stats=computeQuizSessionStats(questions,answerResults);
   const accuracyColor=stats.accuracy==null
@@ -72,7 +75,13 @@ function QuizSessionStats({sessionKey,questions,answerResults,isQuiz}){
         <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
           <Clock size={14} className="shrink-0 text-slate-400" aria-hidden="true"/>
           <span>本次用时</span>
-          {paused&&<span className="rounded bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">已暂停</span>}
+          {clockState.paused?(
+            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">已暂停</span>
+          ):clockState.reviewing?(
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.625rem] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">看答案</span>
+          ):clockState.idle?(
+            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">静置暂停</span>
+          ):null}
         </div>
         <div className="flex items-center gap-1.5">
           <time translate="no" className="notranslate font-mono text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">
@@ -80,12 +89,16 @@ function QuizSessionStats({sessionKey,questions,answerResults,isQuiz}){
           </time>
           <button
             type="button"
-            onClick={()=>setPaused(value=>!value)}
-            aria-label={paused?'继续计时':'暂停计时'}
-            title={paused?'继续计时':'暂停计时'}
+            onClick={()=>{
+              clock.togglePause();
+              setClockState(clock.getState());
+              setElapsedSeconds(Math.floor(clock.getElapsedMs()/1000));
+            }}
+            aria-label={clockState.paused?'继续计时':'暂停计时'}
+            title={clockState.paused?'继续计时':'暂停计时'}
             className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
-            {paused?<Play size={12} aria-hidden="true"/>:<Pause size={12} aria-hidden="true"/>}
+            {clockState.paused?<Play size={12} aria-hidden="true"/>:<Pause size={12} aria-hidden="true"/>}
           </button>
         </div>
       </div>
@@ -143,6 +156,7 @@ export function QuizSidebar({
   onChangeQuestion,
   hideTopControls = false,
   sessionKey,
+  sessionClock = null,
 }) {
   const gridRef=useMovingQuestionIndicator(currentIndex+':'+questions.length+':'+(questions[currentIndex]?.id??''));
   const scrollRef=useRef(null);
@@ -187,6 +201,7 @@ export function QuizSidebar({
       <QuizSessionStats
         key={resolvedSessionKey}
         sessionKey={resolvedSessionKey}
+        sessionClock={sessionClock}
         questions={questions}
         answerResults={answerResults}
         isQuiz={isQuiz}

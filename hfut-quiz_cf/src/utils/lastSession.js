@@ -2,6 +2,7 @@ import {canonicalHanziId,HANZI_RETIRED} from './hanziRevision.js';
 import localforage from 'localforage';
 import { safeGet, safeSet } from './storage.js';
 import { getQuestionSubjectId } from './questionId.js';
+import { normalizeQuizElapsedMs } from './quizSessionStats.js';
 
 export const LEGACY_LAST_SESSION_KEY = 'app_lastSession';
 export const LAST_SESSION_KEY_PREFIX = 'app_lastSession_';
@@ -58,6 +59,7 @@ export const normalizeLastSession = (raw, expectedSubjectId = null) => {
     answerResults: raw.answerResults && typeof raw.answerResults === 'object' && !Array.isArray(raw.answerResults) ? (subjectId==='cql-hanzi'?remap(raw.answerResults):raw.answerResults) : {},
     selectedByQuestion: raw.selectedByQuestion && typeof raw.selectedByQuestion === 'object' && !Array.isArray(raw.selectedByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.selectedByQuestion):raw.selectedByQuestion) : {},
     fillInputsByQuestion: raw.fillInputsByQuestion && typeof raw.fillInputsByQuestion === 'object' && !Array.isArray(raw.fillInputsByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.fillInputsByQuestion):raw.fillInputsByQuestion) : {},
+    elapsedMs: normalizeQuizElapsedMs(raw.elapsedMs),
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now(),
   };
 };

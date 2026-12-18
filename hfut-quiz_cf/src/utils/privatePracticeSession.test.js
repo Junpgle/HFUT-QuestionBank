@@ -67,3 +67,22 @@ test('私有练习配置兼容旧题型并支持多选题型和自定义题量',
  },subject,2);
  assert.deepEqual(none.quizConfig.type,[]);
 });
+
+test('私有练习续学持久化并恢复累计作答时长 elapsedMs',()=>{
+ const saved=sanitizePrivatePractice({
+  ...raw,
+  elapsedMs:125432.8
+ },subject,2);
+ assert.equal(saved.elapsedMs,125432);
+
+ const restored=restorePrivatePractice(saved,{
+  questions:[{id:'PRV-a-Q1',type:'single'}]
+ });
+ assert.equal(restored.elapsedMs,125432);
+
+ const clamped=sanitizePrivatePractice({
+  ...raw,
+  elapsedMs:-99
+ },subject,2);
+ assert.equal(clamped.elapsedMs,0);
+});

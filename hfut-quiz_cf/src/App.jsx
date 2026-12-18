@@ -12,6 +12,7 @@ import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
+import {createQuizSessionClock} from './utils/quizSessionStats.js';
 import {lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
@@ -849,6 +850,51 @@ function App({active=true}) {
     const [fillInputsByQuestion, setFillInputsByQuestion] = useState({});
     const [isAnswered, setIsAnswered] = useState(false);
     const [answerResults, setAnswerResults] = useState({});
+    const [quizSessionClock] = useState(() => createQuizSessionClock(0));
+    const [quizSessionNonce, setQuizSessionNonce] = useState(0);
+    const resetQuizSessionTimer = (initialElapsedMs = 0, options = undefined) => {
+        quizSessionClock.reset(initialElapsedMs, Date.now(), options);
+        setQuizSessionNonce(n => n + 1);
+    };
+    const isQuizTimerActive = Boolean(
+        active && !inSquare && ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0 && !showLoginScreen && !studyCompletion
+    );
+    const isViewingQuizAnswer = Boolean(
+        isQuizTimerActive && currentMode !== 'memorize' && (isAnswered || showExplanation)
+    );
+    useEffect(() => {
+        quizSessionClock.setReviewing(isViewingQuizAnswer);
+    }, [isViewingQuizAnswer, quizSessionClock]);
+    useEffect(() => {
+        if (!isQuizTimerActive) {
+            quizSessionClock.setActive(false);
+            return undefined;
+        }
+        quizSessionClock.setVisible(!document.hidden);
+        quizSessionClock.setActive(true);
+        let lastActivitySampleAt = 0;
+        const handleVisibility = () => {
+            quizSessionClock.setVisible(!document.hidden);
+        };
+        const handleActivity = () => {
+            const now = Date.now();
+            if (!quizSessionClock.getState().idle && now - lastActivitySampleAt < 1000) return;
+            lastActivitySampleAt = now;
+            quizSessionClock.recordActivity(now);
+        };
+        const activityEvents = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
+        document.addEventListener('visibilitychange', handleVisibility);
+        activityEvents.forEach(evt => window.addEventListener(evt, handleActivity, { passive: true, capture: true }));
+        const idleInterval = setInterval(() => {
+            quizSessionClock.checkIdle();
+        }, 5000);
+        return () => {
+            clearInterval(idleInterval);
+            document.removeEventListener('visibilitychange', handleVisibility);
+            activityEvents.forEach(evt => window.removeEventListener(evt, handleActivity, { capture: true }));
+            quizSessionClock.setActive(false);
+        };
+    }, [isQuizTimerActive, quizSessionClock]);
     // 首页统计：缓存先展示，每五分钟只读刷新；资源保护触发后由 API 守卫自动降频并在恢复后重试。
     const [onlineCount, setOnlineCount] = useState(null);
     const [siteMetrics,setSiteMetrics]=useState(readSiteMetricsCache);
@@ -1867,24 +1913,47 @@ function App({active=true}) {
         if (!targetSubjectId || (String(targetSubjectId).startsWith('private-')&&!activePrivateBankSummary)) return;
         if (!shouldPersistSession({ mode: currentMode, questions, currentIndex, answerResults })) return;
         cancelSessionSaveRef.current?.();
-        const snapshot = {
-            subjectId: targetSubjectId,
-            mode: currentMode,
-            questions,
-            currentIndex,
-            quizConfig,
-            answerResults,
-            selectedByQuestion,
-            fillInputsByQuestion,
-            updatedAt: Date.now()
+        let lastSavedElapsedMs = null;
+        const buildSnapshot = () => {
+            const elapsedMs = quizSessionClock.getElapsedMs();
+            return {
+                subjectId: targetSubjectId,
+                mode: currentMode,
+                questions,
+                currentIndex,
+                quizConfig,
+                answerResults,
+                selectedByQuestion,
+                fillInputsByQuestion,
+                elapsedMs,
+                updatedAt: Date.now()
+            };
         };
-        const cancel = scheduleSessionSave(() => setSubjectLastSession(targetSubjectId, snapshot));
+        const cancel = scheduleSessionSave(() => {
+            const snapshot = buildSnapshot();
+            lastSavedElapsedMs = snapshot.elapsedMs;
+            setSubjectLastSession(targetSubjectId, snapshot);
+        });
         cancelSessionSaveRef.current = cancel;
+        const flushElapsedOnLeave = () => {
+            if (completionPendingRef.current) return;
+            const snapshot = buildSnapshot();
+            if (lastSavedElapsedMs === snapshot.elapsedMs) return;
+            lastSavedElapsedMs = snapshot.elapsedMs;
+            setSubjectLastSession(targetSubjectId, snapshot);
+        };
+        const handleVisibilityFlush = () => {
+            if (document.hidden) flushElapsedOnLeave();
+        };
+        document.addEventListener('visibilitychange', handleVisibilityFlush);
+        window.addEventListener('pagehide', flushElapsedOnLeave);
         return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityFlush);
+            window.removeEventListener('pagehide', flushElapsedOnLeave);
             cancel();
             cancelSessionSaveRef.current = null;
         };
-    }, [hydrated, selectedSubject, currentMode, questions, currentIndex, quizConfig, answerResults, selectedByQuestion, fillInputsByQuestion,activePrivateBankSummary,currentUser?.id,currentSubject?.version]);
+    }, [hydrated, selectedSubject, currentMode, questions, currentIndex, quizConfig, answerResults, selectedByQuestion, fillInputsByQuestion,activePrivateBankSummary,currentUser?.id,currentSubject?.version,quizSessionClock]);
     // 迁移旧缓存 (to subject-specific keys)
     useEffect(() => {
         (async () => {
@@ -3095,7 +3164,7 @@ function App({active=true}) {
             try{
                 const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,type:selectedTypes,mode},brushedIds:[...effectiveBrushedIds],memorizedIds:[...effectiveMemorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
                 if(!selected.length){alert('该条件下没有可用题目');return;}
-                setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
+                setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode(mode);
             }catch(error){alert('私有题库生成练习失败：'+error.message);}
             return;
         }
@@ -3111,7 +3180,7 @@ function App({active=true}) {
         const limit=quizConfig.count==='all'?shuffled.length:Math.min(shuffled.length,Math.max(1,Math.floor(requestedCount)));
         const selected=shuffled.slice(0,limit);
         // 普通刷题与背题统一在抽样后聚合相似题，保持题目集合和独立作答记录不变。
-        setQuestions(orderQuestionsBySimilarity(selected));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode(mode);
+        setQuestions(orderQuestionsBySimilarity(selected));setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode(mode);
     };
     const resumeLastSession = () => {
         const session = lastSession;
@@ -3137,6 +3206,7 @@ function App({active=true}) {
         const answered = currentQid ? Object.prototype.hasOwnProperty.call(restoredAnswers, currentQid) : false;
 
         runTransition(() => {
+            resetQuizSessionTimer(session.elapsedMs, { reviewing: session.mode !== 'memorize' && answered });
             setQuestions(String(selectedSubject||session.subjectId||'').startsWith('custom_')?resumed.map(enrichCustomQuestion):resumed);
             setCurrentIndex(session.currentIndex);
             if (session.quizConfig) setQuizConfig(session.quizConfig);
@@ -3152,17 +3222,17 @@ function App({active=true}) {
     };
     const startMistakeNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveWrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveWrongIds]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
         const wrongQs=Object.values(allQuestionBank).flat().filter(q=>effectiveWrongIds.has(q.id));
         if(!wrongQs.length){alert('暂无错题记录，继续保持！');return;}
-        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('mistakes');
+        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes');
     };
     const startFavoriteNotebook = async () => {
         if(bankStatus!=='ready')return;
-        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveFavoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
+        if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveFavoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
         const favQs=Object.values(allQuestionBank).flat().filter(q=>effectiveFavoriteIds.has(q.id));
         if(!favQs.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}
-        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);startMode('favorites');
+        setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('favorites');
     };
     const performSearch = async (keyword = searchKeyword) => {
         if(bankStatus!=='ready')return;
@@ -3224,7 +3294,7 @@ function App({active=true}) {
                 const position=refs.findIndex(q=>q.id===pending.questionId);
                 if(position>=0){
                     runTransition(()=>{
-                        setQuestions([...refs.slice(position),...refs.slice(0,position)]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setSubjectLastSession(selectedSubject,null);setCurrentMode('quiz');
+                        setQuestions([...refs.slice(position),...refs.slice(0,position)]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setSubjectLastSession(selectedSubject,null);resetQuizSessionTimer(0);setCurrentMode('quiz');
                     });
                 }
             }
@@ -4278,6 +4348,10 @@ function App({active=true}) {
         const restored = qid ? (selectedByQuestion[qid] || []) : [];
         const restoredFill = qid ? (fillInputsByQuestion[qid] || []) : [];
         const answered = qid ? Object.prototype.hasOwnProperty.call(answerResults, qid) : false;
+        if (idx !== currentIndex) {
+            quizSessionClock.setPaused(false);
+            quizSessionClock.recordActivity();
+        }
         setCurrentIndex(idx);
         setSelectedIndices(restored);
         setFillInputs(restoredFill);
@@ -4297,6 +4371,7 @@ function App({active=true}) {
             runTransition(() => {
                 setStudyCompletion({total:questions.length,correct,wrong,memorize:currentMode==='memorize'});
                 setSubjectLastSession(targetSubjectId, null);
+                resetQuizSessionTimer(0);
                 setQuestions([]);
                 setCurrentIndex(0);
                 setCurrentMode('dashboard');
@@ -4325,6 +4400,7 @@ function App({active=true}) {
             answerResults,
             selectedByQuestion,
             fillInputsByQuestion,
+            elapsedMs: quizSessionClock.getElapsedMs(),
             updatedAt: Date.now()
         } : null;
         runTransition(() => {
@@ -4389,10 +4465,12 @@ function App({active=true}) {
                 answerResults,
                 selectedByQuestion,
                 fillInputsByQuestion,
+                elapsedMs: quizSessionClock.getElapsedMs(),
                 updatedAt: Date.now()
             });
         }
         const reset = () => {
+            resetQuizSessionTimer(0);
             setSelectedSubject(nextSubjectId);
             setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);trialCurrentQuestionIdRef.current=null;
             setAllQuestionBank({});
@@ -5295,7 +5373,7 @@ function App({active=true}) {
         );
         if (!questions.length) return <>{cardNav}<div
             className="h-full pt-[var(--qbank-nav-offset)] flex items-center justify-center text-slate-400">题库为空</div></>;
-        const quizSessionKey = `${selectedSubject}:${currentMode}:${questions.length}:${questions[0]?.id || ''}:${questions[questions.length - 1]?.id || ''}`;
+        const quizSessionKey = `${quizSessionNonce}:${selectedSubject}:${currentMode}:${questions.length}:${questions[0]?.id || ''}:${questions[questions.length - 1]?.id || ''}`;
         const currentQ = currentQuestion;
         if (!currentQ) {
             const isPrivateLoading=Boolean(activePrivateBankProvider);
@@ -5314,6 +5392,7 @@ function App({active=true}) {
                                 onChangeQuestion={changeQuestion}
                                 hideTopControls
                                 sessionKey={quizSessionKey}
+                                sessionClock={quizSessionClock}
                             />
                         </Suspense>
                         <div className="flex-1 flex flex-col h-full min-h-0 relative">
@@ -5359,6 +5438,7 @@ function App({active=true}) {
                         onChangeQuestion={changeQuestion}
                         hideTopControls
                         sessionKey={quizSessionKey}
+                        sessionClock={quizSessionClock}
                     />
                 </Suspense>
                 <div className="flex-1 flex flex-col h-full min-h-0 relative">

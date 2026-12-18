@@ -1,3 +1,4 @@
+import {normalizeQuizElapsedMs} from './quizSessionStats.js';
 const PREFIX='qbank-private-practice-v1:';
 const modes=new Set(['quiz','memorize','mistakes','favorites']);
 const QUESTION_TYPES=['single','multiple','judgment','fill','big'];
@@ -30,7 +31,7 @@ export function sanitizePrivatePractice(raw,subjectId,version){
     type:selectedTypes,
     filter:['all','new','wrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'
   };
-  return {subjectId,version:Number(version),bankVersion,mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},updatedAt:Number(raw.updatedAt)||Date.now()};
+  return {subjectId,version:Number(version),bankVersion,mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},elapsedMs:normalizeQuizElapsedMs(raw.elapsedMs),updatedAt:Number(raw.updatedAt)||Date.now()};
 }
 export function readPrivatePractice(userId,subjectId,version){
   if(userId==null)return null;

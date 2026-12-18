@@ -17,7 +17,7 @@
 | 合工大智慧马院-毛概 | 581 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
 | 合工大智慧马院-思想道德与法治 | 630 题 · 按章节 | [hgdmy-sizheng.json](../hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | 合工大智慧马院-马克思主义基本原理 | 621 题 · 按章节 | [hgdmy-mayuan.json](../hfut-quiz_cf/public/hgdmy-mayuan.json) |
-| 合工大智慧马院-中国近现代史纲要 | 527 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
+| 合工大智慧马院-中国近现代史纲要 | 576 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
 | 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 577 题 · 按章节（含127道新增题） | [hgdmy-xigai.json](../hfut-quiz_cf/public/hgdmy-xigai.json) |
 | 合工大智慧马院-形势与政策 | 450 题 · 2026 秋季专题 | [hgdmy-xingce.json](../hfut-quiz_cf/public/hgdmy-xingce.json) |
 | 合工大智慧马院-中华民族共同体概论 | 253 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |

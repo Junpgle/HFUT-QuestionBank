@@ -9,7 +9,7 @@ import {parseExcelData,parseOldFormatData} from '../maogaiParser.js';
 test('all eight actual innovation workbooks load with keyword coverage',()=>{
  let total=0;
  for(const lecture of LECTURES){
-  const path=new URL('../../public/'+lecture.file,import.meta.url);
+  const path=new URL('../../../questions/'+lecture.file,import.meta.url);
   const workbook=XLSX.read(readFileSync(path),{type:'buffer'});
   const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
   const qs=(lecture.id===99?parseOldFormatData:parseExcelData)(rows,lecture.id,lecture.name);
@@ -28,7 +28,7 @@ test('all eight actual innovation workbooks load with keyword coverage',()=>{
 test('historical explanation notes match the actual workbook question identities',()=>{
  const questions=new Map();
  for(const lecture of LECTURES.filter(l=>l.id!==99)){
-  const workbook=XLSX.read(readFileSync(new URL('../../public/'+lecture.file,import.meta.url)),{type:'buffer'});
+  const workbook=XLSX.read(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)),{type:'buffer'});
   const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
   for(const q of parseExcelData(rows,lecture.id,lecture.name))questions.set(q.id,q);
  }
@@ -53,7 +53,7 @@ test('innovation JSON preserves the original workbook question identities and an
  const identity=q=>Object.fromEntries(fields.map(field=>[field,q[field]]));
  let total=0;
  for(const lecture of LECTURES){
-  const workbook=XLSX.read(readFileSync(new URL('../../public/'+lecture.file,import.meta.url)),{type:'buffer'});
+  const workbook=XLSX.read(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)),{type:'buffer'});
   const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
   const original=(lecture.id===99?parseOldFormatData:parseExcelData)(rows,lecture.id,lecture.name);
   const migrated=bank[lecture.id];

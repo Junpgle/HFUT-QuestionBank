@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.18.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ranking): 易错榜支持切换全站与个人本地易错统计 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/285
+### 问题修复
+* fix(quiz): 开练前合并习概同题与旧题进度并显示单题记录 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/287
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.17.0...v6.18.0
+
 ## 6.17.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

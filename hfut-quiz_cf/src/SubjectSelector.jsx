@@ -544,7 +544,7 @@ export const SubjectSelector = ({
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"/>
                                                         <span>刷题</span>
-                                                        <span className="font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+                                                        <span translate="no" className="notranslate font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                                                             {subject.totalCount > 0
                                                                 ? `${subject.brushedCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%`
                                                                 : `已刷 ${subject.brushedCount || 0} 题`}
@@ -553,7 +553,7 @@ export const SubjectSelector = ({
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"/>
                                                         <span>掌握</span>
-                                                        <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                                        <span translate="no" className="notranslate font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                                                             {subject.totalCount > 0
                                                                 ? `${subject.masteredCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%`
                                                                 : `已掌握 ${subject.masteredCount || 0} 题`}

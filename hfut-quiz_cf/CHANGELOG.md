@@ -1,5 +1,39 @@
 # Changelog
 
+## 6.18.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ranking): 易错榜支持切换全站与个人本地易错统计 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/285
+### 问题修复
+* fix(quiz): 开练前合并习概同题与旧题进度并显示单题记录 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/287
+
+<!-- qbank-direct-commits:6.18.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(compare): 支持题目对比文本差异高亮并优化对比弹窗与内嵌搜索 ([93f71d8](https://github.com/Junpgle/HFUT-QuestionBank/commit/93f71d88b9ca62771d9750465d4087b34dd71c87)) — Junpgle
+* feat(ui): 统一页面、弹窗与抽屉的共享元素视图过渡动画 ([17c29d7](https://github.com/Junpgle/HFUT-QuestionBank/commit/17c29d70f16d683eb7ebdfa8e3dc59d8d98e12f0)) — Junpgle
+* feat(private-banks): 新增私有题库加密勘误反馈与创建者收件箱 ([23b26f4](https://github.com/Junpgle/HFUT-QuestionBank/commit/23b26f45fb4ce4d412ab1dd53d0777d83312ed06)) — Junpgle
+
+#### 问题修复
+
+* fix(private-bank): 延长私有题库会话超时并明确超时错误提示 ([30d001c](https://github.com/Junpgle/HFUT-QuestionBank/commit/30d001c695335cff90f69f5b2f30e35f8c94af90)) — Junpgle
+* fix(quiz): 续学继承答题卡累计用时并优化看答案与静置暂停逻辑 ([ddb93a4](https://github.com/Junpgle/HFUT-QuestionBank/commit/ddb93a45efb33b6cb7fc683cd1abb8610b050bcd)) — Junpgle
+* fix(ui): 修复顶栏毛玻璃模糊效果延迟出现的问题 ([8a62514](https://github.com/Junpgle/HFUT-QuestionBank/commit/8a625145b254d0c2cd86ff8fb466d935cbde3168)) — Junpgle
+* fix(learning): 补传智能学习题卡 trialMode 参数并同步顶栏隐藏测试断言 ([c660e70](https://github.com/Junpgle/HFUT-QuestionBank/commit/c660e700e32e91d3fd8d2323131a50d308431f21)) — Junpgle
+* fix(correction): 恢复公开题库勘误理由输入框占位提示文案 ([44af1d4](https://github.com/Junpgle/HFUT-QuestionBank/commit/44af1d4c56cf297086ff7c085542010e80e4227c)) — Junpgle
+
+#### 功能优化
+
+* refactor(ui): 优化移动端答题工具栏、题型徽章与速览导航栏布局 ([cf4306e](https://github.com/Junpgle/HFUT-QuestionBank/commit/cf4306e011f26c3dd767c14e24db9b984f5eaa78)) — Junpgle
+<!-- qbank-direct-commits:6.18.0:end -->
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.17.0...v6.18.0
+
 ## 6.17.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -1,5 +1,35 @@
 # Changelog
 
+## 6.17.0 (2026-12-18)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+<!-- qbank-direct-commits:6.17.0:start -->
+### 直接提交
+
+#### 新功能
+
+* feat(private-banks): 私有题库更新迁移支持忽略“的”字差异 ([bb5f7c2](https://github.com/Junpgle/HFUT-QuestionBank/commit/bb5f7c26f9e051dd3bc5ac47bcd9a970a460b3ac)) — Junpgle
+* feat(private-banks): 升级更新预检弹窗明细、人工对照迁移与管理弹窗拆分 ([ecc4109](https://github.com/Junpgle/HFUT-QuestionBank/commit/ecc4109603aedc32040b9d674bd7935ed9f31301)) — Junpgle
+* feat(private-banks): 自动检测私有题库 AI 解析并在广场展示标签 ([a9fd801](https://github.com/Junpgle/HFUT-QuestionBank/commit/a9fd8016b668aaec8de5e3841cc11b589871a03f)) — Junpgle
+* feat(quiz): 答题卡侧栏新增本次用时与准确率统计并优化滚动恢复 ([22af886](https://github.com/Junpgle/HFUT-QuestionBank/commit/22af8866960618a20d8df4dae978707c4f192d0c)) — Junpgle
+
+#### 问题修复
+
+* fix(ui): 防止浏览器翻译插件误翻首页题库进度数字 ([a2bb479](https://github.com/Junpgle/HFUT-QuestionBank/commit/a2bb47952c0521748649d19ffdca141845fe97ce)) — Junpgle
+* fix(ui): 修复题库广场懒加载导致首次共享容器转场丢失 ([feb72ff](https://github.com/Junpgle/HFUT-QuestionBank/commit/feb72ff0876b21676f036dacc8b4d78b45f96f46)) — Junpgle
+
+#### 性能优化
+
+* perf(ui): 优化前端组件懒加载与 PWA 预缓存策略 ([308b6cb](https://github.com/Junpgle/HFUT-QuestionBank/commit/308b6cbc8658664514a65e05834803aabe163519)) — Junpgle
+
+#### 工程与维护
+
+* chore(banks): 清理 public 目录下冗余的旧版 Excel 题库文件 ([bffbdac](https://github.com/Junpgle/HFUT-QuestionBank/commit/bffbdac9c4fd64357bd48b3377773fdb1167df4e)) — Junpgle
+<!-- qbank-direct-commits:6.17.0:end -->
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.16.1...v6.17.0
+
 ## 6.16.1 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

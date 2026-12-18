@@ -86,3 +86,9 @@ test('私有练习续学持久化并恢复累计作答时长 elapsedMs',()=>{
  },subject,2);
  assert.equal(clamped.elapsedMs,0);
 });
+
+test('私有题库背题续练保留历史错题筛选',()=>{
+ const session=sanitizePrivatePractice({...raw,mode:'memorize',quizConfig:{filter:'historicalWrong'}},subject,2);
+ assert.equal(session.mode,'memorize');
+ assert.equal(session.quizConfig.filter,'historicalWrong');
+});

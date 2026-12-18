@@ -3267,9 +3267,13 @@ function App({active=true}) {
             if(request!==quizRequest.current)return;
             if(done.incomplete&&!window.confirm('暂时无法核对习概两库进度，可能遇到已做题。继续使用本机记录开练吗？'))return;
         }
+        // 两种错题范围沿用相同的抽题逻辑，保留原始筛选值供续练使用。
+        const isHistory = quizConfig.filter === 'historicalWrong';
+        const filter = isHistory ? 'wrong' : quizConfig.filter;
+        const practiceWrongIds = isHistory ? historicalWrongIds : effectiveWrongIds;
         if(activePrivateBankProvider){
             try{
-                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,type:selectedTypes,mode},brushedIds:[...done.brushedIds],memorizedIds:[...done.memorizedIds],wrongIds:[...effectiveWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
+                const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,filter,type:selectedTypes,mode},brushedIds:[...done.brushedIds],memorizedIds:[...done.memorizedIds],wrongIds:[...practiceWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
                 if(request!==quizRequest.current)return;
                 if(!selected.length){alert('该条件下没有可用题目');return;}
                 setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(selected);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode(mode, mode);
@@ -3278,11 +3282,11 @@ function App({active=true}) {
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
         sourcePool=sourcePool.filter(q=>selectedTypes.includes(q.type));
-        if(quizConfig.filter==='new'){const doneIds=mode==='memorize'?done.memorizedIds:done.brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
-        else if(quizConfig.filter==='wrong')sourcePool=sourcePool.filter(q=>effectiveWrongIds.has(q.id));
-        else if(quizConfig.filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
-        else if(quizConfig.filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
-        else if(quizConfig.filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
+        if(filter==='new'){const doneIds=mode==='memorize'?done.memorizedIds:done.brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
+        else if(filter==='wrong')sourcePool=sourcePool.filter(q=>practiceWrongIds.has(q.id));
+        else if(filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
+        else if(filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
+        else if(filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());
         const limit=quizConfig.count==='all'?shuffled.length:Math.min(shuffled.length,Math.max(1,Math.floor(requestedCount)));
@@ -4920,7 +4924,13 @@ function App({active=true}) {
         : selectedQuizTypes.length
             ? QUIZ_QUESTION_TYPES.filter(item=>selectedQuizTypes.includes(item.value)).map(item=>item.label).join('、')
             : '未选题型';
-    const mobileQuizFilterLabel = ({all:'随机',new:'未做',unmastered:'未掌握',mastered:'已掌握',wrong:'错题',favorite:'收藏'})[quizConfig.filter] || '随机';
+    const quizFilterOptions = [
+        {value:'all',label:'随机'}, {value:'new',label:'未做'},
+        {value:'unmastered',label:'未掌握'}, {value:'mastered',label:'已掌握'},
+        {value:'wrong',label:'错题'}, {value:'historicalWrong',label:'历史错题'},
+        {value:'favorite',label:'收藏'},
+    ].map((option,index)=>({...option,className:index<4?'max-md:basis-1/4 !px-1':'!px-1'}));
+    const mobileQuizFilterLabel = quizFilterOptions.find(option=>option.value===quizConfig.filter)?.label ?? '随机';
     const renderDashboard = () => (
         <div className="flex flex-1 flex-col">
             <PageNav
@@ -5093,9 +5103,7 @@ function App({active=true}) {
                                 </div>
                                 <div className="md:col-span-2">
                                     <div className={FIELD_LABEL}>模式</div>
-                                    <Segmented wrapOnMobile label="模式" value={quizConfig.filter} onChange={filter => setQuizConfig({...quizConfig, filter})} options={[
-                                        {v:'all',l:'随机'},{v:'new',l:'未做'},{v:'unmastered',l:'未掌握'},{v:'mastered',l:'已掌握'},{v:'wrong',l:'错题'},{v:'favorite',l:'收藏'},
-                                    ].map(m => ({value:m.v, label:m.l}))}/>
+                                    <Segmented wrapOnMobile label="模式" value={quizConfig.filter} onChange={filter => setQuizConfig({...quizConfig, filter})} options={quizFilterOptions}/>
                                 </div>
                                 <div className="md:col-span-2">
                                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -5197,9 +5205,7 @@ function App({active=true}) {
                                             </div>
                                             <div>
                                                 <div className={FIELD_LABEL}>练习模式</div>
-                                                <Segmented wrapOnMobile label="练习模式" value={mobileDraftQuizConfig?.filter ?? quizConfig.filter} onChange={filter => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),filter}))} options={[
-                                                    {value:'all',label:'随机'},{value:'new',label:'未做'},{value:'unmastered',label:'未掌握'},{value:'mastered',label:'已掌握'},{value:'wrong',label:'错题'},{value:'favorite',label:'收藏'},
-                                                ]}/>
+                                                <Segmented wrapOnMobile label="练习模式" value={mobileDraftQuizConfig?.filter ?? quizConfig.filter} onChange={filter => setMobileDraftQuizConfig(previous => ({...(previous || quizConfig),filter}))} options={quizFilterOptions}/>
                                             </div>
                                             <details className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-950/45">
                                                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100">

@@ -29,7 +29,7 @@ export function sanitizePrivatePractice(raw,subjectId,version){
     customCount,
     // 空数组表示用户明确取消了全部题型；旧版缺省或 'all' 已在上方转换为完整题型列表。
     type:selectedTypes,
-    filter:['all','new','wrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'
+    filter:['all','new','wrong','historicalWrong','favorite','unmastered','mastered'].includes(config.filter)?config.filter:'all'
   };
   return {subjectId,version:Number(version),bankVersion,mode:raw.mode,questions:ids.map(id=>({id})),currentIndex:raw.currentIndex,quizConfig,answerResults,selectedByQuestion,fillInputsByQuestion:{},elapsedMs:normalizeQuizElapsedMs(raw.elapsedMs),updatedAt:Number(raw.updatedAt)||Date.now()};
 }

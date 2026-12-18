@@ -1,4 +1,4 @@
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
 import { api } from '../../api.js';
 import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
@@ -12,7 +12,9 @@ import { StandaloneNavActions } from './StandaloneNavActions.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
-import { DonationContext, DonationModal } from '../DonationModal.jsx';
+import { DonationContext } from '../DonationContext.js';
+
+const DonationModal = lazy(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
 
 // 页面只声明自己的导航配置；只有根布局创建真正的导航栏。
 function createPageChromeStore() {
@@ -214,7 +216,7 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
             <Outlet />
             <GlobalFooter onOpenDonation={openDonation} />
           </div>
-          <DonationModal open={donationOpen} onClose={closeDonation} />
+          {donationOpen && <Suspense fallback={null}><DonationModal open={donationOpen} onClose={closeDonation} /></Suspense>}
         </DonationContext.Provider>
       </PageChromeContext.Provider>
     </StandaloneNavActions>

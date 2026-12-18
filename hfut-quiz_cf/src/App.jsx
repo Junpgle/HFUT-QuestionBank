@@ -3,7 +3,6 @@ import {writeJournalWithRecovery} from './utils/journalRecovery.js';
 import {scheduleSessionSave} from './utils/sessionAutoSave.js';
 import {readPrivatePractice,writePrivatePractice,clearPrivatePractice,restorePrivatePractice} from './utils/privatePracticeSession.js';
 import {filterTrialProgress,readPrivateBankTrialProgress,writePrivateBankTrialProgress,emptyPrivateBankTrialProgress,mergeBoundTrialProgress} from './utils/privateBankTrialProgress.js';
-import {makeBackup,parseBackup} from './learning/backup.js';
 import {loadBankSupplements,completeSupplements,stripSupplementRows} from './utils/bankSupplements.js';
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
@@ -12,7 +11,7 @@ import {clearPrivateBankOfflineRecord} from './utils/privateBankOfflineStorage.j
 import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
-import {lazy, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
+import {lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
 import {loadSiteMetrics,readSiteMetricsCache} from './utils/siteMetrics';
@@ -25,53 +24,30 @@ import {
     Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw, Trophy
 } from 'lucide-react';
 import {validateContent} from './contentFilter.js';
-import {
-    parseEnglishCultureJson,
-    parseMaogaiJson,
-    parseHgdmyMaogaiJson,
-    parseExcelData,
-    parseOldFormatData
-} from './maogaiParser';
-import {Markdown} from './components/Markdown';
+import {RouteLoading} from './components/RouteFallbacks';
 import {LoadingProgress} from './components/LoadingProgress.jsx';
-import {LoginScreen} from './components/LoginScreen';
-import {QuestionDetailModal} from './components/QuestionDetailModal';
-import {RankingPage} from './components/RankingPage';
-import {SubjectSelector} from './SubjectSelector';
 import {useQuestionScrollReset} from './utils/studyMotion';
-import {StudyCompletion} from './components/StudyCompletion';
-import {ResetConfirmModal} from './components/ResetConfirmModal';
-import {UpdateNoticeModal} from './components/UpdateNoticeModal';
+import {SubjectSelector} from './SubjectSelector';
 import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
 import {NavDataMenu} from './components/layout/NavBar.jsx';
 import {PageNav} from './components/layout/AppLayout.jsx';
-import {BankSquare} from './components/BankSquare.jsx';
 import {Link, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {isMyBank, readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
 import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
-import {DashboardSearchPanel} from './components/DashboardSearchPanel';
-import {QuestionCompare} from './components/QuestionCompare';
 import {searchQuestionBank,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
 import {AnnouncementBanner} from './components/AnnouncementBanner.jsx';
 import {CloudSyncNotice} from './components/CloudSyncNotice';
-import {QuizSidebar} from './components/QuizSidebar';
-import {QuizNavControls} from './components/QuizNavControls';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
-import {QuizQuestionPanel} from './components/QuizQuestionPanel';
-import {PrivateBankTrial} from './components/PrivateBankTrial.jsx';
 import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents,syncMatchedLearningEvents} from './learning/store';
 import {canSyncMatchedProgress,subjectAttemptHistory,mergeMatchedQuestionProgress,buildMatchedQuestionProgressPairs,sameProgressSet,sameProgressRecord} from './utils/crossBankProgress.js';
 import {clearPrivateSubjectSession,writeDraft,writeExclusions} from './learning/session.js';
 import {useStudyTimeTracker,useStudyTimeSync} from './utils/studyTime';
-import {QuizDiscussionPanel} from './components/QuizDiscussionPanel';
-import {withInnovationReview} from './utils/innovationReview.js';
-import {isInnovationBank, loadInnovationBank} from './utils/innovationBank.js';
 import {AutoMasterNoticeToast} from './components/AutoMasterNoticeToast';
 import {FeatureGuide,useFeatureGuide} from './components/FeatureGuide.jsx';
 import {
@@ -206,6 +182,21 @@ const toggleQuizQuestionType = (value, currentValue) => {
 const SmartLearning = lazy(() => import('./components/SmartLearning.jsx'));
 const QuestionBankBrowse = lazy(() => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse})));
 const PrivateQuestionBankBrowse = lazy(() => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse})));
+const BankSquare = lazy(() => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare})));
+const DashboardSearchPanel = lazy(() => import('./components/DashboardSearchPanel').then(m => ({default:m.DashboardSearchPanel})));
+const ResetConfirmModal = lazy(() => import('./components/ResetConfirmModal').then(m => ({default:m.ResetConfirmModal})));
+const QuizSidebar = lazy(() => import('./components/QuizSidebar').then(m => ({default:m.QuizSidebar})));
+const QuizQuestionPanel = lazy(() => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel})));
+const QuestionCompare = lazy(() => import('./components/QuestionCompare').then(m => ({default:m.QuestionCompare})));
+const QuizNavControls = lazy(() => import('./components/QuizNavControls').then(m => ({default:m.QuizNavControls})));
+const QuizDiscussionPanel = lazy(() => import('./components/QuizDiscussionPanel').then(m => ({default:m.QuizDiscussionPanel})));
+const LoginScreen = lazy(() => import('./components/LoginScreen').then(m => ({default:m.LoginScreen})));
+const QuestionDetailModal = lazy(() => import('./components/QuestionDetailModal').then(m => ({default:m.QuestionDetailModal})));
+const RankingPage = lazy(() => import('./components/RankingPage').then(m => ({default:m.RankingPage})));
+const PrivateBankTrial = lazy(() => import('./components/PrivateBankTrial.jsx').then(m => ({default:m.PrivateBankTrial})));
+const StudyCompletion = lazy(() => import('./components/StudyCompletion').then(m => ({default:m.StudyCompletion})));
+const UpdateNoticeModal = lazy(() => import('./components/UpdateNoticeModal').then(m => ({default:m.UpdateNoticeModal})));
+const Markdown = lazy(() => import('./components/Markdown').then(m => ({default:m.Markdown})));
 
 function App({active=true}) {
     const {pathname, state: locationState, key: locationKey} = useLocation();
@@ -1889,6 +1880,7 @@ function App({active=true}) {
                             const newKey = getBankCacheKey('innovation');
                             const existing = await safeGet(newKey);
                             if (!existing) {
+                                const {withInnovationReview} = await import('./utils/innovationReview.js');
                                 await safeSet(newKey, Object.fromEntries(Object.entries(val).map(([id,items])=>[id,Array.isArray(items)?items.map(withInnovationReview):items])));
                                 await safeSet(getBankCacheVersionKey('innovation'), 0);
                             }
@@ -2095,6 +2087,8 @@ function App({active=true}) {
                 }
                 if (subject.id === 'innovation') {
                     try {
+                        const {isInnovationBank, loadInnovationBank} = await import('./utils/innovationBank.js');
+                        if (cancelled) return;
                         const hasCurrentCache=Number(cachedVer)===BANK_CACHE_VERSION&&isInnovationBank(stripSupplementRows(cachedBank))&&completeSupplements(cachedBank,subject);
                         let parsed=cachedBank;
                         if(!hasCurrentCache){
@@ -2169,6 +2163,8 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/maogai_full.json?revision='+BANK_CACHE_VERSION,'毛概题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
+                        const {parseMaogaiJson}=await import('./maogaiParser');
+                        if (cancelled) return;
                         const parsed=await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
@@ -2196,6 +2192,8 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/hgdmy-maogai.json?revision='+BANK_CACHE_VERSION,'马院毛概题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
+                        const {parseHgdmyMaogaiJson}=await import('./maogaiParser');
+                        if (cancelled) return;
                         const parsed=await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
@@ -2223,6 +2221,8 @@ function App({active=true}) {
                         const rawJson=await fetchBankJson('/english-culture.json?revision='+BANK_CACHE_VERSION,'英语国家社会与文化题库');
                         if (cancelled) return;
                         setBankStep(72,'正在整理题目与记忆关键词…');
+                        const {parseEnglishCultureJson}=await import('./maogaiParser');
+                        if (cancelled) return;
                         const parsed=await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION,'no-cache',downloads.signal);
                         if (cancelled) return;
                         if (Object.keys(parsed).length > 0) {
@@ -2283,6 +2283,8 @@ function App({active=true}) {
                         const data = await fetchLectureArrayBuffer(lecture);
                         if (cancelled) return;
                         const rawData = await safeParseXLSX(data);
+                        if (cancelled) return;
+                        const {parseOldFormatData, parseExcelData} = await import('./maogaiParser');
                         if (cancelled) return;
                         let parsed = [];
                         if (lecture.id === 99) {
@@ -2393,6 +2395,8 @@ function App({active=true}) {
         const isStale=()=>selectedSubjectRef.current!==requestedSubjectId;
         if (subject.id === 'innovation') {
             try {
+                const {loadInnovationBank} = await import('./utils/innovationBank.js');
+                if(isStale())return;
                 const parsed = await loadBankSupplements(await loadInnovationBank({cache:'reload'}),subject,BANK_CACHE_VERSION,'reload');
                 if(isStale())return;
                 setAllQuestionBank(parsed);
@@ -2435,6 +2439,8 @@ function App({active=true}) {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
                 if(isStale())return;
+                const {parseMaogaiJson}=await import('./maogaiParser');
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                 if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
@@ -2465,6 +2471,8 @@ function App({active=true}) {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
                 if(isStale())return;
+                const {parseHgdmyMaogaiJson}=await import('./maogaiParser');
+                if(isStale())return;
                 const parsed = await loadBankSupplements(parseHgdmyMaogaiJson(rawJson),subject,BANK_CACHE_VERSION);
                 if(isStale())return;
                 if (Object.keys(parsed).length > 0) {
@@ -2494,6 +2502,8 @@ function App({active=true}) {
                 if(isStale())return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawJson = await res.json();
+                if(isStale())return;
+                const {parseEnglishCultureJson}=await import('./maogaiParser');
                 if(isStale())return;
                 const parsed = await loadBankSupplements(parseEnglishCultureJson(rawJson),subject,BANK_CACHE_VERSION);
                 if(isStale())return;
@@ -2557,6 +2567,8 @@ function App({active=true}) {
                 const data = await fetchLectureArrayBuffer(lecture);
                 if(isStale())return;
                 const rawData = await safeParseXLSX(data);
+                if(isStale())return;
+                const {parseOldFormatData, parseExcelData} = await import('./maogaiParser');
                 if(isStale())return;
                 let parsed = [];
                 if (lecture.id === 99) {
@@ -3158,6 +3170,8 @@ function App({active=true}) {
                 // Only load events belonging to the original verified snapshot.
                 const [guest,own]=trialSubject?.startsWith('custom_trial_'+provider.bankId+'_')?await Promise.all([loadLearning(null,trialSubject),loadLearning(currentUser,trialSubject)]):[{events:[]},{events:[]}];
                 const trialEvents=unionEvents(guest.events,own.events).filter(e=>e.kind==='plan'||matchedSet.has(e.questionId));
+                const {makeBackup,parseBackup}=await import('./learning/backup.js');
+                if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
                 const validated=parseBackup(JSON.stringify(makeBackup(pending.subjectId,trialEvents)),pending.subjectId,matched);
                 if(cancelled||selectedSubjectRef.current!==pending.subjectId)return;
                 await updateLearning(currentUser,pending.subjectId,old=>{
@@ -3975,7 +3989,7 @@ function App({active=true}) {
                                 </div>
                             ) : (
                                 <>
-                                    <Markdown content={exp.content}/>
+                                    <Suspense fallback={null}><Markdown content={exp.content}/></Suspense>
                                     <div className="flex items-center gap-3 text-xs">
                                         {isOwner ? (
                                             <div className="text-amber-600 flex items-center gap-1">
@@ -4537,15 +4551,17 @@ function App({active=true}) {
         cloudSync: Boolean(currentUser?.privacy?.cloudSync),
     }} />;
     const renderBankSquare = (visible) => (
-        <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={squareSubjects}
-                choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
-                onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}
-                onTrialStart={startPrivateBankTrial}
-                onTrialResume={resumeTrialAfterUnlock}
-                currentUser={currentUser} customSubjects={customSubjects}
-                initialContribution={routeParams.get('subject') || ''} extensionContribution={routeParams.get('contribute') === 'extension'}>
-            {visible && renderSubjectSelectionModal()}
-        </BankSquare>
+        <Suspense fallback={<RouteLoading />}>
+            <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={squareSubjects}
+                    choices={bankChoices} isGuest={!currentUser} onChange={changeBank}
+                    onRequireLogin={() => setShowLoginScreen(true)} onUnlockPrivateBank={addPrivateSubject}
+                    onTrialStart={startPrivateBankTrial}
+                    onTrialResume={resumeTrialAfterUnlock}
+                    currentUser={currentUser} customSubjects={customSubjects}
+                    initialContribution={routeParams.get('subject') || ''} extensionContribution={routeParams.get('contribute') === 'extension'}>
+                {visible && renderSubjectSelectionModal()}
+            </BankSquare>
+        </Suspense>
     );
     const renderSubjectSelector = () => (
         <>
@@ -4690,54 +4706,62 @@ function App({active=true}) {
             }
             searchPanel={
                 <>
-                    <DashboardSearchPanel
-                        open={isSearchOpen}
-                        searchKeyword={searchKeyword}
-                        setSearchKeyword={setSearchKeyword}
-                        searchFilters={searchFilters}
-                        setSearchFilters={setSearchFilters}
-                        chapterOptions={currentChapterOptions}
-                        performSearch={performSearch}
-                        searchResults={searchResults}
-                        showSearchResults={showSearchResults}
-                        setSearchResults={setSearchResults}
-                        setShowSearchResults={setShowSearchResults}
-                        openSearchQuestion={openSearchQuestion}
-                        setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={effectiveFavoriteIds}
-                        privateBankProvider={activePrivateBankProvider}
-                        mobileOnly
-                    />
-                    <DashboardSearchPanel
-                        open={isSearchOpen}
-                        searchSectionRef={searchSectionRef}
-                        searchKeyword={searchKeyword}
-                        setSearchKeyword={setSearchKeyword}
-                        searchFilters={searchFilters}
-                        setSearchFilters={setSearchFilters}
-                        chapterOptions={currentChapterOptions}
-                        performSearch={performSearch}
-                        searchResults={searchResults}
-                        showSearchResults={showSearchResults}
-                        setSearchResults={setSearchResults}
-                        setShowSearchResults={setShowSearchResults}
-                        openSearchQuestion={openSearchQuestion}
-                        setIsSearchOpen={setIsSearchOpen}
-                        favoriteIds={effectiveFavoriteIds}
-                        privateBankProvider={activePrivateBankProvider}
-                        desktopOnly
-                    />
+                    {isSearchOpen && (
+                        <Suspense fallback={null}>
+                            <DashboardSearchPanel
+                                open={isSearchOpen}
+                                searchKeyword={searchKeyword}
+                                setSearchKeyword={setSearchKeyword}
+                                searchFilters={searchFilters}
+                                setSearchFilters={setSearchFilters}
+                                chapterOptions={currentChapterOptions}
+                                performSearch={performSearch}
+                                searchResults={searchResults}
+                                showSearchResults={showSearchResults}
+                                setSearchResults={setSearchResults}
+                                setShowSearchResults={setShowSearchResults}
+                                openSearchQuestion={openSearchQuestion}
+                                setIsSearchOpen={setIsSearchOpen}
+                                favoriteIds={effectiveFavoriteIds}
+                                privateBankProvider={activePrivateBankProvider}
+                                mobileOnly
+                            />
+                            <DashboardSearchPanel
+                                open={isSearchOpen}
+                                searchSectionRef={searchSectionRef}
+                                searchKeyword={searchKeyword}
+                                setSearchKeyword={setSearchKeyword}
+                                searchFilters={searchFilters}
+                                setSearchFilters={setSearchFilters}
+                                chapterOptions={currentChapterOptions}
+                                performSearch={performSearch}
+                                searchResults={searchResults}
+                                showSearchResults={showSearchResults}
+                                setSearchResults={setSearchResults}
+                                setShowSearchResults={setShowSearchResults}
+                                openSearchQuestion={openSearchQuestion}
+                                setIsSearchOpen={setIsSearchOpen}
+                                favoriteIds={effectiveFavoriteIds}
+                                privateBankProvider={activePrivateBankProvider}
+                                desktopOnly
+                            />
+                        </Suspense>
+                    )}
                     {activeTrialSubject&&isSearchOpen&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={()=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters})}/>}
                 </>
             }
             resetModal={
-                <ResetConfirmModal
-                    open={showResetModal}
-                    currentUser={currentUser}
-                    trialMode={!!activeTrialSubject}
-                    onCancel={() => setShowResetModal(false)}
-                    onConfirm={performReset}
-                />
+                showResetModal ? (
+                    <Suspense fallback={null}>
+                        <ResetConfirmModal
+                            open={showResetModal}
+                            currentUser={currentUser}
+                            trialMode={!!activeTrialSubject}
+                            onCancel={() => setShowResetModal(false)}
+                            onConfirm={performReset}
+                        />
+                    </Suspense>
+                ) : null
             }
         >
             <DashboardMainContentShell>
@@ -5244,16 +5268,18 @@ function App({active=true}) {
                 <>
                     {cardNav}
                     <div data-wide-study="quiz" className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
-                        <QuizSidebar
-                            questions={questions}
-                            currentIndex={currentIndex}
-                            answerResults={answerResults}
-                            currentMode={currentMode}
-                            isQuiz={currentMode !== 'memorize'}
-                            onExit={exitToDashboard}
-                            onChangeQuestion={changeQuestion}
-                            hideTopControls
-                        />
+                        <Suspense fallback={null}>
+                            <QuizSidebar
+                                questions={questions}
+                                currentIndex={currentIndex}
+                                answerResults={answerResults}
+                                currentMode={currentMode}
+                                isQuiz={currentMode !== 'memorize'}
+                                onExit={exitToDashboard}
+                                onChangeQuestion={changeQuestion}
+                                hideTopControls
+                            />
+                        </Suspense>
                         <div className="flex-1 flex flex-col h-full min-h-0 relative">
                             <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                                 className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
@@ -5286,76 +5312,84 @@ function App({active=true}) {
             <>
                 {cardNav}
                 <div data-wide-study="quiz" className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
-                <QuizSidebar
-                    questions={questions}
-                    currentIndex={currentIndex}
-                    answerResults={answerResults}
-                    currentMode={currentMode}
-                    isQuiz={isQuiz}
-                    onExit={exitToDashboard}
-                    onChangeQuestion={changeQuestion}
-                    hideTopControls
-                />
+                <Suspense fallback={null}>
+                    <QuizSidebar
+                        questions={questions}
+                        currentIndex={currentIndex}
+                        answerResults={answerResults}
+                        currentMode={currentMode}
+                        isQuiz={isQuiz}
+                        onExit={exitToDashboard}
+                        onChangeQuestion={changeQuestion}
+                        hideTopControls
+                    />
+                </Suspense>
                 <div className="flex-1 flex flex-col h-full min-h-0 relative">
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                         className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             {activeTrialSubject&&<div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-                                <QuizQuestionPanel
-                                    currentQ={currentQ}
-                                    revisionNotice={hanziRevisionSeen(currentQ.id)?HANZI_CHANGE_BY_ID[currentQ.id]:null}
-                                    motionIndex={currentIndex}
-                                    onSwipeQuestion={direction=>{const target=currentIndex+direction;if(target>=0&&target<questions.length)changeQuestion(target);}}
-                                    isQuiz={isQuiz}
-                                    isAnswered={isAnswered}
-                                    selectedIndices={selectedIndices}
-                                    fillInputs={fillInputs}
-                                    isFavorited={effectiveFavoriteIds.has(currentQ.id)}
-                                    onToggleFavorite={() => toggleFavorite(currentQ.id)}
-                                    isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(currentQ.id)}
-                                    onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
-                                    correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
-                                    masterThreshold={masterThreshold}
-                                    onOptionClick={handleOptionClick}
-                                    onToggleAll={handleToggleAll}
-                                    onSubmit={submitAnswer}
-                                    onFillInputChange={(i, v) => setFillInputs(prev => {
-                                        const n = [...prev];
-                                        n[i] = v;
-                                        return n;
-                                    })}
-                                    onFillSubmit={submitFillAnswer}
-                                    headerAction={<QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={currentChapterOptions} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} />}
-                                />
-                                <QuizNavControls
-                                    currentIndex={currentIndex}
-                                    total={questions.length}
-                                    isQuiz={isQuiz}
-                                    onPrev={prevQuestion}
-                                    onNext={nextQuestion}
-                                    onMemorizeNext={handleMemorizeCheck}
-                                    questionType={currentQ.type}
-                                    isAnswered={isAnswered}
-                                    mobileFooter={quizMobileFooter}
-                                    optionCount={currentQ.options?.length||0}
-                                    selectedIndices={selectedIndices}
-                                    onOptionClick={handleOptionClick}
-                                    onToggleAll={handleToggleAll}
-                                    onSubmit={submitAnswer}
-                                />
+                                <Suspense fallback={<RouteLoading />}>
+                                    <QuizQuestionPanel
+                                        currentQ={currentQ}
+                                        revisionNotice={hanziRevisionSeen(currentQ.id)?HANZI_CHANGE_BY_ID[currentQ.id]:null}
+                                        motionIndex={currentIndex}
+                                        onSwipeQuestion={direction=>{const target=currentIndex+direction;if(target>=0&&target<questions.length)changeQuestion(target);}}
+                                        isQuiz={isQuiz}
+                                        isAnswered={isAnswered}
+                                        selectedIndices={selectedIndices}
+                                        fillInputs={fillInputs}
+                                        isFavorited={effectiveFavoriteIds.has(currentQ.id)}
+                                        onToggleFavorite={() => toggleFavorite(currentQ.id)}
+                                        isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(currentQ.id)}
+                                        onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
+                                        correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
+                                        masterThreshold={masterThreshold}
+                                        onOptionClick={handleOptionClick}
+                                        onToggleAll={handleToggleAll}
+                                        onSubmit={submitAnswer}
+                                        onFillInputChange={(i, v) => setFillInputs(prev => {
+                                            const n = [...prev];
+                                            n[i] = v;
+                                            return n;
+                                        })}
+                                        onFillSubmit={submitFillAnswer}
+                                        headerAction={<Suspense fallback={null}><QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={currentChapterOptions} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} /></Suspense>}
+                                    />
+                                </Suspense>
+                                <Suspense fallback={null}>
+                                    <QuizNavControls
+                                        currentIndex={currentIndex}
+                                        total={questions.length}
+                                        isQuiz={isQuiz}
+                                        onPrev={prevQuestion}
+                                        onNext={nextQuestion}
+                                        onMemorizeNext={handleMemorizeCheck}
+                                        questionType={currentQ.type}
+                                        isAnswered={isAnswered}
+                                        mobileFooter={quizMobileFooter}
+                                        optionCount={currentQ.options?.length||0}
+                                        selectedIndices={selectedIndices}
+                                        onOptionClick={handleOptionClick}
+                                        onToggleAll={handleToggleAll}
+                                        onSubmit={submitAnswer}
+                                    />
+                                </Suspense>
                             </div>
                             {showContent && (
                                 <div className="qbank-reveal"><div className="qbank-reveal-inner">
-                                <QuizDiscussionPanel
-                                    currentQ={currentQ}
-                                    customNotes={customNotes}
-                                    commentSectionRef={commentSectionRef}
-                                    newComment={newComment}
-                                    setNewComment={setNewComment}
-                                    submitLocalNote={submitLocalNote}
-                                    formatDate={formatDate}
-                                />
+                                <Suspense fallback={null}>
+                                    <QuizDiscussionPanel
+                                        currentQ={currentQ}
+                                        customNotes={customNotes}
+                                        commentSectionRef={commentSectionRef}
+                                        newComment={newComment}
+                                        setNewComment={setNewComment}
+                                        submitLocalNote={submitLocalNote}
+                                        formatDate={formatDate}
+                                    />
+                                </Suspense>
                                 </div></div>
                             )}
                         </div>
@@ -5368,58 +5402,62 @@ function App({active=true}) {
     };
     // --- 登录界面 (适配 Cloudflare API) ---
     const renderLoginScreen = () => (
-        <LoginScreen
-            brushedCount={[...effectiveBrushedIds].filter(activeHanziId).length}
-            username={username}
-            password={password}
-            authLoading={authLoading}
-            authError={authError}
-            onUsernameChange={setUsername}
-            onPasswordChange={setPassword}
-            onClose={() => setShowLoginScreen(false)}
-            onSubmit={async (e) => {
-                e.preventDefault();
-                setAuthLoading(true);
-                setAuthError(null);
-                try {
-                    const res = await api.loginWithProgress(username, password);
-                    if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
-                    lastHeartbeatAtRef.current = Date.now();
-                    // 登录成功不代表随附的进度完整。缺失时沿用本地日志，由常规同步恢复。
-                    loginProgressRef.current=res.privacy?.cloudSync&&hasCompleteProgress(res.initialProgress)
-                        ?{uid:res.user.id,progress:res.initialProgress}:null;
-                    if(activeTrialSubject){
-                        const merged=mergeBoundTrialProgress(trialProgress,readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id),trialProgress?.fingerprints||{});
-                        const saved=writePrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id,merged);
-                        setTrialProgress(saved);if(JSON.stringify(readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id))===JSON.stringify(saved))writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
-                        setShowTrialUnlock(true);
+        <Suspense fallback={<RouteLoading />}>
+            <LoginScreen
+                brushedCount={[...effectiveBrushedIds].filter(activeHanziId).length}
+                username={username}
+                password={password}
+                authLoading={authLoading}
+                authError={authError}
+                onUsernameChange={setUsername}
+                onPasswordChange={setPassword}
+                onClose={() => setShowLoginScreen(false)}
+                onSubmit={async (e) => {
+                    e.preventDefault();
+                    setAuthLoading(true);
+                    setAuthError(null);
+                    try {
+                        const res = await api.loginWithProgress(username, password);
+                        if(res.privacy&&!res.privacy.accepted){privacyRedirect();setAuthLoading(false);return;}
+                        lastHeartbeatAtRef.current = Date.now();
+                        // 登录成功不代表随附的进度完整。缺失时沿用本地日志，由常规同步恢复。
+                        loginProgressRef.current=res.privacy?.cloudSync&&hasCompleteProgress(res.initialProgress)
+                            ?{uid:res.user.id,progress:res.initialProgress}:null;
+                        if(activeTrialSubject){
+                            const merged=mergeBoundTrialProgress(trialProgress,readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id),trialProgress?.fingerprints||{});
+                            const saved=writePrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id,merged);
+                            setTrialProgress(saved);if(JSON.stringify(readPrivateBankTrialProgress(activeTrialSubject.bankId,res.user.id))===JSON.stringify(saved))writePrivateBankTrialProgress(activeTrialSubject.bankId,null,emptyPrivateBankTrialProgress());
+                            setShowTrialUnlock(true);
+                        }
+                        setCurrentUser(res.user);
+                        if (res.onlineCount !== undefined) {
+                            setOnlineCount(res.onlineCount);
+                        }
+                        if (res.appVersion) {
+                            applyRemoteVersion(res.appVersion);
+                        }
+                        setShowLoginScreen(false);
+                        setAuthLoading(false);
+                    } catch (err) {
+                        setAuthError(err.message || '登录失败');
+                        setAuthLoading(false);
                     }
-                    setCurrentUser(res.user);
-                    if (res.onlineCount !== undefined) {
-                        setOnlineCount(res.onlineCount);
-                    }
-                    if (res.appVersion) {
-                        applyRemoteVersion(res.appVersion);
-                    }
-                    setShowLoginScreen(false);
-                    setAuthLoading(false);
-                } catch (err) {
-                    setAuthError(err.message || '登录失败');
-                    setAuthLoading(false);
-                }
-            }}
-        />
+                }}
+            />
+        </Suspense>
     );
     // No public interaction prefetch after retirement.
     const renderQuestionDetailModal = () => (
-        <QuestionDetailModal
-            viewingRankQuestion={viewingRankQuestion}
-            onClose={() => setViewingRankQuestion(null)}
-            isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
-            onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-            isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
-            onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
-        />
+        <Suspense fallback={null}>
+            <QuestionDetailModal
+                viewingRankQuestion={viewingRankQuestion}
+                onClose={() => setViewingRankQuestion(null)}
+                isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
+                onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
+                isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
+                onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
+            />
+        </Suspense>
     );
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => {
@@ -5451,14 +5489,16 @@ function App({active=true}) {
                         </IconButton>
                     }
                 />
-                <RankingPage
-                    wrongQuestionRanking={rankingRows}
-                    onOpenQuestion={openRankingQuestion}
-                    loading={rankingLoading}
-                    error={rankingError}
-                    emptyMessage={isCombinedXigaiRanking?'暂时没有易错数据。付费题库与智慧马院免费版的统计会在这里统一展示。':isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
-                    privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}
-                />
+                <Suspense fallback={<RouteLoading />}>
+                    <RankingPage
+                        wrongQuestionRanking={rankingRows}
+                        onOpenQuestion={openRankingQuestion}
+                        loading={rankingLoading}
+                        error={rankingError}
+                        emptyMessage={isCombinedXigaiRanking?'暂时没有易错数据。付费题库与智慧马院免费版的统计会在这里统一展示。':isPrivateRanking?'暂时没有内部易错数据。授权用户开启匿名统计后，答题记录会汇总到这里。':'暂时没有全站易错数据。'}
+                        privateBankProvider={isPrivateRanking?activePrivateBankProvider:null}
+                    />
+                </Suspense>
             </div>
         );
     };
@@ -5587,7 +5627,7 @@ function App({active=true}) {
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}
             {renderSubjectSelectionModal()}
-            {activeTrialSubject&&showTrialUnlock&&<PrivateBankTrial
+            {activeTrialSubject&&showTrialUnlock&&<Suspense fallback={null}><PrivateBankTrial
                 key={'unlock-'+activeTrialSubject.bankId}
                 bank={{...activeTrialSubject,id:'private-'+activeTrialSubject.bankId,privateBank:true,questionCount:activeTrialSubject.fullQuestionCount,trialEnabled:true,trialCount:activeTrialSubject.trialCount}}
                 currentUser={currentUser}
@@ -5598,7 +5638,7 @@ function App({active=true}) {
                 initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
                 initialProgress={trialProgress}
                 initialContext={trialUnlockContext}
-            />}
+            /></Suspense>}
             <AutoMasterNoticeToast
                 notice={autoMasterNotice}
                 onDismiss={() => setAutoMasterNotice(null)}
@@ -5652,8 +5692,8 @@ function App({active=true}) {
         {active && !currentUser && showLoginScreen ? renderLoginScreen() : home}
         {visitedSquare && renderBankSquare(inSquare && !(!currentUser && showLoginScreen))}
         <input ref={importInputRef} type="file" accept=".json,application/json" hidden onChange={handleImportProgress} />
-        {active&&studyCompletion&&<StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/>}
-        <UpdateNoticeModal
+        {active&&studyCompletion&&<Suspense fallback={null}><StudyCompletion summary={studyCompletion} onClose={()=>setStudyCompletion(null)}/></Suspense>}
+        {showUpdateModal && <Suspense fallback={null}><UpdateNoticeModal
             open={showUpdateModal}
             currentVersion={CURRENT_APP_VERSION}
             remoteVersionInfo={remoteVersionInfo}
@@ -5662,7 +5702,7 @@ function App({active=true}) {
                 dismissedUpdateVersionRef.current = remoteVersionInfo.version;
                 setUpdatePending(false);
             }}
-        />
+        /></Suspense>}
         <PrivateBankInvitePrompt
             currentUser={currentUser}
             loginOpen={!currentUser&&showLoginScreen}

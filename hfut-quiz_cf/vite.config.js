@@ -87,13 +87,36 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['**/recovery.html', '**/safe.html', '**/recovery-assets/**'],
+        globIgnores: [
+          '**/recovery.html',
+          '**/safe.html',
+          '**/recovery-assets/**',
+          '**/assets/xlsx-*.js',
+          '**/assets/mammoth.browser-*.js',
+          '**/assets/jszip*.js',
+          '**/assets/ReleaseNotes-*.js',
+          '**/assets/enZhDict-*.js',
+        ],
         // Qbank uses HashRouter: every normal app navigation is served from the precached shell.
         // Explicitly map both / and /index.html so a transient origin failure cannot strand root navigation.
         navigateFallback: 'index.html',
         navigateFallbackAllowlist: [/^\/(?:index\.html)?(?:\?.*)?$/],
         navigateFallbackDenylist: [/^\/api\//, /\/(?:recovery|safe)(?:\.html)?(?:\?|$)/, /[?&]__qbank_refresh=/],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lazy-assets-cache',
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/raw\.githubusercontent\.com\/.*/i,
             handler: 'CacheFirst',

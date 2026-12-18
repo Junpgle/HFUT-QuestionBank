@@ -1,12 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Coffee, Heart, QrCode, X } from 'lucide-react';
+import { DonationContext, useDonation } from './DonationContext.js';
 
-// 通过根布局统一管理弹窗，页脚和「关于 Qbank」页面共用同一个入口。
-export const DonationContext = createContext(() => {});
-
-export function useDonation() {
-  return useContext(DonationContext);
-}
+export { DonationContext, useDonation };
 
 // 收款码由维护者提供后放入 public/donation/，未配置时不会展示伪造或示例二维码。
 const DONATION_QR_CODES = {

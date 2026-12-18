@@ -110,7 +110,7 @@ test('Smart Academy banks preserve source IDs, chapters, question types and answ
 test('academy Maogai corrections preserve IDs and restore fill semantics',()=>{
  const source=read('hgdmy-maogai.json');
  const qs=parseHgdmyMaogaiJson(source)['1'];
- const fills={92:'毛泽东',93:'思想',94:'自我批评',95:'实事求是',96:'毛泽东',97:'毛泽东',98:'辩证唯物主义',176:'斗争',273:'手工业',274:'列宁',275:'毛泽东',276:'毛泽东',393:'时代化',394:'和平',395:'强',396:'江泽民',397:'邓小平',398:'邓小平',455:'邓小平',512:'江泽民',513:'先进生产力',571:'和谐'};
+ const fills={92:'毛泽东',93:'思想',94:'自我批评',95:'实事求是',96:'毛泽东',97:'毛泽东',98:'辩证唯物主义;唯物辩证法',176:'斗争',273:'手工业',274:'列宁',275:'毛泽东',276:'毛泽东',393:'时代化',394:'和平',395:'强',396:'江泽民',397:'邓小平',398:'邓小平',455:'邓小平',512:'江泽民',513:'先进生产力',571:'和谐'};
  assert.equal(qs.length,1059);
  for(const [id,answer] of Object.entries(fills)){
    const q=qs[Number(id)-1];assert.equal(q.id,'HGD-MG-'+id);assert.equal(q.type,'fill');assert.deepEqual(q.options,[answer]);assert.deepEqual(q.rawAnswer,[0]);

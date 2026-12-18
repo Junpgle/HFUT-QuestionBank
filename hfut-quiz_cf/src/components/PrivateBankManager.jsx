@@ -365,10 +365,10 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     <div className="min-w-0 flex-1 space-y-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <strong className="text-slate-800 dark:text-slate-100">{invite.type==='dynamic'?'动态单次码':'静态共享码'}</strong>
-        <span className={'rounded px-1.5 py-0.5 text-[10px] font-semibold '+(invite.status==='active'?'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{inviteStatusLabel[invite.status]}</span>
+        <span className={'rounded px-1.5 py-0.5 text-[0.625rem] font-semibold '+(invite.status==='active'?'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300':'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>{inviteStatusLabel[invite.status]}</span>
         <span className="tabular-nums text-slate-600 dark:text-slate-300">已兑 {invite.usedCount??0}/{invite.maxUses??'不限'}{invite.status==='active'&&invite.maxUses!=null?' · 剩 '+Math.max(0,Number(invite.maxUses)-Number(invite.usedCount||0)):''}</span>
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] leading-5 text-slate-500 dark:text-slate-400"><span>创建：{formatInviteTimestamp(invite.createdAt)}</span><span>有效期：{dateText(invite.expiresAt)}</span>{invite.revokedAt&&<span>撤销：{formatInviteTimestamp(invite.revokedAt)}</span>}</div>
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[0.6875rem] leading-5 text-slate-500 dark:text-slate-400"><span>创建：{formatInviteTimestamp(invite.createdAt)}</span><span>有效期：{dateText(invite.expiresAt)}</span>{invite.revokedAt&&<span>撤销：{formatInviteTimestamp(invite.revokedAt)}</span>}</div>
     </div>
     {invite.status==='active'&&<button type="button" onClick={()=>revokeInvite(invite)} disabled={busyId===invite.id} className="shrink-0 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销</button>}
   </div>;
@@ -456,16 +456,16 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="text-xl" aria-hidden="true">{bank.icon||'🔒'}</span>
-          <div className="min-w-0"><h4 className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{bank.name}</h4><p className="mt-1 text-[11px] text-slate-400">v{bank.version} · {bank.questionCount} 题</p></div>
+          <div className="min-w-0"><h4 className="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{bank.name}</h4><p className="mt-1 text-[0.6875rem] text-slate-400">v{bank.version} · {bank.questionCount} 题</p></div>
         </div>
-        {isOwner&&<span className="shrink-0 rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">创建者</span>}
+        {isOwner&&<span className="shrink-0 rounded-full bg-indigo-50 px-2 py-1 text-[0.625rem] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">创建者</span>}
       </div>
       <p className="mt-2 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{bank.description||bank.category}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={()=>onChange?.(bank.id,!added)} className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300">{added?'移出首页':'添加到首页'}</button>
         {isOwner
           ?<button type="button" onClick={()=>openManage(bank)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">管理与分享</button>
-          :<span className="flex items-center justify-center gap-1 rounded-lg bg-slate-50 px-2 py-2 text-[11px] text-slate-500 dark:bg-slate-800 dark:text-slate-400"><ShieldCheck size={13}/> 已获授权</span>}
+          :<span className="flex items-center justify-center gap-1 rounded-lg bg-slate-50 px-2 py-2 text-[0.6875rem] text-slate-500 dark:bg-slate-800 dark:text-slate-400"><ShieldCheck size={13}/> 已获授权</span>}
       </div>
       {isOwner&&<button type="button" onClick={()=>chooseFile(bank)} disabled={uploading} className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"><Upload size={13}/> 更新题库文件</button>}
     </article>;
@@ -481,7 +481,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       <button type="button" onClick={()=>chooseFile(null)} disabled={uploading||creatingLocal} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300"><Upload size={14}/>上传 JSON</button>
     </div>
     {customSubjects.length>0&&<div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
-      <div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"/><div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">将本地自定义题库创建为私有题库</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">无需导出或重新导入；创建后即可设置邀请码分享。</p></div></div>
+      <div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"/><div className="min-w-0"><p className="text-xs font-bold text-slate-700 dark:text-slate-200">将本地自定义题库创建为私有题库</p><p className="mt-1 text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">无需导出或重新导入；创建后即可设置邀请码分享。</p></div></div>
       <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row">
         <select aria-label="选择本地自定义题库" value={localSubjectId} onChange={event=>setLocalSubjectId(event.target.value)} disabled={isGuest||uploading||creatingLocal} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-400 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
           <option value="">选择一份本地题库</option>
@@ -527,7 +527,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
               ['匹配歧义',pendingUpload.report.ambiguousCount,'text-red-600 dark:text-red-400'],
               ['旧题未匹配',pendingUpload.report.removedQuestions,'text-slate-700 dark:text-slate-200'],
               ['新题库题量',pendingUpload.report.newQuestionCount,'text-slate-700 dark:text-slate-200']
-            ].map(([label,value,color])=><div key={label} className="rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800"><p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p><p className={'mt-1 text-xl font-bold tabular-nums '+color}>{value}</p></div>)}
+            ].map(([label,value,color])=><div key={label} className="rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800"><p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">{label}</p><p className={'mt-1 text-xl font-bold tabular-nums '+color}>{value}</p></div>)}
           </div>
           {(pendingUpload.report.ambiguousCount>0||pendingUpload.report.unmatchableCount>0)&&<div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
             <strong>为防止学习进度串题，本次更新已禁止提交。</strong>
@@ -536,18 +536,18 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           <section className="space-y-2">
             <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">章节编号映射</h4>
             <div className="max-h-32 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-800">
-              {pendingUpload.report.chapterMappings.map(chapter=><div key={chapter.fromId} className="flex items-center justify-between gap-2 text-[11px]"><span className="min-w-0 truncate text-slate-600 dark:text-slate-300">{chapter.oldName?chapter.oldName+' → ':''}{chapter.name}</span><span className="shrink-0 tabular-nums text-slate-500">ID {chapter.id}{chapter.reused?' · 保留':' · 新建'}</span></div>)}
+              {pendingUpload.report.chapterMappings.map(chapter=><div key={chapter.fromId} className="flex items-center justify-between gap-2 text-[0.6875rem]"><span className="min-w-0 truncate text-slate-600 dark:text-slate-300">{chapter.oldName?chapter.oldName+' → ':''}{chapter.name}</span><span className="shrink-0 tabular-nums text-slate-500">ID {chapter.id}{chapter.reused?' · 保留':' · 新建'}</span></div>)}
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">章节同名时优先保留原 ID；章节改名时依据已匹配题目建立唯一映射；合并或拆分无法确认时使用新 ID。</p>
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">章节同名时优先保留原 ID；章节改名时依据已匹配题目建立唯一映射；合并或拆分无法确认时使用新 ID。</p>
           </section>
           <section className="space-y-2">
             <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">题目映射示例（前 10 题）</h4>
             <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
               {pendingUpload.report.previewRows.map(row=><div key={row.number} className="grid grid-cols-[42px_minmax(0,1fr)] gap-2 border-b border-slate-100 px-3 py-2 last:border-b-0 dark:border-slate-800">
-                <span className="text-[11px] text-slate-400">第 {row.number} 题</span>
+                <span className="text-[0.6875rem] text-slate-400">第 {row.number} 题</span>
                 <div className="min-w-0">
-                  <p className="break-all font-mono text-[10px] text-slate-600 dark:text-slate-300">{row.previousId||'无旧编号'} → {row.nextId}</p>
-                  <p className={'mt-0.5 text-[10px] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.mergedPreviousIds?.length?('合并 '+row.mergedPreviousIds.length+' 道重复旧题并继承进度'):row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
+                  <p className="break-all font-mono text-[0.625rem] text-slate-600 dark:text-slate-300">{row.previousId||'无旧编号'} → {row.nextId}</p>
+                  <p className={'mt-0.5 text-[0.625rem] font-semibold '+(row.status==='ambiguous'?'text-red-600 dark:text-red-400':row.answerChanged?'text-amber-600 dark:text-amber-400':row.status==='matched'?'text-emerald-600 dark:text-emerald-400':'text-indigo-600 dark:text-indigo-400')}>{row.status==='ambiguous'?'身份匹配歧义':row.status==='unmatchable'?'无法匹配':row.answerChanged?'保留题目身份 · 答案修订':row.mergedPreviousIds?.length?('合并 '+row.mergedPreviousIds.length+' 道重复旧题并继承进度'):row.status==='matched'?'继承原题 ID':'新题 · 分配新 ID'}</p>
                 </div>
               </div>)}
             </div>
@@ -586,19 +586,19 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
             <button type="button" onClick={createInvite} disabled={creatingInvite} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"><KeyRound size={14}/>{creatingInvite?'正在生成…':inviteType==='dynamic'?'刷新动态邀请码':'生成静态邀请码'}</button>
             </div>
             {newCode&&<div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3 dark:border-emerald-900 dark:bg-slate-950">
-              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
+              <p className="text-[0.6875rem] font-semibold text-emerald-700 dark:text-emerald-400">邀请码只显示这一次，请立即复制保存</p>
               <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm font-bold tracking-wider text-slate-800 dark:text-slate-100">{newCode}</code><button type="button" onClick={copyCode} className="shrink-0 rounded-lg bg-emerald-600 p-2 text-white" aria-label="复制邀请码"><Copy size={15}/></button></div>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button type="button" onClick={copyShare} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Copy size={14}/>复制完整邀请内容</button>
                 <button type="button" onClick={shareInvite} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700"><Share2 size={14}/>{typeof navigator!=='undefined'&&typeof navigator.share==='function'?'系统分享':'分享邀请（复制）'}</button>
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">分享内容包含 Qbank 介绍、题库信息和专属链接。邀请码放在链接片段中，打开网站后由浏览器本地识别。</p>
+              <p className="mt-2 text-[0.625rem] leading-relaxed text-slate-500 dark:text-slate-400">分享内容包含 Qbank 介绍、题库信息和专属链接。邀请码放在链接片段中，打开网站后由浏览器本地识别。</p>
             </div>}
           </div>
           <section className="mt-3 space-y-2">
-            <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">可用邀请码 <span className="ml-1 text-xs font-medium text-slate-500">{groupedInvites.active.length}</span></h4><span className="text-[11px] text-slate-500">按创建时间倒序</span></div>
+            <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">可用邀请码 <span className="ml-1 text-xs font-medium text-slate-500">{groupedInvites.active.length}</span></h4><span className="text-[0.6875rem] text-slate-500">按创建时间倒序</span></div>
             {groupedInvites.active.length?<div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">{groupedInvites.active.map(invite=>renderInvite(invite))}</div>:<p className="rounded-xl border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-500 dark:border-slate-700">暂无可用邀请码，可在上方生成。</p>}
-            <button type="button" aria-expanded={historyOpen} aria-controls="private-bank-invite-history" onClick={()=>setHistoryOpen(v=>!v)} className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-left text-xs font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300"><History size={15}/><span className="flex-1">历史邀请码 <span className="ml-1 text-slate-500">{groupedInvites.history.length}</span></span><span className="text-[11px] font-normal text-slate-500">已撤销 / 过期 / 用完</span><ChevronDown size={16} className={historyOpen?'rotate-180 transition-transform':'transition-transform'}/></button>
+            <button type="button" aria-expanded={historyOpen} aria-controls="private-bank-invite-history" onClick={()=>setHistoryOpen(v=>!v)} className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-left text-xs font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300"><History size={15}/><span className="flex-1">历史邀请码 <span className="ml-1 text-slate-500">{groupedInvites.history.length}</span></span><span className="text-[0.6875rem] font-normal text-slate-500">已撤销 / 过期 / 用完</span><ChevronDown size={16} className={historyOpen?'rotate-180 transition-transform':'transition-transform'}/></button>
             {historyOpen&&<div id="private-bank-invite-history" className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">{groupedInvites.history.length?groupedInvites.history.map(invite=>renderInvite(invite)):<p className="p-3 text-center text-xs text-slate-500">暂无历史记录</p>}</div>}
           </section>
             </>}
@@ -606,7 +606,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           <div className="space-y-2">
             <h4 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">已授权用户 · {grants.length}</h4>
             {grants.length?<div className="space-y-2">{grants.map(grant=><div key={grant.userId} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">
-              <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{grant.username||('用户 '+grant.userId)}</p><p className="mt-0.5 text-[11px] text-slate-400">授权于 {dateText(grant.grantedAt)}</p></div>
+              <div><p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{grant.username||('用户 '+grant.userId)}</p><p className="mt-0.5 text-[0.6875rem] text-slate-400">授权于 {dateText(grant.grantedAt)}</p></div>
               <button type="button" onClick={()=>revokeGrant(grant)} disabled={busyId==='user-'+grant.userId} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400">撤销访问</button>
             </div>)}</div>:<p className="text-xs text-slate-400">暂时没有其他用户解锁。</p>}
           </div>

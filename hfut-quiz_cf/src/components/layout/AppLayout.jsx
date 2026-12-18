@@ -4,6 +4,7 @@ import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
 import { legacySquareDestination } from '../../utils/studyNavigation.js';
 import { applyTheme, getThemeMode, initThemeListener, destroyThemeListener } from '../../utils/theme.js';
+import { applyFontScalePercent, FONT_SCALE_CHANGED_EVENT, FONT_SCALE_STORAGE_KEY, getFontScalePercent } from '../../utils/fontScale.js';
 import { Outlet, useLocation } from 'react-router-dom';
 import { NavBar, HomeNavButtons } from './NavBar.jsx';
 import { NavActionsProvider, useNavActions } from './NavActionsContext.jsx';
@@ -188,7 +189,21 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
   const closeDonation = useCallback(() => setDonationOpen(false), []);
   useScrollReveal();
   const revisited = useRouteScroll();
-  useEffect(() => { applyTheme(getThemeMode()); initThemeListener(); return destroyThemeListener; }, []);
+  useEffect(() => {
+    applyTheme(getThemeMode());
+    initThemeListener();
+    applyFontScalePercent(getFontScalePercent());
+    const onStorage = event => {
+      if (event.key !== FONT_SCALE_STORAGE_KEY) return;
+      const next = applyFontScalePercent(getFontScalePercent());
+      window.dispatchEvent(new CustomEvent(FONT_SCALE_CHANGED_EVENT, { detail: next }));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      destroyThemeListener();
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
   return (
     <StandaloneNavActions>
       <PageChromeContext.Provider value={store}>

@@ -42,7 +42,7 @@ function RankingRow({ item, index, onOpenQuestion, privateBankProvider, scrollRo
             <span className="text-base font-semibold leading-snug text-slate-800 md:text-lg dark:text-slate-100">{questionTitle}</span>
             <span className="shrink-0 rounded-lg bg-red-100 px-2.5 py-1 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">错{item.errorCount}次</span>
           </span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600 dark:text-slate-400">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1"><Layers size={14} aria-hidden="true" /> {category}</span>
             <span className="inline-flex items-center gap-1"><AlertTriangle size={14} aria-hidden="true" /> 错误率 {item.errorRate}%</span>
             {item.totalAttempts != null && <span className="inline-flex items-center gap-1"><ClipboardList size={14} aria-hidden="true" /> 作答 {item.totalAttempts} 次</span>}

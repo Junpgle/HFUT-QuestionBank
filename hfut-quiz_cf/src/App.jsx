@@ -4775,8 +4775,8 @@ function App({active=true}) {
                                 <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
                                 <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
                                 <span className="relative z-10 min-w-0 flex-1">
-                                    <span className="block text-[15px] font-bold leading-6 text-white">继续上次的学习</span>
-                                    <span className="block truncate text-[13px] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                    <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
+                                    <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
                                         剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
                                 </span>
                                 <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
@@ -4787,9 +4787,9 @@ function App({active=true}) {
                                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Settings size={20} aria-hidden="true"/></span>
                                 <div className="min-w-0">
                                     <h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-slate-50">开始新的练习</h2>
-                                    <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">自定义你的刷题计划</p>
+                                    <p className="text-[0.8125rem] leading-5 text-slate-600 dark:text-slate-400">自定义你的刷题计划</p>
                                     {currentSubject?.privateBank&&bankStatus==='ready'&&privateBankAccessMode&&(
-                                        <p className={cn('mt-1 text-[11px] leading-4',privateBankAccessMode.mode==='offline'?'text-amber-700 dark:text-amber-300':'text-emerald-700 dark:text-emerald-300')}>
+                                        <p className={cn('mt-1 text-[0.6875rem] leading-4',privateBankAccessMode.mode==='offline'?'text-amber-700 dark:text-amber-300':'text-emerald-700 dark:text-emerald-300')}>
                                             {privateBankAccessMode.mode==='offline'
                                                 ?'离线学习 · 授权有效至 '+privateBankOfflineTime(privateBankAccessMode.expiresAt)
                                                 :privateBankAccessMode.offlineReady?'在线已验证 · 离线授权至 '+privateBankOfflineTime(privateBankAccessMode.expiresAt):'在线已验证 · 本机离线存储暂不可用'}
@@ -4799,7 +4799,7 @@ function App({active=true}) {
                             </div>
                             {bankStatus === 'loading' && (
                                 <div className="mt-4" role="status">
-                                    <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                                    <div className="mb-1.5 flex items-center justify-between text-[0.8125rem]">
                                         <span className="text-slate-600 dark:text-slate-400">{bankProgress}</span>
                                         <span className="font-semibold tabular-nums text-blue-600 dark:text-blue-400">{bankProgressIndeterminate?'处理中':`${bankPercent}%`}</span>
                                     </div>
@@ -4839,7 +4839,7 @@ function App({active=true}) {
                                 <div className="md:col-span-2">
                                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                         <label htmlFor="master-threshold-input" id="master-threshold-label" className={cn(FIELD_LABEL, 'mb-0')}>自动掌握阈值</label>
-                                        <span id="master-threshold-help" className="text-[13px] text-slate-600 dark:text-slate-400">连续答对 {masterThreshold} 遍自动掌握（答错重置）</span>
+                                        <span id="master-threshold-help" className="text-[0.8125rem] text-slate-600 dark:text-slate-400">连续答对 {masterThreshold} 遍自动掌握（答错重置）</span>
                                     </div>
                                     <div role="group" aria-labelledby="master-threshold-label" className={cn(SEGMENT_TRACK, 'mt-2 flex-wrap')}>
                                         {[1, 2, 3, 5].map(n => (
@@ -4849,7 +4849,7 @@ function App({active=true}) {
                                             </button>
                                         ))}
                                         <div className="flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 dark:border-slate-700 dark:bg-slate-900">
-                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">自定义</span>
+                                            <span className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">自定义</span>
                                             <input
                                                 id="master-threshold-input"
                                                 type="text"
@@ -4880,7 +4880,7 @@ function App({active=true}) {
                                                 }}
                                                 className="w-10 border-b border-slate-300 bg-transparent text-center text-base font-bold text-slate-800 outline-none focus:border-green-500 dark:border-slate-700 dark:text-slate-100"
                                             />
-                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">遍</span>
+                                            <span className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">遍</span>
                                         </div>
                                     </div>
                                 </div>
@@ -4896,7 +4896,7 @@ function App({active=true}) {
                                 <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-700 dark:bg-slate-950/45">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">当前练习条件</span>
-                                        <span className="text-[11px] text-slate-500 dark:text-slate-400">可随时调整</span>
+                                        <span className="text-[0.6875rem] text-slate-500 dark:text-slate-400">可随时调整</span>
                                     </div>
                                     <div className="mt-2.5 flex flex-wrap gap-2">
                                         {[mobileQuizCountLabel,mobileQuizTypeLabel,mobileQuizFilterLabel,`自动掌握 ${masterThreshold} 遍`].map(label => (
@@ -4954,14 +4954,14 @@ function App({active=true}) {
                                                             <button key={n} type="button" onClick={() => {setMobileDraftThreshold(n);setMobileDraftCustomThreshold(String(n));}} aria-pressed={mobileDraftThreshold===n} className={segmentedItem(mobileDraftThreshold===n,cn('flex-1',mobileDraftThreshold===n&&'!text-emerald-700 dark:!text-emerald-400'))}>{n===2?'2遍(默认)':`${n}遍`}</button>
                                                         ))}
                                                         <div className="flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 dark:border-slate-700 dark:bg-slate-900">
-                                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">自定义</span>
+                                                            <span className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">自定义</span>
                                                             <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label="自定义自动掌握遍数" value={mobileDraftCustomThreshold} onChange={event => {
                                                                 const digits = event.target.value.replace(/[^0-9]/g,'');
                                                                 setMobileDraftCustomThreshold(digits);
                                                                 const parsed = Number.parseInt(digits,10);
                                                                 if (digits && parsed >= 1) setMobileDraftThreshold(clampMasterThreshold(parsed));
                                                             }} className="w-10 border-b border-slate-300 bg-transparent text-center text-base font-bold text-slate-800 outline-none focus:border-green-500 dark:border-slate-700 dark:text-slate-100"/>
-                                                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">遍</span>
+                                                            <span className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">遍</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -4985,14 +4985,14 @@ function App({active=true}) {
                                     <button key={id} type="button" disabled={bankStatus!=='ready'} onClick={action}
                                             className={cn('qb-press flex min-w-0 min-h-[6.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center font-bold transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 lg:min-h-[7rem]',style)}>
                                         <ModeIcon size={24} aria-hidden="true"/>
-                                        <span className="text-[15px] font-bold leading-tight sm:text-base">{title}</span>
-                                        <span className={cn('text-[11px] font-medium leading-4 sm:text-xs',id==='smart-learning'||id==='quiz'?'text-white/85':id==='browse'?'text-teal-700/75 dark:text-teal-300/75':'text-blue-700/80 dark:text-blue-300/80')}>{subtitle}</span>
+                                        <span className="text-[0.9375rem] font-bold leading-tight sm:text-base">{title}</span>
+                                        <span className={cn('text-[0.6875rem] font-medium leading-4 sm:text-xs',id==='smart-learning'||id==='quiz'?'text-white/85':id==='browse'?'text-teal-700/75 dark:text-teal-300/75':'text-blue-700/80 dark:text-blue-300/80')}>{subtitle}</span>
                                     </button>
                                 ))}
                             </div>
                             {bankStatus === 'ready' && !activeTrialSubject && (
                                 <div className="mt-4 text-center">
-                                    <button type="button" onClick={forceUpdateBank} className="rounded-lg px-2 py-1 text-[13px] text-slate-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">发现题库旧?
+                                    <button type="button" onClick={forceUpdateBank} className="rounded-lg px-2 py-1 text-[0.8125rem] text-slate-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">发现题库旧?
                                         点击强制更新缓存
                                     </button>
                                 </div>
@@ -5051,7 +5051,7 @@ function App({active=true}) {
                                 </span>
                                 <span className="relative z-10 block">
                                     <span className="block text-base font-bold leading-6">错题攻坚</span>
-                                    <span className="block text-[13px] text-red-50/90">点击开始专项复习</span>
+                                    <span className="block text-[0.8125rem] text-red-50/90">点击开始专项复习</span>
                                 </span>
                             </button>
                             <button type="button" onClick={startFavoriteNotebook}
@@ -5063,7 +5063,7 @@ function App({active=true}) {
                                 </span>
                                 <span className="relative z-10 block">
                                     <span className="block text-base font-bold leading-6">我的收藏</span>
-                                    <span className="block text-[13px] text-amber-50/95">重点题目专项练习</span>
+                                    <span className="block text-[0.8125rem] text-amber-50/95">重点题目专项练习</span>
                                 </span>
                             </button>
                             {lastSession && (
@@ -5072,8 +5072,8 @@ function App({active=true}) {
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
                                     <span className="relative z-10 min-w-0 flex-1">
-                                        <span className="block text-[15px] font-bold leading-6 text-white">继续上次的学习</span>
-                                        <span className="block truncate text-[13px] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
+                                        <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
+                                        <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
                                             剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
                                     </span>
                                     <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
@@ -5086,8 +5086,8 @@ function App({active=true}) {
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
                                         <span className="block min-w-0">
-                                            <span className="block text-[15px] font-bold leading-6">{currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'习概综合易错榜':'题库内部易错榜'}</span>
-                                            <span className="block text-[13px] text-orange-50/90">{bankStatus!=='ready'?'等待题库加载完成':currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'含智慧马院免费版同题统计':'查看本题库授权用户的匿名易错统计'}</span>
+                                            <span className="block text-[0.9375rem] font-bold leading-6">{currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'习概综合易错榜':'题库内部易错榜'}</span>
+                                            <span className="block text-[0.8125rem] text-orange-50/90">{bankStatus!=='ready'?'等待题库加载完成':currentSubject.bankId===SHARED_XIGAI_PRIVATE_BANK_ID?'含智慧马院免费版同题统计':'查看本题库授权用户的匿名易错统计'}</span>
                                         </span>
                                     </span>
                                     <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
@@ -5099,8 +5099,8 @@ function App({active=true}) {
                                     <span className="relative z-10 flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><TrendingUp size={20} aria-hidden="true"/></span>
                                         <span className="block min-w-0">
-                                            <span className="block text-[15px] font-bold leading-6">易错题排行</span>
-                                            <span className="block text-[13px] text-orange-50/90">查看全站最易错的题目</span>
+                                            <span className="block text-[0.9375rem] font-bold leading-6">易错题排行</span>
+                                            <span className="block text-[0.8125rem] text-orange-50/90">查看全站最易错的题目</span>
                                         </span>
                                     </span>
                                     <span className="relative z-10 shrink-0 text-xl" aria-hidden="true">📊</span>
@@ -5129,7 +5129,7 @@ function App({active=true}) {
                                 </div>
                             </div>
                             <div className="flex min-h-0 flex-1 flex-col border-t border-slate-100 pt-3 dark:border-slate-800">
-                                <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+                                <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.625rem] text-slate-500 dark:text-slate-400">
                                     <div className="flex items-center gap-3">
                                         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-400/90 dark:bg-emerald-300/90"/>已掌握</span>
                                         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-blue-400/90 dark:bg-blue-300/90"/>未掌握</span>
@@ -5146,7 +5146,7 @@ function App({active=true}) {
                                             <div key={idx} className="group/bar flex h-24 flex-1 flex-col items-center justify-end gap-1 lg:h-full">
                                                 <div className="relative flex w-full flex-1 items-end justify-center">
                                                     {day.count > 0 && (
-                                                        <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-[10px] text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{tooltip}</div>
+                                                        <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-[0.625rem] text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{tooltip}</div>
                                                     )}
                                                     <div
                                                         title={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
@@ -5225,7 +5225,7 @@ function App({active=true}) {
                 title={
                     <span className="flex min-w-0 items-center gap-1.5" title={cardTitle}>
                         <ModeIcon size={15} className={`app-nav-bank-icon shrink-0 ${modeMeta.iconClass}`} aria-hidden="true" />
-                        <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{cardTitle}</h1>
+                        <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{cardTitle}</h1>
                     </span>
                 }
                 actions={questions.length > 0 ? (
@@ -5438,7 +5438,7 @@ function App({active=true}) {
                     title={
                         <span className="flex min-w-0 items-center gap-1.5" title={rankingTitle}>
                             <Trophy size={15} className="app-nav-bank-icon shrink-0 text-orange-500 dark:text-orange-400" aria-hidden="true" />
-                            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{rankingTitle}</h1>
+                            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{rankingTitle}</h1>
                         </span>
                     }
                     back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}

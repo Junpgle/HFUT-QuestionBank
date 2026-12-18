@@ -113,7 +113,7 @@ export function DonationModal({ open, onClose }) {
                   ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100')}
               >
-                <span className={'flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-extrabold ' + (method.id === 'wechat' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300')}>
+                <span className={'flex h-5 w-5 items-center justify-center rounded-md text-[0.6875rem] font-extrabold ' + (method.id === 'wechat' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300')}>
                   {method.icon}
                 </span>
                 {method.label}

@@ -93,19 +93,19 @@ const Register = () => {
                     <form onSubmit={(e) => handleRegister(e, false)} className="space-y-5">
                         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
                         <div className="min-w-0 space-y-1">
-                            <label htmlFor="register-username" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">用户名 *</label>
+                            <label htmlFor="register-username" className="text-[0.8125rem] font-medium text-slate-600 ml-1 dark:text-slate-400">用户名 *</label>
                             <input id="register-username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="设置用户名" required className={INPUT_CLASS} value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} />
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <label htmlFor="register-email" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">电子邮箱 *</label>
+                            <label htmlFor="register-email" className="text-[0.8125rem] font-medium text-slate-600 ml-1 dark:text-slate-400">电子邮箱 *</label>
                             <input id="register-email" type="email" autoComplete="email" placeholder="接收激活邮件" required className={INPUT_CLASS} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <label htmlFor="register-password" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">密码 *</label>
+                            <label htmlFor="register-password" className="text-[0.8125rem] font-medium text-slate-600 ml-1 dark:text-slate-400">密码 *</label>
                             <input id="register-password" type="password" autoComplete="new-password" minLength={6} placeholder="至少6位密码" required className={'qbank-password-hidden ' + INPUT_CLASS} value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <label htmlFor="register-confirm-password" className="text-[13px] font-medium text-slate-600 ml-1 dark:text-slate-400">确认密码 *</label>
+                            <label htmlFor="register-confirm-password" className="text-[0.8125rem] font-medium text-slate-600 ml-1 dark:text-slate-400">确认密码 *</label>
                             <input id="register-confirm-password" type="password" autoComplete="new-password" minLength={6} placeholder="再次输入密码" required aria-invalid={!!formData.confirmPassword&&formData.password!==formData.confirmPassword} aria-describedby={formData.confirmPassword&&formData.password!==formData.confirmPassword?'register-password-mismatch':undefined} className={'qbank-password-hidden ' + INPUT_CLASS} value={formData.confirmPassword} onChange={e => setFormData({...formData, confirmPassword: e.target.value})} />
                             {formData.confirmPassword&&formData.password!==formData.confirmPassword&&<p id="register-password-mismatch" role="status" className="text-xs text-red-600 ml-1 dark:text-red-400">两次输入的密码不一致</p>}
                         </div>
@@ -123,7 +123,7 @@ const Register = () => {
                 ) : (
                     <form onSubmit={handleVerify} className="space-y-6">
                         <div className="space-y-3">
-                            <label htmlFor="register-code" className="block text-[13px] font-medium text-slate-600 text-center dark:text-slate-400">请输入 6 位验证码</label>
+                            <label htmlFor="register-code" className="block text-[0.8125rem] font-medium text-slate-600 text-center dark:text-slate-400">请输入 6 位验证码</label>
                             <input id="register-code" type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" maxLength={6} required className="h-16 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-center text-3xl font-bold tracking-[0.75rem] text-slate-900 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value})} />
                         </div>
 

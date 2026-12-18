@@ -386,7 +386,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
         <div className="flex w-full min-w-0 items-center justify-center gap-1.5" title={navTitle}>
           <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 pl-1 lg:flex-initial lg:pl-0">
             <Eye size={15} className="app-nav-bank-icon shrink-0 text-indigo-500 dark:text-indigo-400" aria-hidden="true"/>
-            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-slate-100">{navTitle}</h1>
+            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
           </span>
           <button
             type="button"

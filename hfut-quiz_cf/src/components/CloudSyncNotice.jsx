@@ -60,7 +60,7 @@ export function CloudSyncNotice({ user }) {
       }
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="cloud-sync-notice-title" className="text-[15px] font-semibold leading-snug">
+        <h2 id="cloud-sync-notice-title" className="text-[0.9375rem] font-semibold leading-snug">
           云同步尚未开启
         </h2>
         <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">

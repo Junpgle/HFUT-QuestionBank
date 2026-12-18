@@ -18,7 +18,7 @@ export function LoginScreen({ brushedCount, username, password, authLoading, aut
             </div>
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                <label htmlFor="login-password" className="text-[13px] font-medium text-slate-600 dark:text-slate-400">密码</label>
+                <label htmlFor="login-password" className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">密码</label>
                 <a href="#/reset-password" className="rounded text-xs font-medium text-blue-700 hover:underline focus-visible:outline focus-visible:outline-blue-500 dark:text-blue-400">忘记密码？</a>
               </div>
               <input id="login-password" type="password" required placeholder="请输入密码" autoComplete="current-password" className={INPUT_CLASS} value={password} onChange={(e) => onPasswordChange(e.target.value)} />

@@ -19,6 +19,7 @@
     --qbank-motion-layout: 320ms;
     --qbank-motion-page: 350ms;
     --qbank-motion-ease: cubic-bezier(.22,1,.36,1);
+    --qbank-font-scale: 1;
     --qbank-safe-top: env(safe-area-inset-top, 0px);
     --qbank-safe-right: env(safe-area-inset-right, 0px);
     --qbank-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -36,12 +37,15 @@ html, body {
     overflow: hidden;
 }
 
-/* 全站桌面按 110% 浏览器缩放的视觉比例调整基础字号。
-   通过放大 rem 基准让字体、间距、控件和容器尺寸随样式自然增长；
+/* 全站支持无级字号缩放（--qbank-font-scale: 0.5–1.5）；桌面基准保持 110%。
+   通过缩放 rem 基准让字体、间距、控件和容器尺寸随样式自然增长；
    不使用 CSS zoom / transform，不改变 #root 的滚动视口与文档流。 */
+html {
+    font-size: calc(100% * var(--qbank-font-scale, 1));
+}
 @media (min-width: 1024px) {
     html {
-        font-size: 110%;
+        font-size: calc(110% * var(--qbank-font-scale, 1));
     }
 }
 #root {
@@ -616,9 +620,12 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 /* 导航栏固定在 #root 之外，页面内容统一预留顶栏尺寸。 */
 #root .qbank-scroll-fade { padding-top: var(--qbank-nav-offset); }
 body:has([data-app-nav][data-layout-mode='full']) #root .qbank-global-layout { height: 100%; }
-@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .625rem; font-size: .8125rem; } }
+.app-nav [aria-label='主导航'] > a { font-size: clamp(12px, 0.875rem, 16px); }
+.app-nav .app-nav-brand > a,
+.app-nav .app-nav-bank > button { font-size: clamp(12px, 0.9375rem, 16px); }
+@media (max-width: 639px) { .app-nav [aria-label='主导航'] a { padding-inline: .625rem; font-size: clamp(11px, .8125rem, 15px); } }
 @media (max-width: 359px) {
-    .app-nav [aria-label='主导航'] a { padding-inline: .25rem; font-size: .75rem; }
+    .app-nav [aria-label='主导航'] a { padding-inline: .25rem; font-size: clamp(11px, .75rem, 14px); }
     .app-nav .app-nav-primary { gap: .125rem; }
 }
 /* 导航栏挂载点：#root 之外的固定层，避免 backdrop-filter 被滚动容器屏蔽。
@@ -960,7 +967,7 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
     .app-nav--with-bank .app-nav-bank > button,
     .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .5rem; gap: .375rem; }
     .app-nav--with-bank .app-nav-tools { gap: 0; }
-    .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: .875rem; }
+    .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: clamp(12px, .875rem, 16px); }
 }
 @media (max-width: 479px) {
     .app-nav--with-bank > .app-container { padding-inline: .5rem; }
@@ -1204,4 +1211,67 @@ html.dark .intro-cta-banner {
     background-image:
         radial-gradient(60% 100% at 100% 50%, rgb(59 130 246 / 0.18), transparent 72%),
         linear-gradient(120deg var(--in-oklab), #0f172a 0%, #0f172a 55%, #111c38 100%);
+}
+
+/* 外观菜单中的全站无级字号调节滑块 */
+.qbank-font-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+    accent-color: #2563eb;
+}
+.qbank-font-slider:focus-visible {
+    outline: 2px solid rgb(59 130 246 / 0.55);
+    outline-offset: 2px;
+    border-radius: 9999px;
+}
+.qbank-font-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(148 163 184 / 0.28);
+}
+html.dark .qbank-font-slider::-webkit-slider-runnable-track {
+    background: rgb(148 163 184 / 0.24);
+}
+.qbank-font-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border-radius: 9999px;
+    background: #2563eb;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgb(15 23 42 / 0.25);
+    transition: transform 140ms ease, background-color 140ms ease;
+}
+.qbank-font-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+}
+html.dark .qbank-font-slider::-webkit-slider-thumb {
+    background: #60a5fa;
+    border-color: #0f172a;
+}
+.qbank-font-slider::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(148 163 184 / 0.28);
+}
+html.dark .qbank-font-slider::-moz-range-track {
+    background: rgb(148 163 184 / 0.24);
+}
+.qbank-font-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #2563eb;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgb(15 23 42 / 0.25);
+    transition: transform 140ms ease, background-color 140ms ease;
+}
+html.dark .qbank-font-slider::-moz-range-thumb {
+    background: #60a5fa;
+    border-color: #0f172a;
 }

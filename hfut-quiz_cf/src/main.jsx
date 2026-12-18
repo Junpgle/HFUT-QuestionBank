@@ -10,13 +10,15 @@ import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
+import {applyFontScalePercent, DEFAULT_FONT_SCALE_PERCENT, getFontScalePercent} from './utils/fontScale.js';
 import {AppLayout} from './components/layout/AppLayout.jsx';
 import {PwaInstallGuide} from './components/PwaInstallGuide.jsx';
 import {initializePwaInstall} from './utils/pwaInstall.js';
 import {StudyHomeRoute} from './components/StudyRoutes.jsx';
 
-// 在路由加载前同步系统栏颜色，避免 PWA 启动时闪现蓝色或错误主题。
+// 在路由加载前同步系统栏颜色与字体缩放，避免 PWA 启动时闪现错误主题或字号跳变。
 try { applyTheme(getThemeMode()); } catch { applyTheme(THEME_MODES.SYSTEM); }
+try { applyFontScalePercent(getFontScalePercent()); } catch { applyFontScalePercent(DEFAULT_FONT_SCALE_PERCENT); }
 installPointerGuard();
 
 // 只用于本次完整网络导航，启动后移除参数，避免污染分享链接与历史记录。

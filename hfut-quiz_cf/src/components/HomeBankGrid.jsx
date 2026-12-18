@@ -5,7 +5,7 @@ import { filterByFacets, toggleInSet } from '../utils/bankFacets.js';
 
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : []; // eslint-disable-line no-undef -- 构建时注入
-const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
+const tagClass = active => 'qb-press inline-flex min-h-8 items-center rounded-full border px-3 text-[0.8125rem] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/60 ' + (active
     ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
     : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-300');
 // 卡片右上角的收藏星标：已收藏时点亮，点击切换。
@@ -42,20 +42,20 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
             {showTitle && <h2 id="home-square-title" className="text-lg font-semibold text-slate-950 dark:text-slate-50">{title}</h2>}
             <div className="flex flex-col gap-3">
                 <div role="group" aria-label="课程分类筛选" className="flex flex-wrap items-center gap-2">
-                    <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">分类</span>
+                    <span className="mr-1 shrink-0 text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">分类</span>
                     <button type="button" aria-pressed={categories.length === 0} onClick={() => setCategories([])} className={tagClass(categories.length === 0)}>全部</button>
                     {categoryOptions.map(c => (
                         <button key={c} type="button" aria-pressed={categories.includes(c)} onClick={() => setCategories(current => toggleInSet(current, c))} className={tagClass(categories.includes(c))}>{c}</button>
                     ))}
                 </div>
                 <div role="group" aria-label="标签筛选" className="flex flex-wrap items-center gap-2">
-                    <span className="mr-1 shrink-0 text-[13px] font-medium text-slate-600 dark:text-slate-400">标签</span>
+                    <span className="mr-1 shrink-0 text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400">标签</span>
                     <button type="button" aria-pressed={tags.length === 0} onClick={() => setTags([])} className={tagClass(tags.length === 0)}>全部</button>
                     {tagOptions.map(t => (
                         <button key={t} type="button" aria-label={t} aria-pressed={tags.includes(t)} onClick={() => setTags(current => toggleInSet(current, t))} className={tagClass(tags.includes(t))}>{t}</button>
                     ))}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600 dark:text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] text-slate-600 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1.5"><Star size={14} aria-hidden="true" className="text-amber-500"/>{favoriteIds.length ? `已收藏 ${favoriteIds.length} 个，收藏的排在最前` : '点卡片上的收藏按钮，常看的题库会排在最前'}</span>
                     <span aria-live="polite" className="tabular-nums">共 {visible.length} 个{filtersActive && <button type="button" onClick={resetFilters} className="ml-2 min-h-8 rounded-lg px-2 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-800">重置筛选</button>}</span>
                 </div>
@@ -77,8 +77,8 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
                                         <Star size={18} aria-hidden="true" className={favorited ? 'fill-amber-400' : undefined}/>
                                     </button>
                                 </div>
-                                <h3 className="mt-2.5 break-words text-[15px] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName || subject.name}</h3>
-                                <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-600 dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>
+                                <h3 className="mt-2.5 break-words text-[0.9375rem] font-semibold leading-6 text-slate-950 dark:text-slate-50">{subject.shortName || subject.name}</h3>
+                                <p className="mt-1 line-clamp-2 text-[0.8125rem] leading-5 text-slate-600 dark:text-slate-400">{subject.description || subject.category || '内置题库'}</p>
                                 <div className="mb-3 mt-2 flex flex-wrap gap-1.5">
                                     {getBankTags(subject, aiFiles).map(t => <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{t}</span>)}
                                 </div>
@@ -90,7 +90,7 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
                 <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-slate-600 dark:text-slate-400">
                     <LibraryBig size={28} aria-hidden="true" className="text-slate-400"/>
                     <p>没有符合条件的题库</p>
-                    <button type="button" onClick={resetFilters} className="min-h-9 rounded-xl border border-slate-200 px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">重置筛选</button>
+                    <button type="button" onClick={resetFilters} className="min-h-9 rounded-xl border border-slate-200 px-3 text-[0.8125rem] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">重置筛选</button>
                 </div>
             )}
         </section>

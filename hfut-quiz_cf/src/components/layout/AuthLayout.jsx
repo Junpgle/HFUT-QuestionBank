@@ -22,7 +22,7 @@ export function AuthLayout({ title, description, icon: Icon, children, wideForm 
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm"><Brain size={26} aria-hidden="true" /></div>
                 <div><p className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">Qbank</p><p className="text-xs text-slate-500 dark:text-slate-400">HFUT 刷题系统</p></div>
               </div>
-              <h2 className="text-[28px] font-bold leading-tight tracking-tight text-slate-950 dark:text-white">让每一次练习，<br />都更接近目标。</h2>
+              <h2 className="text-[1.75rem] font-bold leading-tight tracking-tight text-slate-950 dark:text-white">让每一次练习，<br />都更接近目标。</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">从日常练习到考前复习，把学习进度与知识积累留在自己的账号里。</p>
               <ul className="mt-8 space-y-5">
                 {features.map(({ icon: FeatureIcon, title: featureTitle, description: featureDescription }) => (

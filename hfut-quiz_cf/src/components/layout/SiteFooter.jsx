@@ -11,7 +11,7 @@ const DEFAULT_LINKS = [
   { label: '更新日志', href: 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/CHANGELOG.md', external: true, icon: <ArrowUpRight size={14} aria-hidden="true" /> },
 ];
 
-const FOOTER_LINK = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-slate-600 outline-none transition-colors hover:bg-slate-900/[.05] hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-blue-300';
+const FOOTER_LINK = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[0.8125rem] font-medium text-slate-600 outline-none transition-colors hover:bg-slate-900/[.05] hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-blue-300';
 
 // 全站页脚：品牌信息 + 链接。个别页面（如产品介绍）可通过 props 换成自己的品牌文案、链接与小标题。
 export function SiteFooter({ links = DEFAULT_LINKS, account = true, linksTitle, brandTitle = 'Qbank · 合工大综合刷题系统', brandSubtitle = '非官方开源项目', note, onOpenDonation }) {

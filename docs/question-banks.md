@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 创新创业 | 1568 题 · 第一讲至第七讲 + 经典旧题库 | [innovation.json](../hfut-quiz_cf/public/innovation.json) |
 | 毛泽东思想和中国特色社会主义理论体系概论 | 1084 题 · 导论及第一至八章 | [maogai_full.json](../hfut-quiz_cf/public/maogai_full.json) |
-| 合工大智慧马院-毛概 | 581 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
+| 合工大智慧马院-毛概 | 1059 题 · 综合题库 | [hgdmy-maogai.json](../hfut-quiz_cf/public/hgdmy-maogai.json) |
 | 合工大智慧马院-思想道德与法治 | 630 题 · 按章节 | [hgdmy-sizheng.json](../hfut-quiz_cf/public/hgdmy-sizheng.json) |
 | 合工大智慧马院-马克思主义基本原理 | 621 题 · 按章节 | [hgdmy-mayuan.json](../hfut-quiz_cf/public/hgdmy-mayuan.json) |
 | 合工大智慧马院-中国近现代史纲要 | 577 题 · 按章节 | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |

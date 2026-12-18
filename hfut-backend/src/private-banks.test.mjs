@@ -19,6 +19,7 @@ import {
 } from '../../hfut-quiz_cf/src/utils/privateBankCrypto.js';
 
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
+const aiExplanationMigration=readFileSync(new URL('../migrations/0016_private_bank_ai_explanation.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
@@ -26,6 +27,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   sqlite.exec("CREATE TABLE Users(id INTEGER PRIMARY KEY,username TEXT,email_verified INTEGER NOT NULL); INSERT INTO Users VALUES(1,'owner',1),(2,'alice',1),(3,'bob',1); CREATE TABLE AccountPrivacyWithdrawals(user_id INTEGER PRIMARY KEY,resumed_at TEXT); CREATE TABLE UserProgress(user_id INTEGER PRIMARY KEY,brushed_ids TEXT,wrong_ids TEXT,mastered_ids TEXT,memorized_ids TEXT,favorite_ids TEXT,history TEXT);");
   sqlite.exec(readFileSync(new URL('../migrations/0001_smart_learning.sql',import.meta.url),'utf8'));
   sqlite.exec(migration);
+  sqlite.exec(aiExplanationMigration);
   sqlite.exec(readFileSync(new URL('../migrations/0011_private_bank_listings.sql',import.meta.url),'utf8'));
   sqlite.exec('CREATE TABLE UserPresence(user_id INTEGER PRIMARY KEY,last_seen TEXT);');
   sqlite.exec(readFileSync(new URL('../migrations/0003_site_metrics.sql',import.meta.url),'utf8'));
@@ -614,5 +616,58 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   assert.equal(staleVersion.body.statsAck.length,1);
   const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
   assert.deepEqual(afterStale.body.ranking,[]);
+  f.sqlite.close();
+});
+
+test('私有题库上传和更新可保存并公开返回 hasAiExplanation 标记',async()=>{
+  const f=await fixture();
+  const payload1=f.payload('含 AI 解析题干');
+  payload1.questions[0].explanation='【解析由AI生成】\n测试解析';
+  const createRes=await f.call('POST','/api/private-banks',1,{
+    body:{
+      bankId:'alpha',
+      version:1,
+      metadata:{name:'AI 私有题库',shortName:'AI 私有',category:'专业课程',description:'测试',icon:'🔒',questionCount:1,hasAiExplanation:true},
+      crypto:await encryptPrivateBankPayload(payload1,'alpha',1,f.publicJwk)
+    }
+  });
+  assert.equal(createRes.status,201);
+  assert.equal(createRes.body.bank.hasAiExplanation,true);
+
+  const listRes=await f.call('GET','/api/private-banks',1);
+  assert.equal(listRes.status,200);
+  assert.equal(listRes.body.banks[0].hasAiExplanation,true);
+
+  const listingRes=await f.call('PUT','/api/private-banks/:bankId/listing',1,{
+    params:{bankId:'alpha'},
+    body:{listed:true,trialEnabled:false,description:'公开展示',contact:'',creatorLabel:'测试者'}
+  });
+  assert.equal(listingRes.status,200);
+
+  const catalogRes=await f.call('GET','/api/private-banks/catalog');
+  assert.equal(catalogRes.status,200);
+  assert.equal(catalogRes.body.banks[0].hasAiExplanation,true);
+
+  const inviteRes=await f.createInvite('dynamic');
+  const redeemRes=await f.call('POST','/api/private-banks/redeem',2,{body:{code:inviteRes.body.code}});
+  assert.equal(redeemRes.status,200);
+  assert.equal(redeemRes.body.bank.hasAiExplanation,true);
+
+  const payload2=f.payload('不含 AI 解析题干');
+  const updateRes=await f.call('PUT','/api/private-banks/:bankId',1,{
+    params:{bankId:'alpha'},
+    body:{
+      bankId:'alpha',
+      version:2,
+      metadata:{name:'AI 私有题库',shortName:'AI 私有',category:'专业课程',description:'更新为无AI解析',icon:'🔒',questionCount:1,hasAiExplanation:false},
+      crypto:await encryptPrivateBankPayload(payload2,'alpha',2,f.publicJwk)
+    }
+  });
+  assert.equal(updateRes.status,200);
+  assert.equal(updateRes.body.bank.hasAiExplanation,false);
+
+  const catalogAfter=await f.call('GET','/api/private-banks/catalog');
+  assert.equal(catalogAfter.status,200);
+  assert.equal(catalogAfter.body.banks[0].hasAiExplanation,false);
   f.sqlite.close();
 });

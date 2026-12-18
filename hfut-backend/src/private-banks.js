@@ -107,6 +107,7 @@ function bankMeta(row,uid){
     description:row.description||'私有题库 · 邀请码解锁',
     icon:row.icon||'🔒',
     questionCount:Number(row.question_count)||0,
+    hasAiExplanation:Number(row.has_ai_explanation)===1,
     version:Number(row.version)||1,
     updatedAt:row.updated_at||null,
     grantCount:owner?Number(row.grant_count)||0:undefined
@@ -121,9 +122,10 @@ function validateMetadata(body){
   const description=String(raw.description||'').trim();
   const icon=String(raw.icon||'🔒').trim();
   const questionCount=Number(raw.questionCount);
+  const hasAiExplanation=raw.hasAiExplanation===true;
   if(!name||name.length>100||!category||category.length>60||!shortName||shortName.length>60||description.length>300||icon.length>16)throw new Error('题库名称、分类、简介或图标不符合要求');
   if(!Number.isSafeInteger(questionCount)||questionCount<1||questionCount>10000)throw new Error('题目数量不合法');
-  return {name,category,shortName,description,icon,questionCount};
+  return {name,category,shortName,description,icon,questionCount,hasAiExplanation};
 }
 function decodeCryptoUpload(body){
   const raw=body?.crypto;
@@ -321,23 +323,23 @@ async function saveBank(c,bankId,updating,parsedBody=null){
     if(!validContentKey)return send(c,{error:'题库内容密钥无效'},400);
     const values=[
       metadata.name,metadata.shortName,metadata.category,metadata.description,metadata.icon,
-      metadata.questionCount,version,cryptoData.ciphertext,cryptoData.payloadIv,cryptoData.wrappedKey,
+      metadata.questionCount,Number(metadata.hasAiExplanation),version,cryptoData.ciphertext,cryptoData.payloadIv,cryptoData.wrappedKey,
       cryptoData.publicKey,cryptoData.salt,cryptoData.wrapIv,cryptoData.payloadBytes
     ];
     if(updating){
       const result=await db.prepare(
-        'UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP '+
+        'UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,has_ai_explanation=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP '+
         'WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1'
       ).bind(...values,bankId,uid,version-1).run();
       if(Number(result.meta?.changes)!==1)return send(c,{error:'题库已被其他操作更新，请刷新后重试'},409);
     }else{
       await db.prepare(
-        'INSERT INTO PrivateBanks(bank_id,owner_id,name,short_name,category,description,icon,question_count,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes,is_active) '+
-        'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)'
+        'INSERT INTO PrivateBanks(bank_id,owner_id,name,short_name,category,description,icon,question_count,has_ai_explanation,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes,is_active) '+
+        'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)'
       ).bind(bankId,uid,...values).run();
     }
     const row=await db.prepare(
-        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+
+        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at,'+
         '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count FROM PrivateBanks b WHERE b.bank_id=?'
     ).bind(bankId).first();
     return send(c,{success:true,bank:bankMeta(row,uid)},updating?200:201);
@@ -408,7 +410,7 @@ function registerPrivateBankListingRoutes(app){
   app.get('/api/private-banks/catalog',async c=>{
     const limited=await checkRateLimit(c,'public-catalog');if(limited)return limited;
     try{
-      const result=await c.env.DB.prepare('SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200').all();
+      const result=await c.env.DB.prepare('SELECT b.bank_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at,l.listed,l.trial_enabled,l.trial_count,l.contact,l.creator_label FROM PrivateBankListings l JOIN PrivateBanks b ON b.bank_id=l.bank_id WHERE l.listed=1 AND b.is_active=1 ORDER BY b.updated_at DESC LIMIT 200').all();
       return sendPublic(c,{success:true,banks:(result.results||[]).map(r=>({...bankMeta(r,undefined),owner:false,role:'locked',...listingMeta(r)}))});
     }catch{return send(c,{error:'公开私有题库暂不可用'},503);}
   });
@@ -475,7 +477,7 @@ export function registerPrivateBankRoutes(app){
     if(limited)return limited;
     try{
       const result=await c.env.DB.prepare(
-        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at,'+
+        'SELECT b.bank_id,b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at,'+
         '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count '+
         'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
         'ORDER BY b.updated_at DESC'
@@ -513,7 +515,7 @@ export function registerPrivateBankRoutes(app){
       const db=c.env.DB,codeHash=await hashPrivateInviteCode(code);
       const invite=await db.prepare(
         'SELECT i.invite_id,i.bank_id,i.revoked_at,i.expires_at,i.max_uses,i.used_count,i.invite_type,'+
-        'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.version,b.updated_at '+
+        'b.owner_id,b.name,b.short_name,b.category,b.description,b.icon,b.question_count,b.has_ai_explanation,b.version,b.updated_at '+
         'FROM PrivateInviteCodes i JOIN PrivateBanks b ON b.bank_id=i.bank_id WHERE i.code_hash=? AND b.is_active=1'
       ).bind(codeHash).first();
       if(!invite)return outcome(404,'not_found',{error:'邀请码不存在或对应题库已关闭',code:'INVITE_NOT_FOUND'});

@@ -227,6 +227,7 @@ CREATE TABLE IF NOT EXISTS PrivateBanks (
   description TEXT NOT NULL DEFAULT '',
   icon TEXT NOT NULL DEFAULT '🔒',
   question_count INTEGER NOT NULL CHECK(question_count > 0 AND question_count <= 10000),
+  has_ai_explanation INTEGER NOT NULL DEFAULT 0 CHECK(has_ai_explanation IN (0,1)),
   version INTEGER NOT NULL DEFAULT 1 CHECK(version > 0),
   payload_ciphertext BLOB NOT NULL,
   payload_iv BLOB NOT NULL CHECK(length(payload_iv)=12),

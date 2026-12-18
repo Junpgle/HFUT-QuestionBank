@@ -26,6 +26,7 @@ export function normalizePrivateBankMetadata(raw){
     description:String(raw.description||'邀请码解锁 · 私有题库'),
     icon:String(raw.icon||'🔒'),
     questionCount:Math.max(0,Number(raw.questionCount)||0),
+    hasAiExplanation:raw.hasAiExplanation===true,
     version:Math.max(1,Number(raw.version)||1),
     lectures,
     getChapters:bank=>lectures.filter(ch=>Array.isArray(bank?.[ch.id])&&bank[ch.id].length),
@@ -99,6 +100,7 @@ export function preparePrivateBankUpload(source,bankId,fallbackName=''){
     };
   });
   const lectures=[...chapterMap.entries()].map(([id,chapterName])=>({id,name:chapterName}));
+  const hasAiExplanation=questions.some(q=>String(q?.explanation||'').includes('【解析由AI生成】'));
   return {
     metadata:{
       name,
@@ -106,7 +108,8 @@ export function preparePrivateBankUpload(source,bankId,fallbackName=''){
       category,
       description:String(source.description||'').trim().slice(0,300),
       icon:String(source.icon||'🔒').trim().slice(0,16),
-      questionCount:questions.length
+      questionCount:questions.length,
+      hasAiExplanation
     },
     payload:{schemaVersion:1,lectures,questions,questionAliases:[]}
   };

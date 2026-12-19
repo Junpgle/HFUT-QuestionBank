@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -29,6 +30,8 @@ import {
   collectFeedbackEnvironment,
   validateFeedbackFieldErrors,
 } from '../utils/feedbackContract.js';
+import { getActiveStudyFeedbackPath } from './FeedbackContext.js';
+import { describeFeedbackPagePath, resolveFeedbackPagePath } from '../utils/feedbackPageContext.js';
 
 const TYPE_OPTIONS = [
   { key: 'bug', label: FEEDBACK_TYPES.bug, desc: '异常、报错、样式错位', icon: Bug },
@@ -47,12 +50,6 @@ const STATUS_BADGE_CLASSES = {
 const FIELD_CLASS =
   'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500';
 
-function currentPageHash() {
-  if (typeof window === 'undefined') return '';
-  const hash = window.location.hash || '#/';
-  return hash.slice(0, 120);
-}
-
 function formatDate(raw) {
   if (!raw) return '';
   const normalized = String(raw).includes('T') ? raw : `${String(raw).replace(' ', 'T')}Z`;
@@ -68,7 +65,8 @@ function formatDate(raw) {
 
 function FeedbackHistory({ active, onJumpSubmit }) {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(active));
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
 
@@ -83,6 +81,7 @@ function FeedbackHistory({ active, onJumpSubmit }) {
       setError(err?.message || '暂时无法读取反馈记录');
     } finally {
       setLoading(false);
+      setLoaded(true);
     }
   }, []);
 
@@ -98,6 +97,11 @@ function FeedbackHistory({ active, onJumpSubmit }) {
       .catch(err => {
         if (cancelled) return;
         setError(err?.message || '暂时无法读取反馈记录');
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+        setLoaded(true);
       });
     return () => { cancelled = true; };
   }, [active]);
@@ -117,9 +121,9 @@ function FeedbackHistory({ active, onJumpSubmit }) {
     }
   };
 
-  if (loading && items.length === 0) {
+  if ((loading || !loaded) && items.length === 0) {
     return (
-      <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+      <div role="status" className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
         正在加载反馈记录…
       </div>
@@ -285,8 +289,10 @@ export function FeedbackModal({ open, onClose }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [steps, setSteps] = useState('');
+  const location = useLocation();
   const [includeMeta, setIncludeMeta] = useState(true);
-  const [pagePath] = useState(() => currentPageHash());
+  const pagePath = resolveFeedbackPagePath(location.pathname, getActiveStudyFeedbackPath());
+  const pageLabel = describeFeedbackPagePath(pagePath);
   const [environment] = useState(() => collectFeedbackEnvironment(CURRENT_APP_VERSION));
   const [name, setName] = useState(() => defaultCorrectionName(user));
   const [anonymous, setAnonymous] = useState(false);
@@ -700,8 +706,10 @@ export function FeedbackModal({ open, onClose }) {
                   <span className="font-medium text-slate-700 dark:text-slate-200">附带当前页面与精简环境信息（不含账号 ID 或学习记录）</span>
                 </label>
                 {includeMeta && (
-                  <p className="mt-1.5 break-all pl-5 font-mono text-[0.6875rem] text-slate-500 dark:text-slate-400">
-                    {pagePath}{environment ? ` · ${environment}` : ''}
+                  <p className="mt-1.5 break-all pl-5 text-[0.6875rem] text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">{pageLabel}</span>
+                    <span className="font-mono">（{pagePath}）</span>
+                    {environment ? <span className="font-mono"> · {environment}</span> : null}
                   </p>
                 )}
               </div>

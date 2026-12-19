@@ -35,6 +35,8 @@ import {SubjectSelector} from './SubjectSelector';
 import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
 import {NavDataMenu} from './components/layout/NavBar.jsx';
 import {PageNav} from './components/layout/AppLayout.jsx';
+import {useSyncFeedbackPagePath} from './components/FeedbackContext.js';
+import {buildStudyFeedbackPath} from './utils/feedbackPageContext.js';
 import {Link, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {isMyBank, readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {IconButton} from './components/ui/Button.jsx';
@@ -1150,6 +1152,17 @@ function App({active=true}) {
             console.error("API Daily Limit Exceeded");
         }
     };
+    useSyncFeedbackPagePath(
+        active,
+        buildStudyFeedbackPath({
+            inSquare,
+            showLoginScreen: !currentUser && showLoginScreen,
+            selectedSubject,
+            isCustomSubject: Boolean(currentSubject?.isCustom),
+            currentMode,
+        })
+    );
+
     useEffect(() => {
         if (selectedSubject) {
             lastSelectedSubjectRef.current = selectedSubject;

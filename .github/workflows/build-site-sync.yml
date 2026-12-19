@@ -1,11 +1,6 @@
 name: Build Question-Bank Worker for cloud sync
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - hfut-backend/**
-      - .github/workflows/build-site-sync.yml
   workflow_dispatch:
 
 concurrency:

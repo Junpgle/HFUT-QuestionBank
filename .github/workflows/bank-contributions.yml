@@ -4,8 +4,6 @@ on:
   # Worker 即时触发失败时，独立补偿检查；空队列仅执行一次轻量 D1 查询。
   schedule:
     - cron: '*/10 * * * *'
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:

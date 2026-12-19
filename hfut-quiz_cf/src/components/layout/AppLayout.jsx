@@ -1,4 +1,4 @@
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, useCallback, Suspense } from 'react';
 import { api } from '../../api.js';
 import { ConsentGate } from '../ConsentGate.jsx';
 import { RouteLoading } from '../RouteFallbacks.jsx';
@@ -16,43 +16,10 @@ import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
 import { DonationContext } from '../DonationContext.js';
 import { FeedbackContext } from '../FeedbackContext.js';
+import { createPageChromeStore, PageChromeContext, usePageChrome } from './pageChromeContext.js';
 
 const donationModalLoader = createModalLoader(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
 const feedbackModalLoader = createModalLoader(() => import('../FeedbackModal.jsx').then(m => ({ default: m.FeedbackModal })));
-
-// 页面只声明自己的导航配置；只有根布局创建真正的导航栏。
-function createPageChromeStore() {
-  let snapshot = null;
-  const listeners = new Set();
-  const notify = () => listeners.forEach(listener => listener());
-  return {
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    getSnapshot: () => snapshot,
-    publish(owner, props) { snapshot = { owner, props }; notify(); },
-    clear(owner) {
-      if (snapshot?.owner !== owner) return;
-      const previous = snapshot;
-      // PageNav 通常会在同一次 React 提交中由新页面接手。延后清理到微任务，
-      // 让新 owner 有机会先发布，避免全局顶栏短暂退回默认状态再重新出现。
-      Promise.resolve().then(() => {
-        if (snapshot !== previous) return;
-        snapshot = null;
-        notify();
-      });
-    },
-  };
-}
-const PageChromeContext = createContext(null);
-const EMPTY_CHROME = {};
-export function useHasPageChrome() {
-  return Boolean(useContext(PageChromeContext));
-}
-function usePageChrome() {
-  const store = useContext(PageChromeContext);
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  // 页面切换期间保留上一份配置，等新页面发布后再替换，避免导航栏闪回默认布局。
-  return snapshot?.props ?? EMPTY_CHROME;
-}
 
 // 首页小按钮组是同一套导航配置的内联投影，不创建第二个悬浮导航。
 export function PageNav({ floatingAfterAnchor = false, navActions, ...props }) {
@@ -90,6 +57,7 @@ function GlobalFooter({ onOpenDonation, onOpenFeedback }) {
 function ProtectedWorkspace({ StudyComponent, ReportComponent }) {
   const { pathname, search } = useLocation();
   const studyActive = (pathname === '/' || pathname === '/square') && !(pathname === '/' && legacySquareDestination(search));
+  const isSquare = pathname === '/square';
   const reportActive = pathname === '/report';
   const active = studyActive || reportActive;
   const [visited, setVisited] = useState(() => ({ study: studyActive, report: reportActive }));
@@ -125,13 +93,13 @@ function ProtectedWorkspace({ StudyComponent, ReportComponent }) {
     <ConsentGate key={epoch} active={active}>
       <ProtectedPages StudyComponent={StudyComponent} ReportComponent={ReportComponent}
         showStudy={visited.study || studyActive} showReport={visited.report || reportActive}
-        studyActive={studyActive} reportActive={reportActive} />
+        studyActive={studyActive} reportActive={reportActive} isSquare={isSquare} />
     </ConsentGate>
   );
 }
 
 // 授权通过后再计算报表缓存键，防止首次授权补全时把报表误判为另一个缓存。
-function ProtectedPages({StudyComponent, ReportComponent, showStudy, showReport, studyActive, reportActive}) {
+function ProtectedPages({StudyComponent, ReportComponent, showStudy, showReport, studyActive, reportActive, isSquare}) {
   const [user, setUser] = useState(() => api.getCurrentUser());
   useEffect(() => {
     const sync = () => {
@@ -144,10 +112,22 @@ function ProtectedPages({StudyComponent, ReportComponent, showStudy, showReport,
   }, [studyActive, reportActive]);
   const reportKey = String(user?.id ?? 'guest') + ':' + Boolean(user?.privacy?.cloudSync);
   return <>
-    {showStudy && <Suspense fallback={studyActive ? <RouteLoading /> : null}>
+    {showStudy && <Suspense fallback={studyActive ? (
+      <RouteLoading
+        loadKey="study"
+        resource={isSquare ? '题库广场' : '学习工作区'}
+        detail={isSquare ? '正在加载题库广场核心组件与依赖资源…' : '正在加载刷题工作区核心组件与本地数据模块…'}
+      />
+    ) : null}>
       <StudyComponent active={studyActive} />
     </Suspense>}
-    {showReport && <Suspense fallback={reportActive ? <RouteLoading /> : null}>
+    {showReport && <Suspense fallback={reportActive ? (
+      <RouteLoading
+        loadKey="report"
+        resource="学习报表"
+        detail="正在加载学习统计报表与图表组件…"
+      />
+    ) : null}>
       <ReportComponent key={reportKey} active={reportActive} user={user} />
     </Suspense>}
   </>;
@@ -157,8 +137,12 @@ function useRouteScroll() {
   const { pathname } = useLocation();
   const positions = useRef(new Map());
   const path = useRef(pathname);
-  const [visit, setVisit] = useState({pathname, revisited:false});
-  if(visit.pathname!==pathname) setVisit({pathname,revisited:positions.current.has(pathname)});
+  const [visit, setVisit] = useState(() => ({ pathname, revisited: false, seen: new Set([pathname]) }));
+  if (visit.pathname !== pathname) {
+    const revisited = visit.seen.has(pathname);
+    const seen = revisited ? visit.seen : new Set(visit.seen).add(pathname);
+    setVisit({ pathname, revisited, seen });
+  }
   useLayoutEffect(() => {
     const root = document.getElementById('root');
     if (!root) return;
@@ -177,7 +161,10 @@ function useRouteScroll() {
     }
     if(!positions.current.has(pathname))positions.current.set(pathname,root.scrollTop);
     const save = () => positions.current.set(pathname, root.scrollTop);
-    const reset = () => positions.current.clear();
+    const reset = () => {
+      positions.current.clear();
+      setVisit(prev => ({ pathname: prev.pathname, revisited: false, seen: new Set([prev.pathname]) }));
+    };
     root.addEventListener('scroll', save, {passive:true});
     window.addEventListener('qbank:reset-workspace', reset);
     return () => {

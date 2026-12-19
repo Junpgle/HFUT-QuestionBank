@@ -15,13 +15,20 @@
   </head>
   <body>
     <div id="root">
-      <div role="status" style="display:grid;place-content:center;min-height:85vh;text-align:center;color:#64748b;font:15px/1.8 system-ui,sans-serif">
+      <div role="status" style="display:grid;place-content:center;min-height:85vh;padding:24px;text-align:center;color:#64748b;font:15px/1.8 system-ui,sans-serif">
         <strong style="color:#2563eb;font-size:24px">Qbank</strong>
-        正在加载应用…
+        正在加载 Qbank 核心程序…
+        <p id="qbank-boot-slow" role="note" hidden style="margin:12px auto 0;max-width:20rem;padding:10px 14px;border:1px solid rgba(245,158,11,.35);border-radius:12px;background:rgba(254,243,199,.85);color:#92400e;font-size:12px;line-height:1.6">当前网络环境较差，建议切换移动或电信网络再试。</p>
       </div>
     </div>
     <!-- 导航栏挂在这里：#root 是滚动容器，背景模糊需要在它外面才能取到页面内容 -->
     <div id="app-nav-host"></div>
+    <script>
+      window.setTimeout(function () {
+        var el = document.getElementById('qbank-boot-slow');
+        if (el) el.hidden = false;
+      }, 20000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

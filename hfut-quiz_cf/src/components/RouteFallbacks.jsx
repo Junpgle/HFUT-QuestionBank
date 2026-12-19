@@ -1,16 +1,54 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
 import {CircleArrowUp,Loader2} from 'lucide-react';
 import {forceAppReload} from '../utils/appUpdate.js';
 import {isRouteErrorResponse,useRouteError} from 'react-router-dom';
 import {LoadingProgress} from './LoadingProgress.jsx';
+import {getResourceLoadSnapshot,subscribeResourceLoad} from '../utils/resourceLoadProgress.js';
 
-export const RouteLoading = () => (
-  <LoadingProgress
-    title="正在加载应用资源"
-    detail="正在加载页面组件与必要资源，完成后会自动进入 Qbank。"
-    indeterminate
-  />
-);
+const NOOP_SUBSCRIBE = () => () => {};
+const EMPTY_SNAPSHOT = () => null;
+
+export function RouteLoading({loadKey,resource,title,detail}={}) {
+  const subscribe = useCallback(
+    listener => (loadKey ? subscribeResourceLoad(loadKey,listener) : NOOP_SUBSCRIBE(listener)),
+    [loadKey],
+  );
+  const getSnapshot = useCallback(
+    () => (loadKey ? getResourceLoadSnapshot(loadKey) : EMPTY_SNAPSHOT()),
+    [loadKey],
+  );
+  const snapshot = useSyncExternalStore(subscribe,getSnapshot,EMPTY_SNAPSHOT);
+  const hasMeasuredResources = Boolean(snapshot && snapshot.total > 0);
+  const resolvedTitle = title || (resource ? `正在加载${resource}` : '正在加载应用资源');
+
+  let resolvedDetail;
+  let statusLabel = 'Qbank';
+  let progress;
+  let indeterminate = true;
+
+  if (hasMeasuredResources) {
+    resolvedDetail = snapshot.completed < snapshot.total
+      ? `正在下载${snapshot.pendingLabel || '页面模块'}（已完成 ${snapshot.completed}/${snapshot.total} 项资源）`
+      : `资源已下载完成（${snapshot.completed}/${snapshot.total}），正在初始化${resource || '页面组件'}…`;
+    statusLabel = `Qbank · ${snapshot.completed}/${snapshot.total} 项`;
+    progress = snapshot.percent;
+    indeterminate = false;
+  } else {
+    resolvedDetail = detail || (resource ? `正在加载${resource}组件与必要资源…` : '正在加载页面组件与必要资源，完成后会自动进入 Qbank。');
+  }
+
+  return (
+    <LoadingProgress
+      title={resolvedTitle}
+      detail={resolvedDetail}
+      progress={progress}
+      indeterminate={indeterminate}
+      statusLabel={statusLabel}
+      slowHint="当前网络环境较差，建议切换移动或电信网络再试。"
+      slowThresholdMs={20000}
+    />
+  );
+}
 
 export function RouteError(){
   const error=useRouteError();
@@ -25,8 +63,11 @@ export function RouteError(){
   const missing=!error||isRouteErrorResponse(error)&&error.status===404;
   const message=typeof error?.message==='string'?error.message:'';
   const chunkFailure=/dynamically imported module|loading chunk|importing a module script|module script failed|failed to fetch.*module|preload css/i.test(message);
-  const recovery=new URL('./recovery.html',window.location.href);
-  recovery.searchParams.set('__qbank_refresh',String(Date.now()));
+  const [recoveryHref]=useState(()=>{
+    const recovery=new URL('./recovery.html',window.location.href);
+    recovery.searchParams.set('__qbank_refresh',String(Date.now()));
+    return recovery.href;
+  });
   useEffect(()=>{if(error)console.error('Qbank route failure',error);},[error]);
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6 text-center space-y-3 dark:bg-slate-950">
@@ -39,7 +80,7 @@ export function RouteError(){
         <a href="./#/report" className="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-semibold dark:bg-slate-800 dark:text-slate-200">前往报表</a>
       </div>
       {refreshError&&<p role="alert" className="text-sm text-red-600 dark:text-red-400">{refreshError}</p>}
-      <a href={recovery.href} className="text-sm text-blue-600 dark:text-blue-400 underline">独立恢复页面</a>
+      <a href={recoveryHref} className="text-sm text-blue-600 dark:text-blue-400 underline">独立恢复页面</a>
       {!missing&&<details className="max-w-md break-all text-left text-xs text-slate-500 dark:text-slate-400">
         <summary className="cursor-pointer text-center">错误详情（仅在本机显示）</summary>
         <p className="mt-2">{message||'未知运行异常'}</p>

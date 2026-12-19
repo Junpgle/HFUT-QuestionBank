@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dispatchBankContribution} from './contribution-dispatch.js';
+import {dispatchBankContribution,dispatchSiteFeedback} from './contribution-dispatch.js';
 const env={QBANK_CONTRIBUTION_DISPATCH_TOKEN:'test-token'};
 function harness(){
  let time=100000;const logs=[],delays=[];
@@ -72,4 +72,15 @@ test('默认 fetch 路径正确绑定全局对象，禁止自动跳转',async()=
   assert.equal(await dispatchBankContribution(env,undefined,h.options),'manual');
   assert.equal(calls,1);assert.equal(h.logs[0][1].reason,'redirect_rejected');
  }finally{globalThis.fetch=original;}
+});
+
+test('dispatchSiteFeedback 请求 site-feedback.yml main 工作流',async()=>{
+ const h=harness();
+ const result=await dispatchSiteFeedback(env,async(url,options)=>{
+  assert.equal(url,'https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/site-feedback.yml/dispatches');
+  assert.equal(options.method,'POST');
+  assert.deepEqual(JSON.parse(options.body),{ref:'main'});
+  return response(204);
+ },h.options);
+ assert.equal(result,'requested');
 });

@@ -61,6 +61,17 @@ test('缺少 IP 使用共享桶；超限和绑定异常返回不可缓存的重�
  assert.equal((await checkContributionIp(bad,'user')).status,503);
  assert.equal(await checkContributionIp(bad,null),null);
 });
+test('站内反馈与反馈机器人接口纳入限流并返回反馈提示',async()=>{
+ for(const path of ['/api/feedback','/api/feedback/cancel'])assert.equal(contributionRateScope(path,'POST'),'user');
+ assert.equal(contributionRateScope('/api/feedback-jobs','GET'),'jobs');
+ assert.equal(contributionRateScope('/api/feedback-jobs','POST'),'jobs');
+ assert.equal(contributionRateScope('/api/feedback','OPTIONS'),null);
+ const ip=limiter(0),c={...context({QBANK_CONTRIBUTION_IP_LIMIT:ip}),req:{path:'/api/feedback',url:'http://test/api/feedback',header:name=>name==='CF-Connecting-IP'?'192.0.2.1':undefined}};
+ const denied=await checkContributionIp(c,'user');
+ assert.equal(denied.status,429);
+ assert.equal(denied.body.code,'FEEDBACK_RATE_LIMITED');
+});
+
 test('生产限流绑定与中间件执行顺序：IP 在 JWT 前，用户在 D1 前',()=>{
  const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
  assert.match(config,/name = "QBANK_CONTRIBUTION_IP_LIMIT"[\s\S]*?limit = 20[\s\S]*?period = 60/);

@@ -136,6 +136,19 @@ test('撤回账号授权时取消投稿并清理尚未处理的题库分片',asy
  db.close();
 });
 
+test('撤回账号授权时取消尚未处理的站内反馈',async()=>{
+ const {db,call}=setup();
+ db.prepare('INSERT INTO SiteFeedback(id,user_id,type,title,description,contributor,status) VALUES(?,?,?,?,?,?,?)').run('fb-pending',1,'bug','待取消的反馈','这是一段足够长的反馈描述内容','u1','pending');
+ db.prepare('INSERT INTO SiteFeedback(id,user_id,type,title,description,contributor,status,issue_number) VALUES(?,?,?,?,?,?,?,?)').run('fb-open',1,'feature','已公开的反馈','这是一段足够长的反馈描述内容','u1','open',42);
+ const exported=(await call('export?section=feedback')).data.items;
+ assert.equal(exported.length,2);
+ const result=await call('privacy/withdraw',{scope:'transfer',confirm:true});
+ assert.equal(result.status,200);
+ assert.equal(db.prepare('SELECT status FROM SiteFeedback WHERE id=?').get('fb-pending').status,'cancelled');
+ assert.equal(db.prepare('SELECT status FROM SiteFeedback WHERE id=?').get('fb-open').status,'open');
+ db.close();
+});
+
 test('本地模式拥有私有题库且有作答记录时仍可顺利注销账号',async()=>{
  const {db,call,invalidated}=setup();
  assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'local',shareStats:false})).status,200);

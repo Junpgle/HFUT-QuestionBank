@@ -2,13 +2,14 @@ import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useSt
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navigateStudyPage } from '../../utils/studyNavigation.js';
-import { BookOpen, Check, ChevronDown, ChevronLeft, CircleArrowUp, Database, Download, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, CircleArrowUp, Database, Download, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, MessageSquarePlus, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { getInstallMode, openPwaInstall, subscribeInstallMode } from '../../utils/pwaInstall.js';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
 import { ThemeToggleButton } from '../ui/Button.jsx';
 import { useViewportMenuStyle } from '../ui/useViewportMenuStyle.js';
 import { useNavActions } from './NavActionsContext.jsx';
+import { useFeedback } from '../FeedbackContext.js';
 import { getThemeMode, setThemeMode as applyThemeMode } from '../../utils/theme.js';
 import {
   FONT_SCALE_CHANGED_EVENT,
@@ -464,6 +465,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
+  const openFeedback = useFeedback();
   const close = () => setOpen(false);
   const extraItems = typeof settingsItems === 'function' ? settingsItems({ close }) : settingsItems;
   return (
@@ -494,6 +496,9 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
             </button>
           )}
           {extraItems}
+          <button type="button" role="menuitem" onClick={event => { close(); openFeedback(event.currentTarget); }} className={NAV_MENU_ITEM_CLASS}>
+            <MessageSquarePlus size={16} aria-hidden="true" /><span>问题与建议反馈</span>
+          </button>
           {installMode !== 'none' && (
             <button type="button" role="menuitem" onClick={() => { close(); openPwaInstall(); }} className={NAV_MENU_ITEM_CLASS}>
               <Download size={16} aria-hidden="true" /><span>安装 Qbank</span>

@@ -220,7 +220,9 @@ export function resourceGuardDecision(path, method, state) {
     '/api/bank-contributions',
     '/api/question-corrections',
     '/api/correction-jobs',
-    '/api/bank-contribution-jobs'
+    '/api/bank-contribution-jobs',
+    '/api/feedback',
+    '/api/feedback-jobs'
   ];
   const restricted = restrictedPaths.some(prefix => path === prefix || path.startsWith(prefix + '/'));
   if (level >= 3 && restricted) return { blocked: true, level, reason: 'non_core_service' };

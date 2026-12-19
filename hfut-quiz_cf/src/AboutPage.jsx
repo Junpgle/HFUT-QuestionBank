@@ -23,6 +23,7 @@ import { api } from './api';
 import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { AppShell } from './components/layout/AppShell';
 import { useDonation } from './components/DonationModal.jsx';
+import { useFeedback } from './components/FeedbackContext.js';
 import { buttonClasses } from './components/ui/styles.js';
 import { COMMUNITY_BANKS } from './utils/communityBanks';
 import { groupCommunityContributors, summarizeCommunityBanks } from './utils/communityContributors';
@@ -409,6 +410,7 @@ function ResourceStatusSection() {
 
 export default function AboutPage() {
   const openDonation = useDonation();
+  const openFeedback = useFeedback();
   return (
     <AppShell>
       <main className="flex-1">
@@ -600,7 +602,7 @@ export default function AboutPage() {
         </div>
 
         <section className="qbank-reveal rounded-card border border-blue-100 bg-blue-50/70 p-5 sm:p-7 dark:border-blue-900/40 dark:bg-blue-950/25">
-          <div className="flex items-start gap-3">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
               <Heart size={19} aria-hidden="true" />
             </div>
@@ -610,6 +612,13 @@ export default function AboutPage() {
                 感谢所有投稿、校对、反馈与使用 Qbank 的同学。
               </p>
             </div>
+            <button
+              type="button"
+              onClick={openFeedback}
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-blue-200 bg-white px-3.5 text-sm font-bold text-blue-700 shadow-sm transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-center dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-blue-950/60"
+            >
+              提交反馈
+            </button>
           </div>
         </section>
 

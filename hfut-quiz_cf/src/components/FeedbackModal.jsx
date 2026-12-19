@@ -65,7 +65,8 @@ function formatDate(raw) {
 
 function FeedbackHistory({ active, onJumpSubmit }) {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(active));
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
 
@@ -80,6 +81,7 @@ function FeedbackHistory({ active, onJumpSubmit }) {
       setError(err?.message || '暂时无法读取反馈记录');
     } finally {
       setLoading(false);
+      setLoaded(true);
     }
   }, []);
 
@@ -95,6 +97,11 @@ function FeedbackHistory({ active, onJumpSubmit }) {
       .catch(err => {
         if (cancelled) return;
         setError(err?.message || '暂时无法读取反馈记录');
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+        setLoaded(true);
       });
     return () => { cancelled = true; };
   }, [active]);
@@ -114,9 +121,9 @@ function FeedbackHistory({ active, onJumpSubmit }) {
     }
   };
 
-  if (loading && items.length === 0) {
+  if ((loading || !loaded) && items.length === 0) {
     return (
-      <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+      <div role="status" className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
         正在加载反馈记录…
       </div>

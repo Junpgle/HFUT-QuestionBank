@@ -12,9 +12,6 @@ on:
       - 'hfut-quiz_cf/src/config/community-banks.json'
       - 'hfut-quiz_cf/src/config/bank-supplements.json'
       - '.github/workflows/backfill-release-contributors.yml'
-      - 'hfut-quiz_cf/CHANGELOG.md'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:

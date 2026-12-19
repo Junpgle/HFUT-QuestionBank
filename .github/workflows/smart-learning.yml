@@ -15,6 +15,8 @@ on:
       - 'scripts/bank-contribution-title*.mjs'
       - 'scripts/release-contributors*.mjs'
       - 'scripts/backfill-release-contributors*.mjs'
+      - 'scripts/site-feedback*.mjs'
+      - 'scripts/process-site-feedback.mjs'
       - '.github/workflows/smart-learning.yml'
       - 'scripts/check-pwa-upgrade.sh'
       - 'scripts/check-pwa-baseline.test.mjs'
@@ -32,6 +34,8 @@ on:
       - 'scripts/bank-contribution-title*.mjs'
       - 'scripts/release-contributors*.mjs'
       - 'scripts/backfill-release-contributors*.mjs'
+      - 'scripts/site-feedback*.mjs'
+      - 'scripts/process-site-feedback.mjs'
       - '.github/workflows/smart-learning.yml'
       - 'scripts/check-pwa-upgrade.sh'
       - 'scripts/check-pwa-baseline.test.mjs'
@@ -124,56 +128,91 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Detect changed check scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_frontend=true
+          run_backend=true
+          changed=""
+
+          if [[ "$EVENT_NAME" == "pull_request" ]] && git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            changed=$(git diff --name-only HEAD^1 HEAD)
+          elif [[ "$EVENT_NAME" == "push" && -n "${BEFORE:-}" && "$BEFORE" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" HEAD)
+          fi
+
+          if [[ -n "$changed" ]] && ! grep -qx '\.github/workflows/smart-learning\.yml' <<< "$changed"; then
+            if grep -qE '^(hfut-quiz_cf/|questions/|scripts/check-pwa-)' <<< "$changed"; then
+              run_frontend=true
+            else
+              run_frontend=false
+            fi
+            if grep -qE '^(hfut-backend/|hfut-quiz_cf/src/utils/(correctionContract|supplementIds|communityBankContract|feedbackContract)\.js$)' <<< "$changed"; then
+              run_backend=true
+            else
+              run_backend=false
+            fi
+          fi
+
+          echo "Scope: run_frontend=${run_frontend}, run_backend=${run_backend}"
+          echo "run_frontend=${run_frontend}" >> "$GITHUB_OUTPUT"
+          echo "run_backend=${run_backend}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: hfut-quiz_cf/package-lock.json
-      - name: Verify learning database migration and sync
-        run: node --test hfut-backend/src/learning-sync.test.mjs hfut-backend/src/progress-merge.test.mjs hfut-backend/src/attempt-stats.test.mjs hfut-backend/src/site-metrics.test.mjs hfut-backend/src/preview-origin.test.mjs hfut-backend/src/study-time.test.mjs hfut-backend/src/private-banks.test.mjs hfut-backend/src/resource-guard.test.mjs
-      - name: Verify community bank contract and registry
+      - name: Verify automation scripts and contracts
         run: |
-          node --test hfut-backend/src/contribution-rate-limit.test.mjs hfut-backend/src/contribution-dispatch.test.mjs scripts/bank-contribution-queue.test.mjs scripts/bank-contribution-title.test.mjs scripts/bank-supplements.test.mjs scripts/community-bank.test.mjs scripts/issue-bank.test.mjs scripts/release-contributors.test.mjs scripts/backfill-release-contributors.test.mjs hfut-backend/src/bank-contributions.test.mjs hfut-backend/src/community-registry.test.mjs hfut-quiz_cf/src/utils/extensionContribution.test.js
+          node --test scripts/*.test.mjs
           node --check scripts/process-bank-contributions.mjs
           node --check scripts/process-issue-bank.mjs
+          node --check scripts/process-question-corrections.mjs
+          node --check scripts/process-site-feedback.mjs
           node --check scripts/release-contributors.mjs
           node --check scripts/backfill-release-contributors.mjs
-          node --check hfut-backend/src/bank-contributions.js
-      - name: Verify correction queue and all source mappings
-        run: |
-          node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs
-          node --check scripts/process-question-corrections.mjs
-          node --check hfut-backend/src/question-corrections.js
       - name: Install backend dependencies
+        if: steps.scope.outputs.run_backend == 'true'
         working-directory: hfut-backend
-        run: npm ci
-      - name: Verify account recovery, privacy and private-bank isolation
+        run: npm ci --no-audit --no-fund
+      - name: Verify backend tests and syntax
+        if: steps.scope.outputs.run_backend == 'true'
         working-directory: hfut-backend
         run: |
+          node --test src/*.test.mjs
+          node --check src/index.js
+          node --check src/announcements.js
+          node --check src/learning-sync.js
+          node --check src/bank-contributions.js
+          node --check src/question-corrections.js
+          node --check src/site-feedback.js
           node --check src/private-banks.js
-          node --test src/password-reset.test.mjs src/account-privacy.test.mjs src/login-identifier.test.mjs src/private-banks.test.mjs src/announcements.test.mjs
-      - name: Install frontend dependencies
-        working-directory: hfut-quiz_cf
-        run: npm ci
-      - name: Verify all frontend unit tests (same as production release)
-        working-directory: hfut-quiz_cf
-        run: node --test src/learning/*.test.js src/utils/*.test.js src/config/*.test.js
-      - name: Build frontend
-        working-directory: hfut-quiz_cf
-        run: npm run build
-      - name: Check Worker source
-        run: |
-          node --check hfut-backend/src/index.js
-          node --check hfut-backend/src/announcements.js
-          node --check hfut-backend/src/learning-sync.js
-          node --check hfut-backend/src/private-banks.js
-          node --check hfut-backend/scripts/generate-private-bank-key.mjs
+          node --check scripts/generate-private-bank-key.mjs
       - name: Compile Worker bundle without deploying
+        if: steps.scope.outputs.run_backend == 'true'
         working-directory: hfut-backend
         env:
           QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY: ci-dry-run-placeholder
         run: npx wrangler deploy --dry-run --outdir .build
+      - name: Install frontend dependencies
+        if: steps.scope.outputs.run_frontend == 'true'
+        working-directory: hfut-quiz_cf
+        run: npm ci --no-audit --no-fund
+      - name: Verify all frontend unit tests (same as production release)
+        if: steps.scope.outputs.run_frontend == 'true'
+        working-directory: hfut-quiz_cf
+        run: node --test src/learning/*.test.js src/utils/*.test.js src/utils/*.test.mjs src/config/*.test.js
+      - name: Build frontend
+        if: steps.scope.outputs.run_frontend == 'true'
+        working-directory: hfut-quiz_cf
+        run: npm run build
       - name: Install isolated browser test dependency
+        if: steps.scope.outputs.run_frontend == 'true'
         working-directory: hfut-quiz_cf
         run: |
           set -euo pipefail
@@ -182,17 +221,18 @@ jobs:
           npm install --prefix "$pw" --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.56.1
           ln -s "$pw/node_modules/@playwright/test" node_modules/@playwright/test
       - name: Install Chromium
+        if: steps.scope.outputs.run_frontend == 'true'
         working-directory: hfut-quiz_cf
         run: node "$RUNNER_TEMP/qbank-playwright/node_modules/@playwright/test/cli.js" install --with-deps chromium
       - name: Verify smart-learning browser interactions
+        if: steps.scope.outputs.run_frontend == 'true'
         working-directory: hfut-quiz_cf
         run: node "$RUNNER_TEMP/qbank-playwright/node_modules/@playwright/test/cli.js" test --config playwright.learning.config.mjs
-      - name: Verify PWA baseline selection
-        run: node --test scripts/check-pwa-baseline.test.mjs
       - name: Verify same-origin PWA upgrade and preserve local data
+        if: steps.scope.outputs.run_frontend == 'true'
         run: bash scripts/check-pwa-upgrade.sh
       - name: Upload browser diagnostics
-        if: failure()
+        if: failure() && steps.scope.outputs.run_frontend == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: smart-learning-browser-diagnostics

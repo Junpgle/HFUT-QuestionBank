@@ -52,7 +52,83 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    outputs:
+      should_run: ${{ steps.decide.outputs.should_run }}
+    steps:
+      - name: Check whether exact tree already passed in merged PR
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 默认运行（API 异常、并发合并或直接 push 时保守兜底，避免漏检）。
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+          if [[ "$EVENT_NAME" != "push" ]]; then
+            echo "Event is ${EVENT_NAME}; running learning checks."
+            exit 0
+          fi
+
+          # 1. 查询本次提交对应的已合并 main PR
+          pr_json=$(gh api "repos/${REPO}/commits/${SHA}/pulls" 2>/dev/null || true)
+          if [[ -z "$pr_json" ]]; then
+            echo "Could not query associated PRs; running learning checks."
+            exit 0
+          fi
+
+          pr_info=$(jq -r --arg sha "$SHA" '
+            map(select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha))
+            | first
+            | if . == null then "" else "\(.number)\t\(.head.sha)" end
+          ' <<< "$pr_json" || true)
+
+          if [[ -z "$pr_info" ]]; then
+            echo "No merged PR matching commit ${SHA}; running learning checks."
+            exit 0
+          fi
+
+          pr_number=$(cut -f1 <<< "$pr_info")
+          pr_head_sha=$(cut -f2 <<< "$pr_info")
+          if [[ -z "$pr_number" || -z "$pr_head_sha" ]]; then
+            echo "Incomplete PR metadata; running learning checks."
+            exit 0
+          fi
+
+          # 2. 对比合并后 main 的 tree SHA 与 PR 最后提交的 tree SHA
+          main_tree=$(gh api "repos/${REPO}/commits/${SHA}" --jq '.commit.tree.sha' 2>/dev/null || true)
+          pr_tree=$(gh api "repos/${REPO}/commits/${pr_head_sha}" --jq '.commit.tree.sha' 2>/dev/null || true)
+          if [[ -z "$main_tree" || -z "$pr_tree" || "$main_tree" != "$pr_tree" ]]; then
+            echo "Tree differs or unavailable (main=${main_tree:-none}, pr=${pr_tree:-none}); running learning checks."
+            exit 0
+          fi
+
+          # 3. 确认 PR 最后提交上 learning 检查已通过
+          passed_count=$(gh api "repos/${REPO}/commits/${pr_head_sha}/check-runs?check_name=learning&status=completed&per_page=100" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length' 2>/dev/null || echo "0")
+
+          if [[ "$passed_count" =~ ^[0-9]+$ ]] && (( passed_count >= 1 )); then
+            echo "Skipping duplicate push run: tree ${main_tree} already passed learning in PR #${pr_number}."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No successful learning check-run found on PR #${pr_number} (${pr_head_sha}); running learning checks."
+          fi
+
   learning:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

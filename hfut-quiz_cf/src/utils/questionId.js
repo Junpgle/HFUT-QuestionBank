@@ -86,6 +86,16 @@ export const normalizeQuestionId = (id) => {
   return canonicalHanziId(id);
 };
 
+const PRIVATE_QUESTION_ID_PATTERN = /^PRV-(?:[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-(Q[1-9]\d*)$/;
+
+// 展示用题号：私有题库隐藏完整的 bankId，仅保留 Q<序号>；其余题库保持原样。
+export const formatDisplayQuestionId = (questionId) => {
+  if (questionId === null || questionId === undefined) return '';
+  const qid = String(questionId).trim();
+  const match = qid.match(PRIVATE_QUESTION_ID_PATTERN);
+  return match ? match[1] : qid;
+};
+
 export const normalizeSet = (value) => {
   if (!value) return new Set();
   const setObj = Array.isArray(value)

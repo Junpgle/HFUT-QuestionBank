@@ -14,17 +14,32 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: 检查待处理题目勘误
+        id: queue
+        env:
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$QBANK_CORRECTION_SECRET"
+          queue=$(curl --fail --silent --show-error --max-time 20 --retry 1 --retry-max-time 45 --header "Authorization: Bearer $QBANK_CORRECTION_SECRET" 'https://hfut-backend.a674155783.workers.dev/api/correction-jobs')
+          jq -e '.items | type == "array"' <<< "$queue" >/dev/null
+          echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.queue.outputs.has_work != 'false'
         with:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
+        if: steps.queue.outputs.has_work != 'false'
         with:
           node-version: '22'
       - name: Verify correction logic
+        if: steps.queue.outputs.has_work != 'false'
         run: node --test scripts/correction-bank.test.mjs hfut-backend/src/question-corrections.test.mjs
       - name: Open review PRs and reconcile results
+        if: steps.queue.outputs.has_work != 'false'
         env:
           GH_TOKEN: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
           QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}

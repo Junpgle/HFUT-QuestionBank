@@ -53,7 +53,7 @@ let resourceStatusCache = null;
 let resourceStatusCheckedAt = 0;
 let resourceStatusPromise = null;
 
-function resourceGuardThreshold(endpoint, method) {
+function resourceGuardThreshold(endpoint) {
   const path=String(endpoint||'').split('?')[0];
   if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
@@ -124,7 +124,7 @@ export const api = {
     if (cloudSyncPausedForSession && isPausedDuringLocalFallback(safeEndpoint)) throw localOnlyFallbackError();
     const url = `${requireApiBase()}${safeEndpoint}`;
 
-    const guardThreshold=resourceGuardThreshold(safeEndpoint,method);
+    const guardThreshold=resourceGuardThreshold(safeEndpoint);
     let guardProbe=false;
     if(guardThreshold!==null&&resourceStatusCache&&Number(resourceStatusCache.level)>0){
       const guardFresh=Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS;
@@ -301,14 +301,20 @@ export const api = {
   },
 
   // 4. 登出
-  logout() {
+  logout({ reload = true } = {}) {
     cloudSyncPausedForSession=false;
     clearAllInteractionCaches();
     invalidatePrivateBankCaches();
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_info');
-    window.location.hash = '/';
-    window.location.reload();
+    localStorage.removeItem('app_ai_api_settings');
+    if (reload) {
+      window.location.hash = '/';
+      window.location.reload();
+    } else {
+      window.dispatchEvent(new Event('qbank:reset-workspace'));
+      window.dispatchEvent(new Event('app_user_changed'));
+    }
   },
 
   // 5. 获取当前用户信息

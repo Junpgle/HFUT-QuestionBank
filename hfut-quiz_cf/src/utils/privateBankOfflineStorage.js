@@ -89,7 +89,7 @@ export async function getOrCreatePrivateBankDevice(userId,bankId){
     db.close();
     return candidate;
   }catch(error){
-    try{await done;}catch{}
+    try{await done;}catch{ /* ignore */ }
     db.close();
     // Another tab may have created the device key concurrently. Reuse the winner.
     const winner=await readRecord(key);
@@ -122,7 +122,7 @@ export async function savePrivateBankOfflinePackage(device,response,lease){
     store.put(record);
     await done;
   }catch(error){
-    try{await done;}catch{}
+    try{await done;}catch{ /* ignore */ }
     throw error;
   }finally{db.close();}
 }
@@ -151,7 +151,7 @@ export async function markPrivateBankOfflineUse(userId,bankId,now=Date.now()){
     await done;
     return record.lastSeenAt;
   }catch(error){
-    try{await done;}catch{}
+    try{await done;}catch{ /* ignore */ }
     throw error;
   }finally{db.close();}
 }
@@ -165,6 +165,16 @@ export async function clearPrivateBankOfflineRecord(userId,bankId){
     transaction.objectStore(STORE_NAME).delete(key);
     await done;
   }finally{db.close();}
+}
+
+export function clearAllPrivateBankOfflineData(){
+  if(typeof indexedDB==='undefined')return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.deleteDatabase(DATABASE_NAME);
+    request.onsuccess=()=>resolve();
+    request.onerror=()=>reject(request.error||new Error('清理私有题库离线存储失败'));
+    request.onblocked=()=>resolve();
+  });
 }
 
 export const privateBankOfflineStorageLimits=Object.freeze({clockRollbackToleranceMs:CLOCK_ROLLBACK_TOLERANCE_MS});

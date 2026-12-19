@@ -42,7 +42,7 @@ export function writeExclusions(user,subject,value){
 export function clearPrivateSubjectSession(user,subject){
   if(!user||typeof subject!=='string'||!subject.startsWith('private-'))return;
   for(const storageKey of [key(user,subject),exclusionKey(user,subject),'qbank:learning-pace:v1:'+String(user.id)+':'+subject]){
-    try{localStorage.removeItem(storageKey);}catch{}
+    try{localStorage.removeItem(storageKey);}catch{ /* ignore */ }
   }
 }
 export function eligibleLearningQuestions(questions,scope,exclusions){

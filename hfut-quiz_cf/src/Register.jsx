@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { UserPlus, Mail, Loader2, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { api } from './api';
 import { AuthLayout, AuthSteps } from './components/layout/AuthLayout.jsx';
@@ -15,6 +15,14 @@ const Register = () => {
     // 倒计时状态
     const [countdown, setCountdown] = useState(0);
 
+    const msgTimerRef = useRef(null);
+    const redirectTimerRef = useRef(null);
+
+    useEffect(() => () => {
+        if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+        if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    }, []);
+
     // 处理倒计时逻辑
     useEffect(() => {
         let timer;
@@ -25,8 +33,12 @@ const Register = () => {
     }, [countdown]);
 
     const showMsg = (text, isError = true) => {
+        if (msgTimerRef.current) {
+            clearTimeout(msgTimerRef.current);
+            msgTimerRef.current = null;
+        }
         setMessage({ text, isError });
-        if (isError) setTimeout(() => setMessage({ text: '', isError: false }), 6000);
+        if (isError) msgTimerRef.current = setTimeout(() => setMessage({ text: '', isError: false }), 6000);
     };
 
     // 1. 提交注册 (同时也用于重发)
@@ -60,7 +72,8 @@ const Register = () => {
         try {
             await api.verifyEmail(formData.email, formData.code);
             showMsg("🎉 账号激活成功！正在为您跳转...", false);
-            setTimeout(() => { window.location.hash = "/"; }, 2000);
+            if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+            redirectTimerRef.current = setTimeout(() => { window.location.hash = "/"; }, 2000);
         } catch (err) {
             showMsg(err.message);
         } finally {

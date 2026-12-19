@@ -15,7 +15,7 @@ import {
 const buildPreview = (parsedBank) => {
     const all = Object.values(parsedBank).flat();
     const rows = all.slice(0, 10).map((q) => {
-      let ans = '';
+      let ans;
       if (q.type === 'judgment') ans = q.rawAnswer?.[0] === 0 ? '正确' : '错误';
       else if (q.type === 'fill' || q.type === 'big') ans = q.options?.[0] || '';
       else ans = (q.rawAnswer || []).map((i) => String.fromCharCode(65 + i)).join('');

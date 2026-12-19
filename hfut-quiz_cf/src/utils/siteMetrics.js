@@ -9,9 +9,9 @@ function getVisitorId(){
   try{
     const stored=globalThis.localStorage?.getItem(VISITOR_KEY);
     if(UUID.test(stored||''))return visitorId=stored;
-  }catch{}
+  }catch{ /* ignore */ }
   visitorId=crypto.randomUUID();
-  try{globalThis.localStorage?.setItem(VISITOR_KEY,visitorId);}catch{}
+  try{globalThis.localStorage?.setItem(VISITOR_KEY,visitorId);}catch{ /* ignore */ }
   return visitorId;
 }
 const CACHE_TTL_MS=4*60_000;
@@ -41,7 +41,7 @@ export function cacheSiteMetrics(raw){
   const normalized=normalize(raw);
   if(!normalized||normalized.totalPageViews===null)return null;
   const data={...normalized,fetchedAt:Date.now()};
-  try{globalThis.localStorage?.setItem(CACHE_KEY,JSON.stringify(data));}catch{}
+  try{globalThis.localStorage?.setItem(CACHE_KEY,JSON.stringify(data));}catch{ /* ignore */ }
   return {...data,cached:false};
 }
 export function loadSiteMetrics(api,{readOnly=false,force=false}={}){

@@ -43,6 +43,7 @@ import {QuestionFavoriteButton} from './QuestionFavoriteButton';
 import {useQuestionToolbarDensity} from '../utils/useQuestionToolbarDensity';
 import {QuestionCompare} from './QuestionCompare';
 import {orderedSimilarQuestionGroups,orderIdsBySimilarGroups} from '../utils/questionSearch.js';
+import {formatDisplayQuestionId} from '../utils/questionId.js';
 import {makeBackup,parseBackup,LIMIT} from '../learning/backup';
 import {sessionGridIds,gridOrder,readDraft,writeDraft,validDraft,cardVersion,readShuffleOptions,writeShuffleOptions,readExclusions,writeExclusions,eligibleLearningQuestions,filterLearningQuestions,LEARNING_FILTERS,LEARNING_TYPES} from '../learning/session';
 import {learningAttempt} from '../learning/attempt';
@@ -53,7 +54,7 @@ import {loadLearning,appendLearning,exchangeLearning,makeLearningEvent,unionEven
 
 function ExcludedQuestionRow({item,provider,scrollRef,disabled,onRestore}){
   const {hostRef,question,error,retry}=useLazyPrivateQuestion(provider,provider?item.id:null,scrollRef,'160px 0px');
-  const label=provider?(question?.question||(error?item.id+' · 读取失败':item.id+' · '+(item.category||'私有题目')+' · 滚动到附近时读取')):item.question;
+  const label=provider?(question?.question||(error?formatDisplayQuestionId(item.id)+' · 读取失败':formatDisplayQuestionId(item.id)+' · '+(item.category||'私有题目')+' · 滚动到附近时读取')):item.question;
   return <div ref={provider?hostRef:undefined} onCopy={provider?blockPrivateQuestionCopy:undefined} className={'flex items-start gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800 '+(provider?'select-none':'')}>
     <span className="min-w-0 flex-1 text-xs leading-relaxed break-words">{label}</span>
     {provider&&error&&<button type="button" onClick={retry} className="shrink-0 text-xs font-semibold text-blue-600 dark:text-blue-400">重试</button>}
@@ -80,7 +81,7 @@ function saveLearningPace(pace,key,type,stage,seconds){
 }
 export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled}){
   const hasGlobalNav=useHasPageChrome();
-  const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[questionFilter,setQuestionFilter]=useState('all'),[target,setTarget]=useState(.9);
+  const [data,setData]=useState(null),[now,setNow]=useState(()=>Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[questionFilter,setQuestionFilter]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
   const [showExcluded,setShowExcluded]=useState(false);
@@ -224,6 +225,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(locked||!task||!q)return;
     updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,q.id])]});
     draftRef.current=null;setDraft(null);writeDraft(user,subject,null);
+    // eslint-disable-next-line react-hooks/purity
     setHistoryIndex(null);setInspectId(null);setTask(null);setNow(Date.now());
   }
   const previewReserve=Math.max(0,Number(reserve)||0);
@@ -233,13 +235,21 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
   const coveragePct=Math.round((100*covered)/Math.max(1,ids.length));
   const displayQuestionId=inspectId||(historyIndex!==null?history[historyIndex]?.task?.id:task?.id);
-  const [privateDisplayQuestion,setPrivateDisplayQuestion]=useState(null);
+  const [privateQState,setPrivateQState]=useState({id:null,question:null,error:'',attempt:0});
+  const [privateRetryCount,setPrivateRetryCount]=useState(0);
   useEffect(()=>{
-    if(!privateBankProvider||!displayQuestionId){setPrivateDisplayQuestion(null);return;}
-    let active=true;setPrivateDisplayQuestion(null);
-    privateBankProvider.getQuestion(displayQuestionId).then(question=>{if(active)setPrivateDisplayQuestion(question);}).catch(()=>{if(active)setPrivateDisplayQuestion(null);});
+    if(!privateBankProvider||!displayQuestionId)return undefined;
+    let active=true;
+    privateBankProvider.getQuestion(displayQuestionId).then(question=>{
+      if(active)setPrivateQState({id:displayQuestionId,question:question||null,error:question?'':'未能从私密题库读取该题',attempt:privateRetryCount});
+    }).catch(err=>{
+      if(active)setPrivateQState({id:displayQuestionId,question:null,error:err?.message||'从私密题库读取题目失败',attempt:privateRetryCount});
+    });
     return ()=>{active=false;};
-  },[privateBankProvider,displayQuestionId]);
+  },[privateBankProvider,displayQuestionId,privateRetryCount]);
+  const privateDisplayQuestion=privateQState.id===displayQuestionId&&privateQState.attempt===privateRetryCount?privateQState.question:null;
+  const privateQuestionLoading=Boolean(privateBankProvider&&displayQuestionId&&(privateQState.id!==displayQuestionId||privateQState.attempt!==privateRetryCount));
+  const privateQuestionError=privateBankProvider&&displayQuestionId&&privateQState.id===displayQuestionId&&privateQState.attempt===privateRetryCount?privateQState.error:'';
   const q=task&&(privateBankProvider?(task.id===displayQuestionId?privateDisplayQuestion:null):map.get(task.id));
   const canResume=validDraft(draft,ids,state.cards,state.plan);
   useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!trialMode&&!!(active&&(q||inspectId||(historyIndex!==null&&(history[historyIndex]?.q||privateDisplayQuestion))))});
@@ -389,6 +399,9 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         now={now}
         busy={locked}
         error={error}
+        privateLoading={privateQuestionLoading}
+        privateError={privateQuestionError}
+        onRetryPrivate={()=>setPrivateRetryCount(n=>n+1)}
         draftWarning={draftWarning}
         answer={displayAnswer}
         isHistory={isHistory}
@@ -911,6 +924,7 @@ function SmartLearningSession({
   q,task,card,similarGroupSize=0,similarGroupPosition=0,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
   onAnswer,onExit,onDone,onSkip,cram=null,sessionKey='',trialMode=false,onTrialUnlock,onTrialQuestion,
+  privateLoading=false,privateError='',onRetryPrivate,
 }){
   useEffect(()=>{if(q?.id)onTrialQuestion?.(q.id);},[q?.id,onTrialQuestion]);
   useEffect(()=>{
@@ -1095,6 +1109,22 @@ function SmartLearningSession({
                 onDone={onDone}
                 onSkip={onSkip}
               />
+            ):privateLoading?(
+              <div role="status" className="bg-white rounded-card p-6 md:p-10 shadow-card border border-slate-200/90 text-center dark:bg-slate-900 dark:border-slate-800">
+                <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"><Clock size={28} className="animate-pulse" aria-hidden="true"/></div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">正在安全读取题目…</h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">正在从独立 Worker 解密本题内容，请稍候。</p>
+              </div>
+            ):privateError?(
+              <div role="alert" className="bg-white rounded-card p-6 md:p-10 shadow-card border border-red-200/90 text-center dark:bg-slate-900 dark:border-red-900/60">
+                <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"><AlertCircle size={28} aria-hidden="true"/></div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">题目读取失败</h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">{privateError}</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  {onRetryPrivate&&<button type="button" className={btnPrimary} onClick={onRetryPrivate}>重试读取</button>}
+                  <button type="button" className={btnSecondary} onClick={onExit}>返回学习计划</button>
+                </div>
+              </div>
             ):(
               <div className="bg-white rounded-card p-6 md:p-10 shadow-card border border-slate-200/90 text-center dark:bg-slate-900 dark:border-slate-800">
                 {roundComplete?<CompletionRing/>:<div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"><Clock size={28} aria-hidden="true"/></div>}
@@ -1269,8 +1299,9 @@ function SmartLearningQuestion({
         [4,'很熟悉','border-transparent bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white shadow-md'],
       ],[result,relearning]);
 
+  const onKeyRef=useRef(null);
   useEffect(()=>{
-    const onKey=e=>{
+    onKeyRef.current=e=>{
       if(busy||isHistory||ignoreQuizShortcut(e))return;
       const focused=e.target?.closest?.('button,a[href],[role="button"]');
       // 已聚焦的普通按钮交给浏览器原生激活，避免关闭解析、勘误、返回等操作被学习快捷键截获。
@@ -1312,9 +1343,12 @@ function SmartLearningQuestion({
         else chooseRating(ratingButtons[ratingButtons.length-1][0]);
       }
     };
-    window.addEventListener('keydown',onKey);
-    return ()=>window.removeEventListener('keydown',onKey);
   });
+  useEffect(()=>{
+    const listener=e=>onKeyRef.current?.(e);
+    window.addEventListener('keydown',listener);
+    return ()=>window.removeEventListener('keydown',listener);
+  },[]);
 
   const kbdClass='hidden md:inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-xs font-mono font-bold leading-none opacity-75';
   const ratingText=isInspection&&historyRating==null?'已学习':task.kind==='relearn'?'已重新记忆':intro?(historyRating===1?'比较难记':'已记忆'):({1:'忘记 / 蒙对',2:'模糊',3:'记得',4:'很熟悉'}[historyRating]||'已记录');

@@ -160,7 +160,7 @@ export const lookupOfflineText = (rawText, dict) => {
     const token = tokens[0];
     const candidates = getCandidateStems(token);
     for (const stem of candidates) {
-      const entry = dict[stem];
+      const entry = Object.hasOwn(dict, stem) ? dict[stem] : null;
       if (entry) {
         return {
           query: token,

@@ -132,6 +132,7 @@ export function createResourceLoadTracker(env = {}) {
   const MutationObserverCtor = env.MutationObserverCtor;
   const PerformanceObserverCtor = env.PerformanceObserverCtor;
   const sessions = new Map();
+  const claimedLinks = new WeakSet();
 
   function getOrCreateSession(key) {
     let session = sessions.get(key);
@@ -213,6 +214,8 @@ export function createResourceLoadTracker(env = {}) {
         if (session.status !== 'loading' || !isTrackedLink(link)) return;
         const href = getLinkHref(link);
         if (!href || existingUrls.has(href)) return;
+        if (!session.urls.has(href) && typeof link === 'object' && claimedLinks.has(link)) return;
+        if (typeof link === 'object') claimedLinks.add(link);
 
         const isNewUrl = !session.urls.has(href);
         if (isNewUrl) {

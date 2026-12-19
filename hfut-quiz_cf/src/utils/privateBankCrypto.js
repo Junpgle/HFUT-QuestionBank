@@ -6,6 +6,8 @@ const SERVER_PUBLIC_KEY = Object.freeze({
   y:'eb7a4326BmL_m29v22lHFHpDNOQNYGgW6jB6Doq9H4s',
   ext:true
 });
+// 运行 node hfut-backend/scripts/generate-private-bank-key.mjs --offline-signing 后自动写入并钉扎。
+const PINNED_OFFLINE_SIGNING_PUBLIC_KEY = null;
 const encoder=new TextEncoder();
 const MAX_PLAINTEXT_BYTES=1_750_000;
 const randomBytes=length=>crypto.getRandomValues(new Uint8Array(length));
@@ -20,11 +22,6 @@ const fromBase64=value=>{
   return Uint8Array.from(binary,char=>char.charCodeAt(0));
 };
 const toBase64Url=bytes=>toBase64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const fromBase64Url=value=>{
-  if(typeof value!=='string'||!/^[A-Za-z0-9_-]{80,100}$/.test(value))throw new Error('临时公钥格式不正确');
-  const normalized=value.replace(/-/g,'+').replace(/_/g,'/');
-  return fromBase64(normalized+'='.repeat((4-normalized.length%4)%4));
-};
 const bytesEqualLength=(value,length,label)=>{
   const bytes=fromBase64(value);
   if(bytes.length!==length)throw new Error(label+'长度不正确');
@@ -168,11 +165,12 @@ const fromBase64UrlToken=value=>{
   return Uint8Array.from(binary,char=>char.charCodeAt(0));
 };
 
-export async function verifyPrivateBankOfflineLease(offlineLease,{bankId,userId,deviceId,version,now=Date.now(),lastSeenAt=0}={}){
+export async function verifyPrivateBankOfflineLease(offlineLease,{bankId,userId,deviceId,version,now=Date.now(),lastSeenAt=0,pinnedPublicKey=PINNED_OFFLINE_SIGNING_PUBLIC_KEY}={}){
   const token=String(offlineLease?.token||'');
   const parts=token.split('.');
   if(parts.length!==2)throw new Error('离线授权凭证格式不正确');
-  const publicJwk=offlineLease?.publicKey;
+  if(!pinnedPublicKey&&offlineLease?.keyId==='pinned-v1')throw new Error('当前客户端版本过旧，请刷新页面后再使用离线授权');
+  const publicJwk=pinnedPublicKey||offlineLease?.publicKey;
   if(publicJwk?.kty!=='EC'||publicJwk?.crv!=='P-256'||typeof publicJwk.x!=='string'||typeof publicJwk.y!=='string'||publicJwk.d)throw new Error('离线授权签名公钥无效');
   const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:publicJwk.x,y:publicJwk.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
   let payload;

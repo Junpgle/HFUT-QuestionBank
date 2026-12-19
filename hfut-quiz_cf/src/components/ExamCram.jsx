@@ -25,19 +25,28 @@ export function ExamCram({Session,subject,subjectName,subjectShortName,onHome,na
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [elapsed,setElapsed]=useState(0);
   const [snapshots,setSnapshots]=useState([]),[viewId,setViewId]=useState(null);
-  const [privateQuestion,setPrivateQuestion]=useState(null);
+  const [nowTick,setNowTick]=useState(()=>Date.now());
+  const [privateQState,setPrivateQState]=useState({id:null,question:null,error:'',attempt:0});
+  const [privateRetryCount,setPrivateRetryCount]=useState(0);
   const displayId=viewId||qid;
   useEffect(()=>{
-    if(!privateBankProvider||!displayId){setPrivateQuestion(null);return;}
-    let active=true;setPrivateQuestion(null);
-    privateBankProvider.getQuestion(displayId).then(question=>{if(active)setPrivateQuestion(question);}).catch(()=>{if(active)setPrivateQuestion(null);});
+    if(!privateBankProvider||!displayId)return undefined;
+    let active=true;
+    privateBankProvider.getQuestion(displayId).then(question=>{
+      if(active)setPrivateQState({id:displayId,question:question||null,error:question?'':'未能从私密题库读取该题',attempt:privateRetryCount});
+    }).catch(err=>{
+      if(active)setPrivateQState({id:displayId,question:null,error:err?.message||'从私密题库读取题目失败',attempt:privateRetryCount});
+    });
     return ()=>{active=false;};
-  },[privateBankProvider,displayId]);
+  },[privateBankProvider,displayId,privateRetryCount]);
+  const privateQuestion=privateQState.id===displayId&&privateQState.attempt===privateRetryCount?privateQState.question:null;
+  const privateLoading=Boolean(privateBankProvider&&displayId&&(privateQState.id!==displayId||privateQState.attempt!==privateRetryCount));
+  const privateError=privateBankProvider&&displayId&&privateQState.id===displayId&&privateQState.attempt===privateRetryCount?privateQState.error:'';
   const guard=useRef(false);
   const q=privateBankProvider?privateQuestion:questions.get(qid);
   const metrics=useMemo(()=>summarizeCram(ids,attempts),[ids,attempts]);
   useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!trialMode&&!!q});
-  useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&document.hasFocus())setElapsed(n=>n+1);},1000);return()=>clearInterval(timer);},[]);
+  useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&document.hasFocus()){setElapsed(n=>n+1);setNowTick(Date.now());}},1000);return()=>clearInterval(timer);},[]);
   useEffect(()=>{
     if(qid&&!questions.has(qid)){setQid(nextCramQuestion(ids,attempts,{wrongIds,masteredIds,brushedIds}));setAnswer({});setSequence(n=>n+1);}
     else if(!qid&&ids.length){setQid(nextCramQuestion(ids,attempts,{wrongIds,masteredIds,brushedIds}));}
@@ -86,7 +95,9 @@ export function ExamCram({Session,subject,subjectName,subjectShortName,onHome,na
     card={displayQ?{reps:metrics.stats.get(displayQ.id)?.count||0}:null} shuffleOptions={shuffleOptions}
     questionGrid={grid} onSelectGrid={inspect} showLearnedGrid={false} olderLearnedCount={0}
     cram={{...metrics,scopeTotal:ids.length,elapsed,question:currentStats}}
-    sessionKey={sequence} now={Date.now()} busy={busy} error={error}
+    sessionKey={sequence} now={nowTick} busy={busy} error={error}
+    privateLoading={privateLoading} privateError={privateError}
+    onRetryPrivate={()=>setPrivateRetryCount(n=>n+1)}
     answer={viewId?(lastSnapshot?.answer||{}):answer} isHistory={Boolean(viewId)} isInspection={Boolean(viewId&&!lastSnapshot)}
     historyRating={lastSnapshot?.rating??null}
     canPrev={viewId?viewIndex>0:browsable.length>0} canNext={Boolean(viewId)}

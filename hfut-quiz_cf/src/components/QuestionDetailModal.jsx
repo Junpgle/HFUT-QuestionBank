@@ -6,7 +6,7 @@ import { MemoryKeywordText } from './MemoryKeywordText';
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
-  const { question, options, rawAnswer, explanation, id, rankInfo } = viewingRankQuestion;
+  const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
   const typeBadgeClass =
     viewingRankQuestion.type === 'multiple'
       ? 'bg-purple-100 text-purple-700'

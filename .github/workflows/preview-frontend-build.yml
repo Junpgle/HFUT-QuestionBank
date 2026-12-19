@@ -2,6 +2,12 @@ name: Frontend PR preview build
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'hfut-quiz_cf/**'
+      - 'questions/**'
+      - 'scripts/prepare-fork-bank-preview*'
+      - '.github/workflows/preview-frontend-build.yml'
+      - '.github/workflows/preview-frontend-publish.yml'
 permissions:
   contents: read
 concurrency:

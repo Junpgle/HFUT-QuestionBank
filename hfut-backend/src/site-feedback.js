@@ -1,5 +1,5 @@
 import { dispatchSiteFeedback } from './contribution-dispatch.js';
-import { validateFeedbackInput } from '../../hfut-quiz_cf/src/utils/feedbackContract.js';
+import { normalizeFeedbackReplies, parseStoredReplies, validateFeedbackInput } from '../../hfut-quiz_cf/src/utils/feedbackContract.js';
 
 const uuid = /^[a-f0-9-]{36}$/;
 const encoder = new TextEncoder();
@@ -38,8 +38,8 @@ async function isJob(c) {
   return diff === 0;
 }
 
-const jobFields = 'id,type,title,description,steps,page_path,environment,contributor,status,batch_key,issue_number,created_at';
-const ownerFields = 'id,type,title,contributor,status,issue_number,created_at,updated_at';
+const jobFields = 'id,type,title,description,steps,page_path,environment,contributor,status,batch_key,issue_number,reply_count,latest_reply_at,created_at';
+const ownerFields = 'id,type,title,contributor,status,issue_number,reply_count,latest_reply_at,replies_json,created_at,updated_at';
 
 export function registerFeedbackRoutes(app, { dispatch = dispatchSiteFeedback } = {}) {
   app.post('/api/feedback', async c => {
@@ -76,7 +76,11 @@ export function registerFeedbackRoutes(app, { dispatch = dispatchSiteFeedback } 
     if (!Number.isSafeInteger(uid) || uid <= 0) return send(c, { error: '请先登录' }, 401);
     try {
       const r = await c.env.DB.prepare('SELECT ' + ownerFields + ' FROM SiteFeedback WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(uid).all();
-      return send(c, { items: r.results || [] });
+      const items = (r.results || []).map(({ replies_json, ...row }) => ({
+        ...row,
+        replies: parseStoredReplies(replies_json),
+      }));
+      return send(c, { items });
     } catch {
       return send(c, { error: '暂时无法读取反馈记录' }, 503);
     }
@@ -114,11 +118,33 @@ export function registerFeedbackRoutes(app, { dispatch = dispatchSiteFeedback } 
     if (!await isJob(c)) return send(c, { error: 'Unauthorized' }, 401);
     try {
       const b = await readBody(c, 32000);
+      const db = c.env.DB;
+      if (b?.action === 'sync_issue') {
+        const id = b?.id;
+        const issueNumber = b?.issueNumber;
+        const state = b?.state;
+        const replies = normalizeFeedbackReplies(b?.replies);
+        if (
+          !uuid.test(id || '') ||
+          !Number.isSafeInteger(issueNumber) ||
+          issueNumber <= 0 ||
+          !['open', 'closed'].includes(state) ||
+          replies === null
+        ) {
+          return send(c, { error: 'Invalid sync_issue payload' }, 400);
+        }
+        const replyCount = replies.length;
+        const latestReplyAt = replyCount > 0 ? (replies[replyCount - 1].updatedAt || replies[replyCount - 1].createdAt) : null;
+        const r = await db.prepare(
+          "UPDATE SiteFeedback SET status=?,issue_number=COALESCE(issue_number,?),replies_json=?,reply_count=?,latest_reply_at=?,updated_at=CURRENT_TIMESTAMP " +
+          "WHERE id=? AND status IN ('processing','open','closed') AND (issue_number IS NULL OR issue_number=?)"
+        ).bind(state, issueNumber, JSON.stringify(replies), replyCount, latestReplyAt, id, issueNumber).run();
+        return send(c, { success: true, updated: r.meta.changes === 1 });
+      }
       const ids = b?.ids;
       if (!Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some(id => !uuid.test(id))) {
         return send(c, { error: 'Invalid IDs' }, 400);
       }
-      const db = c.env.DB;
       if (b.action === 'claim' && uuid.test(b.batch || '')) {
         await db.batch(ids.map(id => db.prepare(
           "UPDATE SiteFeedback SET status='processing',batch_key=?,updated_at=CURRENT_TIMESTAMP " +

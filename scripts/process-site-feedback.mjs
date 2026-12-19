@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { feedbackMarker, formatFeedbackIssue, parseIssueNumberFromUrl } from './site-feedback.mjs';
+import { feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, parseIssueNumberFromUrl } from './site-feedback.mjs';
 
 const secret = process.env.QBANK_CORRECTION_SECRET;
+const repo = process.env.GITHUB_REPOSITORY || 'Junpgle/HFUT-QuestionBank';
 if (!secret || !process.env.GH_TOKEN) throw Error('Feedback job secrets missing');
 
 // Use the already-enabled Workers hostname: zone-level Bot Fight Mode can challenge CI.
@@ -90,12 +91,30 @@ if (!Array.isArray(response.items)) throw Error('Invalid feedback queue response
 const items = response.items;
 console.log('Authenticated feedback queue connection successful. Queue entries: ' + items.length);
 
-// 1. 同步已公开 Issue 的关闭状态
+// 1. 同步已公开 Issue 的关闭状态与维护者公开回复（定时兜底）
 for (const row of items.filter(r => r.status === 'open' && Number.isSafeInteger(r.issue_number) && r.issue_number > 0)) {
   try {
     const view = JSON.parse(gh(['issue', 'view', String(row.issue_number), '--json', 'number,state']));
-    if (view?.state === 'CLOSED') {
-      await mark([row.id], 'closed', row.issue_number);
+    const nextState = view?.state === 'CLOSED' ? 'closed' : 'open';
+    const rawPages = gh(['api', '--paginate', '--slurp', `repos/${repo}/issues/${row.issue_number}/comments?per_page=100`]);
+    const pages = JSON.parse(rawPages || '[]');
+    const comments = Array.isArray(pages) ? pages.flat() : [];
+    const replies = filterMaintainerReplies(comments);
+    const latestReplyAt = replies.length > 0 ? (replies[replies.length - 1].updatedAt || replies[replies.length - 1].createdAt) : null;
+
+    if (
+      nextState !== row.status ||
+      replies.length !== Number(row.reply_count || 0) ||
+      latestReplyAt !== (row.latest_reply_at || null)
+    ) {
+      await api({
+        action: 'sync_issue',
+        id: row.id,
+        issueNumber: row.issue_number,
+        state: nextState,
+        replies,
+      });
+      console.log(`Reconciled issue #${row.issue_number}: state=${nextState}, replies=${replies.length}`);
     }
   } catch (err) {
     console.warn('Could not reconcile issue #' + row.issue_number + ':', err?.message || err);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedbackMarker, formatFeedbackIssue, indentBlock, parseIssueNumberFromUrl } from './site-feedback.mjs';
+import { extractFeedbackId, feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, indentBlock, parseIssueNumberFromUrl } from './site-feedback.mjs';
 
 test('indentBlock indents every line as plain code block', () => {
   assert.equal(indentBlock('line1\nline2'), '    line1\n    line2');
@@ -52,4 +52,26 @@ test('parseIssueNumberFromUrl extracts positive issue numbers safely', () => {
   assert.equal(parseIssueNumberFromUrl('https://github.com/Junpgle/HFUT-QuestionBank/issues/123?foo=1\n'), 123);
   assert.equal(parseIssueNumberFromUrl('https://github.com/Junpgle/HFUT-QuestionBank/pull/42'), null);
   assert.equal(parseIssueNumberFromUrl('invalid'), null);
+});
+
+test('extractFeedbackId parses marker UUID safely', () => {
+  const id = '11111111-2222-4333-8444-555555555555';
+  assert.equal(extractFeedbackId(`说明\n\n<!-- qbank-feedback-id:${id} -->`), id);
+  assert.equal(extractFeedbackId('<!-- qbank-feedback-id: not-a-uuid -->'), null);
+  assert.equal(extractFeedbackId('no marker'), null);
+});
+
+test('filterMaintainerReplies keeps only non-bot maintainer comments sorted chronologically', () => {
+  const replies = filterMaintainerReplies([
+    { id: 3, author_association: 'NONE', user: { login: 'stranger', type: 'User' }, body: '路人评论', created_at: '2026-12-19T05:00:00Z' },
+    { id: 4, author_association: 'OWNER', user: { login: 'bot[bot]', type: 'Bot' }, body: '机器人评论', created_at: '2026-12-19T05:01:00Z' },
+    { id: 2, author_association: 'COLLABORATOR', user: { login: 'helper', type: 'User' }, body: '第二条维护者回复', created_at: '2026-12-19T05:05:00Z', updated_at: '2026-12-19T05:06:00Z' },
+    { id: 1, author_association: 'OWNER', user: { login: 'Junpgle', type: 'User' }, body: '第一条回复', created_at: '2026-12-19T05:02:00Z' },
+    { id: 5, author_association: 'OWNER', user: { login: 'Junpgle', type: 'User' }, body: '   ', created_at: '2026-12-19T05:07:00Z' },
+  ]);
+  assert.equal(replies.length, 2);
+  assert.equal(replies[0].id, 1);
+  assert.equal(replies[0].author, 'Junpgle');
+  assert.equal(replies[1].id, 2);
+  assert.equal(replies[1].updatedAt, '2026-12-19T05:06:00Z');
 });

@@ -18,6 +18,51 @@ export const FEEDBACK_STEPS_MAX = 1000;
 export const FEEDBACK_PAGE_PATH_MAX = 120;
 export const FEEDBACK_ENV_MAX = 200;
 export const FEEDBACK_CONTRIBUTOR_MAX = 24;
+export const MAX_FEEDBACK_REPLIES = 20;
+export const MAX_FEEDBACK_REPLY_LENGTH = 2000;
+const MAX_FEEDBACK_REPLIES_JSON_BYTES = 24000;
+// eslint-disable-next-line no-control-regex
+const REPLY_CONTROL_CHARS = /[\x00-\x08\x0b\x0c\x0e-\x1f]/g;
+const UTF8_ENCODER = new TextEncoder();
+
+export function normalizeFeedbackReplies(raw) {
+  if (!Array.isArray(raw)) return null;
+  const items = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') return null;
+    const id = Number(entry.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    const author = typeof entry.author === 'string'
+      ? entry.author.replace(REPLY_CONTROL_CHARS, '').trim().slice(0, 40)
+      : '';
+    const body = typeof entry.body === 'string'
+      ? entry.body.replace(/\r\n/g, '\n').replace(REPLY_CONTROL_CHARS, '').trim().slice(0, MAX_FEEDBACK_REPLY_LENGTH)
+      : '';
+    const createdAt = typeof entry.createdAt === 'string'
+      ? entry.createdAt.replace(REPLY_CONTROL_CHARS, '').trim().slice(0, 40)
+      : '';
+    const updatedAt = typeof entry.updatedAt === 'string'
+      ? entry.updatedAt.replace(REPLY_CONTROL_CHARS, '').trim().slice(0, 40)
+      : '';
+    if (!author || !body || !createdAt) continue;
+    items.push({ id, author, body, createdAt, ...(updatedAt ? { updatedAt } : {}) });
+  }
+  const sliced = items.slice(-MAX_FEEDBACK_REPLIES);
+  while (sliced.length > 0 && UTF8_ENCODER.encode(JSON.stringify(sliced)).length > MAX_FEEDBACK_REPLIES_JSON_BYTES) {
+    sliced.shift();
+  }
+  return sliced;
+}
+
+export function parseStoredReplies(jsonText) {
+  if (typeof jsonText !== 'string' || !jsonText.trim()) return [];
+  try {
+    const parsed = JSON.parse(jsonText);
+    return normalizeFeedbackReplies(parsed) || [];
+  } catch {
+    return [];
+  }
+}
 
 export const FEEDBACK_STATUS_META = Object.freeze({
   pending: { label: '排队发布中', tone: 'amber' },

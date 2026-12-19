@@ -48,6 +48,7 @@ import {DashboardMainContentShell} from './components/DashboardMainContentShell'
 import {AnnouncementBanner} from './components/AnnouncementBanner.jsx';
 import {CloudSyncNotice} from './components/CloudSyncNotice';
 import {ignoreQuizShortcut,quizShortcutAction} from './utils/quizShortcuts';
+import {QuestionHistoryCard} from './components/QuestionHistoryCard';
 import {PrivateBankInvitePrompt} from './components/PrivateBankInvitePrompt.jsx';
 import {PrivateBankUnlockGate} from './components/PrivateBankUnlockGate.jsx';
 import {recordPractice,loadLearning,subscribeLearning,removeLearningSubject,updateLearning,scheduleLearningSync,unionEvents,syncMatchedLearningEvents} from './learning/store';
@@ -71,6 +72,7 @@ import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
 import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
 import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
+import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
     shouldPersistSession,
@@ -5596,6 +5598,22 @@ function App({active=true}) {
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;
+        const showQuestionMeta = !activeTrialSubject && (Boolean(activePrivateBankProvider) || selectedSubject === SHARED_XIGAI_SOURCE_SUBJECT_ID);
+        const questionPair = showQuestionMeta ? getSharedXigaiPair(currentQ.id) : null;
+        const questionOldIds = showQuestionMeta
+            ? (activePrivateBankSummary?.questionAliases || []).filter(a => a.toId === currentQ.id).map(a => a.fromId)
+            : [];
+        const questionHistory = activeTrialSubject
+            ? null
+            : buildQuestionHistorySummary({
+                question: currentQ,
+                brushedIds: effectiveBrushedIds,
+                memorizedIds: effectiveMemorizedIds,
+                masteredIds: effectiveMasteredIds,
+                history: currentHistory,
+                pair: questionPair,
+                oldIds: questionOldIds,
+            });
         return (
             <>
                 {cardNav}
@@ -5658,6 +5676,7 @@ function App({active=true}) {
                                         onMemorizeNext={handleMemorizeCheck}
                                         questionType={currentQ.type}
                                         isAnswered={isAnswered}
+                                        questionHistory={questionHistory}
                                         mobileFooter={quizMobileFooter}
                                         optionCount={currentQ.options?.length||0}
                                         selectedIndices={selectedIndices}
@@ -5683,19 +5702,13 @@ function App({active=true}) {
                                 </Suspense>
                                 </div></div>
                             )}
-                            {!activeTrialSubject&&(activePrivateBankProvider||selectedSubject===SHARED_XIGAI_SOURCE_SUBJECT_ID)&&(()=>{
-                                const pair=getSharedXigaiPair(currentQ.id);
-                                const oldIds=(activePrivateBankSummary?.questionAliases||[]).filter(a=>a.toId===currentQ.id).map(a=>a.fromId);
-                                const attempts=currentHistory.filter(h=>h.action==='answer'&&(h.questionId===currentQ.id||oldIds.includes(h.questionId)));
-                                const latest=Math.max(0,...attempts.map(h=>Date.parse(h.timestamp)||0));
-                                return <details key={currentQ.id} className="text-xs leading-6 text-slate-600 dark:text-slate-300 break-all">
-                                    <summary className="cursor-pointer">本题进度 · {effectiveBrushedIds.has(currentQ.id)?'已刷':'未刷'} · {effectiveMemorizedIds.has(currentQ.id)?'已背':'未背'}</summary>
-                                    <div>当前题号 {currentQ.id}</div>
-                                    {pair&&<div>同题映射 · 智慧马院 {pair.publicId} ↔ 融合版 {pair.privateId}</div>}
-                                    {oldIds.length>0&&<div>迁移前题号 {oldIds.join('、')}</div>}
-                                    <div>保留的作答记录 {attempts.length} 次{latest?' · 最近作答 '+new Date(latest).toLocaleString('zh-CN'):''}</div>
-                                </details>;
-                            })()}
+                            {questionHistory && (
+                                <QuestionHistoryCard
+                                    questionHistory={questionHistory}
+                                    className="md:hidden"
+                                    testId="quiz-question-history-mobile"
+                                />
+                            )}
                         </div>
                     </div>
                     <div ref={setQuizMobileFooter} data-testid="quiz-mobile-footer" className="md:hidden shrink-0 z-10 empty:hidden"/>

@@ -416,8 +416,7 @@ html.qbank-subject-transition [data-qbank-dashboard-shell] [data-qbank-page-vt] 
 }
 
 
-/* Match the smart-learning action card only in the touch-wide quiz layout. */
-.wide-quiz-hand-header { display: none; }
+/* Keep compact padding in the touch-wide quiz action card while sharing the rounded-rect layout on desktop. */
 @media (min-width: 768px) and (any-pointer: coarse) {
   [data-wide-study="quiz"] [data-quiz-nav-pill] {
     width: 100%;
@@ -425,22 +424,11 @@ html.qbank-subject-transition [data-qbank-dashboard-shell] [data-qbank-page-vt] 
     padding: 0.75rem;
   }
   [data-wide-study="quiz"] .wide-quiz-hand-header {
-    display: flex;
-    width: 100%;
     flex-wrap: wrap;
   }
-  [data-wide-study="quiz"] .wide-quiz-hand-header > .wide-hand-toggle {
-    margin-left: auto;
-  }
   [data-wide-study="quiz"] [data-quiz-nav-pill] > button[data-quiz-action] {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
     padding: 0.75rem 0.5rem;
-    writing-mode: horizontal-tb !important;
-    text-orientation: mixed !important;
     gap: 0.25rem;
-    border-radius: 0.75rem;
   }
 }
 

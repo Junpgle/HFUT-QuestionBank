@@ -33,7 +33,7 @@ export const REFRESH_PARAM = '__qbank_refresh';
 // 仅清理本应用生成的网络缓存，不触碰 IndexedDB、localStorage 中的学习记录。
 export function isAppCache(name, scope) {
   return (name.startsWith('workbox-precache-') && (!scope || name.endsWith(scope))) ||
-    ['github-raw-cache', 'jsdelivr-cache', 'api-cache'].includes(name);
+    ['lazy-assets-cache', 'github-raw-cache', 'jsdelivr-cache', 'api-cache'].includes(name);
 }
 
 export function makeRefreshUrl(href, token) {

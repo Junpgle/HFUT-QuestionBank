@@ -91,7 +91,6 @@ export default defineConfig({
           '**/recovery.html',
           '**/safe.html',
           '**/recovery-assets/**',
-          '**/assets/xlsx-*.js',
           '**/assets/mammoth.browser-*.js',
           '**/assets/jszip*.js',
           '**/assets/ReleaseNotes-*.js',
@@ -100,7 +99,7 @@ export default defineConfig({
         // Qbank uses HashRouter: every normal app navigation is served from the precached shell.
         // Explicitly map both / and /index.html so a transient origin failure cannot strand root navigation.
         navigateFallback: 'index.html',
-        navigateFallbackAllowlist: [/^\/(?:index\.html)?(?:\?.*)?$/],
+        navigateFallbackAllowlist: [/^\/(?:.*\/)?(?:index\.html)?(?:\?.*)?$/],
         navigateFallbackDenylist: [/^\/api\//, /\/(?:recovery|safe)(?:\.html)?(?:\?|$)/, /[?&]__qbank_refresh=/],
         runtimeCaching: [
           {

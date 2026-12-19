@@ -360,6 +360,22 @@ export function GitHubLink({ compact = false }) {
   );
 }
 
+// 站内反馈入口：宽屏常驻顶栏，窄屏收进设置菜单。
+function NavFeedbackButton({ compact = false }) {
+  const openFeedback = useFeedback();
+  return (
+    <button
+      type="button"
+      aria-label="问题与建议反馈"
+      title="问题与建议反馈"
+      onClick={event => openFeedback(event.currentTarget)}
+      className={compact ? HOME_ICON_BUTTON : ICON_BUTTON}
+    >
+      <MessageSquarePlus size={compact ? 16 : 18} aria-hidden="true" />
+    </button>
+  );
+}
+
 // 主题与字号外观菜单：所有页面共用本机记录，切换后与其它入口同步。
 function NavThemeMenu({ compact = false }) {
   const [mode, setMode] = useState(() => getThemeMode());
@@ -496,9 +512,14 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
             </button>
           )}
           {extraItems}
-          <button type="button" role="menuitem" onClick={event => { close(); openFeedback(event.currentTarget); }} className={NAV_MENU_ITEM_CLASS}>
-            <MessageSquarePlus size={16} aria-hidden="true" /><span>问题与建议反馈</span>
-          </button>
+          {showCompactActions && (
+            <button type="button" role="menuitem" onClick={event => { close(); openFeedback(event.currentTarget); }} className={NAV_MENU_ITEM_CLASS}>
+              <MessageSquarePlus size={16} aria-hidden="true" /><span>问题与建议反馈</span>
+            </button>
+          )}
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
+            <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
+          </a>
           {installMode !== 'none' && (
             <button type="button" role="menuitem" onClick={() => { close(); openPwaInstall(); }} className={NAV_MENU_ITEM_CLASS}>
               <Download size={16} aria-hidden="true" /><span>安装 Qbank</span>
@@ -513,9 +534,6 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
                 <span>主题</span>
                 <NavThemeMenu />
               </div>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
-                <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
-              </a>
             </div>
           )}
           {nav?.account && (
@@ -537,7 +555,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
   );
 }
 
-// 宽屏外露全屏、主题/GitHub；窄屏全屏与其他低频操作收进设置。
+// 宽屏外露全屏、主题与反馈；窄屏反馈、全屏与其他低频操作收进设置；GitHub 常驻设置菜单。
 function useNavMedia(query) {
   const [matches, setMatches] = useState(() => (
     typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches)
@@ -563,7 +581,7 @@ function NavStandardActions({ settingsItems, compact = false }) {
 
   return (
     <>
-      {wide && <GitHubLink compact={compact} />}
+      {wide && <NavFeedbackButton compact={compact} />}
       {wide && <NavThemeMenu compact={compact} />}
       <NavSettingsMenu settingsItems={settingsItems} showCompactActions={!wide} fullscreenInMenu={!fullscreenInline} compact={compact} />
       {fullscreenInline && <FullscreenButton className={compact ? HOME_ICON_BUTTON : ICON_BUTTON} size={compact ? 16 : 18} />}

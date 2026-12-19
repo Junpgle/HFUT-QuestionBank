@@ -42,6 +42,8 @@ test('warning level blocks statistics but preserves progress sync; higher levels
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', { level: 2 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/learning/exchange', 'POST', { level: 2 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', { level: 3 }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/feedback', 'POST', { level: 3 }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/feedback-jobs', 'GET', { level: 3 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/login', 'POST', { level: 4 }), null);
   assert.equal(resourceGuardDecision('/api/resource-status', 'GET', { level: 4 }), null);
   assert.equal(resourceGuardDecision('/api/userProgress', 'GET', { level: 4 }).blocked, true);
@@ -53,6 +55,8 @@ test('registration and email verification remain available at every resource pro
     assert.equal(resourceGuardDecision('/api/verify-email', 'POST', { level }), null);
   }
   assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', { level: 3 }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/feedback', 'POST', { level: 3 }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/feedback-jobs', 'GET', { level: 3 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', { level: 4 }).blocked, true);
 });
 

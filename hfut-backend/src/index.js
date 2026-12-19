@@ -5,6 +5,7 @@ import {registerPrivateBankRoutes} from './private-banks.js';
 import {registerAnnouncementRoutes} from './announcements.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
+import {registerFeedbackRoutes} from './site-feedback.js';
 import {registerSiteMetricsRoutes,invalidateRegisteredCount,readOnlineCount} from './site-metrics.js';
 import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
@@ -123,6 +124,7 @@ app.use('/api/*', async (c, next) => {
     '/api/SystemConfig',
     '/api/announcements',
     '/api/correction-jobs',
+    '/api/feedback-jobs',
     '/api/bank-contribution-jobs'
   ];
 
@@ -838,6 +840,7 @@ const invalidateAuthState = uid => authStateCache.delete(String(uid));
 registerPasswordResetRoutes(app,{invalidateRegisteredCount,invalidateAuthState});
 registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,invalidateRegisteredCount,invalidateAuthState});
 registerCorrectionRoutes(app);
+registerFeedbackRoutes(app);
 registerBankContributionRoutes(app);
 registerPrivateBankRoutes(app);
 registerAnnouncementRoutes(app);

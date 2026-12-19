@@ -1,0 +1,52 @@
+name: Site feedback issues
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: site-feedback
+  cancel-in-progress: false
+jobs:
+  process:
+    if: >-
+      github.repository == 'Junpgle/HFUT-QuestionBank' &&
+      vars.QBANK_FEEDBACK_ENABLED != 'false' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: 检查待处理站内反馈
+        id: queue
+        env:
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$QBANK_CORRECTION_SECRET"
+          queue=$(curl --fail --silent --show-error --max-time 20 --retry 1 --retry-max-time 45 --header "Authorization: Bearer $QBANK_CORRECTION_SECRET" 'https://hfut-backend.a674155783.workers.dev/api/feedback-jobs')
+          jq -e '.items | type == "array"' <<< "$queue" >/dev/null
+          echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.queue.outputs.has_work != 'false'
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.queue.outputs.has_work != 'false'
+        with:
+          node-version: '22'
+      - name: Verify feedback formatting
+        if: steps.queue.outputs.has_work != 'false'
+        run: node --test scripts/site-feedback.test.mjs hfut-quiz_cf/src/utils/feedbackContract.test.mjs
+      - name: Publish feedback issues and reconcile status
+        if: steps.queue.outputs.has_work != 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        run: node scripts/process-site-feedback.mjs

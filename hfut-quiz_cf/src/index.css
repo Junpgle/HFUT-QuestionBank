@@ -665,6 +665,35 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
   }
 }
 
+/* Site feedback dialog uses the native top layer with responsive viewport sizing. */
+.qbank-feedback-dialog:modal {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  box-sizing: border-box;
+  margin: auto;
+  inset: 0;
+  width: min(36rem, calc(100% - var(--qbank-safe-left) - var(--qbank-safe-right) - 1.5rem));
+  max-width: none;
+  height: min(46rem, calc(var(--feedback-viewport-height, var(--qbank-safe-height)) - 1.5rem - var(--qbank-safe-top) - var(--qbank-safe-bottom)));
+  max-height: none;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .qbank-feedback-dialog:modal {
+    inset: 0;
+    top: var(--feedback-viewport-top, 0px);
+    bottom: auto;
+    margin: 0;
+    width: 100%;
+    height: var(--feedback-viewport-height, 100dvh);
+    border-radius: 0;
+    border-width: 0;
+    box-shadow: none;
+    padding: var(--qbank-safe-top) var(--qbank-safe-right) var(--qbank-safe-bottom) var(--qbank-safe-left);
+  }
+}
+
 /* --- 应用外壳：页面容器、半透明导航、菜单与按压反馈 --- */
 .app-container {
     width: 100%;

@@ -57,7 +57,7 @@ function resourceGuardThreshold(endpoint, method) {
   const path=String(endpoint||'').split('?')[0];
   if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
-  if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs')) return 3;
+  if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs') || path.startsWith('/feedback')) return 3;
   if (!['/login','/register','/verify-email','/resource-status','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
   return null;
 }
@@ -602,5 +602,16 @@ export const api = {
   },
   async getMyExplanations() {
     return await this.request('/user/explanations');
+  },
+
+  // 站内公开反馈
+  async submitFeedback(payload) {
+    return await this.request('/feedback', 'POST', payload);
+  },
+  async listFeedback() {
+    return await this.request('/feedback', 'GET');
+  },
+  async cancelFeedback(id) {
+    return await this.request('/feedback/cancel', 'POST', { id });
   }
 };

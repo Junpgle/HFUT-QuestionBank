@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { feedbackMarker, formatFeedbackIssue, indentBlock, parseIssueNumberFromUrl } from './site-feedback.mjs';
+
+test('indentBlock indents every line as plain code block', () => {
+  assert.equal(indentBlock('line1\nline2'), '    line1\n    line2');
+});
+
+test('formatFeedbackIssue formats bug, feature, and other with safe blocks and marker', () => {
+  const bug = formatFeedbackIssue({
+    id: '11111111-2222-4333-8444-555555555555',
+    type: 'bug',
+    title: '按钮点击无效',
+    description: '第一行 @admin <script>\n第二行说明',
+    steps: '1. 打开首页\n2. 点击按钮',
+    page_path: '#/square',
+    environment: 'Qbank v6.20.0 · macOS / Chrome 130',
+    contributor: '测试`用户',
+  });
+  assert.equal(bug.title, '[问题反馈] 按钮点击无效');
+  assert.deepEqual(bug.labels, ['site-feedback', 'bug']);
+  assert.match(bug.body, /公开署名：`测试用户`/);
+  assert.match(bug.body, /提交页面：`#\/square`/);
+  assert.match(bug.body, /    第一行 @admin <script>\n    第二行说明/);
+  assert.match(bug.body, /### 复现步骤 \/ 预期结果/);
+  assert.ok(bug.body.includes(feedbackMarker('11111111-2222-4333-8444-555555555555')));
+
+  const feature = formatFeedbackIssue({
+    id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    type: 'feature',
+    title: '增加快捷键说明',
+    description: '希望增加一个快捷键速查弹窗',
+    steps: '',
+    contributor: '匿名用户',
+  });
+  assert.equal(feature.title, '[功能建议] 增加快捷键说明');
+  assert.deepEqual(feature.labels, ['site-feedback', 'enhancement']);
+  assert.doesNotMatch(feature.body, /复现步骤/);
+
+  const other = formatFeedbackIssue({
+    id: '00000000-0000-4000-8000-000000000001',
+    type: 'other',
+    title: '整体体验建议',
+    description: '页面很流畅，赞一个',
+  });
+  assert.equal(other.title, '[站内反馈] 整体体验建议');
+  assert.deepEqual(other.labels, ['site-feedback', 'feedback']);
+});
+
+test('parseIssueNumberFromUrl extracts positive issue numbers safely', () => {
+  assert.equal(parseIssueNumberFromUrl('https://github.com/Junpgle/HFUT-QuestionBank/issues/42'), 42);
+  assert.equal(parseIssueNumberFromUrl('https://github.com/Junpgle/HFUT-QuestionBank/issues/123?foo=1\n'), 123);
+  assert.equal(parseIssueNumberFromUrl('https://github.com/Junpgle/HFUT-QuestionBank/pull/42'), null);
+  assert.equal(parseIssueNumberFromUrl('invalid'), null);
+});

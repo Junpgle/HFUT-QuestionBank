@@ -15,8 +15,10 @@ import { SiteFooter } from './SiteFooter.jsx';
 import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
 import { DonationContext } from '../DonationContext.js';
+import { FeedbackContext } from '../FeedbackContext.js';
 
 const donationModalLoader = createModalLoader(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
+const feedbackModalLoader = createModalLoader(() => import('../FeedbackModal.jsx').then(m => ({ default: m.FeedbackModal })));
 
 // 页面只声明自己的导航配置；只有根布局创建真正的导航栏。
 function createPageChromeStore() {
@@ -77,11 +79,11 @@ function GlobalNavigation() {
   const defaults = useNavActions();
   return <NavActionsProvider value={{ ...defaults, ...navActions }}><NavBar {...props} /></NavActionsProvider>;
 }
-function GlobalFooter({ onOpenDonation }) {
+function GlobalFooter({ onOpenDonation, onOpenFeedback }) {
   const { layoutMode, hidden, footerAccount = true } = usePageChrome();
   const { pathname } = useLocation();
   if (layoutMode === 'full' || hidden) return null;
-  return <><SiteFooter account={footerAccount} onOpenDonation={onOpenDonation} /><BackToTop key={pathname} /></>;
+  return <><SiteFooter account={footerAccount} onOpenDonation={onOpenDonation} onOpenFeedback={onOpenFeedback} /><BackToTop key={pathname} /></>;
 }
 // 独立于路由 Outlet 的学习工作区：首次访问才初始化，普通切页不卸载数据容器。
 // 隐藏时组件主动返回 null，避免不可见弹窗、键盘事件或私有题库明文 DOM 残留。
@@ -203,6 +205,21 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
   const closeDonation = useCallback(() => {
     donationTransition.close(() => setDonationOpen(false));
   }, [donationTransition]);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackModule, setFeedbackModule] = useModalModule(feedbackOpen, feedbackModalLoader);
+  const FeedbackModal = feedbackModule?.default;
+  const feedbackTransition = useSharedModalTransition({ dialog: true, panelSelector: '[data-qbank-feedback-dialog]' });
+  const openFeedback = useCallback(eventOrEl => {
+    const triggerEl = eventOrEl?.currentTarget || (eventOrEl instanceof HTMLElement ? eventOrEl : null);
+    feedbackTransition.open(
+      triggerEl,
+      () => setFeedbackOpen(true),
+      { preload: feedbackModalLoader, setModule: setFeedbackModule },
+    );
+  }, [feedbackTransition, setFeedbackModule]);
+  const closeFeedback = useCallback(() => {
+    feedbackTransition.close(() => setFeedbackOpen(false));
+  }, [feedbackTransition]);
   useScrollReveal();
   const revisited = useRouteScroll();
   useEffect(() => {
@@ -224,13 +241,16 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
     <StandaloneNavActions>
       <PageChromeContext.Provider value={store}>
         <DonationContext.Provider value={openDonation}>
-          <div className="qbank-global-layout flex min-h-screen w-full flex-col" data-route-revisit={revisited ? 'true' : undefined}>
-            <GlobalNavigation />
-            <ProtectedWorkspace StudyComponent={StudyComponent} ReportComponent={ReportComponent} />
-            <Outlet />
-            <GlobalFooter onOpenDonation={openDonation} />
-          </div>
-          {donationOpen && DonationModal && <DonationModal open={donationOpen} onClose={closeDonation} />}
+          <FeedbackContext.Provider value={openFeedback}>
+            <div className="qbank-global-layout flex min-h-screen w-full flex-col" data-route-revisit={revisited ? 'true' : undefined}>
+              <GlobalNavigation />
+              <ProtectedWorkspace StudyComponent={StudyComponent} ReportComponent={ReportComponent} />
+              <Outlet />
+              <GlobalFooter onOpenDonation={openDonation} onOpenFeedback={openFeedback} />
+            </div>
+            {donationOpen && DonationModal && <DonationModal open={donationOpen} onClose={closeDonation} />}
+            {feedbackOpen && FeedbackModal && <FeedbackModal open={feedbackOpen} onClose={closeFeedback} />}
+          </FeedbackContext.Provider>
         </DonationContext.Provider>
       </PageChromeContext.Provider>
     </StandaloneNavActions>

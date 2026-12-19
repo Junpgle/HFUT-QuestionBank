@@ -1,5 +1,5 @@
-// 只唤醒固定 main 工作流，不发送投稿内容、用户 ID 或其他凭据。
-const endpoint='https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/bank-contributions.yml/dispatches';
+// 只唤醒固定 main 工作流，不发送内容、用户 ID 或其他凭据。
+const WORKFLOW_BASE='https://api.github.com/repos/Junpgle/HFUT-QuestionBank/actions/workflows/';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const header=(r,name)=>r.headers?.get?.(name)??null;
 function classify(r){
@@ -23,10 +23,11 @@ function retryDelay(failure,attempt,now){
  // 未给出重试时间的限流由独立定时补偿接管。
  return failure.reason==='rate_limited'?Infinity:fallback;
 }
-export async function dispatchBankContribution(env,fetcher=(url,options)=>globalThis.fetch(url,options),{sleep=pause,now=Date.now,logger=console}={}){
+export async function dispatchWorkflow(env,workflowFile,logTag,fetcher=(url,options)=>globalThis.fetch(url,options),{sleep=pause,now=Date.now,logger=console}={}){
+ const endpoint=WORKFLOW_BASE+workflowFile+'/dispatches';
  const token=env?.QBANK_CONTRIBUTION_DISPATCH_TOKEN;
- // 仅记录受控枚举、次数、HTTP 状态，不记录响应正文、异常原文、请求头、投稿内容或密钥。
- const log=(reason,attempt,status=null,details={})=>logger.warn('[bank-contributions] workflow dispatch',{reason,attempt,status,...details});
+ // 仅记录受控枚举、次数、HTTP 状态，不记录响应正文、异常原文、请求头、提交内容或密钥。
+ const log=(reason,attempt,status=null,details={})=>logger.warn('['+logTag+'] workflow dispatch',{reason,attempt,status,...details});
  if(typeof token!=='string'||!token.trim()){log('missing_token',0);return 'manual';}
  const deadline=now()+12000;
  for(let attempt=1;attempt<=5;attempt++){
@@ -54,6 +55,12 @@ export async function dispatchBankContribution(env,fetcher=(url,options)=>global
   if(!Number.isFinite(delay)||delay>3000||now()+delay>=deadline)break;
   await sleep(delay);
  }
- // D1 已持久化；通知失败不撤销投稿。独立定时工作流负责恢复积压。
+ // D1 已持久化；通知失败不撤销提交。独立定时工作流负责恢复积压。
  return 'manual';
+}
+export function dispatchBankContribution(env,fetcher,options){
+ return dispatchWorkflow(env,'bank-contributions.yml','bank-contributions',fetcher,options);
+}
+export function dispatchSiteFeedback(env,fetcher,options){
+ return dispatchWorkflow(env,'site-feedback.yml','site-feedback',fetcher,options);
 }

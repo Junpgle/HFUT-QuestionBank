@@ -29,7 +29,6 @@ import {
   collectFeedbackEnvironment,
   validateFeedbackFieldErrors,
 } from '../utils/feedbackContract.js';
-import { useSharedModalTransition } from '../utils/studyMotion.js';
 
 const TYPE_OPTIONS = [
   { key: 'bug', label: FEEDBACK_TYPES.bug, desc: '异常、报错、样式错位', icon: Bug },
@@ -257,12 +256,17 @@ export function FeedbackModal({ open, onClose }) {
   const stepsInputRef = useRef(null);
   const nameInputRef = useRef(null);
   const consentInputRef = useRef(null);
-  const dialogTransition = useSharedModalTransition({ dialog: true, panelSelector: '[data-qbank-feedback-dialog]' });
-
   const requestClose = useCallback(() => {
     if (busy) return;
-    dialogTransition.close(() => onClose());
-  }, [busy, dialogTransition, onClose]);
+    onClose();
+  }, [busy, onClose]);
+
+  const busyRef = useRef(busy);
+  const requestCloseRef = useRef(requestClose);
+  useEffect(() => {
+    busyRef.current = busy;
+    requestCloseRef.current = requestClose;
+  }, [busy, requestClose]);
 
   useLayoutEffect(() => {
     if (!open) return undefined;
@@ -282,14 +286,14 @@ export function FeedbackModal({ open, onClose }) {
 
     // Light-dismiss fallback for browsers without <dialog closedby="any"> support (e.g. Safari).
     const onBackdropClick = (event) => {
-      if (event.target !== dialog || busy) return;
+      if (event.target !== dialog || busyRef.current) return;
       const rect = dialog.getBoundingClientRect();
       const inside =
         rect.top <= event.clientY &&
         event.clientY <= rect.top + rect.height &&
         rect.left <= event.clientX &&
         event.clientX <= rect.left + rect.width;
-      if (!inside) requestClose();
+      if (!inside) requestCloseRef.current();
     };
     const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
     if (!supportsClosedBy) dialog.addEventListener('click', onBackdropClick);
@@ -304,7 +308,7 @@ export function FeedbackModal({ open, onClose }) {
       if (!supportsClosedBy) dialog.removeEventListener('click', onBackdropClick);
       if (dialog.open) dialog.close();
     };
-  }, [open, busy, requestClose]);
+  }, [open]);
 
   const attribution = correctionAttribution(name, anonymous);
   const payload = {

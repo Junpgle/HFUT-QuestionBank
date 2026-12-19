@@ -681,10 +681,16 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 }
 @media (max-width: 767px) {
   .qbank-feedback-dialog:modal {
-    top: calc(var(--feedback-viewport-top, 0px) + var(--qbank-safe-top) + .5rem);
+    inset: 0;
+    top: var(--feedback-viewport-top, 0px);
     bottom: auto;
-    margin-block: 0;
-    height: calc(var(--feedback-viewport-height, var(--qbank-safe-height)) - var(--qbank-safe-top) - var(--qbank-safe-bottom) - 1rem);
+    margin: 0;
+    width: 100%;
+    height: var(--feedback-viewport-height, 100dvh);
+    border-radius: 0;
+    border-width: 0;
+    box-shadow: none;
+    padding: var(--qbank-safe-top) var(--qbank-safe-right) var(--qbank-safe-bottom) var(--qbank-safe-left);
   }
 }
 

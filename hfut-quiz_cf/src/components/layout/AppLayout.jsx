@@ -208,7 +208,7 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackModule, setFeedbackModule] = useModalModule(feedbackOpen, feedbackModalLoader);
   const FeedbackModal = feedbackModule?.default;
-  const feedbackTransition = useSharedModalTransition();
+  const feedbackTransition = useSharedModalTransition({ dialog: true, panelSelector: '[data-qbank-feedback-dialog]' });
   const openFeedback = useCallback(eventOrEl => {
     const triggerEl = eventOrEl?.currentTarget || (eventOrEl instanceof HTMLElement ? eventOrEl : null);
     feedbackTransition.open(

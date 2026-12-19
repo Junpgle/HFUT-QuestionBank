@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, parseIssueNumberFromUrl } from './site-feedback.mjs';
+import { feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, isFeedbackBotAuthor, latestReplyTimestamp, parseIssueNumberFromUrl } from './site-feedback.mjs';
 
 const secret = process.env.QBANK_CORRECTION_SECRET;
 const repo = process.env.GITHUB_REPOSITORY || 'Junpgle/HFUT-QuestionBank';
@@ -35,9 +35,9 @@ const mark = (ids, status, issueNumber) => api({ action: 'status', ids, status, 
 
 function findExistingIssue(id) {
   const marker = feedbackMarker(id);
-  const raw = gh(['issue', 'list', '--state', 'all', '--search', `"qbank-feedback-id:${id}" in:body`, '--limit', '10', '--json', 'number,state,body']);
+  const raw = gh(['issue', 'list', '--state', 'all', '--author', 'app/github-actions', '--search', `"qbank-feedback-id:${id}" in:body`, '--limit', '10', '--json', 'number,state,body,author']);
   const list = JSON.parse(raw || '[]');
-  return list.find(item => typeof item?.body === 'string' && item.body.includes(marker)) || null;
+  return list.find(item => isFeedbackBotAuthor(item?.author?.login) && typeof item?.body === 'string' && item.body.includes(marker)) || null;
 }
 
 function createIssueWithFallback(formatted) {
@@ -100,7 +100,7 @@ for (const row of items.filter(r => r.status === 'open' && Number.isSafeInteger(
     const pages = JSON.parse(rawPages || '[]');
     const comments = Array.isArray(pages) ? pages.flat() : [];
     const replies = filterMaintainerReplies(comments);
-    const latestReplyAt = replies.length > 0 ? (replies[replies.length - 1].updatedAt || replies[replies.length - 1].createdAt) : null;
+    const latestReplyAt = latestReplyTimestamp(replies);
 
     if (
       nextState !== row.status ||

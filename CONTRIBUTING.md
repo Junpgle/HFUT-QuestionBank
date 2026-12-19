@@ -4,8 +4,8 @@
 
 [在线使用](https://qbank.junpgle.me/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
 
-> [!WARNING]
-> **旧版前端 `hfut-quiz/` 已废弃**，仅保留供历史查阅。开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)。
+> [!NOTE]
+> 开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)（旧版前端 `hfut-quiz/` 已移除）。
 
 ## 快速投稿（网站或 GitHub）
 

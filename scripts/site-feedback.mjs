@@ -81,6 +81,23 @@ export function extractFeedbackId(issueBody) {
   return match ? match[1].toLowerCase() : null;
 }
 
+const FEEDBACK_BOT_LOGINS = new Set(['github-actions[bot]', 'app/github-actions', 'github-actions']);
+
+export function isFeedbackBotAuthor(login) {
+  return typeof login === 'string' && FEEDBACK_BOT_LOGINS.has(login.trim().toLowerCase());
+}
+
+export function latestReplyTimestamp(replies) {
+  if (!Array.isArray(replies) || replies.length === 0) return null;
+  let latest = null;
+  for (const reply of replies) {
+    const candidate = reply?.updatedAt || reply?.createdAt || null;
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
+    if (!latest || candidate > latest) latest = candidate;
+  }
+  return latest;
+}
+
 export function filterMaintainerReplies(comments) {
   if (!Array.isArray(comments)) return [];
   const filtered = comments

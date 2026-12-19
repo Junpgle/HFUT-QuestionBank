@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { extractFeedbackId, filterMaintainerReplies } from './site-feedback.mjs';
+import { extractFeedbackId, filterMaintainerReplies, isFeedbackBotAuthor } from './site-feedback.mjs';
 
 const secret = process.env.QBANK_CORRECTION_SECRET;
 const eventPath = process.env.GITHUB_EVENT_PATH;
@@ -17,6 +17,10 @@ const event = JSON.parse(readFileSync(eventPath, 'utf8'));
 const issue = event?.issue;
 if (!issue || issue.pull_request) {
   console.log('Not an issue event; skipping.');
+  process.exit(0);
+}
+if (!isFeedbackBotAuthor(issue.user?.login)) {
+  console.log('Issue #' + issue.number + ' was not created by github-actions[bot]; skipping.');
   process.exit(0);
 }
 

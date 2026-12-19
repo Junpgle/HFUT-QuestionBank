@@ -1,10 +1,10 @@
-# 常规升级只进入 dev；main 保留安全修复，不自动合并。
+# 所有依赖更新统一提交到 main；由 CI 校验后人工审核合并。
 version: 2
 updates:
   # 现行 Cloudflare 前端：关联工具链联合更新，其他大版本单独审核。
   - package-ecosystem: "npm"
     directory: "/hfut-quiz_cf"
-    target-branch: "dev"
+    target-branch: "main"
     schedule:
       interval: "cron"
       cronjob: "0 9 * * *"
@@ -33,7 +33,7 @@ updates:
   # Worker 后端：每个依赖独立 PR，避免混合运行时与部署工具变更。
   - package-ecosystem: "npm"
     directory: "/hfut-backend"
-    target-branch: "dev"
+    target-branch: "main"
     schedule:
       interval: "cron"
       cronjob: "30 9 * * *"
@@ -48,7 +48,7 @@ updates:
   # 工作流依赖：小版本与补丁合并，大版本单独审核。
   - package-ecosystem: "github-actions"
     directory: "/"
-    target-branch: "dev"
+    target-branch: "main"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -62,17 +62,3 @@ updates:
       actions-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
-
-  # 默认分支仅接收安全更新；也覆盖旧版前端的 npm 清单。
-  # 仓库仍需启用 Dependabot alerts 和 security updates。
-  - package-ecosystem: "npm"
-    directories:
-      - "/hfut-quiz_cf"
-      - "/hfut-backend"
-      - "/hfut-quiz"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 0
-    assignees: ["Junpgle"]
-    commit-message:
-      prefix: "chore(deps)"

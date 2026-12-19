@@ -4,8 +4,8 @@
 
 ## 技术栈
 
-- **前端 (`hfut-quiz_cf/`)**：React 19、Vite 7、Tailwind CSS 3、React Router 7、Lucide React、React Markdown、`vite-plugin-pwa`
-- **文档解析**：`xlsx`、`mammoth`、`jszip`
+- **前端 (`hfut-quiz_cf/`)**：React 19、Vite 8、Tailwind CSS 3、React Router 7、Lucide React、React Markdown、`vite-plugin-pwa`
+- **文档解析**：内置纯 OOXML `.xlsx` 解析器（基于 `jszip`）、`mammoth`、`jszip`
 - **本地存储**：LocalForage (IndexedDB) + LocalStorage
 - **后端 (`hfut-backend/`)**：Cloudflare Workers + Hono + Cloudflare D1 + Resend
 
@@ -30,8 +30,7 @@ HFUT-QuestionBank/
 │   ├── migrations/              # 智能学习、答题统计及站点统计迁移
 │   ├── schema.sql
 │   └── wrangler.toml
-├── questions/                    # 题库数据文件
-└── hfut-quiz/                    # 旧版前端目录
+└── questions/                    # 题库数据文件
 ```
 
 ## 快速开始
@@ -59,10 +58,10 @@ npm run deploy   # 部署至 Cloudflare Workers
 
 ## 数据库迁移与检查
 
-部署前先应用 D1 迁移 `hfut-backend/migrations/0001_smart_learning.sql`（先备份数据库），再部署 Worker 和前端。算法测试：`cd hfut-quiz_cf && node --test src/learning/scheduler.test.js`。本地记录不应因同步失败而删除。
+部署前先备份数据库并按顺序应用 `hfut-backend/migrations/` 中新增的 D1 迁移，再部署 Worker 和前端。若推送包含 `hfut-backend/migrations/` 变更，`deploy-backend.yml` 会阻止自动部署并提示先手动迁移、再通过 `workflow_dispatch` 部署。算法测试：`cd hfut-quiz_cf && node --test src/learning/scheduler.test.js`。本地记录不应因同步失败而删除。
 
 详细的数据库迁移、API 和部署兼容性要求见[同步与后端机制](architecture.md)。
 
-## 前端自动发布
+## 自动发布
 
-见 [前端 CI、PR 预览与正式发布](frontend-ci.md)。Worker 与 D1 仍由维护者手动部署。
+见 [前端 CI、PR 预览与正式发布](frontend-ci.md)。前端由 Release Please 自动发版部署；后端 Worker 在不含 D1 迁移变更时可随 `main` 推送部署，含迁移时须先手动执行迁移再触发 `workflow_dispatch`。

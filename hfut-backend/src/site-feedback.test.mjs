@@ -176,3 +176,79 @@ test('machine job routes enforce secret auth, omit user_id, and support claim/ch
   assert.equal(finalRow.status, 'closed');
   assert.equal(finalRow.issue_number, 321);
 });
+
+test('sync_issue updates maintainer replies, guards issue_number, syncs closed/reopened, and exposes parsed replies', async () => {
+  const { req } = setup();
+  const created = await req('/api/feedback', { method: 'POST', body: validBody({ type: 'other', title: '咨询导出功能' }) });
+  const id = created.data.id;
+  const batch = '22222222-2222-4222-8222-222222222222';
+
+  await req('/api/feedback-jobs', { method: 'POST', bearer: SECRET, body: { action: 'claim', ids: [id], batch } });
+  await req('/api/feedback-jobs', { method: 'POST', bearer: SECRET, body: { action: 'status', ids: [id], status: 'open', issueNumber: 55 } });
+
+  // Rejects mismatched payload and unauthorized access
+  assert.equal((await req('/api/feedback-jobs', { method: 'POST', body: { action: 'sync_issue', id, issueNumber: 55, state: 'open', replies: [] } })).status, 401);
+  assert.equal((await req('/api/feedback-jobs', { method: 'POST', bearer: SECRET, body: { action: 'sync_issue', id, issueNumber: 55, state: 'invalid', replies: [] } })).status, 400);
+  assert.equal((await req('/api/feedback-jobs', { method: 'POST', bearer: SECRET, body: { action: 'sync_issue', id, issueNumber: 55, state: 'open', replies: 'bad' } })).status, 400);
+
+  // Ignores wrong issueNumber without overwriting existing link
+  const mismatch = await req('/api/feedback-jobs', {
+    method: 'POST',
+    bearer: SECRET,
+    body: { action: 'sync_issue', id, issueNumber: 99, state: 'closed', replies: [] },
+  });
+  assert.equal(mismatch.status, 200);
+  assert.equal(mismatch.data.updated, false);
+
+  // Syncs replies + closed state
+  const sync1 = await req('/api/feedback-jobs', {
+    method: 'POST',
+    bearer: SECRET,
+    body: {
+      action: 'sync_issue',
+      id,
+      issueNumber: 55,
+      state: 'closed',
+      replies: [
+        { id: 101, author: 'Junpgle', body: '可以在「账号与数据」页导出。', createdAt: '2026-12-19T05:30:00Z', updatedAt: '2026-12-19T05:31:00Z' },
+      ],
+    },
+  });
+  assert.equal(sync1.status, 200);
+  assert.equal(sync1.data.updated, true);
+
+  const list1 = await req('/api/feedback', { uid: 1 });
+  assert.equal(list1.data.items[0].status, 'closed');
+  assert.equal(list1.data.items[0].reply_count, 1);
+  assert.equal(list1.data.items[0].latest_reply_at, '2026-12-19T05:31:00Z');
+  assert.equal(Object.hasOwn(list1.data.items[0], 'replies_json'), false);
+  assert.equal(list1.data.items[0].replies.length, 1);
+  assert.equal(list1.data.items[0].replies[0].body, '可以在「账号与数据」页导出。');
+
+  // Reopen & delete reply updates cache cleanly
+  const sync2 = await req('/api/feedback-jobs', {
+    method: 'POST',
+    bearer: SECRET,
+    body: { action: 'sync_issue', id, issueNumber: 55, state: 'open', replies: [] },
+  });
+  assert.equal(sync2.data.updated, true);
+  const list2 = await req('/api/feedback', { uid: 1 });
+  assert.equal(list2.data.items[0].status, 'open');
+  assert.equal(list2.data.items[0].reply_count, 0);
+  assert.equal(list2.data.items[0].latest_reply_at, null);
+  assert.deepEqual(list2.data.items[0].replies, []);
+});
+
+test('migration 0019_site_feedback_replies.sql upgrades pre-0019 table cleanly', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE Users (id INTEGER PRIMARY KEY, email_verified INTEGER NOT NULL DEFAULT 1);');
+  db.exec('CREATE TABLE AccountPrivacyWithdrawals (user_id INTEGER, resumed_at TEXT);');
+  db.exec(readFileSync(new URL('../migrations/0018_site_feedback.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0019_site_feedback_replies.sql', import.meta.url), 'utf8'));
+  db.exec("INSERT INTO Users(id, email_verified) VALUES(1, 1);");
+  db.exec("INSERT INTO SiteFeedback(id, user_id, type, title, description, contributor) VALUES('33333333-3333-4333-8333-333333333333', 1, 'other', '旧数据', '旧数据测试描述内容足够长', 'u1');");
+  const row = db.prepare('SELECT replies_json, reply_count, latest_reply_at FROM SiteFeedback').get();
+  assert.equal(row.replies_json, '[]');
+  assert.equal(row.reply_count, 0);
+  assert.equal(row.latest_reply_at, null);
+});

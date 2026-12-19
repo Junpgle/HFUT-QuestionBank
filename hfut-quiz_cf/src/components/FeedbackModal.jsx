@@ -171,6 +171,9 @@ function FeedbackHistory({ active, onJumpSubmit }) {
             const badgeClass = STATUS_BADGE_CLASSES[statusMeta.tone] || STATUS_BADGE_CLASSES.slate;
             const issueNum = Number(item.issue_number);
             const hasIssue = Number.isSafeInteger(issueNum) && issueNum > 0;
+            const replies = Array.isArray(item.replies) ? item.replies : [];
+            const latestReply = replies.length > 0 ? replies[replies.length - 1] : null;
+            const earlierReplies = replies.length > 1 ? replies.slice(0, -1) : [];
             return (
               <li key={item.id} className="rounded-2xl border border-slate-200/90 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/50">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -179,6 +182,11 @@ function FeedbackHistory({ active, onJumpSubmit }) {
                       <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[0.6875rem] font-semibold ring-1 ring-inset ${badgeClass}`}>
                         {statusMeta.label}
                       </span>
+                      {replies.length > 0 && (
+                        <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[0.6875rem] font-semibold ring-1 ring-inset ${STATUS_BADGE_CLASSES.blue}`}>
+                          已回复（{replies.length}）
+                        </span>
+                      )}
                       <span className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400">
                         {FEEDBACK_TYPES[item.type] || FEEDBACK_TYPES.other}
                       </span>
@@ -212,6 +220,47 @@ function FeedbackHistory({ active, onJumpSubmit }) {
                     )}
                   </div>
                 </div>
+                {latestReply ? (
+                  <div className="mt-3 space-y-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs dark:border-blue-900/40 dark:bg-blue-950/25">
+                    {earlierReplies.length > 0 && (
+                      <details className="group">
+                        <summary className="cursor-pointer select-none font-medium text-blue-700 hover:underline dark:text-blue-300">
+                          查看更早的 {earlierReplies.length} 条回复
+                        </summary>
+                        <div className="mt-2 space-y-2 border-l-2 border-blue-200 pl-2.5 dark:border-blue-800">
+                          {earlierReplies.map(reply => (
+                            <div key={reply.id} className="space-y-0.5">
+                              <p className="text-[0.6875rem] font-semibold text-slate-600 dark:text-slate-300">
+                                维护者 · {reply.author}
+                                <span className="ml-1.5 font-normal text-slate-400">
+                                  {formatDate(reply.updatedAt || reply.createdAt)}
+                                </span>
+                              </p>
+                              <p className="whitespace-pre-wrap break-words leading-5 text-slate-700 dark:text-slate-200">
+                                {reply.body}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                    <div className="space-y-1">
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] font-bold text-blue-800 dark:text-blue-200">
+                        <span>维护者 · {latestReply.author}</span>
+                        <span className="font-normal text-slate-500 dark:text-slate-400">
+                          {formatDate(latestReply.updatedAt || latestReply.createdAt)}
+                        </span>
+                      </p>
+                      <p className="whitespace-pre-wrap break-words leading-6 text-slate-800 dark:text-slate-100">
+                        {latestReply.body}
+                      </p>
+                    </div>
+                  </div>
+                ) : item.status === 'open' ? (
+                  <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+                    等待维护者查看与回复，回复将自动同步到这里。
+                  </p>
+                ) : null}
               </li>
             );
           })}
@@ -416,7 +465,7 @@ export function FeedbackModal({ open, onClose }) {
                 反馈与建议
               </h2>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                公开反馈将自动转为 GitHub Issue，方便追踪处理进度。
+                公开反馈将转为 GitHub Issue，维护者回复会自动同步到「我的反馈」。
               </p>
             </div>
           </div>

@@ -1,4 +1,7 @@
-import { FEEDBACK_TYPES } from '../hfut-quiz_cf/src/utils/feedbackContract.js';
+import { FEEDBACK_TYPES, normalizeFeedbackReplies } from '../hfut-quiz_cf/src/utils/feedbackContract.js';
+
+export const MAINTAINER_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+const FEEDBACK_MARKER_PATTERN = /<!--\s*qbank-feedback-id:([a-f0-9-]{36})\s*-->/i;
 
 const TYPE_PREFIX = Object.freeze({
   bug: '[问题反馈]',
@@ -70,4 +73,39 @@ export function parseIssueNumberFromUrl(url) {
   if (!match) return null;
   const num = Number(match[1]);
   return Number.isSafeInteger(num) && num > 0 ? num : null;
+}
+
+export function extractFeedbackId(issueBody) {
+  if (typeof issueBody !== 'string') return null;
+  const match = issueBody.match(FEEDBACK_MARKER_PATTERN);
+  return match ? match[1].toLowerCase() : null;
+}
+
+export function filterMaintainerReplies(comments) {
+  if (!Array.isArray(comments)) return [];
+  const filtered = comments
+    .filter(c => (
+      c &&
+      typeof c === 'object' &&
+      MAINTAINER_ASSOCIATIONS.has(c.author_association) &&
+      c.user?.type !== 'Bot' &&
+      typeof c.body === 'string' &&
+      c.body.trim().length > 0 &&
+      Number.isSafeInteger(Number(c.id)) &&
+      Number(c.id) > 0 &&
+      typeof c.created_at === 'string' &&
+      c.created_at.trim().length > 0
+    ))
+    .sort((a, b) => {
+      const cmp = String(a.created_at).localeCompare(String(b.created_at));
+      return cmp !== 0 ? cmp : Number(a.id) - Number(b.id);
+    })
+    .map(c => ({
+      id: Number(c.id),
+      author: typeof c.user?.login === 'string' && c.user.login.trim() ? c.user.login.trim() : '维护者',
+      body: c.body,
+      createdAt: c.created_at,
+      ...(typeof c.updated_at === 'string' && c.updated_at.trim() ? { updatedAt: c.updated_at } : {}),
+    }));
+  return normalizeFeedbackReplies(filtered) || [];
 }

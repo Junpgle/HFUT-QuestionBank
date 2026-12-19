@@ -34,7 +34,7 @@ const exportSections={
  privateBankGrants:['PrivateBankGrants','bank_id,invite_id,granted_at,revoked_at','user_id'],
  privateBankCorrections:['PrivateBankCorrections','id,bank_id,question_id,kind,status,bank_version,created_at,updated_at','user_id'],
  corrections:['QuestionCorrections','id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at','user_id'],
- feedback:['SiteFeedback','id,type,title,description,steps,page_path,environment,contributor,status,issue_number,created_at,updated_at','user_id']
+ feedback:['SiteFeedback','id,type,title,description,steps,page_path,environment,contributor,status,issue_number,reply_count,latest_reply_at,replies_json,created_at,updated_at','user_id']
 };
 export const accountExportSections=Object.keys(exportSections);
 

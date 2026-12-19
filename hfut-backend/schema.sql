@@ -521,6 +521,9 @@ CREATE TABLE IF NOT EXISTS SiteFeedback (
  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','processing','open','closed','failed','cancelled')),
  batch_key TEXT,
  issue_number INTEGER,
+ replies_json TEXT NOT NULL DEFAULT '[]',
+ reply_count INTEGER NOT NULL DEFAULT 0,
+ latest_reply_at TEXT,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

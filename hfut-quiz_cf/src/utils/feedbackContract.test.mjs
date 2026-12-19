@@ -8,6 +8,8 @@ import {
   validateFeedbackInput,
   validateFeedbackFieldErrors,
   collectFeedbackEnvironment,
+  normalizeFeedbackReplies,
+  parseStoredReplies,
 } from './feedbackContract.js';
 
 const validBase = () => ({
@@ -78,4 +80,42 @@ test('collectFeedbackEnvironment returns compact non-sensitive version string', 
   const env = collectFeedbackEnvironment('6.20.0');
   assert.match(env, /Qbank v6\.20\.0/);
   assert.equal(publicFeedbackText(env), true);
+});
+
+test('normalizeFeedbackReplies validates, strips control chars, trims count and byte budget', () => {
+  assert.equal(normalizeFeedbackReplies('not-array'), null);
+  assert.equal(normalizeFeedbackReplies([{ id: 0, author: 'a', body: 'b', createdAt: '2026-01-01T00:00:00Z' }]), null);
+
+  const normalized = normalizeFeedbackReplies([
+    { id: 1, author: 'Junpgle\x00', body: '你好\r\n世界\x07', createdAt: '2026-12-19T05:00:00Z', updatedAt: '2026-12-19T05:05:00Z' },
+    { id: 2, author: 'Junpgle', body: '   ', createdAt: '2026-12-19T05:06:00Z' },
+  ]);
+  assert.equal(normalized.length, 1);
+  assert.deepEqual(normalized[0], {
+    id: 1,
+    author: 'Junpgle',
+    body: '你好\n世界',
+    createdAt: '2026-12-19T05:00:00Z',
+    updatedAt: '2026-12-19T05:05:00Z',
+  });
+
+  // Trims oldest entries to keep at most 20 and stay under byte limit
+  const many = Array.from({ length: 25 }, (_, i) => ({
+    id: i + 1,
+    author: 'Junpgle',
+    body: '回复内容 '.repeat(250),
+    createdAt: `2026-12-19T05:${String(i).padStart(2, '0')}:00Z`,
+  }));
+  const trimmed = normalizeFeedbackReplies(many);
+  assert.ok(trimmed.length > 0 && trimmed.length <= 20);
+  assert.ok(new TextEncoder().encode(JSON.stringify(trimmed)).length <= 24000);
+  assert.equal(trimmed[trimmed.length - 1].id, 25);
+});
+
+test('parseStoredReplies returns empty array on malformed JSON', () => {
+  assert.deepEqual(parseStoredReplies(''), []);
+  assert.deepEqual(parseStoredReplies('{bad'), []);
+  assert.deepEqual(parseStoredReplies('[{"id":7,"author":"Junpgle","body":"已修复","createdAt":"2026-12-19T05:00:00Z"}]'), [
+    { id: 7, author: 'Junpgle', body: '已修复', createdAt: '2026-12-19T05:00:00Z' },
+  ]);
 });

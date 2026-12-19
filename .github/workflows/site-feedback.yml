@@ -3,20 +3,25 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
+  issue_comment:
+    types: [created, edited, deleted]
+  issues:
+    types: [closed, reopened]
 permissions:
   contents: read
   issues: write
-concurrency:
-  group: site-feedback
-  cancel-in-progress: false
 jobs:
   process:
     if: >-
       github.repository == 'Junpgle/HFUT-QuestionBank' &&
       vars.QBANK_FEEDBACK_ENABLED != 'false' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    concurrency:
+      group: site-feedback
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: 检查待处理站内反馈
         id: queue
@@ -31,10 +36,19 @@ jobs:
           echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.queue.outputs.has_work != 'false'
+        timeout-minutes: 2
         with:
           ref: main
           fetch-depth: 1
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/site-feedback.mjs
+            scripts/site-feedback.test.mjs
+            scripts/process-site-feedback.mjs
+            scripts/sync-feedback-event.mjs
+            hfut-quiz_cf/src/utils/feedbackContract.js
+            hfut-quiz_cf/src/utils/feedbackContract.test.mjs
       - uses: actions/setup-node@v4
         if: steps.queue.outputs.has_work != 'false'
         with:
@@ -48,3 +62,41 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
         run: node scripts/process-site-feedback.mjs
+
+  sync_reply:
+    if: >-
+      github.repository == 'Junpgle/HFUT-QuestionBank' &&
+      vars.QBANK_FEEDBACK_ENABLED != 'false' &&
+      (github.event_name == 'issues' || (github.event_name == 'issue_comment' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))) &&
+      contains(github.event.issue.body || '', '<!-- qbank-feedback-id:')
+    permissions:
+      contents: read
+      issues: read
+    concurrency:
+      group: site-feedback-reply-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 2
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/site-feedback.mjs
+            scripts/site-feedback.test.mjs
+            scripts/process-site-feedback.mjs
+            scripts/sync-feedback-event.mjs
+            hfut-quiz_cf/src/utils/feedbackContract.js
+            hfut-quiz_cf/src/utils/feedbackContract.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sync maintainer replies to D1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QBANK_CORRECTION_SECRET: ${{ secrets.QBANK_CORRECTION_SECRET }}
+        run: node scripts/sync-feedback-event.mjs

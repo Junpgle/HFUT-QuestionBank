@@ -1,5 +1,25 @@
 # Changelog
 
+## 6.21.0 (2026-12-19)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(feedback): 新增站内公开反馈并自动创建 GitHub Issue by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/293
+* feat(feedback): 支持站内实时同步展示 GitHub Issue 维护者回复 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/299
+* feat(ui): 统一刷题操作卡片样式、展示本题历史记录并隐藏私有题库完整标识 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/301
+* feat(loading): 展示应用资源加载模块详情、实时进度与弱网提示 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/302
+### 问题修复
+* fix(feedback): 修复反馈附带当前页面路径并将反馈入口提升至顶栏 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/300
+### 工程与维护
+* ci: PR 已通过且文件树一致时跳过 main 合并后的重复检查 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/295
+* ci: 简化重复触发的工作流并清理旧版发布过渡配置 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/296
+* ci: 精简工作流重复检查、按改动分流并优化空队列预检 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/297
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.20.0...v6.21.0
+
 ## 6.20.0 (2026-12-18)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

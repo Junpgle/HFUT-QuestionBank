@@ -8,6 +8,7 @@ import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
+import { trackResourceLoad } from './utils/resourceLoadProgress.js';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
 import {applyFontScalePercent, DEFAULT_FONT_SCALE_PERCENT, getFontScalePercent} from './utils/fontScale.js';
@@ -38,7 +39,7 @@ try {
   localStorage.removeItem('app_thread_cache_v1');
   sessionStorage.removeItem('app_report_bundle_cache_v1');
   if('caches' in window)caches.delete('api-cache').catch(()=>{});
-} catch {}
+} catch { /* 忽略清理旧版本缓存时的存储异常 */ }
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
 initializePwaInstall(!preview && !safeMode);
@@ -82,19 +83,19 @@ function routePage(load) {
   });
 }
 
-const loadHome = () => import('./App.jsx');
+const loadHome = trackResourceLoad('study', () => import('./App.jsx'));
 const App = routePage(loadHome);
-const Report = routePage(() => import('./Report.jsx'));
-const Introduce = routePage(() => import('./Introduce.jsx'));
-const AboutPage = routePage(() => import('./AboutPage.jsx'));
-const Register = routePage(() => import('./Register.jsx'));
-const PasswordReset = routePage(() => import('./PasswordReset.jsx'));
-const PrivacyPage = routePage(() => import('./PrivacyPage.jsx'));
-const AccountPrivacy = routePage(() => import('./AccountPrivacy.jsx'));
+const Report = routePage(trackResourceLoad('report', () => import('./Report.jsx')));
+const Introduce = routePage(trackResourceLoad('introduce', () => import('./Introduce.jsx')));
+const AboutPage = routePage(trackResourceLoad('about', () => import('./AboutPage.jsx')));
+const Register = routePage(trackResourceLoad('register', () => import('./Register.jsx')));
+const PasswordReset = routePage(trackResourceLoad('reset-password', () => import('./PasswordReset.jsx')));
+const PrivacyPage = routePage(trackResourceLoad('privacy', () => import('./PrivacyPage.jsx')));
+const AccountPrivacy = routePage(trackResourceLoad('account', () => import('./AccountPrivacy.jsx')));
 
 // 页面按需加载，根布局保持挂载。
-const withSuspense = (element) => (
-  <Suspense fallback={<RouteLoading />}>{element}</Suspense>
+const withSuspense = (element, loadingProps) => (
+  <Suspense fallback={<RouteLoading {...loadingProps} />}>{element}</Suspense>
 );
 
 async function startApp() {
@@ -133,13 +134,13 @@ async function startApp() {
       { index: true, element: <StudyHomeRoute /> },
       { path: 'square', element: <></> },
       { path: 'report', element: <></> },
-      { path: 'introduce', element: withSuspense(<Introduce />), errorElement: <RouteError /> },
-      { path: 'about', element: withSuspense(<AboutPage />), errorElement: <RouteError /> },
-      { path: 'register', element: withSuspense(<Register />), errorElement: <RouteError /> },
-      { path: 'reset-password', element: withSuspense(<PasswordReset />), errorElement: <RouteError /> },
-      { path: 'privacy', element: withSuspense(<PrivacyPage />), errorElement: <RouteError /> },
-      { path: 'terms', element: withSuspense(<PrivacyPage terms />), errorElement: <RouteError /> },
-      { path: 'account', element: withSuspense(<AccountPrivacy />), errorElement: <RouteError /> },
+      { path: 'introduce', element: withSuspense(<Introduce />, { loadKey: 'introduce', resource: '产品介绍' }), errorElement: <RouteError /> },
+      { path: 'about', element: withSuspense(<AboutPage />, { loadKey: 'about', resource: '关于与更新日志' }), errorElement: <RouteError /> },
+      { path: 'register', element: withSuspense(<Register />, { loadKey: 'register', resource: '注册页面' }), errorElement: <RouteError /> },
+      { path: 'reset-password', element: withSuspense(<PasswordReset />, { loadKey: 'reset-password', resource: '找回密码页面' }), errorElement: <RouteError /> },
+      { path: 'privacy', element: withSuspense(<PrivacyPage />, { loadKey: 'privacy', resource: '隐私政策' }), errorElement: <RouteError /> },
+      { path: 'terms', element: withSuspense(<PrivacyPage terms />, { loadKey: 'privacy', resource: '服务条款' }), errorElement: <RouteError /> },
+      { path: 'account', element: withSuspense(<AccountPrivacy />, { loadKey: 'account', resource: '账号与隐私设置' }), errorElement: <RouteError /> },
       { path: '*', element: <RouteError /> },
     ],
   },

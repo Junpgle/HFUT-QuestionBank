@@ -28,6 +28,7 @@ import {
 import {validateContent} from './contentFilter.js';
 import {RouteLoading} from './components/RouteFallbacks';
 import {LoadingProgress} from './components/LoadingProgress.jsx';
+import {trackResourceLoad} from './utils/resourceLoadProgress.js';
 import {useQuestionScrollReset,useSharedModalTransition} from './utils/studyMotion';
 import {createModalLoader,useModalModule} from './components/usePreloadedLazy.js';
 import {navigateStudyPage} from './utils/studyNavigation.js';
@@ -188,20 +189,20 @@ const toggleQuizQuestionType = (value, currentValue) => {
     return current.includes(value)?current.filter(type=>type!==value):[...current,value];
 };
 
-const SmartLearning = lazy(() => import('./components/SmartLearning.jsx'));
-const QuestionBankBrowse = lazy(() => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse})));
-const PrivateQuestionBankBrowse = lazy(() => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse})));
-const BankSquare = lazy(() => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare})));
+const SmartLearning = lazy(trackResourceLoad('smart-learning', () => import('./components/SmartLearning.jsx')));
+const QuestionBankBrowse = lazy(trackResourceLoad('bank-browse', () => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse}))));
+const PrivateQuestionBankBrowse = lazy(trackResourceLoad('private-bank-browse', () => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse}))));
+const BankSquare = lazy(trackResourceLoad('bank-square', () => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare}))));
 const dashboardSearchPanelLoader = createModalLoader(() => import('./components/DashboardSearchPanel').then(m => ({default:m.DashboardSearchPanel})));
 const resetConfirmModalLoader = createModalLoader(() => import('./components/ResetConfirmModal').then(m => ({default:m.ResetConfirmModal})));
 const QuizSidebar = lazy(() => import('./components/QuizSidebar').then(m => ({default:m.QuizSidebar})));
-const QuizQuestionPanel = lazy(() => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel})));
+const QuizQuestionPanel = lazy(trackResourceLoad('quiz-panel', () => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel}))));
 const QuestionCompare = lazy(() => import('./components/QuestionCompare').then(m => ({default:m.QuestionCompare})));
 const QuizNavControls = lazy(() => import('./components/QuizNavControls').then(m => ({default:m.QuizNavControls})));
 const QuizDiscussionPanel = lazy(() => import('./components/QuizDiscussionPanel').then(m => ({default:m.QuizDiscussionPanel})));
-const loginScreenLoader = createModalLoader(() => import('./components/LoginScreen').then(m => ({default:m.LoginScreen})));
+const loginScreenLoader = createModalLoader(trackResourceLoad('login', () => import('./components/LoginScreen').then(m => ({default:m.LoginScreen}))));
 const questionDetailModalLoader = createModalLoader(() => import('./components/QuestionDetailModal').then(m => ({default:m.QuestionDetailModal})));
-const RankingPage = lazy(() => import('./components/RankingPage').then(m => ({default:m.RankingPage})));
+const RankingPage = lazy(trackResourceLoad('ranking', () => import('./components/RankingPage').then(m => ({default:m.RankingPage}))));
 const privateBankTrialLoader = createModalLoader(() => import('./components/PrivateBankTrial.jsx').then(m => ({default:m.PrivateBankTrial})));
 const StudyCompletion = lazy(() => import('./components/StudyCompletion').then(m => ({default:m.StudyCompletion})));
 const UpdateNoticeModal = lazy(() => import('./components/UpdateNoticeModal').then(m => ({default:m.UpdateNoticeModal})));
@@ -4802,7 +4803,7 @@ function App({active=true}) {
     const renderBankSquare = (visible) => (
         <Suspense fallback={visible ? (
             <main data-qbank-page-vt style={{ viewTransitionName: 'card-bank-square' }} className="flex-1 w-full overflow-x-hidden bg-transparent px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-                <RouteLoading />
+                <RouteLoading loadKey="bank-square" resource="题库广场" />
             </main>
         ) : null}>
             <BankSquare active={visible} navActions={appNavActions} navLeadActions={appNavLeadActions} key={String(currentUser?.id ?? 'guest')} subjects={squareSubjects}
@@ -5638,7 +5639,7 @@ function App({active=true}) {
                         <div className="w-full max-w-5xl space-y-6 md:space-y-8">
                             {activeTrialSubject&&<div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 当前仅开放固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'practice',questionId:currentQ.id})} className="shrink-0 font-bold text-indigo-700 underline dark:text-indigo-300">解锁全部</button></div>}
                             <div data-wide-study-grid className="grid md:grid-cols-3 gap-4 md:gap-6 items-start">
-                                <Suspense fallback={<RouteLoading />}>
+                                <Suspense fallback={<RouteLoading loadKey="quiz-panel" resource="答题界面" />}>
                                     <QuizQuestionPanel
                                         currentQ={currentQ}
                                         revisionNotice={hanziRevisionSeen(currentQ.id)?HANZI_CHANGE_BY_ID[currentQ.id]:null}
@@ -5761,7 +5762,7 @@ function App({active=true}) {
                     }
                 }}
             />
-        ) : <RouteLoading />
+        ) : <RouteLoading loadKey="login" resource="登录界面" />
     );
     // No public interaction prefetch after retirement.
     const renderQuestionDetailModal = () => (
@@ -5811,7 +5812,7 @@ function App({active=true}) {
                         </IconButton>
                     ) : null}
                 />
-                <Suspense fallback={<RouteLoading />}>
+                <Suspense fallback={<RouteLoading loadKey="ranking" resource="易错榜" />}>
                     <RankingPage
                         wrongQuestionRanking={displayedRankingRows}
                         onOpenQuestion={openRankingQuestion}
@@ -5966,7 +5967,7 @@ function App({active=true}) {
             {currentMode === 'dashboard' && renderDashboard()}
             {currentMode === 'smart-learning' && selectedSubject && (
                 <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-smart-learning' }} className="h-full min-h-0">
-                    <Suspense fallback={<RouteLoading />}>
+                    <Suspense fallback={<RouteLoading loadKey="smart-learning" resource="智能学习" />}>
                         <SmartLearning
                             onInitialQuestionHandled={()=>setTrialLearningResume(null)}
                             initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null}
@@ -5998,7 +5999,7 @@ function App({active=true}) {
             )}
             {currentMode === 'browse' && selectedSubject && (
                 <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-browse' }} className="h-full min-h-0">
-                    <Suspense fallback={<RouteLoading />}>
+                    <Suspense fallback={<RouteLoading loadKey={activePrivateBankProvider ? 'private-bank-browse' : 'bank-browse'} resource="题库速览" />}>
                         {activePrivateBankProvider
                             ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
                             : <QuestionBankBrowse

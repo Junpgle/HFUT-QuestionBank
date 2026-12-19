@@ -1,7 +1,7 @@
 import { dispatchSiteFeedback } from './contribution-dispatch.js';
 import { normalizeFeedbackReplies, parseStoredReplies, validateFeedbackInput } from '../../hfut-quiz_cf/src/utils/feedbackContract.js';
 
-const uuid = /^[a-f0-9-]{36}$/;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
 const send = (c, data, status = 200) => {
   c.header('Cache-Control', 'no-store');
@@ -106,9 +106,16 @@ export function registerFeedbackRoutes(app, { dispatch = dispatchSiteFeedback } 
   app.get('/api/feedback-jobs', async c => {
     if (!await isJob(c)) return send(c, { error: 'Unauthorized' }, 401);
     try {
-      const active = await c.env.DB.prepare("SELECT " + jobFields + " FROM SiteFeedback WHERE status IN ('processing','open') ORDER BY created_at LIMIT 200").all();
+      const processing = await c.env.DB.prepare("SELECT " + jobFields + " FROM SiteFeedback WHERE status='processing' ORDER BY created_at LIMIT 50").all();
+      const open = await c.env.DB.prepare("SELECT " + jobFields + " FROM SiteFeedback WHERE status='open' ORDER BY created_at LIMIT 200").all();
       const pending = await c.env.DB.prepare("SELECT " + jobFields + " FROM SiteFeedback WHERE status='pending' ORDER BY created_at LIMIT 20").all();
-      return send(c, { items: [...(active.results || []), ...(pending.results || [])] });
+      const processingRows = processing.results || [];
+      const openRows = open.results || [];
+      const pendingRows = pending.results || [];
+      return send(c, {
+        hasPending: pendingRows.length > 0 || processingRows.length > 0,
+        items: [...processingRows, ...openRows, ...pendingRows],
+      });
     } catch {
       return send(c, { error: 'Queue unavailable' }, 503);
     }
@@ -134,7 +141,13 @@ export function registerFeedbackRoutes(app, { dispatch = dispatchSiteFeedback } 
           return send(c, { error: 'Invalid sync_issue payload' }, 400);
         }
         const replyCount = replies.length;
-        const latestReplyAt = replyCount > 0 ? (replies[replyCount - 1].updatedAt || replies[replyCount - 1].createdAt) : null;
+        let latestReplyAt = null;
+        for (const reply of replies) {
+          const ts = reply.updatedAt || reply.createdAt || null;
+          if (ts && (!latestReplyAt || String(ts).localeCompare(String(latestReplyAt)) > 0)) {
+            latestReplyAt = ts;
+          }
+        }
         const r = await db.prepare(
           "UPDATE SiteFeedback SET status=?,issue_number=COALESCE(issue_number,?),replies_json=?,reply_count=?,latest_reply_at=?,updated_at=CURRENT_TIMESTAMP " +
           "WHERE id=? AND status IN ('processing','open','closed') AND (issue_number IS NULL OR issue_number=?)"

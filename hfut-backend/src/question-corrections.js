@@ -9,7 +9,7 @@ export const correctionIds={
  'cultural-relics':/^RELICS-\d+$/, microfilm:/^MICROFILM-[1-9]\d*$/,
  ...Object.fromEntries(['sizheng','mayuan','jingang','xigai','xingce','gongtongti'].map(s=>['hgdmy-'+s,new RegExp('^HGD-'+s.toUpperCase()+'-Q\\d+$')]))
 };
-const uuid=/^[a-f0-9-]{36}$/;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const send=(c,data,status=200)=>{c.header('Cache-Control','no-store');return c.json(data,status);};
 const clean=(value,max)=>typeof value==='string'&&value.length<=max?value.trim():null;
 // Basic screening only; submitter must also verify that the public text contains no personal data.

@@ -5,6 +5,8 @@
 **/dist/
 **/dist-ssr/
 **/.wrangler/
+hfut-backend/build/
+hfut-backend/.build/
 
 # Logs & local env
 logs
@@ -25,8 +27,9 @@ pnpm-debug.log*
 *.swp
 *.swo
 
-# Private bank ECDH deployment key (never commit)
+# Private bank ECDH / offline signing deployment keys (never commit)
 hfut-backend/private-bank-ecdh-private-key.txt
+hfut-backend/private-bank-offline-signing-key.txt
 
 # Playwright 运行产物
 hfut-quiz_cf/test-results/

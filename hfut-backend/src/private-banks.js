@@ -16,7 +16,26 @@ const SERVER_ECDH_PUBLIC_KEY=Object.freeze({
   y:'eb7a4326BmL_m29v22lHFHpDNOQNYGgW6jB6Doq9H4s',
   ext:true
 });
+const MAX_OWNED_BANKS_PER_USER=50;
+const MAX_INVITES_PER_BANK=100;
+const MAX_CORRECTION_BODY_BYTES=160_000;
+const MAX_CORRECTION_PAYLOAD_BYTES=125_000;
+const MAX_UPLOAD_BODY_BYTES=3_500_000;
+const MAX_DEFAULT_BODY_BYTES=64_000;
+const PINNED_SIGNING_KEY_ID='pinned-v1';
+const WRITE_SCOPES=new Set(['write','redeem','invite','manage','listing-write','correction-write']);
+const PUBLIC_SCOPES=new Set(['public-catalog','public-trial']);
 const offlineSigningKeyCache=new WeakMap();
+const pinnedSigningKeyCache=new Map();
+
+async function readBoundedJson(c,maxBytes=MAX_DEFAULT_BODY_BYTES){
+  const len=Number(c.req.header('Content-Length')||0);
+  if(len>maxBytes){const err=new Error('请求体过大');err.status=413;throw err;}
+  if(typeof c.req.text!=='function')return c.req.json();
+  const raw=await c.req.text();
+  if(encoder.encode(raw).length>maxBytes){const err=new Error('请求体过大');err.status=413;throw err;}
+  return JSON.parse(raw);
+}
 
 const send=(c,body,status=200)=>{
   c.header('Cache-Control','no-store');
@@ -174,6 +193,25 @@ async function deriveWrappingKey(privateKey,remotePublicBytes,salt,info){
   return deriveWrappingKeyFromPublicKey(privateKey,remotePublic,salt,info);
 }
 async function getOfflineSigningKey(env,serverPrivateKey){
+  const pinnedRaw=env.QBANK_PRIVATE_BANK_OFFLINE_SIGNING_PRIVATE_KEY;
+  if(typeof pinnedRaw==='string'&&pinnedRaw.trim()&&pinnedRaw.length<=2048){
+    let cachedPinned=pinnedSigningKeyCache.get(pinnedRaw);
+    if(!cachedPinned){
+      cachedPinned=(async()=>{
+        const pkcs8=fromBase64(pinnedRaw.trim());
+        try{
+          const privateKey=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+          const jwk=await crypto.subtle.exportKey('jwk',privateKey);
+          const publicKey={kty:'EC',crv:'P-256',x:jwk.x,y:jwk.y,ext:true};
+          const signingKey=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+          return {privateKey:signingKey,publicKey,keyId:PINNED_SIGNING_KEY_ID};
+        }finally{pkcs8.fill(0);}
+      })();
+      pinnedSigningKeyCache.set(pinnedRaw,cachedPinned);
+      cachedPinned.catch(()=>pinnedSigningKeyCache.delete(pinnedRaw));
+    }
+    return cachedPinned;
+  }
   const kv=env.RESOURCE_GUARD;
   if(!kv||typeof kv.get!=='function'||typeof kv.put!=='function')throw new Error('私有题库离线授权存储未配置');
   let cached=offlineSigningKeyCache.get(kv);
@@ -228,7 +266,7 @@ async function issueOfflineLease(env,serverPrivateKey,{bankId,userId,version,dev
   const payload={iss:'qbank-private-bank',v:1,bankId,userId:Number(userId),version:Number(version),deviceId,issuedAt,expiresAt:issuedAt+OFFLINE_LEASE_MS};
   const encoded=toBase64Url(encoder.encode(JSON.stringify(payload)));
   const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer.privateKey,encoder.encode(encoded));
-  return {token:encoded+'.'+toBase64Url(new Uint8Array(signature)),publicKey:signer.publicKey};
+  return {token:encoded+'.'+toBase64Url(new Uint8Array(signature)),publicKey:signer.publicKey,...(signer.keyId?{keyId:signer.keyId}:{})};
 }
 async function deviceIdForPublicKey(publicKeyBytes){
   const digest=await crypto.subtle.digest('SHA-256',publicKeyBytes);
@@ -245,7 +283,7 @@ async function getAccessibleBank(db,uid,bankId){
 }
 async function getAccessibleBankVersion(db,uid,bankId){
   return db.prepare(
-    'SELECT b.bank_id,b.version FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
+    'SELECT b.bank_id,b.version,b.question_count FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND '+
     '(b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL))'
   ).bind(bankId,uid,uid).first();
 }
@@ -259,12 +297,23 @@ async function getOwnedBank(db,uid,bankId){
   return db.prepare('SELECT bank_id,owner_id,version,is_active FROM PrivateBanks WHERE bank_id=? AND owner_id=? AND is_active=1').bind(bankId,uid).first();
 }
 async function checkRateLimit(c,scope){
-  const limiter=c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT;
+  const isWrite=WRITE_SCOPES.has(scope);
+  const isPublic=PUBLIC_SCOPES.has(scope);
+  const limiter=isWrite
+    ?c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT
+    :isPublic
+      ?(c.env.QBANK_PRIVATE_BANK_PUBLIC_LIMIT||c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT)
+      :(c.env.QBANK_PRIVATE_BANK_READ_LIMIT||c.env.QBANK_PRIVATE_BANK_WRITE_LIMIT);
   if(!limiter)return send(c,{error:'私有题库限流服务未配置，请联系维护者'},503);
   const uid=c.get('user')?.id;
   const ip=String(c.req.header('CF-Connecting-IP')||'unknown').slice(0,80);
+  const key=isPublic
+    ?'qbank:private-bank:public:'+ip
+    :isWrite
+      ?'qbank:private-bank:user:'+uid
+      :'qbank:private-bank:read:'+uid;
   try{
-    const result=await limiter.limit({key:'qbank:private-bank:'+scope+':'+uid+':'+ip});
+    const result=await limiter.limit({key});
     if(result?.success)return null;
     c.header('Retry-After','60');
     return send(c,{error:'操作过于频繁，请稍后再试'},429);
@@ -297,7 +346,10 @@ async function saveBank(c,bankId,updating,parsedBody=null){
   if(limited)return limited;
   if(!BANK_ID.test(bankId||''))return send(c,{error:'题库编号不合法'},400);
   let body=parsedBody;
-  if(!body){try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}}
+  if(!body){
+    try{body=await readBoundedJson(c,MAX_UPLOAD_BODY_BYTES);}
+    catch(err){return send(c,{error:err?.status===413?'题库请求体过大':'请求格式无效'},err?.status===413?413:400);}
+  }
   let metadata,cryptoData,version;
   try{
     metadata=validateMetadata(body);
@@ -314,6 +366,8 @@ async function saveBank(c,bankId,updating,parsedBody=null){
     }else{
       if(existing)return send(c,{error:'题库编号已存在，请重新创建'},409);
       if(version!==1)return send(c,{error:'新题库版本必须从 1 开始'},400);
+      const ownedCount=await db.prepare('SELECT COUNT(*) AS cnt FROM PrivateBanks WHERE owner_id=? AND is_active=1').bind(uid).first();
+      if(Number(ownedCount?.cnt||0)>=MAX_OWNED_BANKS_PER_USER)return send(c,{error:`每个账号最多可创建 ${MAX_OWNED_BANKS_PER_USER} 个私有题库`},409);
     }
     const privateKey=await getServerPrivateKey(c.env);
     const wrappingKey=await deriveWrappingKey(privateKey,cryptoData.publicKey,cryptoData.salt,uploadInfo(bankId,version));
@@ -566,27 +620,33 @@ function registerPrivateBankCorrectionRoutes(app){
     const limited=await checkRateLimit(c,'correction-write');if(limited)return limited;
     if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
     let body;
-    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    try{body=await readBoundedJson(c,MAX_CORRECTION_BODY_BYTES);}
+    catch(err){return send(c,{error:err?.status===413?'勘误内容过大':'请求格式无效'},err?.status===413?413:400);}
     const validated=validatePrivateCorrectionBody(bankId,body);
     if(!validated)return send(c,{error:'请填写有效的勘误内容和理由；不得包含链接或异常字符'},400);
+    const serializedPayload={
+      stem:validated.stem,
+      original:validated.original,
+      correction:validated.correction,
+      reason:validated.reason,
+      anonymous:validated.anonymous
+    };
+    if(encoder.encode(JSON.stringify(serializedPayload)).length>MAX_CORRECTION_PAYLOAD_BYTES){
+      return send(c,{error:'勘误内容超过大小上限，请精简后重试'},413);
+    }
     try{
       const db=c.env.DB;
       const bank=await getAccessibleBankVersion(db,uid,bankId);
       if(!bank)return send(c,{error:'题库不存在或无权访问'},404);
       const id=crypto.randomUUID();
       const version=Number(bank.version)||1;
-      const encrypted=await encryptPrivateCorrection(c.env,bankId,id,validated.questionId,{
-        stem:validated.stem,
-        original:validated.original,
-        correction:validated.correction,
-        reason:validated.reason,
-        anonymous:validated.anonymous
-      });
+      const encrypted=await encryptPrivateCorrection(c.env,bankId,id,validated.questionId,serializedPayload);
       const result=await db.prepare(
         "INSERT OR IGNORE INTO PrivateBankCorrections(id,bank_id,user_id,question_id,kind,status,bank_version,payload_ciphertext,payload_iv,payload_public_key,payload_salt) "+
-        "SELECT ?,?,?,?,?,'open',?,?,?,?,? WHERE (SELECT COUNT(*) FROM PrivateBankCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<20"
-      ).bind(id,bankId,uid,validated.questionId,validated.correction.kind,version,encrypted.ciphertext,encrypted.iv,encrypted.publicKey,encrypted.salt,uid).run();
-      if(Number(result.meta?.changes)!==1)return send(c,{error:'同一题已有待处理勘误，或今日私有题库勘误提交已达上限（20条）'},409);
+        "SELECT ?,?,?,?,?,'open',?,?,?,?,? WHERE (SELECT COUNT(*) FROM PrivateBankCorrections WHERE user_id=? AND created_at>datetime('now','-1 day'))<20 "+
+        "AND EXISTS(SELECT 1 FROM PrivateBanks b WHERE b.bank_id=? AND b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)))"
+      ).bind(id,bankId,uid,validated.questionId,validated.correction.kind,version,encrypted.ciphertext,encrypted.iv,encrypted.publicKey,encrypted.salt,uid,bankId,uid,uid).run();
+      if(Number(result.meta?.changes)!==1)return send(c,{error:'同一题已有待处理勘误、无访问权限或今日私有题库勘误提交已达上限（20条）'},409);
       return send(c,{success:true,id,status:'open',bankVersion:version},201);
     }catch(error){
       console.error('[private bank correction create]',error?.name||'Error');
@@ -603,11 +663,15 @@ function registerPrivateBankCorrectionRoutes(app){
     try{
       const db=c.env.DB;
       if(!await getOwnedBank(db,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const rawLimit=Number.parseInt(c.req.query('limit')||'30',10);
+      const limit=Number.isFinite(rawLimit)?Math.min(50,Math.max(1,rawLimit)):30;
+      const rawOffset=Number.parseInt(c.req.query('offset')||'0',10);
+      const offset=Number.isFinite(rawOffset)?Math.max(0,rawOffset):0;
       const result=await db.prepare(
         'SELECT c.id,c.bank_id,c.question_id,c.kind,c.status,c.bank_version,c.payload_ciphertext,c.payload_iv,c.payload_public_key,c.payload_salt,c.created_at,c.updated_at,u.username '+
         "FROM PrivateBankCorrections c JOIN Users u ON u.id=c.user_id WHERE c.bank_id=? AND c.status<>'cancelled' "+
-        "ORDER BY CASE WHEN c.status='open' THEN 0 ELSE 1 END,c.created_at DESC LIMIT 100"
-      ).bind(bankId).all();
+        "ORDER BY CASE WHEN c.status='open' THEN 0 ELSE 1 END,c.created_at DESC LIMIT ? OFFSET ?"
+      ).bind(bankId,limit,offset).all();
       const items=[];
       for(const row of result.results||[]){
         try{
@@ -677,6 +741,9 @@ function registerPrivateBankCorrectionRoutes(app){
       if(Number(result.meta?.changes)!==1)return send(c,{error:'勘误记录不存在或已撤回'},404);
       return send(c,{success:true,id:correctionId,status});
     }catch(error){
+      if(/UNIQUE constraint/i.test(String(error?.message||''))){
+        return send(c,{error:'该题已有待处理勘误，无法重复打开'},409);
+      }
       console.error('[private bank correction status]',error?.name||'Error');
       return send(c,{error:'更新勘误状态失败，请稍后重试'},503);
     }
@@ -714,7 +781,7 @@ export function registerPrivateBankRoutes(app){
         '(SELECT count(*) FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.revoked_at IS NULL) AS grant_count,'+
         "(SELECT count(*) FROM PrivateBankCorrections c WHERE c.bank_id=b.bank_id AND c.status='open') AS open_correction_count "+
         'FROM PrivateBanks b WHERE b.is_active=1 AND (b.owner_id=? OR EXISTS(SELECT 1 FROM PrivateBankGrants g WHERE g.bank_id=b.bank_id AND g.user_id=? AND g.revoked_at IS NULL)) '+
-        'ORDER BY b.updated_at DESC'
+        'ORDER BY b.updated_at DESC LIMIT 200'
       ).bind(uid,uid).all();
       return send(c,{success:true,banks:(result.results||[]).map(row=>bankMeta(row,uid))});
     }catch(error){
@@ -725,7 +792,8 @@ export function registerPrivateBankRoutes(app){
 
   app.post('/api/private-banks',async c=>{
     let body;
-    try{body=await c.req.json();}catch{return send(c,{error:'请求格式无效'},400);}
+    try{body=await readBoundedJson(c,MAX_UPLOAD_BODY_BYTES);}
+    catch(err){return send(c,{error:err?.status===413?'题库请求体过大':'请求格式无效'},err?.status===413?413:400);}
     return saveBank(c,body?.bankId,false,body);
   });
 
@@ -801,6 +869,8 @@ export function registerPrivateBankRoutes(app){
     try{
       const bank=await getOwnedBank(c.env.DB,uid,bankId);
       if(!bank)return send(c,{error:'题库不存在或你没有管理权限'},404);
+      const inviteCount=await c.env.DB.prepare('SELECT COUNT(*) AS cnt FROM PrivateInviteCodes WHERE bank_id=?').bind(bankId).first();
+      if(Number(inviteCount?.cnt||0)>=MAX_INVITES_PER_BANK)return send(c,{error:`单个题库最多保留 ${MAX_INVITES_PER_BANK} 条邀请码记录`},409);
       const code=inviteCode(),inviteId=crypto.randomUUID(),codeHash=await hashPrivateInviteCode(code);
       const statements=[];
       if(type==='dynamic')statements.push(c.env.DB.prepare(
@@ -826,7 +896,7 @@ export function registerPrivateBankRoutes(app){
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
       const result=await c.env.DB.prepare(
         'SELECT invite_id AS id,invite_type AS type,max_uses AS maxUses,used_count AS usedCount,expires_at AS expiresAt,revoked_at AS revokedAt,created_at AS createdAt '+
-        'FROM PrivateInviteCodes WHERE bank_id=? ORDER BY created_at DESC'
+        'FROM PrivateInviteCodes WHERE bank_id=? ORDER BY created_at DESC LIMIT 200'
       ).bind(bankId).all();
       return send(c,{success:true,invites:result.results||[]});
     }catch(error){return send(c,{error:'邀请码列表暂时不可用'},503);}
@@ -856,7 +926,7 @@ export function registerPrivateBankRoutes(app){
       if(!await getOwnedBank(c.env.DB,uid,bankId))return send(c,{error:'题库不存在或你没有管理权限'},404);
       const result=await c.env.DB.prepare(
         'SELECT g.user_id AS userId,u.username AS username,g.granted_at AS grantedAt '+
-        'FROM PrivateBankGrants g JOIN Users u ON u.id=g.user_id WHERE g.bank_id=? AND g.revoked_at IS NULL ORDER BY g.granted_at DESC'
+        'FROM PrivateBankGrants g JOIN Users u ON u.id=g.user_id WHERE g.bank_id=? AND g.revoked_at IS NULL ORDER BY g.granted_at DESC LIMIT 200'
       ).bind(bankId).all();
       return send(c,{success:true,grants:result.results||[]});
     }catch(error){return send(c,{error:'授权用户列表暂时不可用'},503);}
@@ -903,7 +973,7 @@ export function registerPrivateBankRoutes(app){
     if(!Array.isArray(body?.results))return send(c,{error:'答题统计格式不正确'},400);
     try{
       const db=c.env.DB;
-      const bank=await getAccessibleBank(db,uid,bankId);
+      const bank=await getAccessibleBankVersion(db,uid,bankId);
       if(!bank)return send(c,{error:'题库不存在或无权访问'},404);
       const privacy=c.get('privacy')||{};
       const enabled=privacy.shareStats===true&&typeof privacy.statsEpoch==='string'&&privacy.statsEpoch.length>0;
@@ -914,7 +984,11 @@ export function registerPrivateBankRoutes(app){
         if(!item||typeof item.attemptId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.attemptId)||typeof item.questionId!=='string'||item.questionId.length>160||typeof item.isCorrect!=='boolean')continue;
         if(seen.has(item.attemptId))continue;
         seen.add(item.attemptId);
-        if(!item.questionId.startsWith(prefix)||!/^[1-9][0-9]*$/.test(item.questionId.slice(prefix.length)))continue;
+        if(!item.questionId.startsWith(prefix))continue;
+        const numPart=item.questionId.slice(prefix.length);
+        if(!/^[1-9][0-9]*$/.test(numPart))continue;
+        const qNum=Number(numPart);
+        if(Number.isSafeInteger(Number(bank.question_count))&&Number(bank.question_count)>0&&qNum>Number(bank.question_count))continue;
         ack.push(item.attemptId);
         if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version))rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
       }
@@ -942,7 +1016,7 @@ export function registerPrivateBankRoutes(app){
     if(!BANK_ID.test(bankId||''))return send(c,{error:'题库不存在或无权访问'},404);
     try{
       const db=c.env.DB;
-      if(!await getAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
+      if(!await hasAccessibleBank(db,uid,bankId))return send(c,{error:'题库不存在或无权访问'},404);
       const rawLimit=Number.parseInt(c.req.query('limit')||'20',10);
       const limit=Number.isFinite(rawLimit)?Math.min(100,Math.max(1,rawLimit)):20;
       const result=await db.prepare(

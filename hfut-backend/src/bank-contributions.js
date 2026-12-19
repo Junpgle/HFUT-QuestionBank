@@ -131,15 +131,30 @@ export function registerBankContributionRoutes(app,{dispatch=dispatchBankContrib
     const row=await db.prepare("SELECT id,payload,question_count FROM BankContributions WHERE id=? AND status='processing'").bind(b.id).first();
     if(!row)return send(c,{error:'Not claimable'},409);
     try{return send(c,{success:true,submission:await restoreSubmission(db,row)});}
-    catch(error){console.error('[bank contribution restore]',error.message);return send(c,{error:'投稿分片完整性校验失败，请联系维护者'},500);}
+    catch(error){
+     console.error('[bank contribution restore]',error.message);
+     // Close corrupted submissions and clean chunks so the global queue cannot deadlock permanently.
+     await db.batch([
+      db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind('投稿分片完整性校验失败，请重新提交',b.id),
+      db.prepare('DELETE FROM BankContributionChunks WHERE contribution_id=?').bind(b.id)
+     ]).catch(()=>{});
+     return send(c,{error:'投稿分片完整性校验失败，请联系维护者'},500);
+    }
    }
    if(b.action==='reject'){
     if(typeof b.note!=='string'||b.note.length>300)return send(c,{error:'Invalid review note'},400);
-    const r=await db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind(b.note,b.id).run();
+    const [r]=await db.batch([
+     db.prepare("UPDATE BankContributions SET status='closed',payload=json_set(payload,'$.reviewNote',?),updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='processing'").bind(b.note,b.id),
+     db.prepare("DELETE FROM BankContributionChunks WHERE contribution_id=? AND EXISTS(SELECT 1 FROM BankContributions WHERE id=? AND status='closed')").bind(b.id,b.id)
+    ]);
     return r.meta.changes===1?send(c,{success:true}):send(c,{error:'No active contribution'},409);
    }
    if(!['review','merged','closed'].includes(b.action)||!Number.isSafeInteger(b.pr)||b.pr<=0)return send(c,{error:'Invalid transition'},400);
-   const r=await db.prepare("UPDATE BankContributions SET status=?,pr_number=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review') AND (pr_number IS NULL OR pr_number=?)").bind(b.action,b.pr,b.id,b.pr).run();
+   const stmts=[db.prepare("UPDATE BankContributions SET status=?,pr_number=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('processing','review') AND (pr_number IS NULL OR pr_number=?)").bind(b.action,b.pr,b.id,b.pr)];
+   if(b.action==='merged'||b.action==='closed'){
+    stmts.push(db.prepare('DELETE FROM BankContributionChunks WHERE contribution_id=? AND EXISTS(SELECT 1 FROM BankContributions WHERE id=? AND status=?)').bind(b.id,b.id,b.action));
+   }
+   const [r]=await db.batch(stmts);
    return r.meta.changes===1?send(c,{success:true}):send(c,{error:'No active contribution'},409);
   }catch{return send(c,{error:'Queue unavailable'},503);}
  });

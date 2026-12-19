@@ -17,12 +17,17 @@ function context(env,ip='192.0.2.1',forwarded='198.51.100.1'){
  const headers=new Map();
  return {env,headers,req:{header:name=>name==='CF-Connecting-IP'?ip:name==='X-Forwarded-For'?forwarded:undefined},header:(k,v)=>headers.set(k,v),json:(body,status)=>({body,status})};
 }
-test('仅限投稿、撤回、历史和机器接口，预检与其他业务不消耗配额',()=>{
- for(const path of endpoints)for(const method of ['POST','GET'])assert.equal(contributionRateScope(path,method),'user');
- assert.equal(contributionRateScope(jobs,'POST'),'jobs');
- assert.equal(contributionRateScope(jobs,'GET'),'jobs');
- for(const path of [...endpoints,jobs])assert.equal(contributionRateScope(path,'OPTIONS'),null);
- for(const path of ['/api/login','/api/learning/exchange','/api/question-corrections','/api/site-metrics','/api/bank-contributions-other'])assert.equal(contributionRateScope(path,'POST'),null);
+test('仅限投稿、纠错、撤回、历史和机器接口，预检与其他业务不消耗配额',()=>{
+ for(const path of [...endpoints,'/api/question-corrections','/api/question-corrections/cancel','/api/feedback','/api/feedback/cancel']){
+  assert.equal(contributionRateScope(path,'POST'),'user');
+  assert.equal(contributionRateScope(path,'GET'),'user-read');
+ }
+ for(const jobPath of [jobs,'/api/correction-jobs','/api/feedback-jobs']){
+  assert.equal(contributionRateScope(jobPath,'POST'),'jobs');
+  assert.equal(contributionRateScope(jobPath,'GET'),'jobs');
+ }
+ for(const path of [...endpoints,jobs,'/api/question-corrections','/api/correction-jobs'])assert.equal(contributionRateScope(path,'OPTIONS'),null);
+ for(const path of ['/api/login','/api/learning/exchange','/api/site-metrics','/api/bank-contributions-other'])assert.equal(contributionRateScope(path,'POST'),null);
 });
 test('IP 层共享三种投稿路径配额，忽略伪造转发头；机器人独立',async()=>{
  let time=0;

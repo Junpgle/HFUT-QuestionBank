@@ -37,7 +37,7 @@ import { formatDate } from './utils/date';
 import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
-import { normalizeQuestionId, getQuestionSubjectId } from './utils/questionId';
+import { normalizeQuestionId, getQuestionSubjectId, formatDisplayQuestionId } from './utils/questionId';
 import { parseCulturalRelicsJson, RELICS_SUBJECT_ID, RELICS_CHAPTERS } from './utils/culturalRelics.js';
 import { safeGet, safeSet } from './utils/storage';
 import {
@@ -858,7 +858,7 @@ function Report({active=true,user}) {
                   <div className="flex justify-between gap-3">
                     <p className="min-w-0 text-sm font-medium text-slate-700 cursor-pointer hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" onClick={(e) => openQuestion(comment.questionId, e.currentTarget, { closeListModal: true })}>
                       <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
-                      ID: {normId}
+                      ID: {formatDisplayQuestionId(normId)}
                     </p>
                     <span className="shrink-0 text-xs text-amber-600 dark:text-amber-500">👍 {comment.likes || 0}</span>
                   </div>
@@ -900,7 +900,7 @@ function Report({active=true,user}) {
                   <div className="flex justify-between gap-3">
                     <p className="min-w-0 text-sm font-medium text-blue-900 cursor-pointer hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-400" onClick={(e) => openQuestion(exp.questionId, e.currentTarget, { closeListModal: true })}>
                       <span className={`px-1.5 py-0.5 rounded text-xs mr-2 font-bold ${badge.cls}`}>{badge.label}</span>
-                      ID: {normId}
+                      ID: {formatDisplayQuestionId(normId)}
                     </p>
                     <span className="shrink-0 text-xs text-amber-600 dark:text-amber-500">👍 {exp.votes || 0}</span>
                   </div>

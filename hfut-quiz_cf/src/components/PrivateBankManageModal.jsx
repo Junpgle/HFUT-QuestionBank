@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { formatInviteTimestamp } from '../utils/privateBankInviteView.js';
 import { CORRECTION_TYPES, isObjective } from '../utils/correctionContract.js';
+import { formatDisplayQuestionId } from '../utils/questionId.js';
 
 const CORRECTION_STATUS_META = {
   open: {
@@ -704,7 +705,7 @@ export function PrivateBankManageModal({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                                 <code className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                  {item.questionId}
+                                  {formatDisplayQuestionId(item.questionId)}
                                 </code>
                                 <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                                   {CORRECTION_TYPES[item.kind] || item.kind}

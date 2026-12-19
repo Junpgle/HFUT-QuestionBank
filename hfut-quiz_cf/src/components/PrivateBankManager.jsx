@@ -1,4 +1,5 @@
 import {CORRECTION_TYPES,isObjective} from '../utils/correctionContract.js';
+import {formatDisplayQuestionId} from '../utils/questionId.js';
 import {useEffect,useRef,useState} from 'react';
 import {formatInviteTimestamp,groupInvites} from '../utils/privateBankInviteView.js';
 import {api} from '../api.js';
@@ -365,7 +366,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       return String(ans??'');
     };
     const lines=[
-      `题号：${item.questionId}`,
+      `题号：${formatDisplayQuestionId(item.questionId)}`,
       `类型：${CORRECTION_TYPES[item.kind]||item.kind}`,
       `提交者：${item.submitter}（题库 v${item.bankVersion}）`,
       item.stem?`原题干：${item.stem}`:'',

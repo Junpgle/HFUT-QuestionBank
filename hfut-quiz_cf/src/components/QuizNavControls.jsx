@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {WideHandToggle} from './WideHandToggle';
 import {createPortal} from 'react-dom';
 import {MobileQuickAnswers} from './MobileQuickAnswers';
+import {QuestionHistoryCard} from './QuestionHistoryCard';
 
 export function QuizNavControls({
   currentIndex,
@@ -12,6 +13,7 @@ export function QuizNavControls({
   onMemorizeNext,
   questionType,
   isAnswered=false,
+  questionHistory=null,
   mobileFooter,optionCount,selectedIndices,onOptionClick,onToggleAll,onSubmit,
 }) {
   const mobile=<div className="md:hidden flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 w-full">
@@ -40,47 +42,47 @@ export function QuizNavControls({
   return (
     <>
       {mobileFooter===undefined?<div className="md:hidden fixed bottom-0 left-0 right-0 z-40">{mobile}</div>:mobileFooter?createPortal(mobile,mobileFooter):null}
-      <div data-wide-study-actions className="hidden md:block sticky md:top-24 self-start">
-      <div data-quiz-nav-pill className="flex flex-col items-center gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200 dark:border-slate-800 px-3 py-5 w-fit min-w-[64px]">
-          <div className="wide-quiz-hand-header items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div data-wide-study-actions className="hidden md:flex flex-col gap-3 sticky md:top-24 self-start w-full">
+        <QuestionHistoryCard questionHistory={questionHistory} />
+        <div data-quiz-nav-pill className="flex flex-col gap-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-card shadow-card border border-slate-200/90 dark:border-slate-800 p-4 w-full">
+          <div className="wide-quiz-hand-header flex w-full items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{isQuiz?'答题操作':'背题操作'}</span>
-            <WideHandToggle />
+            <div className="flex items-center gap-2 ml-auto">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold tabular-nums">{currentIndex + 1}/{total}</span>
+              <WideHandToggle />
+            </div>
           </div>
           <button
             onClick={onPrev}
             data-quiz-action
             aria-keyshortcuts="ArrowLeft"
             disabled={currentIndex === 0}
-            className="w-full min-w-[64px] min-h-[110px] rounded-full font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 transition flex items-center justify-center text-xs shadow-sm px-2"
-            style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
+            className="w-full min-h-11 px-4 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 transition shadow-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap border border-slate-200 dark:border-slate-700"
           >
-            <ChevronLeft size={12} /> 上一题
+            <ChevronLeft size={16} /> 上一题
           </button>
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold border-y border-slate-100 dark:border-slate-800 py-1.5 w-full text-center">{currentIndex + 1}/{total}</div>
           {isQuiz ? (
             <button
               onClick={onNext}
               data-quiz-action
               aria-keyshortcuts={isAnswered?'ArrowRight Space Enter':'ArrowRight'}
-              className="w-full min-w-[64px] min-h-[110px] rounded-full font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 transition flex items-center justify-center text-xs shadow-md px-2"
-              style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
+              className="w-full min-h-11 px-4 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 transition shadow-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               {currentIndex === total - 1 ? '完成' : '下一题'}
-              <ChevronRight size={12} />
+              <ChevronRight size={16} />
             </button>
           ) : (
             <button
               onClick={onMemorizeNext}
               data-quiz-action
               aria-keyshortcuts="Space Enter"
-              className="w-full min-w-[64px] min-h-[110px] rounded-full font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 transition flex items-center justify-center text-xs shadow-md px-2"
-              style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
+              className="w-full min-h-11 px-4 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 transition shadow-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              记住了，下一题 <ChevronRight size={12} />
+              记住了，下一题 <ChevronRight size={16} />
             </button>
           )}
         </div>
-        <div className="mt-3 max-w-[180px] space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <div className="w-full px-1 space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           <p className="font-semibold">键盘快捷键</p>
           <p>← / → 上一题 / 下一题</p>
           {!isQuiz?<p>Space / Enter 记住并继续</p>:isAnswered?<p>Space / Enter 下一题</p>:<>

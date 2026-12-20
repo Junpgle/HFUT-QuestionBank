@@ -3370,6 +3370,7 @@ function App({active=true}) {
         const ids=[...new Set(questionIds.filter(Boolean))];
         if(!ids.length)return;
         const targetSubject=selectedSubject;
+        const request=++quizRequest.current;
         try{
             let picked=[];
             if(activePrivateBankProvider){
@@ -3389,7 +3390,7 @@ function App({active=true}) {
                     picked=ordered;
                 }
             }
-            if(!picked.length||selectedSubjectRef.current!==targetSubject)return;
+            if(!picked.length||request!==quizRequest.current||selectedSubjectRef.current!==targetSubject)return;
             runTransition(()=>{
                 setTopicCramRequest(null);
                 setIsSearchOpen(false);

@@ -141,7 +141,9 @@ export function DashboardSearchPanel({
     void presetVersion;
     return loadCustomTopicPresets(subjectId);
   },[subjectId,embedded,open,presetVersion]);
+  const [activePresetId,setActivePresetId]=useState('');
   const [activePresetName,setActivePresetName]=useState('');
+  const [activePresetBuiltin,setActivePresetBuiltin]=useState(false);
   const [selectionState,setSelectionState]=useState(()=>({results:searchResults,excluded:new Set()}));
   const [showSavePreset,setShowSavePreset]=useState(false);
   const [presetNameInput,setPresetNameInput]=useState('');
@@ -167,7 +169,9 @@ export function DashboardSearchPanel({
     setSearchResults([]);
     setShowSearchResults(false);
     setSearchKeyword('');
+    setActivePresetId('');
     setActivePresetName('');
+    setActivePresetBuiltin(false);
     setPendingPresetExcluded(null);
     setSelectionState({results:[],excluded:new Set()});
     setShowSavePreset(false);
@@ -180,11 +184,13 @@ export function DashboardSearchPanel({
     const nextScope=preset.searchScope||preset.filters?.searchScope||'all';
     const nextFilters=preset.filters
       ? {...defaultSearchFilters(),...preset.filters,searchScope:nextScope}
-      : {...searchFilters,searchScope:nextScope};
+      : {...defaultSearchFilters(),searchScope:nextScope};
     const nextKeyword=preset.keyword||'';
     setSearchKeyword(nextKeyword);
     setSearchFilters(nextFilters);
+    setActivePresetId(preset.id||'');
     setActivePresetName(preset.name||'');
+    setActivePresetBuiltin(Boolean(preset.builtin));
     setPendingPresetExcluded(Array.isArray(preset.excludedIds)&&preset.excludedIds.length?preset.excludedIds:null);
     setSelectionState({results:null,excluded:new Set()});
     performSearch(nextKeyword,nextFilters);
@@ -194,21 +200,29 @@ export function DashboardSearchPanel({
     event?.preventDefault();
     const name=presetNameInput.trim();
     if(!name||!subjectId)return;
-    saveCustomTopicPreset(subjectId,{
+    const saved=saveCustomTopicPreset(subjectId,{
       name,
       keyword:searchKeyword,
       searchScope,
       filters:searchFilters,
       excludedIds:[...excludedIds],
     });
+    const matched=saved.find(item=>item.name===name);
     setPresetVersion(v=>v+1);
+    setActivePresetId(matched?.id||'');
     setActivePresetName(name);
+    setActivePresetBuiltin(false);
     setPresetNameInput('');
     setShowSavePreset(false);
   };
   const handleDeletePreset=(presetId)=>{
     if(!subjectId)return;
     deleteCustomTopicPreset(subjectId,presetId);
+    if(activePresetId===presetId){
+      setActivePresetId('');
+      setActivePresetName('');
+      setActivePresetBuiltin(false);
+    }
     setPresetVersion(v=>v+1);
   };
   const toggleSelectId=(id)=>{
@@ -242,7 +256,7 @@ export function DashboardSearchPanel({
           type="button"
           onClick={()=>applyPreset(preset)}
           className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-            activePresetName===preset.name
+            activePresetId===preset.id
               ? 'border-blue-400 bg-blue-50 text-blue-700 dark:border-blue-600 dark:bg-blue-950/60 dark:text-blue-300'
               : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-700 dark:hover:text-blue-300'
           }`}
@@ -253,7 +267,7 @@ export function DashboardSearchPanel({
       ))}
       {customPresets.map(preset=>(
         <span key={preset.id} className={`inline-flex items-center rounded-full border text-xs font-medium transition ${
-          activePresetName===preset.name
+          activePresetId===preset.id
             ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
             : 'border-indigo-200/80 bg-indigo-50/40 text-indigo-700 hover:border-indigo-300 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-300'
         }`}>
@@ -290,7 +304,20 @@ export function DashboardSearchPanel({
         {subjectId&&(
           <button
             type="button"
-            onClick={()=>{setShowSavePreset(v=>!v);if(!presetNameInput)setPresetNameInput(activePresetName||searchKeyword.trim().slice(0,12));}}
+            onClick={()=>{
+              setShowSavePreset(v=>{
+                const next=!v;
+                if(next){
+                  const suggested=activePresetName
+                    ? (activePresetBuiltin?`${activePresetName}（自定义）`:activePresetName)
+                    : searchKeyword.trim().slice(0,12);
+                  setPresetNameInput(suggested);
+                }else{
+                  setPresetNameInput('');
+                }
+                return next;
+              });
+            }}
             className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
           >
             <BookmarkPlus size={13} aria-hidden="true"/>保存为预设
@@ -309,7 +336,7 @@ export function DashboardSearchPanel({
             className="min-w-0 flex-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-500 dark:border-indigo-800 dark:bg-slate-900 dark:text-slate-100"
           />
           <button type="submit" disabled={!presetNameInput.trim()} className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">保存</button>
-          <button type="button" onClick={()=>setShowSavePreset(false)} className="shrink-0 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400">取消</button>
+          <button type="button" onClick={()=>{setShowSavePreset(false);setPresetNameInput('');}} className="shrink-0 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400">取消</button>
         </form>
       )}
       <div className="flex flex-wrap items-center gap-2">
@@ -363,7 +390,9 @@ export function DashboardSearchPanel({
   };
   const updateManualFilter=(patch)=>{
     setPendingPresetExcluded(null);
+    setActivePresetId('');
     setActivePresetName('');
+    setActivePresetBuiltin(false);
     setSearchFilters({...searchFilters,...patch});
   };
   const runMobileSearch=(event)=>{
@@ -582,7 +611,7 @@ export function DashboardSearchPanel({
           <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4">
-          <div className="md:col-span-2"><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">关键词</label><input aria-label="搜索关键词" value={searchKeyword} onChange={(e) => { setSearchKeyword(e.target.value); setActivePresetName(''); setPendingPresetExcluded(null); }} onKeyDown={e => { if(e.key === "Enter" && !e.nativeEvent?.isComposing){ e.preventDefault(); runManualSearch(); } }} placeholder="支持空格分隔多关键词，如：全会 会议 人大" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500" /></div>
+          <div className="md:col-span-2"><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">关键词</label><input aria-label="搜索关键词" value={searchKeyword} onChange={(e) => { setSearchKeyword(e.target.value); setActivePresetId(''); setActivePresetName(''); setActivePresetBuiltin(false); setPendingPresetExcluded(null); }} onKeyDown={e => { if(e.key === "Enter" && !e.nativeEvent?.isComposing){ e.preventDefault(); runManualSearch(); } }} placeholder="支持空格分隔多关键词，如：全会 会议 人大" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500" /></div>
           <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">搜题范围</label><select aria-label="搜题范围" value={searchScope} onChange={(e) => updateManualFilter({ searchScope: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500">{SEARCH_SCOPE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
           <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">章节</label><select aria-label="搜索章节" value={searchFilters.lectureId} onChange={(e) => updateManualFilter({ lectureId: Number(e.target.value) })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value={0}>全部章节</option>{chapterOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
           <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">题型</label><select aria-label="搜索题型" value={searchFilters.type} onChange={(e) => updateManualFilter({ type: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value="all">全部</option><option value="single">单选</option><option value="multiple">多选</option><option value="judgment">判断</option><option value="fill">填空</option><option value="big">简答</option></select></div>
@@ -622,7 +651,7 @@ export function DashboardSearchPanel({
             type="search"
             aria-label="搜索关键词"
             value={searchKeyword}
-            onChange={e=>{setSearchKeyword(e.target.value);setActivePresetName('');setPendingPresetExcluded(null);}}
+            onChange={e=>{setSearchKeyword(e.target.value);setActivePresetId('');setActivePresetName('');setActivePresetBuiltin(false);setPendingPresetExcluded(null);}}
             placeholder="空格分隔多关键词，如：全会 会议 人大"
             autoComplete="off"
             className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-blue-950"

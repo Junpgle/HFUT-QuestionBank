@@ -331,7 +331,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
   },[locked,currentId,recent,state.cards,map]);
   const toggleLearnedGrid=useCallback(()=>setShowLearnedGrid(v=>!v),[]);
-  const topicSkippedSet=useMemo(()=>new Set(initialTopicCram?.key&&topicSkipped.key===initialTopicCram.key?topicSkipped.ids:[]),[initialTopicCram?.key,topicSkipped]);
+  const topicSkippedSet=useMemo(()=>new Set(initialTopicCram?.key&&topicSkipped.key===initialTopicCram.key?topicSkipped.ids:[]),[initialTopicCram,topicSkipped]);
   const topicCramQuestions=useMemo(()=>{
     if(!initialTopicCram?.ids?.length)return [];
     const allowed=new Set(initialTopicCram.ids);

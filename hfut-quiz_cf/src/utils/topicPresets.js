@@ -12,7 +12,7 @@ export const BUILTIN_TOPIC_PRESETS = [
   {
     id: 'builtin-meetings',
     name: '会议与决议',
-    keyword: '全会 会议 大会 十九大 二十大 十八大 人大 常委会 写入党章 写入宪法',
+    keyword: '全会 会议 十九大 二十大 十八届 十九届 二十届 全国人大 常委会 写入党章 写入宪法',
     searchScope: 'stem_options',
     builtin: true,
   },

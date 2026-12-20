@@ -375,7 +375,7 @@ function ResourceStatusSection() {
         <details className="border-t border-slate-100 bg-slate-50/80 px-5 py-4 text-sm leading-6 text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:px-7">
           <summary className="cursor-pointer font-semibold text-slate-700 dark:text-slate-300">监控说明</summary>
           <div className="mt-3 space-y-2">
-          <p>监控范围：Cloudflare 账户级当日 Workers 请求、D1 行读取和 D1 行写入；同一账户下其他 Worker / D1 资源也可能计入。保护等级取三项资源中最高的实际占用或按当前速度预测的风险值。</p>
+          <p>监控范围：Cloudflare 账户级当日 Workers 请求、D1 行读取和 D1 行写入；同一账户下其他 Worker / D1 资源也可能计入。实际占用达标时按阈值分级；仅在当日已过 6 小时且实际占用达到 35% 后启用速度趋势预测，预测最高仅触发至 L2（云同步暂停），L3/L4 仅由实际占用触发；增速放缓后预测等级会自动回落。</p>
           <p>各项分母是 Qbank 自动保护策略设定的日预算，不是 Cloudflare 全产品账单总览；KV 存储与读写等指标尚未纳入当前分级计算。</p>
           <p>监控频率：北京时间 08:00–24:00 每 15 分钟一次，00:00–08:00 每小时一次。手动「重新读取」只读取最近一次监测快照，不会额外触发 Analytics 统计。</p>
           <p>保护等级按当日已达到的最高等级保持，不会因短时用量回落立即解除；新统计周期开始后重新评估。</p>

@@ -24,7 +24,7 @@
 
 ## Cloudflare 每日资源保护
 
-后端使用 Worker Cron 按北京时间分时监控：08:00–23:59 每 15 分钟一次，00:00–07:59 每小时一次，每日共 72 次；对应 UTC Cron 为 `*/15 0-15 * * *` 和 `0 16-23 * * *`。每次读取 Cloudflare GraphQL Analytics，并将当日保护状态写入 KV（绑定 `RESOURCE_GUARD`）。监控覆盖账号级 Workers 请求量、D1 行读取量和行写入量；按实际使用率与全天使用趋势的较高值分级，避免等到硬额度耗尽才降级。
+后端使用 Worker Cron 按北京时间分时监控：08:00–23:59 每 15 分钟一次，00:00–07:59 每小时一次，每日共 72 次；对应 UTC Cron 为 `*/15 0-15 * * *` 和 `0 16-23 * * *`。每次读取 Cloudflare GraphQL Analytics，并将当日保护状态写入 KV（绑定 `RESOURCE_GUARD`）。监控覆盖账号级 Workers 请求量、D1 行读取量和行写入量；实际占用达到阈值时按对应等级保护，仅在当日已过 6 小时且实际占用达到 35% 后才启用速度趋势预测，且预测最高仅触发至 L2（云同步暂停），L3/L4 仅由实际占用触发；同时仅锁定实际占用触发的最高等级，纯预测等级会随增速放缓自动回落，避免数据库迁移等一次性写入脉冲误触发全天 L4。
 
 启用前必须在 Cloudflare Worker `hfut-backend` 的 Settings → Variables and Secrets 中配置 Secret：
 

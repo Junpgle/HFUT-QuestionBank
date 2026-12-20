@@ -4658,7 +4658,7 @@ function App({active=true}) {
             if(!active||!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
             if(completionPendingRef.current||ignoreQuizShortcut(e))return;
             const q=currentQuestion;
-            const action=quizShortcutAction(e.key,{mode:currentMode,type:q.type,answered:isAnswered,selectedCount:selectedIndices.length,optionCount:q.options?.length||0,canGoBack:currentIndex>0});
+            const action=quizShortcutAction(e.key,{mode:currentMode,type:q.type,answered:isAnswered,selectedCount:selectedIndices.length,optionCount:q.options?.length||0,canGoBack:currentIndex>0,canMaster:q.masteryEligible!==false});
             if(!action)return;
             // Keep Enter/Space activation for non-answer controls reached with Tab.
             const focused=e.target?.closest?.('button,a[href],[role="button"]');
@@ -4670,8 +4670,12 @@ function App({active=true}) {
                 case 'next':nextQuestion();break;
                 case 'memorize':handleMemorizeCheck();break;
                 case 'option':handleOptionClick(action.index);break;
+                case 'toggle-all':handleToggleAll();break;
+                case 'toggle-favorite':toggleFavorite(q.id);break;
+                case 'toggle-mastered':if(q.masteryEligible!==false)toggleMastered(q.id);break;
                 case 'submit':submitAnswer();break;
                 case 'submit-fill':document.querySelector('[data-quiz-fill-submit]:not([disabled])')?.click();break;
+                case 'hint-fill':document.querySelector('[data-quiz-fill-hint]:not([disabled])')?.click();break;
                 case 'reveal':revealQuizAnswer();break;
             }
         };
@@ -5773,6 +5777,7 @@ function App({active=true}) {
                                         onMemorizeNext={handleMemorizeCheck}
                                         questionType={currentQ.type}
                                         isAnswered={isAnswered}
+                                        canMaster={currentQ.masteryEligible!==false}
                                         questionHistory={questionHistory}
                                         mobileFooter={quizMobileFooter}
                                         optionCount={currentQ.options?.length||0}

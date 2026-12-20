@@ -1317,6 +1317,7 @@ function SmartLearningQuestion({
       // 已聚焦的普通按钮交给浏览器原生激活，避免关闭解析、勘误、返回等操作被学习快捷键截获。
       if((e.key==='Enter'||e.key===' ')&&focused&&!focused.hasAttribute('data-quiz-option'))return;
       const key=e.key;
+      if(favoriteAction&&key.toLowerCase()==='s'){e.preventDefault();favoriteAction();return;}
       if(intro){
         if(key==='Enter'||key===' '){e.preventDefault();onDone();}
         else if(key==='1'){e.preventDefault();onDone(1);}
@@ -1332,6 +1333,12 @@ function SmartLearningQuestion({
             else submit([idx]);
             return;
           }
+        }
+        if(q.type==='multiple'&&Array.isArray(q.options)&&q.options.length&&(key==='0'||key.toLowerCase()==='q')){
+          e.preventDefault();toggleAll();return;
+        }
+        if(q.type==='fill'&&key.toLowerCase()==='h'){
+          e.preventDefault();document.querySelector('[data-quiz-fill-hint]:not([disabled])')?.click();return;
         }
         if(key==='Enter'&&q.type==='multiple'&&selected.length>0){
           e.preventDefault();submit();return;
@@ -1538,7 +1545,7 @@ function SmartLearningQuestion({
               </button>
             </div>
             <p className="text-xs text-slate-400 dark:text-slate-500 text-center leading-relaxed">
-              {isHistory?'← / → 切换历史题 · Esc 返回计划':relearning?'Space 确认重新记忆':intro?'Space 继续 · 1 难记 · ←/→ 切题':!show?'1-4/A-D 选答案 · Space 看答案':'1-4 评分 · Space 记得 · ←/→ 切题'}
+              {isHistory?'← / → 切换历史题 · Esc 返回计划':relearning?'Space 确认重新记忆':intro?'Space 继续 · 1 难记 · ←/→ 切题':!show?(q.type==='multiple'?'1-4/A-D 选答案 · 0/Q 全选 · Enter 提交 · Space 看答案':q.type==='fill'?'H 提示 · Enter 提交 · Space 看答案':'1-4/A-D 选答案 · Space 看答案'):'1-4 评分 · Space 记得 · ←/→ 切题'}
             </p>
           </div>
         </div>

@@ -9,6 +9,7 @@ export function QuestionFavoriteButton({isFavorited,onToggleFavorite}){
       onClick={onToggleFavorite}
       aria-pressed={!!isFavorited}
       aria-label={isFavorited ? '取消收藏此题' : '收藏此题'}
+      aria-keyshortcuts="S"
       className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all
         ${isFavorited
           ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/30 dark:border-amber-800/70 dark:text-amber-300 dark:hover:bg-amber-950/50'

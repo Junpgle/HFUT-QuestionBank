@@ -65,20 +65,25 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
   };
 
   const parseFileToBank = async (targetFile, subjectId) => {
+    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+    if (targetFile.size > MAX_UPLOAD_BYTES) {
+      throw new Error('题库文件过大（最大支持 5 MB），请拆分或压缩后再导入');
+    }
     const fileName = targetFile.name.toLowerCase();
     if (fileName.endsWith('.json')) {
       const text = await targetFile.text();
       const jsonData = JSON.parse(text);
       return parseCustomJson(jsonData, subjectId);
     }
-    if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
-      const [buf, XLSX] = await Promise.all([
+    if (fileName.endsWith('.xls')) {
+      throw new Error('暂不支持旧版 .xls 文件，请用 Excel 或 WPS 另存为 .xlsx 后再导入');
+    }
+    if (fileName.endsWith('.xlsx')) {
+      const [buf, { readXlsxRows }] = await Promise.all([
         targetFile.arrayBuffer(),
-        import('xlsx'),
+        import('./utils/xlsxReader.js'),
       ]);
-      const wb = XLSX.read(buf, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const raw = XLSX.utils.sheet_to_json(ws, { header: 1 });
+      const raw = await readXlsxRows(buf, { maxBytes: MAX_UPLOAD_BYTES });
       return parseCustomExcel(raw, subjectId);
     }
     if (fileName.endsWith('.docx')) {
@@ -97,7 +102,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
       const buf = await targetFile.arrayBuffer();
       return parseCustomDocxText(decodeLegacyDocBuffer(buf), subjectId);
     }
-    throw new Error('不支持的文件格式，请使用 JSON (.json)、Excel (.xlsx / .xls) 或 Word (.docx / .doc) 文件');
+    throw new Error('不支持的文件格式，请使用 JSON (.json)、Excel (.xlsx) 或 Word (.docx / .doc) 文件');
   };
 
 
@@ -254,7 +259,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
             <div className="space-y-1.5">
               <label className="text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 ml-1">题库文件 *</label>
               <label className={'block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ' + (file ? 'border-blue-400 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800/60' : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/50')}>
-                <input ref={fileInputRef} type="file" accept=".json,.xlsx,.xls,.docx,.doc" onChange={(e) => {setFile(e.target.files[0] || null);setPreviewRows([]);setPreviewMeta(null);setError('');}} disabled={uploading} className="hidden" />
+                <input ref={fileInputRef} type="file" accept=".json,.xlsx,.docx,.doc" onChange={(e) => {setFile(e.target.files[0] || null);setPreviewRows([]);setPreviewMeta(null);setError('');}} disabled={uploading} className="hidden" />
                 {file ? (
                   <div className="space-y-1">
                     <FileUp size={24} className="mx-auto text-blue-500 animate-bounce" />
@@ -265,7 +270,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                   <div className="space-y-1">
                     <UploadCloud size={24} className="mx-auto text-slate-400 dark:text-slate-500" />
                     <p className="text-sm font-bold text-slate-600 dark:text-slate-300">点击选择文件</p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">支持 JSON、Excel、Word (.docx / .doc)</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">支持 JSON、Excel (.xlsx)、Word (.docx / .doc)（最大 5 MB）</p>
                   </div>
                 )}
               </label>
@@ -277,7 +282,7 @@ export default function CustomUploadModal({ show, onClose, onUploadComplete, exi
                 <span>导入指南</span>
               </p>
               <p className="text-xs text-amber-700 dark:text-amber-500 leading-relaxed">
-                首次导入建议先看图文教程。支持 JSON、Excel（.xlsx / .xls）和 Word（.docx / .doc）；预览后请核对题量、章节、题干、选项与答案，确认无误再导入。
+                首次导入建议先看图文教程。支持 JSON、Excel（.xlsx）和 Word（.docx / .doc）；预览后请核对题量、章节、题干、选项与答案，确认无误再导入。
               </p>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 <a href="https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-amber-300">

@@ -1572,22 +1572,20 @@ function App({active=true}) {
         if (data.byteLength > MAX_EXCEL_FILE_SIZE) {
             throw new Error(`File too large: ${data.byteLength} bytes (max: ${MAX_EXCEL_FILE_SIZE})`);
         }
-        const XLSX = await import('xlsx');
-        return new Promise((resolve, reject) => {
-            const timeoutId = setTimeout(() => {
-                reject(new Error('Excel parsing timeout - possible ReDoS attack'));
-            }, EXCEL_PARSE_TIMEOUT);
-            try {
-                const workbook = XLSX.read(data, {type: 'array'});
-                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
-                clearTimeout(timeoutId);
-                resolve(rawData);
-            } catch (error) {
-                clearTimeout(timeoutId);
-                reject(error);
-            }
-        });
+        const { readXlsxRows } = await import('./utils/xlsxReader.js');
+        let timeoutId;
+        try {
+            return await Promise.race([
+                readXlsxRows(data, { maxBytes: MAX_EXCEL_FILE_SIZE }),
+                new Promise((_, reject) => {
+                    timeoutId = setTimeout(() => {
+                        reject(new Error('Excel parsing timeout'));
+                    }, EXCEL_PARSE_TIMEOUT);
+                }),
+            ]);
+        } finally {
+            clearTimeout(timeoutId);
+        }
     };
     const fetchLectureArrayBuffer = async (lecture) => {
         // 直接读取同源本地 public 目录，几十毫秒内极速完成，抛弃外部 GitHub 和云存储链接

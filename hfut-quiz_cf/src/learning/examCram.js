@@ -11,11 +11,13 @@ export function publicExamWindow(subject,now=Date.now(),exams=PUBLIC_EXAMS){
   })||null;
 }
 export function examAttempts(history,exam,ids){
-  const start=Date.parse(exam+'T00:00:00+08:00')-DAY;
+  const isDateExam=typeof exam==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(exam);
+  const start=isDateExam?Date.parse(exam+'T00:00:00+08:00')-DAY:null;
   const seen=new Set();
   return [...(history||[])].filter(h=>{
     const t=Date.parse(h.timestamp);
-    if(h.source!=='exam-cram'||h.exam!==exam||!ids.has(h.questionId)||!h.id||seen.has(h.id)||!(t>=start))return false;
+    if(h.source!=='exam-cram'||h.exam!==exam||!ids.has(h.questionId)||!h.id||seen.has(h.id)||!Number.isFinite(t))return false;
+    if(isDateExam&&!(t>=start))return false;
     seen.add(h.id);return true;
   }).sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)||String(a.id).localeCompare(String(b.id)));
 }

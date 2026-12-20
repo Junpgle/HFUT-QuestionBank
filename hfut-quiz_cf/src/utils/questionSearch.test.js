@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions,matchingOptions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
+import {searchQuestionBank,defaultSearchFilters,recommendRelatedQuestions,matchingOptions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity,parseSearchTerms,matchesSearchKeyword} from './questionSearch.js';
 const bank=[
 {id:'1',question:'商代青铜器四羊方尊属于哪个时代？',options:['商代','周代铜器'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1,memoryKeywords:['四羊方尊','商代']},
 {id:'2',question:'四羊方尊是哪个时期的青铜礼器？',options:['商代','秦代'],rawAnswer:[0],type:'single',category:'青铜器',lectureId:1},
@@ -96,6 +96,21 @@ test('identical stems with different answers stay in one study group but retain 
  assert.deepEqual(ordered[1].rawAnswer,[0]);
  assert.deepEqual(ordered[2].rawAnswer,[1]);
  assert.notEqual(ordered[1],ordered[2]);
+});
+
+test('multi-keyword OR search parses separators and respects searchScope',()=>{
+ assert.deepEqual(parseSearchTerms(' 全会 | 会议，人大；党章、全会 '),['全会','会议','人大','党章']);
+ assert.deepEqual(parseSearchTerms('   '),[]);
+ const f=defaultSearchFilters();
+ assert.deepEqual(searchQuestionBank(bank,'秦代|外交',f).map(q=>q.id),['2','4']);
+ assert.deepEqual(searchQuestionBank(bank,'秦代，议会监督',f).map(q=>q.id),['2','4']);
+ assert.deepEqual(searchQuestionBank(bank,'议会监督',{...f,searchScope:'all'}).map(q=>q.id),['4']);
+ assert.deepEqual(searchQuestionBank(bank,'议会监督',{...f,searchScope:'stem_options'}).map(q=>q.id),[]);
+ assert.deepEqual(searchQuestionBank(bank,'外交',{...f,searchScope:'stem_options'}).map(q=>q.id),['4']);
+ assert.deepEqual(searchQuestionBank(bank,'外交',{...f,searchScope:'stem'}).map(q=>q.id),[]);
+ assert.equal(matchesSearchKeyword(bank[0],'999','stem',999),true);
+ assert.equal(matchesSearchKeyword(bank[0],'888','stem',999),false);
+ assert.deepEqual(matchingOptions(bank[1],'秦代 商代'),['商代','秦代']);
 });
 
 test('regular quiz sessions keep selected similar questions adjacent without dropping or merging questions',()=>{

@@ -42,7 +42,7 @@ export function createPrivateBankWorker(bankId){
     similarGroups:()=>call('similarGroups'),
     similarGroup:questionId=>call('similarGroup',{questionId}),
     selectQuiz:options=>call('selectQuiz',options),
-    selectByIds:ids=>call('selectByIds',{ids}),
+    selectByIds:(ids,options={})=>call('selectByIds',{ids,...options}),
     search:options=>call('search',options),
     related:options=>call('related',options),
     browse:options=>call('browse',options),

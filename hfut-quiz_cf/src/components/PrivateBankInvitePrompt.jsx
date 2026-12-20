@@ -5,6 +5,7 @@ import {api} from '../api.js';
 const INVITE_CODE_PATTERN=/QB-[A-F0-9]{32}/i;
 
 function cleanLabel(value,maxLength=120){
+  // eslint-disable-next-line no-control-regex
   return String(value||'').replace(/[\u0000-\u001F\u007F]/g,' ').trim().slice(0,maxLength);
 }
 
@@ -67,19 +68,15 @@ function readInviteFromLocation(){
   }catch{return null;}
 }
 
-export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPrivateBank,loginOpen=false,isHomePage=false}){
+export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPrivateBank,loginOpen=false}){
   const [invite,setInvite]=useState(null);
   const [open,setOpen]=useState(false);
   const [redeeming,setRedeeming]=useState(false);
   const [error,setError]=useState('');
   const resumeAfterLoginRef=useRef(false);
-  const autoClipboardReadPromiseRef=useRef(null);
-  const autoClipboardHandledRef=useRef(false);
-  const inviteDetectedRef=useRef(false);
 
   const acceptInvite=useCallback(payload=>{
     if(!payload?.code)return;
-    inviteDetectedRef.current=true;
     setInvite(payload);
     setError('');
     resumeAfterLoginRef.current=!currentUser;
@@ -94,6 +91,9 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
       if(next)acceptInvite(next);
     };
     const onPaste=event=>{
+      const target=event.target;
+      const tag=String(target?.tagName||'').toUpperCase();
+      if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||target?.isContentEditable)return;
       const pasted=event.clipboardData?.getData('text/plain')||event.clipboardData?.getData('text')||'';
       const parsed=parseInviteText(pasted);
       if(parsed)acceptInvite(parsed);
@@ -111,29 +111,6 @@ export function PrivateBankInvitePrompt({currentUser,onRequireLogin,onUnlockPriv
     if(!currentUser&&loginOpen)setOpen(false);
     else if(resumeAfterLoginRef.current)setOpen(true);
   },[currentUser,invite,loginOpen]);
-
-  useEffect(()=>{
-    if(!isHomePage||autoClipboardHandledRef.current||inviteDetectedRef.current)return;
-    // readText() itself requests clipboard-read permission in browsers that
-    // support prompting. The Permissions API has no request() method.
-    // Keep the promise across StrictMode's effect replay to avoid duplicate prompts.
-    if(!autoClipboardReadPromiseRef.current){
-      autoClipboardReadPromiseRef.current=(async()=>{
-        if(typeof navigator==='undefined'||!navigator.clipboard?.readText)return '';
-        try{return await navigator.clipboard.readText();}
-        catch{return '';}
-      })();
-    }
-    let active=true;
-    autoClipboardReadPromiseRef.current.then(text=>{
-      if(!active||autoClipboardHandledRef.current)return;
-      autoClipboardHandledRef.current=true;
-      if(inviteDetectedRef.current)return;
-      const parsed=parseInviteText(text);
-      if(parsed)acceptInvite(parsed);
-    });
-    return ()=>{active=false;};
-  },[isHomePage,acceptInvite]);
 
   const dismiss=()=>{
     resumeAfterLoginRef.current=false;

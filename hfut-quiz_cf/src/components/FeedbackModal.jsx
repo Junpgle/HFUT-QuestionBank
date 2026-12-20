@@ -527,7 +527,7 @@ export function FeedbackModal({ open, onClose }) {
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                 <a
-                  href="#/account"
+                  href="#/?login=1"
                   onClick={requestClose}
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
                 >

@@ -3,16 +3,26 @@ import {innovationReviewStatus,withInnovationReview} from './innovationReview.js
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as XLSX from 'xlsx';
+import {readXlsxRows} from './xlsxReader.js';
+import {parseInnovationJson} from './innovationBank.js';
 import {LECTURES} from '../config/quizConfig.js';
-import {parseExcelData,parseOldFormatData} from '../maogaiParser.js';
-test('all eight actual innovation workbooks load with keyword coverage',()=>{
+import {parseExcelData} from '../maogaiParser.js';
+
+const loadMigratedBank=()=>parseInnovationJson(JSON.parse(readFileSync(new URL('../../public/innovation.json',import.meta.url),'utf8')));
+
+test('all eight actual innovation lectures load with keyword coverage',async()=>{
  let total=0;
+ const bank=loadMigratedBank();
  for(const lecture of LECTURES){
-  const path=new URL('../../../questions/'+lecture.file,import.meta.url);
-  const workbook=XLSX.read(readFileSync(path),{type:'buffer'});
-  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
-  const qs=(lecture.id===99?parseOldFormatData:parseExcelData)(rows,lecture.id,lecture.name);
+  let qs;
+  if(lecture.id===99){
+   // Legacy binary .xls (questions_old.xls) is archived in innovation.json after removing xlsx dependency.
+   qs=bank[99]||[];
+  }else{
+   const path=new URL('../../../questions/'+lecture.file,import.meta.url);
+   const rows=await readXlsxRows(readFileSync(path));
+   qs=parseExcelData(rows,lecture.id,lecture.name);
+  }
   assert.ok(qs.length>0,lecture.file);
   for(const q of qs){
    assert.ok(q.memoryKeywords?.length,q.id);
@@ -23,13 +33,13 @@ test('all eight actual innovation workbooks load with keyword coverage',()=>{
   console.log(lecture.name+': '+qs.length+' questions with keywords');
  }
  console.log('Innovation total: '+total);
+ assert.equal(total,1568);
 });
 
-test('historical explanation notes match the actual workbook question identities',()=>{
+test('historical explanation notes match the actual workbook question identities',async()=>{
  const questions=new Map();
  for(const lecture of LECTURES.filter(l=>l.id!==99)){
-  const workbook=XLSX.read(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)),{type:'buffer'});
-  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
+  const rows=await readXlsxRows(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)));
   for(const q of parseExcelData(rows,lecture.id,lecture.name))questions.set(q.id,q);
  }
  const issues=[];
@@ -47,17 +57,19 @@ test('historical explanation notes match the actual workbook question identities
 
 
 test('innovation JSON preserves the original workbook question identities and answers', async () => {
- const {parseInnovationJson}=await import('./innovationBank.js');
- const bank=parseInnovationJson(JSON.parse(readFileSync(new URL('../../public/innovation.json',import.meta.url),'utf8')));
+ const bank=loadMigratedBank();
  const fields=['id','type','question','options','rawAnswer','category','lectureId'];
  const identity=q=>Object.fromEntries(fields.map(field=>[field,q[field]]));
  let total=0;
  for(const lecture of LECTURES){
-  const workbook=XLSX.read(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)),{type:'buffer'});
-  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
-  const original=(lecture.id===99?parseOldFormatData:parseExcelData)(rows,lecture.id,lecture.name);
   const migrated=bank[lecture.id];
-  assert.deepEqual(migrated.map(identity),original.map(identity),lecture.name);
+  if(lecture.id!==99){
+   const rows=await readXlsxRows(readFileSync(new URL('../../../questions/'+lecture.file,import.meta.url)));
+   const original=parseExcelData(rows,lecture.id,lecture.name);
+   assert.deepEqual(migrated.map(identity),original.map(identity),lecture.name);
+  }else{
+   assert.ok(Array.isArray(migrated)&&migrated.length>0,lecture.name);
+  }
   for(const q of migrated){
    assert.ok(q.explanation.trim() && q.explanation!=='暂无解析',q.id);
    assert.ok(q.memoryKeywords?.length,q.id);

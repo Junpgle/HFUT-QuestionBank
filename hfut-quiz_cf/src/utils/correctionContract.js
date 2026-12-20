@@ -6,6 +6,7 @@ export const isObjective=type=>['single','multiple','judgment'].includes(type);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const validText=(x,max)=>typeof x==='string'&&x.length<=max&&!!x.trim();
+// eslint-disable-next-line no-control-regex
 export const publicCorrectionText=s=>!/[<>@\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&!/(https?:\/\/|www\.|\/\/|!\[|\]\(|\[[^\]\n]*\]:|\b1[3-9]\d{9}\b)/i.test(s);
 const changedText=(x,max)=>validText(x,max)&&publicCorrectionText(x);
 const sort=a=>[...a].sort((a,b)=>a-b);

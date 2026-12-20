@@ -44,7 +44,7 @@ button{border:0;background:#2563eb;color:white;cursor:pointer}button:disabled{op
       }
       if('caches' in window){
         const names=await caches.keys();
-        const appNames=names.filter(name=>(name.startsWith('workbox-precache-')&&name.endsWith(scope))||['github-raw-cache','jsdelivr-cache','api-cache'].includes(name));
+        const appNames=names.filter(name=>(name.startsWith('workbox-precache-')&&name.endsWith(scope))||['lazy-assets-cache','github-raw-cache','jsdelivr-cache','api-cache'].includes(name));
         await Promise.all(appNames.map(name=>caches.delete(name)));
       }
       next.hash='/';

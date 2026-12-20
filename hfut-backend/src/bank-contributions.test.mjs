@@ -131,6 +131,9 @@ test('大型投稿按完整题目分片写入 D1，审核时按序校验还原',
  f.sqlite.prepare('UPDATE BankContributionChunks SET payload=? WHERE contribution_id=? AND chunk_index=0').run('[]',id);
  const corrupted=await f.machine('POST',{id,action:'claim'});
  assert.equal(corrupted.status,500);
+ // 损坏分片会自动关闭并清理，防止后续投稿永久阻塞
+ assert.equal(f.sqlite.prepare('SELECT status FROM BankContributions WHERE id=?').get(id).status,'closed');
+ assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM BankContributionChunks WHERE contribution_id=?').get(id).n,0);
  f.sqlite.close();
 });
 

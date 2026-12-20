@@ -81,7 +81,7 @@ export const parseHgdmyMaogaiJson = (data) => {
     else if (q.type === 'judge' || q.type === 'judgment') type = 'judgment';
     else if (q.type === 'fill') type = 'fill';
 
-    let options = [];
+    let options;
     let rawAnswer = [];
 
     if (type === 'judgment') {
@@ -127,7 +127,7 @@ export const parseMaogaiJson = (data) => {
   for (let i = 1; i <= 8; i++) srcToChId[String(i)] = i + 1;
 
   for (const q of data) {
-    let chId = 1;
+    let chId;
     if (q['章节ID'] !== undefined) {
       const tempChId = Number(q['章节ID']);
       if (tempChId > 0 && tempChId <= 9) {
@@ -143,7 +143,7 @@ export const parseMaogaiJson = (data) => {
     const chKey = String(chId);
     if (!chapters[chKey]) chapters[chKey] = [];
 
-    let type = 'single';
+    let type;
     const rawTypeName = String(q['题型名称'] || q['题型'] || '');
     if (/(多选|多项|多项选择)/.test(rawTypeName) || rawTypeName === '2') {
       type = 'multiple';
@@ -156,7 +156,7 @@ export const parseMaogaiJson = (data) => {
     }
 
     const optionsObj = q['选项'] || {};
-    let options = [];
+    let options;
     let rawAnswer = [];
 
     if (type === 'judgment') {
@@ -337,7 +337,7 @@ export const parseExcelData = (rows, lectureId, lectureName) => {
     if (/(多选|多项|多项选择)/.test(typeRaw)) type = 'multiple';
     else if (/(判断|是非)/.test(typeRaw)) type = 'judgment';
 
-    let options = [];
+    let options;
     let correctAnswers = [];
     if (type === 'judgment') {
       options = ['正确', '错误'];

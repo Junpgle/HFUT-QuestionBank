@@ -6,43 +6,21 @@ on:
       - 'questions/**'
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
-      - 'scripts/*correction*.mjs'
-      - 'scripts/*issue-bank*.mjs'
-      - 'scripts/*bank-supplements*.mjs'
-      - 'scripts/bank-source.mjs'
-      - 'scripts/process-bank-contributions.mjs'
-      - 'scripts/bank-contribution-queue*.mjs'
-      - 'scripts/bank-contribution-title*.mjs'
-      - 'scripts/release-contributors*.mjs'
-      - 'scripts/backfill-release-contributors*.mjs'
-      - 'scripts/site-feedback*.mjs'
-      - 'scripts/process-site-feedback.mjs'
+      - 'scripts/*.mjs'
+      - 'scripts/*.sh'
       - '.github/workflows/smart-learning.yml'
-      - 'scripts/check-pwa-upgrade.sh'
-      - 'scripts/check-pwa-baseline.test.mjs'
   pull_request:
     paths:
       - 'questions/**'
       - 'hfut-quiz_cf/**'
       - 'hfut-backend/**'
-      - 'scripts/*correction*.mjs'
-      - 'scripts/*issue-bank*.mjs'
-      - 'scripts/*bank-supplements*.mjs'
-      - 'scripts/bank-source.mjs'
-      - 'scripts/process-bank-contributions.mjs'
-      - 'scripts/bank-contribution-queue*.mjs'
-      - 'scripts/bank-contribution-title*.mjs'
-      - 'scripts/release-contributors*.mjs'
-      - 'scripts/backfill-release-contributors*.mjs'
-      - 'scripts/site-feedback*.mjs'
-      - 'scripts/process-site-feedback.mjs'
+      - 'scripts/*.mjs'
+      - 'scripts/*.sh'
       - '.github/workflows/smart-learning.yml'
-      - 'scripts/check-pwa-upgrade.sh'
-      - 'scripts/check-pwa-baseline.test.mjs'
   workflow_dispatch:
 concurrency:
   group: smart-learning-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -124,6 +102,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -170,12 +149,9 @@ jobs:
       - name: Verify automation scripts and contracts
         run: |
           node --test scripts/*.test.mjs
-          node --check scripts/process-bank-contributions.mjs
-          node --check scripts/process-issue-bank.mjs
-          node --check scripts/process-question-corrections.mjs
-          node --check scripts/process-site-feedback.mjs
-          node --check scripts/release-contributors.mjs
-          node --check scripts/backfill-release-contributors.mjs
+          for f in scripts/*.mjs; do
+            [[ "$f" == *.test.mjs ]] || node --check "$f"
+          done
       - name: Install backend dependencies
         if: steps.scope.outputs.run_backend == 'true'
         working-directory: hfut-backend
@@ -206,7 +182,11 @@ jobs:
       - name: Verify all frontend unit tests (same as production release)
         if: steps.scope.outputs.run_frontend == 'true'
         working-directory: hfut-quiz_cf
-        run: node --test src/learning/*.test.js src/utils/*.test.js src/utils/*.test.mjs src/config/*.test.js
+        run: node --test src/api.test.js src/learning/*.test.js src/utils/*.test.js src/utils/*.test.mjs src/config/*.test.js
+      - name: Lint frontend
+        if: steps.scope.outputs.run_frontend == 'true'
+        working-directory: hfut-quiz_cf
+        run: npm run lint
       - name: Build frontend
         if: steps.scope.outputs.run_frontend == 'true'
         working-directory: hfut-quiz_cf

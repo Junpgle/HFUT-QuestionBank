@@ -42,6 +42,34 @@ namespace_id = "2026120601"
 limit = 5
 period = 60
 
+[[ratelimits]]
+name = "QBANK_AUTH_IP_LIMIT"
+namespace_id = "2026121901"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[[ratelimits]]
+name = "QBANK_METRICS_IP_LIMIT"
+namespace_id = "2026121902"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[[ratelimits]]
+name = "QBANK_PRIVATE_BANK_READ_LIMIT"
+namespace_id = "2026121903"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "QBANK_PRIVATE_BANK_PUBLIC_LIMIT"
+namespace_id = "2026121904"
+[ratelimits.simple]
+limit = 30
+period = 60
+
 [secrets]
 required = ["QBANK_PRIVATE_BANK_ECDH_PRIVATE_KEY"]
 

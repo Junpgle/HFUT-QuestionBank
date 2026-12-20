@@ -20,5 +20,5 @@ export function readNoticeStorage(storage,key){
   try{return storage()?.getItem(key)??null;}catch{return null;}
 }
 export function writeNoticeStorage(storage,key,value){
-  try{storage()?.setItem(key,String(value));}catch{}
+  try{storage()?.setItem(key,String(value));}catch{ /* ignore */ }
 }

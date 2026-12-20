@@ -6,7 +6,7 @@ permissions:
   contents: read
   issues: write
 concurrency:
-  group: issue-bank-contribution-${{ github.event.issue.number }}
+  group: issue-bank-contribution
   cancel-in-progress: false
 jobs:
   process:

@@ -5,9 +5,17 @@ export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHan
 const validHistory=h=>h&&isOfficial(h.questionId)&&typeof h.timestamp==='string'&&Number.isFinite(Date.parse(h.timestamp));
 const isPrivateQuestionId=id=>typeof id==='string'&&id.startsWith('PRV-');
 const privateBankIdFromQuestionId=id=>typeof id==='string'?id.match(/^PRV-([a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-Q[1-9][0-9]*$/)?.[1]||null:null;
+const MAX_NON_PRIVATE_HISTORY_BYTES=8000;
+const MAX_PROGRESS_ROW_BYTES=1_500_000;
+const progressEncoder=new TextEncoder();
 const sanitizeHistoryEntry=raw=>{
   const h=migrateHanziHistoryEntry(raw);
-  if(!isPrivateQuestionId(h?.questionId))return h;
+  if(!isPrivateQuestionId(h?.questionId)){
+    if(!h||typeof h!=='object')return null;
+    try{if(progressEncoder.encode(JSON.stringify(h)).length>MAX_NON_PRIVATE_HISTORY_BYTES)return null;}
+    catch{return null;}
+    return h;
+  }
   const safe={};
   for(const key of ['id','questionId','timestamp','action','isCorrect','source','objectiveCorrect'])if(h[key]!==undefined)safe[key]=h[key];
   if(typeof h.countMastered==='boolean')safe.countMastered=h.countMastered;
@@ -178,6 +186,10 @@ export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
     const needsSanitize=!!row&&JSON.stringify(storedProgress)!==JSON.stringify(before);
     if(!acceptedOps?.length&&!acceptedLegacy&&!needsSanitize)return before;
     const after=acceptedOps?applyOps(before,acceptedOps,500):acceptedLegacy?mergeLegacy(before,acceptedLegacy,500):before;
+    while(after.history.length>0&&progressEncoder.encode(JSON.stringify(after)).length>MAX_PROGRESS_ROW_BYTES){
+      after.history.pop();
+    }
+    if(progressEncoder.encode(JSON.stringify(after)).length>MAX_PROGRESS_ROW_BYTES)throw Error('进度数据超出安全大小上限');
     if(row&&!needsSanitize&&JSON.stringify(before)===JSON.stringify(after))return after;
     const ts=new Date(Math.max(Date.now(),(Date.parse(row?.updated_at)||0)+1)).toISOString();
     const values=[...FIELDS,'history'].map(k=>JSON.stringify(after[k]));

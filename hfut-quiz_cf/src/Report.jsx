@@ -37,6 +37,7 @@ import { formatDate } from './utils/date';
 import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
+import {parseCommunityBank} from './utils/communityBanks.js';
 import { normalizeQuestionId, getQuestionSubjectId, formatDisplayQuestionId } from './utils/questionId';
 import { parseCulturalRelicsJson, RELICS_SUBJECT_ID, RELICS_CHAPTERS } from './utils/culturalRelics.js';
 import { safeGet, safeSet } from './utils/storage';
@@ -56,6 +57,17 @@ const canFallbackPrivateBankOffline=error=>{
 };
 
 const safeText = (v) => (typeof v === 'string' ? v : (v ? String(v) : ''));
+const safeJsonArray = (v) => {
+  if (Array.isArray(v)) return v;
+  if (typeof v !== 'string') return [];
+  try {
+    const parsed = JSON.parse(v);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+const isExtraSubject = (subject) => Boolean(subject?.courseQuizBank || subject?.smartAcademySlug || subject?.microfilmBank || subject?.communityBank);
 const readCachedPrivateSubjectsForReport=userId=>{
   if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return [];
   try{
@@ -67,7 +79,7 @@ const readCachedPrivateSubjectsForReport=userId=>{
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
   const subject=SUBJECTS.find(s=>s.id===getQuestionSubjectId(normId));
-  if(subject?.courseQuizBank||subject?.smartAcademySlug||subject?.microfilmBank)return {label:subject.shortName||subject.name,cls:'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'};
+  if(isExtraSubject(subject))return {label:subject.shortName||subject.name,cls:'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'};
   if (normId.startsWith('RELICS-')) {
     return { label: '文物精品', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300' };
   }
@@ -92,6 +104,11 @@ function Report({active=true,user}) {
   const studyTimeSummary = useStudyTimeSummary(currentUser, active);
   const immutableBanksLoad = useRef(null);
   const privateListChecked = useRef(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
@@ -112,7 +129,7 @@ function Report({active=true,user}) {
       privateListChecked.current=Date.now();
       const banks=result.banks.map(normalizePrivateBankMetadata).filter(Boolean);
       setPrivateSubjects(banks);
-      try{localStorage.setItem('qbank_private_subjects_v1:'+Number(currentUser.id),JSON.stringify(banks));}catch{}
+      try{localStorage.setItem('qbank_private_subjects_v1:'+Number(currentUser.id),JSON.stringify(banks));}catch{ /* ignore */ }
     }).catch(()=>{});
     return ()=>{live=false;};
   },[active,currentUser?.id]);
@@ -150,7 +167,7 @@ function Report({active=true,user}) {
     setPrivateReport(null);setPrivateReportError('');setPrivateReportLoading(false);setViewingQuestion(null);
     return ()=>{privateRequest.current++;privateWorker.current?.dispose();privateWorker.current=null;};
   },[selectedSubject,active]);
-  const loadPrivateReport=async()=>{
+  const loadPrivateReport=useCallback(async()=>{
     const subject=privateSubjects.find(s=>s.id===selectedSubject);
     if(!subject||privateReportLoading)return;
     const request=++privateRequest.current;
@@ -180,7 +197,12 @@ function Report({active=true,user}) {
       worker?.dispose();
       if(request===privateRequest.current){privateWorker.current=null;setPrivateReportError(error.message||'私有题库详情读取失败');}
     }finally{if(request===privateRequest.current)setPrivateReportLoading(false);}
-  };
+  },[privateSubjects,selectedSubject,privateReportLoading,currentUser?.id]);
+  useEffect(()=>{
+    if(!active||!selectedSubject?.startsWith('private-')||!currentUser?.id||privateReport||privateReportLoading||privateReportError)return;
+    const hasSubject=privateSubjects.some(s=>s.id===selectedSubject);
+    if(hasSubject)loadPrivateReport();
+  },[active,selectedSubject,currentUser?.id,privateSubjects,privateReport,privateReportLoading,privateReportError,loadPrivateReport]);
 
   // 评论与解析相关
   const [userExplanations, setUserExplanations] = useState({});
@@ -265,7 +287,7 @@ function Report({active=true,user}) {
           const [cached, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
           const bank = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cached)
             ? cached : await loadInnovationBank();
-          setInnovationBank(bank);
+          if (mountedRef.current) setInnovationBank(bank);
           await safeSet(cacheKey, bank);
           await safeSet(verKey, BANK_CACHE_VERSION);
         } catch (e) {
@@ -280,13 +302,13 @@ function Report({active=true,user}) {
           const verKey = getBankCacheVersionKey('maogai');
           const [cachedM, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
           if (cachedM && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedM).length > 0) {
-            setMaogaiBank(cachedM);
+            if (mountedRef.current) setMaogaiBank(cachedM);
           } else {
             const res = await fetch('/maogai_full.json');
             if (res.ok) {
               const rawJson = await res.json();
               const parsed = parseMaogaiJson(rawJson);
-              setMaogaiBank(parsed);
+              if (mountedRef.current) setMaogaiBank(parsed);
               await safeSet(cacheKey, parsed);
               await safeSet(verKey, BANK_CACHE_VERSION);
             }
@@ -303,13 +325,13 @@ function Report({active=true,user}) {
           const verKey = getBankCacheVersionKey('hgdmy-maogai');
           const [cachedH, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
           if (cachedH && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedH).length > 0) {
-            setHgdmyMaogaiBank(cachedH);
+            if (mountedRef.current) setHgdmyMaogaiBank(cachedH);
           } else {
             const res = await fetch('/hgdmy-maogai.json');
             if (res.ok) {
               const rawJson = await res.json();
               const parsed = parseHgdmyMaogaiJson(rawJson);
-              setHgdmyMaogaiBank(parsed);
+              if (mountedRef.current) setHgdmyMaogaiBank(parsed);
               await safeSet(cacheKey, parsed);
               await safeSet(verKey, BANK_CACHE_VERSION);
             }
@@ -326,13 +348,13 @@ function Report({active=true,user}) {
           const verKey = getBankCacheVersionKey('english-culture');
           const [cachedE, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
           if (cachedE && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedE).length > 0) {
-            setEnglishCultureBank(cachedE);
+            if (mountedRef.current) setEnglishCultureBank(cachedE);
           } else {
             const res = await fetch('/english-culture.json');
             if (res.ok) {
               const rawJson = await res.json();
               const parsed = parseEnglishCultureJson(rawJson);
-              setEnglishCultureBank(parsed);
+              if (mountedRef.current) setEnglishCultureBank(parsed);
               await safeSet(cacheKey, parsed);
               await safeSet(verKey, BANK_CACHE_VERSION);
             }
@@ -349,13 +371,13 @@ function Report({active=true,user}) {
           const verKey = getBankCacheVersionKey(RELICS_SUBJECT_ID);
           const [cachedR, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
           if (cachedR && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedR).length > 0) {
-            setCulturalRelicsBank(cachedR);
+            if (mountedRef.current) setCulturalRelicsBank(cachedR);
           } else {
             const res = await fetch('/cultural-relics.json');
             if (res.ok) {
               const rawJson = await res.json();
               const parsed = parseCulturalRelicsJson(rawJson);
-              setCulturalRelicsBank(parsed);
+              if (mountedRef.current) setCulturalRelicsBank(parsed);
               await safeSet(cacheKey, parsed);
               await safeSet(verKey, BANK_CACHE_VERSION);
             }
@@ -367,26 +389,27 @@ function Report({active=true,user}) {
 
       const loadExtraBanks=async()=>{
         const banks={};
-        await Promise.all(SUBJECTS.filter(s=>s.courseQuizBank||s.smartAcademySlug||s.microfilmBank).map(async subject=>{
+        await Promise.all(SUBJECTS.filter(isExtraSubject).map(async subject=>{
           try{
             const cacheKey=getBankCacheKey(subject.id),verKey=getBankCacheVersionKey(subject.id);
             const [cached,version]=await Promise.all([safeGet(cacheKey),safeGet(verKey)]);
             if(Number(version)===BANK_CACHE_VERSION&&cached&&Object.values(cached).flat().length){banks[subject.id]=cached;return;}
             const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
             if(!res.ok)throw Error('HTTP '+res.status);
-            const bank=(subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(await res.json(),subject);
+            const raw=await res.json();
+            const bank=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(raw,subject);
             banks[subject.id]=bank;
             await safeSet(cacheKey,bank);await safeSet(verKey,BANK_CACHE_VERSION);
           }catch(e){console.warn('题库加载失败',subject.id,e);}
         }));
-        setExtraBanks(banks);
+        if(mountedRef.current)setExtraBanks(banks);
       };
       // 6. 加载自定义学科列表与本地自定义题库
       const loadCustom = async () => {
         try {
           const cSubs = await safeGet('custom_subjects_list', []);
           const validSubs = Array.isArray(cSubs) ? cSubs : [];
-          setCustomSubjects(validSubs);
+          if (live) setCustomSubjects(validSubs);
           const cBanks = {};
           await Promise.all(validSubs.map(async (sub) => {
             try {
@@ -398,7 +421,7 @@ function Report({active=true,user}) {
               console.warn('Load custom bank fail', sub.id, e);
             }
           }));
-          setCustomBanks(cBanks);
+          if (live) setCustomBanks(cBanks);
         } catch (e) {
           console.warn('Load custom subjects fail', e);
         }
@@ -412,7 +435,7 @@ function Report({active=true,user}) {
             safeGet('app_brushedIds', []),
             safeGet('app_masteredIds', []),
           ]);
-          setLocalProgress({
+          if (live) setLocalProgress({
             history: Array.isArray(localHist) ? localHist : [],
             brushedIds: Array.isArray(localBrushed) ? localBrushed : [],
             masteredIds: Array.isArray(localMastered) ? localMastered : [],
@@ -435,10 +458,7 @@ function Report({active=true,user}) {
 
   // 统一按学科过滤并归一化题目 ID
   const mergedHistory = useMemo(() => {
-    let remoteHistory = [];
-    if (data?.history) {
-      remoteHistory = typeof data.history === 'string' ? JSON.parse(data.history) : data.history;
-    }
+    const remoteHistory = safeJsonArray(data?.history);
 
     const local = Array.isArray(localProgress.history) ? localProgress.history : [];
     const map = new Map();
@@ -455,7 +475,7 @@ function Report({active=true,user}) {
   }, [data, localProgress]);
 
   const normalizedBrushed = useMemo(() => {
-    const remote = data?.brushedIds ? (typeof data.brushedIds === 'string' ? JSON.parse(data.brushedIds) : data.brushedIds) : [];
+    const remote = safeJsonArray(data?.brushedIds);
     const local = localProgress.brushedIds || [];
     return new Set([...remote, ...local].map(normalizeQuestionId));
   }, [data, localProgress]);
@@ -561,7 +581,7 @@ function Report({active=true,user}) {
           }
         }
       }
-    } else if (normalizedQid.startsWith('CQL-')||normalizedQid.startsWith('MICROFILM-')||SUBJECTS.some(s=>s.smartAcademySlug&&s.id===getQuestionSubjectId(normalizedQid))) {
+    } else if (normalizedQid.startsWith('CQL-')||normalizedQid.startsWith('MICROFILM-')||normalizedQid.startsWith('COMM-')||SUBJECTS.some(s=>s.smartAcademySlug&&s.id===getQuestionSubjectId(normalizedQid))) {
       const bank=extraBanks[getQuestionSubjectId(normalizedQid)]||{};
       for(const rows of Object.values(bank)){const q=rows.find(i=>i.id===normalizedQid);if(q)return q;}
     } else if (normalizedQid.startsWith('RELICS-')) {
@@ -593,6 +613,7 @@ function Report({active=true,user}) {
     return null;
   };
 
+  // eslint-disable-next-line no-unused-vars
   const loadQuestionExplanations = async (questionId) => {
     if (!questionId || String(questionId).startsWith('custom_')) return;
     if (userExplanations[questionId]) return;
@@ -650,6 +671,7 @@ function Report({active=true,user}) {
     });
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleUpdateComment = async (commentId) => {
     const trimmed = editingCommentContent.trim();
     if (!editingCommentId || !trimmed) return;
@@ -665,6 +687,7 @@ function Report({active=true,user}) {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleDeleteComment = async (commentId) => {
     if (!confirm('确定删除此评论吗？')) return;
     const target = userComments.find((c) => c.id === commentId);
@@ -677,6 +700,7 @@ function Report({active=true,user}) {
     }
   };
 
+  // eslint-disable-next-line no-unused-vars
   const handleDeleteExplanation = async (explanationId) => {
     if (!confirm('确定删除此解析吗？')) return;
     const target = userExplList.find((e) => e.id === explanationId);
@@ -724,6 +748,7 @@ function Report({active=true,user}) {
 
   };
 
+  // eslint-disable-next-line no-unused-vars
   const renderUserExps = (questionId) => {
     const list = userExplanations[questionId];
     if (!list || !list.length) return null;
@@ -922,6 +947,11 @@ function Report({active=true,user}) {
     );
   };
 
+  const privateChapterById = useMemo(
+    () => new Map((privateReport?.questions || []).map((item) => [item.id, Number(item.lectureId)])),
+    [privateReport]
+  );
+
   if (!active) return null;
   if (!ready) {
     return (
@@ -933,11 +963,11 @@ function Report({active=true,user}) {
 
   const currentSubjectObj = subjectsWithData.find((sub) => sub.id === selectedSubject);
 
-  const activeBank = selectedSubject?.startsWith('private-')?{}:currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeBank = selectedSubject?.startsWith('private-')?{}:isExtraSubject(currentSubjectObj) ? (extraBanks[selectedSubject]||{}) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (customBanks[selectedSubject] || {})
     : (selectedSubject === 'maogai' ? maogaiBank : selectedSubject === 'hgdmy-maogai' ? hgdmyMaogaiBank : selectedSubject === 'english-culture' ? englishCultureBank : selectedSubject === RELICS_SUBJECT_ID ? culturalRelicsBank : innovationBank);
 
-  const activeChapters = selectedSubject?.startsWith('private-')?(privateReport?.chapters||[]):currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
+  const activeChapters = selectedSubject?.startsWith('private-')?(privateReport?.chapters||[]):isExtraSubject(currentSubjectObj) ? (currentSubjectObj.lectures||[]) : selectedSubject && selectedSubject.startsWith('custom_')
     ? (currentSubjectObj?.lectures || [])
     : (selectedSubject === 'maogai' ? MAOGAO_CHAPTERS : selectedSubject === 'hgdmy-maogai' ? [{ id: 1, name: '全部题目' }] : selectedSubject === 'english-culture' ? ENGLISH_CULTURE_CHAPTERS : selectedSubject === RELICS_SUBJECT_ID ? RELICS_CHAPTERS : LECTURES);
 
@@ -1025,11 +1055,26 @@ function Report({active=true,user}) {
             {/* 章节进度 */}
             <section>
               <h2 className="mb-3 px-0.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{currentSubjectObj?.shortName || currentSubjectObj?.name || '未知学科'} 章节统计</h2>
+              {selectedSubject?.startsWith('private-') && privateReportLoading && (
+                <p className="mb-3 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                  <RefreshCw size={14} className="animate-spin" aria-hidden="true" /> 正在安全读取私有题库章节信息…
+                </p>
+              )}
+              {selectedSubject?.startsWith('private-') && privateReportError && (
+                <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                  <span>{privateReportError}</span>
+                  <button type="button" onClick={loadPrivateReport} className="font-semibold underline">重试</button>
+                </div>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {activeChapters.map((l) => {
-                  const total = activeBank[l.id]?.length || 0;
+                  const isPrivateSubject = Boolean(selectedSubject?.startsWith('private-'));
+                  const total = isPrivateSubject ? (Number(l.count) || 0) : (activeBank[l.id]?.length || 0);
                   const done = [...activeBrushed].filter((id) => {
-                    if (currentSubjectObj?.courseQuizBank||currentSubjectObj?.smartAcademySlug||currentSubjectObj?.microfilmBank||selectedSubject?.startsWith('custom_')) {
+                    if (isPrivateSubject) {
+                      return privateChapterById.get(id) === Number(l.id);
+                    }
+                    if (isExtraSubject(currentSubjectObj) || selectedSubject?.startsWith('custom_')) {
                       const qDetails = getQuestionDetails(id);
                       return qDetails && qDetails.category === l.name;
                     }
@@ -1099,7 +1144,7 @@ function Report({active=true,user}) {
         <div style={{ viewTransitionName: 'modal-backdrop' }} className="qbank-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={closeViewingQuestion}>
           <div style={{ viewTransitionName: 'modal' }} className="qbank-modal-panel bg-white w-full max-w-7xl max-h-[90vh] overflow-y-auto rounded-card p-6 shadow-2xl dark:bg-slate-900 dark:border dark:border-slate-800" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-start mb-4">
-              <span className="text-xs px-2 py-1 bg-slate-100 text-slate-500 rounded dark:bg-slate-800 dark:text-slate-400">{safeText(viewingQuestion.id)}</span>
+              <span className="text-xs px-2 py-1 bg-slate-100 text-slate-500 rounded dark:bg-slate-800 dark:text-slate-400">{formatDisplayQuestionId(viewingQuestion.id)}</span>
               <button onClick={closeViewingQuestion} type="button" aria-label="关闭" className="-m-1.5 p-2.5 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:text-slate-400"><X size={20} aria-hidden="true" /></button>
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-6 dark:text-slate-100">{safeText(viewingQuestion.question)}</h3>

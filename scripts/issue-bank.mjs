@@ -18,7 +18,10 @@ export function parseIssue(issue){
   if(m){key=m[1];check(!fields.has(key),'表单字段重复');fields.set(key,[]);}
   else if(key)fields.get(key).push(line);
  }
- const field=k=>(fields.get(k)||[]).join('\n').trim();
+ const field=k=>{
+  const value=(fields.get(k)||[]).join('\n').trim();
+  return value==='_No response_'?'':value;
+ };
  check(field('投稿确认')===consent,'请勾选投稿确认');
  const attribution=field('题库署名');
  const login=issue.user?.login||'';

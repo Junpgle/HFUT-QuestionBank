@@ -51,7 +51,7 @@ export function createPrivateBankWorker(bankId){
       if(disposed)return;
       disposed=true;
       rejectPending(new Error(ERROR_TEXT));
-      try{worker.postMessage({id:0,type:'dispose',bankId,payload:{}});}catch{}
+      try{worker.postMessage({id:0,type:'dispose',bankId,payload:{}});}catch{ /* ignore */ }
       worker.terminate();
     }
   });

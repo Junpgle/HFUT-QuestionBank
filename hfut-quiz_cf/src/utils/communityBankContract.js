@@ -11,6 +11,7 @@ const plain=(x,max,required=true)=>{
  check(typeof x==='string'&&x.length<=max,'文本类型或长度不合法');
  const s=x.trim();
  check(!required||s.length>0,'必填内容为空');
+ // eslint-disable-next-line no-control-regex
  check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s),'文本含控制字符');
  check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b/i.test(s),'疑似包含邮箱或手机号，请移除个人信息');
  check(!/<\/?(?:script|iframe|object|embed|img|svg|style)\b|!\[|data:image\//i.test(s),'暂不支持图片或嵌入式内容');

@@ -1,3 +1,4 @@
+import {checkIpRateLimit} from './contribution-rate-limit.js';
 const allowedOrigins=new Set(['https://qbank.junpgle.me','https://cxcy.junpgle.me']);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const chinaDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().slice(0,10);
@@ -71,6 +72,8 @@ export function registerSiteMetricsRoutes(app){
       catch(e){console.error('[site metrics read]',e);return c.json({error:'站点统计暂不可用'},503);}
     }
     if(!allowedOrigins.has(origin))return c.json({error:'不支持的访问来源'},403);
+    const limited=await checkIpRateLimit(c,'QBANK_METRICS_IP_LIMIT','qbank:metrics-visit','访问统计请求过于频繁，请稍后重试','METRICS_RATE_LIMITED');
+    if(limited)return limited;
     const len=Number(c.req.header('Content-Length')||0);
     if(len>128)return c.json({error:'请求过大'},413);
     const raw=await c.req.text();

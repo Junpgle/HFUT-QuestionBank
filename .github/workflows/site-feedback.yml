@@ -33,7 +33,13 @@ jobs:
           test -n "$QBANK_CORRECTION_SECRET"
           queue=$(curl --fail --silent --show-error --max-time 20 --retry 1 --retry-max-time 45 --header "Authorization: Bearer $QBANK_CORRECTION_SECRET" 'https://hfut-backend.a674155783.workers.dev/api/feedback-jobs')
           jq -e '.items | type == "array"' <<< "$queue" >/dev/null
-          echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
+          minute=$(date -u +%M)
+          has_work=$(jq -r --arg event "$GITHUB_EVENT_NAME" --argjson minute "$((10#$minute))" '
+            (.hasPending == true) or
+            ([.items[] | select(.status == "pending" or .status == "processing")] | length > 0) or
+            (($event == "workflow_dispatch" or $minute < 15) and ([.items[] | select(.status == "open")] | length > 0))
+          ' <<< "$queue")
+          echo "has_work=$has_work" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.queue.outputs.has_work != 'false'
         timeout-minutes: 2
@@ -67,6 +73,7 @@ jobs:
     if: >-
       github.repository == 'Junpgle/HFUT-QuestionBank' &&
       vars.QBANK_FEEDBACK_ENABLED != 'false' &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
       (github.event_name == 'issues' || (github.event_name == 'issue_comment' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))) &&
       contains(github.event.issue.body || '', '<!-- qbank-feedback-id:')
     permissions:

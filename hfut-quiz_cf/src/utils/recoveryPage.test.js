@@ -11,7 +11,7 @@ function fixture(online=true,validEntry=true){
   const button={disabled:false,addEventListener:(name,fn)=>{assert.equal(name,'click');click=fn;}};
   const status={textContent:''};
   const scope='https://qbank.example/';
-  const caches={keys:async()=>['workbox-precache-v2-'+scope,'workbox-precache-v2-'+scope+'other/','api-cache','personal-data'],delete:async name=>{calls.push(['delete',name]);return true;}};
+  const caches={keys:async()=>['workbox-precache-v2-'+scope,'workbox-precache-v2-'+scope+'other/','lazy-assets-cache','api-cache','personal-data'],delete:async name=>{calls.push(['delete',name]);return true;}};
   const location={href:scope+'recovery.html?__qbank_refresh=1',replace:url=>calls.push(['navigate',url])};
   vm.runInNewContext(script,{
     document:{getElementById:id=>id==='recover'?button:status},
@@ -25,8 +25,8 @@ function fixture(online=true,validEntry=true){
 
 test('独立恢复页面先验证网络、注销 SW、仅清理应用资源，再导航',async()=>{
   const f=fixture();await f.click();
-  assert.deepEqual(f.calls.slice(0,4),[['probe'],['unregister'],['delete','workbox-precache-v2-'+f.scope],['delete','api-cache']]);
-  const [action,destination]=f.calls[4];
+  assert.deepEqual(f.calls.slice(0,5),[['probe'],['unregister'],['delete','workbox-precache-v2-'+f.scope],['delete','lazy-assets-cache'],['delete','api-cache']]);
+  const [action,destination]=f.calls[5];
   assert.equal(action,'navigate');
   const url=new URL(destination);
   assert.equal(url.pathname,'/safe.html');

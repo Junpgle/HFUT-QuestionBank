@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractFeedbackId, feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, indentBlock, parseIssueNumberFromUrl } from './site-feedback.mjs';
+import { extractFeedbackId, feedbackMarker, filterMaintainerReplies, formatFeedbackIssue, indentBlock, isFeedbackBotAuthor, latestReplyTimestamp, parseIssueNumberFromUrl } from './site-feedback.mjs';
 
 test('indentBlock indents every line as plain code block', () => {
   assert.equal(indentBlock('line1\nline2'), '    line1\n    line2');
@@ -74,4 +74,23 @@ test('filterMaintainerReplies keeps only non-bot maintainer comments sorted chro
   assert.equal(replies[0].author, 'Junpgle');
   assert.equal(replies[1].id, 2);
   assert.equal(replies[1].updatedAt, '2026-12-19T05:06:00Z');
+});
+
+test('isFeedbackBotAuthor accepts only GitHub Actions bot logins', () => {
+  assert.equal(isFeedbackBotAuthor('github-actions[bot]'), true);
+  assert.equal(isFeedbackBotAuthor('app/github-actions'), true);
+  assert.equal(isFeedbackBotAuthor('github-actions'), true);
+  assert.equal(isFeedbackBotAuthor('Junpgle'), false);
+  assert.equal(isFeedbackBotAuthor('random-user'), false);
+  assert.equal(isFeedbackBotAuthor(''), false);
+  assert.equal(isFeedbackBotAuthor(null), false);
+});
+
+test('latestReplyTimestamp detects edits on earlier replies', () => {
+  const replies = [
+    { id: 1, createdAt: '2026-12-19T05:00:00Z', updatedAt: '2026-12-19T09:30:00Z' },
+    { id: 2, createdAt: '2026-12-19T06:00:00Z', updatedAt: '2026-12-19T06:00:00Z' },
+  ];
+  assert.equal(latestReplyTimestamp(replies), '2026-12-19T09:30:00Z');
+  assert.equal(latestReplyTimestamp([]), null);
 });

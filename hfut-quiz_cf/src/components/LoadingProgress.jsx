@@ -11,12 +11,14 @@ export function LoadingProgress({
   slowHint='',
   slowThresholdMs=20000,
 }) {
-  const [isSlow,setIsSlow]=useState(false);
+  const slowKey=`${slowHint}:${slowThresholdMs}`;
+  const [slowReachedKey,setSlowReachedKey]=useState('');
   useEffect(()=>{
     if(!slowHint||!(slowThresholdMs>0))return undefined;
-    const timer=window.setTimeout(()=>setIsSlow(true),slowThresholdMs);
+    const timer=window.setTimeout(()=>setSlowReachedKey(slowKey),slowThresholdMs);
     return ()=>window.clearTimeout(timer);
-  },[slowHint,slowThresholdMs]);
+  },[slowHint,slowThresholdMs,slowKey]);
+  const isSlow=Boolean(slowHint&&slowThresholdMs>0&&slowReachedKey===slowKey);
   const value=Number.isFinite(progress)?Math.max(0,Math.min(100,progress)):null;
   const moving=indeterminate||value===null;
   const resolvedProgressLabel=progressLabel??(moving?'加载中…':`${value}%`);

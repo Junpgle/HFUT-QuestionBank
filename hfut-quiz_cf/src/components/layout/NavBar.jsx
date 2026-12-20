@@ -18,7 +18,7 @@ import {
   setFontScalePercent,
 } from '../../utils/fontScale.js';
 
-export const GITHUB_URL = 'https://github.com/Junpgle/HFUT---Innovation-and-Entrepreneurship-Question-Bank';
+export const GITHUB_URL = 'https://github.com/Junpgle/HFUT-QuestionBank';
 // 导航页签：宽窄屏共用同一标签，窄屏通过间距适配。
 const TABS = [
   { to: '#/', label: '首页', icon: House },

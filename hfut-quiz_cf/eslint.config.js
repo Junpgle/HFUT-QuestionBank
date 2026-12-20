@@ -30,6 +30,20 @@ export default defineConfig([
     rules: {
       // 大写开头的解构参数（如 {icon:Icon}）会在 JSX 里作为组件使用，与变量、数组解构保持同一条约定。
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', destructuredArrayIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
+      // 保留关键 Hooks 规则（rules-of-hooks、exhaustive-deps、purity 等）；
+      // react-hooks v7 新增的 React Compiler 启发式规则在现有存量代码上产生大量误报，先降级为 warn 以便渐进收敛。
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
+  },
+  {
+    files: ['tests/**/*.{js,jsx,mjs}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/immutability': 'off',
     },
   },
 ])

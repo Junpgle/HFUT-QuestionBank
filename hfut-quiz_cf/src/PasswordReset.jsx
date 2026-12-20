@@ -46,8 +46,7 @@ export default function PasswordReset() {
       },{skipAuth:true});
       setPassword('');setConfirm('');setCode('');
       // Existing signed-in browser sessions are revoked server-side.
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_info');
+      api.logout({ reload: false });
       setMessage(result.message||'密码已修改成功，请重新登录');
       setStep(3);
     }catch(err){setError(err.message||'重置失败，请检查验证码后重试');}

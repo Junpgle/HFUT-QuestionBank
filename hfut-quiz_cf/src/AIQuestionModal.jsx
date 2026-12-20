@@ -76,9 +76,13 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
         }
     };
 
+    const MAX_MATERIAL_BYTES = 5 * 1024 * 1024;
     const handleMaterialUpload = async (file) => {
         if (!file) return;
         try {
+            if (file.size > MAX_MATERIAL_BYTES) {
+                throw new Error('资料文件不能超过 5 MB');
+            }
             const fileName = String(file.name || '').toLowerCase();
             let text = '';
             if (fileName.endsWith('.docx')) {
@@ -93,8 +97,8 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
                 text = await file.text();
             }
             setMaterialText(prev => prev ? `${prev}\n\n${text}` : text);
-        } catch {
-            setError('资料读取失败，请上传 txt/md/json/csv/docx 文件');
+        } catch (err) {
+            setError(err?.message && err.message.includes('5 MB') ? err.message : '资料读取失败，请上传 txt/md/json/csv/docx 文件');
         } finally {
             if (materialInputRef.current) materialInputRef.current.value = '';
         }
@@ -104,11 +108,23 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
         if (!subjectName.trim()) return setError('请输入学科名称');
         const cfg = loadApiSettings();
         if (!cfg?.apiBaseUrl || !cfg?.apiKey || !cfg?.apiModel) return setError('请先在“API 设置”里完成配置');
+        const base = String(cfg.apiBaseUrl).replace(/\/+$/, '');
+        const endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(endpoint);
+        } catch {
+            return setError('API 地址格式无效');
+        }
+        const isLocalHttp = parsedUrl.protocol === 'http:' && (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1');
+        if (parsedUrl.protocol !== 'https:' && !isLocalHttp) {
+            return setError('为保护 API Key 安全，仅支持 HTTPS 地址（或本机 localhost）');
+        }
         setLoading(true);
         setError('');
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 60_000);
         try {
-            const base = String(cfg.apiBaseUrl).replace(/\/+$/, '');
-            const endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
             const resp = await fetch(endpoint, {
                 method: 'POST',
                 headers: {
@@ -123,21 +139,25 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
                         { role: 'system', content: '你是出题助手。只返回 JSON。' },
                         { role: 'user', content: getPrompt() }
                     ]
-                })
+                }),
+                signal: controller.signal
             });
-            const data = await resp.json();
+            const rawText = await resp.text();
+            let data = null;
+            try { data = JSON.parse(rawText); } catch { /* non-JSON error body */ }
             if (!resp.ok) throw new Error(data?.error?.message || `请求失败 (${resp.status})`);
             const content = data?.choices?.[0]?.message?.content || '';
             if (!content) throw new Error('模型没有返回内容');
             setGeneratedText(content);
         } catch (err) {
-            setError(err.message || '生成失败');
+            setError(err?.name === 'AbortError' ? '请求超时，请检查网络或 API 服务' : (err?.message || '生成失败'));
         } finally {
+            window.clearTimeout(timer);
             setLoading(false);
         }
     };
 
-    const handleImport = () => {
+    const handleImport = async () => {
         if (!subjectName.trim()) return setError('请输入学科名称');
         if (!generatedText.trim()) return setError('请先生成或粘贴模型输出');
         try {
@@ -152,7 +172,7 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
                 return { id: chId, name: catName };
             });
             const displayName = subjectName.trim();
-            onUploadComplete({
+            await onUploadComplete({
                 id: subjectId,
                 name: displayName,
                 shortName: shortName.trim() || displayName,
@@ -166,7 +186,7 @@ ${materialText || '（无资料，请基于创新创业基础常见知识点生�
             onClose();
             setTimeout(() => alert(`AI 题库导入成功：${displayName}，共 ${totalQ} 题`), 100);
         } catch (err) {
-            setError(err.message || '导入失败');
+            setError(err?.message || '导入失败');
         }
     };
 

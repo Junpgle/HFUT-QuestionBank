@@ -22,9 +22,9 @@ test('all JSON banks have source-grounded keywords, with stable IDs and answers'
   const source=read(name),list=source.questions||source;
   assert.ok(list.every(q=>q.memoryKeywords?.length));
   const bank=parse(source);verify(bank,count);
-  const raw=list.map(({memoryKeywords,...q})=>q);
+  const raw=list.map(({memoryKeywords:_mk,...q})=>q);
   const old=Array.isArray(source)?raw:{...source,questions:raw};
-  const strip=b=>Object.fromEntries(Object.entries(b).map(([k,qs])=>[k,qs.map(({memoryKeywords,...q})=>q)]));
+  const strip=b=>Object.fromEntries(Object.entries(b).map(([k,qs])=>[k,qs.map(({memoryKeywords:_mk,...q})=>q)]));
   assert.deepEqual(strip(bank),strip(parse(old)));
  }
 });

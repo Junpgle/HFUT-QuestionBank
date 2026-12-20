@@ -1,6 +1,7 @@
 import {useMemo,useRef,useState} from 'react';
 import {ArrowLeftRight,CheckCircle2,Loader2,Search,ShieldCheck,Trash2,X} from 'lucide-react';
 import {useLazyPrivateQuestion} from '../utils/useLazyPrivateQuestion.js';
+import {formatDisplayQuestionId} from '../utils/questionId.js';
 import {
   computeStemSimilarity,
   detectManualAnswerChanged,
@@ -66,10 +67,10 @@ function IncomingQuestionRow({row,previewWorker,scrollRootRef}){
   const [expanded,setExpanded]=useState(false);
   const badge=getRowSpecialBadge(row);
   const idText=!row.previousId
-    ?`新 ID：${row.nextId}`
+    ?`新 ID：${formatDisplayQuestionId(row.nextId)}`
     :row.previousId===row.nextId
-      ?`保留 ID：${row.nextId}`
-      :`${row.previousId} → ${row.nextId}`;
+      ?`保留 ID：${formatDisplayQuestionId(row.nextId)}`
+      :`${formatDisplayQuestionId(row.previousId)} → ${formatDisplayQuestionId(row.nextId)}`;
 
   return <article className="px-3 py-2.5">
     <div className="flex items-center justify-between gap-2">
@@ -92,7 +93,7 @@ function IncomingQuestionRow({row,previewWorker,scrollRootRef}){
     <p className={'mt-1 text-xs leading-relaxed text-slate-800 dark:text-slate-100 '+(expanded?'':'line-clamp-2')}>{row.stem||'（题干为空）'}</p>
     <p className="mt-1 break-all font-mono text-[0.625rem] text-slate-400 dark:text-slate-500">{idText}</p>
     {row.mergedPreviousIds?.length>0&&<p className="mt-0.5 break-all font-mono text-[0.625rem] text-emerald-700 dark:text-emerald-400">
-      合并旧 ID：{row.mergedPreviousIds.join(', ')}
+      合并旧 ID：{row.mergedPreviousIds.map(formatDisplayQuestionId).join(', ')}
     </p>}
     {expanded&&<div className="mt-2 border-t border-slate-100 pt-2 dark:border-slate-800">
       <QuestionOptionsDetail question={{type:row.type,options:row.options,rawAnswer:row.rawAnswer,explanation:row.explanation}}/>
@@ -126,7 +127,7 @@ function UnmatchedOldQuestionRow({row,previewWorker,scrollRootRef}){
       <button type="button" onClick={retry} className="shrink-0 rounded border border-red-300 px-2 py-0.5 text-[0.6875rem] font-semibold">重试</button>
     </div>}
     {question&&<p className={'mt-1 text-xs leading-relaxed text-slate-800 dark:text-slate-100 '+(expanded?'':'line-clamp-2')}>{question.question||'（题干为空）'}</p>}
-    <p className="mt-1 break-all font-mono text-[0.625rem] text-slate-400 dark:text-slate-500">旧 ID：{row.oldId}</p>
+    <p className="mt-1 break-all font-mono text-[0.625rem] text-slate-400 dark:text-slate-500">旧 ID：{formatDisplayQuestionId(row.oldId)}</p>
     {expanded&&question&&<div className="mt-2 border-t border-slate-100 pt-2 dark:border-slate-800">
       <QuestionOptionsDetail question={question}/>
     </div>}
@@ -151,7 +152,7 @@ function CompareOldRow({row,selected,onSelect,previewWorker,scrollRootRef}){
     <button type="button" onClick={()=>onSelect(row,question)} className="mt-1 block w-full text-left">
       {!question&&!error&&<span className="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500"><Loader2 size={12} className="animate-spin"/>读取中…</span>}
       {question&&<span className={'block text-xs leading-relaxed text-slate-800 dark:text-slate-100 '+(expanded?'':'line-clamp-2')}>{question.question||'（题干为空）'}</span>}
-      <span className="mt-1 block break-all font-mono text-[0.625rem] text-slate-400 dark:text-slate-500">{row.oldId}</span>
+      <span className="mt-1 block break-all font-mono text-[0.625rem] text-slate-400 dark:text-slate-500">{formatDisplayQuestionId(row.oldId)}</span>
     </button>
     {error&&<div className="mt-1 flex items-center justify-between gap-2 text-[0.6875rem] text-red-600 dark:text-red-400">
       <span>读取失败：{error}</span>
@@ -367,7 +368,7 @@ function ManualCompareSection({
             <div className="rounded-lg bg-white px-2.5 py-1.5 text-xs dark:bg-slate-900">
               <span className="text-[0.625rem] font-semibold text-slate-400">已选旧题</span>
               <p className="mt-0.5 line-clamp-1 font-medium text-slate-800 dark:text-slate-100">
-                {activeOld?`旧 #${activeOld.row.oldNumber} · ${activeOld.question?.question||activeOld.row.oldId}`:'请在左侧选择一道旧题'}
+                {activeOld?`旧 #${activeOld.row.oldNumber} · ${activeOld.question?.question||formatDisplayQuestionId(activeOld.row.oldId)}`:'请在左侧选择一道旧题'}
               </p>
             </div>
             <div className="rounded-lg bg-white px-2.5 py-1.5 text-xs dark:bg-slate-900">
@@ -458,7 +459,7 @@ function ManualCompareSection({
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="font-semibold text-slate-800 dark:text-slate-100">
               旧 #{item.oldNumber} → 新 #{item.newNumber}
-              <span className="ml-1.5 font-mono text-[0.625rem] font-normal text-slate-400">{item.oldId}</span>
+              <span className="ml-1.5 font-mono text-[0.625rem] font-normal text-slate-400">{formatDisplayQuestionId(item.oldId)}</span>
             </p>
             {(item.oldStem||item.newStem)&&<p className="line-clamp-1 text-slate-500 dark:text-slate-400">
               {item.oldStem&&item.newStem?`${item.oldStem} → ${item.newStem}`:(item.newStem||item.oldStem)}

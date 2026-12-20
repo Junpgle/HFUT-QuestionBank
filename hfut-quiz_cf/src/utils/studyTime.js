@@ -111,7 +111,7 @@ export async function syncStudyTime(user,{history=false,force=false}={}){
   if(!pending.length&&!history&&!force&&Date.now()-(lastPull.get(id)||0)<1800000)return;
   lastAttempt.set(id,Date.now());
   const job=(async()=>{
-    let before=null,more=true;
+    let before=null,more;
     // 每次最多上传 10 天；首次查看报表时分批拉取历史。
     do{
       if(!authorized(id))return;

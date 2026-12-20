@@ -64,7 +64,6 @@ export const SubjectSelector = ({
     changeBank,
     navActions,
     navLeadActions,
-    onlineCount,
     siteMetrics,
     announcements = [],
     showStarNotice,

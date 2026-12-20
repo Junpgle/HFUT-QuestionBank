@@ -3,7 +3,7 @@ import {supplementSubject} from '../utils/supplementIds.js';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Flag,CheckCircle2,X} from 'lucide-react';
 import {api} from '../api';
-import {getQuestionSubjectId} from '../utils/questionId.js';
+import {getQuestionSubjectId,formatDisplayQuestionId} from '../utils/questionId.js';
 import {defaultCorrectionName,correctionAttribution} from '../utils/correctionAttribution.js';
 import {useSharedModalTransition} from '../utils/studyMotion.js';
 const supported=/^(?:L[1-7]-\d+|OLD-99-\d+|MG-\d+|HGD-MG-\d+|ENG-CUL-\d+|RELICS-\d+|MICROFILM-[1-9]\d*|COMM-[a-f0-9]{32}-Q[1-9]\d*|CQL-(?:XINGCE-2026-SPRING|HANZI|CAREER|SOCIOLOGY)-\d+|HGD-(?:SIZHENG|MAYUAN|JINGANG|XIGAI|XINGCE|GONGTONGTI)-Q\d+)$/;
@@ -143,7 +143,7 @@ export function CorrectionHistory({focusOnOpen=false}={}){
     <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">私有题库勘误</p>
     {privateItems.map(r=><div key={r.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-1">
      {r.stem&&<p className="text-sm line-clamp-2">{r.stem}</p>}
-     <p className="text-xs text-slate-500">{r.bankName} · {r.questionId} · {CORRECTION_TYPES[r.kind]||'解析勘误'} · {privateStatuses[r.status]||r.status}{r.anonymous?' · 匿名反馈':''}</p>
+     <p className="text-xs text-slate-500">{r.bankName} · {formatDisplayQuestionId(r.questionId)} · {CORRECTION_TYPES[r.kind]||'解析勘误'} · {privateStatuses[r.status]||r.status}{r.anonymous?' · 匿名反馈':''}</p>
      {r.status==='open'&&<div className="flex gap-3"><button disabled={busy} className={action} onClick={async()=>{setBusy(true);try{const result=await api.cancelPrivateBankCorrection(r.bankId,r.id);if(!result?.success)throw Error('撤回未确认，请重试');await load();}catch(e){setError(e.message);setBusy(false);}}}>撤回</button></div>}
     </div>)}
    </div>}

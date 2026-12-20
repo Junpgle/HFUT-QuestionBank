@@ -193,7 +193,7 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
           }else{
             setError('服务器检测到题库版本冲突，且刷新后未找到该题库。请重新加载题库列表后再操作。');
           }
-        }catch(refreshError){
+        }catch{
           setError('服务器检测到题库版本冲突，自动刷新失败。请重新加载题库列表；不要直接重试旧的映射预览。');
         }
       }else{
@@ -306,45 +306,57 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
   };
   const saveListing=async()=>{
     if(!manageBank||!listing||savingListing)return;
+    const reqId=manageReqRef.current;
+    const bankId=manageBank.bankId;
     setSavingListing(true);setError('');
     try{
-      const result=await api.savePrivateBankListing(manageBank.bankId,listing);
+      const result=await api.savePrivateBankListing(bankId,listing);
+      if(reqId!==manageReqRef.current)return;
       const updated={...manageBank,description:result.description};
       setManageBank(updated);setListing({...result.listing,description:result.description});
       onUnlockPrivateBank?.(updated);onListingChanged?.();
       setNotice('展示与试用设置已保存');
-    }catch(err){setError(err.message||'保存展示设置失败');}
-    finally{setSavingListing(false);}
+    }catch(err){if(reqId===manageReqRef.current)setError(err.message||'保存展示设置失败');}
+    finally{if(reqId===manageReqRef.current)setSavingListing(false);}
   };
   const refreshManage=async()=>{
     if(!manageBank)return;
+    const reqId=manageReqRef.current;
+    const bankId=manageBank.bankId;
     const [inviteResult,grantResult]=await Promise.all([
-      api.getPrivateBankInvites(manageBank.bankId),
-      api.getPrivateBankGrants(manageBank.bankId)
+      api.getPrivateBankInvites(bankId),
+      api.getPrivateBankGrants(bankId)
     ]);
+    if(reqId!==manageReqRef.current)return;
     setInvites(inviteResult?.invites||[]);
     setInviteNow(Date.now());
     setGrants(grantResult?.grants||[]);
   };
   const refreshCorrections=async()=>{
     if(!manageBank||loadingCorrections)return;
+    const reqId=manageReqRef.current;
+    const bankId=manageBank.bankId;
     setLoadingCorrections(true);setError('');
     try{
-      const result=await api.getPrivateBankCorrections(manageBank.bankId);
+      const result=await api.getPrivateBankCorrections(bankId);
+      if(reqId!==manageReqRef.current)return;
       const next=Array.isArray(result?.items)?result.items:[];
       setCorrections(next);
       const openCount=next.filter(item=>item.status==='open').length;
       const updated={...manageBank,openCorrectionCount:openCount};
       setManageBank(updated);
       onUnlockPrivateBank?.(updated);
-    }catch(err){setError(err.message||'刷新勘误反馈失败');}
-    finally{setLoadingCorrections(false);}
+    }catch(err){if(reqId===manageReqRef.current)setError(err.message||'刷新勘误反馈失败');}
+    finally{if(reqId===manageReqRef.current)setLoadingCorrections(false);}
   };
   const updateCorrectionStatus=async(item,nextStatus)=>{
     if(!manageBank||busyId)return;
+    const reqId=manageReqRef.current;
+    const bankId=manageBank.bankId;
     setBusyId('corr-'+item.id);setError('');setNotice('');
     try{
-      const result=await api.updatePrivateBankCorrectionStatus(manageBank.bankId,item.id,nextStatus);
+      const result=await api.updatePrivateBankCorrectionStatus(bankId,item.id,nextStatus);
+      if(reqId!==manageReqRef.current)return;
       if(!result?.success)throw new Error('更新勘误状态失败');
       const next=corrections.map(row=>row.id===item.id?{...row,status:nextStatus,updatedAt:new Date().toISOString()}:row);
       setCorrections(next);
@@ -353,8 +365,8 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
       setManageBank(updated);
       onUnlockPrivateBank?.(updated);
       setNotice(nextStatus==='resolved'?'已标记为已处理，记得更新题库 JSON 使修改生效。':nextStatus==='dismissed'?'已忽略该勘误反馈。':'已重新打开该勘误反馈。');
-    }catch(err){setError(err.message||'更新勘误状态失败');}
-    finally{setBusyId('');}
+    }catch(err){if(reqId===manageReqRef.current)setError(err.message||'更新勘误状态失败');}
+    finally{if(reqId===manageReqRef.current)setBusyId('');}
   };
   const copyCorrectionDetail=async item=>{
     const changes=item.correction?.changes||{};

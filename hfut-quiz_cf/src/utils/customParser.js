@@ -403,7 +403,7 @@ export const parseCustomExcel = (rawData, subjectId) => {
     else if (typeRaw.includes('简答') || typeRaw.includes('大题') || typeRaw.includes('essay') || typeRaw.includes('big')) type = 'big';
 
     let options = [];
-    let correctAnswers = [];
+    let correctAnswers;
 
     if (type === 'judgment') {
       options = ['正确', '错误'];
@@ -585,7 +585,7 @@ export const parseCustomDocxText = (text, subjectId) => {
 
     let type = currentType;
     let options = [];
-    let rawAnswer = [];
+    let rawAnswer;
 
     if (type === 'judgment') {
       options = ['正确', '错误'];

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 globalThis.crypto??=webcrypto;
-import {encryptPrivateBankPayload,createPrivateBankReadSession} from './privateBankCrypto.js';
+import {encryptPrivateBankPayload,createPrivateBankReadSession,verifyPrivateBankOfflineLease} from './privateBankCrypto.js';
 
 const enc=new TextEncoder();
 const b64=bytes=>{
@@ -18,7 +18,6 @@ const fromB64url=value=>{
 };
 const uploadInfo=(id,version)=>enc.encode('qbank-private-bank:upload:v1:'+id+':'+version);
 const uploadAad=(id,version)=>enc.encode('qbank-private-bank:upload-key:v1:'+id+':'+version);
-const payloadAad=(id,version)=>enc.encode('qbank-private-bank:payload:v1:'+id+':'+version);
 const downloadInfo=(id,version,session,expiresAt)=>enc.encode('qbank-private-bank:download:v1:'+id+':'+version+':'+session+':'+expiresAt);
 const downloadAad=(id,version,session,expiresAt)=>enc.encode('qbank-private-bank:download-key:v1:'+id+':'+version+':'+session+':'+expiresAt);
 async function derive(privateKey,publicBytes,salt,info){
@@ -33,7 +32,6 @@ async function createServerResponse(upload,serverPrivate,session,bankId,version)
   const uploadMaterial=await crypto.subtle.importKey('raw',uploadBits,'HKDF',false,['deriveKey']);
   const uploadWrap=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:fromB64(upload.salt),info:uploadInfo(bankId,version)},uploadMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
   const rawKey=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(upload.wrapIv),additionalData:uploadAad(bankId,version)},uploadWrap,fromB64(upload.wrappedKey));
-  const clientPublic=await crypto.subtle.importKey('raw',fromB64url(session.clientPublicKey),{name:'ECDH',namedCurve:'P-256'},false,[]);
   const salt=crypto.getRandomValues(new Uint8Array(16)),wrapIv=crypto.getRandomValues(new Uint8Array(12));
   const expiresAt=new Date(Date.now()+2*60_000).toISOString();
   const wrapKey=await derive(serverPrivate,fromB64url(session.clientPublicKey),salt,downloadInfo(bankId,version,session.sessionId,expiresAt));
@@ -82,4 +80,24 @@ test('wrong session ID and altered ciphertext cannot decrypt a private bank',asy
   const fourthResponse=await createServerResponse(upload,server.privateKey,fourth,bankId,version);
   const alteredExpiry={...fourthResponse,expiresAt:new Date(Date.now()+3*60_000).toISOString()};
   await assert.rejects(()=>fourth.decrypt(alteredExpiry));
+});
+
+test('pinned offline signing key rejects forged self-signed lease with swapped publicKey',async()=>{
+  const serverSigner=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const attackerSigner=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const serverPub=await crypto.subtle.exportKey('jwk',serverSigner.publicKey);
+  const attackerPub=await crypto.subtle.exportKey('jwk',attackerSigner.publicKey);
+  const now=Date.now();
+  const makeLease=async(signer,pub,keyId='pinned-v1')=>{
+    const payload={iss:'qbank-private-bank',v:1,bankId:'alpha',userId:1,version:1,deviceId:'D'.repeat(43),issuedAt:now-1000,expiresAt:now-1000+54*60*60*1000};
+    const encoded=b64url(enc.encode(JSON.stringify(payload)));
+    const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signer.privateKey,enc.encode(encoded)));
+    return {token:encoded+'.'+b64url(sig),publicKey:pub,keyId};
+  };
+  const validLease=await makeLease(serverSigner,serverPub);
+  const forgedLease=await makeLease(attackerSigner,attackerPub);
+  const opts={bankId:'alpha',userId:1,version:1,deviceId:'D'.repeat(43),now,pinnedPublicKey:serverPub};
+  await verifyPrivateBankOfflineLease(validLease,opts);
+  await assert.rejects(()=>verifyPrivateBankOfflineLease(forgedLease,opts),/签名验证失败/);
+  await assert.rejects(()=>verifyPrivateBankOfflineLease(validLease,{...opts,pinnedPublicKey:null}),/客户端版本过旧/);
 });

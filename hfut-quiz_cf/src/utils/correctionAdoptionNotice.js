@@ -8,7 +8,7 @@ export function readSeenCorrections(uid,storage){
  try{
   const raw=JSON.parse(storage.getItem(key)||'[]');
   if(Array.isArray(raw))for(const id of raw)if(validId(id))seen.add(id);
- }catch{}
+ }catch{ /* ignore */ }
  return seen;
 }
 export function unseenAdoptedIds(rows,seen){
@@ -18,7 +18,7 @@ export function acknowledgeCorrections(uid,ids,storage){
  const key=correctionNoticeKey(uid),seen=readSeenCorrections(uid,storage);
  for(const id of ids)if(validId(id))seen.add(id);
  memorySeen.set(key,seen);
- try{storage.setItem(key,JSON.stringify([...seen]));}catch{}
+ try{storage.setItem(key,JSON.stringify([...seen]));}catch{ /* ignore */ }
  return seen;
 }
 export const correctionsLink='#/account?section=corrections';

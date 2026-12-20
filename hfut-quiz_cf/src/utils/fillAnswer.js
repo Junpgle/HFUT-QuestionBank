@@ -24,8 +24,8 @@ export const parseFillAnswer = (answerStr, questionText = '') => {
   // Unlabelled multi-blank answers with mismatched counts are ambiguous:
   // keep their previous interpretation rather than accepting partial answers.
   const alternativePattern = hasLabels || blankCount <= 1
-    ? /\s*[\/|；;]\s*/
-    : /\s*[\/|]\s*/;
+    ? /\s*[/|；;]\s*/
+    : /\s*[/|]\s*/;
   const blanks = rawParts
     .map((part) =>
       part

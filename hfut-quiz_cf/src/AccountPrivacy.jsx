@@ -11,6 +11,7 @@ import {CorrectionHistory} from './components/QuestionCorrection.jsx';
 import {privacyNavigation} from './utils/privacyNavigation.js';
 import localforage from 'localforage';
 import {ArrowRight,AlertCircle,CheckCircle2,ChevronRight,Cloud,CloudOff,Download,FileText,History,Loader2,LogOut,Mail,ShieldCheck,Trash2,UserRound,X} from 'lucide-react';
+import {clearAllPrivateBankOfflineData} from './utils/privateBankOfflineStorage.js';
 import {useSharedModalTransition} from './utils/studyMotion.js';
 
 const surface='min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
@@ -47,7 +48,7 @@ export default function AccountPrivacy(){
  const [focusCorrections]=useState(()=>shouldFocusCorrections(window.location.hash));
  const [status,setStatus]=useState(()=>api.getCachedPrivacyConsent()),[busy,setBusy]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [offlineUnavailable,setOfflineUnavailable]=useState(false);
- const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[withdrawConfirm,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
+ const [modal,setModal]=useState(''),[choice,setChoice]=useState(''),[consent,setConsent]=useState(false),[transferConsent,setTransferConsent]=useState(false),[,setWithdrawConfirm]=useState(false),[shareStats,setShareStats]=useState(true);
  const [password,setPassword]=useState(''),[confirm,setConfirm]=useState(false),[clearLocal,setClearLocal]=useState(false),[deleted,setDeleted]=useState(false),[localWarning,setLocalWarning]=useState('');
  const [retry,setRetry]=useState(0);
  const dialogTransition=useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-account-dialog]'});
@@ -103,7 +104,7 @@ export default function AccountPrivacy(){
    flushSync(()=>window.dispatchEvent(new Event('qbank:reset-workspace')));
    setDeleted(true);setModal('');setPassword('');localStorage.removeItem('auth_token');localStorage.removeItem('user_info');
    window.dispatchEvent(new Event('app_user_changed'));
-   try{if(clearLocal){await localforage.clear();await localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'}).clear();localStorage.clear();sessionStorage.clear();}else{localStorage.removeItem('app_thread_cache_v1');sessionStorage.removeItem('app_report_bundle_cache_v1');}}
+   try{if(clearLocal){await localforage.clear();await localforage.createInstance({name:'qbank-smart-learning',storeName:'learning_v1'}).clear();await clearAllPrivateBankOfflineData().catch(()=>{});localStorage.clear();sessionStorage.clear();}else{localStorage.removeItem('app_thread_cache_v1');sessionStorage.removeItem('app_report_bundle_cache_v1');}}
    catch{setLocalWarning('云端账号已注销，但本机数据清除未全部确认，请在浏览器设置中清除本站数据。');}
   }catch(e){setError(e.message||'注销未确认成功');}finally{setBusy('');}
  }

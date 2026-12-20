@@ -23,14 +23,14 @@ function shouldShowBackendNoticeOnce(){
    return false;
   }
   window.sessionStorage.setItem(BACKEND_NOTICE_SESSION_KEY,'1');
- }catch{}
+ }catch{ /* ignore */ }
  backendNoticeShownInTab=true;
  return true;
 }
 
 function clearBackendNoticeHistory(){
  backendNoticeShownInTab=false;
- try{window.sessionStorage.removeItem(BACKEND_NOTICE_SESSION_KEY);}catch{}
+ try{window.sessionStorage.removeItem(BACKEND_NOTICE_SESSION_KEY);}catch{ /* ignore */ }
 }
 
 export function ConsentGate({children,active=true}){

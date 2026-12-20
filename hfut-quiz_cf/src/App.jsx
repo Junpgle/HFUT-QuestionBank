@@ -42,7 +42,7 @@ import {Link, useLocation, useNavigate, useSearchParams} from 'react-router-dom'
 import {isMyBank, readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
-import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, buttonClasses, cn, segmentedItem} from './components/ui/styles.js';
+import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, cn, segmentedItem} from './components/ui/styles.js';
 import {searchQuestionBank,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
@@ -86,7 +86,7 @@ import {
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
-import {withMemoryKeywords,enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
+import {enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
 import {parseMicrofilmBank} from './utils/microfilmBank.js';
 import {parseCourseQuizBank} from './utils/courseQuizBanks.js';
@@ -94,9 +94,7 @@ import {HANZI_CHANGES,HANZI_CHANGE_BY_ID,hanziSeen,migrateHanziHistory,migrateHa
 import {parseSmartAcademyBank} from './utils/smartAcademyBanks.js';
 import {mergePrivateAndSharedRanking,publicRankingRows,buildPersonalWrongRanking} from './utils/rankingMerge.js';
 import {
-    getCachedThread,
     setCachedThread,
-    setCachedThreadsBatch,
     invalidateReportBundleCache
 } from './utils/threadCache';
 import {
@@ -134,7 +132,7 @@ function readPrivateSubjectCache(userId){
 }
 function writePrivateSubjectCache(userId,subjects){
     if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return;
-    try{localStorage.setItem(privateSubjectCacheKey(userId),JSON.stringify(Array.isArray(subjects)?subjects:[]));}catch{}
+    try{localStorage.setItem(privateSubjectCacheKey(userId),JSON.stringify(Array.isArray(subjects)?subjects:[]));}catch{ /* ignore */ }
 }
 const privateBankOfflineTime=timestamp=>new Date(Number(timestamp)).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
@@ -374,7 +372,7 @@ function App({active=true}) {
                 }).catch(()=>{});
                 privateStatsBuffer.current=privateStatsBuffer.current.filter(item=>item.bankId!==bankId);
             }
-            try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
+            try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{ /* ignore */ }
             if(selectedSubject===subjectId){
                 setSelectedSubject(null);setAllQuestionBank({});setBankStatus('idle');setCurrentMode('dashboard');
                 setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
@@ -400,7 +398,7 @@ function App({active=true}) {
         return baseList.map(s => {
             const progress = progressBySubject.get(s.id);
             // 计算总题数
-            let totalCount = 0;
+            let totalCount;
             if (s.id === 'innovation') totalCount = 1575;
             else if (s.id === 'maogai') totalCount = 1084;
             else if (s.id === 'hgdmy-maogai') totalCount = 619;
@@ -531,7 +529,7 @@ function App({active=true}) {
                 key.startsWith('hf_private_bank_v1_') ||
                 key.startsWith(LAST_SESSION_KEY_PREFIX+'private-')
             ).forEach(key=>localStorage.removeItem(key));
-        }catch{}
+        }catch{ /* ignore */ }
     },[]);
     // 切换题库或账号时销毁上一份私有题库 Worker，避免旧数据跨会话残留。
     useEffect(()=>{
@@ -789,9 +787,6 @@ function App({active=true}) {
         if (subjectId === 'all') return items;
         return items.filter(h => h && h.questionId && getQuestionSubjectId(h.questionId) === subjectId);
     };
-    const sanitizeCloudIds = (ids = []) => itemsWithoutCustom(filterProgressBySubject(ids, 'all'));
-    const sanitizeCloudHistory = (items = []) => filterHistoryBySubject(items, 'all').filter(h => h && h.questionId && !String(h.questionId).startsWith('custom_'));
-    const itemsWithoutCustom = (items = []) => items.filter(id => id && !String(id).startsWith('custom_'));
     const getProgressSnapshot = (subjectId = 'all') => {
         const brushed = filterProgressBySubject(Array.from(brushedIds), subjectId);
         const memorized = filterProgressBySubject(Array.from(memorizedIds), subjectId);
@@ -996,7 +991,7 @@ function App({active=true}) {
     }, [currentMode, currentHistory, effectiveWrongIds, allQuestionBank, activePrivateBankSummary, selectedSubject, currentSubject?.name]);
     // 统一管理评论和解析的状态：{ [questionId]: { comments: [], explanations: [] } }
     const [questionThread, setQuestionThread] = useState({});
-    const [showExplanationForm, setShowExplanationForm] = useState(false);
+    const [, setShowExplanationForm] = useState(false);
     const [newComment, setNewComment] = useState('');
     const [newExplanation, setNewExplanation] = useState('');
     const [customNotes, setCustomNotes] = useState({});
@@ -1145,7 +1140,6 @@ function App({active=true}) {
     const HEARTBEAT_IDLE_LIMIT = 15 * 60 * 1000;
     const lastActiveAtRef = useRef(Date.now());
     const lastHeartbeatAtRef = useRef(0);
-    const inflightThreadIdsRef = useRef(new Set());
     // 统一处理 API 限制错误 (适配 Cloudflare 429 错误)
     const checkApiLimitError = (error) => {
         if (!error) return;
@@ -1409,7 +1403,7 @@ function App({active=true}) {
         }
         const ops=includeProgress?j.pending.slice(0,keepalive?100:1500):[];
         if(includeStats){
-            try{const saved=await writeStats(uid);if(String(api.getCurrentUser()?.id)!==String(uid))return null;statsBuffer.current=[...new Map([...saved,...statsBuffer.current.filter(x=>statsOwnerRef.current===String(uid))].map(x=>[x.attemptId,x])).values()];statsOwnerRef.current=String(uid);}catch(err){console.warn('读取待同步答题统计失败',err);}
+            try{const saved=await writeStats(uid);if(String(api.getCurrentUser()?.id)!==String(uid))return null;statsBuffer.current=[...new Map([...saved,...statsBuffer.current.filter(()=>statsOwnerRef.current===String(uid))].map(item=>[item.attemptId,item])).values()];statsOwnerRef.current=String(uid);}catch(err){console.warn('读取待同步答题统计失败',err);}
             try{await flushPrivateStats(uid,keepalive);}catch(err){console.warn('私有题库匿名统计上报失败，稍后重试',err);}
         }
         const stats=includeStats?statsBuffer.current.slice(0,50):[];
@@ -1431,7 +1425,7 @@ function App({active=true}) {
                 // Invalidate only affected subjects; next ranking visit can refresh normally.
                 for(const subjectId of new Set(stats.map(s=>getQuestionSubjectId(s.questionId)).filter(Boolean))){
                     delete rankingCacheRef.current[subjectId];
-                    try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{}
+                    try{localStorage.removeItem('app_ranking_cache_'+subjectId);}catch{ /* ignore */ }
                 }
             }
             if(payload.progressOps!==null)validateProgressSync(res,ops);
@@ -1493,11 +1487,11 @@ function App({active=true}) {
             let saved=await localforage.getItem(journalKey(uid));
             if(cancelled)return;
             const local=currentView();
-            let owner=null;try{owner=localStorage.getItem('qbank_progress_owner');}catch{}
+            let owner=null;try{owner=localStorage.getItem('qbank_progress_owner');}catch{ /* ignore */ }
             let j=saved?.view&&Array.isArray(saved.pending)?saved:makeJournal(owner&&owner!==String(uid)?{}:local);
             if(saved?.view){const edits=diffProgress(initialLocal,local);j={...j,view:applyOps(j.view,edits),pending:coalesceOps(j.pending,edits)};}
             j={...j,userId:uid};
-            try{localStorage.setItem('qbank_progress_owner',String(uid));}catch{}
+            try{localStorage.setItem('qbank_progress_owner',String(uid));}catch{ /* ignore */ }
             const initial=loginProgressRef.current;
             const hasLoginProgress=initial&&String(initial.uid)===String(uid);
             if(hasLoginProgress){
@@ -1558,7 +1552,6 @@ function App({active=true}) {
     // ==========================================
     // 🚀 优化逻辑 3: 互动内容批量滑窗加载 + 2小时持久化缓存
     // ==========================================
-    const isCustomQuestionId = (questionId) => String(questionId || '').startsWith('custom_');
     // Public discussions are retired; question details now use only bank explanations.
     const loadQuestionThread = async () => {};
     // 搜索功能状态
@@ -3202,7 +3195,7 @@ function App({active=true}) {
                 const subject=activeTrialSubject.learningSubject;
                 await updateLearning(trialUser,subject,()=>({events:[],cursor:0}));
                 writeDraft(trialUser,subject,null);writeExclusions(trialUser,subject,null);
-            }catch(error){setSyncMsg('试用学习进度重置失败，请重试');setSyncStatus('error');return;}
+            }catch{setSyncMsg('试用学习进度重置失败，请重试');setSyncStatus('error');return;}
             const empty=writePrivateBankTrialProgress(activeTrialSubject.bankId,currentUser?.id,{...emptyPrivateBankTrialProgress(),fingerprints:trialProgress?.fingerprints||{}});
             setTrialProgress(empty);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});
             setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setCurrentIndex(0);
@@ -3698,7 +3691,7 @@ function App({active=true}) {
             }
         } catch (e) {
             console.error('加载错题排行榜失败:', e);
-            setRankingError(e.message||'全站易错榜暂不可用');
+            if(selectedSubjectRef.current===subjectId)setRankingError(e.message||'全站易错榜暂不可用');
         }finally{
             if(selectedSubjectRef.current===subjectId)setRankingLoading(false);
         }
@@ -3774,6 +3767,7 @@ function App({active=true}) {
     };
     // --- 交互逻辑重构 (本地乐观更新) ---
     // 提交评论
+    // eslint-disable-next-line no-unused-vars
     const submitComment = async (questionId) => {
         if (!currentUser || !newComment.trim()) return;
         const validation = validateContent(newComment.trim());
@@ -3845,6 +3839,7 @@ function App({active=true}) {
         }
     };
     // 点赞评论
+    // eslint-disable-next-line no-unused-vars
     const handleLikeComment = async (questionId, comment) => {
         if (!currentUser || !comment?.id) return;
         if (comment.authorId && comment.authorId === currentUser.id) {
@@ -3912,6 +3907,7 @@ function App({active=true}) {
         }
     };
     // 删除评论
+    // eslint-disable-next-line no-unused-vars
     const handleDeleteComment = async (questionId, comment) => {
         if (!currentUser || !comment?.id || comment.authorId !== currentUser.id) return;
         if (!window.confirm('确定删除这条评论吗？')) return;
@@ -3948,11 +3944,13 @@ function App({active=true}) {
             });
         }
     };
+    // eslint-disable-next-line no-unused-vars
     const handleStartEditComment = (comment) => {
         setEditingCommentId(comment.id);
         setEditingCommentContent(comment.content);
     };
     // 更新评论
+    // eslint-disable-next-line no-unused-vars
     const handleUpdateComment = async (questionId) => {
         if (!editingCommentId) return;
         const content = editingCommentContent.trim();
@@ -4057,6 +4055,7 @@ function App({active=true}) {
         }
     };
     // 提交解析
+    // eslint-disable-next-line no-unused-vars
     const submitUserExplanation = async (questionId) => {
         if (!currentUser || !newExplanation.trim()) return;
         const validation = validateContent(newExplanation.trim());
@@ -4173,6 +4172,7 @@ function App({active=true}) {
             });
         }
     };
+    // eslint-disable-next-line no-unused-vars
     const renderUserExplanations = (questionId) => {
         // 安全引用
         const list = questionThread[questionId]?.explanations;
@@ -4566,9 +4566,10 @@ function App({active=true}) {
         appendHistoryEntry({id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()});
     };
     // Window listener only while a regular practice screen is active; smart learning owns its keys.
+    const practiceKeyRef=useRef(null);
     useEffect(()=>{
-        if(!active||!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
-        const onKey=e=>{
+        practiceKeyRef.current=e=>{
+            if(!active||!['quiz','memorize','mistakes','favorites'].includes(currentMode)||!currentQuestion||showLoginScreen||showUploadModal||showAiModal||showApiSettingsModal||showResetModal||showUpdateModal||selectorModal.open||viewingRankQuestion)return;
             if(completionPendingRef.current||ignoreQuizShortcut(e))return;
             const q=currentQuestion;
             const action=quizShortcutAction(e.key,{mode:currentMode,type:q.type,answered:isAnswered,selectedCount:selectedIndices.length,optionCount:q.options?.length||0,canGoBack:currentIndex>0});
@@ -4588,9 +4589,12 @@ function App({active=true}) {
                 case 'reveal':revealQuizAnswer();break;
             }
         };
-        window.addEventListener('keydown',onKey);
-        return ()=>window.removeEventListener('keydown',onKey);
     });
+    useEffect(()=>{
+        const listener=e=>practiceKeyRef.current?.(e);
+        window.addEventListener('keydown',listener);
+        return ()=>window.removeEventListener('keydown',listener);
+    },[]);
     const resetSubjectWorkspace = (nextSubjectId = null, animate = true) => {
         cancelSessionSaveRef.current?.();
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;

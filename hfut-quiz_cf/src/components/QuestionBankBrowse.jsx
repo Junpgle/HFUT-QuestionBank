@@ -355,7 +355,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       if(!list||!selection||selection.isCollapsed)return;
       let intersects=false;
       for(let index=0;index<selection.rangeCount;index++){
-        try{if(selection.getRangeAt(index).intersectsNode(list)){intersects=true;break;}}catch{}
+        try{if(selection.getRangeAt(index).intersectsNode(list)){intersects=true;break;}}catch{ /* ignore */ }
       }
       if(!intersects)return;
       event.preventDefault();

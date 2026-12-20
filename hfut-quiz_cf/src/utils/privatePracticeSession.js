@@ -40,12 +40,12 @@ export function readPrivatePractice(userId,subjectId,version){
 export function writePrivatePractice(userId,subjectId,version,session){
   if(userId==null)return null;
   const safe=session?sanitizePrivatePractice({...session,version,bankVersion:version},subjectId,version):null;
-  try{if(safe)localStorage.setItem(key(userId,subjectId),JSON.stringify(safe));else localStorage.removeItem(key(userId,subjectId));}catch{}
+  try{if(safe)localStorage.setItem(key(userId,subjectId),JSON.stringify(safe));else localStorage.removeItem(key(userId,subjectId));}catch{ /* ignore */ }
   return safe;
 }
 export function clearPrivatePractice(userId,subjectId){
   if(userId==null)return;
-  try{if(subjectId)localStorage.removeItem(key(userId,subjectId));else Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+encodeURIComponent(String(userId))+':')).forEach(k=>localStorage.removeItem(k));}catch{}
+  try{if(subjectId)localStorage.removeItem(key(userId,subjectId));else Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+encodeURIComponent(String(userId))+':')).forEach(k=>localStorage.removeItem(k));}catch{ /* ignore */ }
 }
 export function restorePrivatePractice(session,summary){
   if(!session||!summary?.questions)return null;

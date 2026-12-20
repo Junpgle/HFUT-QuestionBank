@@ -48,6 +48,7 @@ test('public/_headers 定义全局安全响应头且 script-src 禁用 unsafe-in
   assert.ok(scriptSrc, 'missing script-src directive');
   assert.doesNotMatch(scriptSrc, /'unsafe-inline'/);
   assert.doesNotMatch(scriptSrc, /'unsafe-eval'/);
+  assert.ok(scriptSrc.includes('https://static.cloudflareinsights.com'), 'Cloudflare Web Analytics script origin must be explicitly allowed');
 });
 
 test('CSP script-src 包含 index.html 与 recovery.html 所有内联脚本的精确 SHA-256 哈希', () => {

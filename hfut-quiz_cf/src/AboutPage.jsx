@@ -127,7 +127,7 @@ const RESOURCE_LEVELS = [
     level: 3,
     label: '非核心服务暂停',
     threshold: '达到 90%',
-    effect: '暂停题库投稿与题目勘误；本地刷题、智能学习及已有题库继续可用。',
+    effect: '暂停题库投稿、题目勘误与私有题库写入管理；本地刷题、智能学习及已有题库（含已授权私有题库）读取与刷题继续可用。',
     tone: 'border-orange-300 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/30',
     marker: 'bg-orange-600',
   },

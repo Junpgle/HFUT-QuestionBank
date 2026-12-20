@@ -37,8 +37,36 @@ test('D1 read and write quotas independently trigger the revised protection leve
 test('warning level blocks statistics but preserves progress sync; higher levels pause sync', () => {
   assert.equal(resourceGuardDecision('/api/site-metrics/visit', 'POST', { level: 1 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/heartbeat', 'POST', { level: 1 }).blocked, true);
-  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', { level: 1, monitorReady: true }).blocked, true);
-  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', { level: 0, monitorReady: false }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', { level: 1, monitorReady: true }).blocked, true);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', { level: 1, monitorReady: true }).blocked, true);
+  for (const [path, method] of [
+    ['/api/private-banks', 'GET'],
+    ['/api/private-banks/catalog', 'GET'],
+    ['/api/private-banks/alpha/session', 'POST'],
+    ['/api/private-banks/alpha/offline-lease', 'POST']
+  ]) {
+    for (const state of [
+      { level: 0, monitorReady: false },
+      { level: 0, monitorReady: true },
+      { level: 1, monitorReady: true },
+      { level: 2, monitorReady: true },
+      { level: 3, monitorReady: true }
+    ]) {
+      assert.equal(resourceGuardDecision(path, method, state), null);
+    }
+    assert.equal(resourceGuardDecision(path, method, { level: 4, monitorReady: true }).blocked, true);
+  }
+  for (const [path, method] of [
+    ['/api/private-banks', 'POST'],
+    ['/api/private-banks/alpha', 'PUT'],
+    ['/api/private-banks/alpha', 'DELETE'],
+    ['/api/private-banks/redeem', 'POST'],
+    ['/api/private-banks/alpha/invites', 'POST']
+  ]) {
+    assert.equal(resourceGuardDecision(path, method, { level: 1, monitorReady: true }), null);
+    assert.equal(resourceGuardDecision(path, method, { level: 2, monitorReady: true }), null);
+    assert.equal(resourceGuardDecision(path, method, { level: 3, monitorReady: true }).blocked, true);
+  }
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', { level: 1 }), null);
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', { level: 2 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/learning/exchange', 'POST', { level: 2 }).blocked, true);

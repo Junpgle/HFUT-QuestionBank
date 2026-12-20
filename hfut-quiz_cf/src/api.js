@@ -53,9 +53,17 @@ let resourceStatusCache = null;
 let resourceStatusCheckedAt = 0;
 let resourceStatusPromise = null;
 
-function resourceGuardThreshold(endpoint) {
-  const path=String(endpoint||'').split('?')[0];
-  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path) || path.startsWith('/private-banks')) return 1;
+function resourceGuardThreshold(endpoint, method = 'GET') {
+  const path = String(endpoint || '').split('?')[0];
+  const normalizedMethod = String(method || 'GET').toUpperCase();
+  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path)) return 1;
+  if (path === '/private-banks' || path.startsWith('/private-banks/')) {
+    const isPrivateBankStats = /^\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
+    if (isPrivateBankStats) return 1;
+    const isPrivateBankReadOrStudy = normalizedMethod === 'GET'
+      || (normalizedMethod === 'POST' && /^\/private-banks\/[^/]+\/(session|offline-lease)$/.test(path));
+    return isPrivateBankReadOrStudy ? 4 : 3;
+  }
   if (['/sync-all','/secureSync','/userProgress','/user/report-bundle','/learning/exchange','/learning/events','/study-time/exchange','/site-sync','/site-sync/exchange','/site-sync/course'].includes(path) || path.startsWith('/site-sync/')) return 2;
   if (path.startsWith('/bank-contributions') || path.startsWith('/question-corrections') || path.startsWith('/correction-jobs') || path.startsWith('/bank-contribution-jobs') || path.startsWith('/feedback')) return 3;
   if (!['/login','/register','/verify-email','/resource-status','/account/privacy','/account/privacy/withdraw','/account/delete','/password-reset/request','/password-reset/confirm'].includes(path)) return 4;
@@ -124,7 +132,7 @@ export const api = {
     if (cloudSyncPausedForSession && isPausedDuringLocalFallback(safeEndpoint)) throw localOnlyFallbackError();
     const url = `${requireApiBase()}${safeEndpoint}`;
 
-    const guardThreshold=resourceGuardThreshold(safeEndpoint);
+    const guardThreshold=resourceGuardThreshold(safeEndpoint, method);
     let guardProbe=false;
     if(guardThreshold!==null&&resourceStatusCache&&Number(resourceStatusCache.level)>0){
       const guardFresh=Date.now()-resourceStatusCheckedAt<RESOURCE_STATUS_TTL_MS;

@@ -47,10 +47,19 @@ jobs:
           version=$(node -p 'require("./.release-please-manifest.json")["hfut-quiz_cf"]')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          manifest_commit=$(git rev-list -n 1 HEAD -- .release-please-manifest.json)
+          manifest_commit=$(git rev-list --first-parent -n 1 HEAD -- .release-please-manifest.json)
           head_commit=$(git rev-parse HEAD)
           head_subject=$(git log -1 --format=%s HEAD)
-          if [ "$manifest_commit" != "$head_commit" ] || [[ "$head_subject" != "chore(main): release $version"* ]]; then
+          head_body_first_line=$(git log -1 --format=%b HEAD | awk '!found && /[^[:space:]]/ { print; found=1 }')
+          is_release_commit=false
+          if [[ "$head_subject" == "chore(main): release $version"* ]]; then
+            is_release_commit=true
+          elif git rev-parse --verify -q HEAD^2 >/dev/null && \
+               [[ "$head_subject" == "Merge pull request #"* && "$head_subject" == *"/release-please--branches--main"* ]] && \
+               [[ "$head_body_first_line" == "chore(main): release $version"* ]]; then
+            is_release_commit=true
+          fi
+          if [ "$manifest_commit" != "$head_commit" ] || [ "$is_release_commit" != "true" ]; then
             echo "::error::Release Please failed on a non-release commit ($head_commit: $head_subject); refusing fallback."
             exit 1
           fi

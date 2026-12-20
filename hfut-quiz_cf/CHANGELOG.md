@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.24.0 (2026-12-20)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 顶栏双胶囊切换模式、按需弹窗即时加载态与数据页按需拉取题库 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/322
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.23.0...v6.24.0
+
 ## 6.23.0 (2026-12-20)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

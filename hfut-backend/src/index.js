@@ -49,6 +49,7 @@ const getJwtSecret = (env) => {
 const allowedOrigins = new Set([
   'https://cxcy.junpgle.me',
   'https://qbank.junpgle.me',
+  'https://qbank.junpgle.dev',
   'chrome-extension://ladgbknkfnbpmdfmjffhhbiajjceicip',
 ])
 

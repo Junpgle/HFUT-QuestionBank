@@ -89,7 +89,6 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                 <header className="text-center flex flex-col items-center mb-6 mt-2">
                     <div className="mb-3 flex h-12 w-12 rotate-3 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 dark:shadow-indigo-900/20 md:h-16 md:w-16"><LibraryBig className="h-6 w-6 md:h-8 md:w-8"/></div>
                     <h1 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">题库广场</h1>
-                    <p className="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">发现更多课程，添加到首页</p>
                     {isGuest && <button type="button" onClick={onRequireLogin} className="mt-2 text-sm font-bold text-blue-600 dark:text-blue-400">登录后添加内置题库</button>}
                 </header>
                 <section aria-label="题库分享与管理" className="mb-6 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">

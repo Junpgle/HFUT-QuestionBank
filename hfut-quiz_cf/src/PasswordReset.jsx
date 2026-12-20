@@ -57,7 +57,6 @@ export default function PasswordReset() {
   return (
     <AuthLayout
       title={step===3?'密码修改成功':'修改 / 找回密码'}
-      description="通过绑定邮箱安全地重置账号密码。"
       icon={step===3?ShieldCheck:KeyRound}
       footerAccount={false}
       back={{ label: '返回登录页', onClick: () => { window.location.hash = '/?login=1'; } }}

@@ -242,7 +242,6 @@ function ResourceStatusSection() {
         <SectionHeading
           id="resource-status-heading"
           title="后端资源状态"
-          description="公开监控用量与自动保护策略，了解当前服务情况。"
         />
         <button
           type="button"
@@ -459,7 +458,7 @@ export default function AboutPage() {
           </section>
 
           <section className="qbank-reveal space-y-4" aria-labelledby="about-project-heading">
-            <SectionHeading id="about-project-heading" title="为学习而设计" description="从找到题库，到把知识真正记住。" />
+            <SectionHeading id="about-project-heading" title="为学习而设计" />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, description, tone, detail }, index) => (
                 <article key={title} className={'flex min-w-0 flex-col justify-between gap-4 rounded-card border p-5 shadow-card sm:p-6 ' + (index === 0 ? 'border-blue-200 bg-gradient-to-br from-blue-50 to-white sm:col-span-2 lg:col-span-1 lg:row-span-2 dark:border-blue-900/70 dark:from-blue-950/45 dark:to-slate-900' : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900') + (index === 3 ? ' lg:col-span-2' : '')}>
@@ -492,7 +491,7 @@ export default function AboutPage() {
         </section>
 
         <section className="qbank-reveal space-y-4" aria-labelledby="maintainer-heading">
-          <SectionHeading id="maintainer-heading" title="项目维护" description="由学生发起、开发与维护的开源项目。" />
+          <SectionHeading id="maintainer-heading" title="项目维护" />
           <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800 dark:bg-slate-900/85">
             <div className="flex min-w-0 items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white dark:bg-slate-700">
@@ -501,7 +500,6 @@ export default function AboutPage() {
               <div className="min-w-0">
                 <h3 className="text-lg font-extrabold text-slate-950 dark:text-slate-50">Junpgle</h3>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">项目发起者 · 开发者 · 维护者</p>
-                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">非官方项目，与学校无隶属关系</p>
                 {maintainerCommunityContribution && (
                   <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">
                     贡献社区题库 {maintainerCommunityContribution.banks.length} 套 · {formatCount(maintainerCommunityContribution.questionCount)} 题
@@ -521,7 +519,6 @@ export default function AboutPage() {
           <SectionHeading
             id="contributors-heading"
             title="社区题库贡献者"
-            description="每一份题库背后，都有同学的整理、校对与分享。"
           />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {communityContributors.map(contributor => {
@@ -566,7 +563,6 @@ export default function AboutPage() {
           <SectionHeading
             id="upstream-heading"
             title="上游题库来源作者"
-            description="感谢提供原始资料与题库修订的作者，保留来源和署名。"
           />
           <div className="grid gap-3 md:grid-cols-2">
             {upstreamSourceAuthors.map(author => (

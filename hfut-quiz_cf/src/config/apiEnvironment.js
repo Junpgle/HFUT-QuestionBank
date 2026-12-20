@@ -1,5 +1,5 @@
 const PRODUCTION_API = 'https://worker.junpgle.me/api';
-const SAME_ORIGIN_API_HOSTS = new Set(['qbank.junpgle.me', 'cxcy.junpgle.me']);
+const SAME_ORIGIN_API_HOSTS = new Set(['qbank.junpgle.me', 'qbank.junpgle.dev', 'cxcy.junpgle.me']);
 
 export function isPreview(flag, hostname = '') {
   const host = hostname.toLowerCase();

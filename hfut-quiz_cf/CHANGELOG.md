@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.23.0 (2026-12-20)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(quiz): 补全答题键盘快捷键并优化提示卡片样式 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/320
+* feat(ui): 更新产品介绍页近期功能、精简页面副标题并刷新首页语录 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/321
+### 问题修复
+* fix(private-banks): 修复无法核实云端授权时已解锁私有题库不显示的问题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/317
+* fix(ui): 修复云同步暂停提示条与悬浮顶栏重叠的问题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/319
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.22.0...v6.23.0
+
 ## 6.22.0 (2026-12-20)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

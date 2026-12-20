@@ -1,5 +1,6 @@
 import { PageNav } from './components/layout/AppLayout.jsx';
-import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
+import {readPrivateSubjectCache,writePrivateSubjectCache,mergePrivateBankSubjects,reconcilePrivateBankSubjects} from './utils/privateBanks.js';
+import {listPrivateBankOfflineMetadata} from './utils/privateBankOfflineStorage.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {StudyTimeReport} from './components/StudyTimeReport';
 import { useStudyTimeSummary } from './utils/studyTime';
@@ -68,13 +69,6 @@ const safeJsonArray = (v) => {
   }
 };
 const isExtraSubject = (subject) => Boolean(subject?.courseQuizBank || subject?.smartAcademySlug || subject?.microfilmBank || subject?.communityBank);
-const readCachedPrivateSubjectsForReport=userId=>{
-  if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return [];
-  try{
-    const raw=JSON.parse(localStorage.getItem('qbank_private_subjects_v1:'+Number(userId))||'[]');
-    return Array.isArray(raw)?raw.map(normalizePrivateBankMetadata).filter(Boolean):[];
-  }catch{return [];}
-};
 
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
@@ -113,7 +107,7 @@ function Report({active=true,user}) {
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
   const [customSubjects, setCustomSubjects] = useState([]);
-  const [privateSubjects,setPrivateSubjects]=useState(()=>readCachedPrivateSubjectsForReport(currentUser?.id));
+  const [privateSubjects,setPrivateSubjects]=useState(()=>readPrivateSubjectCache(currentUser?.id));
   const [privateReport,setPrivateReport]=useState(null);
   const [privateReportError,setPrivateReportError]=useState('');
   const [privateReportLoading,setPrivateReportLoading]=useState(false);
@@ -122,15 +116,29 @@ function Report({active=true,user}) {
   useEffect(()=>{
     if(!active || !currentUser?.id || Date.now()-privateListChecked.current<60_000)return;
     let live=true;
-    const cached=readCachedPrivateSubjectsForReport(currentUser.id);
+    let resolvedFromServer=false;
+    const userId=Number(currentUser.id);
+    const cached=readPrivateSubjectCache(userId);
     if(cached.length)setPrivateSubjects(cached);
-    api.getPrivateBanks().then(result=>{
+    const offlinePromise=listPrivateBankOfflineMetadata(userId).catch(()=>[]);
+    offlinePromise.then(offlineBanks=>{
+      if(!live||resolvedFromServer||!offlineBanks.length)return;
+      const merged=mergePrivateBankSubjects(cached,offlineBanks);
+      if(merged.length)setPrivateSubjects(previous=>resolvedFromServer?previous:mergePrivateBankSubjects(previous,merged));
+    });
+    api.getPrivateBanks().then(async result=>{
+      const offlineBanks=await offlinePromise;
       if(!live||!Array.isArray(result?.banks))return;
+      resolvedFromServer=true;
       privateListChecked.current=Date.now();
-      const banks=result.banks.map(normalizePrivateBankMetadata).filter(Boolean);
+      const {banks}=reconcilePrivateBankSubjects(result.banks,[...cached,...offlineBanks]);
       setPrivateSubjects(banks);
-      try{localStorage.setItem('qbank_private_subjects_v1:'+Number(currentUser.id),JSON.stringify(banks));}catch{ /* ignore */ }
-    }).catch(()=>{});
+      writePrivateSubjectCache(userId,banks);
+    }).catch(async()=>{
+      const offlineBanks=await offlinePromise;
+      if(!live||resolvedFromServer)return;
+      setPrivateSubjects(mergePrivateBankSubjects(cached,offlineBanks));
+    });
     return ()=>{live=false;};
   },[active,currentUser?.id]);
   const [customBanks, setCustomBanks] = useState({});

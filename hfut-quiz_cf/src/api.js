@@ -456,7 +456,7 @@ export const api = {
   },
   async getPrivateBanks({force=false}={}) {
     const token=getToken()||'guest';
-    return privateBankListCache.get(token,()=>this.request('/private-banks'),{force});
+    return privateBankListCache.get(token,()=>this.request('/private-banks','GET',null,{timeoutMs:6000}),{force});
   },
 
   async redeemPrivateBank(code,expectedBankId) {

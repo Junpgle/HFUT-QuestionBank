@@ -7,8 +7,8 @@ import {loadBankSupplements,completeSupplements,stripSupplementRows} from './uti
 import {parseCommunityBank} from './utils/communityBanks.js';
 import {createPrivateBankWorker} from './utils/privateBankWorkerClient.js';
 import {loadPrivateBankOfflineFirst} from './utils/privateBankOfflineFirst.js';
-import {clearPrivateBankOfflineRecord} from './utils/privateBankOfflineStorage.js';
-import {normalizePrivateBankMetadata} from './utils/privateBanks.js';
+import {clearPrivateBankOfflineRecord,listPrivateBankOfflineMetadata} from './utils/privateBankOfflineStorage.js';
+import {normalizePrivateBankMetadata,readPrivateSubjectCache,writePrivateSubjectCache,mergePrivateBankSubjects,reconcilePrivateBankSubjects} from './utils/privateBanks.js';
 import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} from './utils/privateBankQuestionIdentity.js';
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
@@ -122,18 +122,6 @@ const sanitizePrivateHistoryEntry=item=>{
     return safe;
 };
 
-const privateSubjectCacheKey=userId=>'qbank_private_subjects_v1:'+Number(userId);
-function readPrivateSubjectCache(userId){
-    if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return [];
-    try{
-        const raw=JSON.parse(localStorage.getItem(privateSubjectCacheKey(userId))||'[]');
-        return Array.isArray(raw)?raw.map(normalizePrivateBankMetadata).filter(Boolean):[];
-    }catch{return [];}
-}
-function writePrivateSubjectCache(userId,subjects){
-    if(!Number.isSafeInteger(Number(userId))||Number(userId)<=0)return;
-    try{localStorage.setItem(privateSubjectCacheKey(userId),JSON.stringify(Array.isArray(subjects)?subjects:[]));}catch{ /* ignore */ }
-}
 const privateBankOfflineTime=timestamp=>new Date(Number(timestamp)).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
 const SHARED_XIGAI_PRIVATE_BANK_ID='dafd949c69664a0dbeb4ef50f6413f0b';
@@ -304,45 +292,81 @@ function App({active=true}) {
     const [privateSubjects,setPrivateSubjects] = useState(()=>readPrivateSubjectCache(currentUser?.id));
     const [privateSubjectsOwner,setPrivateSubjectsOwner] = useState(()=>currentUser?.id||null);
     const [privateSubjectsLoaded,setPrivateSubjectsLoaded] = useState(()=>!currentUser?.id||readPrivateSubjectCache(currentUser?.id).length>0);
+    const [privateSubjectsPersistable,setPrivateSubjectsPersistable] = useState(false);
+    const [privateSubjectsRefreshTick,setPrivateSubjectsRefreshTick] = useState(0);
+    const privateSubjectsAuthoritativeRef = useRef(false);
+    const privateSubjectsOwnerRef = useRef(currentUser?.id||null);
+    useEffect(()=>{
+        const refreshPrivateSubjects=()=>{
+            if(api.getCurrentUser()?.id&&!privateSubjectsAuthoritativeRef.current){
+                setPrivateSubjectsRefreshTick(tick=>tick+1);
+            }
+        };
+        window.addEventListener('qbank:cloud-sync-ready',refreshPrivateSubjects);
+        return ()=>window.removeEventListener('qbank:cloud-sync-ready',refreshPrivateSubjects);
+    },[]);
     useEffect(() => {
         let active=true;
+        let resolvedFromServer=false;
         const userId=Number(currentUser?.id)||null;
         const cached=userId?readPrivateSubjectCache(userId):[];
-        setPrivateSubjectsOwner(userId);
-        setPrivateSubjects(cached);
-        setPrivateSubjectsLoaded(!userId||cached.length>0);
+        const isUserChange=String(privateSubjectsOwnerRef.current||'')!==String(userId||'');
+        if(isUserChange){
+            privateSubjectsAuthoritativeRef.current=false;
+            privateSubjectsOwnerRef.current=userId;
+            setPrivateSubjectsOwner(userId);
+            setPrivateSubjectsPersistable(false);
+            setPrivateSubjects(cached);
+            setPrivateSubjectsLoaded(!userId||cached.length>0);
+        }else if(privateSubjectsRefreshTick>0&&cached.length){
+            setPrivateSubjects(previous=>previous.length?mergePrivateBankSubjects(previous,cached):cached);
+        }
         if(!userId){
             setPrivateSubjectsLoaded(true);
             return ()=>{active=false;};
         }
-        api.getPrivateBanks().then(result=>{
+        const offlinePromise=listPrivateBankOfflineMetadata(userId).catch(()=>[]);
+        offlinePromise.then(offlineBanks=>{
+            if(!active||resolvedFromServer||!offlineBanks.length)return;
+            const merged=mergePrivateBankSubjects(cached,offlineBanks);
+            if(merged.length){
+                setPrivateSubjects(previous=>resolvedFromServer?previous:mergePrivateBankSubjects(previous,merged));
+                setPrivateSubjectsLoaded(true);
+                if(merged.length>cached.length)setPrivateSubjectsPersistable(true);
+            }
+        });
+        api.getPrivateBanks({force:privateSubjectsRefreshTick>0}).then(async result=>{
+            const offlineBanks=await offlinePromise;
             if(!active)return;
             if(!Array.isArray(result?.banks))throw new Error('私有题库授权列表响应无效');
-            const banks=result.banks.map(normalizePrivateBankMetadata).filter(Boolean);
-            const latestById=new Map(banks.map(bank=>[bank.bankId,bank]));
-            for(const previous of cached){
-                const latest=latestById.get(previous.bankId);
-                if(!latest||Number(latest.version)!==Number(previous.version)){
-                    clearPrivateBankOfflineRecord(userId,previous.bankId).catch(error=>console.warn('清理已失去授权或版本过期的私有题库离线副本失败',error));
-                }
+            resolvedFromServer=true;
+            privateSubjectsAuthoritativeRef.current=true;
+            const {banks,staleBankIds}=reconcilePrivateBankSubjects(result.banks,[...cached,...offlineBanks]);
+            for(const bankId of staleBankIds){
+                clearPrivateBankOfflineRecord(userId,bankId).catch(error=>console.warn('清理已失去授权或版本过期的私有题库离线副本失败',error));
             }
             setPrivateSubjects(banks);
             setPrivateSubjectsLoaded(true);
-        }).catch(error=>{
-            if(!active)return;
-            setPrivateSubjects(cached);
+            setPrivateSubjectsPersistable(true);
+        }).catch(async error=>{
+            const offlineBanks=await offlinePromise;
+            if(!active||resolvedFromServer)return;
+            const merged=mergePrivateBankSubjects(cached,offlineBanks);
+            setPrivateSubjects(merged);
             setPrivateSubjectsLoaded(true);
+            if(merged.length>cached.length)setPrivateSubjectsPersistable(true);
             console.warn('私有题库授权列表读取失败，使用本机已缓存的题库目录',error.message);
         });
         return ()=>{active=false;};
-    },[currentUser?.id]);
+    },[currentUser?.id,privateSubjectsRefreshTick]);
     useEffect(()=>{
-        if(!currentUser?.id||String(privateSubjectsOwner)!==String(currentUser.id)||!privateSubjectsLoaded)return;
+        if(!currentUser?.id||String(privateSubjectsOwner)!==String(currentUser.id)||!privateSubjectsLoaded||!privateSubjectsPersistable)return;
         writePrivateSubjectCache(currentUser.id,privateSubjects);
-    },[currentUser?.id,privateSubjectsOwner,privateSubjects,privateSubjectsLoaded]);
+    },[currentUser?.id,privateSubjectsOwner,privateSubjects,privateSubjectsLoaded,privateSubjectsPersistable]);
     const addPrivateSubject=raw=>{
         if(raw?.deleted&&raw?.bankId){
             const bankId=String(raw.bankId),subjectId='private-'+bankId,prefix='PRV-'+bankId+'-Q';
+            if(privateSubjects.some(item=>item.bankId===bankId))setPrivateSubjectsPersistable(true);
             setPrivateSubjects(previous=>previous.filter(item=>item.bankId!==bankId));
             if(bankId===SHARED_XIGAI_PRIVATE_BANK_ID){
                 setSharedXigaiProgressMap(null);
@@ -381,6 +405,11 @@ function App({active=true}) {
         }
         const subject=normalizePrivateBankMetadata(raw);
         if(!subject)return;
+        const currentExisting=privateSubjects.find(item=>item.id===subject.id);
+        const currentUnchanged=currentExisting&&
+            ['bankId','name','shortName','category','description','icon','questionCount','version'].every(key=>currentExisting[key]===subject[key])&&
+            JSON.stringify(currentExisting.lectures)===JSON.stringify(subject.lectures);
+        if(!currentUnchanged)setPrivateSubjectsPersistable(true);
         setPrivateSubjects(previous=>{
             const existing=previous.find(item=>item.id===subject.id);
             const unchanged=existing&&

@@ -69,6 +69,14 @@ const safeJsonArray = (v) => {
   }
 };
 const isExtraSubject = (subject) => Boolean(subject?.courseQuizBank || subject?.smartAcademySlug || subject?.microfilmBank || subject?.communityBank);
+const findQuestionInBank = (bank, normalizedQid) => {
+  if (!bank || !normalizedQid) return null;
+  for (const rows of Object.values(bank)) {
+    const q = Array.isArray(rows) ? rows.find((item) => item.id === normalizedQid) : null;
+    if (q) return q;
+  }
+  return null;
+};
 
 const getSubjectBadge = (questionId) => {
   const normId = String(normalizeQuestionId(questionId) || '');
@@ -96,7 +104,8 @@ function Report({active=true,user}) {
   const fromBank = state?.fromBank || (subjectFromSearch ? { id: subjectFromSearch, name: '' } : null);
   const currentUser = user;
   const studyTimeSummary = useStudyTimeSummary(currentUser, active);
-  const immutableBanksLoad = useRef(null);
+  const bankLoadPromisesRef = useRef(new Map());
+  const loadedBanksRef = useRef({});
   const privateListChecked = useRef(0);
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -106,6 +115,8 @@ function Report({active=true,user}) {
 
   const [ready, setReady] = useState(false);
   const [refreshingCloud, setRefreshingCloud] = useState(false);
+  const [loadingBankIds, setLoadingBankIds] = useState(() => new Set());
+  const [bankLoadErrors, setBankLoadErrors] = useState({});
   const [customSubjects, setCustomSubjects] = useState([]);
   const [privateSubjects,setPrivateSubjects]=useState(()=>readPrivateSubjectCache(currentUser?.id));
   const [privateReport,setPrivateReport]=useState(null);
@@ -280,6 +291,129 @@ function Report({active=true,user}) {
     }
   }, [currentUser]);
 
+  const ensureSubjectBankLoaded = useCallback(async (subjectId, { force = false } = {}) => {
+    if (!currentUser || !subjectId || subjectId.startsWith('custom_') || subjectId.startsWith('private-')) {
+      return null;
+    }
+    if (!force && loadedBanksRef.current[subjectId]) {
+      return loadedBanksRef.current[subjectId];
+    }
+    if (!force && bankLoadPromisesRef.current.has(subjectId)) {
+      return bankLoadPromisesRef.current.get(subjectId);
+    }
+
+    const fetchAndParse = async () => {
+      const cacheKey = getBankCacheKey(subjectId);
+      const verKey = getBankCacheVersionKey(subjectId);
+      const [cached, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
+      const cacheFresh = Number(cachedVer) === BANK_CACHE_VERSION;
+
+      let bank = null;
+      if (subjectId === 'innovation') {
+        bank = cacheFresh && isInnovationBank(cached) ? cached : await loadInnovationBank();
+        if (mountedRef.current) setInnovationBank(bank);
+      } else if (subjectId === 'maogai') {
+        if (cacheFresh && cached && Object.keys(cached).length > 0) {
+          bank = cached;
+        } else {
+          const res = await fetch('/maogai_full.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          bank = parseMaogaiJson(await res.json());
+        }
+        if (mountedRef.current) setMaogaiBank(bank);
+      } else if (subjectId === 'hgdmy-maogai') {
+        if (cacheFresh && cached && Object.keys(cached).length > 0) {
+          bank = cached;
+        } else {
+          const res = await fetch('/hgdmy-maogai.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          bank = parseHgdmyMaogaiJson(await res.json());
+        }
+        if (mountedRef.current) setHgdmyMaogaiBank(bank);
+      } else if (subjectId === 'english-culture') {
+        if (cacheFresh && cached && Object.keys(cached).length > 0) {
+          bank = cached;
+        } else {
+          const res = await fetch('/english-culture.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          bank = parseEnglishCultureJson(await res.json());
+        }
+        if (mountedRef.current) setEnglishCultureBank(bank);
+      } else if (subjectId === RELICS_SUBJECT_ID) {
+        if (cacheFresh && cached && Object.keys(cached).length > 0) {
+          bank = cached;
+        } else {
+          const res = await fetch('/cultural-relics.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          bank = parseCulturalRelicsJson(await res.json());
+        }
+        if (mountedRef.current) setCulturalRelicsBank(bank);
+      } else {
+        const extraSub = SUBJECTS.find((s) => s.id === subjectId && isExtraSubject(s));
+        if (!extraSub) return null;
+        if (cacheFresh && cached && Object.values(cached).flat().length) {
+          bank = cached;
+        } else {
+          const res = await fetch('/' + extraSub.file + '?revision=' + BANK_CACHE_VERSION);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.json();
+          bank = (extraSub.communityBank ? parseCommunityBank : extraSub.microfilmBank ? parseMicrofilmBank : extraSub.courseQuizBank ? parseCourseQuizBank : parseSmartAcademyBank)(raw, extraSub);
+        }
+        if (mountedRef.current) setExtraBanks((prev) => ({ ...prev, [subjectId]: bank }));
+      }
+
+      loadedBanksRef.current[subjectId] = bank;
+      await Promise.all([safeSet(cacheKey, bank), safeSet(verKey, BANK_CACHE_VERSION)]);
+      if (mountedRef.current) {
+        setBankLoadErrors((prev) => {
+          if (!prev[subjectId]) return prev;
+          const next = { ...prev };
+          delete next[subjectId];
+          return next;
+        });
+      }
+      return bank;
+    };
+
+    if (mountedRef.current) {
+      setLoadingBankIds((prev) => {
+        if (prev.has(subjectId)) return prev;
+        const next = new Set(prev);
+        next.add(subjectId);
+        return next;
+      });
+      setBankLoadErrors((prev) => {
+        if (!prev[subjectId]) return prev;
+        const next = { ...prev };
+        delete next[subjectId];
+        return next;
+      });
+    }
+
+    const promise = fetchAndParse()
+      .catch((e) => {
+        console.warn('题库加载失败', subjectId, e);
+        bankLoadPromisesRef.current.delete(subjectId);
+        if (mountedRef.current) {
+          setBankLoadErrors((prev) => ({ ...prev, [subjectId]: '题库章节数据加载失败，请检查网络后重试' }));
+        }
+        return null;
+      })
+      .finally(() => {
+        if (mountedRef.current) {
+          setLoadingBankIds((prev) => {
+            if (!prev.has(subjectId)) return prev;
+            const next = new Set(prev);
+            next.delete(subjectId);
+            return next;
+          });
+        }
+      });
+
+    bankLoadPromisesRef.current.set(subjectId, promise);
+    return promise;
+  }, [currentUser]);
+
   useEffect(() => {
     if(!active)return;
     let live=true;
@@ -287,132 +421,7 @@ function Report({active=true,user}) {
       // 1. 登录用户用 1 次 3 合 1 请求拉取（进度 + 我的评论 + 我的解析）
       const cloudPromise = loadReportBundle(false);
 
-      // 2. 加载创新创业题库（统一使用 getBankCacheKey）
-      const loadInnovation = async () => {
-        try {
-          const cacheKey = getBankCacheKey('innovation');
-          const verKey = getBankCacheVersionKey('innovation');
-          const [cached, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          const bank = Number(cachedVer) === BANK_CACHE_VERSION && isInnovationBank(cached)
-            ? cached : await loadInnovationBank();
-          if (mountedRef.current) setInnovationBank(bank);
-          await safeSet(cacheKey, bank);
-          await safeSet(verKey, BANK_CACHE_VERSION);
-        } catch (e) {
-          console.warn('Innovation bank load error', e);
-        }
-      };
-
-      // 3. 加载毛概题库
-      const loadMaogai = async () => {
-        try {
-          const cacheKey = getBankCacheKey('maogai');
-          const verKey = getBankCacheVersionKey('maogai');
-          const [cachedM, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cachedM && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedM).length > 0) {
-            if (mountedRef.current) setMaogaiBank(cachedM);
-          } else {
-            const res = await fetch('/maogai_full.json');
-            if (res.ok) {
-              const rawJson = await res.json();
-              const parsed = parseMaogaiJson(rawJson);
-              if (mountedRef.current) setMaogaiBank(parsed);
-              await safeSet(cacheKey, parsed);
-              await safeSet(verKey, BANK_CACHE_VERSION);
-            }
-          }
-        } catch (e) {
-          console.warn('Maogai bank load error', e);
-        }
-      };
-
-      // 4. 加载马院毛概题库
-      const loadHgdmy = async () => {
-        try {
-          const cacheKey = getBankCacheKey('hgdmy-maogai');
-          const verKey = getBankCacheVersionKey('hgdmy-maogai');
-          const [cachedH, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cachedH && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedH).length > 0) {
-            if (mountedRef.current) setHgdmyMaogaiBank(cachedH);
-          } else {
-            const res = await fetch('/hgdmy-maogai.json');
-            if (res.ok) {
-              const rawJson = await res.json();
-              const parsed = parseHgdmyMaogaiJson(rawJson);
-              if (mountedRef.current) setHgdmyMaogaiBank(parsed);
-              await safeSet(cacheKey, parsed);
-              await safeSet(verKey, BANK_CACHE_VERSION);
-            }
-          }
-        } catch (e) {
-          console.warn('Hgdmy maogai bank load error', e);
-        }
-      };
-
-      // 5. 加载英语国家社会与文化题库
-      const loadEnglishCulture = async () => {
-        try {
-          const cacheKey = getBankCacheKey('english-culture');
-          const verKey = getBankCacheVersionKey('english-culture');
-          const [cachedE, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cachedE && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedE).length > 0) {
-            if (mountedRef.current) setEnglishCultureBank(cachedE);
-          } else {
-            const res = await fetch('/english-culture.json');
-            if (res.ok) {
-              const rawJson = await res.json();
-              const parsed = parseEnglishCultureJson(rawJson);
-              if (mountedRef.current) setEnglishCultureBank(parsed);
-              await safeSet(cacheKey, parsed);
-              await safeSet(verKey, BANK_CACHE_VERSION);
-            }
-          }
-        } catch (e) {
-          console.warn('English culture bank load error', e);
-        }
-      };
-
-      // 加载文物精品与中华文明题库
-      const loadCulturalRelics = async () => {
-        try {
-          const cacheKey = getBankCacheKey(RELICS_SUBJECT_ID);
-          const verKey = getBankCacheVersionKey(RELICS_SUBJECT_ID);
-          const [cachedR, cachedVer] = await Promise.all([safeGet(cacheKey), safeGet(verKey)]);
-          if (cachedR && Number(cachedVer) === BANK_CACHE_VERSION && Object.keys(cachedR).length > 0) {
-            if (mountedRef.current) setCulturalRelicsBank(cachedR);
-          } else {
-            const res = await fetch('/cultural-relics.json');
-            if (res.ok) {
-              const rawJson = await res.json();
-              const parsed = parseCulturalRelicsJson(rawJson);
-              if (mountedRef.current) setCulturalRelicsBank(parsed);
-              await safeSet(cacheKey, parsed);
-              await safeSet(verKey, BANK_CACHE_VERSION);
-            }
-          }
-        } catch (e) {
-          console.warn('Cultural relics bank load error', e);
-        }
-      };
-
-      const loadExtraBanks=async()=>{
-        const banks={};
-        await Promise.all(SUBJECTS.filter(isExtraSubject).map(async subject=>{
-          try{
-            const cacheKey=getBankCacheKey(subject.id),verKey=getBankCacheVersionKey(subject.id);
-            const [cached,version]=await Promise.all([safeGet(cacheKey),safeGet(verKey)]);
-            if(Number(version)===BANK_CACHE_VERSION&&cached&&Object.values(cached).flat().length){banks[subject.id]=cached;return;}
-            const res=await fetch('/'+subject.file+'?revision='+BANK_CACHE_VERSION);
-            if(!res.ok)throw Error('HTTP '+res.status);
-            const raw=await res.json();
-            const bank=(subject.communityBank?parseCommunityBank:subject.microfilmBank?parseMicrofilmBank:subject.courseQuizBank?parseCourseQuizBank:parseSmartAcademyBank)(raw,subject);
-            banks[subject.id]=bank;
-            await safeSet(cacheKey,bank);await safeSet(verKey,BANK_CACHE_VERSION);
-          }catch(e){console.warn('题库加载失败',subject.id,e);}
-        }));
-        if(mountedRef.current)setExtraBanks(banks);
-      };
-      // 6. 加载自定义学科列表与本地自定义题库
+      // 2. 加载自定义学科列表与本地自定义题库
       const loadCustom = async () => {
         try {
           const cSubs = await safeGet('custom_subjects_list', []);
@@ -435,7 +444,7 @@ function Report({active=true,user}) {
         }
       };
 
-      // 7. 加载本地进度
+      // 3. 加载本地进度
       const loadLocalProgress = async () => {
         try {
           const [localHist, localBrushed, localMastered] = await Promise.all([
@@ -453,11 +462,7 @@ function Report({active=true,user}) {
         }
       };
 
-      // 内置题库在本次会话中只初始化一次；每次返回仅静默更新可变学习记录。
-      if(currentUser && !immutableBanksLoad.current){
-        immutableBanksLoad.current=Promise.all([loadInnovation(),loadMaogai(),loadHgdmy(),loadEnglishCulture(),loadCulturalRelics(),loadExtraBanks()]);
-      }
-      await Promise.all([cloudPromise, immutableBanksLoad.current, loadCustom(), loadLocalProgress()]);
+      await Promise.all([cloudPromise, loadCustom(), loadLocalProgress()]);
       if(live)setReady(true);
     };
     init();
@@ -519,6 +524,12 @@ function Report({active=true,user}) {
       setSelectedDate(null);
     }
   }, [active, ready, subjectsWithData, selectedSubject]);
+
+  useEffect(() => {
+    if (!active || !ready || !currentUser || !selectedSubject) return;
+    if (!subjectsWithData.some((subject) => subject.id === selectedSubject)) return;
+    ensureSubjectBankLoaded(selectedSubject);
+  }, [active, ready, currentUser, selectedSubject, subjectsWithData, ensureSubjectBankLoaded]);
 
   const matchesSubject = (questionId) => {
     const qid = String(questionId || '');
@@ -729,7 +740,14 @@ function Report({active=true,user}) {
       const request=privateRequest.current;
       try{q=await privateWorker.current.getQuestion(normalized);}catch(error){if(request===privateRequest.current)alert(error.message);return;}
       if(request!==privateRequest.current)return;
-    }else q=getQuestionDetails(normalized);
+    }else{
+      q=getQuestionDetails(normalized);
+      if(!q&&currentUser){
+        const targetSubjectId=getQuestionSubjectId(normalized);
+        const loadedBank=await ensureSubjectBankLoaded(targetSubjectId);
+        if(loadedBank)q=findQuestionInBank(loadedBank,normalized);
+      }
+    }
     if (!q) {
       alert('题库中未找到该题（当前可能尚未加载完整）');
       return;
@@ -1072,6 +1090,17 @@ function Report({active=true,user}) {
                 <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
                   <span>{privateReportError}</span>
                   <button type="button" onClick={loadPrivateReport} className="font-semibold underline">重试</button>
+                </div>
+              )}
+              {!selectedSubject?.startsWith('private-') && loadingBankIds.has(selectedSubject) && (
+                <p className="mb-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <RefreshCw size={14} className="animate-spin" aria-hidden="true" /> 正在加载当前学科章节题库…
+                </p>
+              )}
+              {!selectedSubject?.startsWith('private-') && bankLoadErrors[selectedSubject] && (
+                <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                  <span>{bankLoadErrors[selectedSubject]}</span>
+                  <button type="button" onClick={() => ensureSubjectBankLoaded(selectedSubject, { force: true })} className="font-semibold underline">重试</button>
                 </div>
               )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

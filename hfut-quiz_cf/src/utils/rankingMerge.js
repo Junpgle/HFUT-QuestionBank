@@ -6,6 +6,22 @@ export function publicRankingRows(rows,subjectId,limit){
 
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
 
+function mergeOptionStats(target, source, letterMap = null) {
+  if (!source || typeof source !== 'object') return;
+  for (const [rawKey, rawValue] of Object.entries(source)) {
+    if (typeof rawKey !== 'string' || !/^[A-Z]{1,26}$/.test(rawKey)) continue;
+    const val = count(rawValue);
+    if (val <= 0) continue;
+    const letters = new Set(rawKey);
+    for (const ch of letters) {
+      const dest = letterMap ? letterMap[ch] : ch;
+      if (typeof dest === 'string' && /^[A-Z]$/.test(dest)) {
+        target[dest] = (target[dest] || 0) + val;
+      }
+    }
+  }
+}
+
 /**
  * Merge private-bank attempts with a compatible public-bank ranking.
  * Only one-to-one matches with unchanged answers are accepted. The returned
@@ -32,25 +48,35 @@ export function mergePrivateAndSharedRanking({
     if (previous) {
       previous.errorCount = count(previous.errorCount) + count(row.errorCount);
       previous.totalAttempts = count(previous.totalAttempts) + count(row.totalAttempts);
+      mergeOptionStats(previous.optionStats, row.optionStats);
     } else {
+      const optionStats = {};
+      mergeOptionStats(optionStats, row.optionStats);
       sharedBySourceId.set(row.questionId, {
         ...row,
         errorCount: count(row.errorCount),
-        totalAttempts: count(row.totalAttempts)
+        totalAttempts: count(row.totalAttempts),
+        optionStats
       });
     }
   }
 
-  const put = (questionId, reference, row, extraErrorCount = 0, extraAttempts = 0) => {
+  const put = (questionId, reference, row, extraErrorCount = 0, extraAttempts = 0, extraOptionStats = null, optionLetterMap = null) => {
     const errorCount = count(row?.errorCount) + count(extraErrorCount);
     const totalAttempts = count(row?.totalAttempts) + count(extraAttempts);
+    const optionStats = {};
+    mergeOptionStats(optionStats, row?.optionStats);
+    if (extraOptionStats && optionLetterMap) {
+      mergeOptionStats(optionStats, extraOptionStats, optionLetterMap);
+    }
     combined.set(questionId, {
       questionId,
       ...(row?.questionTitle ? { questionTitle: row.questionTitle } : {}),
       category: reference?.category || row?.category || '习概',
       errorCount,
       totalAttempts,
-      errorRate: totalAttempts > 0 ? Math.round(errorCount / totalAttempts * 100) : 0
+      errorRate: totalAttempts > 0 ? Math.round(errorCount / totalAttempts * 100) : 0,
+      ...(Object.keys(optionStats).length > 0 ? { optionStats } : {})
     });
   };
 
@@ -77,7 +103,11 @@ export function mergePrivateAndSharedRanking({
       !match.previousId ||
       !references.has(match.previousId)
     ) continue;
-    candidates.push({ sourceId: sourceQuestion.id, privateId: match.previousId });
+    candidates.push({
+      sourceId: sourceQuestion.id,
+      privateId: match.previousId,
+      optionLetterMap: match.optionLetterMap && typeof match.optionLetterMap === 'object' ? match.optionLetterMap : null
+    });
     sourceCounts.set(sourceQuestion.id, (sourceCounts.get(sourceQuestion.id) || 0) + 1);
     privateCounts.set(match.previousId, (privateCounts.get(match.previousId) || 0) + 1);
   }
@@ -93,7 +123,9 @@ export function mergePrivateAndSharedRanking({
       reference,
       current,
       sharedRow.errorCount,
-      sharedRow.totalAttempts
+      sharedRow.totalAttempts,
+      sharedRow.optionStats,
+      candidate.optionLetterMap
     );
     const merged = combined.get(candidate.privateId);
     if (!merged.questionTitle && sharedRow.questionTitle) merged.questionTitle = sharedRow.questionTitle;

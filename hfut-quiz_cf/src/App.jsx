@@ -1154,7 +1154,7 @@ function App({active=true}) {
         statsWriteRef.current=p;
         return p;
     };
-    // 私有题库统计单独排队：仅保存题库/题目编号、正确性和随机尝试 ID，不保存题干、选项或作答内容。
+    // 私有题库统计单独排队：仅保存题库/题目编号、正确性、答错时的选项字母及随机尝试 ID，不保存题干、选项正文或自由文本作答。
     const privateStatsBuffer=useRef([]);
     const privateStatsWriteRef=useRef(Promise.resolve());
     const privateStatsKey=uid=>'app_private_attempt_outbox_v1:'+uid;
@@ -1169,7 +1169,8 @@ function App({active=true}) {
                     !/^[1-9][0-9]*$/.test(item.questionId.slice(('PRV-'+item.bankId+'-Q').length))||
                     !Number.isSafeInteger(Number(item.version))||Number(item.version)<1||
                     typeof item.isCorrect!=='boolean'||typeof item.statsEpoch!=='string')return null;
-                return {bankId:item.bankId,version:Number(item.version),attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch};
+                const answerKey=!item.isCorrect&&typeof item.answerKey==='string'&&/^[A-Z]{1,26}$/.test(item.answerKey)?[...new Set(item.answerKey)].sort().join(''):null;
+                return {bankId:item.bankId,version:Number(item.version),attemptId:item.attemptId,questionId:item.questionId,isCorrect:item.isCorrect,statsEpoch:item.statsEpoch,...(answerKey?{answerKey}:{})};
             };
             const merged=[...new Map([...old,...add].map(normalize).filter(x=>x&&!removed.has(x.attemptId)).map(x=>[x.attemptId,x])).values()];
             await localforage.setItem(privateStatsKey(uid),merged);
@@ -1360,7 +1361,7 @@ function App({active=true}) {
                 if(String(api.getCurrentUser()?.id)!==String(uid))return;
                 const batch=items.slice(offset,offset+100);
                 try{
-                    const payload=batch.map(({version,attemptId,questionId,isCorrect,statsEpoch})=>({version,attemptId,questionId,isCorrect,statsEpoch}));
+                    const payload=batch.map(({version,attemptId,questionId,isCorrect,statsEpoch,answerKey})=>({version,attemptId,questionId,isCorrect,statsEpoch,...(!isCorrect&&typeof answerKey==='string'&&/^[A-Z]{1,26}$/.test(answerKey)?{answerKey}:{})}));
                     const response=await api.submitPrivateBankStats(bankId,payload,keepalive?{keepalive:true}:{});
                     if(!response?.success||!Array.isArray(response.statsAck))throw Error('私有题库统计未获服务器确认');
                     const ack=response.statsAck.filter(id=>batch.some(item=>item.attemptId===id));
@@ -3540,7 +3541,8 @@ function App({active=true}) {
             if(privateStatsBuffer.current.some(item=>item.attemptId===attemptId))return;
             const bankVersion=Number(activePrivateBankSummary?.version);
             if(!Number.isSafeInteger(bankVersion)||bankVersion<1)return;
-            const attempt={bankId,version:bankVersion,attemptId,questionId,isCorrect:!!isCorrect,statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch};
+            const answerKey=!isCorrect&&typeof userAnswer==='string'&&/^[A-Z]{1,26}$/.test(userAnswer)?[...new Set(userAnswer)].sort().join(''):null;
+            const attempt={bankId,version:bankVersion,attemptId,questionId,isCorrect:!!isCorrect,statsEpoch:api.getCurrentUser()?.privacy?.statsEpoch,...(answerKey?{answerKey}:{})};
             privateStatsBuffer.current.push(attempt);
             try{
                 const saved=await writePrivateStats(uid,[attempt]);

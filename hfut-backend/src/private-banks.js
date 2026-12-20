@@ -48,6 +48,8 @@ const sendPublic=(c,body,status=200)=>{
   c.header('Vary','Origin');
   return c.json(body,status);
 };
+const normalizePrivateAnswerKey=(value,isCorrect)=>!isCorrect&&typeof value==='string'&&/^[A-Z]{1,26}$/.test(value)?[...new Set(value)].sort().join(''):null;
+
 const parseJson=(raw,fallback)=>{try{return JSON.parse(raw||'');}catch{return fallback;}};
 const asBytes=value=>{
   // D1's Worker binding returns BLOB columns as arrays of byte values.
@@ -990,13 +992,16 @@ export function registerPrivateBankRoutes(app){
         const qNum=Number(numPart);
         if(Number.isSafeInteger(Number(bank.question_count))&&Number(bank.question_count)>0&&qNum>Number(bank.question_count))continue;
         ack.push(item.attemptId);
-        if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version))rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0]);
+        if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version)){
+          const answerKey=normalizePrivateAnswerKey(item.answerKey,item.isCorrect);
+          rows.push([bankId,item.attemptId,item.questionId,userHash,item.isCorrect?1:0,answerKey]);
+        }
       }
       const statements=[];
       for(let i=0;i<rows.length;i+=15){
         const chunk=rows.slice(i,i+15);
         statements.push(db.prepare(
-          'INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(',')+
+          'INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct,answer_key) VALUES '+chunk.map(()=>'(?,?,?,?,?,?)').join(',')+
           ' ON CONFLICT(bank_id,attempt_id) DO NOTHING'
         ).bind(...chunk.flat()));
       }
@@ -1025,13 +1030,33 @@ export function registerPrivateBankRoutes(app){
         'HAVING SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)>0 '+
         'ORDER BY SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END) DESC,(1.0*SUM(CASE WHEN is_correct=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0)) DESC,COUNT(*) DESC LIMIT ?'
       ).bind(bankId,limit).all();
-      return send(c,{success:true,ranking:(result.results||[]).map((item,index)=>({
+      const rows=result.results||[];
+      const optionStatsByQuestion=new Map();
+      const questionIds=rows.map(item=>item.question_id).filter(Boolean);
+      for(let i=0;i<questionIds.length;i+=80){
+        const chunk=questionIds.slice(i,i+80);
+        const statResult=await db.prepare(
+          'SELECT question_id,answer_key,COUNT(*) AS cnt FROM PrivateBankAttemptReceipts '+
+          'WHERE bank_id=? AND is_correct=0 AND answer_key IS NOT NULL AND answer_key<>\'\' '+
+          'AND question_id IN ('+chunk.map(()=>'?').join(',')+') GROUP BY question_id,answer_key'
+        ).bind(bankId,...chunk).all();
+        for(const statRow of (statResult.results||[])){
+          const key=statRow.answer_key;
+          const cnt=Number(statRow.cnt)||0;
+          if(typeof key!=='string'||!/^[A-Z]{1,26}$/.test(key)||cnt<=0)continue;
+          let map=optionStatsByQuestion.get(statRow.question_id);
+          if(!map){map={};optionStatsByQuestion.set(statRow.question_id,map);}
+          for(const ch of new Set(key))map[ch]=(map[ch]||0)+cnt;
+        }
+      }
+      return send(c,{success:true,ranking:rows.map((item,index)=>({
         rank:index+1,
         questionId:item.question_id,
         errorCount:Number(item.error_count)||0,
         totalAttempts:Number(item.total_attempts)||0,
         errorRate:item.total_attempts>0?Math.round((item.error_count/item.total_attempts)*100):0,
-        userCount:Number(item.user_count)||0
+        userCount:Number(item.user_count)||0,
+        optionStats:optionStatsByQuestion.get(item.question_id)||{}
       }))});
     }catch(error){
       console.error('[private bank ranking]',error?.message||error);

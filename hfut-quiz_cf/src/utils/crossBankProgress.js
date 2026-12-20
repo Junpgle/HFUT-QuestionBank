@@ -200,18 +200,40 @@ export function matchSharedQuestions(privateQuestions,publicQuestions){
     if(answers.some(x=>!x))return null;
     return JSON.stringify([q.type,stem,options.sort(),answers.sort()]);
   }
+  const buildOptionLetterMap=(publicQ,privateQ)=>{
+    if(!publicQ||!privateQ||publicQ.type==='fill'||privateQ.type==='fill')return null;
+    const pubOpts=Array.isArray(publicQ.options)?publicQ.options:[];
+    const prvOpts=Array.isArray(privateQ.options)?privateQ.options:[];
+    if(!pubOpts.length||pubOpts.length!==prvOpts.length||pubOpts.length>26)return null;
+    const prvIndexByText=new Map();
+    for(let i=0;i<prvOpts.length;i++){
+      const text=clean(prvOpts[i]);
+      if(!text)return null;
+      prvIndexByText.set(text,prvIndexByText.has(text)?-1:i);
+    }
+    const map={};
+    for(let i=0;i<pubOpts.length;i++){
+      const text=clean(pubOpts[i]);
+      const targetIndex=prvIndexByText.get(text);
+      if(!text||targetIndex===undefined||targetIndex<0)return null;
+      map[String.fromCharCode(65+i)]=String.fromCharCode(65+targetIndex);
+    }
+    return map;
+  };
   const unique=questions=>{
     const map=new Map();
     for(const q of questions){
       const k=key(q);
-      if(k)map.set(k,map.has(k)?null:q.id);
+      if(k)map.set(k,map.has(k)?null:q);
     }
     return map;
   };
   const paid=unique(privateQuestions),free=unique(publicQuestions);
   return publicQuestions.map(q=>{
-    const k=key(q),previousId=free.get(k)&&paid.get(k);
-    return previousId?{previousId,status:'matched',answerChanged:false}:{previousId:null,status:'unmatched'};
+    const k=key(q),freeMatch=free.get(k),previous=freeMatch&&paid.get(k);
+    if(!previous)return {previousId:null,status:'unmatched'};
+    const optionLetterMap=buildOptionLetterMap(q,previous);
+    return {previousId:previous.id,status:'matched',answerChanged:false,...(optionLetterMap?{optionLetterMap}:{})};
   });
 }
 

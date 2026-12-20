@@ -166,6 +166,7 @@ test('跨库忽略占位空格和选项顺序，双向展示历史，付费空�
   const free={id:pair.publicId,type:'single',question:'选择（）。',options:['甲','乙'],rawAnswer:[0]};
   const paid={id:pair.privateId,type:'single',question:'选择( )',options:['乙','甲'],rawAnswer:[1]};
   const matches=matchSharedQuestions([paid],[free]);
+  assert.deepEqual(matches[0].optionLetterMap,{A:'B',B:'A'});
   const pairs=buildMatchedQuestionProgressPairs({sourceQuestions:[free],privateQuestions:[paid],bankId:'bank',matches});
   assert.deepEqual(pairs,[pair]);
   for(const [from,to] of [[free,paid],[paid,free]]){
@@ -188,6 +189,7 @@ test('引号与填空备选分隔符按格式处理，保留空位顺序、全�
   const paid={...free,id:pair.privateId,question:'主题是( )',options:['乙；甲']};
   const matched=(a,b)=>matchSharedQuestions([b],[a])[0].status==='matched';
   assert.ok(matched(free,paid));
+  assert.equal(matchSharedQuestions([paid],[free])[0].optionLetterMap,undefined);
   assert.ok(!matched(free,{...paid,options:['甲']}));
   assert.ok(!matched({...free,question:'（）和（）',options:['甲；乙']},{...paid,question:'（）和（）'}));
   assert.ok(!matched({...free,type:'single',options:['甲','乙']},{...paid,type:'single',options:['甲','丙']}));

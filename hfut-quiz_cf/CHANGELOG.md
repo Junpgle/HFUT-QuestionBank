@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.25.0 (2026-12-20)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ranking): 支持私有题库易错项统计与共享选项映射 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/324
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.24.0...v6.25.0
+
 ## 6.24.0 (2026-12-20)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

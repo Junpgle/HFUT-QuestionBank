@@ -597,6 +597,9 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 }
 [data-qbank-closing="true"] { pointer-events: none; }
 html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-panel { animation: none; }
+[data-qbank-swap-instant="true"] .qbank-modal-backdrop,
+[data-qbank-swap-instant="true"] .qbank-modal-panel,
+[data-qbank-swap-instant="true"] .qbank-native-dialog::backdrop { animation: none !important; }
 
 /* 横屏切换时隐藏超出练习视口的横向过渡，不改变纵向滚动。 */
 [data-wide-study] { overflow-x: clip; }
@@ -611,7 +614,6 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 /* 原生对话框关闭时背景与面板同步淡出，不额外叠加透明度。 */
 .qbank-native-dialog::backdrop,.qbank-completion-dialog::backdrop { transition: background-color 180ms ease-in; }
 .qbank-native-dialog[data-qbank-closing="true"]::backdrop,.qbank-completion-dialog[data-qbank-closing="true"]::backdrop { background-color: transparent; animation: none; }
-.qbank-native-dialog[data-qbank-instant="true"]::backdrop { animation: none; }
 
 
 /* 首屏与题库加载：无可测量子进度时使用横向流动条，避免伪造百分比。 */

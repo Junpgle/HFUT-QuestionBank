@@ -10,7 +10,8 @@ import { cn } from './components/ui/styles.js';
 import {Suspense,useEffect,useMemo,useState} from 'react';
 import {flushSync} from 'react-dom';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
-import {createModalLoader} from './components/usePreloadedLazy.js';
+import {createModalLoader,useModalModule} from './components/usePreloadedLazy.js';
+import {LazyModalLoading} from './components/LazyModalLoading.jsx';
 import {useSharedModalTransition} from './utils/studyMotion.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { isMyBank } from './utils/myBanks.js';
@@ -22,27 +23,10 @@ import { CURRENT_APP_VERSION } from './config/quizConfig';
 import { useStudyTimeSummary } from './utils/studyTime';
 import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 
-// 三个弹窗按需加载：空闲时预取，点击时若还没就绪先等加载完，再开始打开过渡。
+// 三个弹窗按需加载：点击时立即打开加载态并同步拉取代码，过渡完成后切换至正式弹窗。
 const uploadModal = createModalLoader(() => import('./CustomUploadModal.jsx'));
 const aiModal = createModalLoader(() => import('./AIQuestionModal.jsx'));
 const apiSettingsModal = createModalLoader(() => import('./ApiSettingsModal.jsx'));
-function useModalModule(show, loader) {
-    const [mod, setMod] = useState(() => loader.getModule());
-    useEffect(() => {
-        if (!show || mod) return undefined;
-        let cancelled = false;
-        loader.load().then(
-            loaded => { if (!cancelled && loaded) setMod(loaded); },
-            error => {
-                if (cancelled) return;
-                console.error('弹窗代码加载失败', error);
-                window.alert('页面资源加载失败，请检查网络后重试。');
-            }
-        );
-        return () => { cancelled = true; };
-    }, [show, mod, loader]);
-    return [mod, setMod];
-}
 export const SubjectSelector = ({ 
     allSubjects, 
     showUploadModal, 
@@ -112,13 +96,22 @@ export const SubjectSelector = ({
     const openModalFrom = (buttonEl, setter, preload, setModule) => sharedModalTransition.open(
         buttonEl,
         () => setter(true),
-        preload ? { preload, setModule } : undefined,
+        preload ? { preload, setModule, immediate: true } : undefined,
     );
     const closeModalTo = (callback) => sharedModalTransition.close(callback);
     // 用户打开时才加载导入、AI 出题和设置代码，沿用原有弹窗过渡。
-    const [uploadModalModule, setUploadModalModule] = useModalModule(showUploadModal || fromExtensionImport, uploadModal);
-    const [aiModalModule, setAiModalModule] = useModalModule(showAiModal, aiModal);
-    const [apiSettingsModalModule, setApiSettingsModalModule] = useModalModule(showApiSettingsModal, apiSettingsModal);
+    const [uploadModalModule, setUploadModalModule, uploadModalLoader] = useModalModule(showUploadModal || fromExtensionImport, uploadModal, {
+        silentError: true,
+        waitForTransition: sharedModalTransition.waitForTransition,
+    });
+    const [aiModalModule, setAiModalModule, aiModalLoader] = useModalModule(showAiModal, aiModal, {
+        silentError: true,
+        waitForTransition: sharedModalTransition.waitForTransition,
+    });
+    const [apiSettingsModalModule, setApiSettingsModalModule, apiSettingsModalLoader] = useModalModule(showApiSettingsModal, apiSettingsModal, {
+        silentError: true,
+        waitForTransition: sharedModalTransition.waitForTransition,
+    });
     const CustomUploadModal = uploadModalModule?.default;
     const AIQuestionModal = aiModalModule?.default;
     const ApiSettingsModal = apiSettingsModalModule?.default;
@@ -575,59 +568,89 @@ export const SubjectSelector = ({
                     </div>
                 </div>
             )}
-            {(showUploadModal || fromExtensionImport) && CustomUploadModal && (
-                <Suspense fallback={null}>
-                    <CustomUploadModal
-                        key={fromExtensionImport?'extension-custom':'manual-custom'}
-                        show={showUploadModal || fromExtensionImport}
-                        fromExtension={fromExtensionImport}
-                        existingCategories={categories}
-                        onClose={() => fromExtensionImport ? closeExtensionImport() : closeModalTo(() => setShowUploadModal(false))}
-                        onUploadComplete={async (newSubject, bankData) => {
-                            const updated = [...customSubjects, newSubject];
-                            await safeSet(getBankCacheKey(newSubject.id), bankData);
-                            await safeSet('custom_subjects_list', updated);
-                            setCustomSubjects(updated);
-                            if(fromExtensionImport) {
-                                closeExtensionImport();
-                                setSelectedSubject(newSubject.id);
-                                return;
-                            }
-                            runLocalTransition(() => {
-                                setShowUploadModal(false);
-                                setSelectedSubject(newSubject.id);
-                            });
-                        }}
-                    />
-                </Suspense>
-            )}
-            {showAiModal && AIQuestionModal && (
-                <Suspense fallback={null}>
-                    <AIQuestionModal
-                        show={showAiModal}
-                        existingCategories={categories}
-                        onClose={() => closeModalTo(() => setShowAiModal(false))}
-                        onUploadComplete={async (newSubject, bankData) => {
-                            const updated = [...customSubjects, newSubject];
-                            await safeSet(getBankCacheKey(newSubject.id), bankData);
-                            await safeSet('custom_subjects_list', updated);
-                            setCustomSubjects(updated);
-                            runLocalTransition(() => {
-                                setShowAiModal(false);
-                                setSelectedSubject(newSubject.id);
-                            });
-                        }}
-                    />
-                </Suspense>
-            )}
-            {showApiSettingsModal && ApiSettingsModal && (
-                <Suspense fallback={null}>
-                    <ApiSettingsModal
-                        show={showApiSettingsModal}
-                        onClose={() => closeModalTo(() => setShowApiSettingsModal(false))}
-                    />
-                </Suspense>
-            )}
+            {(showUploadModal || fromExtensionImport) && (CustomUploadModal ? (
+                <div className="contents" data-qbank-swap-instant={uploadModalLoader.fromLoading ? 'true' : undefined}>
+                    <Suspense fallback={null}>
+                        <CustomUploadModal
+                            key={fromExtensionImport?'extension-custom':'manual-custom'}
+                            show={showUploadModal || fromExtensionImport}
+                            fromExtension={fromExtensionImport}
+                            existingCategories={categories}
+                            onClose={() => fromExtensionImport ? closeExtensionImport() : closeModalTo(() => setShowUploadModal(false))}
+                            onUploadComplete={async (newSubject, bankData) => {
+                                const updated = [...customSubjects, newSubject];
+                                await safeSet(getBankCacheKey(newSubject.id), bankData);
+                                await safeSet('custom_subjects_list', updated);
+                                setCustomSubjects(updated);
+                                if(fromExtensionImport) {
+                                    closeExtensionImport();
+                                    setSelectedSubject(newSubject.id);
+                                    return;
+                                }
+                                runLocalTransition(() => {
+                                    setShowUploadModal(false);
+                                    setSelectedSubject(newSubject.id);
+                                });
+                            }}
+                        />
+                    </Suspense>
+                </div>
+            ) : (
+                <LazyModalLoading
+                    title="导入自定义题库"
+                    size="4xl"
+                    error={uploadModalLoader.error}
+                    onRetry={uploadModalLoader.retry}
+                    onClose={() => (fromExtensionImport ? closeExtensionImport() : closeModalTo(() => setShowUploadModal(false)))}
+                />
+            ))}
+            {showAiModal && (AIQuestionModal ? (
+                <div className="contents" data-qbank-swap-instant={aiModalLoader.fromLoading ? 'true' : undefined}>
+                    <Suspense fallback={null}>
+                        <AIQuestionModal
+                            show={showAiModal}
+                            existingCategories={categories}
+                            onClose={() => closeModalTo(() => setShowAiModal(false))}
+                            onUploadComplete={async (newSubject, bankData) => {
+                                const updated = [...customSubjects, newSubject];
+                                await safeSet(getBankCacheKey(newSubject.id), bankData);
+                                await safeSet('custom_subjects_list', updated);
+                                setCustomSubjects(updated);
+                                runLocalTransition(() => {
+                                    setShowAiModal(false);
+                                    setSelectedSubject(newSubject.id);
+                                });
+                            }}
+                        />
+                    </Suspense>
+                </div>
+            ) : (
+                <LazyModalLoading
+                    title="AI 智能出题"
+                    size="4xl"
+                    error={aiModalLoader.error}
+                    onRetry={aiModalLoader.retry}
+                    onClose={() => closeModalTo(() => setShowAiModal(false))}
+                />
+            ))}
+            {showApiSettingsModal && (ApiSettingsModal ? (
+                <div className="contents" data-qbank-swap-instant={apiSettingsModalLoader.fromLoading ? 'true' : undefined}>
+                    <Suspense fallback={null}>
+                        <ApiSettingsModal
+                            show={showApiSettingsModal}
+                            onClose={() => closeModalTo(() => setShowApiSettingsModal(false))}
+                        />
+                    </Suspense>
+                </div>
+            ) : (
+                <LazyModalLoading
+                    title="API 设置"
+                    size="lg"
+                    error={apiSettingsModalLoader.error}
+                    onRetry={apiSettingsModalLoader.retry}
+                    onClose={() => closeModalTo(() => setShowApiSettingsModal(false))}
+                />
+            ))}
             <EditSubjectModal
                 key={editingSubject?.id || 'none'}
                 show={editingSubject !== null}

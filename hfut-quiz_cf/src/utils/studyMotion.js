@@ -306,29 +306,36 @@ export function useSharedModalTransition({name='modal',dialog=false,panelSelecto
   const triggerRef=useRef(null);
   const seqRef=useRef(0);
   const prevTriggerNameRef=useRef('');
+  const activeTransitionRef=useRef(null);
   const rootClassesRef=useRef(dialog?['local-transition','qbank-dialog-transition']:['local-transition']);
   useEffect(()=>{
     rootClassesRef.current=dialog?['local-transition','qbank-dialog-transition']:['local-transition'];
   },[dialog]);
 
-  const open=useCallback(async (triggerOrEvent,applyOpen,{preload,setModule}={})=>{
+  const waitForTransition=useCallback(()=>activeTransitionRef.current||Promise.resolve(),[]);
+
+  const open=useCallback(async (triggerOrEvent,applyOpen,{preload,setModule,immediate=false}={})=>{
     const buttonEl=triggerOrEvent?.currentTarget||triggerOrEvent||null;
     let loadedMod=preload?.getModule?.()||null;
     if(preload&&!loadedMod){
-      if(buttonEl?.setAttribute)buttonEl.setAttribute('aria-busy','true');
-      try{
-        loadedMod=await preload.load();
-      }catch(error){
-        console.error('弹窗代码加载失败',error);
-        window.alert?.('页面资源加载失败，请检查网络后重试。');
-        return;
-      }finally{
-        if(buttonEl?.removeAttribute)buttonEl.removeAttribute('aria-busy');
-      }
-      if(buttonEl&&!document.contains(buttonEl)){
-        if(setModule&&loadedMod)setModule(loadedMod);
-        applyOpen?.();
-        return;
+      if(immediate){
+        preload.load().catch(()=>{});
+      }else{
+        if(buttonEl?.setAttribute)buttonEl.setAttribute('aria-busy','true');
+        try{
+          loadedMod=await preload.load();
+        }catch(error){
+          console.error('弹窗代码加载失败',error);
+          window.alert?.('页面资源加载失败，请检查网络后重试。');
+          return;
+        }finally{
+          if(buttonEl?.removeAttribute)buttonEl.removeAttribute('aria-busy');
+        }
+        if(buttonEl&&!document.contains(buttonEl)){
+          if(setModule&&loadedMod)setModule(loadedMod);
+          applyOpen?.();
+          return;
+        }
       }
     }
     const commitOpen=()=>{
@@ -380,7 +387,9 @@ export function useSharedModalTransition({name='modal',dialog=false,panelSelecto
       return;
     }
     transition.ready?.catch(()=>{});
-    transition.finished?.catch(()=>{}).finally(()=>{
+    const finished=transition.finished?.catch(()=>{});
+    activeTransitionRef.current=finished||null;
+    finished?.finally(()=>{
       buttonEl.style.viewTransitionName=previousName;
       setActiveVtFlag(buttonEl,false);
       if(panelEl){
@@ -393,11 +402,15 @@ export function useSharedModalTransition({name='modal',dialog=false,panelSelecto
           setActiveVtFlag(currentPanel,false);
         }
       }
-      if(seq===seqRef.current)setRootClasses(classes,false);
+      if(seq===seqRef.current){
+        activeTransitionRef.current=null;
+        setRootClasses(classes,false);
+      }
     });
   },[name,panelSelector]);
 
   const close=useCallback((applyClose)=>{
+    activeTransitionRef.current=null;
     const buttonEl=triggerRef.current;
     const previousName=prevTriggerNameRef.current||'';
     const canTransition=typeof document!=='undefined'&&typeof document.startViewTransition==='function'&&motionAllowed();
@@ -461,5 +474,5 @@ export function useSharedModalTransition({name='modal',dialog=false,panelSelecto
     });
   },[name,panelSelector]);
 
-  return {open,close,triggerRef};
+  return {open,close,triggerRef,waitForTransition};
 }

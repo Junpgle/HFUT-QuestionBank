@@ -16,6 +16,8 @@ import { BackToTop } from './BackToTop.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
 import { DonationContext } from '../DonationContext.js';
 import { FeedbackContext } from '../FeedbackContext.js';
+import { FeedbackDialogShell, FeedbackLoadingBody } from '../FeedbackLoadingDialog.jsx';
+import { LazyModalLoading } from '../LazyModalLoading.jsx';
 import { createPageChromeStore, PageChromeContext, usePageChrome } from './pageChromeContext.js';
 
 const donationModalLoader = createModalLoader(() => import('../DonationModal.jsx').then(m => ({ default: m.DonationModal })));
@@ -178,35 +180,51 @@ function useRouteScroll() {
 export function AppLayout({ StudyComponent, ReportComponent }) {
   const [store] = useState(createPageChromeStore);
   const [donationOpen, setDonationOpen] = useState(false);
-  const [donationModule, setDonationModule] = useModalModule(donationOpen, donationModalLoader);
-  const DonationModal = donationModule?.default;
   const donationTransition = useSharedModalTransition();
+  const [donationModule, setDonationModule, donationLoader] = useModalModule(donationOpen, donationModalLoader, {
+    silentError: true,
+    waitForTransition: donationTransition.waitForTransition,
+  });
+  const DonationModal = donationModule?.default;
   const openDonation = useCallback(eventOrEl => {
     const triggerEl = eventOrEl?.currentTarget || (eventOrEl instanceof HTMLElement ? eventOrEl : null);
     donationTransition.open(
       triggerEl,
       () => setDonationOpen(true),
-      { preload: donationModalLoader, setModule: setDonationModule },
+      { preload: donationModalLoader, setModule: setDonationModule, immediate: true },
     );
   }, [donationTransition, setDonationModule]);
   const closeDonation = useCallback(() => {
     donationTransition.close(() => setDonationOpen(false));
   }, [donationTransition]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [feedbackModule, setFeedbackModule] = useModalModule(feedbackOpen, feedbackModalLoader);
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
+  const [feedbackModule, setFeedbackModule, feedbackLoader] = useModalModule(feedbackOpen, feedbackModalLoader, { silentError: true });
   const FeedbackModal = feedbackModule?.default;
   const feedbackTransition = useSharedModalTransition({ dialog: true, panelSelector: '[data-qbank-feedback-dialog]' });
   const openFeedback = useCallback(eventOrEl => {
+    if (feedbackOpen) return;
     const triggerEl = eventOrEl?.currentTarget || (eventOrEl instanceof HTMLElement ? eventOrEl : null);
+    const readyModule = feedbackModalLoader.getModule();
+    const alreadyReady = Boolean(readyModule || feedbackModule);
+    if (!alreadyReady) {
+      feedbackModalLoader.load().catch(() => {});
+    }
     feedbackTransition.open(
       triggerEl,
-      () => setFeedbackOpen(true),
-      { preload: feedbackModalLoader, setModule: setFeedbackModule },
+      () => {
+        if (readyModule && !feedbackModule) setFeedbackModule(readyModule);
+        setFeedbackOpen(true);
+      },
     );
-  }, [feedbackTransition, setFeedbackModule]);
+  }, [feedbackOpen, feedbackModule, feedbackTransition, setFeedbackModule]);
   const closeFeedback = useCallback(() => {
-    feedbackTransition.close(() => setFeedbackOpen(false));
-  }, [feedbackTransition]);
+    if (feedbackBusy) return;
+    feedbackTransition.close(() => {
+      setFeedbackOpen(false);
+      setFeedbackBusy(false);
+    });
+  }, [feedbackBusy, feedbackTransition]);
   useScrollReveal();
   const revisited = useRouteScroll();
   useEffect(() => {
@@ -235,8 +253,40 @@ export function AppLayout({ StudyComponent, ReportComponent }) {
               <Outlet />
               <GlobalFooter onOpenDonation={openDonation} onOpenFeedback={openFeedback} />
             </div>
-            {donationOpen && DonationModal && <DonationModal open={donationOpen} onClose={closeDonation} />}
-            {feedbackOpen && FeedbackModal && <FeedbackModal open={feedbackOpen} onClose={closeFeedback} />}
+            {donationOpen && (DonationModal ? (
+              <div className="contents" data-qbank-swap-instant={donationLoader.fromLoading ? 'true' : undefined}>
+                <DonationModal open={donationOpen} onClose={closeDonation} />
+              </div>
+            ) : (
+              <LazyModalLoading
+                title="请开发者喝杯咖啡"
+                size="md"
+                error={donationLoader.error}
+                onRetry={donationLoader.retry}
+                onClose={closeDonation}
+              />
+            ))}
+            {feedbackOpen && (
+              <FeedbackDialogShell
+                open={feedbackOpen}
+                busy={feedbackBusy}
+                loading={!FeedbackModal && !feedbackLoader.error}
+                onClose={closeFeedback}
+              >
+                {FeedbackModal ? (
+                  <FeedbackModal
+                    open={feedbackOpen}
+                    onClose={closeFeedback}
+                    onBusyChange={setFeedbackBusy}
+                  />
+                ) : (
+                  <FeedbackLoadingBody
+                    error={feedbackLoader.error}
+                    onRetry={feedbackLoader.retry}
+                  />
+                )}
+              </FeedbackDialogShell>
+            )}
           </FeedbackContext.Provider>
         </DonationContext.Provider>
       </PageChromeContext.Provider>

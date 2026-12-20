@@ -21,6 +21,7 @@ import {
 const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8');
 const aiExplanationMigration=readFileSync(new URL('../migrations/0016_private_bank_ai_explanation.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
+const privateOptionStatsMigration=readFileSync(new URL('../migrations/0022_private_bank_option_stats.sql',import.meta.url),'utf8');
 const privateCorrectionsMigration=readFileSync(new URL('../migrations/0017_private_bank_corrections.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
@@ -35,6 +36,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   sqlite.exec(readFileSync(new URL('../migrations/0012_d1_read_optimization.sql',import.meta.url),'utf8'));
   if(progressIndex)sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   sqlite.exec(privateStatsMigration);
+  sqlite.exec(privateOptionStatsMigration);
   sqlite.exec(privateCorrectionsMigration);
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
@@ -565,9 +567,9 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   f.sqlite.prepare("INSERT INTO PrivateBankGrants(user_id,bank_id,invite_id) VALUES(2,'alpha','grant-alpha')").run();
 
   const ownerAttempts=[
-    {attemptId:'00000000-0000-4000-8000-000000000001',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'},
-    {attemptId:'00000000-0000-4000-8000-000000000002',questionId:'PRV-alpha-Q1',version:1,isCorrect:true,statsEpoch:'epoch-1'},
-    {attemptId:'00000000-0000-4000-8000-000000000003',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}
+    {attemptId:'00000000-0000-4000-8000-000000000001',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,answerKey:'B',statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000002',questionId:'PRV-alpha-Q1',version:1,isCorrect:true,answerKey:'A',statsEpoch:'epoch-1'},
+    {attemptId:'00000000-0000-4000-8000-000000000003',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,answerKey:'忘记了',statsEpoch:'epoch-1'}
   ];
   const ownerUpload=await f.call('POST','/api/private-banks/:bankId/attempts',1,{params:{bankId:'alpha'},body:{results:ownerAttempts}});
   assert.equal(ownerUpload.status,200);
@@ -577,20 +579,28 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
 
   const memberUpload=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
-    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000004',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
+    body:{results:[
+      {attemptId:'00000000-0000-4000-8000-000000000004',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,answerKey:'CA',statsEpoch:'epoch-1'},
+      {attemptId:'00000000-0000-4000-8000-000000000008',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,answerKey:'invalid-text',statsEpoch:'epoch-1'}
+    ]}
   });
   assert.equal(memberUpload.status,200);
   const ranking=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
   assert.equal(ranking.status,200);
   assert.deepEqual(ranking.body.ranking,[{
-    rank:1,questionId:'PRV-alpha-Q1',errorCount:3,totalAttempts:4,errorRate:75,userCount:2
+    rank:1,questionId:'PRV-alpha-Q1',errorCount:4,totalAttempts:5,errorRate:80,userCount:2,optionStats:{A:1,B:1,C:1}
   }]);
+  const storedCorrectKey=f.sqlite.prepare('SELECT answer_key FROM PrivateBankAttemptReceipts WHERE attempt_id=?').get('00000000-0000-4000-8000-000000000002');
+  assert.equal(storedCorrectKey.answer_key,null);
+  const storedInvalidKey=f.sqlite.prepare('SELECT answer_key FROM PrivateBankAttemptReceipts WHERE attempt_id=?').get('00000000-0000-4000-8000-000000000008');
+  assert.equal(storedInvalidKey.answer_key,null);
   assert.equal(JSON.stringify(ranking.body).includes('原始私密题干'),false);
   assert.equal(JSON.stringify(ranking.body).includes('owner'),false);
   assert.equal(JSON.stringify(ranking.body).includes('alice'),false);
   const columns=f.sqlite.prepare("PRAGMA table_info('PrivateBankAttemptReceipts')").all().map(row=>row.name);
   assert.equal(columns.includes('user_id'),false);
   assert.equal(columns.includes('user_hash'),true);
+  assert.equal(columns.includes('answer_key'),true);
 
   const disabled=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},privacy:{shareStats:false,statsEpoch:null},
@@ -599,7 +609,7 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   assert.equal(disabled.status,200);
   assert.equal(disabled.body.statsAck.length,1);
   const afterDisabled=await f.call('GET','/api/private-banks/:bankId/ranking',1,{params:{bankId:'alpha'}});
-  assert.equal(afterDisabled.body.ranking[0].errorCount,3);
+  assert.equal(afterDisabled.body.ranking[0].errorCount,4);
 
   const forbidden=await f.call('GET','/api/private-banks/:bankId/ranking',3,{params:{bankId:'alpha'}});
   assert.equal(forbidden.status,404);

@@ -140,6 +140,7 @@ CREATE TABLE IF NOT EXISTS PrivateBankAttemptReceipts (
   question_id TEXT NOT NULL,
   user_hash TEXT NOT NULL CHECK(length(user_hash)=64),
   is_correct INTEGER NOT NULL CHECK(is_correct IN (0,1)),
+  answer_key TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY(bank_id,attempt_id)
 );
@@ -380,6 +381,9 @@ CREATE INDEX IF NOT EXISTS idx_learning_events_subject ON LearningEvents(subject
 CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_covering ON PrivateBankAttemptReceipts(bank_id, question_id, is_correct, user_hash);
 CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_ranking
 ON PrivateBankAttemptReceipts(bank_id,question_id);
+CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_answer_key
+ON PrivateBankAttemptReceipts(bank_id, question_id, answer_key)
+WHERE is_correct=0 AND answer_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_private_bank_corrections_bank
   ON PrivateBankCorrections(bank_id, status, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_private_bank_corrections_open_unique

@@ -114,6 +114,37 @@ test('来源统计暂时为空时保留付费题库原有数据', () => {
   assert.equal(rows[0].errorRate, 50);
 });
 
+test('合并共享易错榜时保留私有 optionStats 并按 optionLetterMap 重排合并', () => {
+  const questionReferences = new Map([
+    ['PRV-bank-Q1', {id:'PRV-bank-Q1', category:'第一章'}],
+    ['PRV-bank-Q2', {id:'PRV-bank-Q2', category:'第二章'}]
+  ]);
+  const rows = mergePrivateAndSharedRanking({
+    privateRows: [
+      {questionId:'PRV-bank-Q1', errorCount:3, totalAttempts:5, optionStats:{A:2, B:1}},
+      {questionId:'PRV-bank-Q2', errorCount:1, totalAttempts:2, optionStats:{C:1}}
+    ],
+    sharedRows: [
+      {questionId:'HGD-XIGAI-Q1', errorCount:5, totalAttempts:10, optionStats:{A:3, BC:2, '忘记了':4, Unknown:2}},
+      {questionId:'HGD-XIGAI-Q2', errorCount:4, totalAttempts:8, optionStats:{A:4}}
+    ],
+    sourceQuestions: [
+      {id:'HGD-XIGAI-Q1'},
+      {id:'HGD-XIGAI-Q2'}
+    ],
+    matches: [
+      {status:'matched', previousId:'PRV-bank-Q1', answerChanged:false, optionLetterMap:{A:'B', B:'C', C:'A'}},
+      {status:'matched', previousId:'PRV-bank-Q2', answerChanged:false}
+    ],
+    questionReferences
+  });
+
+  const q1 = rows.find(row => row.questionId === 'PRV-bank-Q1');
+  const q2 = rows.find(row => row.questionId === 'PRV-bank-Q2');
+  assert.deepEqual(q1.optionStats, {A:4, B:4, C:2});
+  assert.deepEqual(q2.optionStats, {C:1});
+});
+
 test('免费榜只取本课程的公共统计，拒绝付费题号及其他课程题号',async()=>{
   const {publicRankingRows}=await import('./rankingMerge.js');
   const free={questionId:'HGD-XIGAI-Q2',errorCount:1};

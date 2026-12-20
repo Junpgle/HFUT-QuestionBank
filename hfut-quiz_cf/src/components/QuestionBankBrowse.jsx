@@ -151,7 +151,7 @@ function LazyPrivateBrowseCard({row,provider,scrollRef,...cardProps}){
   </div>;
 }
 
-export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subjectId=null,subjectName,subjectShortName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onStartTopicQuiz=null,onStartTopicCram=null,onBack,onHome,navActions,topBanner}){
+export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subjectId=null,subjectName,subjectShortName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onStartTopicQuiz=null,onStartTopicCram=null,onBack,onHome,navActions,modeSwitcher=null,topBanner}){
   const hasGlobalNav=useHasPageChrome();
   const effectiveSubjectId=subjectId||subject;
   const storageKey='qbank-browse-position:'+encodeURIComponent(String(user?.id??'guest'))+':'+encodeURIComponent(subject);
@@ -439,12 +439,20 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       onHome={onHome}
       navActions={navActions}
       back={{label:'返回科目主页',onClick:onBack}}
-      title={
+      title={modeSwitcher ? (
+        browseShortName ? (
+          <span className="flex min-w-0 items-center gap-1.5" title={subjectName||browseShortName}>
+            <BookOpen size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true"/>
+            <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{browseShortName}</span>
+          </span>
+        ) : null
+      ) : (
         <div className="flex w-full min-w-0 items-center justify-center gap-1.5" title={navTitle}>
           <Eye size={15} className="app-nav-bank-icon shrink-0 text-indigo-500 dark:text-indigo-400" aria-hidden="true"/>
           <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
         </div>
-      }
+      )}
+      modeSwitcher={modeSwitcher ? { ...modeSwitcher, heading: navTitle } : undefined}
       centerExtra={navOrderSwitch}
       actions={
         <>

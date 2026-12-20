@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState } from 'react';
+import { lazy, useCallback, useEffect, useState } from 'react';
 
 /**
  * 弹窗代码的按需加载器：页面挂载后空闲时预取，点击时若未就绪先等它加载完。
@@ -46,22 +46,59 @@ export function useIdlePrefetch(loader) {
     useEffect(() => loader.prefetch(), [loader]);
 }
 
-export function useModalModule(show, loader) {
+export function useModalModule(show, loader, { silentError = false, waitForTransition } = {}) {
     const [mod, setMod] = useState(() => loader.getModule());
+    const [attempt, setAttempt] = useState(0);
+    const [errorState, setErrorState] = useState({ attempt: -1, error: null });
+    const [loadedFromFallback, setLoadedFromFallback] = useState(false);
+    const [prevShow, setPrevShow] = useState(show);
+
+    if (show && !prevShow) {
+        setPrevShow(true);
+        const ready = loader.getModule();
+        if (ready && !mod) {
+            setMod(ready);
+        } else if (errorState.error) {
+            setAttempt(v => v + 1);
+        }
+    } else if (!show && prevShow) {
+        setPrevShow(false);
+        if (loadedFromFallback) {
+            setLoadedFromFallback(false);
+        }
+    }
+
+    const retry = useCallback(() => setAttempt(v => v + 1), []);
+    const error = show && !mod && errorState.attempt === attempt ? errorState.error : null;
+    const loading = Boolean(show && !mod && !error);
+
     useEffect(() => {
         if (!show || mod) return undefined;
         let cancelled = false;
         loader.load().then(
-            loaded => { if (!cancelled && loaded) setMod(loaded); },
-            error => {
+            async loaded => {
+                if (waitForTransition) await waitForTransition();
+                if (!cancelled && loaded) {
+                    setLoadedFromFallback(true);
+                    setMod(loaded);
+                }
+            },
+            async err => {
+                if (waitForTransition) await waitForTransition();
                 if (cancelled) return;
-                console.error('弹窗代码加载失败', error);
-                window.alert('页面资源加载失败，请检查网络后重试。');
+                console.error('弹窗代码加载失败', err);
+                setErrorState({
+                    attempt,
+                    error: err instanceof Error ? err : new Error(String(err || '加载失败')),
+                });
+                if (!silentError) {
+                    window.alert('页面资源加载失败，请检查网络后重试。');
+                }
             },
         );
         return () => { cancelled = true; };
-    }, [show, mod, loader]);
-    return [mod, setMod];
+    }, [show, mod, loader, attempt, silentError, waitForTransition]);
+    return [mod, setMod, { error, retry, loading, fromLoading: Boolean(show && mod && loadedFromFallback) }];
 }
 
 export { lazy };

@@ -23,7 +23,7 @@ import {
     BookOpen, CheckCircle, Brain, Settings,
     ChevronRight, Layers,
     AlertTriangle, PieChart, BarChart3, Zap,
-    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw, Trophy
+    Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw, Trophy, Loader2
 } from 'lucide-react';
 import {validateContent} from './contentFilter.js';
 import {RouteLoading} from './components/RouteFallbacks';
@@ -31,6 +31,7 @@ import {LoadingProgress} from './components/LoadingProgress.jsx';
 import {trackResourceLoad} from './utils/resourceLoadProgress.js';
 import {useQuestionScrollReset,useSharedModalTransition} from './utils/studyMotion';
 import {createModalLoader,useModalModule} from './components/usePreloadedLazy.js';
+import {LazyDialogLoading,LazyModalLoading,LazySearchPanelLoading} from './components/LazyModalLoading.jsx';
 import {navigateStudyPage} from './utils/studyNavigation.js';
 import {SubjectSelector} from './SubjectSelector';
 import {DashboardNavActions, DashboardMeta} from './components/DashboardNav';
@@ -236,16 +237,19 @@ function App({active=true}) {
     const wrongGuide=useFeatureGuide('wrong-notebook',currentUser?.id);
     const favoriteGuide=useFeatureGuide('favorite-notebook',currentUser?.id);
     const [showLoginScreen, setShowLoginScreen] = useState(() => routeParams.get('login') === '1' && !initialUser);
-    const [loginScreenModule, setLoginScreenModule] = useModalModule(!currentUser && showLoginScreen, loginScreenLoader);
-    const LoginScreen = loginScreenModule?.default;
     const loginCardTransition = useSharedModalTransition({name:'login-card',panelSelector:'[data-qbank-login-card]'});
+    const [loginScreenModule, setLoginScreenModule, loginScreenLoaderState] = useModalModule(!currentUser && showLoginScreen, loginScreenLoader, {
+        silentError: true,
+        waitForTransition: loginCardTransition.waitForTransition,
+    });
+    const LoginScreen = loginScreenModule?.default;
     const openLoginScreen = (triggerOrEvent = null) => {
         if (currentUser) return;
         const trigger = triggerOrEvent?.currentTarget || (triggerOrEvent instanceof HTMLElement ? triggerOrEvent : null) || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
         loginCardTransition.open(
             trigger,
             () => setShowLoginScreen(true),
-            { preload: loginScreenLoader, setModule: setLoginScreenModule },
+            { preload: loginScreenLoader, setModule: setLoginScreenModule, immediate: true },
         );
     };
     const closeLoginScreen = () => loginCardTransition.close(() => setShowLoginScreen(false));
@@ -1068,16 +1072,32 @@ function App({active=true}) {
     // API 额度受限状态
     const [apiLimitReached, setApiLimitReached] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [dashboardSearchPanelModule, setDashboardSearchPanelModule] = useModalModule(isSearchOpen, dashboardSearchPanelLoader);
-    const DashboardSearchPanel = dashboardSearchPanelModule?.default;
-    const [resetConfirmModalModule] = useModalModule(showResetModal, resetConfirmModalLoader);
-    const ResetConfirmModal = resetConfirmModalModule?.default;
-    const [questionDetailModule, setQuestionDetailModule] = useModalModule(Boolean(viewingRankQuestion), questionDetailModalLoader);
-    const QuestionDetailModal = questionDetailModule?.default;
-    const [privateBankTrialModule, setPrivateBankTrialModule] = useModalModule(Boolean(activeTrialSubject && showTrialUnlock), privateBankTrialLoader);
-    const PrivateBankTrial = privateBankTrialModule?.default;
     const mobileFilterTransition = useSharedModalTransition();
     const mobileSearchTransition = useSharedModalTransition({panelSelector:'[data-qbank-mobile-search]'});
+    const rankModalTransition = useSharedModalTransition();
+    const selectorModalTransition = useSharedModalTransition();
+    const resetModalTransition = useSharedModalTransition();
+    const trialModalTransition = useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-trial-dialog]'});
+    const [dashboardSearchPanelModule, setDashboardSearchPanelModule, dashboardSearchPanelLoaderState] = useModalModule(isSearchOpen, dashboardSearchPanelLoader, {
+        silentError: true,
+        waitForTransition: mobileSearchTransition.waitForTransition,
+    });
+    const DashboardSearchPanel = dashboardSearchPanelModule?.default;
+    const [resetConfirmModalModule, , resetConfirmModalLoaderState] = useModalModule(showResetModal, resetConfirmModalLoader, {
+        silentError: true,
+        waitForTransition: resetModalTransition.waitForTransition,
+    });
+    const ResetConfirmModal = resetConfirmModalModule?.default;
+    const [questionDetailModule, setQuestionDetailModule, questionDetailLoaderState] = useModalModule(Boolean(viewingRankQuestion), questionDetailModalLoader, {
+        silentError: true,
+        waitForTransition: rankModalTransition.waitForTransition,
+    });
+    const QuestionDetailModal = questionDetailModule?.default;
+    const [privateBankTrialModule, setPrivateBankTrialModule, privateBankTrialLoaderState] = useModalModule(Boolean(activeTrialSubject && showTrialUnlock), privateBankTrialLoader, {
+        silentError: true,
+        waitForTransition: trialModalTransition.waitForTransition,
+    });
+    const PrivateBankTrial = privateBankTrialModule?.default;
     const toggleDashboardSearch = (triggerEl = null) => {
         questionDetailModalLoader.prefetch();
         if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
@@ -1085,7 +1105,7 @@ function App({active=true}) {
             else mobileSearchTransition.open(
                 triggerEl,
                 () => setIsSearchOpen(true),
-                { preload: dashboardSearchPanelLoader, setModule: setDashboardSearchPanelModule },
+                { preload: dashboardSearchPanelLoader, setModule: setDashboardSearchPanelModule, immediate: true },
             );
             return;
         }
@@ -1107,10 +1127,6 @@ function App({active=true}) {
             callback();
         }, options);
     };
-    const rankModalTransition = useSharedModalTransition();
-    const selectorModalTransition = useSharedModalTransition();
-    const resetModalTransition = useSharedModalTransition();
-    const trialModalTransition = useSharedModalTransition({dialog:true,panelSelector:'[data-qbank-trial-dialog]'});
     const [selectorModal, setSelectorModal] = useState({
         open: false,
         title: '',
@@ -3791,7 +3807,7 @@ function App({active=true}) {
                 if(questionDetail)rankModalTransition.open(
                     triggerEl,
                     ()=>setViewingRankQuestion({...questionDetail,rankInfo:rankItem}),
-                    { preload: questionDetailModalLoader, setModule: setQuestionDetailModule },
+                    { preload: questionDetailModalLoader, setModule: setQuestionDetailModule, immediate: true },
                 );
                 else alert('该题目已不在当前私有题库版本中');
             }catch(error){alert(error.message||'私有题目读取失败');}
@@ -3802,7 +3818,7 @@ function App({active=true}) {
             rankModalTransition.open(
                 triggerEl,
                 () => setViewingRankQuestion({...questionDetail, rankInfo: rankItem}),
-                { preload: questionDetailModalLoader, setModule: setQuestionDetailModule },
+                { preload: questionDetailModalLoader, setModule: setQuestionDetailModule, immediate: true },
             );
             loadQuestionThread(questionDetail.id);
         } else {
@@ -3845,7 +3861,7 @@ function App({active=true}) {
             rankModalTransition.open(
                 triggerEl,
                 () => setViewingRankQuestion(safeQuestion),
-                { preload: questionDetailModalLoader, setModule: setQuestionDetailModule },
+                { preload: questionDetailModalLoader, setModule: setQuestionDetailModule, immediate: true },
             );
         }
         // 触发数据加载（使用聚合接口 /thread/:id）
@@ -4610,8 +4626,8 @@ function App({active=true}) {
     const prevQuestion = () => {
         if (currentIndex > 0) changeQuestion(currentIndex - 1);
     };
-    const exitToDashboard = () => {
-        if(completionPendingRef.current)return;
+    const persistCurrentCardSession = () => {
+        if(completionPendingRef.current)return false;
         cancelSessionSaveRef.current?.();
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
         const persistable = shouldPersistSession({
@@ -4632,12 +4648,130 @@ function App({active=true}) {
             elapsedMs: quizSessionClock.getElapsedMs(),
             updatedAt: Date.now()
         } : null;
+        setSubjectLastSession(targetSubjectId, snapshot);
+        return true;
+    };
+    const exitToDashboard = () => {
+        if(!persistCurrentCardSession())return;
         runTransition(() => {
-            setSubjectLastSession(targetSubjectId, snapshot);
             setCurrentMode('dashboard');
             setActiveModeCard(null);
         });
     };
+    const isCardStudyMode = mode => ['quiz', 'memorize', 'mistakes', 'favorites'].includes(mode);
+    const switchStudyMode = nextMode => {
+        if(completionPendingRef.current || bankStatus!=='ready' || !nextMode)return;
+        if(nextMode===currentMode){
+            if(nextMode==='smart-learning' && topicCramRequest){
+                runTransition(() => setTopicCramRequest(null));
+            }
+            return;
+        }
+        if(isCardStudyMode(currentMode) && !isCardStudyMode(nextMode)){
+            if(!persistCurrentCardSession())return;
+        }
+        setTopicCramRequest(null);
+        if(nextMode==='quiz' || nextMode==='memorize'){
+            const isQuizMemorizeToggle = (currentMode==='quiz' && nextMode==='memorize') || (currentMode==='memorize' && nextMode==='quiz');
+            if(isQuizMemorizeToggle && questions.length > 0){
+                const qid = questions[currentIndex]?.id;
+                const restored = qid ? (selectedByQuestion[qid] || []) : [];
+                const restoredFill = qid ? (fillInputsByQuestion[qid] || []) : [];
+                const answered = qid ? Object.prototype.hasOwnProperty.call(answerResults, qid) : false;
+                runTransition(() => {
+                    setActiveModeCard(null);
+                    setCurrentMode(nextMode);
+                    setSelectedIndices(restored);
+                    setFillInputs(restoredFill);
+                    setIsAnswered(answered);
+                    setShowExplanation(answered);
+                });
+                return;
+            }
+            generateAndStartQuiz(nextMode);
+            return;
+        }
+        if(nextMode==='mistakes'){
+            startMistakeNotebook(effectiveWrongIds);
+            return;
+        }
+        if(nextMode==='favorites'){
+            startFavoriteNotebook();
+            return;
+        }
+        if(nextMode==='smart-learning' || nextMode==='browse'){
+            runTransition(() => {
+                setActiveModeCard(null);
+                setCurrentMode(nextMode);
+            });
+            return;
+        }
+        if(nextMode==='ranking'){
+            if(activeTrialSubject)return;
+            if(currentSubject?.privateBank && (!activePrivateBankProvider || !activePrivateBankSummary))return;
+            if(currentSubject?.isCustom){
+                runTransition(() => {
+                    setActiveModeCard(null);
+                    setRankingScope('personal');
+                    setCurrentMode('ranking');
+                });
+                return;
+            }
+            runTransition(() => {
+                setActiveModeCard(null);
+                setRankingScope('global');
+                setCurrentMode('ranking');
+                loadWrongQuestionRanking(selectedSubject, true);
+            });
+        }
+    };
+    const studyModeOptions = [
+        { id: 'quiz', label: '刷题模式', icon: Zap, iconClass: 'text-blue-600 dark:text-blue-400' },
+        { id: 'memorize', label: '背题模式', icon: BookOpen, iconClass: 'text-emerald-600 dark:text-emerald-400' },
+        { id: 'smart-learning', label: '智能学习', icon: Brain, iconClass: 'text-indigo-600 dark:text-indigo-400' },
+        { id: 'browse', label: '题库速览', icon: Eye, iconClass: 'text-teal-600 dark:text-teal-400' },
+        {
+            id: 'mistakes',
+            label: '错题复习',
+            icon: AlertTriangle,
+            iconClass: 'text-red-500 dark:text-red-400',
+            badge: currentWrongCount > 0 ? currentWrongCount : '0',
+            disabled: currentMode !== 'mistakes' && currentWrongCount === 0,
+        },
+        {
+            id: 'favorites',
+            label: '收藏夹',
+            icon: Bookmark,
+            iconClass: 'text-amber-500 dark:text-amber-400',
+            badge: currentFavoriteIds.size > 0 ? currentFavoriteIds.size : '0',
+            disabled: currentMode !== 'favorites' && currentFavoriteIds.size === 0,
+        },
+        ...(!activeTrialSubject ? [{
+            id: 'ranking',
+            label: '易错榜',
+            icon: Trophy,
+            iconClass: 'text-orange-500 dark:text-orange-400',
+            disabled: Boolean(currentSubject?.privateBank && (bankStatus !== 'ready' || !activePrivateBankProvider || !activePrivateBankSummary)),
+        }] : []),
+    ];
+    const buildModeSwitcher = ({ currentId, label, heading, icon, iconClass, disabled = false, onSelect = switchStudyMode }) => ({
+        currentId,
+        label,
+        heading,
+        icon,
+        iconClass,
+        disabled: Boolean(disabled || bankStatus !== 'ready'),
+        options: studyModeOptions,
+        onSelect,
+    });
+    const renderNavBankTitle = (shortName, fullName) => (
+        shortName ? (
+            <span className="flex min-w-0 items-center gap-1.5" title={fullName || shortName}>
+                <BookOpen size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{shortName}</span>
+            </span>
+        ) : null
+    );
     // Deliberately reveal an unattempted objective answer as a failed recall, not a silent skip.
     const revealQuizAnswer=()=>{
         const q=currentQuestion;
@@ -4871,7 +5005,7 @@ function App({active=true}) {
                 });
                 setShowTrialUnlock(true);
             },
-            { preload: privateBankTrialLoader, setModule: setPrivateBankTrialModule },
+            { preload: privateBankTrialLoader, setModule: setPrivateBankTrialModule, immediate: true },
         );
     };
     const logout = () => {
@@ -5065,8 +5199,8 @@ function App({active=true}) {
             }
             searchPanel={
                 <>
-                    {isSearchOpen && DashboardSearchPanel && (
-                        <>
+                    {isSearchOpen && (DashboardSearchPanel ? (
+                        <div className="contents" data-qbank-swap-instant={dashboardSearchPanelLoaderState.fromLoading ? 'true' : undefined}>
                             <DashboardSearchPanel
                                 open={isSearchOpen}
                                 searchKeyword={searchKeyword}
@@ -5110,20 +5244,47 @@ function App({active=true}) {
                                 onStartTopicCram={startTopicCram}
                                 desktopOnly
                             />
+                        </div>
+                    ) : (
+                        <>
+                            <LazySearchPanelLoading
+                                mobileOnly
+                                error={dashboardSearchPanelLoaderState.error}
+                                onRetry={dashboardSearchPanelLoaderState.retry}
+                                onClose={() => closeDashboardSearch(false)}
+                            />
+                            <LazySearchPanelLoading
+                                desktopOnly
+                                error={dashboardSearchPanelLoaderState.error}
+                                onRetry={dashboardSearchPanelLoaderState.retry}
+                                onClose={() => closeDashboardSearch(false)}
+                            />
                         </>
-                    )}
+                    ))}
                     {activeTrialSubject&&isSearchOpen&&<PrivateBankUnlockGate label="解锁全部题库，获取更多搜索结果" onUnlock={e=>openTrialUnlock({mode:'search',keyword:searchKeyword,filters:searchFilters},e?.currentTarget)}/>}
                 </>
             }
             resetModal={
-                showResetModal && ResetConfirmModal ? (
-                    <ResetConfirmModal
-                        open={showResetModal}
-                        currentUser={currentUser}
-                        trialMode={!!activeTrialSubject}
-                        onCancel={() => resetModalTransition.close(() => setShowResetModal(false))}
-                        onConfirm={performReset}
-                    />
+                showResetModal ? (
+                    ResetConfirmModal ? (
+                        <div className="contents" data-qbank-swap-instant={resetConfirmModalLoaderState.fromLoading ? 'true' : undefined}>
+                            <ResetConfirmModal
+                                open={showResetModal}
+                                currentUser={currentUser}
+                                trialMode={!!activeTrialSubject}
+                                onCancel={() => resetModalTransition.close(() => setShowResetModal(false))}
+                                onConfirm={performReset}
+                            />
+                        </div>
+                    ) : (
+                        <LazyModalLoading
+                            title="重置学习进度"
+                            size="sm"
+                            error={resetConfirmModalLoaderState.error}
+                            onRetry={resetConfirmModalLoaderState.retry}
+                            onClose={() => resetModalTransition.close(() => setShowResetModal(false))}
+                        />
+                    )
                 ) : null
             }
         >
@@ -5634,12 +5795,14 @@ function App({active=true}) {
                 onHome={switchSubject}
                 navActions={appNavActions}
                 back={{ label: '退出练习', onClick: exitToDashboard }}
-                title={
-                    <span className="flex min-w-0 items-center gap-1.5" title={cardTitle}>
-                        <ModeIcon size={15} className={`app-nav-bank-icon shrink-0 ${modeMeta.iconClass}`} aria-hidden="true" />
-                        <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{cardTitle}</h1>
-                    </span>
-                }
+                title={renderNavBankTitle(cardBankShortName, currentSubject?.name)}
+                modeSwitcher={buildModeSwitcher({
+                    currentId: currentMode,
+                    label: modeMeta.label,
+                    heading: cardTitle,
+                    icon: ModeIcon,
+                    iconClass: modeMeta.iconClass,
+                })}
                 actions={questions.length > 0 ? (
                     <span className="md:hidden px-1.5 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300" aria-label="当前进度">
                         {currentIndex + 1}/{questions.length}
@@ -5863,20 +6026,93 @@ function App({active=true}) {
                     }
                 }}
             />
-        ) : <RouteLoading loadKey="login" resource="登录界面" />
+        ) : (
+            <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-10 dark:bg-slate-950">
+                <section
+                    data-qbank-login-card
+                    role={loginScreenLoaderState.error ? 'alert' : 'status'}
+                    aria-live="polite"
+                    aria-busy={!loginScreenLoaderState.error}
+                    className="relative flex w-full max-w-sm flex-col items-center rounded-card border border-slate-200/80 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:p-8"
+                >
+                    <button
+                        type="button"
+                        onClick={closeLoginScreen}
+                        aria-label="关闭登录界面"
+                        className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    >
+                        <X size={18} aria-hidden="true" />
+                    </button>
+                    {loginScreenLoaderState.error ? (
+                        <>
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300">
+                                <AlertTriangle size={24} aria-hidden="true" />
+                            </span>
+                            <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-slate-100">登录界面加载失败</h2>
+                            <p className="mt-2 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                                当前网络可能不稳定，未能加载登录组件，请检查网络后重试。
+                            </p>
+                            <div className="mt-5 flex flex-wrap justify-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={loginScreenLoaderState.retry}
+                                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+                                >
+                                    <RefreshCw size={14} aria-hidden="true" />
+                                    重新加载
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={closeLoginScreen}
+                                    className="inline-flex min-h-9 items-center rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    关闭
+                                </button>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                                <Loader2 size={24} className="animate-spin" aria-hidden="true" />
+                            </span>
+                            <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-slate-100">正在加载登录界面…</h2>
+                            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                正在获取组件资源，完成后将自动显示
+                            </p>
+                            <div
+                                className="mt-5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                                aria-hidden="true"
+                            >
+                                <div className="qbank-loading-sweep h-full rounded-full bg-blue-500" />
+                            </div>
+                        </>
+                    )}
+                </section>
+            </main>
+        )
     );
     // No public interaction prefetch after retirement.
     const renderQuestionDetailModal = () => (
         QuestionDetailModal ? (
-            <QuestionDetailModal
-                viewingRankQuestion={viewingRankQuestion}
+            <div className="contents" data-qbank-swap-instant={questionDetailLoaderState.fromLoading ? 'true' : undefined}>
+                <QuestionDetailModal
+                    viewingRankQuestion={viewingRankQuestion}
+                    onClose={() => rankModalTransition.close(() => setViewingRankQuestion(null))}
+                    isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
+                    onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
+                    isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
+                    onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
+                />
+            </div>
+        ) : (
+            <LazyModalLoading
+                title="题目详情"
+                size="2xl"
+                error={questionDetailLoaderState.error}
+                onRetry={questionDetailLoaderState.retry}
                 onClose={() => rankModalTransition.close(() => setViewingRankQuestion(null))}
-                isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
-                onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-                isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
-                onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
             />
-        ) : null
+        )
     );
     // --- 排行榜页面：沿用全局导航，返回键回课程主页 ---
     const renderRankingPage = () => {
@@ -5897,12 +6133,14 @@ function App({active=true}) {
             <div data-qbank-page-vt={activeModeCard === 'ranking' ? 'true' : undefined} style={activeModeCard === 'ranking' ? { viewTransitionName: 'mode-card-ranking' } : undefined} className="flex h-full flex-col">
                 <PageNav
                     layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
-                    title={
-                        <span className="flex min-w-0 items-center gap-1.5" title={rankingTitle}>
-                            <Trophy size={15} className="app-nav-bank-icon shrink-0 text-orange-500 dark:text-orange-400" aria-hidden="true" />
-                            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{rankingTitle}</h1>
-                        </span>
-                    }
+                    title={renderNavBankTitle(rankingBankShortName, currentSubject?.name)}
+                    modeSwitcher={buildModeSwitcher({
+                        currentId: 'ranking',
+                        label: `${rankingKind}易错榜`,
+                        heading: rankingTitle,
+                        icon: Trophy,
+                        iconClass: 'text-orange-500 dark:text-orange-400',
+                    })}
                     back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
                     actions={!isPersonalRanking ? (
                         <IconButton label="刷新榜单" onClick={() => {
@@ -6095,6 +6333,15 @@ function App({active=true}) {
                             onTrialQuestion={id=>{trialCurrentQuestionIdRef.current=id;}}
                             onHome={switchSubject}
                             navActions={appNavActions}
+                            modeSwitcher={buildModeSwitcher({
+                                currentId: 'smart-learning',
+                                label: '智能学习',
+                                heading: (activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name))
+                                    ? `${activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}-智能学习`
+                                    : '智能学习',
+                                icon: Brain,
+                                iconClass: 'text-indigo-600 dark:text-indigo-400',
+                            })}
                             onBack={() => runTransition(() => setCurrentMode('dashboard'))}
                         />
                     </Suspense>
@@ -6104,7 +6351,7 @@ function App({active=true}) {
                 <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-browse' }} className="h-full min-h-0">
                     <Suspense fallback={<RouteLoading loadKey={activePrivateBankProvider ? 'private-bank-browse' : 'bank-browse'} resource="题库速览" />}>
                         {activePrivateBankProvider
-                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectId={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onStartTopicQuiz={startTopicQuiz} onStartTopicCram={startTopicCram} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
+                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectId={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onStartTopicQuiz={startTopicQuiz} onStartTopicCram={startTopicCram} onHome={switchSubject} navActions={appNavActions} modeSwitcher={buildModeSwitcher({ currentId: 'browse', label: '题库速览', heading: (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name) ? `${activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name}-题库速览` : '题库速览', icon: Eye, iconClass: 'text-teal-600 dark:text-teal-400' })} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
                             : <QuestionBankBrowse
                                 key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                                 bank={allQuestionBank}
@@ -6122,6 +6369,15 @@ function App({active=true}) {
                                 onStartTopicCram={startTopicCram}
                                 onHome={switchSubject}
                                 navActions={appNavActions}
+                                modeSwitcher={buildModeSwitcher({
+                                    currentId: 'browse',
+                                    label: '题库速览',
+                                    heading: (activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name))
+                                        ? `${activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}-题库速览`
+                                        : '题库速览',
+                                    icon: Eye,
+                                    iconClass: 'text-teal-600 dark:text-teal-400',
+                                })}
                                 topBanner={activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
                                 onBack={() => runTransition(() => setCurrentMode('dashboard'))}
                             />}
@@ -6132,18 +6388,31 @@ function App({active=true}) {
             {currentMode === 'ranking' && renderRankingPage()}
             {viewingRankQuestion && renderQuestionDetailModal()}
             {renderSubjectSelectionModal()}
-            {activeTrialSubject&&showTrialUnlock&&PrivateBankTrial&&<PrivateBankTrial
-                key={'unlock-'+activeTrialSubject.bankId}
-                bank={{...activeTrialSubject,id:'private-'+activeTrialSubject.bankId,privateBank:true,questionCount:activeTrialSubject.fullQuestionCount,trialEnabled:true,trialCount:activeTrialSubject.trialCount}}
-                currentUser={currentUser}
-                onRequireLogin={openLoginScreen}
-                onClose={()=>trialModalTransition.close(()=>setShowTrialUnlock(false))}
-                onUnlock={resumeTrialAfterUnlock}
-                unlockOnly
-                initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
-                initialProgress={trialProgress}
-                initialContext={trialUnlockContext}
-            />}
+            {activeTrialSubject&&showTrialUnlock&&(PrivateBankTrial ? (
+                <div className="contents" data-qbank-swap-instant={privateBankTrialLoaderState.fromLoading ? 'true' : undefined}>
+                    <PrivateBankTrial
+                        key={'unlock-'+activeTrialSubject.bankId}
+                        bank={{...activeTrialSubject,id:'private-'+activeTrialSubject.bankId,privateBank:true,questionCount:activeTrialSubject.fullQuestionCount,trialEnabled:true,trialCount:activeTrialSubject.trialCount}}
+                        currentUser={currentUser}
+                        onRequireLogin={openLoginScreen}
+                        onClose={()=>trialModalTransition.close(()=>setShowTrialUnlock(false))}
+                        onUnlock={resumeTrialAfterUnlock}
+                        unlockOnly
+                        initialRows={Object.values(activeTrialSubject.questionBank||{}).flat()}
+                        initialProgress={trialProgress}
+                        initialContext={trialUnlockContext}
+                    />
+                </div>
+            ) : (
+                <LazyDialogLoading
+                    title="解锁完整题库"
+                    dialogAttr={{ 'data-qbank-trial-dialog': '' }}
+                    dialogClassName="qbank-modal-panel qbank-native-dialog m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-xl overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-black/60 dark:bg-slate-900 dark:text-slate-100"
+                    error={privateBankTrialLoaderState.error}
+                    onRetry={privateBankTrialLoaderState.retry}
+                    onClose={()=>trialModalTransition.close(()=>setShowTrialUnlock(false))}
+                />
+            ))}
             <AutoMasterNoticeToast
                 notice={autoMasterNotice}
                 onDismiss={() => setAutoMasterNotice(null)}

@@ -860,23 +860,230 @@ function NavCenterTitle({ title }) {
   );
 }
 
-function NavCenterGroup({ title, centerExtra }) {
-  if (!centerExtra) return <NavCenterTitle title={title} />;
+// 学习/模式页右侧的模式胶囊：点击展开学习模式快捷切换菜单。
+function ModeSwitcherMenu({ modeSwitcher }) {
+  const [openKey, setOpenKey] = useState(null);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const pendingFocusRef = useRef(null);
+  const { key: locationKey, pathname, search } = useLocation();
+  const menuScopeKey = `${locationKey}:${pathname}${search}:${modeSwitcher?.currentId ?? ''}`;
+  const open = !modeSwitcher?.disabled && openKey === menuScopeKey;
+
+  const setOpen = nextValue => {
+    setOpenKey(prev => {
+      const isOpen = prev === menuScopeKey;
+      const next = typeof nextValue === 'function' ? nextValue(isOpen) : nextValue;
+      return next ? menuScopeKey : null;
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = event => {
+      if (!rootRef.current?.contains(event.target)) setOpenKey(null);
+    };
+    const onFocusIn = event => {
+      if (!rootRef.current?.contains(event.target)) setOpenKey(null);
+    };
+    const onKeyDown = event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setOpenKey(null);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const updatePosition = () => {
+      const root = rootRef.current;
+      const menu = menuRef.current;
+      if (!root || !menu) return;
+      const rect = root.getBoundingClientRect();
+      const menuWidth = menu.offsetWidth;
+      if (!menuWidth) return;
+      const centerX = rect.left + rect.width / 2;
+      const margin = 8;
+      const idealLeft = centerX - menuWidth / 2;
+      const idealRight = centerX + menuWidth / 2;
+      const maxRight = window.innerWidth - margin;
+      let shift = 0;
+      if (idealLeft < margin) shift = margin - idealLeft;
+      else if (idealRight > maxRight) shift = maxRight - idealRight;
+      menu.style.left = `${Math.round(rect.width / 2 - menuWidth / 2 + shift)}px`;
+      menu.style.setProperty('--menu-origin', 'top center');
+    };
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    return () => window.removeEventListener('resize', updatePosition);
+  }, [open, modeSwitcher?.options?.length]);
+
+  useEffect(() => {
+    if (!open || !pendingFocusRef.current) return;
+    const mode = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    focusBankMenuItem(menuRef.current, mode);
+  }, [open]);
+
+  const options = Array.isArray(modeSwitcher?.options) ? modeSwitcher.options : [];
+  const CurrentIcon = modeSwitcher?.icon;
+
+  const handleTriggerKeyDown = event => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (open) focusBankMenuItem(menuRef.current, 'first');
+      else {
+        pendingFocusRef.current = 'first';
+        setOpen(true);
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (open) focusBankMenuItem(menuRef.current, 'last');
+      else {
+        pendingFocusRef.current = 'last';
+        setOpen(true);
+      }
+    }
+  };
+
+  const handleMenuKeyDown = event => {
+    const items = getBankMenuItems(menuRef.current);
+    if (event.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+    if (!items.length) return;
+    const currentIndex = items.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length].focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex <= 0 ? items.length - 1 : currentIndex - 1)].focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0].focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1].focus();
+    }
+  };
+
   return (
-    <div className="app-nav-center-group flex min-w-0 items-center gap-2">
-      <NavCenterTitle title={title} />
-      <div className="app-nav-block app-nav-center-extra shrink-0" data-nav-center-extra>
-        {centerExtra}
-      </div>
+    <div ref={rootRef} className={cn('app-nav-block app-nav-mode-pill relative', open && 'z-[90]')} data-nav-mode-switcher>
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={Boolean(modeSwitcher?.disabled)}
+        onClick={event => {
+          if (!open && event.detail === 0) pendingFocusRef.current = 'selected';
+          setOpen(value => !value);
+        }}
+        onKeyDown={handleTriggerKeyDown}
+        title={`切换学习模式：${modeSwitcher.label}`}
+        aria-label={`切换学习模式：当前为${modeSwitcher.label}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? 'nav-mode-switcher-menu' : undefined}
+        className="qb-press flex h-9 min-w-0 max-w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-slate-900 outline-none transition-colors hover:bg-slate-900/[.05] focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:cursor-not-allowed disabled:opacity-55 dark:text-slate-100 dark:hover:bg-white/10"
+      >
+        {CurrentIcon && <CurrentIcon size={15} className={cn('shrink-0', modeSwitcher.iconClass)} aria-hidden="true" />}
+        <span className="min-w-0 truncate text-sm font-semibold sm:text-[0.9375rem]">{modeSwitcher.label}</span>
+        <ChevronDown
+          size={15}
+          className={cn('shrink-0 text-slate-500 transition-transform duration-150 dark:text-slate-400', open && 'rotate-180')}
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <div
+          ref={menuRef}
+          id="nav-mode-switcher-menu"
+          role="menu"
+          aria-label="切换学习模式"
+          onKeyDown={handleMenuKeyDown}
+          style={{ left: 0 }}
+          className="app-menu absolute top-full z-[80] mt-2 w-52 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-pop backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/95"
+        >
+          <div className="px-2.5 pb-1 pt-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
+            切换模式
+          </div>
+          <div className="max-h-[min(60vh,20rem)] overflow-y-auto">
+            {options.map(option => {
+              const selected = option.id === modeSwitcher.currentId;
+              const OptionIcon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={selected}
+                  disabled={Boolean(option.disabled && !selected)}
+                  onClick={() => {
+                    setOpen(false);
+                    if (!selected && !option.disabled) modeSwitcher.onSelect?.(option.id);
+                  }}
+                  className={cn(
+                    NAV_MENU_ITEM_CLASS,
+                    selected && 'bg-blue-50/90 font-semibold text-blue-700 hover:bg-blue-50 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950/60',
+                    option.disabled && !selected && 'cursor-not-allowed opacity-45 hover:bg-transparent dark:hover:bg-transparent',
+                  )}
+                >
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                    {selected && <Check size={15} className="text-blue-600 dark:text-blue-400" />}
+                  </span>
+                  {OptionIcon && <OptionIcon size={15} className={cn('shrink-0', option.iconClass)} aria-hidden="true" />}
+                  <span className="min-w-0 flex-1 truncate text-left">{option.label}</span>
+                  {option.badge !== undefined && option.badge !== null && option.badge !== '' && (
+                    <span className="shrink-0 text-xs font-medium tabular-nums text-slate-400 dark:text-slate-500">
+                      {option.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function NavBarContent({ title, centerExtra, back, currentBank, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
+function NavCenterGroup({ title, modeSwitcher, centerExtra }) {
+  if (!modeSwitcher && !centerExtra) return <NavCenterTitle title={title} />;
+  return (
+    <div
+      className="app-nav-center-group flex min-w-0 items-center gap-2"
+      data-nav-center
+      data-has-mode-switcher={modeSwitcher ? 'true' : undefined}
+    >
+      {modeSwitcher && <h1 className="sr-only">{modeSwitcher.heading || modeSwitcher.label}</h1>}
+      {title && <NavCenterTitle title={title} />}
+      {modeSwitcher && <ModeSwitcherMenu modeSwitcher={modeSwitcher} />}
+      {centerExtra && (
+        <div className="app-nav-block app-nav-center-extra shrink-0" data-nav-center-extra>
+          {centerExtra}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavBarContent({ title, modeSwitcher, centerExtra, back, currentBank, actions, leadActions, settingsItems, brandMeta, anchorRef, activeTab, onHome, hidden = false, layoutMode = 'normal' }) {
   const location = useLocation();
   const navRef = useRef(null);
   const mobileScrollHidden = useMobileNavVisibility(location.key, navRef);
-  const hasCenterPill = Boolean(currentBank || title);
+  const hasCenterPill = Boolean(currentBank || title || modeSwitcher);
   const placement = useNavPlacement(anchorRef);
   const scrolled = placement.floating;
   const onBankBack = currentBank?.onBack || currentBank?.onSwitch;
@@ -933,7 +1140,7 @@ function NavBarContent({ title, centerExtra, back, currentBank, actions, leadAct
           </div>
         </div>
 
-        {currentBank ? <BankSwitcherMenu currentBank={currentBank} /> : (title ? <NavCenterGroup title={title} centerExtra={centerExtra} /> : null)}
+        {currentBank ? <BankSwitcherMenu currentBank={currentBank} /> : ((title || modeSwitcher) ? <NavCenterGroup title={title} modeSwitcher={modeSwitcher} centerExtra={centerExtra} /> : null)}
 
         {/* 右侧工具独立悬浮；不再与品牌导航连成一条长胶囊。 */}
         <div className="app-nav-block app-nav-tools relative ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">

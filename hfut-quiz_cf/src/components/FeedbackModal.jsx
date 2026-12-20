@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
@@ -12,7 +12,6 @@ import {
   MessageSquarePlus,
   RefreshCw,
   Send,
-  X,
 } from 'lucide-react';
 import { api } from '../api.js';
 import { CURRENT_APP_VERSION } from '../config/quizConfig.js';
@@ -274,14 +273,13 @@ function FeedbackHistory({ active, onJumpSubmit }) {
   );
 }
 
-export function FeedbackModal({ open, onClose }) {
+export function FeedbackModal({ open, onClose, onBusyChange }) {
   const uid = useId();
   const titleId = `${uid}-title`;
   const descId = `${uid}-desc`;
   const stepsId = `${uid}-steps`;
   const nameId = `${uid}-name`;
   const consentId = `${uid}-consent`;
-  const dialogTitleId = `${uid}-dialog-title`;
 
   const user = api.getCurrentUser();
   const [tab, setTab] = useState('submit');
@@ -305,7 +303,6 @@ export function FeedbackModal({ open, onClose }) {
   const [submittedResult, setSubmittedResult] = useState(null);
   const [liveMessage, setLiveMessage] = useState('');
 
-  const dialogRef = useRef(null);
   const titleInputRef = useRef(null);
   const descInputRef = useRef(null);
   const stepsInputRef = useRef(null);
@@ -316,54 +313,13 @@ export function FeedbackModal({ open, onClose }) {
     onClose();
   }, [busy, onClose]);
 
-  const busyRef = useRef(busy);
-  const requestCloseRef = useRef(requestClose);
   useEffect(() => {
-    busyRef.current = busy;
-    requestCloseRef.current = requestClose;
-  }, [busy, requestClose]);
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
 
-  useLayoutEffect(() => {
-    if (!open) return undefined;
-    const dialog = dialogRef.current;
-    if (!dialog) return undefined;
-    if (!dialog.open) dialog.showModal();
-
-    const viewport = window.visualViewport;
-    const resize = () => {
-      if (!viewport) return;
-      dialog.style.setProperty('--feedback-viewport-height', `${viewport.height}px`);
-      dialog.style.setProperty('--feedback-viewport-top', `${viewport.offsetTop}px`);
-    };
-    resize();
-    viewport?.addEventListener('resize', resize);
-    viewport?.addEventListener('scroll', resize);
-
-    // Light-dismiss fallback for browsers without <dialog closedby="any"> support (e.g. Safari).
-    const onBackdropClick = (event) => {
-      if (event.target !== dialog || busyRef.current) return;
-      const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!inside) requestCloseRef.current();
-    };
-    const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
-    if (!supportsClosedBy) dialog.addEventListener('click', onBackdropClick);
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      viewport?.removeEventListener('resize', resize);
-      viewport?.removeEventListener('scroll', resize);
-      if (!supportsClosedBy) dialog.removeEventListener('click', onBackdropClick);
-      if (dialog.open) dialog.close();
-    };
-  }, [open]);
+  useEffect(() => () => {
+    onBusyChange?.(false);
+  }, [onBusyChange]);
 
   const attribution = correctionAttribution(name, anonymous);
   const payload = {
@@ -448,45 +404,8 @@ export function FeedbackModal({ open, onClose }) {
   if (!open) return null;
 
   return (
-    <dialog
-      ref={dialogRef}
-      {...({ closedby: busy ? 'none' : 'any' })}
-      data-qbank-feedback-dialog
-      aria-labelledby={dialogTitleId}
-      className="qbank-feedback-dialog qbank-native-dialog rounded-3xl border border-slate-200/80 bg-white text-slate-800 shadow-2xl backdrop:bg-slate-950/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-      onCancel={(event) => {
-        event.preventDefault();
-        requestClose();
-      }}
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      <div className="flex min-h-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
-              <MessageSquarePlus size={20} aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h2 id={dialogTitleId} className="text-base font-extrabold tracking-tight text-slate-950 dark:text-slate-50">
-                反馈与建议
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                公开反馈将转为 GitHub Issue，维护者回复会自动同步到「我的反馈」。
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={requestClose}
-            disabled={busy}
-            aria-label="关闭反馈窗口"
-            className="-m-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </header>
-
-        {user && (
+    <>
+      {user && (
           <div className="shrink-0 border-b border-slate-100 px-5 py-2.5 dark:border-slate-800">
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="tablist" aria-label="反馈面板切换">
               {[
@@ -835,7 +754,6 @@ export function FeedbackModal({ open, onClose }) {
             </a>
           </p>
         </footer>
-      </div>
-    </dialog>
+    </>
   );
 }

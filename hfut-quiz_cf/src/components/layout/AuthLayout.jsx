@@ -44,7 +44,7 @@ export function AuthLayout({ title, description, icon: Icon, children, wideForm 
                 </div>
                 <p className="mb-1 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-400 lg:hidden">Qbank · HFUT 刷题系统</p>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50 sm:text-3xl">{title}</h1>
-                <div className="mt-2 break-words text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</div>
+                {description && <div className="mt-2 break-words text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</div>}
               </header>
               {progress}
               {children}

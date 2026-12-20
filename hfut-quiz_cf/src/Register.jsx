@@ -84,7 +84,7 @@ const Register = () => {
     return (
         <AuthLayout
             title={step === 1 ? '创建账号' : '验证您的邮箱'}
-            description={step === 1 ? '注册 Qbank，开启自己的学习记录。' : `验证码已发送至 ${formData.email}`}
+            description={step === 2 ? `验证码已发送至 ${formData.email}` : undefined}
             icon={step === 1 ? UserPlus : Mail}
             wideForm={step === 1}
             footerAccount={false}

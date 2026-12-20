@@ -2,7 +2,7 @@
 
 感谢你为 Qbank 贡献课程题库、勘误、解析或代码。无论是否会编程，都可以参与。
 
-[在线使用](https://qbank.junpgle.me/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
+[在线使用](https://qbank.junpgle.dev/) · [提交 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new) · [导入格式与 Schema](docs/import-schema.md)
 
 > [!NOTE]
 > 开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)（旧版前端 `hfut-quiz/` 已移除）。
@@ -75,7 +75,7 @@
 
 ### 预览与投稿
 
-先在 [Qbank](https://qbank.junpgle.me/) 首页进入「上传自定义题库」，选中文件并点击「预览解析」，核对题量、章节、题型、答案。预览只显示前十题，建议本地导入后额外抽查其他章节和题型。
+先在 [Qbank](https://qbank.junpgle.dev/) 首页进入「上传自定义题库」，选中文件并点击「预览解析」，核对题量、章节、题型、答案。预览只显示前十题，建议本地导入后额外抽查其他章节和题型。
 
 通过 [新建 Issue](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose) 选择专用表单投稿。自动处理仅接受公开 GitHub JSON / 单 JSON ZIP 附件；下面的完整模板也可用于需人工处理的特殊材料。如果材料不能公开，请不要附在公开 Issue 中。
 

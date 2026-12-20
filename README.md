@@ -2,7 +2,7 @@
 
 面向合肥工业大学课程的在线刷题与智能记忆学习工具，也支持自行导入题库。电脑和手机浏览器均可使用，无需安装客户端。
 
-**[在线使用](https://qbank.junpgle.me/) · [题库导入教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
+**[在线使用](https://qbank.junpgle.dev/) · [题库导入教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
 
 > [!NOTE]
 > 前端工程位于 [`hfut-quiz_cf/`](hfut-quiz_cf/)（旧版前端 `hfut-quiz/` 已移除）。
@@ -143,6 +143,6 @@ Qbank 保留第三方题库的原始来源与作者署名。以下为上游题�
 
 新增六门智慧马院题库整理自 [SaltGardenia/HFUT-CS-Online](https://github.com/SaltGardenia/HFUT-CS-Online) 及其贡献者，题源为学习通·学生自测，相关内容遵循 [CC BY-NC-SA 4.0](hfut-quiz_cf/public/hgdmy-source-LICENSE.md)，详见[来源声明](hfut-quiz_cf/public/hgdmy-source-NOTICE.md)。
 
-如果 Qbank 对你的复习有帮助，欢迎 Star！也欢迎在[题库广场](https://qbank.junpgle.me/)直接投稿题库，也可通过 [GitHub Issue 快速投稿](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose)，或参考[贡献指南](CONTRIBUTING.md)纠正题目，让更多同学受益。
+如果 Qbank 对你的复习有帮助，欢迎 Star！也欢迎在[题库广场](https://qbank.junpgle.dev/)直接投稿题库，也可通过 [GitHub Issue 快速投稿](https://github.com/Junpgle/HFUT-QuestionBank/issues/new/choose)，或参考[贡献指南](CONTRIBUTING.md)纠正题目，让更多同学受益。
 
-隐私与账号：[隐私政策](https://qbank.junpgle.me/#/privacy) · [服务条款](https://qbank.junpgle.me/#/terms) · [账号与数据](https://qbank.junpgle.me/#/account)。
+隐私与账号：[隐私政策](https://qbank.junpgle.dev/#/privacy) · [服务条款](https://qbank.junpgle.dev/#/terms) · [账号与数据](https://qbank.junpgle.dev/#/account)。

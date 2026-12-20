@@ -186,12 +186,12 @@ jobs:
             done
             if [ "$status" = "403" ]; then
               echo "::warning::$domain returned HTTP 403 to the CI client; security filtering may be involved. Verify this domain in a normal browser."
-              printf '### %s check\\nHTTP 403 for the CI client. Verified deployment: %s\\nManual browser verification required.\\n' "$domain" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+              printf '### %s check\nHTTP 403 for the CI client. Verified deployment: %s\nManual browser verification required.\n' "$domain" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
             elif [ "$assets_match" = true ]; then
               echo "Verified $domain serves the released assets."
             else
               echo "::warning::$domain returned HTTP 200 but did not serve the released assets after five checks. Verify this domain in a normal browser."
-              printf '### %s check\\nHTTP 200, but the released asset graph was not visible after five checks. Deployment: %s\\nManual browser verification required.\\n' "$domain" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+              printf '### %s check\nHTTP 200, but the released asset graph was not visible after five checks. Deployment: %s\nManual browser verification required.\n' "$domain" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
       - name: Sync production version notice to D1

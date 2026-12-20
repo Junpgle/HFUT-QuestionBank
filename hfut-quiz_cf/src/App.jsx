@@ -958,7 +958,7 @@ function App({active=true}) {
     const [siteMetrics,setSiteMetrics]=useState(readSiteMetricsCache);
     useEffect(()=>{
         // Do not count local development/preview traffic. Guests and signed-in users count alike.
-        const production=['https://qbank.junpgle.me','https://cxcy.junpgle.me'].includes(window.location.origin);
+        const production=['https://qbank.junpgle.me','https://qbank.junpgle.dev','https://cxcy.junpgle.me'].includes(window.location.origin);
         const local=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
         if(!production&&!local)return;
         let active=true;

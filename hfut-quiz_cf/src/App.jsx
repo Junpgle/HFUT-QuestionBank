@@ -5588,9 +5588,9 @@ function App({active=true}) {
                     {/* 右侧栏：错题与收藏并排 + 易错题排行 + 数据报表 */}
                     <div className="flex min-h-0 flex-col gap-4 lg:col-span-4 lg:h-full">
                         <div className="grid shrink-0 grid-cols-1 gap-4 md:grid-cols-2">
-                            <div className="flex flex-col overflow-hidden rounded-[1.5rem] bg-rose-600 shadow-lg shadow-red-200/80 dark:shadow-red-950/30">
-                            <button type="button" onClick={() => startMistakeNotebook(effectiveWrongIds)} data-qbank-page-vt style={{ viewTransitionName: 'mode-card-mistakes' }}
-                                    className="qb-press group relative flex flex-1 flex-col justify-between gap-3 overflow-hidden bg-gradient-to-br from-red-500 to-rose-600 p-4 text-left text-white hover:brightness-105 sm:px-5">
+                            <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-mistakes' }} className="flex flex-col isolate overflow-hidden rounded-[1.5rem] bg-rose-600 shadow-lg shadow-red-200/80 dark:shadow-red-950/30">
+                            <button type="button" onClick={() => startMistakeNotebook(effectiveWrongIds)}
+                                    className="qb-press group relative flex flex-1 flex-col justify-between gap-3 overflow-hidden rounded-t-[1.5rem] bg-gradient-to-br from-red-500 to-rose-600 p-4 text-left text-white hover:brightness-105 sm:px-5">
                                 <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-110"/>
                                 <span className="relative z-10 flex items-start justify-between gap-2">
                                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><AlertTriangle size={20} aria-hidden="true"/></span>
@@ -5603,7 +5603,7 @@ function App({active=true}) {
                             </button>
                             <button type="button" onClick={() => startMistakeNotebook(historicalWrongIds)}
                                     title="复习所有答错过的题，答对后仍保留"
-                                    className="relative border-t border-white/25 px-4 py-2.5 text-left text-sm font-semibold text-white hover:bg-black/10 focus-visible:outline-offset-[-3px]">
+                                    className="relative rounded-b-[1.5rem] border-t border-white/25 px-4 py-2.5 text-left text-sm font-semibold text-white hover:bg-black/10 focus-visible:outline-offset-[-3px]">
                                 历史错题 · {historicalWrongIds.size}
                             </button>
                             </div>

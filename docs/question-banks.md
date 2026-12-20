@@ -20,15 +20,12 @@
 | 合工大智慧马院-中国近现代史纲要 | 540 题 · 按章节（去除37道重复题） | [hgdmy-jingang.json](../hfut-quiz_cf/public/hgdmy-jingang.json) |
 | 合工大智慧马院-习近平新时代中国特色社会主义思想概论 | 577 题 · 按章节（含127道新增题） | [hgdmy-xigai.json](../hfut-quiz_cf/public/hgdmy-xigai.json) |
 | 合工大智慧马院-形势与政策 | 450 题 · 2026 秋季专题 | [hgdmy-xingce.json](../hfut-quiz_cf/public/hgdmy-xingce.json) |
-| 合工大智慧马院-中华民族共同体概论 | 279 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
+| 合工大智慧马院-中华民族共同体概论 | 290 题 · 按现有讲次 | [hgdmy-gongtongti.json](../hfut-quiz_cf/public/hgdmy-gongtongti.json) |
 | 英语国家社会与文化 | 169 题 · 作业一至三 | [english-culture.json](../hfut-quiz_cf/public/english-culture.json) |
 | 文物精品与中华文明 | 255 条记录（含1组重复题）· 全部附解析 | [cultural-relics.json](../hfut-quiz_cf/public/cultural-relics.json) |
-
 | 走进汉字文化 | 228 题 · 教师 12/4 16:36 修正版 | [cql-hanzi.json](../hfut-quiz_cf/public/cql-hanzi.json) |
 | 就业指导 | 824 题 · 综合题库 | [cql-career.json](../hfut-quiz_cf/public/cql-career.json) |
 | 社会学与中国社会（清华大学） | 223 题 · 综合题库 | [cql-sociology.json](../hfut-quiz_cf/public/cql-sociology.json) |
-
-| 宋崇导演教你拍摄微电影 | 364 题 · 综合题库 | [microfilm.json](../hfut-quiz_cf/public/microfilm.json) |
 
 ### 社区投稿题库
 

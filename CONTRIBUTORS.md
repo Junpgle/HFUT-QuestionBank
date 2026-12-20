@@ -19,8 +19,15 @@
 | Chordilyyy | [中华传统文化之戏曲瑰宝](hfut-quiz_cf/public/community-8b26474390b446aaeaa89abade301fd5.json)、[中国名画与中华文化](hfut-quiz_cf/public/community-22a7eb221e8f0efa341a26f7b996065e.json) | 2 | 410 |
 | 来财 | [绘画里的中国：走进大师与经典](hfut-quiz_cf/public/community-fe2099edcb0e7fe97b9b60070e4c5c9a.json) | 1 | 206 |
 | 起立 | [大国兵器](hfut-quiz_cf/public/community-8b2e132409d98872a5680b9104e7d99d.json) | 1 | 200 |
+| 加勒比水稻 | [书法鉴赏](hfut-quiz_cf/public/community-907b817b0d9e9aa903ed79d8006624b0.json) | 1 | 305 |
+| SaltGardenia | [舌尖上的植物学](hfut-quiz_cf/public/community-538f00090bbd1b1402e034d8f5ed0121.json) | 1 | 429 |
+| 明知 | [新中国史](hfut-quiz_cf/public/community-716b885920a24ff7bbb9957255ab83fb.json) | 1 | 689 |
+| W | [红色旅游与文化传承](hfut-quiz_cf/public/community-b4277e8542be5cef850cc9cf939a28d5.json) | 1 | 327 |
+| 早点睡觉 | [名侦探柯南与科学探秘](hfut-quiz_cf/public/community-18ce976f4ac4c74170852a4dacab6550.json) | 1 | 247 |
+| kreouu | [中国道路的经济解释](hfut-quiz_cf/public/community-561b4326195c4886864216cb2961efb9.json) | 1 | 337 |
+| 桃 | [新青年·习党史](hfut-quiz_cf/public/community-1ea90bc7b399b8f3c2a348a680e6feba.json) | 1 | 332 |
 
-截至当前注册表，共收录 13 套社区题库、4,981 道题目，包含 11 个公开署名（其中 Junpgle 为项目维护者本人投稿）。
+截至当前注册表，共收录 20 套社区题库、7,647 道题目，包含 18 个公开署名（其中 Junpgle 为项目维护者本人投稿）。
 
 ## 上游题库来源作者
 

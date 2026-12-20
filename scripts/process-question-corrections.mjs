@@ -96,13 +96,21 @@ if(!Array.isArray(response.items))throw Error('Invalid correction queue response
 const items=response.items.filter(r=>r.subject!=='cql-xingce-2026-spring');
 console.log('Authenticated correction queue connection successful. Queue entries: '+items.length);
 const busy=new Set();
+let failedCount=0;
 for(const rows of Object.values(by(items.filter(r=>r.status==='review'),'pr_number'))){
- const pr=JSON.parse(gh(['pr','view',String(rows[0].pr_number),'--json',fields]));
- if(pr.isCrossRepository||pr.baseRefName!=='main'||pr.headRefName!==branchFor(rows[0].subject,rows[0].batch_key))throw Error('Unexpected correction PR');
- await reconcile(rows,pr);if(pr.state==='OPEN')busy.add(rows[0].subject);
+ try{
+  const pr=JSON.parse(gh(['pr','view',String(rows[0].pr_number),'--json',fields]));
+  if(pr.isCrossRepository||pr.baseRefName!=='main'||pr.headRefName!==branchFor(rows[0].subject,rows[0].batch_key))throw Error('Unexpected correction PR');
+  await reconcile(rows,pr);if(pr.state==='OPEN')busy.add(rows[0].subject);
+ }catch(err){
+  failedCount+=1;busy.add(rows[0].subject);
+  console.error('Review batch failed for '+rows[0].subject+':',err?.message||err);
+ }
 }
 for(const rows of Object.values(by(items.filter(r=>r.status==='processing'),'batch_key'))){
- busy.add(rows[0].subject);await processBatch(rows);
+ busy.add(rows[0].subject);
+ try{await processBatch(rows);}
+ catch(err){failedCount+=1;console.error('Processing batch failed for '+rows[0].subject+':',err?.message||err);}
 }
 const pendingGroups=Object.groupBy(items.filter(r=>r.status==='pending'),r=>r.subject+'|'+(r.question_id.startsWith('SUP-')?'supplement':'base'));
 for(const rows of Object.values(pendingGroups)){
@@ -110,6 +118,12 @@ for(const rows of Object.values(pendingGroups)){
  if(busy.has(subject))continue;
  const seen=new Set(),selected=rows.filter(r=>{if(seen.has(r.question_id))return false;seen.add(r.question_id);return true;}).slice(0,10);
  if(!selected.length)continue;
- const batch=selected[0].id,claimed=await api({action:'claim',ids:ids(selected),batch});
- if(claimed.items.length){busy.add(subject);await processBatch(claimed.items);}
+ try{
+  const batch=selected[0].id,claimed=await api({action:'claim',ids:ids(selected),batch});
+  if(claimed.items.length){busy.add(subject);await processBatch(claimed.items);}
+ }catch(err){
+  failedCount+=1;busy.add(subject);
+  console.error('Pending batch failed for '+subject+':',err?.message||err);
+ }
 }
+if(failedCount>0)process.exitCode=1;

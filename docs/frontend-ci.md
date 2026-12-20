@@ -1,6 +1,6 @@
 # 前端 CI、PR 预览与正式发布
 
-管理 hfut-quiz_cf 前端正式发布及可选的 SystemConfig 版本通知同步。Worker 部署和 D1 迁移仍保持手动操作。
+管理 hfut-quiz_cf 前端正式发布及可选的 SystemConfig 版本通知同步。D1 迁移保持手动操作；当 `hfut-backend/migrations/` 变更时，`deploy-backend.yml` 会阻止自动部署 Worker，要求先手动迁移再通过 `workflow_dispatch` 部署。
 
 ## 启用前检查
 

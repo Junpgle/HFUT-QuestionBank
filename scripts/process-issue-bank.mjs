@@ -88,7 +88,8 @@ async function main(){
  }else{
   git('switch','-c',branch);git('commit','-m',title);git('push','origin','HEAD:refs/heads/'+branch);
  }
- const body=['来自公开 Issue，必须人工核对答案、来源、授权和重复题后合并。','Closes #'+number,'课程：'+courseName,'题量：'+rows.length+'；本次新增：'+(report.added??rows.length)+'；跳过重复：'+(report.skipped??0)+'；跳过冲突：'+(report.conflictSkipped??0)+'；冲突原投稿序号：'+(report.conflictIndices?.join('、')||'无')+'；投稿重复题组：'+report.duplicates.length+'；投稿缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅文本比较）：'+(overlap.length?overlap.slice(0,8).join('；'):'未发现或不适用')+'。','来源、许可及署名见注册表。','<!-- qbank-author:'+author+' -->'].join('\n\n');
+ const safeCourseName=String(courseName||'').replace(/[`@[\]<>\r\n]/g,'').trim();
+ const body=['来自公开 Issue，必须人工核对答案、来源、授权和重复题后合并。','Closes #'+number,'课程：`'+safeCourseName+'`','题量：'+rows.length+'；本次新增：'+(report.added??rows.length)+'；跳过重复：'+(report.skipped??0)+'；跳过冲突：'+(report.conflictSkipped??0)+'；冲突原投稿序号：'+(report.conflictIndices?.join('、')||'无')+'；投稿重复题组：'+report.duplicates.length+'；投稿缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅文本比较）：'+(overlap.length?overlap.slice(0,8).join('；'):'未发现或不适用')+'。','来源、许可及署名见注册表。','<!-- qbank-author:'+author+' -->'].join('\n\n');
  gh('pr','create','--repo',repo,'--base','main','--head',branch,'--title',title,'--body',body);
  const pr=find();if(!pr)throw Error('PR 创建未确认');
  comment('自动检查通过，已生成待审核 PR #'+pr.number+'。本次新增 '+(report.added??rows.length)+' 题，重复题组 '+report.duplicates.length+'，跳过重复 '+(report.skipped??0)+' 题，跳过冲突 '+(report.conflictSkipped??0)+' 题，缺解析 '+report.missingExplanation+' 题。人工审核合并并发布后才会正式收录。');

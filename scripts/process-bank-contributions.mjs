@@ -130,7 +130,8 @@ async function processJob(job){
   await check();
   git('push','origin','HEAD:refs/heads/'+branch);
  }
- const body=['社区题库投稿，必须由维护者人工审核后合并。','课程：'+metadata.name,'题量：'+rows.length+'；重复题组：'+report.duplicates.length+'；缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅按规范化题干文本比较，不保证完整）：'+(matches.length?matches.map(m=>m.id+'：'+m.count+' 题'+(m.sameName?'（同名）':'')).join('；'):'未发现明显重合。'),'来源、许可及公开署名见注册表；请核对答案、重合及公开授权。','未审核的 PR 不代表已收录。'].join('\n\n');
+ const safeName=String(metadata.name||'').replace(/[`@[\]<>\r\n]/g,'').trim();
+ const body=['社区题库投稿，必须由维护者人工审核后合并。','课程：`'+safeName+'`','题量：'+rows.length+'；重复题组：'+report.duplicates.length+'；缺解析：'+report.missingExplanation+'。','既有题库题干重合提示（仅按规范化题干文本比较，不保证完整）：'+(matches.length?matches.map(m=>m.id+'：'+m.count+' 题'+(m.sameName?'（同名）':'')).join('；'):'未发现明显重合。'),'来源、许可及公开署名见注册表；请核对答案、重合及公开授权。','未审核的 PR 不代表已收录。'].join('\n\n');
  await check();
  gh('pr','create','--repo','Junpgle/HFUT-QuestionBank','--base','main','--head',branch,'--title',title,'--body',contributionPRBody(body,coauthor));
  const created=findPR(branch);if(!created)throw Error('PR creation not confirmed');

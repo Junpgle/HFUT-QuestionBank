@@ -13,12 +13,16 @@ jobs:
   release:
     if: github.repository == 'Junpgle/HFUT-QuestionBank' && vars.QBANK_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       released: ${{ steps.release.outputs.releases_created == 'true' || steps.fallback.outputs.released == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Test direct-commit release-note enrichment
         run: node --test scripts/enrich-release-notes.test.mjs
       - uses: googleapis/release-please-action@v5
@@ -43,19 +47,17 @@ jobs:
           version=$(node -p 'require("./.release-please-manifest.json")["hfut-quiz_cf"]')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
+          manifest_commit=$(git rev-list -n 1 HEAD -- .release-please-manifest.json)
+          head_commit=$(git rev-parse HEAD)
+          head_subject=$(git log -1 --format=%s HEAD)
+          if [ "$manifest_commit" != "$head_commit" ] || [[ "$head_subject" != "chore(main): release $version"* ]]; then
+            echo "::error::Release Please failed on a non-release commit ($head_commit: $head_subject); refusing fallback."
+            exit 1
+          fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "released=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          bump_subject=$(git log -1 --format=%s -- .release-please-manifest.json)
-          case "$bump_subject" in
-            "chore(main): release $version"*) ;;
-            *)
-              echo "No merged release-version commit found; skipping fallback publication."
-              echo "released=false" >> "$GITHUB_OUTPUT"
-              exit 0
-              ;;
-          esac
           latest_tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
           latest_version="${latest_tag#v}"
           node - "$version" "$latest_version" <<'NODE'
@@ -70,8 +72,8 @@ jobs:
           }
           NODE
           notes_file="$RUNNER_TEMP/qbank-release-notes.md"
-          awk -v heading="## $version (" 'index($0,heading)==1 {found=1;next} found && /^## / {exit} found {print}' hfut-quiz_cf/CHANGELOG.md > "$notes_file"
-          if [ ! -s "$notes_file" ]; then
+          awk -v heading="## $version (" 'index($0,heading)==1 {found=1;next} found && (/^## \[?[0-9]+\.[0-9]+\.[0-9]+\b/ || /^## Changelog[[:space:]]*$/) {exit} found {print}' hfut-quiz_cf/CHANGELOG.md > "$notes_file"
+          if ! node -e 'const fs=require("node:fs"); const t=fs.readFileSync(process.argv[1],"utf8").replace(/<!--[\s\S]*?-->/g,"").trim(); if(!t) process.exit(1);' "$notes_file"; then
             echo "::error::The merged changelog has no release notes for $version."
             exit 1
           fi
@@ -111,6 +113,11 @@ jobs:
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$work/release-notes.md"
             echo "Updated $tag contributor section"
           done < <(jq -c '.updates[]' "$work/updates.json")
+          jq -j '.changelog' "$work/updates.json" > "$work/CHANGELOG.md"
+          if ! cmp -s "$work/CHANGELOG.md" hfut-quiz_cf/CHANGELOG.md; then
+            cp "$work/CHANGELOG.md" hfut-quiz_cf/CHANGELOG.md
+            bash scripts/open-generated-docs-pr.sh release-contributors "docs: 补充发版贡献者署名" hfut-quiz_cf/CHANGELOG.md
+          fi
   deploy:
     if: needs.release.outputs.released == 'true'
     needs: release

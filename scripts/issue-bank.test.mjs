@@ -10,6 +10,7 @@ const q={type:'single',question:'测试题',options:['正确答案','其他答�
 test('表单解析与权限校验',()=>{
  const form=parseIssue(issue);assert.equal(form.contributor,'Junpgle');assert.equal(form.name,'测试课程');
  assert.equal(parseIssue({...issue,body:issue.body.replace('Junpgle','')}).contributor,'');
+ assert.equal(parseIssue({...issue,body:issue.body.replace('Junpgle','_No response_')}).contributor,'');
  assert.equal(parseIssue({...issue,body:issue.body.replace('Junpgle','GitHub 用户名')}).contributor,'test-user');
  assert.equal(parseIssue({...issue,body:issue.body.replace('Junpgle','题库内匿名')}).contributor,'');
  assert.throws(()=>prepareNewIssueBank(42,{...form,contributor:'昵称'.repeat(13)},[q]),/长度/);

@@ -4,8 +4,8 @@
 
 **[在线使用](https://qbank.junpgle.me/) · [题库导入教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX) · [完整使用指南](docs/usage.md) · [自动更新日志](hfut-quiz_cf/CHANGELOG.md) · [历史更新日志](docs/changelog.md)**
 
-> [!WARNING]
-> **旧版前端 `hfut-quiz/` 已废弃**，仅保留供历史查阅。开发新功能、调整界面或修复前端问题时，请修改 [`hfut-quiz_cf/`](hfut-quiz_cf/)。
+> [!NOTE]
+> 前端工程位于 [`hfut-quiz_cf/`](hfut-quiz_cf/)（旧版前端 `hfut-quiz/` 已移除）。
 
 ## 核心功能
 
@@ -20,7 +20,7 @@
 
 ## 自定义题库导入
 
-第一次导入题库，建议先阅读[《Qbank 题库导入指南》](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX)，按照图文步骤准备文件并完成导入。Qbank 支持 JSON、Excel（`.xlsx` / `.xls`）和 Word（`.docx` / `.doc`），文件在浏览器本地解析，自定义题库保存在当前设备。
+第一次导入题库，建议先阅读[《Qbank 题库导入指南》](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX)，按照图文步骤准备文件并完成导入。Qbank 支持 JSON、Excel（`.xlsx`）和 Word（`.docx` / `.doc`），文件在浏览器本地解析，自定义题库保存在当前设备。
 
 - **操作流程：** [腾讯文档图文教程](https://docs.qq.com/aio/DRkJyT2V2aWZFbWpX)，适合第一次导入时跟着步骤操作。
 - **格式规范：** [题库导入格式与 JSON Schema](docs/import-schema.md)，说明字段、答案编码、题型及 Excel / Word 的兼容规则。
@@ -105,7 +105,7 @@
 
 ## 本地开发
 
-前端：React 19 + Vite 7 + Tailwind CSS；后端：Cloudflare Workers + Hono + D1。
+前端：React 19 + Vite 8 + Tailwind CSS；后端：Cloudflare Workers + Hono + D1。
 
 ```bash
 git clone https://github.com/Junpgle/HFUT-QuestionBank.git

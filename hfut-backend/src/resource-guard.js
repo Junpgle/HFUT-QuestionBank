@@ -214,9 +214,14 @@ export function resourceGuardDecision(path, method, state) {
     '/api/heartbeat',
     '/api/batchRecord'
   ]);
-  const privateBankPath=path.startsWith('/api/private-banks');
-  if(privateBankPath&&state?.monitorReady!==true)return {blocked:true,level:Math.max(1,level),reason:'resource_monitor_unavailable'};
-  if (level >= 1 && (warningPaths.has(path) || privateBankPath)) return { blocked: true, level, reason: 'optional_service' };
+  const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');
+  const privateBankStatsPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
+  const privateBankReadOrStudyPath = privateBankPath && (
+    (method === 'GET' && !privateBankStatsPath)
+    || (method === 'POST' && /^\/api\/private-banks\/[^/]+\/(session|offline-lease)$/.test(path))
+  );
+  const privateBankWritePath = privateBankPath && !privateBankStatsPath && !privateBankReadOrStudyPath;
+  if (level >= 1 && (warningPaths.has(path) || privateBankStatsPath)) return { blocked: true, level, reason: 'optional_service' };
 
   const syncPaths = new Set([
     '/api/sync-all',
@@ -243,7 +248,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/feedback-jobs'
   ];
   const restricted = restrictedPaths.some(prefix => path === prefix || path.startsWith(prefix + '/'));
-  if (level >= 3 && restricted) return { blocked: true, level, reason: 'non_core_service' };
+  if (level >= 3 && (restricted || privateBankWritePath)) return { blocked: true, level, reason: 'non_core_service' };
 
   if (level >= 4) {
     const securityPaths = new Set([

@@ -11,7 +11,7 @@ import {
   clearPrivateBankOfflineRecord
 } from './privateBankOfflineStorage.js';
 import {normalizePrivateBankMetadata,parsePrivateBank} from './privateBanks.js';
-import {searchQuestionBank,recommendRelatedQuestions,groupSimilarQuestions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
+import {searchQuestionBank,matchesSearchKeyword,recommendRelatedQuestions,groupSimilarQuestions,orderedSimilarQuestionGroups,orderQuestionsBySimilarity} from './questionSearch.js';
 import {buildBrowseStats,browseComparator,arrangeBrowseRows} from './browseSort.js';
 import {eligibleLearningQuestions} from '../learning/session.js';
 import {parseFillAnswer} from './fillAnswer.js';
@@ -20,7 +20,6 @@ import {toPrivateQuestionReference} from './privateBankReferences.js';
 const banks=new Map();
 const sessions=new Map();
 const offlineStatuses=new Map();
-const text=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const answerIndices=q=>{const raw=q.rawAnswer;const values=Array.isArray(raw)?raw:typeof raw==='number'?[raw]:typeof raw==='string'&&/^[A-H\s,;]+$/i.test(raw)?(raw.match(/[A-H]/gi)||[]).map(x=>x.toUpperCase().charCodeAt(0)-65):[Number(raw)];return values.map(Number);};
 const validForCram=q=>q?.id&&(q.type==='big'?q.options?.some(Boolean)||q.rawAnswer:q.type==='fill'?parseFillAnswer(q.options?.[0],q.question).length>0:['single','multiple','judgment'].includes(q.type)&&Array.isArray(q.options)&&answerIndices(q).length>0&&answerIndices(q).every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length));
 const reference=q=>toPrivateQuestionReference(q,Boolean(validForCram(q)));
@@ -205,7 +204,11 @@ async function handle(type,bankId,payload){
     return ordered.map(reference);
   }
   if(type==='selectByIds'){
-    const ids=new Set(Array.isArray(payload.ids)?payload.ids:[]);
+    const rawIds=Array.isArray(payload.ids)?payload.ids:[];
+    if(payload.preserveOrder){
+      return rawIds.map(id=>entry.byId.get(id)).filter(Boolean).map(reference);
+    }
+    const ids=new Set(rawIds);
     return shuffled(all.filter(q=>ids.has(q.id))).map(reference);
   }
   if(type==='search'){
@@ -225,8 +228,8 @@ async function handle(type,bankId,payload){
     const options=payload.options||{};
     const rows=Object.entries(entry.bank).flatMap(([chapterId,questions])=>questions.map(q=>({q,chapterId,number:0})));
     rows.forEach((row,index)=>{row.number=index+1;});
-    const term=text(options.keyword);
     const favorites=new Set(payload.favoriteIds||[]),wrong=new Set(payload.wrongIds||[]),mastered=new Set(payload.masteredIds||[]);
+    const searchScope=options.searchScope||'all';
     const filtered=rows.filter(({q,chapterId,number})=>
       (options.type==='all'||!options.type||q.type===options.type)&&
       (options.chapter==='all'||options.chapter==null||String(chapterId)===String(options.chapter))&&
@@ -234,7 +237,7 @@ async function handle(type,bankId,payload){
         options.status==='favorite'&&favorites.has(q.id)||
         options.status==='wrong'&&wrong.has(q.id)||
         options.status==='unmastered'&&!mastered.has(q.id))&&
-      (!term||String(number)===term||text([q.question,...(q.options||[]),q.explanation].join('\n')).includes(term))
+      matchesSearchKeyword(q,options.keyword,searchScope,number)
     );
     const sort=options.sort||'original';
     const stats=buildBrowseStats(payload.attemptHistory||[]);

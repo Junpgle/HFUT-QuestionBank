@@ -1,5 +1,5 @@
 import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,ArrowUp,BookOpen,Bookmark,Check,ChevronDown,ChevronRight,Eye,Layers,ListOrdered,Search,SlidersHorizontal,X} from 'lucide-react';
+import {ArrowLeft,ArrowUp,BookOpen,Bookmark,Check,ChevronDown,ChevronRight,Eye,Layers,ListOrdered,Play,Search,SlidersHorizontal,X,Zap} from 'lucide-react';
 import {FullscreenButton} from './FullscreenButton';
 import {PageNav} from './layout/AppLayout.jsx';
 import {useHasPageChrome} from './layout/pageChromeContext.js';
@@ -8,7 +8,8 @@ import {FeatureGuide,useFeatureGuide} from './FeatureGuide.jsx';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionType';
-import {answerTexts,groupSimilarQuestions} from '../utils/questionSearch';
+import {answerTexts,groupSimilarQuestions,matchesSearchKeyword} from '../utils/questionSearch';
+import {BUILTIN_TOPIC_PRESETS,SEARCH_SCOPE_OPTIONS,loadCustomTopicPresets} from '../utils/topicPresets.js';
 import {parseFillAnswer} from '../utils/fillAnswer';
 import {BROWSE_SORTS,buildBrowseStats,browseComparator,arrangeBrowseRows,statsFor} from '../utils/browseSort';
 import {useSharedModalTransition} from '../utils/studyMotion';
@@ -17,7 +18,6 @@ const types=['single','multiple','judgment','fill','big'];
 const buttonClass='inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400';
 const iconButton='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-300';
 const fieldClass='min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 lg:text-sm';
-const normalize=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const readPosition=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
 const writePosition=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* storage may be unavailable */}};
 const BROWSE_ESTIMATED_ITEM_HEIGHT=332;
@@ -151,12 +151,20 @@ function LazyPrivateBrowseCard({row,provider,scrollRef,...cardProps}){
   </div>;
 }
 
-export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subjectName,subjectShortName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onBack,onHome,navActions,topBanner}){
+export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subjectId=null,subjectName,subjectShortName,user,favoriteIds,wrongIds,masteredIds,attemptHistory,onToggleFavorite,onStartTopicQuiz=null,onStartTopicCram=null,onBack,onHome,navActions,topBanner}){
   const hasGlobalNav=useHasPageChrome();
+  const effectiveSubjectId=subjectId||subject;
   const storageKey='qbank-browse-position:'+encodeURIComponent(String(user?.id??'guest'))+':'+encodeURIComponent(subject);
   const similarGuide=useFeatureGuide('browse-similar',user?.id,{autoShow:true});
   const [saved]=useState(()=>readPosition(storageKey));
   const [keyword,setKeyword]=useState('');
+  const [searchScope,setSearchScope]=useState('all');
+  const [activePresetName,setActivePresetName]=useState('');
+  const [drawer,setDrawer]=useState(null);
+  const customPresets=useMemo(()=>{
+    void drawer;
+    return loadCustomTopicPresets(effectiveSubjectId);
+  },[effectiveSubjectId,drawer]);
   const [order,setOrder]=useState('original');
   const [sort,setSort]=useState('original');
   const stats=useMemo(()=>buildBrowseStats(attemptHistory),[attemptHistory]);
@@ -168,7 +176,6 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const [showAnalysis,setShowAnalysis]=useState(false);
   const [current,setCurrent]=useState(1);
   const [jump,setJump]=useState('');
-  const [drawer,setDrawer]=useState(null);
   const directoryTransition=useSharedModalTransition({panelSelector:'#browse-directory'});
   const settingsTransition=useSharedModalTransition({panelSelector:'#browse-settings'});
   const toggleDrawer=(target,triggerEl)=>{
@@ -220,7 +227,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
     if(!provider)return;
     let active=true;
     setPrivateLoading(true);setPrivateError('');
-    provider.browse({options:{keyword,type,chapter,status,order,sort},favoriteIds:favoriteList,wrongIds:wrongList,masteredIds:masteredList,attemptHistory:historyForWorker}).then(result=>{
+    provider.browse({options:{keyword,searchScope,type,chapter,status,order,sort},favoriteIds:favoriteList,wrongIds:wrongList,masteredIds:masteredList,attemptHistory:historyForWorker}).then(result=>{
       if(!active)return;
       const next=(result.rows||[]).map(({id,chapterId,number,groupLabel})=>({row:{q:{id},chapterId:String(chapterId),number},groupLabel}));
       setPrivateDisplay(next);setCurrent(previous=>next.some(({row})=>row.number===previous)?previous:(next[0]?.row.number||1));
@@ -228,7 +235,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
       if(active){setPrivateDisplay([]);setPrivateError(err?.message||'读取私有题库速览失败');}
     }).finally(()=>{if(active)setPrivateLoading(false);});
     return ()=>{active=false;};
-  },[provider,keyword,type,chapter,status,order,sort,favoriteList,wrongList,masteredList,historyForWorker,privateRetry]);
+  },[provider,keyword,searchScope,type,chapter,status,order,sort,favoriteList,wrongList,masteredList,historyForWorker,privateRetry]);
   const publicRows=useMemo(()=>Object.entries(bank||{}).flatMap(([chapterId,questions])=>questions.map(q=>({q,chapterId}))).map((row,i)=>({...row,number:i+1})),[bank]);
   const rows=useMemo(()=>provider?privateDisplay.map(item=>item.row):publicRows,[provider,privateDisplay,publicRows]);
   const chapters=useMemo(()=>provider?chapterOptions.map(item=>[String(item.id),item.name]):[...new Map(publicRows.map(({q,chapterId})=>[chapterId,q.category||'章节 '+chapterId]))],[provider,chapterOptions,publicRows]);
@@ -236,11 +243,10 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const groups=useMemo(()=>!provider&&order==='similar'?groupSimilarQuestions(publicRows.map(row=>row.q)):[],[provider,publicRows,order]);
   const filtered=useMemo(()=>{
     if(provider)return rows;
-    const term=normalize(keyword);
     return rows.filter(({q,chapterId,number})=>(type==='all'||q.type===type)&&(chapter==='all'||chapterId===chapter)&&
       (status==='all'||status==='favorite'&&favoriteIds.has(q.id)||status==='wrong'&&wrongIds.has(q.id)||status==='unmastered'&&!masteredIds.has(q.id))&&
-      (!term||String(number)===term||normalize([q.question,...(q.options||[]),q.explanation].join('\n')).includes(term)));
-  },[provider,rows,keyword,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
+      matchesSearchKeyword(q,keyword,searchScope,number));
+  },[provider,rows,keyword,searchScope,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
   const compare=useMemo(()=>browseComparator(sort,stats,{masteredIds,favoriteIds}),[sort,stats,masteredIds,favoriteIds]);
   const display=useMemo(()=>provider?privateDisplay:arrangeBrowseRows({filtered,rows,groups,grouped:order==='similar',sort,compare}),[provider,privateDisplay,filtered,rows,groups,order,sort,compare]);
   const virtualOffsets=useMemo(()=>{
@@ -339,7 +345,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const activeIndex=display.findIndex(({row})=>row.number===visibleNumber);
   const maxQuestionNumber=provider?rows.reduce((max,row)=>Math.max(max,row.number),1):rows.length||1;
   const progress=display.length?Math.round((activeIndex+1)*100/display.length):0;
-  const filterCount=Number(Boolean(keyword.trim()))+Number(type!=='all')+Number(chapter!=='all')+Number(status!=='all');
+  const filterCount=Number(Boolean(keyword.trim()))+Number(searchScope!=='all')+Number(type!=='all')+Number(chapter!=='all')+Number(status!=='all');
   useEffect(()=>{
     const nav=directoryRef.current;
     const item=nav?.querySelector('[aria-current="true"]');
@@ -378,7 +384,13 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
     window.addEventListener('keydown',close);
     return ()=>window.removeEventListener('keydown',close);
   },[drawer,mobileToolbarOpen]);
-  const resetFilters=()=>{setKeyword('');setType('all');setChapter('all');setStatus('all');};
+  const resetFilters=()=>{setKeyword('');setSearchScope('all');setActivePresetName('');setType('all');setChapter('all');setStatus('all');};
+  const applyBrowsePreset=preset=>{
+    setKeyword(preset.keyword||'');
+    setSearchScope(preset.searchScope||preset.filters?.searchScope||'all');
+    setActivePresetName(preset.name||'');
+  };
+  const displayIds=useMemo(()=>display.map(({row})=>row.q.id).filter(Boolean),[display]);
   const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});setVirtualScrollTop(0);if(display[0])setCurrent(display[0].row.number);};
   const orderButtons=[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]];
   const guideProps={
@@ -548,10 +560,22 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           </section>
           <section className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">题目筛选</h3>{filterCount>0&&<button type="button" onClick={resetFilters} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">重置</button>}</div>
-            <label className="relative block"><Search size={16} className="absolute left-3 top-3.5 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>setKeyword(e.target.value)} placeholder="搜索题干、题号" className={fieldClass+' w-full pl-9'}/></label>
+            <label className="relative block"><Search size={16} className="absolute left-3 top-3.5 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>{setKeyword(e.target.value);setActivePresetName('');}} placeholder="空格分隔多关键词、题号" className={fieldClass+' w-full pl-9'}/></label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">搜题范围<select aria-label="搜题范围" className={fieldClass+' mt-1 w-full'} value={searchScope} onChange={e=>setSearchScope(e.target.value)}>{SEARCH_SCOPE_OPTIONS.map(opt=><option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label>
+            <div className="flex flex-wrap gap-1.5">
+              {[...BUILTIN_TOPIC_PRESETS,...customPresets].map(preset=>(
+                <button key={preset.id} type="button" onClick={()=>applyBrowsePreset(preset)} className={`rounded-full border px-2 py-0.5 text-xs font-medium transition ${activePresetName===preset.name?'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300':'border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'}`} title={`关键词：${preset.keyword}`}>{preset.name}</button>
+              ))}
+            </div>
             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">题型<select aria-label="筛选题型" className={fieldClass+' mt-1 w-full'} value={type} onChange={e=>setType(e.target.value)}><option value="all">全部题型</option>{types.map(t=><option key={t} value={t}>{getQuestionTypeLabel(t)}题</option>)}</select></label>
             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">章节<select aria-label="筛选章节" className={fieldClass+' mt-1 w-full'} value={chapter} onChange={e=>setChapter(e.target.value)}><option value="all">全部章节</option>{chapters.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
             <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">学习状态<select aria-label="筛选学习状态" className={fieldClass+' mt-1 w-full'} value={status} onChange={e=>setStatus(e.target.value)}><option value="all">全部状态</option><option value="favorite">收藏</option><option value="wrong">错题</option><option value="unmastered">未掌握</option></select></label>
+            {(onStartTopicQuiz||onStartTopicCram)&&displayIds.length>0&&(
+              <div className="grid grid-cols-1 gap-2 pt-2">
+                {onStartTopicQuiz&&<button type="button" onClick={()=>{closeDrawer();onStartTopicQuiz(displayIds,{mode:'quiz',shuffle:true});}} className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"><Play size={13} aria-hidden="true"/>刷当前 {displayIds.length} 题</button>}
+                {onStartTopicCram&&<button type="button" onClick={()=>{closeDrawer();onStartTopicCram(displayIds,activePresetName||'速览专题');}} className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"><Zap size={13} aria-hidden="true"/>突击当前 {displayIds.length} 题</button>}
+              </div>
+            )}
           </section>
           <section className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
             <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">显示内容</h3>

@@ -78,7 +78,7 @@ function saveLearningPace(pace,key,type,stage,seconds){
   if(!recordPace(pace,type,stage,seconds))return;
   try{localStorage.setItem(key,JSON.stringify(pace));}catch{/* 存储不可用时仍可使用本次页面样本 */}
 }
-export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled}){
+export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled,initialTopicCram=null,onExitTopicCram=null}){
   const hasGlobalNav=useHasPageChrome();
   const [data,setData]=useState(null),[now,setNow]=useState(Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[questionFilter,setQuestionFilter]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
@@ -320,6 +320,14 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
   },[locked,currentId,recent,state.cards,map]);
   const toggleLearnedGrid=useCallback(()=>setShowLearnedGrid(v=>!v),[]);
+  const topicCramQuestions=useMemo(()=>{
+    if(!initialTopicCram?.ids?.length)return [];
+    const allowed=new Set(initialTopicCram.ids);
+    return all.filter(q=>allowed.has(q.id));
+  },[all,initialTopicCram]);
+  if(initialTopicCram?.ids?.length){
+    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+initialTopicCram.key} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={initialTopicCram.title||subjectShortName} onHome={onHome} navActions={navActions} exam={initialTopicCram.key} questionsInScope={topicCramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>onExitTopicCram?.()} />;
+  }
   if(cramExam){
     return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
   }

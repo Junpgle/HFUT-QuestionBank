@@ -1,17 +1,38 @@
 // Shared by the dashboard and in-session comparison. Search never mutates the bank.
 const norm=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const options=q=>Array.isArray(q.options)?q.options:[];
-const text=q=>[q.question,...options(q),q.explanation].map(norm).join('\n');
-export function matchingOptions(q,keyword){
-  const term=norm(keyword);
-  return term?options(q).filter(option=>norm(option).includes(term)):[];
+const searchHaystack=(q,scope='all')=>{
+  if(scope==='stem')return norm(q.question);
+  if(scope==='stem_options')return [q.question,...options(q)].map(norm).join('\n');
+  return [q.question,...options(q),q.explanation].map(norm).join('\n');
+};
+const text=q=>searchHaystack(q,'all');
+export function parseSearchTerms(keyword){
+  const raw=norm(keyword);
+  if(!raw)return [];
+  return [...new Set(raw.split(/[\s|｜,，、;；]+/).filter(Boolean))];
 }
-export const defaultSearchFilters=()=>({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
+export function matchesSearchKeyword(q,keyword,scope='all',questionNumber=null){
+  const terms=parseSearchTerms(keyword);
+  if(!terms.length)return true;
+  const haystack=searchHaystack(q,scope);
+  const numText=questionNumber!=null?String(questionNumber):null;
+  return terms.some(term=>(numText!==null&&numText===term)||haystack.includes(term));
+}
+export function matchingOptions(q,keyword){
+  const terms=parseSearchTerms(keyword);
+  return terms.length?options(q).filter(option=>{
+    const text=norm(option);
+    return terms.some(term=>text.includes(term));
+  }):[];
+}
+export const defaultSearchFilters=()=>({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false,searchScope:'all'});
 export function searchQuestionBank(questions,keyword,filters=defaultSearchFilters(),brushedIds=new Set(),favoriteIds=new Set()){
-  const term=norm(keyword);
-  if(!term&&!filters.onlyFavorites)return [];
+  const terms=parseSearchTerms(keyword);
+  if(!terms.length&&!filters.onlyFavorites)return [];
+  const scope=filters?.searchScope||'all';
   return questions.filter(q=>
-    (!term||text(q).includes(term))&&
+    (!terms.length||matchesSearchKeyword(q,keyword,scope))&&
     (!filters.lectureId||Number(q.lectureId)===Number(filters.lectureId))&&
     (filters.type==='all'||q.type===filters.type)&&
     (!filters.onlyFavorites||favoriteIds.has(q.id))&&

@@ -1570,8 +1570,10 @@ function App({active=true}) {
         type: 'all',
         includeAnswered: true,
         includeUnanswered: true,
-        onlyFavorites: false
+        onlyFavorites: false,
+        searchScope: 'all'
     });
+    const [topicCramRequest, setTopicCramRequest] = useState(null);
     // --- 数据加载工具 ---
     const MAX_EXCEL_FILE_SIZE = 5 * 1024 * 1024;
     const EXCEL_PARSE_TIMEOUT = 10000;
@@ -3363,13 +3365,68 @@ function App({active=true}) {
         if(!favQs.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('favorites', 'favorites');
     };
-    const performSearch = async (keyword = searchKeyword) => {
+    const performSearch = async (keyword = searchKeyword, filtersOverride = null) => {
         if(bankStatus!=='ready')return;
-        if(!keyword.trim()&&!searchFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
+        const activeFilters=filtersOverride||searchFilters;
+        if(!keyword.trim()&&!activeFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
         try{
-            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:searchFilters,brushedIds:[...effectiveBrushedIds],favoriteIds:[...effectiveFavoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,searchFilters,effectiveBrushedIds,effectiveFavoriteIds);
+            const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:activeFilters,brushedIds:[...effectiveBrushedIds],favoriteIds:[...effectiveFavoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,activeFilters,effectiveBrushedIds,effectiveFavoriteIds);
             setSearchResults(results);setShowSearchResults(true);
         }catch(error){setSearchResults([]);setShowSearchResults(true);console.warn('题库搜索失败',error);}
+    };
+    const startTopicQuiz = async (questionIds, { mode = 'quiz', shuffle = true } = {}) => {
+        if(bankStatus!=='ready'||!Array.isArray(questionIds)||!questionIds.length)return;
+        const ids=[...new Set(questionIds.filter(Boolean))];
+        if(!ids.length)return;
+        try{
+            let picked=[];
+            if(activePrivateBankProvider){
+                picked=await activePrivateBankProvider.selectByIds(ids,{preserveOrder:!shuffle});
+            }else{
+                const allFlat=Object.values(allQuestionBank).flat();
+                const byId=new Map(allFlat.map(q=>[q.id,q]));
+                const ordered=ids.map(id=>byId.get(id)).filter(Boolean);
+                if(shuffle){
+                    const copy=[...ordered];
+                    for(let i=copy.length-1;i>0;i--){
+                        const j=Math.floor(Math.random()*(i+1));
+                        [copy[i],copy[j]]=[copy[j],copy[i]];
+                    }
+                    picked=orderQuestionsBySimilarity(copy);
+                }else{
+                    picked=ordered;
+                }
+            }
+            if(!picked.length)return;
+            runTransition(()=>{
+                setTopicCramRequest(null);
+                setIsSearchOpen(false);
+                setQuestions(picked);
+                setCurrentIndex(0);
+                setAnswerResults({});
+                setSelectedByQuestion({});
+                setFillInputsByQuestion({});
+                setSelectedIndices([]);
+                setFillInputs([]);
+                setIsAnswered(false);
+                setShowExplanation(false);
+                setSubjectLastSession(selectedSubject,null);
+                resetQuizSessionTimer(0);
+                setCurrentMode(mode==='memorize'?'memorize':'quiz');
+            });
+        }catch(error){
+            console.warn('专题学习启动失败',error);
+        }
+    };
+    const startTopicCram = (questionIds, title = '关键词专题') => {
+        if(bankStatus!=='ready'||!Array.isArray(questionIds)||!questionIds.length)return;
+        const ids=[...new Set(questionIds.filter(Boolean))];
+        if(!ids.length)return;
+        runTransition(()=>{
+            setIsSearchOpen(false);
+            setTopicCramRequest({ids,title,key:'topic-'+Date.now()});
+            setCurrentMode('smart-learning');
+        },{animateNavCenter:true});
     };
     // Resume only after the authorized Worker has verified the full payload.
     useEffect(()=>{
@@ -4742,7 +4799,7 @@ function App({active=true}) {
             setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);
             setIsAnswered(false);setShowExplanation(false);setSearchKeyword('');setSearchResults([]);
             setShowSearchResults(false);setIsSearchOpen(false);setViewingRankQuestion(null);
-            setQuizConfig({lectureId:0,count:20,type:'all',filter:'all'});setSearchFilters({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false});
+            setQuizConfig({lectureId:0,count:20,type:'all',filter:'all'});setSearchFilters({lectureId:0,type:'all',includeAnswered:true,includeUnanswered:true,onlyFavorites:false,searchScope:'all'});setTopicCramRequest(null);
             if (inSquare) navigate('/', {replace:true, flushSync:true});
         }, { subjectContainer: true });
     };
@@ -4753,7 +4810,7 @@ function App({active=true}) {
         trialCurrentQuestionIdRef.current=null;
         runTransition(()=>{
             setTrialSubject(null);setTrialProgress(null);setShowTrialUnlock(false);setTrialUnlockContext(null);
-            setTrialLearningResume(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
+            setTrialLearningResume(null);setTopicCramRequest(null);setCurrentMode('dashboard');setBankStatus('idle');setAllQuestionBank({});
             setQuestions([]);setCurrentIndex(0);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setSelectedIndices([]);setFillInputs([]);setIsAnswered(false);setShowExplanation(false);setViewingRankQuestion(null);setSearchResults([]);setShowSearchResults(false);setIsSearchOpen(false);
             setSelectedSubject('private-'+raw.bankId);
             if (inSquare) navigate('/', {replace:true, flushSync:true});
@@ -4989,6 +5046,9 @@ function App({active=true}) {
                                 setIsSearchOpen={closeDashboardSearch}
                                 favoriteIds={effectiveFavoriteIds}
                                 privateBankProvider={activePrivateBankProvider}
+                                subjectId={selectedSubject}
+                                onStartTopicQuiz={startTopicQuiz}
+                                onStartTopicCram={startTopicCram}
                                 mobileOnly
                             />
                             <DashboardSearchPanel
@@ -5008,6 +5068,9 @@ function App({active=true}) {
                                 setIsSearchOpen={closeDashboardSearch}
                                 favoriteIds={effectiveFavoriteIds}
                                 privateBankProvider={activePrivateBankProvider}
+                                subjectId={selectedSubject}
+                                onStartTopicQuiz={startTopicQuiz}
+                                onStartTopicCram={startTopicCram}
                                 desktopOnly
                             />
                         </>
@@ -5260,7 +5323,7 @@ function App({active=true}) {
                             {/* 四个学习入口全部保留：手机端 2×2，宽屏端一行 */}
                             <div data-dashboard-modes className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                                 {[
-                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>enterModeFromCard('smart-learning',()=>setCurrentMode('smart-learning'),{animateNavCenter:true})},
+                                    {id:'smart-learning',title:'智能学习',subtitle:'考试计划 · 科学记忆',icon:Brain,style:'border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-violet-500/30',action:()=>{setTopicCramRequest(null);enterModeFromCard('smart-learning',()=>setCurrentMode('smart-learning'),{animateNavCenter:true});}},
                                     {id:'browse',title:'题库速览',subtitle:'完整题库 · 连续阅读',icon:Layers,style:'border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/70 text-teal-700 shadow-md shadow-teal-100/60 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-lg dark:border-teal-900/60 dark:from-slate-900 dark:to-teal-950/20 dark:text-teal-300 dark:shadow-none',action:()=>enterModeFromCard('browse',()=>setCurrentMode('browse'))},
                                     {id:'quiz',title:'开始刷题',subtitle:'独立作答 · 检验掌握',icon:CheckCircle,style:'border border-blue-500/20 bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30',action:()=>generateAndStartQuiz('quiz')},
                                     {id:'memorize',title:'背题模式',subtitle:'逐题记忆 · 答案学习',icon:BookOpen,style:'border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 text-blue-700 shadow-md shadow-blue-100/60 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950/20 dark:text-blue-300 dark:shadow-none',action:()=>generateAndStartQuiz('memorize')},
@@ -5971,6 +6034,8 @@ function App({active=true}) {
                         <SmartLearning
                             onInitialQuestionHandled={()=>setTrialLearningResume(null)}
                             initialQuestionId={trialLearningResume?.subjectId===selectedSubject?trialLearningResume.questionId:null}
+                            initialTopicCram={topicCramRequest}
+                            onExitTopicCram={() => { setTopicCramRequest(null); runTransition(() => setCurrentMode('dashboard')); }}
                             key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                             subject={activeTrialSubject?activeTrialSubject.learningSubject:selectedSubject}
                             subjectName={activeTrialSubject?activeTrialSubject.name+' · 免费试用':(currentSubject?.name||selectedSubject)}
@@ -6001,11 +6066,12 @@ function App({active=true}) {
                 <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-browse' }} className="h-full min-h-0">
                     <Suspense fallback={<RouteLoading loadKey={activePrivateBankProvider ? 'private-bank-browse' : 'bank-browse'} resource="题库速览" />}>
                         {activePrivateBankProvider
-                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
+                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectId={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onStartTopicQuiz={startTopicQuiz} onStartTopicCram={startTopicCram} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
                             : <QuestionBankBrowse
                                 key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                                 bank={allQuestionBank}
                                 subject={selectedSubject}
+                                subjectId={selectedSubject}
                                 subjectName={currentSubject?.name || selectedSubject}
                                 subjectShortName={activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}
                                 user={activeTrialSubject?trialUser:currentUser}
@@ -6014,6 +6080,8 @@ function App({active=true}) {
                                 masteredIds={effectiveMasteredIds}
                                 attemptHistory={currentHistory}
                                 onToggleFavorite={toggleFavorite}
+                                onStartTopicQuiz={startTopicQuiz}
+                                onStartTopicCram={startTopicCram}
                                 onHome={switchSubject}
                                 navActions={appNavActions}
                                 topBanner={activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}

@@ -31,6 +31,7 @@ const exportSections={
  preferences:['AccountLearningPreferences','mode,share_stats,updated_at','user_id'],
  presence:['UserPresence','last_seen','user_id'],
  bankContributions:['BankContributions','id,name,contributor,question_count,payload,status,pr_number,created_at,updated_at','user_id'],
+ privateBanks:['PrivateBanks','bank_id,name,short_name,category,description,icon,question_count,has_ai_explanation,version,is_active,created_at,updated_at','owner_id'],
  privateBankGrants:['PrivateBankGrants','bank_id,invite_id,granted_at,revoked_at','user_id'],
  privateBankCorrections:['PrivateBankCorrections','id,bank_id,question_id,kind,status,bank_version,created_at,updated_at','user_id'],
  corrections:['QuestionCorrections','id,subject,question_id,stem,original,proposed,reason,contributor,status,pr_number,created_at,updated_at','user_id'],
@@ -123,6 +124,12 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
         ).bind(row.id)));
         items=items.map((row,index)=>({...row,chunks:chunkResults[index]?.results||[]}));
       }
+      if(section==='privateBanks'&&rows.length){
+        const listingResults=await c.env.DB.batch(rows.map(row=>c.env.DB.prepare(
+          'SELECT listed,trial_enabled,trial_count,contact,creator_label FROM PrivateBankListings WHERE bank_id=?'
+        ).bind(row.bank_id)));
+        items=items.map((row,index)=>({...row,listing:listingResults[index]?.results?.[0]||null}));
+      }
       return send(c,{section,items,nextCursor:rows.length===pageSize?rows.at(-1).export_cursor:null});
     }catch{return send(c,{error:'数据导出失败，请重试'},503);}
   });
@@ -146,7 +153,7 @@ export function registerAccountPrivacyRoutes(app,{bcrypt,verifyLegacyPassword,in
       if(!valid)return send(c,{error:'当前密码不正确'},403);
       // Guard against concurrent password resets. The BEFORE DELETE trigger
       // performs all associated deletions in this single atomic statement.
-      const result=await db.prepare('DELETE FROM Users WHERE id=? AND email_verified=1 AND password_hash=? AND token_version=?').bind(uid,user.password_hash,user.token_version||0).run();
+      const result=await db.prepare('DELETE FROM Users WHERE id=? AND email_verified=1 AND password_hash=? AND COALESCE(token_version,0)=?').bind(uid,user.password_hash,user.token_version||0).run();
       if(result.meta.changes!==1)return send(c,{error:'账号状态已变化，请重新登录后重试'},409);
       invalidateAuthState(uid);
       invalidateRegisteredCount(db);

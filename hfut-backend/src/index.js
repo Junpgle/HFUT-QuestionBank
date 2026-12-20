@@ -1,4 +1,4 @@
-import {contributionRateScope,checkContributionIp,checkContributionUser} from './contribution-rate-limit.js';
+import {contributionRateScope,checkContributionIp,checkContributionUser,checkIpRateLimit} from './contribution-rate-limit.js';
 import {isContributionTarget} from '../../hfut-quiz_cf/src/utils/supplementIds.js';
 import {registerBankContributionRoutes} from './bank-contributions.js';
 import {registerPrivateBankRoutes} from './private-banks.js';
@@ -107,6 +107,10 @@ app.use('/api/*', async (c, next) => {
 
   const rateScope=contributionRateScope(path,method);
   if(rateScope){const limited=await checkContributionIp(c,rateScope);if(limited)return limited;}
+  if(['/api/login','/api/register','/api/verify-email','/api/password-reset/confirm'].includes(path)){
+    const limited=await checkIpRateLimit(c,'QBANK_AUTH_IP_LIMIT','qbank:auth:'+path,'认证请求过于频繁，请约 1 分钟后重试','AUTH_RATE_LIMITED');
+    if(limited)return limited;
+  }
 
   // 免登录白名单
   const publicPaths = [
@@ -156,8 +160,13 @@ app.use('/api/*', async (c, next) => {
   if(rateScope){const limited=await checkContributionUser(c,rateScope,payload.id);if(limited)return limited;}
 
   const uid=payload.id,now=Date.now();
-  let authState=authStateCache.get(String(uid));
-  if(!authState || now-(authState.retryAt||authState.cachedAt)>=AUTH_STATE_CACHE_MS) {
+  const skipAuthCache=path==='/api/account/export'||path==='/api/account/delete'||path==='/api/account/privacy'||path==='/api/account/privacy/withdraw'||path.startsWith('/api/private-banks/');
+  let authState=skipAuthCache?null:authStateCache.get(String(uid));
+  const cacheStaleOrMismatched=!authState
+    || now-(authState.retryAt||authState.cachedAt)>=AUTH_STATE_CACHE_MS
+    || Number(authState.tokenVersion)!==Number(payload.token_version||0)
+    || !authState.privacy?.accepted;
+  if(cacheStaleOrMismatched) {
     try {
       const [account,privacy]=await Promise.all([
         c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(uid).first(),
@@ -172,10 +181,11 @@ app.use('/api/*', async (c, next) => {
     } catch {
       // A transient D1 failure is not proof that a valid JWT is invalid.
       // Reuse a recently verified account state rather than logging the user out.
-      if(!authState || now-authState.cachedAt>=AUTH_STATE_STALE_MS) {
+      const fallback=authState||authStateCache.get(String(uid));
+      if(!fallback || now-fallback.cachedAt>=AUTH_STATE_STALE_MS) {
         return c.json({error:'身份验证服务暂时不可用，请稍后重试',code:'AUTH_BACKEND_UNAVAILABLE'},503);
       }
-      authState={...authState,retryAt:now};
+      authState={...fallback,retryAt:now};
       cacheAuthState(uid,authState);
     }
   }
@@ -189,7 +199,7 @@ app.use('/api/*', async (c, next) => {
     if(!privacy.accepted){c.header('Cache-Control','no-store');return c.json({error:'请先确认账号协议并选择学习方式',code:'PRIVACY_CONSENT_REQUIRED',privacy},403);}
     c.set('privacy',privacy);
     const privateBankContentPath=path==='/api/private-banks'||path.startsWith('/api/private-banks/');
-    if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel'].includes(path)&&!privateBankContentPath){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
+    if(!privacy.cloudSync&&!['/api/sync-all','/api/batchRecord','/api/question-corrections','/api/question-corrections/cancel','/api/bank-contributions','/api/bank-contributions/append','/api/bank-contributions/cancel','/api/feedback','/api/feedback/cancel'].includes(path)&&!privateBankContentPath){c.header('Cache-Control','no-store');return c.json({error:'当前为本地学习模式，云同步已关闭',code:'CLOUD_SYNC_DISABLED',privacy},403);}
   }
   await next();
 });
@@ -221,16 +231,38 @@ function generateCode() {
   return String(sample[0] % 1000000).padStart(6, '0');
 }
 
-async function getOptionalUserId(c) {
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const payload = await verify(authHeader.split(' ')[1], getJwtSecret(c.env), 'HS256');
-    const account=await c.env.DB.prepare('SELECT token_version FROM Users WHERE id=? AND email_verified=1').bind(payload.id).first();
-    return account&&Number(account.token_version||0)===Number(payload.token_version||0)?payload.id:null;
-  } catch {
-    return null;
+const authEncoder = new TextEncoder();
+const VERIFY_WINDOW_MS = 15 * 60 * 1000;
+const MAX_VERIFY_GUESSES = 5;
+const MAX_SYNC_BODY_BYTES = 1_500_000;
+
+async function hmacHex(secret, value) {
+  const key = await crypto.subtle.importKey('raw', authEncoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const digest = await crypto.subtle.sign('HMAC', key, authEncoder.encode(value));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function sameTextConstantTime(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function readBoundedJson(c, maxBytes = MAX_SYNC_BODY_BYTES) {
+  const len = Number(c.req.header('Content-Length') || 0);
+  if (len > maxBytes) {
+    const err = new Error('请求体过大');
+    err.status = 413;
+    throw err;
   }
+  const raw = await c.req.text();
+  if (authEncoder.encode(raw).length > maxBytes) {
+    const err = new Error('请求体过大');
+    err.status = 413;
+    throw err;
+  }
+  return JSON.parse(raw);
 }
 
 function safeParseJsonArray(raw) {
@@ -254,50 +286,6 @@ function formatProgressRow(row) {
   };
 }
 
-// 把任意用户答案转成可安全用作 JSON 对象键的字符串
-const toStatsKey = (raw) => {
-  const s = String(raw ?? '')
-    .replace(/["\\]/g, '') // SQLite JSON path 的引号标签内不支持转义
-    .replace(/[\u0000-\u001f\u007f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 60);
-  return s || 'Unknown';
-};
-
-function buildStatsStatements(db, results) {
-  if (!Array.isArray(results) || results.length === 0) return [];
-  const stmt = db.prepare(`
-    INSERT INTO QuestionStats (question_id, question_title, category, error_count, total_attempts, option_stats)
-    VALUES (?, ?, ?, ?, 1, json_object(?, 1))
-      ON CONFLICT(question_id) DO UPDATE SET
-      error_count = error_count + excluded.error_count,
-      total_attempts = total_attempts + 1,
-      option_stats = CASE
-        WHEN excluded.error_count > 0 AND ? IS NOT NULL THEN
-          json_set(COALESCE(option_stats, '{}'), '$."' || ? || '"', COALESCE(json_extract(option_stats, '$."' || ? || '"'), 0) + 1)
-        ELSE option_stats END
-  `);
-
-  return results
-    .filter((item) => item && item.questionId)
-    .slice(0, 100)
-    .map((item) => {
-      const isErr = item.isCorrect ? 0 : 1;
-      const key = toStatsKey(item.userAnswer);
-      return stmt.bind(
-        item.questionId,
-        item.questionTitle || '',
-        item.category || '',
-        isErr,
-        key,
-        key,
-        key,
-        key
-      );
-    });
-}
-
 // ==========================================
 // 🚀 核心功能路由
 // ==========================================
@@ -305,9 +293,9 @@ function buildStatsStatements(db, results) {
 app.post('/api/sync-all', async (c) => {
   let body;
   try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: '无效请求' }, 400);
+    body = await readBoundedJson(c, MAX_SYNC_BODY_BYTES);
+  } catch (err) {
+    return c.json({ error: err?.status === 413 ? '请求体过大' : '无效请求' }, err?.status === 413 ? 413 : 400);
   }
   try {
     const user = c.get('user');
@@ -459,30 +447,45 @@ app.post('/api/register', async (c) => {
 
     if (exist) {
       if (exist.email_verified === 1 || exist.username !== cleanUsername || String(exist.email).toLowerCase() !== cleanEmail.toLowerCase()) return c.json({ error: '用户名或邮箱已被使用' }, 400);
+      const existingPwdRow = await c.env.DB.prepare('SELECT password_hash, salt, is_legacy FROM Users WHERE id = ?').bind(exist.id).first();
+      const samePassword = existingPwdRow?.password_hash
+        ? (existingPwdRow.is_legacy == 1 || (existingPwdRow.salt && existingPwdRow.salt.length > 5)
+            ? verifyLegacyPassword(rawPassword, existingPwdRow.salt, existingPwdRow.password_hash)
+            : await bcrypt.compare(rawPassword, existingPwdRow.password_hash))
+        : false;
+      if (!samePassword) {
+        return c.json({ error: '该账号尚未完成邮箱验证，请使用原密码重发或通过“忘记密码”验证邮箱' }, 409);
+      }
       if (exist.code_expires_at && exist.code_expires_at - Date.now() > 14 * 60 * 1000) {
         return c.json({ error: '验证码发送过于频繁，请 1 分钟后再试' }, 429);
       }
     }
 
     const code = generateCode();
+    const codeHash = 'hmac:' + await hmacHex(getJwtSecret(c.env), 'email-verify-code:' + cleanEmail.toLowerCase() + ':' + code);
     const expiresAt = Date.now() + 15 * 60 * 1000;
     const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     if (exist) {
       const saved=await c.env.DB.batch([
-        c.env.DB.prepare('UPDATE Users SET password_hash = ?, verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0').bind(passwordHash, code, expiresAt, exist.id),
-        consentStatement(c.env.DB,cleanUsername,cleanEmail,code)
+        c.env.DB.prepare('UPDATE Users SET verification_code = ?, code_expires_at = ? WHERE id = ? AND email_verified=0').bind(codeHash, expiresAt, exist.id),
+        consentStatement(c.env.DB,cleanUsername,cleanEmail,codeHash)
       ]);
       if(saved[0]?.meta?.changes!==1)return c.json({error:'账号状态已变化，请重新登录'},409);
     } else {
       await c.env.DB.batch([
-        c.env.DB.prepare('INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)').bind(cleanUsername, passwordHash, cleanEmail, code, expiresAt),
-        consentStatement(c.env.DB,cleanUsername,cleanEmail,code)
+        c.env.DB.prepare('INSERT INTO Users (username, password_hash, email, verification_code, code_expires_at, email_verified) VALUES (?, ?, ?, ?, ?, 0)').bind(cleanUsername, passwordHash, cleanEmail, codeHash, expiresAt),
+        consentStatement(c.env.DB,cleanUsername,cleanEmail,codeHash)
       ]);
     }
 
     // 2. 注册和找回密码共用邮件服务配置
     console.log('[Email] Registration verification requested');
+
+    const releaseVerificationCooldown = async () => {
+      await c.env.DB.prepare('UPDATE Users SET code_expires_at = ? WHERE lower(email)=lower(?) AND email_verified=0 AND verification_code=?')
+        .bind(Date.now() + 14 * 60 * 1000 - 1000, cleanEmail, codeHash).run().catch(() => {});
+    };
 
     try {
       // 在开发阶段继续使用 await 以便捕获具体错误
@@ -500,12 +503,14 @@ app.post('/api/register', async (c) => {
 
       if (result?.error || !result?.data?.id) {
         console.error('[Resend] Registration delivery failed');
+        await releaseVerificationCooldown();
         return c.json({ error: '邮件服务暂不可用，请稍后重试' }, 500);
       }
 
-      console.log("[Resend Success] 邮件已入队:", result.data.id);
-    } catch (mailErr) {
+      console.log("[Resend Success] 邮件已入队");
+    } catch {
       console.error('[Resend] Registration delivery exception');
+      await releaseVerificationCooldown();
       return c.json({ error: '无法连接邮件服务，请稍后重试' }, 500);
     }
 
@@ -527,20 +532,37 @@ app.post('/api/verify-email', async (c) => {
   try {
     const { email, code } = body || {};
     if(typeof email!=='string'||typeof code!=='string'||!/^\d{6}$/.test(code))return c.json({error:'请输入有效邮箱和六位验证码'},400);
-    const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2').bind(email.trim()).all();
-    const user=users.results.length===1?users.results[0]:null;
+    const normalizedEmail=email.trim().toLowerCase();
+    const genericError='验证码错误、已过期或尝试次数过多，请重新获取';
+    const now=Date.now();
+    const windowStart=now-(now%VERIFY_WINDOW_MS);
+    const emailHash=await hmacHex(getJwtSecret(c.env),'email-verify-rate:'+normalizedEmail);
+    const rate=await c.env.DB.prepare(
+      'INSERT INTO EmailVerificationRate(email_hash,window_start,attempts) VALUES(?,?,1) '+
+      'ON CONFLICT(email_hash) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END, '+
+      'window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END RETURNING attempts'
+    ).bind(emailHash,windowStart,windowStart,windowStart).first();
+    if((rate?.attempts||0)>MAX_VERIFY_GUESSES)return c.json({error:genericError},429);
 
-    if (!user) return c.json({ error: '用户不存在' }, 404);
-    if (user.verification_code !== code) return c.json({ error: '验证码错误' }, 400);
-    if (Date.now() > user.code_expires_at) return c.json({ error: '验证码已过期' }, 400);
+    const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2').bind(normalizedEmail).all();
+    const user=users.results.length===1?users.results[0]:null;
+    if (!user || !user.verification_code || now > user.code_expires_at) return c.json({ error: genericError }, 400);
+
+    const expectedHmac='hmac:'+await hmacHex(getJwtSecret(c.env),'email-verify-code:'+normalizedEmail+':'+code);
+    const stored=String(user.verification_code);
+    const matched=stored.startsWith('hmac:')
+      ? sameTextConstantTime(stored,expectedHmac)
+      : sameTextConstantTime(stored,code);
+    if (!matched) return c.json({ error: genericError }, 400);
 
     const agreed=await c.env.DB.prepare('SELECT policy_version FROM AccountConsents WHERE user_id=?').bind(user.id).first();
     if(agreed?.policy_version!==POLICY_VERSION)return c.json({error:'请返回注册页同意最新协议并重新发送验证码'},400);
     const verified=await c.env.DB.prepare(
         'UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ? AND email_verified=0 AND verification_code=? AND code_expires_at>?'
-    ).bind(user.id,code,Date.now()).run();
-    if(verified.meta.changes!==1)return c.json({error:'验证码已失效，请重新申请'},400);
-      invalidateRegisteredCount(c.env.DB);
+    ).bind(user.id,stored,now).run();
+    if(verified.meta.changes!==1)return c.json({error:genericError},400);
+    await c.env.DB.prepare('DELETE FROM EmailVerificationRate WHERE email_hash=?').bind(emailHash).run().catch(()=>{});
+    invalidateRegisteredCount(c.env.DB);
 
     return c.json({ success: true, message: '账号已激活' });
   } catch (e) {
@@ -576,8 +598,9 @@ app.post('/api/login', async (c) => {
     if (user.email_verified === 0) return c.json({ error: '请先完成邮箱验证', needVerify: true }, 403);
     const guardState=await readResourceGuardState(c.env);
     if (isLegacy(user) && guardState.level<1) {
+      const oldHash = user.password_hash || user.password;
       const newHash = await bcrypt.hash(password, 10);
-      await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ?').bind(newHash, user.id).run();
+      await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ? AND password_hash = ? AND COALESCE(token_version,0) = ?').bind(newHash, user.id, oldHash, Number(user.token_version||0)).run();
     }
 
     const token = await sign({
@@ -604,6 +627,7 @@ app.post('/api/login', async (c) => {
     const onlineCount = await readOnlineCount(c.env.DB);
     const versionRow = versionRes?.results?.[0];
 
+    c.header('Cache-Control','no-store');
     return c.json({
       success: true,
       token,
@@ -631,7 +655,7 @@ app.get('/api/user/comments', async (c) => {
   try {
     const user = c.get('user');
     const { results } = await c.env.DB.prepare(`
-      SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC
+      SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC LIMIT 200
     `).bind(user.id).all();
 
     return c.json(results.map(r => ({
@@ -653,7 +677,7 @@ app.get('/api/user/explanations', async (c) => {
   try {
     const user = c.get('user');
     const { results } = await c.env.DB.prepare(`
-      SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC
+      SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC LIMIT 200
     `).bind(user.id).all();
 
     return c.json(results.map(r => ({
@@ -676,8 +700,8 @@ app.get('/api/user/report-bundle', async (c) => {
     const user = c.get('user');
     const [progressRes, commentsRes, explanationsRes] = await c.env.DB.batch([
       c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id),
-      c.env.DB.prepare('SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC').bind(user.id),
-      c.env.DB.prepare('SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC').bind(user.id)
+      c.env.DB.prepare('SELECT * FROM Comments WHERE user_id = ? ORDER BY created_at DESC LIMIT 200').bind(user.id),
+      c.env.DB.prepare('SELECT * FROM Explanations WHERE user_id = ? ORDER BY created_at DESC LIMIT 200').bind(user.id)
     ]);
 
     const progressRow = progressRes?.results?.[0];
@@ -742,6 +766,9 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
       params.push('COMM-'+subject.slice(10)+'-Q%');
     } else if (subject === 'innovation') {
       querySql += " AND (question_id LIKE 'OLD-%' OR question_id GLOB 'L[0-9]*-*')";
+    } else if (subject) {
+      c.header('Cache-Control', 'public, max-age=300');
+      return c.json({ success: true, ranking: [] });
     }
 
     if(isContributionTarget(subject)){
@@ -814,9 +841,9 @@ app.get('/api/userProgress', async (c) => {
 app.post('/api/secureSync', async (c) => {
   let d;
   try {
-    d = await c.req.json();
-  } catch {
-    return c.json({ error: '无效请求' }, 400);
+    d = await readBoundedJson(c, MAX_SYNC_BODY_BYTES);
+  } catch (err) {
+    return c.json({ error: err?.status === 413 ? '请求体过大' : '无效请求' }, err?.status === 413 ? 413 : 400);
   }
   try{
     const user=c.get('user');
@@ -851,9 +878,18 @@ export default {
     const jobs=[refreshResourceGuard(env).catch(()=>{
       console.warn('[Resource guard] Analytics refresh failed; retaining the last known protection state');
     })];
-    if(env.DB)jobs.push(env.DB.prepare('DELETE FROM PrivateBankSessions WHERE expires_at < ?').bind(new Date().toISOString()).run().catch(()=>{
-      console.warn('[Private bank sessions] Expired session cleanup failed');
-    }));
+    if(env.DB){
+      const now=Date.now();
+      const retainDay=new Date(now-7*86400_000+8*3600_000).toISOString().slice(0,10);
+      const staleRateWindow=now-86400_000;
+      jobs.push(env.DB.prepare('DELETE FROM PrivateBankSessions WHERE expires_at < ?').bind(new Date(now).toISOString()).run().catch(()=>{
+        console.warn('[Private bank sessions] Expired session cleanup failed');
+      }));
+      jobs.push(env.DB.prepare('DELETE FROM SitePageViews WHERE day < ?').bind(retainDay).run().catch(()=>{}));
+      jobs.push(env.DB.prepare('DELETE FROM SiteDailyVisitors WHERE day < ?').bind(retainDay).run().catch(()=>{}));
+      jobs.push(env.DB.prepare('DELETE FROM PasswordResetIpRate WHERE window_start < ?').bind(staleRateWindow).run().catch(()=>{}));
+      jobs.push(env.DB.prepare('DELETE FROM EmailVerificationRate WHERE window_start < ?').bind(staleRateWindow).run().catch(()=>{}));
+    }
     const job=Promise.all(jobs);
     if(ctx?.waitUntil)ctx.waitUntil(job);else await job;
   }

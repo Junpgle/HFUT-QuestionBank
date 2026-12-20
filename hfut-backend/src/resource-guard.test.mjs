@@ -6,7 +6,8 @@ import {
   readResourceGuardState,
   refreshResourceGuard,
   resourceGuardDecision,
-  resourceMonitorStaleAfterMs
+  resourceMonitorStaleAfterMs,
+  resourceProtectionResponse
 } from './resource-guard.js';
 
 test('resource thresholds pause non-core services at 80, 85, 90 and 95 percent', () => {
@@ -122,5 +123,31 @@ test('stale or missing monitoring state never produces a false authenticated log
   const state = await readResourceGuardState({}, Date.parse('2026-12-01T12:00:00Z'));
   assert.equal(state.level, 0);
   assert.equal(state.monitorReady, false);
+  const res = resourceProtectionResponse({ level: 2, monitorReady: false, resetAt: '2026-12-02T00:00:00Z' });
+  assert.equal(res.retryAfter, 60);
+  clearResourceGuardCache();
+});
+
+test('UTC 零点跨天宽限期内保留 monitorReady 状态避免私有题库瞬时 503', async () => {
+  clearResourceGuardCache();
+  const rolloverNow = Date.parse('2026-12-20T00:05:00Z');
+  const kv = {
+    async get() {
+      return {
+        day: '2026-12-19',
+        level: 1,
+        mode: 'warning',
+        label: '资源预警',
+        monitorReady: true,
+        lastCheckedAt: '2026-12-19T23:55:00Z'
+      };
+    }
+  };
+  const state = await readResourceGuardState({ RESOURCE_GUARD: kv }, rolloverNow);
+  assert.equal(state.day, '2026-12-20');
+  assert.equal(state.level, 0);
+  assert.equal(state.monitorReady, true);
+  assert.equal(state.reason, 'day_rollover_grace');
+  assert.equal(resourceGuardDecision('/api/private-banks', 'GET', state), null);
   clearResourceGuardCache();
 });

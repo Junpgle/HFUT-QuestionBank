@@ -119,6 +119,12 @@ npx wrangler d1 execute hfut-db --remote --file=migrations/0015_private_bank_err
 正文上限为 1,750,000 UTF-8 字节；最多 100 个章节、10,000 道题。超过上限时前端会拒绝上传，不会自动产生额外付费存储。
 
 
+## 安全加固与离线租约公钥钉扎（0020 / 0021）
+
+- **迁移 `migrations/0020_security_and_indexes.sql`：** 新增 `EmailVerificationRate`、常用查询覆盖索引及 `PrivateBankCorrections` 账号状态触发器（幂等可重复执行）。
+- **迁移 `migrations/0021_users_unique_email.sql`：** 为 `Users(lower(email))` 增加唯一索引；执行前务必先运行注释中的重复邮箱排查查询，确认 0 行后再执行。
+- **可选离线租约公钥钉扎（零停机向后兼容）：** 后端支持 Secret `QBANK_PRIVATE_BANK_OFFLINE_SIGNING_PRIVATE_KEY`（base64 PKCS#8 P-256 ECDSA 私钥），配置后不再通过 KV 懒生成签名密钥，并在租约响应中附加 `keyId: "pinned-v1"`。可通过 `node scripts/generate-private-bank-key.mjs --offline-signing` 生成密钥对并更新前端 `PINNED_OFFLINE_SIGNING_PUBLIC_KEY`。
+
 ## 广场公开展示及固定试用
 
 在现有数据库上先执行新增迁移 `migrations/0011_private_bank_listings.sql`，再部署 Worker 和前端。历史题库默认不展示。创建者主动启用试用时，后端只在首次生成跨章节均衡随机样本（最多 30 题），加密存储独立快照；后续关闭、重开、正文版本更新不替换快照。试用 API 不接受偏移、题号或章节范围参数，未授权请求不能进入完整读取会话。公开试用内容本身可被保存，不属于完整题库的保密边界。公开署名与联系说明为创建者自行填写的公开文字。资源保护和匿名 IP 限流先于试用读取。删除题库级联删除展示及试用记录。

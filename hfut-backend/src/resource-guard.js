@@ -99,7 +99,22 @@ async function clearEdgeCache() {
 
 function normalizeStoredState(value, now = Date.now()) {
   const fallback = defaultState(now);
-  if (!value || typeof value !== 'object' || value.day !== fallback.day) return fallback;
+  if (!value || typeof value !== 'object') return fallback;
+  if (value.day !== fallback.day) {
+    // Allow a brief grace window across UTC 00:00 while waiting for the first cron tick
+    // so private banks do not briefly fail closed with monitorReady: false.
+    const checkedAt = typeof value.lastCheckedAt === 'string' ? Date.parse(value.lastCheckedAt) : Number(value.lastCheckedAt);
+    if (value.monitorReady === true && Number.isFinite(checkedAt) &&
+        now - checkedAt <= resourceMonitorStaleAfterMs(checkedAt, now)) {
+      return {
+        ...fallback,
+        monitorReady: true,
+        lastCheckedAt: value.lastCheckedAt,
+        reason: 'day_rollover_grace'
+      };
+    }
+    return fallback;
+  }
   const level = Math.max(0, Math.min(4, Number(value.level) || 0));
   const mode = modeForLevel(level);
   return {
@@ -162,7 +177,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
       await writeEdgeCache(state);
       return state;
     } catch {
-      const fallback=cachedState || {
+      const fallback=(cachedState && cachedState.day === utcDay(now)) ? cachedState : {
         ...defaultState(now),
         level:2,
         mode:'sync-paused',
@@ -242,7 +257,8 @@ export function resourceGuardDecision(path, method, state) {
 
 export function resourceProtectionResponse(state) {
   const resetAt = state?.resetAt || nextUtcMidnight(Date.now());
-  const seconds = Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1000));
+  const transient = state?.stale === true || state?.monitorReady === false;
+  const seconds = transient ? 60 : Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1000));
   return {
     status: 503,
     retryAfter: seconds,

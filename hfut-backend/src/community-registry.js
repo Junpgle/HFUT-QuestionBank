@@ -13,8 +13,8 @@ export async function registeredCommunitySubject(subject){
  if(Date.now()>=expires){
   if(!pending)pending=(async()=>{
    try{
-    const r=await fetch(url,{redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(4000)});
-    if(!r.ok)throw Error('registry unavailable');
+    const r=await fetch(url,{redirect:'manual',headers:{Accept:'application/json'},signal:AbortSignal.timeout(4000)});
+    if((r.status>=300&&r.status<400)||!r.ok)throw Error('registry unavailable');
     const data=await r.text();if(data.length>1000000)throw Error('registry too large');
     const list=JSON.parse(data);
     if(!Array.isArray(list)||list.some(x=>!validRegistryEntry(x)))throw Error('invalid registry');

@@ -16,6 +16,7 @@ import {createPortal} from 'react-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  BookOpen,
   Brain,
   CalendarDays,
   CheckCircle2,
@@ -79,7 +80,7 @@ function saveLearningPace(pace,key,type,stage,seconds){
   if(!recordPace(pace,type,stage,seconds))return;
   try{localStorage.setItem(key,JSON.stringify(pace));}catch{/* 存储不可用时仍可使用本次页面样本 */}
 }
-export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled,initialTopicCram=null,onExitTopicCram=null}){
+export default function SmartLearning({subject,subjectName,subjectShortName,bank,privateBankSummary,privateBankProvider,user,wrongIds,masteredIds,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,onBack,onHome,navActions,modeSwitcher=null,onAttempt,attemptHistory=[],trialMode=false,onTrialUnlock,onTrialQuestion,initialQuestionId=null,onInitialQuestionHandled,initialTopicCram=null,onExitTopicCram=null}){
   const hasGlobalNav=useHasPageChrome();
   const [data,setData]=useState(null),[now,setNow]=useState(()=>Date.now()),[exam,setExam]=useState(''),[reserve,setReserve]=useState(3),[scope,setScope]=useState('all'),[questionFilter,setQuestionFilter]=useState('all'),[target,setTarget]=useState(.9);
   const [shuffleOptions,setShuffleOptions]=useState(()=>readShuffleOptions(user));
@@ -338,10 +339,20 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     return all.filter(q=>allowed.has(q.id)&&!topicSkippedSet.has(q.id));
   },[all,initialTopicCram,topicSkippedSet]);
   if(initialTopicCram?.ids?.length){
-    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+initialTopicCram.key} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={initialTopicCram.title||subjectShortName} onHome={onHome} navActions={navActions} exam={initialTopicCram.key} questionsInScope={topicCramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>setTopicSkipped(prev=>({key:initialTopicCram.key,ids:prev.key===initialTopicCram.key?[...new Set([...prev.ids,id])]:[id]}))} onBack={()=>onExitTopicCram?.()} />;
+    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+initialTopicCram.key} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={initialTopicCram.title||subjectShortName} onHome={onHome} navActions={navActions} modeSwitcher={modeSwitcher} exam={initialTopicCram.key} questionsInScope={topicCramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>setTopicSkipped(prev=>({key:initialTopicCram.key,ids:prev.key===initialTopicCram.key?[...new Set([...prev.ids,id])]:[id]}))} onBack={()=>onExitTopicCram?.()} />;
   }
   if(cramExam){
-    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
+    const cramModeSwitcher = modeSwitcher ? {
+      ...modeSwitcher,
+      onSelect: modeId => {
+        if (modeId === 'smart-learning') {
+          setCramExam(null);
+          return;
+        }
+        modeSwitcher.onSelect?.(modeId);
+      },
+    } : null;
+    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions} modeSwitcher={cramModeSwitcher} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;
   }
   const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
@@ -373,6 +384,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         subjectShortName={subjectShortName}
         onHome={onHome}
         navActions={navActions}
+        modeSwitcher={modeSwitcher}
         q={displayQ}
         trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion}
         compareBank={bank}
@@ -609,12 +621,20 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         onHome={onHome}
         navActions={navActions}
         back={{label:'返回',onClick:leave,disabled:locked}}
-        title={
+        title={modeSwitcher ? (
+          (subjectShortName || subjectName) ? (
+            <span className="flex min-w-0 items-center gap-1.5" title={subjectName || subjectShortName}>
+              <BookOpen size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{subjectShortName || subjectName}</span>
+            </span>
+          ) : null
+        ) : (
           <span className="flex min-w-0 items-center gap-1.5" title={navTitle}>
             <Brain size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{navTitle}</h1>
           </span>
-        }
+        )}
+        modeSwitcher={modeSwitcher ? { ...modeSwitcher, heading: navTitle, disabled: Boolean(modeSwitcher.disabled || locked) } : undefined}
         leadActions={
           <>
             {(syncMessage||(syncLine&&!data?.syncError))&&!error&&(
@@ -929,7 +949,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
 }
 
 function SmartLearningSession({
-  subjectName,subjectShortName,onHome,navActions,
+  subjectName,subjectShortName,onHome,navActions,modeSwitcher=null,
   compareBank,privateBankProvider,brushedIds,favoriteIds,onToggleFavorite,chapterOptions,attemptHistory,
   q,task,card,similarGroupSize=0,similarGroupPosition=0,shuffleOptions=true,questionGrid,onSelectGrid,showLearnedGrid,onToggleLearnedGrid,olderLearnedCount,isInspection=false,plan,sprint=false,due,pending,todayStrengthened,shortToday,completedReviews,waitUntil,canEarlyRecall,onEarlyRecall,canExtraNew,onExtraNew,extraNewLabel,now,busy,error,draftWarning,answer,
   isHistory=false,historyRating=null,historyPos=null,canPrev=false,canNext=false,onPrev,onNext,onCurrent,
@@ -971,14 +991,30 @@ function SmartLearningSession({
           onHome={onHome}
           navActions={navActions}
           back={{label:'返回计划',onClick:onExit,disabled:busy}}
-          title={
+          title={modeSwitcher ? (
+            shortName ? (
+              <span className="flex min-w-0 items-center gap-1.5" title={subjectName || shortName}>
+                <BookOpen size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true"/>
+                <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{shortName}</span>
+              </span>
+            ) : null
+          ) : (
             <span className="flex min-w-0 items-center gap-1.5" title={sessionTitle}>
               {cram
                 ? <Zap size={15} className="app-nav-bank-icon shrink-0 text-amber-500 dark:text-amber-400" aria-hidden="true"/>
                 : <Brain size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true"/>}
               <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{sessionTitle}</h1>
             </span>
-          }
+          )}
+          modeSwitcher={modeSwitcher ? {
+            ...modeSwitcher,
+            currentId: cram ? 'cram' : modeSwitcher.currentId,
+            label: modeLabel,
+            heading: sessionTitle,
+            icon: cram ? Zap : modeSwitcher.icon,
+            iconClass: cram ? 'text-amber-500 dark:text-amber-400' : modeSwitcher.iconClass,
+            disabled: Boolean(modeSwitcher.disabled || busy),
+          } : undefined}
           actions={
             <span className="md:hidden px-1.5 text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
               {cram?`第 ${cram.round} 轮 · ${cram.covered}/${cram.scopeTotal}`:`待学 ${remainingToday}`}

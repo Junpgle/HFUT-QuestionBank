@@ -611,6 +611,7 @@ html.local-transition .qbank-modal-backdrop, html.local-transition .qbank-modal-
 /* 原生对话框关闭时背景与面板同步淡出，不额外叠加透明度。 */
 .qbank-native-dialog::backdrop,.qbank-completion-dialog::backdrop { transition: background-color 180ms ease-in; }
 .qbank-native-dialog[data-qbank-closing="true"]::backdrop,.qbank-completion-dialog[data-qbank-closing="true"]::backdrop { background-color: transparent; animation: none; }
+.qbank-native-dialog[data-qbank-instant="true"]::backdrop { animation: none; }
 
 
 /* 首屏与题库加载：无可测量子进度时使用横向流动条，避免伪造百分比。 */
@@ -988,13 +989,17 @@ html.dark .app-nav-tab-indicator {
     margin-inline: 0;
     max-width: none;
 }
-.app-nav--with-bank .app-nav-center-extra {
+.app-nav--with-bank .app-nav-center-extra,
+.app-nav--with-bank .app-nav-mode-pill {
     flex: 0 0 auto;
 }
 .app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-bank,
+.app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-mode-pill,
 .app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-center-extra,
 .app-nav--with-bank[data-scrolled='true'] .app-nav-bank::before,
 .app-nav--with-bank[data-layout-mode='full'] .app-nav-bank::before,
+.app-nav--with-bank[data-scrolled='true'] .app-nav-mode-pill::before,
+.app-nav--with-bank[data-layout-mode='full'] .app-nav-mode-pill::before,
 .app-nav--with-bank[data-scrolled='true'] .app-nav-center-extra::before,
 .app-nav--with-bank[data-layout-mode='full'] .app-nav-center-extra::before,
 .app-nav--with-bank .app-nav-center-extra > * {
@@ -1023,6 +1028,7 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
     animation: app-nav-back-icon-enter 220ms var(--qbank-motion-ease) both;
 }
 .app-nav--with-bank .app-nav-bank > button > *,
+.app-nav--with-bank .app-nav-mode-pill > button > *,
 .app-nav--with-bank .app-nav-title-pill > div > * {
     animation: app-nav-bank-content-enter 220ms var(--qbank-motion-ease) both;
 }
@@ -1076,15 +1082,19 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
         transition: none;
     }
     .app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-bank,
+    .app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-mode-pill,
     .app-nav--with-bank[data-scrolled='false']:not([data-layout-mode='full']) .app-nav-center-extra,
     .app-nav--with-bank[data-scrolled='true'] .app-nav-bank::before,
     .app-nav--with-bank[data-layout-mode='full'] .app-nav-bank::before,
+    .app-nav--with-bank[data-scrolled='true'] .app-nav-mode-pill::before,
+    .app-nav--with-bank[data-layout-mode='full'] .app-nav-mode-pill::before,
     .app-nav--with-bank[data-scrolled='true'] .app-nav-center-extra::before,
     .app-nav--with-bank[data-layout-mode='full'] .app-nav-center-extra::before,
     .app-nav--with-bank .app-nav-center-extra > *,
     .app-nav .app-nav-back,
     .app-nav .app-nav-back > svg,
     .app-nav--with-bank .app-nav-bank > button > *,
+    .app-nav--with-bank .app-nav-mode-pill > button > *,
     .app-nav--with-bank .app-nav-title-pill > div > * {
         animation: none;
     }
@@ -1107,20 +1117,35 @@ body:has(.app-nav--with-bank) #root .dashboard-viewport {
     }
     .app-nav--with-bank .app-nav-center-group {
         flex: 1 1 auto;
+        justify-content: center;
         max-width: 26rem;
     }
     .app-nav--with-bank .app-nav-center-group > .app-nav-bank {
         flex: 1 1 auto;
         width: 100%;
     }
+    .app-nav--with-bank .app-nav-center-group[data-has-mode-switcher='true'] > .app-nav-bank {
+        flex: 0 1 auto;
+        width: auto;
+    }
+    .app-nav--with-bank .app-nav-mode-pill > button { padding-inline: .625rem; gap: .375rem; }
     .app-nav--with-bank .app-nav-bank > button,
     .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .5rem; gap: .375rem; }
     .app-nav--with-bank .app-nav-tools { gap: 0; }
     .app-nav--with-bank .app-nav-bank-compact [aria-label='主导航'] a { padding-inline: .75rem; font-size: clamp(12px, .875rem, 16px); }
 }
+@media (max-width: 639px) {
+    .app-nav--with-bank .app-nav-center-group[data-has-mode-switcher='true'] > .app-nav-title-pill { display: none; }
+    .app-nav--with-bank .app-nav-center-group[data-has-mode-switcher='true'] > .app-nav-mode-pill {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
 @media (max-width: 479px) {
     .app-nav--with-bank > .app-container { padding-inline: .5rem; }
     .app-nav--with-bank .app-nav-bank-icon { display: none; }
+    .app-nav--with-bank .app-nav-mode-pill > button { padding-inline: .625rem; gap: .375rem; }
     .app-nav--with-bank .app-nav-bank > button,
     .app-nav--with-bank .app-nav-title-pill > div { padding-inline: .25rem; gap: .25rem; }
 }
@@ -1137,7 +1162,8 @@ html.local-transition:not(.qbank-compare-transition):not(.qbank-dialog-transitio
     z-index: 5;
 }
 html.qbank-nav-center-transition .app-nav [data-current-bank],
-html.qbank-nav-center-transition .app-nav [data-nav-title] {
+html.qbank-nav-center-transition .app-nav [data-nav-center],
+html.qbank-nav-center-transition .app-nav > .app-container > [data-nav-title] {
     view-transition-name: app-nav-center;
 }
 ::view-transition-group(app-nav-center) {

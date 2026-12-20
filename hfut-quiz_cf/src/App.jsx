@@ -4610,8 +4610,8 @@ function App({active=true}) {
     const prevQuestion = () => {
         if (currentIndex > 0) changeQuestion(currentIndex - 1);
     };
-    const exitToDashboard = () => {
-        if(completionPendingRef.current)return;
+    const persistCurrentCardSession = () => {
+        if(completionPendingRef.current)return false;
         cancelSessionSaveRef.current?.();
         const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
         const persistable = shouldPersistSession({
@@ -4632,12 +4632,130 @@ function App({active=true}) {
             elapsedMs: quizSessionClock.getElapsedMs(),
             updatedAt: Date.now()
         } : null;
+        setSubjectLastSession(targetSubjectId, snapshot);
+        return true;
+    };
+    const exitToDashboard = () => {
+        if(!persistCurrentCardSession())return;
         runTransition(() => {
-            setSubjectLastSession(targetSubjectId, snapshot);
             setCurrentMode('dashboard');
             setActiveModeCard(null);
         });
     };
+    const isCardStudyMode = mode => ['quiz', 'memorize', 'mistakes', 'favorites'].includes(mode);
+    const switchStudyMode = nextMode => {
+        if(completionPendingRef.current || bankStatus!=='ready' || !nextMode)return;
+        if(nextMode===currentMode){
+            if(nextMode==='smart-learning' && topicCramRequest){
+                runTransition(() => setTopicCramRequest(null));
+            }
+            return;
+        }
+        if(isCardStudyMode(currentMode) && !isCardStudyMode(nextMode)){
+            if(!persistCurrentCardSession())return;
+        }
+        setTopicCramRequest(null);
+        if(nextMode==='quiz' || nextMode==='memorize'){
+            const isQuizMemorizeToggle = (currentMode==='quiz' && nextMode==='memorize') || (currentMode==='memorize' && nextMode==='quiz');
+            if(isQuizMemorizeToggle && questions.length > 0){
+                const qid = questions[currentIndex]?.id;
+                const restored = qid ? (selectedByQuestion[qid] || []) : [];
+                const restoredFill = qid ? (fillInputsByQuestion[qid] || []) : [];
+                const answered = qid ? Object.prototype.hasOwnProperty.call(answerResults, qid) : false;
+                runTransition(() => {
+                    setActiveModeCard(null);
+                    setCurrentMode(nextMode);
+                    setSelectedIndices(restored);
+                    setFillInputs(restoredFill);
+                    setIsAnswered(answered);
+                    setShowExplanation(answered);
+                });
+                return;
+            }
+            generateAndStartQuiz(nextMode);
+            return;
+        }
+        if(nextMode==='mistakes'){
+            startMistakeNotebook(effectiveWrongIds);
+            return;
+        }
+        if(nextMode==='favorites'){
+            startFavoriteNotebook();
+            return;
+        }
+        if(nextMode==='smart-learning' || nextMode==='browse'){
+            runTransition(() => {
+                setActiveModeCard(null);
+                setCurrentMode(nextMode);
+            });
+            return;
+        }
+        if(nextMode==='ranking'){
+            if(activeTrialSubject)return;
+            if(currentSubject?.privateBank && (!activePrivateBankProvider || !activePrivateBankSummary))return;
+            if(currentSubject?.isCustom){
+                runTransition(() => {
+                    setActiveModeCard(null);
+                    setRankingScope('personal');
+                    setCurrentMode('ranking');
+                });
+                return;
+            }
+            runTransition(() => {
+                setActiveModeCard(null);
+                setRankingScope('global');
+                setCurrentMode('ranking');
+                loadWrongQuestionRanking(selectedSubject, true);
+            });
+        }
+    };
+    const studyModeOptions = [
+        { id: 'quiz', label: '刷题模式', icon: Zap, iconClass: 'text-blue-600 dark:text-blue-400' },
+        { id: 'memorize', label: '背题模式', icon: BookOpen, iconClass: 'text-emerald-600 dark:text-emerald-400' },
+        { id: 'smart-learning', label: '智能学习', icon: Brain, iconClass: 'text-indigo-600 dark:text-indigo-400' },
+        { id: 'browse', label: '题库速览', icon: Eye, iconClass: 'text-teal-600 dark:text-teal-400' },
+        {
+            id: 'mistakes',
+            label: '错题复习',
+            icon: AlertTriangle,
+            iconClass: 'text-red-500 dark:text-red-400',
+            badge: currentWrongCount > 0 ? currentWrongCount : '0',
+            disabled: currentMode !== 'mistakes' && currentWrongCount === 0,
+        },
+        {
+            id: 'favorites',
+            label: '收藏夹',
+            icon: Bookmark,
+            iconClass: 'text-amber-500 dark:text-amber-400',
+            badge: currentFavoriteIds.size > 0 ? currentFavoriteIds.size : '0',
+            disabled: currentMode !== 'favorites' && currentFavoriteIds.size === 0,
+        },
+        ...(!activeTrialSubject ? [{
+            id: 'ranking',
+            label: '易错榜',
+            icon: Trophy,
+            iconClass: 'text-orange-500 dark:text-orange-400',
+            disabled: Boolean(currentSubject?.privateBank && (bankStatus !== 'ready' || !activePrivateBankProvider || !activePrivateBankSummary)),
+        }] : []),
+    ];
+    const buildModeSwitcher = ({ currentId, label, heading, icon, iconClass, disabled = false, onSelect = switchStudyMode }) => ({
+        currentId,
+        label,
+        heading,
+        icon,
+        iconClass,
+        disabled: Boolean(disabled || bankStatus !== 'ready'),
+        options: studyModeOptions,
+        onSelect,
+    });
+    const renderNavBankTitle = (shortName, fullName) => (
+        shortName ? (
+            <span className="flex min-w-0 items-center gap-1.5" title={fullName || shortName}>
+                <BookOpen size={15} className="app-nav-bank-icon shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{shortName}</span>
+            </span>
+        ) : null
+    );
     // Deliberately reveal an unattempted objective answer as a failed recall, not a silent skip.
     const revealQuizAnswer=()=>{
         const q=currentQuestion;
@@ -5634,12 +5752,14 @@ function App({active=true}) {
                 onHome={switchSubject}
                 navActions={appNavActions}
                 back={{ label: '退出练习', onClick: exitToDashboard }}
-                title={
-                    <span className="flex min-w-0 items-center gap-1.5" title={cardTitle}>
-                        <ModeIcon size={15} className={`app-nav-bank-icon shrink-0 ${modeMeta.iconClass}`} aria-hidden="true" />
-                        <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{cardTitle}</h1>
-                    </span>
-                }
+                title={renderNavBankTitle(cardBankShortName, currentSubject?.name)}
+                modeSwitcher={buildModeSwitcher({
+                    currentId: currentMode,
+                    label: modeMeta.label,
+                    heading: cardTitle,
+                    icon: ModeIcon,
+                    iconClass: modeMeta.iconClass,
+                })}
                 actions={questions.length > 0 ? (
                     <span className="md:hidden px-1.5 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300" aria-label="当前进度">
                         {currentIndex + 1}/{questions.length}
@@ -5897,12 +6017,14 @@ function App({active=true}) {
             <div data-qbank-page-vt={activeModeCard === 'ranking' ? 'true' : undefined} style={activeModeCard === 'ranking' ? { viewTransitionName: 'mode-card-ranking' } : undefined} className="flex h-full flex-col">
                 <PageNav
                     layoutMode="full" activeTab="/square" onHome={switchSubject} navActions={appNavActions}
-                    title={
-                        <span className="flex min-w-0 items-center gap-1.5" title={rankingTitle}>
-                            <Trophy size={15} className="app-nav-bank-icon shrink-0 text-orange-500 dark:text-orange-400" aria-hidden="true" />
-                            <h1 className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-[0.9375rem] dark:text-slate-100">{rankingTitle}</h1>
-                        </span>
-                    }
+                    title={renderNavBankTitle(rankingBankShortName, currentSubject?.name)}
+                    modeSwitcher={buildModeSwitcher({
+                        currentId: 'ranking',
+                        label: `${rankingKind}易错榜`,
+                        heading: rankingTitle,
+                        icon: Trophy,
+                        iconClass: 'text-orange-500 dark:text-orange-400',
+                    })}
                     back={{ label: '返回', onClick: () => runTransition(() => setCurrentMode('dashboard')) }}
                     actions={!isPersonalRanking ? (
                         <IconButton label="刷新榜单" onClick={() => {
@@ -6095,6 +6217,15 @@ function App({active=true}) {
                             onTrialQuestion={id=>{trialCurrentQuestionIdRef.current=id;}}
                             onHome={switchSubject}
                             navActions={appNavActions}
+                            modeSwitcher={buildModeSwitcher({
+                                currentId: 'smart-learning',
+                                label: '智能学习',
+                                heading: (activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name))
+                                    ? `${activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}-智能学习`
+                                    : '智能学习',
+                                icon: Brain,
+                                iconClass: 'text-indigo-600 dark:text-indigo-400',
+                            })}
                             onBack={() => runTransition(() => setCurrentMode('dashboard'))}
                         />
                     </Suspense>
@@ -6104,7 +6235,7 @@ function App({active=true}) {
                 <div data-qbank-page-vt style={{ viewTransitionName: 'mode-card-browse' }} className="h-full min-h-0">
                     <Suspense fallback={<RouteLoading loadKey={activePrivateBankProvider ? 'private-bank-browse' : 'bank-browse'} resource="题库速览" />}>
                         {activePrivateBankProvider
-                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectId={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onStartTopicQuiz={startTopicQuiz} onStartTopicCram={startTopicCram} onHome={switchSubject} navActions={appNavActions} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
+                            ? <PrivateQuestionBankBrowse key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject} provider={activePrivateBankProvider} subject={selectedSubject} subjectId={selectedSubject} subjectName={currentSubject?.name || selectedSubject} subjectShortName={activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name} user={currentUser} chapterOptions={currentChapterOptions} favoriteIds={effectiveFavoriteIds} wrongIds={effectiveWrongIds} masteredIds={effectiveMasteredIds} attemptHistory={currentHistory} onToggleFavorite={toggleFavorite} onStartTopicQuiz={startTopicQuiz} onStartTopicCram={startTopicCram} onHome={switchSubject} navActions={appNavActions} modeSwitcher={buildModeSwitcher({ currentId: 'browse', label: '题库速览', heading: (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name) ? `${activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name}-题库速览` : '题库速览', icon: Eye, iconClass: 'text-teal-600 dark:text-teal-400' })} onBack={() => runTransition(() => setCurrentMode('dashboard'))} />
                             : <QuestionBankBrowse
                                 key={String(currentUser?.id ?? 'guest') + ':' + selectedSubject}
                                 bank={allQuestionBank}
@@ -6122,6 +6253,15 @@ function App({active=true}) {
                                 onStartTopicCram={startTopicCram}
                                 onHome={switchSubject}
                                 navActions={appNavActions}
+                                modeSwitcher={buildModeSwitcher({
+                                    currentId: 'browse',
+                                    label: '题库速览',
+                                    heading: (activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name))
+                                        ? `${activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name)}-题库速览`
+                                        : '题库速览',
+                                    icon: Eye,
+                                    iconClass: 'text-teal-600 dark:text-teal-400',
+                                })}
                                 topBanner={activeTrialSubject&&<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-3 py-2 text-xs dark:border-indigo-900 dark:bg-indigo-950/40"><span className="font-semibold text-indigo-700 dark:text-indigo-300">免费试用 · 速览范围为固定 {activeTrialSubject.trialCount} 题</span><button type="button" onClick={()=>openTrialUnlock({mode:'browse'})} className="font-bold text-indigo-700 underline dark:text-indigo-300">解锁完整题库</button></div>}
                                 onBack={() => runTransition(() => setCurrentMode('dashboard'))}
                             />}

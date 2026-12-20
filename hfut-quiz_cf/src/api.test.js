@@ -105,3 +105,41 @@ test('api.getPrivateBankSession 使用 30 秒超时而非 6 秒', async () => {
     globalThis.clearTimeout = originalClearTimeout;
   }
 });
+
+test('api.getPrivateBanks 使用 6 秒超时并传递 AbortSignal', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  const delays = [];
+  let fetchedUrl = '';
+  let hasSignal = false;
+
+  globalThis.setTimeout = (fn, delay, ...args) => {
+    delays.push(delay);
+    return originalSetTimeout(fn, delay, ...args);
+  };
+  globalThis.clearTimeout = (id) => originalClearTimeout(id);
+  globalThis.fetch = (url, options) => {
+    fetchedUrl = String(url);
+    hasSignal = options.signal instanceof AbortSignal && !options.signal.aborted;
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ success: true, banks: [] }),
+    });
+  };
+
+  try {
+    store.set('auth_token', 'tok-456');
+    const result = await api.getPrivateBanks({ force: true });
+    assert.deepEqual(result.banks, []);
+    assert.match(fetchedUrl, /\/private-banks$/);
+    assert.equal(hasSignal, true);
+    assert.ok(delays.includes(6000), `expected 6000ms timeout, got ${JSON.stringify(delays)}`);
+  } finally {
+    store.delete('auth_token');
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});

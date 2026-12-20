@@ -7,8 +7,9 @@ export function normalizePrivateBankMetadata(raw){
   if(!raw||typeof raw!=='object')return null;
   const bankId=String(raw.bankId||'');
   if(!BANK_ID.test(bankId)||raw.privateBank===false)return null;
+  if(raw.lectures!==undefined&&raw.lectures!==null&&!Array.isArray(raw.lectures))return null;
   const lectures=Array.isArray(raw.lectures)?raw.lectures.filter(ch=>ch&&Number.isSafeInteger(Number(ch.id))&&String(ch.name||'').trim()).map(ch=>({id:Number(ch.id),name:String(ch.name).trim()})):[];
-  if(raw.lectures!==undefined&&!lectures.length)return null;
+  if(Array.isArray(raw.lectures)&&raw.lectures.length>0&&!lectures.length)return null;
   const seen=new Set();
   for(const chapter of lectures){if(chapter.id<=0||seen.has(chapter.id))return null;seen.add(chapter.id);}
   const name=String(raw.name||'').trim();
@@ -144,4 +145,87 @@ export function parsePrivateBank(payload,subject){
     (bank[lectureId]??=[]).push(question);
   }
   return bank;
+}
+
+export function privateSubjectCacheKey(userId){
+  return 'qbank_private_subjects_v1:'+Number(userId);
+}
+
+export function readPrivateSubjectCache(userId,storage=globalThis.localStorage){
+  const uid=Number(userId);
+  if(!Number.isSafeInteger(uid)||uid<=0||!storage)return [];
+  try{
+    const raw=JSON.parse(storage.getItem(privateSubjectCacheKey(uid))||'[]');
+    return Array.isArray(raw)?raw.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  }catch{return [];}
+}
+
+export function writePrivateSubjectCache(userId,subjects,storage=globalThis.localStorage){
+  const uid=Number(userId);
+  if(!Number.isSafeInteger(uid)||uid<=0||!storage)return;
+  try{
+    storage.setItem(privateSubjectCacheKey(uid),JSON.stringify(Array.isArray(subjects)?subjects:[]));
+  }catch{ /* ignore */ }
+}
+
+export function mergePrivateBankSubjects(primary=[],fallback=[]){
+  const primaryList=Array.isArray(primary)?primary.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  const fallbackList=Array.isArray(fallback)?fallback.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  const fallbackById=new Map();
+  for(const item of fallbackList){
+    const existing=fallbackById.get(item.bankId);
+    if(!existing||(!existing.lectures.length&&item.lectures.length&&Number(existing.version)===Number(item.version))){
+      fallbackById.set(item.bankId,item);
+    }
+  }
+  const seen=new Set();
+  const merged=[];
+  for(const item of primaryList){
+    if(seen.has(item.bankId))continue;
+    seen.add(item.bankId);
+    const fb=fallbackById.get(item.bankId);
+    if(!item.lectures.length&&fb&&fb.lectures.length&&Number(fb.version)===Number(item.version)){
+      merged.push(normalizePrivateBankMetadata({...item,lectures:fb.lectures})||item);
+    }else{
+      merged.push(item);
+    }
+  }
+  for(const item of fallbackList){
+    if(seen.has(item.bankId))continue;
+    seen.add(item.bankId);
+    merged.push(fallbackById.get(item.bankId)||item);
+  }
+  return merged;
+}
+
+export function reconcilePrivateBankSubjects(serverBanks=[],localSources=[]){
+  const normalizedServer=Array.isArray(serverBanks)?serverBanks.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  const normalizedLocal=Array.isArray(localSources)?localSources.map(normalizePrivateBankMetadata).filter(Boolean):[];
+  const serverById=new Map();
+  const dedupedServer=[];
+  for(const item of normalizedServer){
+    if(serverById.has(item.bankId))continue;
+    serverById.set(item.bankId,item);
+    dedupedServer.push(item);
+  }
+  const lecturesByKey=new Map();
+  const staleSet=new Set();
+  for(const local of normalizedLocal){
+    const server=serverById.get(local.bankId);
+    if(!server||Number(server.version)!==Number(local.version)){
+      staleSet.add(local.bankId);
+      continue;
+    }
+    if(local.lectures.length){
+      const key=local.bankId+':'+Number(local.version);
+      if(!lecturesByKey.has(key))lecturesByKey.set(key,local.lectures);
+    }
+  }
+  const banks=dedupedServer.map(item=>{
+    if(item.lectures.length)return item;
+    const savedLectures=lecturesByKey.get(item.bankId+':'+Number(item.version));
+    if(!savedLectures?.length)return item;
+    return normalizePrivateBankMetadata({...item,lectures:savedLectures})||item;
+  });
+  return {banks,staleBankIds:[...staleSet]};
 }

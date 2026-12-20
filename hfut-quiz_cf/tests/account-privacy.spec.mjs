@@ -203,3 +203,41 @@ test('校园网授权请求一直无响应时可进入离线确认，未经核�
  await expect(dialog.getByRole('button',{name:'同意并以本地模式继续'})).toBeDisabled();
  expect(calls.some(x=>x.path==='/api/sync-all')).toBe(false);
 });
+
+test('无法核实云端授权时，已解锁且缓存为 lectures: [] 的私有题库仍显示在首页且不被清空',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.addInitScript(()=>{
+  localStorage.setItem('qbank_exam_reminder_dismissed','1');
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-12-07-v4',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+  localStorage.setItem('hf_my_banks_v1:1',JSON.stringify({'private-offline-bank':true}));
+  localStorage.setItem('qbank_private_subjects_v1:1',JSON.stringify([{
+   id:'private-offline-bank',
+   bankId:'offline-bank',
+   privateBank:true,
+   owner:false,
+   role:'unlocked',
+   name:'离线私有测试题库',
+   shortName:'离线私有题库',
+   category:'其他',
+   description:'邀请码解锁 · 私有题库',
+   icon:'🔒',
+   questionCount:42,
+   hasAiExplanation:false,
+   version:1,
+   lectures:[]
+  }]));
+ });
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request();
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({status:503,headers,body:JSON.stringify({error:'Worker 暂不可用'})});
+ });
+ await page.goto(base+'/#/');
+ await expect(page.getByRole('status').filter({hasText:'暂时无法核实云端授权，已暂停云同步。'})).toBeVisible();
+ await expect(page.locator('[data-home-grid]').getByText('离线私有题库')).toBeVisible();
+ const cached=await page.evaluate(()=>JSON.parse(localStorage.getItem('qbank_private_subjects_v1:1')||'[]'));
+ expect(cached).toHaveLength(1);
+ expect(cached[0]).toMatchObject({bankId:'offline-bank',version:1,lectures:[]});
+});

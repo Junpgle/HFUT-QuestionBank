@@ -134,6 +134,38 @@ export async function getPrivateBankOfflineRecord(userId,bankId){
   return record;
 }
 
+export async function listPrivateBankOfflineMetadata(userId){
+  const uid=Number(userId);
+  if(!Number.isSafeInteger(uid)||uid<=0||typeof indexedDB==='undefined')return [];
+  const db=await openDatabase();
+  try{
+    const transaction=db.transaction(STORE_NAME,'readonly');
+    const done=transactionDone(transaction);
+    const store=transaction.objectStore(STORE_NAME);
+    const range=typeof IDBKeyRange!=='undefined'&&typeof IDBKeyRange.bound==='function'
+      ?IDBKeyRange.bound(uid+':',uid+':\uffff')
+      :null;
+    const records=await requestResult(range?store.getAll(range):store.getAll());
+    await done;
+    if(!Array.isArray(records))return [];
+    const results=[];
+    for(const record of records){
+      if(!record||Number(record.userId)!==uid||typeof record.bankId!=='string')continue;
+      let expectedKey;
+      try{expectedKey=recordKey(uid,record.bankId);}catch{continue;}
+      if(!validDeviceRecord(record,expectedKey))continue;
+      const bank=record.offlinePackage?.response?.bank;
+      if(!bank||typeof bank!=='object')continue;
+      results.push({
+        ...bank,
+        bankId:record.bankId,
+        version:Number(record.offlinePackage.response.version)||Number(bank.version)||1
+      });
+    }
+    return results;
+  }finally{db.close();}
+}
+
 export async function markPrivateBankOfflineUse(userId,bankId,now=Date.now()){
   const key=recordKey(userId,bankId);
   const db=await openDatabase();

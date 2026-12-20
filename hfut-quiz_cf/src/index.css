@@ -1186,6 +1186,22 @@ html.qbank-nav-center-transition .app-nav [data-nav-title] {
 body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-fullscreen-control="fallback"] { display: none; }
 /* 外壳页已有常驻导航，账号状态通知随内容滚动即可，不遮住导航条。 */
 body:has([data-app-nav]:not([data-nav-hidden='true'])) #root [data-consent-notice] { position: static; }
+body:has([data-app-nav]:not([data-nav-hidden='true']):not([data-anchor-mode='true'])) #root [data-consent-notice] {
+    margin-top: calc(var(--qbank-nav-offset) + 0.5rem);
+    border-top-width: 1px;
+}
+@media (min-width: 1024px) {
+    body:has(.app-nav--with-meta:not([data-nav-hidden='true']):not([data-anchor-mode='true'])) #root [data-consent-notice] {
+        margin-top: calc(76px + 0.5rem);
+    }
+}
+/* 通知条已在文档流顶部占出位置时，紧随其后的页面外壳不再重复预留顶栏高度。 */
+body:has([data-app-nav]:not([data-nav-hidden='true']):not([data-anchor-mode='true'])) #root [data-consent-notice] ~ .qbank-scroll-fade {
+    padding-top: 0;
+}
+body:has(.app-nav--with-bank:not([data-nav-hidden='true']):not([data-anchor-mode='true'])) #root:has([data-consent-notice]) .dashboard-viewport {
+    padding-top: var(--dashboard-padding-y);
+}
 
 /* 等待按需加载的弹窗代码时，触发按钮显示忙碌状态。 */
 [aria-busy="true"] { cursor: progress; }

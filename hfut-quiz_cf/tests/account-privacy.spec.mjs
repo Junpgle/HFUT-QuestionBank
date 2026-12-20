@@ -241,3 +241,49 @@ test('无法核实云端授权时，已解锁且缓存为 lectures: [] 的私有
  expect(cached).toHaveLength(1);
  expect(cached[0]).toMatchObject({bankId:'offline-bank',version:1,lectures:[]});
 });
+
+test('云同步暂停提示条在常驻顶栏页面不与导航栏重叠，在首页保持贴顶',async({page})=>{
+ const initScript=()=>{
+  localStorage.setItem('qbank_exam_reminder_dismissed','1');
+  localStorage.setItem('auth_token','test-token');
+  localStorage.setItem('user_info',JSON.stringify({id:1,username:'测试同学',email:'test@example.test',privacy:{version:'2026-12-07-v4',accepted:true,accountAccepted:true,mode:'cloud',cloudSync:true,shareStats:true,state:'accepted'}}));
+ };
+ await page.addInitScript(initScript);
+ await page.route('https://worker.junpgle.me/api/**',async route=>{
+  const req=route.request();
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  return route.fulfill({status:503,headers,body:JSON.stringify({error:'Worker 暂不可用'})});
+ });
+
+ const notice=page.getByRole('status').filter({hasText:'暂时无法核实云端授权，已暂停云同步。'});
+ const nav=page.locator('header[data-app-nav]');
+
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto(base+'/#/square');
+ await expect(notice).toBeVisible();
+ await expect(nav).toBeVisible();
+ const desktopBoxes=await page.evaluate(()=>{
+  const n=document.querySelector('[data-consent-notice]').getBoundingClientRect();
+  const h=document.querySelector('header[data-app-nav]').getBoundingClientRect();
+  return {noticeTop:n.top,noticeBottom:n.bottom,navTop:h.top,navBottom:h.bottom};
+ });
+ expect(desktopBoxes.noticeTop).toBeGreaterThanOrEqual(desktopBoxes.navBottom);
+
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/#/square');
+ await expect(notice).toBeVisible();
+ await expect(nav).toBeVisible();
+ const mobileBoxes=await page.evaluate(()=>{
+  const n=document.querySelector('[data-consent-notice]').getBoundingClientRect();
+  const h=document.querySelector('header[data-app-nav]').getBoundingClientRect();
+  return {noticeTop:n.top,noticeBottom:n.bottom,navTop:h.top,navBottom:h.bottom};
+ });
+ expect(mobileBoxes.noticeTop).toBeGreaterThanOrEqual(mobileBoxes.navBottom);
+
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto(base+'/#/');
+ await expect(notice).toBeVisible();
+ const homeNoticeTop=await page.evaluate(()=>document.querySelector('[data-consent-notice]').getBoundingClientRect().top);
+ expect(homeNoticeTop).toBeLessThan(20);
+});

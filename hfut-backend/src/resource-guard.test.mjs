@@ -151,3 +151,97 @@ test('UTC 零点跨天宽限期内保留 monitorReady 状态避免私有题库�
   assert.equal(resourceGuardDecision('/api/private-banks', 'GET', state), null);
   clearResourceGuardCache();
 });
+
+test('早间一次性迁移写入不会因外推触发保护等级', () => {
+  const now = Date.parse('2026-12-20T01:45:58.817Z');
+  const result = calculateResourceLevel({ workersRequests: 293, d1RowsRead: 18_955, d1RowsWritten: 8_986 }, now);
+  assert.equal(result.level, 0);
+  assert.equal(result.projectedRatio, result.actualRatio);
+});
+
+test('超过 6 小时但实际占用不足 35% 时不启用速度预测', () => {
+  const now = Date.parse('2026-12-20T07:00:00Z');
+  const result = calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 25_000 }, now);
+  assert.equal(result.level, 0);
+  assert.equal(result.projectedRatio, result.actualRatio);
+});
+
+test('超过 6 小时且实际占用达到 35% 时预测最高仅触发至 L2', () => {
+  const now = Date.parse('2026-12-20T08:00:00Z');
+  const result = calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 35_000 }, now);
+  assert.ok(result.projectedRatio > 1);
+  assert.equal(result.level, 2);
+});
+
+test('任何时段实际占用达到 90% 或 95% 仍立即触发 L3 或 L4', () => {
+  const now = Date.parse('2026-12-20T01:00:00Z');
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 90_000 }, now).level, 3);
+  assert.equal(calculateResourceLevel({ workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 95_000 }, now).level, 4);
+});
+
+test('refreshResourceGuard 允许纯预测触发等级回落并锁定实际占用最高等级', async () => {
+  const runRefresh = async (previousState, metrics, now) => {
+    clearResourceGuardCache();
+    const values = new Map([['qbank-resource-guard:v1', previousState]]);
+    const env = {
+      QBANK_CF_ANALYTICS_TOKEN: 'test-token',
+      QBANK_CF_ACCOUNT_ID: 'test-account',
+      RESOURCE_GUARD: {
+        async get(key) { return values.has(key) ? values.get(key) : null; },
+        async put(key, value) { values.set(key, JSON.parse(value)); }
+      }
+    };
+    const result = await refreshResourceGuard(env, {
+      now,
+      fetcher: async () => ({
+        ok: true,
+        async json() {
+          return {
+            data: {
+              viewer: {
+                accounts: [{
+                  workersInvocationsAdaptive: [{ sum: { requests: metrics.workersRequests } }],
+                  d1AnalyticsAdaptiveGroups: [{ sum: { rowsRead: metrics.d1RowsRead, rowsWritten: metrics.d1RowsWritten } }]
+                }]
+              }
+            }
+          };
+        }
+      })
+    });
+    clearResourceGuardCache();
+    return result;
+  };
+
+  // 同日旧状态因预测误触 L4 但实际占用仅 9%，刷新后应自动回落到 L0
+  const recovered = await runRefresh(
+    {
+      day: '2026-12-20',
+      level: 4,
+      mode: 'critical',
+      label: '核心保护模式',
+      monitorReady: true,
+      metrics: { actualRatio: 0.09 },
+      lastCheckedAt: '2026-12-20T01:45:00Z'
+    },
+    { workersRequests: 300, d1RowsRead: 20_000, d1RowsWritten: 9_000 },
+    Date.parse('2026-12-20T02:00:00Z')
+  );
+  assert.equal(recovered.level, 0);
+
+  // 同日旧状态实际占用已达 85%（L2），即使后续采样略低仍应保持 >= L2
+  const locked = await runRefresh(
+    {
+      day: '2026-12-20',
+      level: 2,
+      mode: 'sync-paused',
+      label: '云同步暂停',
+      monitorReady: true,
+      metrics: { actualRatio: 0.85 },
+      lastCheckedAt: '2026-12-20T12:00:00Z'
+    },
+    { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 80_000 },
+    Date.parse('2026-12-20T12:15:00Z')
+  );
+  assert.ok(locked.level >= 2);
+});

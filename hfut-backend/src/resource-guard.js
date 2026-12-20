@@ -5,6 +5,9 @@ const NIGHTTIME_STALE_MS = 2 * 60 * 60_000;
 const DAYTIME_HANDOVER_STALE_MS = 75 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 const EDGE_CACHE_URL = 'https://qbank-resource-guard.internal/state';
+const PROJECTION_MIN_ELAPSED_RATIO = 0.25; // 当日至少经过 6 小时（UTC 06:00 / 北京时间 14:00）
+const PROJECTION_MIN_ACTUAL_RATIO = 0.35;  // 实际最高占用至少达到 35%
+const MAX_PROJECTED_LEVEL = 2;             // 预测趋势最高仅触发至 L2（云同步暂停），L3/L4 仅由实际占用触发
 
 export const RESOURCE_LIMITS = Object.freeze({
   workersRequests: 100_000,
@@ -279,10 +282,14 @@ export function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWrit
   const actualRatio = Math.max(...Object.values(actualRatios));
   const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
   const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
-  const projectedRatio = elapsedRatio >= 1 / 48 ? actualRatio / elapsedRatio : actualRatio;
+  const projectionActive = elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO && actualRatio >= PROJECTION_MIN_ACTUAL_RATIO;
+  const projectedRatio = projectionActive ? actualRatio / elapsedRatio : actualRatio;
   const riskRatio = Math.max(actualRatio, projectedRatio);
+  const actualLevel = levelForRatio(actualRatio);
+  const projectedLevel = Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projectedRatio));
+  const level = Math.max(actualLevel, projectedLevel);
   return {
-    level: levelForRatio(riskRatio),
+    level,
     actualRatio,
     projectedRatio,
     riskRatio,
@@ -350,7 +357,10 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   const calculated = calculateResourceLevel(metrics, now);
   const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
   const previous = normalizeStoredState(previousRaw, now);
-  const level = previous.day === day ? Math.max(previous.level, calculated.level) : calculated.level;
+  const previousActualLevel = previous.day === day && previous.metrics
+    ? levelForRatio(Number(previous.metrics.actualRatio) || 0)
+    : 0;
+  const level = Math.max(previousActualLevel, calculated.level);
   const mode = modeForLevel(level);
   const state = {
     day,

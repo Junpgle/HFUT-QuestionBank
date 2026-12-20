@@ -71,8 +71,8 @@
 
 Question-Bank 账号同时用于本题库和 [HFUT-CS-Online 全站学习同步扩展](https://github.com/Junpgle/HFUT-CS-Online-Sync-Extension)。两个产品共用用户名、密码和 JWT 鉴权；扩展中需单独登录。
 
-- **注册新账号：** https://qbank.junpgle.me/#/register
-- **修改／忘记密码：** https://qbank.junpgle.me/#/reset-password
-- **登录入口：** https://qbank.junpgle.me/#/
+- **注册新账号：** https://qbank.junpgle.dev/#/register
+- **修改／忘记密码：** https://qbank.junpgle.dev/#/reset-password
+- **登录入口：** https://qbank.junpgle.dev/#/
 
 注册时发送邮箱激活验证码。修改或找回密码时，输入**已激活账号的绑定邮箱**，即可通过 Resend 获得独立的一次性 6 位验证码；验证码有效期 **10 分钟**，错误尝试最多 **5 次**，重复发送至少间隔 **60 秒**，并对邮箱及请求来源设置额外发送频率限制。新密码要求 **8–128 位**，修改成功后原有题库网页和扩展端 JWT 均失效，需要在所有设备重新登录。

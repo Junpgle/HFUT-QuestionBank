@@ -13,6 +13,7 @@ export function QuizNavControls({
   onMemorizeNext,
   questionType,
   isAnswered=false,
+  canMaster=true,
   questionHistory=null,
   mobileFooter,optionCount,selectedIndices,onOptionClick,onToggleAll,onSubmit,
 }) {
@@ -82,15 +83,19 @@ export function QuizNavControls({
             </button>
           )}
         </div>
-        <div className="w-full px-1 space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          <p className="font-semibold">键盘快捷键</p>
+        <div className="w-full rounded-card border border-slate-200/90 bg-white/95 p-3.5 shadow-card backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="font-semibold text-slate-600 dark:text-slate-300">键盘快捷键</p>
           <p>← / → 上一题 / 下一题</p>
           {!isQuiz?<p>Space / Enter 记住并继续</p>:isAnswered?<p>Space / Enter 下一题</p>:<>
             {questionType!=='fill'&&questionType!=='big'&&<p>1–8 / A–H 选择选项</p>}
+            {questionType==='multiple'&&<p>0 / Q 全选 / 取消全选</p>}
             {questionType==='multiple'&&<p>Enter 确认提交</p>}
+            {questionType==='fill'&&<p>H 提示一个字</p>}
             {questionType==='fill'&&<p>Enter 下一空 / 提交</p>}
             {questionType!=='big'&&<p>Space / F 忘记，查看答案</p>}
           </>}
+          <p>S 收藏 / 取消收藏</p>
+          {canMaster&&<p>M 标记 / 取消已掌握</p>}
           <p>Esc 返回学习主页</p>
         </div>
       </div>

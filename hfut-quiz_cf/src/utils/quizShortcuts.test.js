@@ -30,3 +30,22 @@ test('exclude IME, browser shortcuts, repeats and editable targets',()=>{
  assert.equal(ignoreQuizShortcut({key:'a'}),false);
  assert.equal(optionShortcutIndex('H',8),7);
 });
+test('toggle-all, favorite, mastered and fill hint shortcuts',()=>{
+ const multi={...state,type:'multiple'};
+ assert.deepEqual(quizShortcutAction('0',multi),{type:'toggle-all'});
+ assert.deepEqual(quizShortcutAction('q',multi),{type:'toggle-all'});
+ assert.deepEqual(quizShortcutAction('Q',multi),{type:'toggle-all'});
+ assert.equal(quizShortcutAction('0',state),null);
+ assert.equal(quizShortcutAction('q',{...multi,answered:true}),null);
+ assert.equal(quizShortcutAction('q',{...multi,optionCount:0}),null);
+ assert.deepEqual(quizShortcutAction('s',state),{type:'toggle-favorite'});
+ assert.deepEqual(quizShortcutAction('S',{...state,mode:'memorize'}),{type:'toggle-favorite'});
+ assert.deepEqual(quizShortcutAction('s',{...state,answered:true}),{type:'toggle-favorite'});
+ assert.deepEqual(quizShortcutAction('m',state),{type:'toggle-mastered'});
+ assert.deepEqual(quizShortcutAction('M',{...state,canMaster:true}),{type:'toggle-mastered'});
+ assert.equal(quizShortcutAction('m',{...state,canMaster:false}),null);
+ assert.deepEqual(quizShortcutAction('h',{...state,type:'fill'}),{type:'hint-fill'});
+ assert.deepEqual(quizShortcutAction('H',{...state,type:'fill'}),{type:'hint-fill'});
+ assert.equal(quizShortcutAction('h',{...state,type:'fill',answered:true}),null);
+ assert.equal(quizShortcutAction('h',state),null);
+});

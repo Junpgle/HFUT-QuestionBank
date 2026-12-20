@@ -167,6 +167,7 @@ export function QuizQuestionPanel({
               onClick={onToggleMastered}
               aria-pressed={!!isMastered}
               aria-label={isMastered ? '取消标记已掌握' : '标记为已掌握'}
+              aria-keyshortcuts="M"
               title={
                 isMastered
                   ? '点击取消已掌握标记'
@@ -331,6 +332,8 @@ export function QuizQuestionPanel({
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 animate-enter pt-4">
               <button
                 type="button"
+                data-quiz-fill-hint
+                aria-keyshortcuts="H"
                 onClick={() =>
                   setHintState((prev) => ({
                     key: questionKey,
@@ -439,7 +442,7 @@ export function QuizQuestionPanel({
           {isQuiz && !isAnswered && currentQ.type === 'multiple' && (
             <div className="flex justify-end gap-2 animate-enter pt-4">
               {onToggleAll && !!currentQ.options.length && (
-                <button type="button" onClick={onToggleAll}
+                <button type="button" data-quiz-action aria-keyshortcuts="0 Q" onClick={onToggleAll}
                   className={buttonClasses('secondary', 'lg', 'flex-1 sm:flex-none whitespace-nowrap')}>
                   {allOptionsSelected ? '取消全选' : '一键全选'}
                 </button>

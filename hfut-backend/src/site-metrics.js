@@ -1,5 +1,5 @@
 import {checkIpRateLimit} from './contribution-rate-limit.js';
-const allowedOrigins=new Set(['https://qbank.junpgle.me','https://cxcy.junpgle.me']);
+const allowedOrigins=new Set(['https://qbank.junpgle.me','https://qbank.junpgle.dev','https://cxcy.junpgle.me']);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const chinaDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().slice(0,10);
 export function isLocalMetricsOrigin(origin){

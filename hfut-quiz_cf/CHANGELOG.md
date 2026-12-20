@@ -1,5 +1,25 @@
 # Changelog
 
+## 6.22.0 (2026-12-20)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(learning): 支持关键词专题筛选、预设与一键专题学习 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/313
+### 问题修复
+* fix(backend): 加固认证限流、修复反馈与注册表缺陷并对齐数据库结构 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/303
+* fix(ui): 修复报表页私有与社区题库展示、补齐隐私清理并清零 ESLint 错误 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/304
+* fix(security): 移除 xlsx 依赖改用纯 OOXML 解析、补齐安全响应头并清理旧版前端 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/305
+* fix(backend): 收紧资源保护预测风险触发条件并允许预测等级回落 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/314
+* fix(backend): 调整私有题库资源保护分级以保障读取与刷题可用 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/315
+* fix(learning): 优化关键词专题预设高亮、筛选重置与突击记忆细节 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/316
+### 工程与维护
+* ci(workflows): 修复反馈与发版工作流漏洞、补齐检查覆盖并同步文档 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/306
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.21.0...v6.22.0
+
 ## 6.21.0 (2026-12-19)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

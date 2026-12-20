@@ -160,11 +160,9 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const [keyword,setKeyword]=useState('');
   const [searchScope,setSearchScope]=useState('all');
   const [activePresetName,setActivePresetName]=useState('');
+  const [presetExcludedIds,setPresetExcludedIds]=useState([]);
   const [drawer,setDrawer]=useState(null);
-  const customPresets=useMemo(()=>{
-    void drawer;
-    return loadCustomTopicPresets(effectiveSubjectId);
-  },[effectiveSubjectId,drawer]);
+  const customPresets=useMemo(()=>loadCustomTopicPresets(effectiveSubjectId),[effectiveSubjectId]);
   const [order,setOrder]=useState('original');
   const [sort,setSort]=useState('original');
   const stats=useMemo(()=>buildBrowseStats(attemptHistory),[attemptHistory]);
@@ -384,13 +382,22 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
     window.addEventListener('keydown',close);
     return ()=>window.removeEventListener('keydown',close);
   },[drawer,mobileToolbarOpen]);
-  const resetFilters=()=>{setKeyword('');setSearchScope('all');setActivePresetName('');setType('all');setChapter('all');setStatus('all');};
+  const resetFilters=()=>{setKeyword('');setSearchScope('all');setActivePresetName('');setPresetExcludedIds([]);setType('all');setChapter('all');setStatus('all');};
   const applyBrowsePreset=preset=>{
     setKeyword(preset.keyword||'');
     setSearchScope(preset.searchScope||preset.filters?.searchScope||'all');
+    if(preset.filters){
+      setType(preset.filters.type||'all');
+      setChapter(preset.filters.lectureId?String(preset.filters.lectureId):'all');
+      setStatus(preset.filters.onlyFavorites?'favorite':'all');
+    }
+    setPresetExcludedIds(Array.isArray(preset.excludedIds)?preset.excludedIds:[]);
     setActivePresetName(preset.name||'');
   };
-  const displayIds=useMemo(()=>display.map(({row})=>row.q.id).filter(Boolean),[display]);
+  const presetExcludedSet=useMemo(()=>new Set(presetExcludedIds),[presetExcludedIds]);
+  const allDisplayIds=useMemo(()=>display.map(({row})=>row.q.id).filter(Boolean),[display]);
+  const displayIds=useMemo(()=>presetExcludedSet.size?allDisplayIds.filter(id=>!presetExcludedSet.has(id)):allDisplayIds,[allDisplayIds,presetExcludedSet]);
+  const excludedInDisplayCount=allDisplayIds.length-displayIds.length;
   const backToTop=()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});setVirtualScrollTop(0);if(display[0])setCurrent(display[0].row.number);};
   const orderButtons=[[ 'original','逐题浏览',ListOrdered ],[ 'similar','相似题聚合',Layers ]];
   const guideProps={
@@ -560,16 +567,22 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           </section>
           <section className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">题目筛选</h3>{filterCount>0&&<button type="button" onClick={resetFilters} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">重置</button>}</div>
-            <label className="relative block"><Search size={16} className="absolute left-3 top-3.5 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>{setKeyword(e.target.value);setActivePresetName('');}} placeholder="空格分隔多关键词、题号" className={fieldClass+' w-full pl-9'}/></label>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">搜题范围<select aria-label="搜题范围" className={fieldClass+' mt-1 w-full'} value={searchScope} onChange={e=>setSearchScope(e.target.value)}>{SEARCH_SCOPE_OPTIONS.map(opt=><option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label>
+            <label className="relative block"><Search size={16} className="absolute left-3 top-3.5 text-slate-400"/><input aria-label="搜索题目" value={keyword} onChange={e=>{setKeyword(e.target.value);setActivePresetName('');setPresetExcludedIds([]);}} placeholder="空格分隔多关键词、题号" className={fieldClass+' w-full pl-9'}/></label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">搜题范围<select aria-label="搜题范围" className={fieldClass+' mt-1 w-full'} value={searchScope} onChange={e=>{setSearchScope(e.target.value);setActivePresetName('');setPresetExcludedIds([]);}}>{SEARCH_SCOPE_OPTIONS.map(opt=><option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label>
             <div className="flex flex-wrap gap-1.5">
               {[...BUILTIN_TOPIC_PRESETS,...customPresets].map(preset=>(
                 <button key={preset.id} type="button" onClick={()=>applyBrowsePreset(preset)} className={`rounded-full border px-2 py-0.5 text-xs font-medium transition ${activePresetName===preset.name?'border-indigo-400 bg-indigo-50 text-indigo-700 dark:border-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300':'border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'}`} title={`关键词：${preset.keyword}`}>{preset.name}</button>
               ))}
             </div>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">题型<select aria-label="筛选题型" className={fieldClass+' mt-1 w-full'} value={type} onChange={e=>setType(e.target.value)}><option value="all">全部题型</option>{types.map(t=><option key={t} value={t}>{getQuestionTypeLabel(t)}题</option>)}</select></label>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">章节<select aria-label="筛选章节" className={fieldClass+' mt-1 w-full'} value={chapter} onChange={e=>setChapter(e.target.value)}><option value="all">全部章节</option>{chapters.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">学习状态<select aria-label="筛选学习状态" className={fieldClass+' mt-1 w-full'} value={status} onChange={e=>setStatus(e.target.value)}><option value="all">全部状态</option><option value="favorite">收藏</option><option value="wrong">错题</option><option value="unmastered">未掌握</option></select></label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">题型<select aria-label="筛选题型" className={fieldClass+' mt-1 w-full'} value={type} onChange={e=>{setType(e.target.value);setActivePresetName('');setPresetExcludedIds([]);}}><option value="all">全部题型</option>{types.map(t=><option key={t} value={t}>{getQuestionTypeLabel(t)}题</option>)}</select></label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">章节<select aria-label="筛选章节" className={fieldClass+' mt-1 w-full'} value={chapter} onChange={e=>{setChapter(e.target.value);setActivePresetName('');setPresetExcludedIds([]);}}><option value="all">全部章节</option>{chapters.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">学习状态<select aria-label="筛选学习状态" className={fieldClass+' mt-1 w-full'} value={status} onChange={e=>{setStatus(e.target.value);setActivePresetName('');setPresetExcludedIds([]);}}><option value="all">全部状态</option><option value="favorite">收藏</option><option value="wrong">错题</option><option value="unmastered">未掌握</option></select></label>
+            {excludedInDisplayCount>0&&(
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                <span>已按预设剔除 {excludedInDisplayCount} 题</span>
+                <button type="button" onClick={()=>setPresetExcludedIds([])} className="shrink-0 font-semibold underline">恢复全部</button>
+              </div>
+            )}
             {(onStartTopicQuiz||onStartTopicCram)&&displayIds.length>0&&(
               <div className="grid grid-cols-1 gap-2 pt-2">
                 {onStartTopicQuiz&&<button type="button" onClick={()=>{closeDrawer();onStartTopicQuiz(displayIds,{mode:'quiz',shuffle:true});}} className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"><Play size={13} aria-hidden="true"/>刷当前 {displayIds.length} 题</button>}

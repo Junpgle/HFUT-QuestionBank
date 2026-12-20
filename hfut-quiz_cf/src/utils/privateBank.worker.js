@@ -209,7 +209,9 @@ async function handle(type,bankId,payload){
       return rawIds.map(id=>entry.byId.get(id)).filter(Boolean).map(reference);
     }
     const ids=new Set(rawIds);
-    return shuffled(all.filter(q=>ids.has(q.id))).map(reference);
+    const picked=shuffled(all.filter(q=>ids.has(q.id)));
+    const ordered=payload.groupSimilar?orderQuestionsBySimilarity(picked):picked;
+    return ordered.map(reference);
   }
   if(type==='search'){
     const results=searchQuestionBank(all,payload.keyword||'',payload.filters||{},new Set(payload.brushedIds||[]),new Set(payload.favoriteIds||[]));

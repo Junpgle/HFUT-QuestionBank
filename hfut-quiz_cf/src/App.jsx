@@ -43,7 +43,7 @@ import {isMyBank, readBankChoices, writeBankChoice} from './utils/myBanks.js';
 import {IconButton} from './components/ui/Button.jsx';
 import {Segmented} from './components/ui/Segmented.jsx';
 import {FIELD_LABEL, SELECT_CLASS, SEGMENT_TRACK, cn, segmentedItem} from './components/ui/styles.js';
-import {searchQuestionBank,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
+import {searchQuestionBank,parseSearchTerms,wrongSelectionTexts,orderQuestionsBySimilarity} from './utils/questionSearch';
 import {DashboardPage} from './components/DashboardPage';
 import {DashboardMainContentShell} from './components/DashboardMainContentShell';
 import {AnnouncementBanner} from './components/AnnouncementBanner.jsx';
@@ -534,7 +534,7 @@ function App({active=true}) {
     // 切换题库或账号时销毁上一份私有题库 Worker，避免旧数据跨会话残留。
     useEffect(()=>{
         setAllQuestionBank({});setPrivateBankSummary(null);setPrivateBankProvider(null);setPrivateBankAccessMode(null);
-        setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);
+        setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);setTopicCramRequest(null);
         if(['quiz','memorize','mistakes','favorites'].includes(currentMode)){setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setSelectedIndices([]);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);}
         const previous=privateBankWorkerRef.current;privateBankWorkerRef.current=null;previous?.dispose();
         return ()=>{const worker=privateBankWorkerRef.current;if(worker){worker.dispose();privateBankWorkerRef.current=null;}};
@@ -3359,7 +3359,7 @@ function App({active=true}) {
     const performSearch = async (keyword = searchKeyword, filtersOverride = null) => {
         if(bankStatus!=='ready')return;
         const activeFilters=filtersOverride||searchFilters;
-        if(!keyword.trim()&&!activeFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
+        if(!parseSearchTerms(keyword).length&&!activeFilters.onlyFavorites){setSearchResults([]);setShowSearchResults(false);return;}
         try{
             const results=activePrivateBankProvider?await activePrivateBankProvider.search({keyword,filters:activeFilters,brushedIds:[...effectiveBrushedIds],favoriteIds:[...effectiveFavoriteIds]}):searchQuestionBank(Object.values(allQuestionBank).flat(),keyword,activeFilters,effectiveBrushedIds,effectiveFavoriteIds);
             setSearchResults(results);setShowSearchResults(true);
@@ -3369,10 +3369,11 @@ function App({active=true}) {
         if(bankStatus!=='ready'||!Array.isArray(questionIds)||!questionIds.length)return;
         const ids=[...new Set(questionIds.filter(Boolean))];
         if(!ids.length)return;
+        const targetSubject=selectedSubject;
         try{
             let picked=[];
             if(activePrivateBankProvider){
-                picked=await activePrivateBankProvider.selectByIds(ids,{preserveOrder:!shuffle});
+                picked=await activePrivateBankProvider.selectByIds(ids,{preserveOrder:!shuffle,groupSimilar:shuffle});
             }else{
                 const allFlat=Object.values(allQuestionBank).flat();
                 const byId=new Map(allFlat.map(q=>[q.id,q]));
@@ -3388,7 +3389,7 @@ function App({active=true}) {
                     picked=ordered;
                 }
             }
-            if(!picked.length)return;
+            if(!picked.length||selectedSubjectRef.current!==targetSubject)return;
             runTransition(()=>{
                 setTopicCramRequest(null);
                 setIsSearchOpen(false);
@@ -3401,7 +3402,7 @@ function App({active=true}) {
                 setFillInputs([]);
                 setIsAnswered(false);
                 setShowExplanation(false);
-                setSubjectLastSession(selectedSubject,null);
+                setSubjectLastSession(targetSubject,null);
                 resetQuizSessionTimer(0);
                 setCurrentMode(mode==='memorize'?'memorize':'quiz');
             });

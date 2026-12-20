@@ -86,6 +86,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const [exclusions,setExclusions]=useState(()=>readExclusions(user,subject));
   const [showExcluded,setShowExcluded]=useState(false);
   const [cramExam,setCramExam]=useState(null);
+  const [topicSkipped,setTopicSkipped]=useState(()=>({key:null,ids:[]}));
   const [editingPlan,setEditingPlan]=useState(false),[showReport,setShowReport]=useState(false),[showBackup,setShowBackup]=useState(false);
   const [active,setActive]=useState(false),[extraDay,setExtraDay]=useState(null),[task,setTask]=useState(null),[error,setError]=useState(''),[syncing,setSyncing]=useState(false),[busy,setBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
   const [history,setHistory]=useState([]),[historyIndex,setHistoryIndex]=useState(null);
@@ -330,13 +331,14 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
   },[locked,currentId,recent,state.cards,map]);
   const toggleLearnedGrid=useCallback(()=>setShowLearnedGrid(v=>!v),[]);
+  const topicSkippedSet=useMemo(()=>new Set(initialTopicCram?.key&&topicSkipped.key===initialTopicCram.key?topicSkipped.ids:[]),[initialTopicCram?.key,topicSkipped]);
   const topicCramQuestions=useMemo(()=>{
     if(!initialTopicCram?.ids?.length)return [];
     const allowed=new Set(initialTopicCram.ids);
-    return all.filter(q=>allowed.has(q.id));
-  },[all,initialTopicCram]);
+    return all.filter(q=>allowed.has(q.id)&&!topicSkippedSet.has(q.id));
+  },[all,initialTopicCram,topicSkippedSet]);
   if(initialTopicCram?.ids?.length){
-    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+initialTopicCram.key} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={initialTopicCram.title||subjectShortName} onHome={onHome} navActions={navActions} exam={initialTopicCram.key} questionsInScope={topicCramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>onExitTopicCram?.()} />;
+    return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+initialTopicCram.key} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={initialTopicCram.title||subjectShortName} onHome={onHome} navActions={navActions} exam={initialTopicCram.key} questionsInScope={topicCramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>setTopicSkipped(prev=>({key:initialTopicCram.key,ids:prev.key===initialTopicCram.key?[...new Set([...prev.ids,id])]:[id]}))} onBack={()=>onExitTopicCram?.()} />;
   }
   if(cramExam){
     return <ExamCram trialMode={trialMode} onTrialUnlock={onTrialUnlock} onTrialQuestion={onTrialQuestion} key={subject+':'+cramExam} Session={SmartLearningSession} subject={subject} subjectName={subjectName} subjectShortName={subjectShortName} onHome={onHome} navActions={navActions} exam={cramExam} questionsInScope={cramQuestions} bank={bank} privateBankProvider={privateBankProvider} chapterOptions={chapterOptions} shuffleOptions={shuffleOptions} user={user} wrongIds={wrongIds} masteredIds={masteredIds} brushedIds={brushedIds} favoriteIds={favoriteIds} attemptHistory={attemptHistory} onToggleFavorite={onToggleFavorite} onAttempt={onAttempt} onSkip={id=>updateExclusions({...exclusions,ids:[...new Set([...exclusions.ids,id])]})} onBack={()=>setCramExam(null)} />;

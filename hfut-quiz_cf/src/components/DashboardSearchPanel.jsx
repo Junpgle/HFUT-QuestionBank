@@ -356,10 +356,20 @@ export function DashboardSearchPanel({
       :null,
     searchFilters.onlyFavorites?'仅收藏':null,
   ].filter(Boolean);
+  const runManualSearch=()=>{
+    setPendingPresetExcluded(null);
+    setSelectionState({results:null,excluded:new Set()});
+    performSearch();
+  };
+  const updateManualFilter=(patch)=>{
+    setPendingPresetExcluded(null);
+    setActivePresetName('');
+    setSearchFilters({...searchFilters,...patch});
+  };
   const runMobileSearch=(event)=>{
     event.preventDefault();
     event.currentTarget.querySelector('input')?.blur();
-    performSearch();
+    runManualSearch();
     setMobileFiltersOpen(false);
   };
 
@@ -572,17 +582,17 @@ export function DashboardSearchPanel({
           <button type="button" onClick={() => setIsSearchOpen(false)} className="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">收起</button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4">
-          <div className="md:col-span-2"><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">关键词</label><input aria-label="搜索关键词" value={searchKeyword} onChange={(e) => { setSearchKeyword(e.target.value); setActivePresetName(''); }} onKeyDown={e => { if(e.key === "Enter" && !e.nativeEvent?.isComposing){ e.preventDefault(); performSearch(); } }} placeholder="支持空格分隔多关键词，如：全会 会议 人大" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500" /></div>
-          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">搜题范围</label><select aria-label="搜题范围" value={searchScope} onChange={(e) => setSearchFilters({ ...searchFilters, searchScope: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500">{SEARCH_SCOPE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
-          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">章节</label><select aria-label="搜索章节" value={searchFilters.lectureId} onChange={(e) => setSearchFilters({ ...searchFilters, lectureId: Number(e.target.value) })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value={0}>全部章节</option>{chapterOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
-          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">题型</label><select aria-label="搜索题型" value={searchFilters.type} onChange={(e) => setSearchFilters({ ...searchFilters, type: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value="all">全部</option><option value="single">单选</option><option value="multiple">多选</option><option value="judgment">判断</option><option value="fill">填空</option><option value="big">简答</option></select></div>
+          <div className="md:col-span-2"><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">关键词</label><input aria-label="搜索关键词" value={searchKeyword} onChange={(e) => { setSearchKeyword(e.target.value); setActivePresetName(''); setPendingPresetExcluded(null); }} onKeyDown={e => { if(e.key === "Enter" && !e.nativeEvent?.isComposing){ e.preventDefault(); runManualSearch(); } }} placeholder="支持空格分隔多关键词，如：全会 会议 人大" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500" /></div>
+          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">搜题范围</label><select aria-label="搜题范围" value={searchScope} onChange={(e) => updateManualFilter({ searchScope: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500">{SEARCH_SCOPE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
+          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">章节</label><select aria-label="搜索章节" value={searchFilters.lectureId} onChange={(e) => updateManualFilter({ lectureId: Number(e.target.value) })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value={0}>全部章节</option>{chapterOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
+          <div><label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 block ml-1">题型</label><select aria-label="搜索题型" value={searchFilters.type} onChange={(e) => updateManualFilter({ type: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm focus:ring-2 focus:ring-blue-500"><option value="all">全部</option><option value="single">单选</option><option value="multiple">多选</option><option value="judgment">判断</option><option value="fill">填空</option><option value="big">简答</option></select></div>
         </div>
         {renderPresetBar(false)}
         <div className="flex flex-wrap gap-3 items-center mt-3 md:mt-4">
-          <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"><input type="checkbox" checked={searchFilters.includeAnswered} onChange={(e) => setSearchFilters({ ...searchFilters, includeAnswered: e.target.checked })} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />已作答</label>
-          <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"><input type="checkbox" checked={searchFilters.includeUnanswered} onChange={(e) => setSearchFilters({ ...searchFilters, includeUnanswered: e.target.checked })} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />未作答</label>
-          <label className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400 font-medium"><input type="checkbox" checked={!!searchFilters.onlyFavorites} onChange={(e) => setSearchFilters({ ...searchFilters, onlyFavorites: e.target.checked })} className="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />仅收藏</label>
-          <div className="ml-auto flex gap-2"><button type="button" onClick={() => performSearch()} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2"><Search size={16} /> 搜索</button><button type="button" onClick={clearSearch} className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700">清空</button></div>
+          <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"><input type="checkbox" checked={searchFilters.includeAnswered} onChange={(e) => updateManualFilter({ includeAnswered: e.target.checked })} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />已作答</label>
+          <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"><input type="checkbox" checked={searchFilters.includeUnanswered} onChange={(e) => updateManualFilter({ includeUnanswered: e.target.checked })} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />未作答</label>
+          <label className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400 font-medium"><input type="checkbox" checked={!!searchFilters.onlyFavorites} onChange={(e) => updateManualFilter({ onlyFavorites: e.target.checked })} className="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />仅收藏</label>
+          <div className="ml-auto flex gap-2"><button type="button" onClick={runManualSearch} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2"><Search size={16} /> 搜索</button><button type="button" onClick={clearSearch} className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700">清空</button></div>
         </div>
         {showSearchResults && searchResults.length > 0 && renderTopicActionBar(false)}
         {showSearchResults && <div ref={resultRef} className="relative mt-4 space-y-2 max-h-80 overflow-y-auto">{searchResults.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">暂无结果</p> : searchResults.map((res,idx)=><SearchResultItem key={res.id??idx} res={res} idx={idx} provider={privateBankProvider} scrollRef={resultRef} searchKeyword={searchKeyword} favoriteIds={favoriteIds} onOpen={openSearchQuestion} selectable selected={!excludedIds.has(res.id)} onToggleSelect={toggleSelectId}/>)}</div>}
@@ -612,7 +622,7 @@ export function DashboardSearchPanel({
             type="search"
             aria-label="搜索关键词"
             value={searchKeyword}
-            onChange={e=>{setSearchKeyword(e.target.value);setActivePresetName('');}}
+            onChange={e=>{setSearchKeyword(e.target.value);setActivePresetName('');setPendingPresetExcluded(null);}}
             placeholder="空格分隔多关键词，如：全会 会议 人大"
             autoComplete="off"
             className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-base text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-blue-950"
@@ -639,19 +649,19 @@ export function DashboardSearchPanel({
         {mobileFiltersOpen&&(
           <div className="mt-2 shrink-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
             <label className="block min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">搜题范围
-              <select aria-label="搜题范围" value={searchScope} onChange={e=>setSearchFilters({...searchFilters,searchScope:e.target.value})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+              <select aria-label="搜题范围" value={searchScope} onChange={e=>updateManualFilter({searchScope:e.target.value})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 {SEARCH_SCOPE_OPTIONS.map(opt=><option key={opt.value} value={opt.value}>{opt.label}</option>)}
               </select>
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">章节
-                <select aria-label="搜索章节" value={searchFilters.lectureId} onChange={e=>setSearchFilters({...searchFilters,lectureId:Number(e.target.value)})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <select aria-label="搜索章节" value={searchFilters.lectureId} onChange={e=>updateManualFilter({lectureId:Number(e.target.value)})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                   <option value={0}>全部章节</option>
                   {chapterOptions.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </label>
               <label className="min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400">题型
-                <select aria-label="搜索题型" value={searchFilters.type} onChange={e=>setSearchFilters({...searchFilters,type:e.target.value})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <select aria-label="搜索题型" value={searchFilters.type} onChange={e=>updateManualFilter({type:e.target.value})} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                   <option value="all">全部题型</option>
                   <option value="single">单选</option>
                   <option value="multiple">多选</option>
@@ -662,9 +672,9 @@ export function DashboardSearchPanel({
               </label>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <label className="flex min-h-8 items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" checked={searchFilters.includeAnswered} onChange={e=>setSearchFilters({...searchFilters,includeAnswered:e.target.checked})} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"/>已作答</label>
-              <label className="flex min-h-8 items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" checked={searchFilters.includeUnanswered} onChange={e=>setSearchFilters({...searchFilters,includeUnanswered:e.target.checked})} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"/>未作答</label>
-              <label className="flex min-h-8 items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400"><input type="checkbox" checked={!!searchFilters.onlyFavorites} onChange={e=>setSearchFilters({...searchFilters,onlyFavorites:e.target.checked})} className="size-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500"/>仅收藏</label>
+              <label className="flex min-h-8 items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" checked={searchFilters.includeAnswered} onChange={e=>updateManualFilter({includeAnswered:e.target.checked})} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"/>已作答</label>
+              <label className="flex min-h-8 items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" checked={searchFilters.includeUnanswered} onChange={e=>updateManualFilter({includeUnanswered:e.target.checked})} className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"/>未作答</label>
+              <label className="flex min-h-8 items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400"><input type="checkbox" checked={!!searchFilters.onlyFavorites} onChange={e=>updateManualFilter({onlyFavorites:e.target.checked})} className="size-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500"/>仅收藏</label>
             </div>
           </div>
         )}

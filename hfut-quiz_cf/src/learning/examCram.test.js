@@ -75,3 +75,20 @@ test('per-question streak deduplicates history acknowledgements and resets only 
   assert.equal(summarizeCram([...ids],examAttempts(local,exam,ids)).stats.get('a').streak,2);
   assert.equal(summarizeCram([...ids],examAttempts([...local,failure],exam,ids)).stats.get('a').streak,0);
 });
+
+test('topic cram sessions accept non-date session keys, advance progress, isolate topics and filter invalid timestamps',()=>{
+  const topicA='topic-1766194000000',topicB='topic-1766194000001';
+  const ids=['q1','q2','q3'];
+  const idSet=new Set(ids);
+  const a1={id:'a1',source:'exam-cram',exam:topicA,questionId:'q1',timestamp:'2026-12-20T01:50:00.000Z',isCorrect:true};
+  const a2={id:'a2',source:'exam-cram',exam:topicA,questionId:'q2',timestamp:'2026-12-20T01:50:10.000Z',isCorrect:false};
+  const otherTopic={id:'b1',source:'exam-cram',exam:topicB,questionId:'q1',timestamp:'2026-12-20T01:50:05.000Z',isCorrect:true};
+  const invalidTs={id:'bad',source:'exam-cram',exam:topicA,questionId:'q3',timestamp:'not-a-date',isCorrect:true};
+  const attempts=examAttempts([a1,{...a1},a2,otherTopic,invalidTs],topicA,idSet);
+  assert.deepEqual(attempts.map(x=>x.id),['a1','a2']);
+  const summary=summarizeCram(ids,attempts);
+  assert.equal(summary.covered,2);
+  assert.equal(summary.stats.get('q1').streak,1);
+  assert.equal(summary.stats.get('q2').correct,false);
+  assert.equal(nextCramQuestion(ids,attempts),'q3');
+});

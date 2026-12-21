@@ -575,13 +575,6 @@ BEGIN
   DELETE FROM InternalPrivateBankScrub WHERE bank_id=OLD.bank_id;
 END;
 
-CREATE TRIGGER IF NOT EXISTS qbank_private_bank_stats_reset_after_version_update
-AFTER UPDATE OF version ON PrivateBanks
-WHEN OLD.version<>NEW.version
-BEGIN
-  DELETE FROM PrivateBankAttemptReceipts WHERE bank_id=NEW.bank_id;
-END;
-
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete
 BEFORE DELETE ON Users
 BEGIN

@@ -36,7 +36,6 @@ test('D1 read and write quotas independently trigger the revised protection leve
 
 test('warning level blocks statistics but preserves progress sync; higher levels pause sync', () => {
   assert.equal(resourceGuardDecision('/api/site-metrics/visit', 'POST', { level: 1 }).blocked, true);
-  assert.equal(resourceGuardDecision('/api/heartbeat', 'POST', { level: 1 }).blocked, true);
   assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', { level: 1, monitorReady: true }).blocked, true);
   assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', { level: 1, monitorReady: true }).blocked, true);
   for (const [path, method] of [

@@ -327,6 +327,7 @@ test('write protection escalates by write category while preserving ordinary rea
   assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', state(1)).reason, 'd1_optional_write');
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state(2)).reason, 'cloud_sync');
   assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', state(3)).reason, 'non_core_write');
+  assert.equal(resourceGuardDecision('/api/bank-contribution-jobs', 'POST', state(3)).reason, 'non_core_write');
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'PUT', state(3)).reason, 'non_core_write');
   assert.equal(resourceGuardDecision('/api/secureSync', 'POST', state(4)).reason, 'cloud_sync');
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state(4)), null);

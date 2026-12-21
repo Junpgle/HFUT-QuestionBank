@@ -25,7 +25,7 @@ jobs:
           queue=$(curl --fail --silent --show-error --max-time 20 --retry 1 --retry-max-time 45 --header "Authorization: Bearer $QBANK_CORRECTION_SECRET" 'https://hfut-backend.a674155783.workers.dev/api/correction-jobs')
           jq -e '.items | type == "array"' <<< "$queue" >/dev/null
           echo "has_work=$(jq -r '(.items | length) > 0' <<< "$queue")" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.queue.outputs.has_work != 'false'
         with:
           ref: main

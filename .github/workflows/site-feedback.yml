@@ -40,7 +40,7 @@ jobs:
             (($event == "workflow_dispatch" or $minute < 15) and ([.items[] | select(.status == "open")] | length > 0))
           ' <<< "$queue")
           echo "has_work=$has_work" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.queue.outputs.has_work != 'false'
         timeout-minutes: 2
         with:
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         timeout-minutes: 2
         with:
           ref: main

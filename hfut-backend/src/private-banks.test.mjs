@@ -621,6 +621,15 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   });
   assert.deepEqual(invalidBankQuestion.body.statsAck,[]);
 
+  // Fresh IDs can have a random 64-bit suffix; they are not ordinal question numbers.
+  const opaqueId='PRV-alpha-Q18446744073709551615';
+  const opaqueAttempt=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000009',questionId:opaqueId,version:1,isCorrect:false,answerKey:'A',statsEpoch:'epoch-1'}]}
+  });
+  assert.deepEqual(opaqueAttempt.body.statsAck,['00000000-0000-4000-8000-000000000009']);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha',opaqueId).n,1);
+
   f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
   assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,5,'version changes no longer delete all receipts through a trigger');
   const staleVersion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{

@@ -45,3 +45,35 @@ test('schema.sql 可独立初始化完整数据库并支持全部触发器', () 
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM Users').get().n, 0);
   db.close();
 });
+
+test('私有题库索引只保留各查询路径需要的索引',()=>{
+  const db=new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+  const indexes=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='PrivateBankAttemptReceipts'").all().map(row=>row.name));
+  assert.ok(indexes.has('idx_private_bank_attempts_covering'),'ranking query uses the covering index');
+  assert.ok(indexes.has('idx_private_bank_attempts_answer_key'),'wrong-option aggregation needs its partial index');
+  assert.ok(indexes.has('sqlite_autoindex_PrivateBankAttemptReceipts_1'),'attempt deduplication needs the primary key');
+  assert.ok(!indexes.has('idx_private_bank_attempts_ranking'),'the shorter prefix index is redundant for current query paths');
+  db.close();
+});
+
+test('0026 migration drops only the redundant private-bank ranking index',()=>{
+  const db=new DatabaseSync(':memory:');
+  db.exec(`
+    CREATE TABLE PrivateBankAttemptReceipts(
+      bank_id TEXT NOT NULL,attempt_id TEXT NOT NULL,question_id TEXT NOT NULL,
+      user_hash TEXT NOT NULL,is_correct INTEGER NOT NULL,answer_key TEXT,
+      PRIMARY KEY(bank_id,attempt_id)
+    );
+    CREATE INDEX idx_private_bank_attempts_ranking ON PrivateBankAttemptReceipts(bank_id,question_id);
+    CREATE INDEX idx_private_bank_attempts_covering ON PrivateBankAttemptReceipts(bank_id,question_id,is_correct,user_hash);
+    CREATE INDEX idx_private_bank_attempts_answer_key ON PrivateBankAttemptReceipts(bank_id,question_id,answer_key) WHERE is_correct=0 AND answer_key IS NOT NULL;
+  `);
+  db.exec(readFileSync(new URL('../migrations/0026_drop_redundant_private_bank_ranking_index.sql',import.meta.url),'utf8'));
+  const indexes=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='PrivateBankAttemptReceipts'").all().map(row=>row.name));
+  assert.ok(!indexes.has('idx_private_bank_attempts_ranking'));
+  assert.ok(indexes.has('idx_private_bank_attempts_covering'));
+  assert.ok(indexes.has('idx_private_bank_attempts_answer_key'));
+  assert.ok(indexes.has('sqlite_autoindex_PrivateBankAttemptReceipts_1'));
+  db.close();
+});

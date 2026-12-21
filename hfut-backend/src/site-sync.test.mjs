@@ -84,6 +84,22 @@ test('course disable removes server data; re-enable allows fresh import',async()
   const restored=await f.call(ep,17,{records:{net:{q1:q('right',110,'b')}}});
   assert.equal(restored.body.records.net.q1.v,'right');
 });
+test('repeating the same course setting is a no-op',async()=>{
+  const f=fixture(),ctl='/api/site-sync/course';
+  const first=await f.call(ctl,23,{course:'net',disabled:true,t:150,d:'device-a'});
+  assert.equal(first.body.success,true);
+  assert.equal(first.body.unchanged,undefined);
+  const stored=JSON.parse(f.rows.get(23).payload).controls.net;
+  assert.equal(f.rows.get(23).version,1);
+
+  const repeated=await f.call(ctl,23,{course:'net',disabled:true,t:999,d:'device-b'});
+  assert.equal(repeated.body.success,true);
+  assert.equal(repeated.body.unchanged,true);
+  assert.deepEqual(repeated.body.control,stored);
+  assert.equal(f.rows.get(23).version,1,'same setting must not increment snapshot version');
+  assert.deepEqual(JSON.parse(f.rows.get(23).payload).controls.net,stored,'same setting must not replace timestamp/device metadata');
+});
+
 test('delete is scoped to the signed-in account',async()=>{
   const f=fixture(),ep='/api/site-sync/exchange';
   await f.call(ep,1,{records:{net:{q1:q('right',1,'a')}}});

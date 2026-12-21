@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.25.3 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* 移除已废弃的在线人数与心跳机制 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/342
+* 避免重复提交课程同步设置产生无效写入 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/343
+* 减少匿名答题写入并保留未变题目的历史统计 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/344
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.25.2...v6.25.3
+
 ## 6.25.2 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

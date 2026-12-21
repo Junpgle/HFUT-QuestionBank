@@ -234,7 +234,7 @@ export function resourceGuardDecision(path, method, state) {
   if (workersLevel >= 1 && workersOptionalPaths.has(path)) {
     return { blocked: true, level: workersLevel, resource: 'workersRequests', reason: 'workers_optional_service' };
   }
-  if (workersLevel >= 4 && method !== 'GET' && method !== 'HEAD') {
+  if (workersLevel >= 4) {
     return { blocked: true, level: workersLevel, resource: 'workersRequests', reason: 'workers_critical_protection' };
   }
 
@@ -258,6 +258,9 @@ export function resourceGuardDecision(path, method, state) {
   }
   if (readsLevel >= 3 && (path === '/api/site-metrics' || path === '/api/SystemConfig')) {
     return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_pressure' };
+  }
+  if (readsLevel >= 4 && (method === 'GET' || method === 'HEAD')) {
+    return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_critical_protection' };
   }
 
   // D1 write protection is method-aware. At L1 stop low-value telemetry;

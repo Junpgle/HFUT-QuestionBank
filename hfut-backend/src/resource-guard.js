@@ -242,7 +242,8 @@ export function resourceGuardDecision(path, method, state) {
   // question, progress and private-bank reads remain available while read
   // capacity is healthy, regardless of write pressure.
   const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');
-  const privateBankStatsPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
+  const privateBankRankingPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/ranking$/.test(path);
+  const privateBankAttemptsPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/attempts$/.test(path);
   const expensiveReadPaths = new Set([
     '/api/getWrongQuestionRanking',
     '/api/user/report-bundle',
@@ -252,7 +253,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/correction-jobs',
     '/api/bank-contribution-jobs'
   ]);
-  if (readsLevel >= 1 && (privateBankStatsPath || expensiveReadPaths.has(path))) {
+  if (readsLevel >= 1 && (privateBankRankingPath || expensiveReadPaths.has(path))) {
     return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_pressure' };
   }
   if (readsLevel >= 3 && (path === '/api/site-metrics' || path === '/api/SystemConfig')) {
@@ -263,7 +264,7 @@ export function resourceGuardDecision(path, method, state) {
   // at L2 pause deferred sync; at L3 pause community/private-bank mutations;
   // at L4 stop remaining non-essential writes while preserving reads.
   const telemetryWritePaths = new Set(['/api/site-metrics/visit', '/api/batchRecord']);
-  if (writesLevel >= 1 && telemetryWritePaths.has(path)) {
+  if (writesLevel >= 1 && (telemetryWritePaths.has(path) || privateBankAttemptsPath)) {
     return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'd1_optional_write' };
   }
 
@@ -282,7 +283,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/feedback', '/api/feedback-jobs'
   ];
   const restrictedWrite = restrictedWritePrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
-  const privateBankWritePath = privateBankPath && !privateBankStatsPath &&
+  const privateBankWritePath = privateBankPath && !privateBankRankingPath && !privateBankAttemptsPath &&
     !(method === 'GET' || method === 'HEAD') &&
     !(/^\/api\/private-banks\/[^/]+\/(session|offline-lease)$/.test(path));
   if (writesLevel >= 3 && (restrictedWrite && method !== 'GET' && method !== 'HEAD' || privateBankWritePath)) {

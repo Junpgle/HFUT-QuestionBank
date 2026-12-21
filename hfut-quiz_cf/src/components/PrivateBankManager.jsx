@@ -89,9 +89,12 @@ export function PrivateBankManager({subjects=[],customSubjects=[],choices=[],isG
     finally{setRedeeming(false);}
   };
   const commitPreparedUpload=async pending=>{
-    const {target,bankId,version,prepared}=pending;
+    const {target,bankId,version,prepared,report}=pending;
     const encrypted=await encryptPrivateBankPayload(prepared.payload,bankId,version);
-    const body={bankId,version,metadata:prepared.metadata,crypto:encrypted};
+    const preserveQuestionIds=target
+      ?(report?.matchedSameAnswerRows||[]).map(row=>row.nextId).filter(Boolean)
+      :undefined;
+    const body={bankId,version,metadata:prepared.metadata,crypto:encrypted,...(target?{preserveQuestionIds}:{})};
     const result=target
       ?await api.updatePrivateBank(bankId,body)
       :await api.createPrivateBank(body);

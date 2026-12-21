@@ -344,3 +344,23 @@ test('stale monitoring pauses cloud sync but does not create a read outage', () 
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
   assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
 });
+
+
+test('Workers and D1 read critical protection are isolated from the other resource dimensions', () => {
+  const workersCritical = {
+    level: 4,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 4, d1RowsRead: 0, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', workersCritical).resource, 'workersRequests');
+  assert.equal(resourceGuardDecision('/api/resource-status', 'GET', workersCritical), null);
+
+  const readsCritical = {
+    level: 4,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 4, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/resource-status', 'GET', readsCritical), null);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', readsCritical), null);
+});

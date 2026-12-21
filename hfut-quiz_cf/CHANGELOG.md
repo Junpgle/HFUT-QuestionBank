@@ -1,5 +1,23 @@
 # Changelog
 
+## 6.25.1 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: allow qbank.junpgle.dev in backend CORS by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/328
+* fix: allow qbank.junpgle.dev in site metrics by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/329
+* fix: allow Cloudflare Web Analytics in CSP by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/330
+* fix: route qbank.junpgle.dev API requests through same origin by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/332
+* fix: enable homepage metrics on junpgle.dev by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/333
+### 工程与维护
+* ci(release): 兼容发版 PR 的 Merge Commit 兜底发布 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/327
+* chore: 完成新旧域名兼容性审计与修复 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/334
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.25.0...v6.25.1
+
 ## 6.25.0 (2026-12-20)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

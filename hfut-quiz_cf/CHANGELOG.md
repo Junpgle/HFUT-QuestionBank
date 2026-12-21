@@ -8,6 +8,16 @@
 ### 新功能
 * feat(ui): 多选题展示错选漏选 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/350
 
+<!-- qbank-direct-commits:6.27.0:start -->
+### 直接提交
+
+#### 其他改动
+
+* Improve multiple-choice answer feedback UI ([37eeddd](https://github.com/Junpgle/HFUT-QuestionBank/commit/37eedddd0d315e15316ec7cef2cc880961cf0fd3)) — Junpgle
+* Show explicit multi-select feedback in learning mode ([634119c](https://github.com/Junpgle/HFUT-QuestionBank/commit/634119cfa329237fd64c03fff6231c899d3385ea)) — Junpgle
+* Add reconstruction of global multi-select option errors ([b3ffa70](https://github.com/Junpgle/HFUT-QuestionBank/commit/b3ffa70e18645dccb42e484d6e96eb579aab5bcd)) — Junpgle
+* Test historical multi-select wrong and missed counts ([97998ec](https://github.com/Junpgle/HFUT-QuestionBank/commit/97998ec99f1082b4c54b4dd658fe694c25ec7ae2)) — Junpgle
+<!-- qbank-direct-commits:6.27.0:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.26.0...v6.27.0
 

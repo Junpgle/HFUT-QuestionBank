@@ -199,7 +199,7 @@ export async function readResourceGuardState(env, now = Date.now()) {
   return pendingRead;
 }
 
-export function resourceLevelsForState(state) {
+export function resourceLevelsForState(state, now = Date.now()) {
   const level = Number(state?.level) || 0;
   const metrics = state?.metrics || {};
   const storedLevels = metrics.resourceLevels || null;
@@ -209,7 +209,6 @@ export function resourceLevelsForState(state) {
     .every(key => Number.isFinite(Number(metrics[key])));
   const levels = storedLevels || (hasLegacyCounters
     ? (() => {
-        const now = Date.now();
         const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
         const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
         return Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => {

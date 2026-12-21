@@ -305,7 +305,7 @@ export function QuizQuestionPanel({
                         ? 'border-slate-200 bg-white text-slate-800 focus:border-blue-500 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:focus:border-blue-500 dark:placeholder:text-slate-500'
                         : fillResult.perBlank[idx]
                           ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200'
-                          : 'border-red-500 bg-red-50 text-red-900 dark:border-red-800/80 dark:bg-red-950/20 dark:text-red-200'}`}
+                          : 'border-red-600 bg-red-100 text-red-950 shadow-[inset_0_0_0_1px_rgba(220,38,38,0.18)] dark:border-red-500 dark:bg-red-950/60 dark:text-red-100'}`}
                   />
                   {isAnswered && (
                     fillResult.perBlank[idx]
@@ -433,7 +433,7 @@ export function QuizQuestionPanel({
                     ${status === 'selected' ? 'border-blue-500 bg-blue-50 text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/20 dark:text-blue-200' : ''}
                     ${status === 'correct' ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200' : ''}
                     ${status === 'wrong' ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-800/80 dark:bg-red-950/20 dark:text-red-200' : ''}
-                    ${status === 'missed' ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/20 dark:text-amber-200' : ''}
+                    ${status === 'missed' ? 'border-amber-500 bg-amber-100 text-amber-950 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.18)] dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-100' : ''}
                     ${status === 'dimmed' ? 'bg-white border-slate-100 text-slate-400 dark:bg-slate-900/40 dark:border-slate-850 dark:text-slate-500' : ''}
                     ${status === 'default' ? 'text-slate-700 dark:text-slate-300' : ''}`}
                 >
@@ -447,8 +447,8 @@ export function QuizQuestionPanel({
                   </div>
                   <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
                   {status === 'correct' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-green-700 dark:text-green-300"><CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-green-400'} />正确</span>}
-                  {status === 'wrong' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-300"><XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-red-400'} />错选</span>}
-                  {status === 'missed' && <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-300">漏选</span>}
+                  {status === 'wrong' && <span className="ml-auto inline-flex items-center gap-1 rounded-lg border border-red-400 bg-red-200 px-2 py-1 text-xs font-extrabold text-red-950 dark:border-red-700 dark:bg-red-900 dark:text-red-100"><XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-red-400'} />错选</span>}
+                  {status === 'missed' && <span className="ml-auto rounded-lg border border-amber-500 bg-amber-200 px-2 py-1 text-xs font-extrabold text-amber-950 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100">! 漏选</span>}
                 </button>
               );
             })}

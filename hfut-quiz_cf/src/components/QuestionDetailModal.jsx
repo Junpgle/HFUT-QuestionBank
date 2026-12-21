@@ -8,7 +8,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
-  const globalOptionStats = rankInfo?.scope === 'personal'
+  const globalOptionStats = viewingRankQuestion.type !== 'multiple' || rankInfo?.scope === 'personal'
     ? null
     : getMultipleOptionErrorStats(rankInfo?.optionStats || {}, rawAnswer, options?.length || 0);
   const typeBadgeClass =

@@ -8,6 +8,15 @@
 ### 其他改动
 * 迁移 Qbank 验证邮件至 junpgle.dev by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/340
 
+<!-- qbank-direct-commits:6.25.2:start -->
+### 直接提交
+
+#### 问题修复
+
+* fix: prevent duplicate email verification submissions ([160136d](https://github.com/Junpgle/HFUT-QuestionBank/commit/160136dff62eae6743ada968c2b71fe9ff2e0943)) — Junpgle
+* fix: guide users to login after possible duplicate email verification ([9eb6bde](https://github.com/Junpgle/HFUT-QuestionBank/commit/9eb6bde6f9da6de0b574046b0bcb44b822f2daef)) — Junpgle
+* fix: redirect verified registrations to login ([c50fd36](https://github.com/Junpgle/HFUT-QuestionBank/commit/c50fd3675b9d033f3a5e51df5fb2be3c663a0983)) — Junpgle
+<!-- qbank-direct-commits:6.25.2:end -->
 
 **Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.25.1...v6.25.2
 

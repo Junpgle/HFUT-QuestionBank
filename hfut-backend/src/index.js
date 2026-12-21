@@ -536,6 +536,16 @@ app.post('/api/verify-email', async (c) => {
     const normalizedEmail=email.trim().toLowerCase();
     const genericError='验证码错误、已过期或尝试次数过多，请重新获取';
     const now=Date.now();
+
+    // 验证接口保持幂等：如果上一次请求已成功但响应丢失，重复提交时直接确认已激活。
+    // 先读取账号状态，再计入验证码尝试次数，避免已激活账号被重复请求误报为验证码错误。
+    const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) LIMIT 2').bind(normalizedEmail).all();
+    const user=users.results.length===1?users.results[0]:null;
+    if(user?.email_verified===1){
+      return c.json({success:true,alreadyVerified:true,message:'邮箱此前已验证，账号已激活'});
+    }
+    if (!user || !user.verification_code || now > user.code_expires_at) return c.json({ error: genericError }, 400);
+
     const windowStart=now-(now%VERIFY_WINDOW_MS);
     const emailHash=await hmacHex(getJwtSecret(c.env),'email-verify-rate:'+normalizedEmail);
     const rate=await c.env.DB.prepare(
@@ -544,10 +554,6 @@ app.post('/api/verify-email', async (c) => {
       'window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END RETURNING attempts'
     ).bind(emailHash,windowStart,windowStart,windowStart).first();
     if((rate?.attempts||0)>MAX_VERIFY_GUESSES)return c.json({error:genericError},429);
-
-    const users=await c.env.DB.prepare('SELECT * FROM Users WHERE lower(email)=lower(?) AND email_verified=0 LIMIT 2').bind(normalizedEmail).all();
-    const user=users.results.length===1?users.results[0]:null;
-    if (!user || !user.verification_code || now > user.code_expires_at) return c.json({ error: genericError }, 400);
 
     const expectedHmac='hmac:'+await hmacHex(getJwtSecret(c.env),'email-verify-code:'+normalizedEmail+':'+code);
     const stored=String(user.verification_code);
@@ -561,7 +567,14 @@ app.post('/api/verify-email', async (c) => {
     const verified=await c.env.DB.prepare(
         'UPDATE Users SET email_verified = 1, verification_code = NULL, code_expires_at = NULL WHERE id = ? AND email_verified=0 AND verification_code=? AND code_expires_at>?'
     ).bind(user.id,stored,now).run();
-    if(verified.meta.changes!==1)return c.json({error:genericError},400);
+    if(verified.meta.changes!==1){
+      // 并发请求中另一请求可能已先完成激活；重新读取真实状态并按成功处理。
+      const current=await c.env.DB.prepare('SELECT email_verified FROM Users WHERE id=?').bind(user.id).first();
+      if(current?.email_verified===1){
+        return c.json({success:true,alreadyVerified:true,message:'邮箱已验证，账号已激活'});
+      }
+      return c.json({error:genericError},400);
+    }
     await c.env.DB.prepare('DELETE FROM EmailVerificationRate WHERE email_hash=?').bind(emailHash).run().catch(()=>{});
     invalidateRegisteredCount(c.env.DB);
 

@@ -22,6 +22,7 @@ const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',impo
 const aiExplanationMigration=readFileSync(new URL('../migrations/0016_private_bank_ai_explanation.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
 const privateOptionStatsMigration=readFileSync(new URL('../migrations/0022_private_bank_option_stats.sql',import.meta.url),'utf8');
+const preservePrivateStatsMigration=readFileSync(new URL('../migrations/0025_preserve_private_bank_attempts.sql',import.meta.url),'utf8');
 const privateCorrectionsMigration=readFileSync(new URL('../migrations/0017_private_bank_corrections.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
@@ -37,6 +38,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   if(progressIndex)sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   sqlite.exec(privateStatsMigration);
   sqlite.exec(privateOptionStatsMigration);
+  sqlite.exec(preservePrivateStatsMigration);
   sqlite.exec(privateCorrectionsMigration);
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
@@ -619,15 +621,59 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   });
   assert.deepEqual(invalidBankQuestion.body.statsAck,[]);
 
+  // Fresh IDs can have a random 64-bit suffix; they are not ordinal question numbers.
+  const opaqueId='PRV-alpha-Q18446744073709551615';
+  const opaqueAttempt=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
+    params:{bankId:'alpha'},
+    body:{results:[{attemptId:'00000000-0000-4000-8000-000000000009',questionId:opaqueId,version:1,isCorrect:false,answerKey:'A',statsEpoch:'epoch-1'}]}
+  });
+  assert.deepEqual(opaqueAttempt.body.statsAck,['00000000-0000-4000-8000-000000000009']);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha',opaqueId).n,1);
+
   f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
-  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,6,'version changes no longer delete all receipts through a trigger');
   const staleVersion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
     body:{results:[{attemptId:'00000000-0000-4000-8000-000000000007',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.equal(staleVersion.body.statsAck.length,1);
   const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
-  assert.deepEqual(afterStale.body.ranking,[]);
+  assert.equal(afterStale.body.ranking[0].totalAttempts,5,'stale-version attempts are acknowledged but do not affect current-version ranking totals');
+  f.sqlite.close();
+});
+
+test('更新私有题库时只保留题目身份和答案均未变化的历史作答凭证',async()=>{
+  const f=await fixture();await f.createBank();
+  const insert=f.sqlite.prepare('INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct,answer_key) VALUES(?,?,?,?,?,?)');
+  insert.run('alpha','00000000-0000-4000-8000-000000000101','PRV-alpha-Q1','a'.repeat(64),0,'B');
+  insert.run('alpha','00000000-0000-4000-8000-000000000102','PRV-alpha-Q2','b'.repeat(64),0,'C');
+  const payload=f.payload('原始私密题干');
+  const update=await f.call('PUT','/api/private-banks/:bankId',1,{
+    params:{bankId:'alpha'},
+    body:{
+      bankId:'alpha',version:2,
+      metadata:{name:'内部操作系统题库',shortName:'操作系统',category:'专业课程',description:'更新',icon:'🔒',questionCount:1},
+      crypto:await encryptPrivateBankPayload(payload,'alpha',2,f.publicJwk),
+      preserveQuestionIds:['PRV-alpha-Q1']
+    }
+  });
+  assert.equal(update.status,200);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,1);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha','PRV-alpha-Q1').n,1);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha','PRV-alpha-Q2').n,0);
+
+  const changedPayload=f.payload('答案已修订的题干');
+  const second=await f.call('PUT','/api/private-banks/:bankId',1,{
+    params:{bankId:'alpha'},
+    body:{
+      bankId:'alpha',version:3,
+      metadata:{name:'内部操作系统题库',shortName:'操作系统',category:'专业课程',description:'答案修订',icon:'🔒',questionCount:1},
+      crypto:await encryptPrivateBankPayload(changedPayload,'alpha',3,f.publicJwk),
+      preserveQuestionIds:[]
+    }
+  });
+  assert.equal(second.status,200);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
   f.sqlite.close();
 });
 

@@ -12,7 +12,7 @@ export function prepareAnonymousStats(db,results,enabled=true,epoch=null){
  const statements=[];
  for(let i=0;i<rows.length;i+=15){
   const chunk=rows.slice(i,i+15);
-  statements.push(db.prepare('INSERT INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES '+chunk.map(()=>'(?,?,?,?,?,?)').join(',')+' ON CONFLICT(attempt_id) DO NOTHING').bind(...chunk.flat()));
+  statements.push(db.prepare('INSERT INTO AnonymousAttemptReceipts(attempt_id,question_id,question_title,category,is_correct,answer_key) VALUES '+chunk.map(()=>'(?,?,?,?,?,?)').join(',')).bind(...chunk.flat()));
  }
  return {statements,ack};
 }

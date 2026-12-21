@@ -352,12 +352,25 @@ async function saveBank(c,bankId,updating,parsedBody=null){
     try{body=await readBoundedJson(c,MAX_UPLOAD_BODY_BYTES);}
     catch(err){return send(c,{error:err?.status===413?'题库请求体过大':'请求格式无效'},err?.status===413?413:400);}
   }
-  let metadata,cryptoData,version;
+  let metadata,cryptoData,version,preserveQuestionIds=[];
   try{
     metadata=validateMetadata(body);
     cryptoData=decodeCryptoUpload(body);
     version=Number(body.version);
     if(!Number.isSafeInteger(version)||version<1)throw new Error('题库版本不合法');
+    if(updating){
+      const supplied=Array.isArray(body.preserveQuestionIds)?body.preserveQuestionIds:[];
+      if(supplied.length>metadata.questionCount||supplied.length>10000)throw new Error('保留的历史题目映射数量不正确');
+      const prefix='PRV-'+bankId+'-Q',seen=new Set();
+      for(const id of supplied){
+        if(typeof id!=='string'||!id.startsWith(prefix)||! /^[1-9][0-9]*$/.test(id.slice(prefix.length)))throw new Error('历史题目映射包含无效题号');
+        const suffix=id.slice(prefix.length);
+        // Private question IDs are stable opaque numeric IDs, not question ordinals.
+        if(suffix.length>20||seen.has(id))throw new Error('历史题目映射重复或格式不正确');
+        seen.add(id);
+      }
+      preserveQuestionIds=[...seen];
+    }
   }catch(error){return send(c,{error:error.message},400);}
   const db=c.env.DB;
   try{
@@ -387,11 +400,21 @@ async function saveBank(c,bankId,updating,parsedBody=null){
       cryptoData.publicKey,cryptoData.salt,cryptoData.wrapIv,cryptoData.payloadBytes
     ];
     if(updating){
-      const result=await db.prepare(
-        'UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,has_ai_explanation=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP '+
-        'WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1'
-      ).bind(...values,bankId,uid,version-1).run();
-      if(Number(result.meta?.changes)!==1)return send(c,{error:'题库已被其他操作更新，请刷新后重试'},409);
+      // The encrypted payload is not inspected by the server. The owner-side
+      // preview sends only IDs whose matched question and answer stayed the same.
+      // Keep receipts for those stable IDs; changed/removed questions lose stale stats.
+      const results=await db.batch([
+        db.prepare(
+          'UPDATE PrivateBanks SET name=?,short_name=?,category=?,description=?,icon=?,question_count=?,has_ai_explanation=?,version=?,payload_ciphertext=?,payload_iv=?,wrapped_content_key=?,upload_public_key=?,upload_salt=?,upload_wrap_iv=?,payload_bytes=?,updated_at=CURRENT_TIMESTAMP '+
+          'WHERE bank_id=? AND owner_id=? AND version=? AND is_active=1'
+        ).bind(...values,bankId,uid,version-1),
+        db.prepare(
+          'DELETE FROM PrivateBankAttemptReceipts WHERE bank_id=? '+
+          'AND question_id NOT IN (SELECT value FROM json_each(?)) '+
+          'AND EXISTS(SELECT 1 FROM PrivateBanks WHERE bank_id=? AND version=?)'
+        ).bind(bankId,JSON.stringify(preserveQuestionIds),bankId,version)
+      ]);
+      if(Number(results?.[0]?.meta?.changes)!==1)return send(c,{error:'题库已被其他操作更新，请刷新后重试'},409);
     }else{
       await db.prepare(
         'INSERT INTO PrivateBanks(bank_id,owner_id,name,short_name,category,description,icon,question_count,has_ai_explanation,version,payload_ciphertext,payload_iv,wrapped_content_key,upload_public_key,upload_salt,upload_wrap_iv,payload_bytes,is_active) '+
@@ -989,8 +1012,8 @@ export function registerPrivateBankRoutes(app){
         if(!item.questionId.startsWith(prefix))continue;
         const numPart=item.questionId.slice(prefix.length);
         if(!/^[1-9][0-9]*$/.test(numPart))continue;
-        const qNum=Number(numPart);
-        if(Number.isSafeInteger(Number(bank.question_count))&&Number(bank.question_count)>0&&qNum>Number(bank.question_count))continue;
+        // IDs are stable opaque identifiers; their numeric suffix is not a
+        // question ordinal and must not be compared with question_count.
         ack.push(item.attemptId);
         if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version)){
           const answerKey=normalizePrivateAnswerKey(item.answerKey,item.isCorrect);

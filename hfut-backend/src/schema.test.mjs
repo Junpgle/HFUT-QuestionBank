@@ -10,12 +10,12 @@ test('schema.sql 可独立初始化完整数据库并支持全部触发器', () 
 
   // 确认关键新增表存在
   const tables = new Set(
-    db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r => r.name)
+    db.prepare("SELECT name FROM sqlite_master WHERE type IN ('table','view')").all().map(r => r.name)
   );
   for (const required of [
     'Users', 'QuestionAttemptReceipts', 'SitePageViews', 'SiteDailyMetrics',
     'SiteDailyVisitors', 'SiteMetricTotals', 'AccountPrivacyWithdrawals',
-    'AccountLearningPreferences', 'AnonymousAttemptReceipts', 'StudyTimeDays',
+    'AccountLearningPreferences', 'AnonymousAttemptReceipts', 'AnonymousAttemptReceiptIds', 'StudyTimeDays',
     'PrivateBankListings', 'PrivateBankCorrections', 'SiteFeedback', 'EmailVerificationRate'
   ]) {
     assert.ok(tables.has(required), `missing table ${required}`);

@@ -32,10 +32,16 @@ CREATE TABLE IF NOT EXISTS AccountPrivacyWithdrawals (
  resumed_at TEXT
 );
 
-CREATE TABLE IF NOT EXISTS AnonymousAttemptReceipts (
- attempt_id TEXT PRIMARY KEY NOT NULL,
- question_id TEXT, question_title TEXT, category TEXT, is_correct INTEGER, answer_key TEXT
+-- Keep only opaque deduplication IDs at rest. The write view exposes transient
+-- fields to an INSTEAD OF trigger, which aggregates them without a follow-up
+-- UPDATE that would write the same receipt row a second time.
+CREATE TABLE IF NOT EXISTS AnonymousAttemptReceiptIds (
+ attempt_id TEXT PRIMARY KEY NOT NULL
 );
+CREATE VIEW IF NOT EXISTS AnonymousAttemptReceipts AS
+SELECT attempt_id,NULL AS question_id,NULL AS question_title,NULL AS category,
+       NULL AS is_correct,NULL AS answer_key
+FROM AnonymousAttemptReceiptIds;
 
 CREATE TABLE IF NOT EXISTS BankContributionChunks (
  contribution_id TEXT NOT NULL REFERENCES BankContributions(id) ON DELETE CASCADE,
@@ -449,22 +455,22 @@ WHEN NOT EXISTS(SELECT 1 FROM Users WHERE id=NEW.user_id AND email_verified=1)
  OR EXISTS(SELECT 1 FROM AccountPrivacyWithdrawals WHERE user_id=NEW.user_id AND resumed_at IS NULL)
 BEGIN SELECT RAISE(ABORT,'account not active'); END;
 
-CREATE TRIGGER IF NOT EXISTS qbank_count_anonymous_attempt AFTER INSERT ON AnonymousAttemptReceipts
-WHEN NEW.question_id IS NOT NULL
+CREATE TRIGGER IF NOT EXISTS qbank_count_anonymous_attempt INSTEAD OF INSERT ON AnonymousAttemptReceipts
 BEGIN
+  INSERT OR IGNORE INTO AnonymousAttemptReceiptIds(attempt_id) VALUES(NEW.attempt_id);
   INSERT INTO QuestionStats(question_id,question_title,category,error_count,total_attempts,option_stats)
-  VALUES(NEW.question_id,NEW.question_title,NEW.category,1-NEW.is_correct,1,
-    CASE WHEN NEW.is_correct=0 THEN json_object(NEW.answer_key,1) ELSE '{}' END)
+  SELECT NEW.question_id,NEW.question_title,NEW.category,1-NEW.is_correct,1,
+         CASE WHEN NEW.is_correct=0 THEN json_object(NEW.answer_key,1) ELSE '{}' END
+  WHERE NEW.question_id IS NOT NULL AND changes()=1
   ON CONFLICT(question_id) DO UPDATE SET
     error_count=error_count+excluded.error_count,
     total_attempts=total_attempts+1,
     question_title=CASE WHEN excluded.question_title<>'' THEN excluded.question_title ELSE question_title END,
     category=CASE WHEN excluded.category<>'' THEN excluded.category ELSE category END,
-    option_stats=CASE WHEN NEW.is_correct=0 THEN json_set(
+    option_stats=CASE WHEN excluded.error_count>0 THEN json_set(
       COALESCE(option_stats,'{}'),'$."'||NEW.answer_key||'"',
       COALESCE(json_extract(option_stats,'$."'||NEW.answer_key||'"'),0)+1)
       ELSE option_stats END;
-  UPDATE AnonymousAttemptReceipts SET question_id=NULL,question_title=NULL,category=NULL,is_correct=NULL,answer_key=NULL WHERE attempt_id=NEW.attempt_id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS qbank_count_attempt AFTER INSERT ON QuestionAttemptReceipts
@@ -567,13 +573,6 @@ BEGIN
   WHERE user_id IN (SELECT user_id FROM PrivateBankProgressRefs WHERE bank_id=OLD.bank_id);
   DELETE FROM PrivateBankProgressRefs WHERE bank_id=OLD.bank_id;
   DELETE FROM InternalPrivateBankScrub WHERE bank_id=OLD.bank_id;
-END;
-
-CREATE TRIGGER IF NOT EXISTS qbank_private_bank_stats_reset_after_version_update
-AFTER UPDATE OF version ON PrivateBanks
-WHEN OLD.version<>NEW.version
-BEGIN
-  DELETE FROM PrivateBankAttemptReceipts WHERE bank_id=NEW.bank_id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS qbank_private_grant_account_delete

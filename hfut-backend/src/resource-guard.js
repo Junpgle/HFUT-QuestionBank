@@ -1,4 +1,9 @@
 const STATE_KEY = 'qbank-resource-guard:v1';
+const TREND_KEY = 'qbank-resource-guard:trend:v1';
+const TREND_SAMPLE_INTERVAL_MS = 15 * 60_000;
+const TREND_MAX_GAP_MS = 45 * 60_000;
+const TREND_MAX_SAMPLES = 8;
+const TREND_MIN_INTERVALS = 2;
 const CACHE_MS = 30_000;
 const DAYTIME_STALE_MS = 40 * 60_000;
 const NIGHTTIME_STALE_MS = 2 * 60 * 60_000;
@@ -384,6 +389,42 @@ export function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWrit
     elapsedRatio
   };
 }
+function calculateRecentTrend(metrics, samples, now = Date.now()) {
+  const day = utcDay(now);
+  const valid = (Array.isArray(samples) ? samples : [])
+    .filter(sample => sample?.day === day && Number.isFinite(sample.at) && sample.at < now &&
+      ['workersRequests', 'd1RowsRead', 'd1RowsWritten'].every(key => Number.isFinite(sample[key])))
+    .sort((a, b) => a.at - b.at)
+    .slice(-(TREND_MAX_SAMPLES - 1));
+  const current = { day, at: now, ...metrics };
+  const history = [...valid, current];
+  const projectedRatios = {};
+  const trendRates = {};
+  for ( (const key of Object.keys(RESOURCE_LIMITS)) ) {
+    const rates = [];
+    for (let i = 1; i < history.length; i++) {
+      const elapsed = history[i].at - history[i - 1].at;
+      if (elapsed <= 0 || elapsed > TREND_MAX_GAP_MS) continue;
+      const delta = Math.max(0, history[i][key] - history[i - 1][key]);
+      rates.push(delta / elapsed * DAY_MS / RESOURCE_LIMITS[key]);
+    }
+    rates.sort((a, b) => a - b);
+    const medianRate = rates.length
+      ? (rates.length % 2 ? rates[(rates.length - 1) / 2] : (rates[rates.length / 2 - 1] + rates[rates.length / 2]) / 2)
+      : null;
+    const actualRatio = Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key];
+    projectedRatios[key] = medianRate === null ? actualRatio : Math.max(actualRatio, medianRate);
+    trendRates[key] = medianRate;
+  }
+  return {
+    sample: current,
+    sampleCount: history.length,
+    trendReady: Object.values(trendRates).some(rate => rate !== null),
+    trendRates,
+    projectedRatios
+  };
+}
+
 export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fetch } = {}) {
   if (!env?.RESOURCE_GUARD) return { ...defaultState(now), reason: 'kv_binding_missing' };
   const token = env.QBANK_CF_ANALYTICS_TOKEN;
@@ -441,6 +482,23 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     d1RowsWritten: d1Rows.reduce((sum, row) => sum + Math.max(0, Number(row?.sum?.rowsWritten) || 0), 0)
   };
   const calculated = calculateResourceLevel(metrics, now);
+  const previousTrend = await env.RESOURCE_GUARD.get(TREND_KEY, 'json').catch(() => []);
+  const trend = calculateRecentTrend(metrics, previousTrend, now);
+  const projectedRatios = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
+    key,
+    calculated.elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO &&
+      (Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]) >= PROJECTION_MIN_ACTUAL_RATIO
+      ? Math.max(
+          Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key],
+          trend.projectedRatios[key]
+        )
+      : Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]
+  ]));
+  const projectedResourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
+    key, Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projectedRatios[key]))
+  ]));
+  const projectedRatio = Math.max(...Object.values(projectedRatios));
+  const riskRatio = Math.max(calculated.actualRatio, projectedRatio);
   const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
   const previous = normalizeStoredState(previousRaw, now);
   const previousActualRatios = previous.day === day && previous.metrics
@@ -459,7 +517,7 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     key, Math.max(calculated.actualResourceLevels[key], previousActualLevels[key])
   ]));
   const resourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
-    key, Math.max(actualResourceLevels[key], calculated.projectedResourceLevels[key])
+    key, Math.max(actualResourceLevels[key], projectedResourceLevels[key])
   ]));
   const level = Math.max(...Object.values(resourceLevels));
   const mode = modeForLevel(level);
@@ -473,12 +531,13 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
       ...metrics,
       limits: RESOURCE_LIMITS,
       actualRatio: calculated.actualRatio,
-      projectedRatio: calculated.projectedRatio,
-      riskRatio: calculated.riskRatio,
+      projectedRatio,
+      riskRatio,
+      trend: { ready: trend.trendReady, sampleCount: trend.sampleCount, rates: trend.trendRates },
       actualRatios: calculated.actualRatios,
       projectedRatios: calculated.projectedRatios,
       actualResourceLevels,
-      projectedResourceLevels: calculated.projectedResourceLevels,
+      projectedResourceLevels,
       resourceLevels,
       percentages: {
         workersRequests: Math.round(metrics.workersRequests / RESOURCE_LIMITS.workersRequests * 1000) / 10,
@@ -490,6 +549,10 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     resetAt: nextUtcMidnight(now),
     stale: false
   };
+  const nextTrendSamples = [...(Array.isArray(previousTrend) ? previousTrend : []), trend.sample]
+    .filter(sample => sample.day === day && now - sample.at <= 2 * 60 * 60_000)
+    .slice(-TREND_MAX_SAMPLES);
+  await env.RESOURCE_GUARD.put(TREND_KEY, JSON.stringify(nextTrendSamples), { expirationTtl: 172800 });
   await env.RESOURCE_GUARD.put(STATE_KEY, JSON.stringify(state), { expirationTtl: 172800 });
   await clearEdgeCache();
   clearResourceGuardCache();

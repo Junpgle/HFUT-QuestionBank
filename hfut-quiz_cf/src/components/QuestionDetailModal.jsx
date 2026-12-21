@@ -1,5 +1,5 @@
 import {useModalExit} from '../utils/studyMotion';
-import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
+import { CheckCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
 import { getMultipleOptionErrorStats } from '../utils/rankingMerge.js';

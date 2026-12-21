@@ -5,6 +5,41 @@ export function publicRankingRows(rows,subjectId,limit){
 }
 
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
+/**
+ * Reconstruct global multiple-choice wrong/missed counts from the historical
+ * wrong-answer combination keys stored in QuestionStats.option_stats.
+ * Each key is one submitted option set (for example "AB"); each value is
+ * the number of incorrect attempts with that exact selection.
+ */
+export function getMultipleOptionErrorStats(optionStats = {}, rawAnswer = [], optionCount = 0) {
+  const size = Math.max(0, Math.min(26, Math.floor(Number(optionCount) || 0)));
+  const correct = new Set((Array.isArray(rawAnswer) ? rawAnswer : [])
+    .map(Number).filter(index => Number.isInteger(index) && index >= 0 && index < size));
+  const wrongOptionCounts = {};
+  const missedOptionCounts = {};
+  for (const [key, rawCount] of Object.entries(optionStats || {})) {
+    if (!/^[A-Z]{1,26}$/.test(key)) continue;
+    const attempts = Math.max(0, Math.floor(Number(rawCount) || 0));
+    if (!attempts) continue;
+    const selected = new Set([...key].map(letter => letter.charCodeAt(0) - 65)
+      .filter(index => index >= 0 && index < size));
+    if (!selected.size) continue;
+    for (const index of selected) {
+      if (!correct.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        wrongOptionCounts[letter] = (wrongOptionCounts[letter] || 0) + attempts;
+      }
+    }
+    for (const index of correct) {
+      if (!selected.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        missedOptionCounts[letter] = (missedOptionCounts[letter] || 0) + attempts;
+      }
+    }
+  }
+  return { wrongOptionCounts, missedOptionCounts };
+}
+
 
 function mergeOptionStats(target, source, letterMap = null) {
   if (!source || typeof source !== 'object') return;

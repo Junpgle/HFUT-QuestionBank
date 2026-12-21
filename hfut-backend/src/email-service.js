@@ -1,7 +1,7 @@
 import { Resend } from 'resend';
 
 export function verificationMailFrom(env){
-  return env.RESEND_FROM_EMAIL?.trim()||'onboarding@resend.dev';
+  return env.RESEND_FROM_EMAIL?.trim()||'Qbank <noreply@junpgle.dev>';
 }
 
 export async function sendVerificationMail(env,mail){

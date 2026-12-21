@@ -6,6 +6,7 @@ import {
   readResourceGuardState,
   refreshResourceGuard,
   resourceGuardDecision,
+  resourceLevelsForState,
   resourceMonitorStaleAfterMs,
   resourceProtectionResponse
 } from './resource-guard.js';
@@ -271,4 +272,174 @@ test('refreshResourceGuard 允许纯预测触发等级回落并锁定实际占�
     Date.parse('2026-12-20T12:15:00Z')
   );
   assert.ok(locked.level >= 2);
+});
+
+
+test('resource projections are calculated independently for Workers, D1 reads and D1 writes', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const result = calculateResourceLevel({
+    workersRequests: 9_485,
+    d1RowsRead: 323_813,
+    d1RowsWritten: 57_451
+  }, now);
+  assert.equal(result.resourceLevels.workersRequests, 0);
+  assert.equal(result.resourceLevels.d1RowsRead, 0);
+  assert.equal(result.resourceLevels.d1RowsWritten, 2);
+  assert.equal(result.level, 2);
+});
+
+test('D1 write pressure pauses cloud writes without restricting healthy D1 reads', () => {
+  const state = {
+    level: 2,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 2 } }
+  };
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/learning/exchange', 'POST', state).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/questions', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/userProgress', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/user/report-bundle', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
+});
+
+test('D1 read pressure restricts expensive queries without pausing cloud progress sync', () => {
+  const state = {
+    level: 1,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 1, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', state).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', state), null);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state), null);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
+});
+
+test('write protection escalates by write category while preserving ordinary reads', () => {
+  const state = level => ({
+    level,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: level } }
+  });
+  assert.equal(resourceGuardDecision('/api/site-metrics/visit', 'POST', state(1)).reason, 'd1_optional_write');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', state(1)).reason, 'd1_optional_write');
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state(2)).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', state(3)).reason, 'non_core_write');
+  assert.equal(resourceGuardDecision('/api/bank-contribution-jobs', 'POST', state(3)).reason, 'non_core_write');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'PUT', state(3)).reason, 'non_core_write');
+  assert.equal(resourceGuardDecision('/api/secureSync', 'POST', state(4)).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state(4)), null);
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', state(4)), null);
+  assert.equal(resourceGuardDecision('/api/userProgress', 'POST', state(4)).reason, 'cloud_sync');
+});
+
+test('stale monitoring pauses cloud sync but does not create a read outage', () => {
+  const state = {
+    level: 0,
+    monitorReady: false,
+    stale: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
+});
+
+
+test('Workers and D1 read critical protection are isolated from the other resource dimensions', () => {
+  const workersCritical = {
+    level: 4,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 4, d1RowsRead: 0, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', workersCritical).resource, 'workersRequests');
+  assert.equal(resourceGuardDecision('/api/resource-status', 'GET', workersCritical), null);
+
+  const readsCritical = {
+    level: 4,
+    monitorReady: true,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 4, d1RowsWritten: 0 } }
+  };
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/resource-status', 'GET', readsCritical), null);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', readsCritical), null);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/session', 'POST', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/learning/exchange', 'POST', readsCritical).resource, 'd1RowsRead');
+});
+
+
+test('resourceLevelsForState keeps legacy snapshots separated by their raw quota counters', () => {
+  const levels = resourceLevelsForState({
+    level: 3,
+    monitorReady: true,
+    metrics: { workersRequests: 10_000, d1RowsRead: 4_100_000, d1RowsWritten: 10_000 }
+  }, Date.parse('2026-12-21T23:59:00Z'));
+  assert.equal(levels.workersRequests, 0);
+  assert.equal(levels.d1RowsRead, 1);
+  assert.equal(levels.d1RowsWritten, 0);
+});
+
+test('resourceLevelsForState applies conservative write-only protection when monitoring is unavailable', () => {
+  const levels = resourceLevelsForState({
+    level: 0,
+    monitorReady: false,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 0 } }
+  });
+  assert.equal(levels.workersRequests, 0);
+  assert.equal(levels.d1RowsRead, 0);
+  assert.equal(levels.d1RowsWritten, 2);
+});
+
+
+test('KV read failure marks a cached monitor snapshot stale and pauses cloud writes', async () => {
+  clearResourceGuardCache();
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const stored = {
+    day: '2026-12-21',
+    level: 0,
+    mode: 'normal',
+    label: '正常运行',
+    monitorReady: true,
+    metrics: {
+      workersRequests: 100,
+      d1RowsRead: 1_000,
+      d1RowsWritten: 100,
+      resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 0 }
+    },
+    lastCheckedAt: new Date(now).toISOString()
+  };
+  const healthy = await readResourceGuardState({
+    RESOURCE_GUARD: { async get() { return stored; } }
+  }, now);
+  assert.equal(healthy.stale, false);
+
+  const failed = await readResourceGuardState({
+    RESOURCE_GUARD: { async get() { throw new Error('KV unavailable'); } }
+  }, now + 31_000);
+  assert.equal(failed.stale, true);
+  assert.equal(failed.reason, 'guard_state_unavailable');
+  assert.equal(resourceLevelsForState(failed).d1RowsWritten, 2);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', failed).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', failed), null);
+  clearResourceGuardCache();
+});
+
+
+test('unknown monitoring state pauses writes only and does not inherit a global read outage', () => {
+  const state = {
+    level: 2,
+    mode: 'sync-paused',
+    monitorReady: false,
+    reason: 'guard_state_unavailable',
+    metrics: null
+  };
+  const levels = resourceLevelsForState(state);
+  assert.deepEqual(levels, { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 2 });
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state).reason, 'cloud_sync');
 });

@@ -364,6 +364,9 @@ test('Workers and D1 read critical protection are isolated from the other resour
   assert.equal(resourceGuardDecision('/api/questions', 'GET', readsCritical).resource, 'd1RowsRead');
   assert.equal(resourceGuardDecision('/api/resource-status', 'GET', readsCritical), null);
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', readsCritical), null);
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/session', 'POST', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', readsCritical).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/learning/exchange', 'POST', readsCritical).resource, 'd1RowsRead');
 });
 
 

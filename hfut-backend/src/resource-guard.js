@@ -207,6 +207,7 @@ export function resourceLevelsForState(state, now = Date.now()) {
   // snapshot has no counters, retain the old global fail-safe behavior.
   const hasLegacyCounters = ['workersRequests', 'd1RowsRead', 'd1RowsWritten']
     .every(key => Number.isFinite(Number(metrics[key])));
+  const monitoringUnavailable = state?.stale || state?.reason === 'guard_state_unavailable' || state?.monitorReady === false;
   const levels = storedLevels || (hasLegacyCounters
     ? (() => {
         const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
@@ -219,7 +220,9 @@ export function resourceLevelsForState(state, now = Date.now()) {
           return [key, Math.max(levelForRatio(ratio), Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projected)))];
         }));
       })()
-    : { workersRequests: level, d1RowsRead: level, d1RowsWritten: level });
+    : monitoringUnavailable
+      ? { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 2 }
+      : { workersRequests: level, d1RowsRead: level, d1RowsWritten: level });
   const result = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [key, Number(levels[key]) || 0]));
   if (state?.stale || state?.reason === 'guard_state_unavailable' || state?.monitorReady === false) {
     result.d1RowsWritten = Math.max(result.d1RowsWritten, 2);

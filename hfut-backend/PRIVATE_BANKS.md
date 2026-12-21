@@ -94,6 +94,20 @@ cd hfut-backend
 npx wrangler d1 execute hfut-db --remote --file=migrations/0022_private_bank_option_stats.sql
 ```
 
+### 历史答题统计迁移（0025）
+
+题库升级不再无条件清空整套历史易错统计。前端更新预览会把题目身份与答案均未变化的题目 ID 传给后端；后端只保留这些题目的历史回执，答案修订、删除或未能匹配的题目会清理旧回执。由于题库正文在服务端始终加密，服务端只接收预览生成的题目 ID 白名单，不接触题干或答案内容。
+
+生产 D1 需依次执行新增迁移：
+
+```bash
+cd hfut-backend
+npx wrangler d1 execute hfut-db --remote --file=migrations/0024_anonymous_attempt_receipt_view.sql
+npx wrangler d1 execute hfut-db --remote --file=migrations/0025_preserve_private_bank_attempts.sql
+```
+
+0024 将匿名答题凭证改为仅保存随机回执 ID 的底层表，并通过可插入视图触发聚合统计，避免每次写入后再 UPDATE 同一条回执清空临时字段。0025 移除题库版本升级时全量删除内部易错统计的触发器。建议先执行迁移，再部署对应 Worker 与前端。
+
 ## 题库 JSON 格式
 
 上传 JSON 至少包含 `name`、`lectures` 和非空 `questions`：

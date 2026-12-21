@@ -232,6 +232,16 @@ function ResourceStatusSection() {
   };
   const riskPercent = metrics ? Number(metrics.riskRatio) * 100 : NaN;
   const actualPercent = metrics ? Number(metrics.actualRatio) * 100 : NaN;
+  const protectionSummary = metrics?.resourceLevels
+    ? [
+        metricProtectionLevel('workersRequests') > 0 ? 'Workers 请求：限制非必要高频接口' : '',
+        metricProtectionLevel('d1RowsRead') > 0 ? 'D1 读取：限制高消耗查询' : '',
+        metricProtectionLevel('d1RowsWritten') >= 4 ? 'D1 写入：暂停非核心写入' :
+          metricProtectionLevel('d1RowsWritten') >= 3 ? 'D1 写入：暂停投稿与私有库管理' :
+            metricProtectionLevel('d1RowsWritten') >= 2 ? 'D1 写入：暂停云端同步' :
+              metricProtectionLevel('d1RowsWritten') >= 1 ? 'D1 写入：暂停统计写入' : '',
+      ].filter(Boolean).join('；')
+    : currentLevel.effect;
   const levelTone = !monitorReady || resourceStatus?.stale
     ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200'
     : level === 0
@@ -300,7 +310,7 @@ function ResourceStatusSection() {
               <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {level === 0
                   ? '所有服务正常运行。'
-                  : currentLevel.effect + ' 各项资源独立计算保护等级，不再因单项资源紧张而连带关闭其他资源的服务。'}
+                  : protectionSummary + '。其他资源维持独立状态，不会因单项资源紧张而连带关闭。'}
               </p>
             )}
 
@@ -311,7 +321,7 @@ function ResourceStatusSection() {
                   <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatPercent(actualPercent)}</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">当前速度预测风险</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">最高速度预测风险</p>
                   <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-950 dark:text-slate-50">{formatPercent(riskPercent)}</p>
                 </div>
               </div>

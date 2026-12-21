@@ -443,3 +443,39 @@ test('unknown monitoring state pauses writes only and does not inherit a global 
   assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state).reason, 'cloud_sync');
 });
+
+
+test('recent smoothed trend drops a completed one-time migration spike from projected risk', async () => {
+  clearResourceGuardCache();
+  const values = new Map();
+  const env = {
+    QBANK_CF_ANALYTICS_TOKEN: 'test-token',
+    QBANK_CF_ACCOUNT_ID: 'test-account',
+    RESOURCE_GUARD: {
+      async get(key) { return values.has(key) ? values.get(key) : null; },
+      async put(key, value) { values.set(key, JSON.parse(value)); }
+    }
+  };
+  let d1RowsWritten = 57_581;
+  const fetcher = async () => ({
+    ok: true,
+    async json() {
+      return { data: { viewer: { accounts: [{
+        workersInvocationsAdaptive: [{ sum: { requests: 9_754 } }],
+        d1AnalyticsAdaptiveGroups: [{ sum: { rowsRead: 339_085, rowsWritten: d1RowsWritten } }]
+      }] } } };
+    }
+  });
+  const t0 = Date.parse('2026-12-21T12:30:00Z');
+  const first = await refreshResourceGuard(env, { now: t0, fetcher });
+  assert.ok(first.metrics.projectedRatio > 1.1, 'first sample keeps conservative cumulative fallback');
+  d1RowsWritten += 100;
+  await refreshResourceGuard(env, { now: t0 + 15 * 60_000, fetcher });
+  d1RowsWritten += 100;
+  const third = await refreshResourceGuard(env, { now: t0 + 30 * 60_000, fetcher });
+  assert.ok(third.metrics.trend.ready, 'recent trend becomes available after multiple intervals');
+  assert.ok(third.metrics.projectedRatio < 0.7, 'projection follows recent low write rate, not the old migration spike');
+  assert.ok(third.metrics.projectedRatio >= third.metrics.actualRatio, 'projection never falls below actual consumption');
+  assert.equal(third.metrics.d1RowsWritten, 57_781);
+  clearResourceGuardCache();
+});

@@ -180,13 +180,15 @@ export async function readResourceGuardState(env, now = Date.now()) {
       await writeEdgeCache(state);
       return state;
     } catch {
-      const fallback=(cachedState && cachedState.day === utcDay(now)) ? cachedState : {
-        ...defaultState(now),
-        level:2,
-        mode:'sync-paused',
-        label:'云同步暂停',
-        reason:'guard_state_unavailable'
-      };
+      const fallback=(cachedState && cachedState.day === utcDay(now))
+        ? { ...cachedState, stale: true, reason: 'guard_state_unavailable' }
+        : {
+            ...defaultState(now),
+            level:2,
+            mode:'sync-paused',
+            label:'云同步暂停',
+            reason:'guard_state_unavailable'
+          };
       cachedState = fallback;
       cachedUntil = now + 5_000;
       return fallback;

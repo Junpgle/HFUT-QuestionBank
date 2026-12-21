@@ -257,7 +257,7 @@ test('全站多选题选项统计可从历史错误选项组合还原错选与�
 
 test('多选题选项统计忽略超出选项数量的字母与无效计数',()=>{
   assert.deepEqual(getMultipleOptionErrorStats({AZ:2,AB:-1,ABC:'bad'},[0],4),{
-    wrongOptionCounts:{B:2},
+    wrongOptionCounts:{},
     missedOptionCounts:{}
   });
 });

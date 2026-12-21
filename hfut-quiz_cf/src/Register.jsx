@@ -11,7 +11,6 @@ const Register = () => {
     const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '', code: '' });
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState({ text: '', isError: false });
-    const [showLoginAfterVerifyHint, setShowLoginAfterVerifyHint] = useState(false);
 
     // 倒计时状态
     const [countdown, setCountdown] = useState(0);
@@ -75,23 +74,15 @@ const Register = () => {
         if (formData.code.length !== 6) return showMsg("请输入 6 位验证码");
 
         verifyInFlightRef.current = true;
-        setShowLoginAfterVerifyHint(false);
         setLoading(true);
         try {
             await api.verifyEmail(formData.email, formData.code);
             verificationCompleteRef.current = true;
-            showMsg("🎉 账号激活成功！正在为您跳转...", false);
+            showMsg("🎉 邮箱已验证，账号已激活！正在跳转登录页...", false);
             if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
-            redirectTimerRef.current = setTimeout(() => { window.location.hash = "/"; }, 2000);
+            redirectTimerRef.current = setTimeout(() => { window.location.hash = "/?login=1"; }, 2000);
         } catch (err) {
-            // 验证请求可能已在服务端成功，但响应丢失或被重复提交覆盖。
-            // 对验证码无效/过期/频率限制提示登录兜底，同时保留重新获取验证码的路径。
-            if (err.status === 400 || err.status === 429) {
-                setShowLoginAfterVerifyHint(true);
-                showMsg("验证码未能再次确认。如果你刚才已经成功验证（例如重复提交），账号可能已经激活，请直接登录；如果仍无法登录，再重新获取验证码。", false);
-            } else {
-                showMsg(err.message);
-            }
+            showMsg(err.message);
         } finally {
             verifyInFlightRef.current = false;
             setLoading(false);
@@ -117,16 +108,6 @@ const Register = () => {
                         {message.isError ? <XCircle className="shrink-0" size={18} /> : <CheckCircle2 className="shrink-0" size={18} />}
                         <span className="flex-1 break-all leading-relaxed">{message.text}</span>
                     </div>
-                )}
-
-                {showLoginAfterVerifyHint && step === 2 && (
-                    <button
-                        type="button"
-                        onClick={() => { window.location.hash = '/?login=1'; }}
-                        className={buttonClasses('primary', 'lg', 'w-full mb-5')}
-                    >
-                        已完成验证？直接前往登录
-                    </button>
                 )}
 
                 {step === 1 ? (

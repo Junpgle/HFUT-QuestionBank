@@ -19,6 +19,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0017_retire_online_presence.sql',import.meta.url),'utf8'));
+ assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='UserPresence'").get().n,0);
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
@@ -106,7 +107,7 @@ test('old accounts, withdrawal and re-consent are enforced; rights remain access
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
  assert.equal(db.prepare('SELECT count(*) n FROM AccountPrivacyWithdrawals WHERE user_id=1').get().n,0);
  for(const p of ['/api/account/privacy','/api/account/privacy/withdraw','/api/account/export','/api/account/delete'])assert.equal(isAccountRightsPath(p),true);
- for(const p of ['/api/sync-all','/api/learning/events','/api/site-sync/exchange','/api/heartbeat','/api/userProgress'])assert.equal(isAccountRightsPath(p),false);
+ for(const p of ['/api/sync-all','/api/learning/events','/api/site-sync/exchange','/api/userProgress'])assert.equal(isAccountRightsPath(p),false);
 });
 
 test('local mode preserves account access and rejects cloud writes; stats preference is independent',async()=>{

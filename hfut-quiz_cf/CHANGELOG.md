@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.26.0 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* 移除私有题库统计冗余索引 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/346
+* 按 Workers、D1 读取与写入独立实施资源保护 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/347
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.25.3...v6.26.0
+
 ## 6.25.3 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

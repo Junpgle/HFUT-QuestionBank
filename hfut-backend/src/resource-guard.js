@@ -219,6 +219,11 @@ export function resourceGuardDecision(path, method, state) {
     '/api/resource-status'
   ]);
   if (method === 'OPTIONS' || essentialAccountPaths.has(path)) return null;
+  // Preserve the former fail-closed behavior for a legacy L4 snapshot until
+  // the next monitor refresh writes independent per-resource levels.
+  if (!resourceLevels && level >= 4) {
+    return { blocked: true, level, resource: 'legacy', reason: 'critical_protection' };
+  }
 
   // Workers request pressure is independent: protect request-heavy optional
   // endpoints without closing D1 reads merely because another quota is high.

@@ -488,10 +488,12 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     key,
     calculated.elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO &&
       (Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]) >= PROJECTION_MIN_ACTUAL_RATIO
-      ? Math.max(
-          Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key],
-          trend.projectedRatios[key]
-        )
+      ? (trend.trendRates[key] === null
+          ? calculated.projectedRatios[key]
+          : Math.max(
+              Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key],
+              trend.projectedRatios[key]
+            ))
       : Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]
   ]));
   const projectedResourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
@@ -502,11 +504,15 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
   const previous = normalizeStoredState(previousRaw, now);
   const previousActualRatios = previous.day === day && previous.metrics
-    ? (previous.metrics.actualRatios || {
-        workersRequests: Number(previous.metrics.workersRequests) / RESOURCE_LIMITS.workersRequests,
-        d1RowsRead: Number(previous.metrics.d1RowsRead) / RESOURCE_LIMITS.d1RowsRead,
-        d1RowsWritten: Number(previous.metrics.d1RowsWritten) / RESOURCE_LIMITS.d1RowsWritten
-      })
+    ? (previous.metrics.actualRatios || (
+        ['workersRequests', 'd1RowsRead', 'd1RowsWritten'].every(key => Number.isFinite(Number(previous.metrics[key])))
+          ? {
+              workersRequests: Number(previous.metrics.workersRequests) / RESOURCE_LIMITS.workersRequests,
+              d1RowsRead: Number(previous.metrics.d1RowsRead) / RESOURCE_LIMITS.d1RowsRead,
+              d1RowsWritten: Number(previous.metrics.d1RowsWritten) / RESOURCE_LIMITS.d1RowsWritten
+            }
+          : { workersRequests: Number(previous.metrics.actualRatio) || 0, d1RowsRead: Number(previous.metrics.actualRatio) || 0, d1RowsWritten: Number(previous.metrics.actualRatio) || 0 }
+      ))
     : {};
   const previousActualLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
     key, levelForRatio(Number(previousActualRatios[key]) || 0)

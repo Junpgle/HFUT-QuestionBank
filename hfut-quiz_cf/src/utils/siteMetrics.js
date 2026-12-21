@@ -26,7 +26,6 @@ function normalize(data){
     totalPageViews,
     registeredCount,
     todayVisitors:count(data.todayVisitors),
-    onlineCount:count(data.onlineCount),
     fetchedAt:count(data.fetchedAt)
   };
 }
@@ -63,8 +62,4 @@ export function loadSiteMetrics(api,{readOnly=false,force=false}={}){
   return request;
 }
 export function siteMetricsDay(now=Date.now()){return new Date(now+8*3600000).toISOString().slice(0,10);}
-export function displayOnlineCount(value){
-  const n=count(value);
-  return n===null?null:Math.max(1,n);
-}
 export function displayMetricCount(value){const n=count(value);return n===null?'获取中':n.toLocaleString('zh-CN');}

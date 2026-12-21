@@ -73,6 +73,11 @@ export function QuizQuestionPanel({
     ? gradeFill(blanks.map((_, i) => fillInputs[i] || ''), blanks)
     : { isCorrect: false, perBlank: [] };
   const hasAnyFillInput = isFillQuiz && blanks.some((_, i) => String(fillInputs[i] || '').trim().length > 0);
+  const multipleCorrect = currentQ.type === 'multiple' && Array.isArray(currentQ.rawAnswer) ? currentQ.rawAnswer.map(Number) : [];
+  const multipleMissing = multipleCorrect.filter(i => !selectedIndices.includes(i));
+  const multipleWrong = selectedIndices.filter(i => !multipleCorrect.includes(i));
+  const multipleLetters = indices => indices.map(i => String.fromCharCode(65 + i)).join('、');
+  const multipleFeedback = isQuiz && isAnswered && currentQ.type === 'multiple';
 
   const handleToggleTranslate = async () => {
     if (!supportsTranslation) return;
@@ -439,6 +444,22 @@ export function QuizQuestionPanel({
               );
             })}
           </div>
+          {multipleFeedback && (
+            <div role="status" aria-live="polite" data-multiple-answer-feedback
+              className={`mt-4 rounded-2xl border-2 p-4 sm:p-5 animate-enter ${
+                multipleMissing.length === 0 && multipleWrong.length === 0
+                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100'
+                  : 'border-amber-500 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100'
+              }`}>
+              <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold">
+                {multipleMissing.length === 0 && multipleWrong.length === 0 ? <CheckCircle className="w-6 h-6 shrink-0 text-emerald-600 dark:text-emerald-400"/> : <XCircle className="w-6 h-6 shrink-0 text-amber-600 dark:text-amber-400"/>}
+                <span>{multipleMissing.length === 0 && multipleWrong.length === 0 ? '回答完全正确' : multipleWrong.length && multipleMissing.length ? '漏选且错选' : multipleWrong.length ? '存在错选' : '回答不完整 · 漏选'}</span>
+              </div>
+              {multipleWrong.length > 0 && <p className="mt-2 text-sm font-semibold">错选：{multipleLetters(multipleWrong)}</p>}
+              {multipleMissing.length > 0 && <p className="mt-1 text-sm font-semibold">漏选：{multipleLetters(multipleMissing)}</p>}
+              <p className="mt-2 text-sm">正确答案：{multipleLetters(multipleCorrect)}</p>
+            </div>
+          )}
           {isQuiz && !isAnswered && currentQ.type === 'multiple' && (
             <div className="flex justify-end gap-2 animate-enter pt-4">
               {onToggleAll && !!currentQ.options.length && (

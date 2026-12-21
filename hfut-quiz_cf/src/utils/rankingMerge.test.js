@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mergePrivateAndSharedRanking, buildPersonalWrongRanking} from './rankingMerge.js';
+import {mergePrivateAndSharedRanking, buildPersonalWrongRanking, getMultipleOptionErrorStats} from './rankingMerge.js';
 
 test('将智慧马院与付费题库的同题统计合并后统一排序', () => {
   const questionReferences = new Map([
@@ -238,4 +238,26 @@ test('个人易错榜使用 wrongIds 兜底，仅在无历史错题记录时补 
     ['Q2', 1, 1, 100],
     ['Q3', 1, 1, 100]
   ]);
+});
+
+test('全站多选题选项统计可从历史错误选项组合还原错选与漏选次数',()=>{
+  const stats=getMultipleOptionErrorStats({
+    AB:2,   // 错选 B，漏选 C、D
+    AC:3,   // 漏选 D
+    BCD:4,  // 错选 B，漏选 A
+    ACD:9,  // 正确组合不会出现在错误选项统计中；即使有也不应产生错误
+    Unknown:7,
+    '忘记了':5
+  },[0,2,3],4);
+  assert.deepEqual(stats,{
+    wrongOptionCounts:{B:6},
+    missedOptionCounts:{C:2,D:5,A:4}
+  });
+});
+
+test('多选题选项统计忽略超出选项数量的字母与无效计数',()=>{
+  assert.deepEqual(getMultipleOptionErrorStats({AZ:2,AB:-1,ABC:'bad'},[0],4),{
+    wrongOptionCounts:{B:2},
+    missedOptionCounts:{}
+  });
 });

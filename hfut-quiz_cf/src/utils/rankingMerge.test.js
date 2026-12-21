@@ -114,7 +114,7 @@ test('来源统计暂时为空时保留付费题库原有数据', () => {
   assert.equal(rows[0].errorRate, 50);
 });
 
-test('合并共享易错榜时保留私有 optionStats 并按 optionLetterMap 重排合并', () => {
+test('合并共享易错榜时保留错误答案组合并按 optionLetterMap 重排', () => {
   const questionReferences = new Map([
     ['PRV-bank-Q1', {id:'PRV-bank-Q1', category:'第一章'}],
     ['PRV-bank-Q2', {id:'PRV-bank-Q2', category:'第二章'}]
@@ -141,7 +141,7 @@ test('合并共享易错榜时保留私有 optionStats 并按 optionLetterMap �
 
   const q1 = rows.find(row => row.questionId === 'PRV-bank-Q1');
   const q2 = rows.find(row => row.questionId === 'PRV-bank-Q2');
-  assert.deepEqual(q1.optionStats, {A:4, B:4, C:2});
+  assert.deepEqual(q1.optionStats, {A:2, B:4, AC:2});
   assert.deepEqual(q2.optionStats, {C:1});
 });
 
@@ -257,7 +257,7 @@ test('全站多选题选项统计可从历史错误选项组合还原错选与�
 
 test('多选题选项统计忽略超出选项数量的字母与无效计数',()=>{
   assert.deepEqual(getMultipleOptionErrorStats({AZ:2,AB:-1,ABC:'bad'},[0],4),{
-    wrongOptionCounts:{B:2},
+    wrongOptionCounts:{},
     missedOptionCounts:{}
   });
 });

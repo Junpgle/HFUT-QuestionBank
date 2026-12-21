@@ -1,12 +1,44 @@
 import {useModalExit} from '../utils/studyMotion';
-import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
+import { CheckCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
+// Keep option-stat derivation local to the modal: this lazy-loaded component
+// must not depend on a separately transformed utility module during deployment.
+function getMultipleOptionErrorStats(optionStats = {}, rawAnswer = [], optionCount = 0) {
+  const size = Math.max(0, Math.min(26, Math.floor(Number(optionCount) || 0)));
+  const correct = new Set((Array.isArray(rawAnswer) ? rawAnswer : [])
+    .map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < size));
+  const wrongOptionCounts = {};
+  const missedOptionCounts = {};
+  for (const [key, rawCount] of Object.entries(optionStats || {})) {
+    if (!/^[A-Z]{1,26}$/.test(key)) continue;
+    const attempts = Math.max(0, Math.floor(Number(rawCount) || 0));
+    if (!attempts) continue;
+    const selected = new Set([...key].map(ch => ch.charCodeAt(0) - 65)
+      .filter(i => i >= 0 && i < size));
+    for (const index of selected) {
+      if (!correct.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        wrongOptionCounts[letter] = (wrongOptionCounts[letter] || 0) + attempts;
+      }
+    }
+    for (const index of correct) {
+      if (!selected.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        missedOptionCounts[letter] = (missedOptionCounts[letter] || 0) + attempts;
+      }
+    }
+  }
+  return { wrongOptionCounts, missedOptionCounts };
+}
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
+  const globalOptionStats = viewingRankQuestion.type !== 'multiple' || rankInfo?.scope === 'personal'
+    ? null
+    : getMultipleOptionErrorStats(rankInfo?.optionStats || {}, rawAnswer, options?.length || 0);
   const typeBadgeClass =
     viewingRankQuestion.type === 'multiple'
       ? 'bg-purple-100 text-purple-700'
@@ -70,18 +102,20 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
             {options.map((opt, i) => {
               const isCorrect = rawAnswer.includes(i);
               const optionLetter = String.fromCharCode(65 + i);
-              const optionStats = rankInfo?.optionStats || {};
-              const selectionCount = optionStats[optionLetter] || 0;
-              const totalSelections = Object.values(optionStats).reduce((sum, count) => sum + count, 0);
-              const selectionRate = totalSelections > 0 ? Math.round((selectionCount / totalSelections) * 100) : 0;
-              const isFrequentlyWrong = !isCorrect && selectionCount > 0 && selectionRate >= 15;
+              const wrongCount = globalOptionStats?.wrongOptionCounts?.[optionLetter] || 0;
+              const missedCount = globalOptionStats?.missedOptionCounts?.[optionLetter] || 0;
+              const hasWrong = wrongCount > 0;
+              const hasMissed = missedCount > 0;
 
               return (
-                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/20 border-green-300 dark:border-green-800/60 text-green-900 dark:text-green-200 shadow-sm' : isFrequentlyWrong ? 'bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/60 text-red-900 dark:text-red-200 shadow-sm' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
-                  <span className={`font-bold shrink-0 ${isCorrect ? 'text-green-700 dark:text-green-400' : isFrequentlyWrong ? 'text-red-700 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
-                  <span className="flex-1"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
-                  {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-600 dark:text-green-400" /><span className="text-xs font-bold text-green-700 dark:text-green-400">正确答案</span></div>}
-                  {isFrequentlyWrong && <div className="flex items-center gap-1 shrink-0"><XCircle size={18} className="text-red-600 dark:text-red-400" /><span className="text-xs font-bold text-red-700 dark:text-red-400">易错项 {selectionRate}%</span></div>}
+                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex flex-wrap gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/30 border-green-400 dark:border-green-700 text-green-950 dark:text-green-100 shadow-sm' : hasWrong ? 'bg-red-100 dark:bg-red-950/50 border-red-500 dark:border-red-600 text-red-950 dark:text-red-100 shadow-sm ring-1 ring-red-300 dark:ring-red-800' : hasMissed ? 'bg-amber-100 dark:bg-amber-950/50 border-amber-500 dark:border-amber-600 text-amber-950 dark:text-amber-100 shadow-sm ring-1 ring-amber-300 dark:ring-amber-800' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                  <span className={`font-extrabold shrink-0 ${isCorrect ? 'text-green-800 dark:text-green-300' : hasWrong ? 'text-red-800 dark:text-red-300' : hasMissed ? 'text-amber-800 dark:text-amber-300' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
+                  <span className="flex-1 min-w-[60%]"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
+                  {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-700 dark:text-green-300" /><span className="text-xs font-extrabold text-green-800 dark:text-green-300">正确答案</span></div>}
+                  {globalOptionStats && (hasWrong || hasMissed) && <div className="ml-auto flex flex-wrap justify-end gap-2 shrink-0 text-xs font-extrabold">
+                    {hasWrong && <span className="rounded-lg border border-red-400 bg-red-200 px-2.5 py-1.5 text-red-950 dark:border-red-700 dark:bg-red-900 dark:text-red-100">✕ 错选 {wrongCount} 次</span>}
+                    {hasMissed && <span className="rounded-lg border border-amber-500 bg-amber-200 px-2.5 py-1.5 text-amber-950 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100">! 漏选 {missedCount} 次</span>}
+                  </div>}
                 </div>
               );
             })}

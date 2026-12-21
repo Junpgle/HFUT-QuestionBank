@@ -18,7 +18,7 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
- db.exec(readFileSync(new URL('../migrations/0017_retire_online_presence.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0023_retire_online_presence.sql',import.meta.url),'utf8'));
  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='UserPresence'").get().n,0);
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){

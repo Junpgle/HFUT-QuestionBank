@@ -197,15 +197,15 @@ export async function readResourceGuardState(env, now = Date.now()) {
   return pendingRead;
 }
 
-export function resourceGuardDecision(path, method, state) {
+export function resourceLevelsForState(state) {
   const level = Number(state?.level) || 0;
   const metrics = state?.metrics || {};
-  const resourceLevels = metrics.resourceLevels || null;
+  const storedLevels = metrics.resourceLevels || null;
   // Migrate legacy snapshots using their raw counters when available. If a
   // snapshot has no counters, retain the old global fail-safe behavior.
   const hasLegacyCounters = ['workersRequests', 'd1RowsRead', 'd1RowsWritten']
     .every(key => Number.isFinite(Number(metrics[key])));
-  const legacyLevels = resourceLevels || (hasLegacyCounters
+  const levels = storedLevels || (hasLegacyCounters
     ? (() => {
         const now = Date.now();
         const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
@@ -219,14 +219,20 @@ export function resourceGuardDecision(path, method, state) {
         }));
       })()
     : { workersRequests: level, d1RowsRead: level, d1RowsWritten: level });
-  const workersLevel = Number(legacyLevels.workersRequests) || 0;
-  const readsLevel = Number(legacyLevels.d1RowsRead) || 0;
-  let writesLevel = Number(legacyLevels.d1RowsWritten) || 0;
-  // A stale monitor must fail safe for cloud writes, but must not turn an
-  // unknown write budget into a blanket read outage.
+  const result = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [key, Number(levels[key]) || 0]));
   if (state?.stale || state?.reason === 'guard_state_unavailable' || state?.monitorReady === false) {
-    writesLevel = Math.max(writesLevel, 2);
+    result.d1RowsWritten = Math.max(result.d1RowsWritten, 2);
   }
+  return result;
+}
+
+export function resourceGuardDecision(path, method, state) {
+  const level = Number(state?.level) || 0;
+  const resourceLevels = metrics.resourceLevels || null;
+  const levels = resourceLevelsForState(state);
+  const workersLevel = levels.workersRequests;
+  const readsLevel = levels.d1RowsRead;
+  const writesLevel = levels.d1RowsWritten;
 
   const essentialAccountPaths = new Set([
     '/api/register', '/api/verify-email', '/api/login',

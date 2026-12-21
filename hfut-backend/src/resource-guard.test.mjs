@@ -391,3 +391,37 @@ test('resourceLevelsForState applies conservative write-only protection when mon
   assert.equal(levels.d1RowsRead, 0);
   assert.equal(levels.d1RowsWritten, 2);
 });
+
+
+test('KV read failure marks a cached monitor snapshot stale and pauses cloud writes', async () => {
+  clearResourceGuardCache();
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const stored = {
+    day: '2026-12-21',
+    level: 0,
+    mode: 'normal',
+    label: '正常运行',
+    monitorReady: true,
+    metrics: {
+      workersRequests: 100,
+      d1RowsRead: 1_000,
+      d1RowsWritten: 100,
+      resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 0 }
+    },
+    lastCheckedAt: new Date(now).toISOString()
+  };
+  const healthy = await readResourceGuardState({
+    RESOURCE_GUARD: { async get() { return stored; } }
+  }, now);
+  assert.equal(healthy.stale, false);
+
+  const failed = await readResourceGuardState({
+    RESOURCE_GUARD: { async get() { throw new Error('KV unavailable'); } }
+  }, now + 31_000);
+  assert.equal(failed.stale, true);
+  assert.equal(failed.reason, 'guard_state_unavailable');
+  assert.equal(resourceLevelsForState(failed).d1RowsWritten, 2);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', failed).reason, 'cloud_sync');
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', failed), null);
+  clearResourceGuardCache();
+});

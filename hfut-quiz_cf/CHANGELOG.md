@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.27.0 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 多选题展示错选漏选 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/350
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.26.0...v6.27.0
+
 ## 6.26.0 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

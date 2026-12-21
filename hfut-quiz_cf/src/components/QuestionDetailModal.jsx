@@ -2,24 +2,35 @@ import {useModalExit} from '../utils/studyMotion';
 import { CheckCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
-import * as rankingMerge from '../utils/rankingMerge.js';
-
-// Namespace import keeps the detail modal loadable during Vite HMR when an older
-// transformed copy of rankingMerge.js is still cached without the named export.
-const getMultipleOptionErrorStats = rankingMerge.getMultipleOptionErrorStats || ((optionStats = {}, rawAnswer = [], optionCount = 0) => {
+// Keep option-stat derivation local to the modal: this lazy-loaded component
+// must not depend on a separately transformed utility module during deployment.
+function getMultipleOptionErrorStats(optionStats = {}, rawAnswer = [], optionCount = 0) {
   const size = Math.max(0, Math.min(26, Math.floor(Number(optionCount) || 0)));
-  const correct = new Set((Array.isArray(rawAnswer) ? rawAnswer : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < size));
-  const wrongOptionCounts = {}, missedOptionCounts = {};
+  const correct = new Set((Array.isArray(rawAnswer) ? rawAnswer : [])
+    .map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < size));
+  const wrongOptionCounts = {};
+  const missedOptionCounts = {};
   for (const [key, rawCount] of Object.entries(optionStats || {})) {
     if (!/^[A-Z]{1,26}$/.test(key)) continue;
-    const count = Math.max(0, Math.floor(Number(rawCount) || 0));
-    if (!count) continue;
-    const selected = new Set([...key].map(ch => ch.charCodeAt(0) - 65).filter(i => i >= 0 && i < size));
-    for (const i of selected) if (!correct.has(i)) { const k = String.fromCharCode(65 + i); wrongOptionCounts[k] = (wrongOptionCounts[k] || 0) + count; }
-    for (const i of correct) if (!selected.has(i)) { const k = String.fromCharCode(65 + i); missedOptionCounts[k] = (missedOptionCounts[k] || 0) + count; }
+    const attempts = Math.max(0, Math.floor(Number(rawCount) || 0));
+    if (!attempts) continue;
+    const selected = new Set([...key].map(ch => ch.charCodeAt(0) - 65)
+      .filter(i => i >= 0 && i < size));
+    for (const index of selected) {
+      if (!correct.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        wrongOptionCounts[letter] = (wrongOptionCounts[letter] || 0) + attempts;
+      }
+    }
+    for (const index of correct) {
+      if (!selected.has(index)) {
+        const letter = String.fromCharCode(65 + index);
+        missedOptionCounts[letter] = (missedOptionCounts[letter] || 0) + attempts;
+      }
+    }
   }
   return { wrongOptionCounts, missedOptionCounts };
-});
+}
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);

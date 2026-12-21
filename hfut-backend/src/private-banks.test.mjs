@@ -590,7 +590,7 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   const ranking=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
   assert.equal(ranking.status,200);
   assert.deepEqual(ranking.body.ranking,[{
-    rank:1,questionId:'PRV-alpha-Q1',errorCount:4,totalAttempts:5,errorRate:80,userCount:2,optionStats:{A:1,B:1,C:1}
+    rank:1,questionId:'PRV-alpha-Q1',errorCount:4,totalAttempts:5,errorRate:80,userCount:2,optionStats:{B:1,AC:1}
   }]);
   const storedCorrectKey=f.sqlite.prepare('SELECT answer_key FROM PrivateBankAttemptReceipts WHERE attempt_id=?').get('00000000-0000-4000-8000-000000000002');
   assert.equal(storedCorrectKey.answer_key,null);

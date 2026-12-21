@@ -400,9 +400,12 @@ export function QuizQuestionPanel({
               let status = 'default';
               if (isQuiz) {
                 if (isAnswered) {
-                  if (currentQ.rawAnswer?.includes(idx)) status = 'correct';
-                  else if (selectedIndices.includes(idx)) status = 'wrong';
-                  else status = 'dimmed';
+                  const isCorrectOption = currentQ.rawAnswer?.includes(idx);
+                  const isSelectedOption = selectedIndices.includes(idx);
+                  if (isCorrectOption && isSelectedOption) status = 'correct';
+                  else if (!isCorrectOption && isSelectedOption) status = 'wrong';
+                  else if (isCorrectOption && !isSelectedOption) status = 'missed';
+                  else status = 'default';
                 } else if (selectedIndices.includes(idx)) {
                   status = 'selected';
                 }
@@ -426,20 +429,21 @@ export function QuizQuestionPanel({
                     ${status === 'selected' ? 'border-blue-500 bg-blue-50 text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/20 dark:text-blue-200' : ''}
                     ${status === 'correct' ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200' : ''}
                     ${status === 'wrong' ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-800/80 dark:bg-red-950/20 dark:text-red-200' : ''}
-                    ${status === 'dimmed' ? 'bg-white border-slate-100 text-slate-400 dark:bg-slate-900/40 dark:border-slate-850 dark:text-slate-500' : ''}
+                    ${status === 'missed' ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/20 dark:text-amber-200' : ''}
                     ${status === 'default' ? 'text-slate-700 dark:text-slate-300' : ''}`}
                 >
                   <div className={`mt-0.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-bold border transition-colors shrink-0
                     ${status === 'selected' ? 'bg-blue-500 border-blue-500 text-white dark:bg-blue-600 dark:border-blue-600' : ''}
                     ${status === 'correct' ? 'bg-green-500 border-green-500 text-white dark:bg-green-600 dark:border-green-600' : ''}
                     ${status === 'wrong' ? 'bg-red-500 border-red-500 text-white dark:bg-red-600 dark:border-red-600' : ''}
-                    ${status === 'default' || status === 'dimmed' ? 'bg-white border-slate-300 text-slate-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400' : ''}`}
+                    ${status === 'default' ? 'bg-white border-slate-300 text-slate-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400' : ''}`}
                   >
                     {String.fromCharCode(65 + idx)}
                   </div>
                   <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
-                  {status === 'correct' && <CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400'} />}
-                  {status === 'wrong' && <XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'text-red-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-red-400'} />}
+                  {status === 'correct' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-green-700 dark:text-green-300"><CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-green-400'} />正确</span>}
+                  {status === 'wrong' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-300"><XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-red-400'} />错选</span>}
+                  {status === 'missed' && <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-300">漏选</span>}
                 </button>
               );
             })}

@@ -2,7 +2,24 @@ import {useModalExit} from '../utils/studyMotion';
 import { CheckCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
-import { getMultipleOptionErrorStats } from '../utils/rankingMerge.js';
+import * as rankingMerge from '../utils/rankingMerge.js';
+
+// Namespace import keeps the detail modal loadable during Vite HMR when an older
+// transformed copy of rankingMerge.js is still cached without the named export.
+const getMultipleOptionErrorStats = rankingMerge.getMultipleOptionErrorStats || ((optionStats = {}, rawAnswer = [], optionCount = 0) => {
+  const size = Math.max(0, Math.min(26, Math.floor(Number(optionCount) || 0)));
+  const correct = new Set((Array.isArray(rawAnswer) ? rawAnswer : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < size));
+  const wrongOptionCounts = {}, missedOptionCounts = {};
+  for (const [key, rawCount] of Object.entries(optionStats || {})) {
+    if (!/^[A-Z]{1,26}$/.test(key)) continue;
+    const count = Math.max(0, Math.floor(Number(rawCount) || 0));
+    if (!count) continue;
+    const selected = new Set([...key].map(ch => ch.charCodeAt(0) - 65).filter(i => i >= 0 && i < size));
+    for (const i of selected) if (!correct.has(i)) { const k = String.fromCharCode(65 + i); wrongOptionCounts[k] = (wrongOptionCounts[k] || 0) + count; }
+    for (const i of correct) if (!selected.has(i)) { const k = String.fromCharCode(65 + i); missedOptionCounts[k] = (missedOptionCounts[k] || 0) + count; }
+  }
+  return { wrongOptionCounts, missedOptionCounts };
+});
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
@@ -76,14 +93,18 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
               const optionLetter = String.fromCharCode(65 + i);
               const wrongCount = globalOptionStats?.wrongOptionCounts?.[optionLetter] || 0;
               const missedCount = globalOptionStats?.missedOptionCounts?.[optionLetter] || 0;
-              const hasOptionErrors = wrongCount > 0 || missedCount > 0;
+              const hasWrong = wrongCount > 0;
+              const hasMissed = missedCount > 0;
 
               return (
-                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/20 border-green-300 dark:border-green-800/60 text-green-900 dark:text-green-200 shadow-sm' : hasOptionErrors ? 'bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/60 text-red-900 dark:text-red-200 shadow-sm' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
-                  <span className={`font-bold shrink-0 ${isCorrect ? 'text-green-700 dark:text-green-400' : hasOptionErrors ? 'text-red-700 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
-                  <span className="flex-1"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
-                  {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-600 dark:text-green-400" /><span className="text-xs font-bold text-green-700 dark:text-green-400">正确答案</span></div>}
-                  {globalOptionStats && hasOptionErrors && <div className="ml-auto flex flex-wrap justify-end gap-x-3 gap-y-1 shrink-0 text-xs font-bold"><span className="text-red-700 dark:text-red-300">错选 {wrongCount} 次</span><span className="text-amber-700 dark:text-amber-300">漏选 {missedCount} 次</span></div>}
+                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex flex-wrap gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/30 border-green-400 dark:border-green-700 text-green-950 dark:text-green-100 shadow-sm' : hasWrong ? 'bg-red-100 dark:bg-red-950/50 border-red-500 dark:border-red-600 text-red-950 dark:text-red-100 shadow-sm ring-1 ring-red-300 dark:ring-red-800' : hasMissed ? 'bg-amber-100 dark:bg-amber-950/50 border-amber-500 dark:border-amber-600 text-amber-950 dark:text-amber-100 shadow-sm ring-1 ring-amber-300 dark:ring-amber-800' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                  <span className={`font-extrabold shrink-0 ${isCorrect ? 'text-green-800 dark:text-green-300' : hasWrong ? 'text-red-800 dark:text-red-300' : hasMissed ? 'text-amber-800 dark:text-amber-300' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
+                  <span className="flex-1 min-w-[60%]"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
+                  {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-700 dark:text-green-300" /><span className="text-xs font-extrabold text-green-800 dark:text-green-300">正确答案</span></div>}
+                  {globalOptionStats && (hasWrong || hasMissed) && <div className="ml-auto flex flex-wrap justify-end gap-2 shrink-0 text-xs font-extrabold">
+                    {hasWrong && <span className="rounded-lg border border-red-400 bg-red-200 px-2.5 py-1.5 text-red-950 dark:border-red-700 dark:bg-red-900 dark:text-red-100">✕ 错选 {wrongCount} 次</span>}
+                    {hasMissed && <span className="rounded-lg border border-amber-500 bg-amber-200 px-2.5 py-1.5 text-amber-950 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100">! 漏选 {missedCount} 次</span>}
+                  </div>}
                 </div>
               );
             })}

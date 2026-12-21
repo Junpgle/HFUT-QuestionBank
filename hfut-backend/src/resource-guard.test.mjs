@@ -6,6 +6,7 @@ import {
   readResourceGuardState,
   refreshResourceGuard,
   resourceGuardDecision,
+  resourceLevelsForState,
   resourceMonitorStaleAfterMs,
   resourceProtectionResponse
 } from './resource-guard.js';
@@ -363,4 +364,27 @@ test('Workers and D1 read critical protection are isolated from the other resour
   assert.equal(resourceGuardDecision('/api/questions', 'GET', readsCritical).resource, 'd1RowsRead');
   assert.equal(resourceGuardDecision('/api/resource-status', 'GET', readsCritical), null);
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', readsCritical), null);
+});
+
+
+test('resourceLevelsForState keeps legacy snapshots separated by their raw quota counters', () => {
+  const levels = resourceLevelsForState({
+    level: 3,
+    monitorReady: true,
+    metrics: { workersRequests: 10_000, d1RowsRead: 4_100_000, d1RowsWritten: 10_000 }
+  });
+  assert.equal(levels.workersRequests, 0);
+  assert.equal(levels.d1RowsRead, 1);
+  assert.equal(levels.d1RowsWritten, 0);
+});
+
+test('resourceLevelsForState applies conservative write-only protection when monitoring is unavailable', () => {
+  const levels = resourceLevelsForState({
+    level: 0,
+    monitorReady: false,
+    metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 0 } }
+  });
+  assert.equal(levels.workersRequests, 0);
+  assert.equal(levels.d1RowsRead, 0);
+  assert.equal(levels.d1RowsWritten, 2);
 });

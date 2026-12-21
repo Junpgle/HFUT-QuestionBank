@@ -242,7 +242,7 @@ export function resourceGuardDecision(path, method, state) {
   // question, progress and private-bank reads remain available while read
   // capacity is healthy, regardless of write pressure.
   const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');
-  const privateBankStatsPath = privateBankPath && /^\\/api\\/private-banks\\/[^/]+\\/(ranking|attempts)$/.test(path);
+  const privateBankStatsPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
   const expensiveReadPaths = new Set([
     '/api/getWrongQuestionRanking',
     '/api/user/report-bundle',
@@ -284,7 +284,7 @@ export function resourceGuardDecision(path, method, state) {
   const restrictedWrite = restrictedWritePrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
   const privateBankWritePath = privateBankPath && !privateBankStatsPath &&
     !(method === 'GET' || method === 'HEAD') &&
-    !(/^\\/api\\/private-banks\\/[^/]+\\/(session|offline-lease)$/.test(path));
+    !(/^\/api\/private-banks\/[^/]+\/(session|offline-lease)$/.test(path));
   if (writesLevel >= 3 && (restrictedWrite && method !== 'GET' && method !== 'HEAD' || privateBankWritePath)) {
     return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'non_core_write' };
   }

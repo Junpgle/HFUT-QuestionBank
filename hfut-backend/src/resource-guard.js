@@ -489,7 +489,10 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     calculated.elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO &&
       (Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]) >= PROJECTION_MIN_ACTUAL_RATIO
       ? (trend.trendRates[key] === null
-          ? calculated.projectedRatios[key]
+          // Until enough post-deploy samples exist, do not let a completed
+          // one-off migration spike keep cloud sync paused. Actual quota
+          // thresholds remain enforced independently below.
+          ? Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key]
           : Math.max(
               Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key],
               trend.projectedRatios[key]

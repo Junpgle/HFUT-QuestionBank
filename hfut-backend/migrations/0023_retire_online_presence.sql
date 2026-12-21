@@ -25,7 +25,3 @@ END;
 DROP INDEX IF EXISTS idx_user_presence_last_seen;
 DROP TABLE IF EXISTS UserPresence;
 
--- The shared snapshot no longer maintains an online count or refresh timestamp.
-ALTER TABLE SiteMetricTotals DROP COLUMN online_count;
-ALTER TABLE SiteMetricTotals DROP COLUMN online_refreshed_at;
-

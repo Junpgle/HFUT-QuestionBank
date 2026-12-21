@@ -264,7 +264,7 @@ export function resourceGuardDecision(path, method, state) {
   // at L2 pause deferred sync; at L3 pause community/private-bank mutations;
   // at L4 stop remaining non-essential writes while preserving reads.
   const telemetryWritePaths = new Set(['/api/site-metrics/visit', '/api/batchRecord']);
-  if (writesLevel >= 1 && (telemetryWritePaths.has(path) || privateBankAttemptsPath)) {
+  if (writesLevel >= 1 && method !== 'GET' && method !== 'HEAD' && (telemetryWritePaths.has(path) || privateBankAttemptsPath)) {
     return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'd1_optional_write' };
   }
 
@@ -274,7 +274,7 @@ export function resourceGuardDecision(path, method, state) {
     '/api/study-time/exchange', '/api/site-sync', '/api/site-sync/exchange',
     '/api/site-sync/course'
   ]);
-  if (writesLevel >= 2 && (syncPaths.has(path) || path.startsWith('/api/site-sync/'))) {
+  if (writesLevel >= 2 && method !== 'GET' && method !== 'HEAD' && (syncPaths.has(path) || path.startsWith('/api/site-sync/'))) {
     return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'cloud_sync' };
   }
 

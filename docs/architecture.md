@@ -72,4 +72,4 @@
 
 正式站点加载时以一次公开 POST 请求返回统计，不定时轮询；本地开发环境使用只读 GET，不计入正式浏览量。累计浏览量和注册人数使用最近一次成功获取的缓存，首次未取得数据时显示「获取中」。今日访客仅从新功能上线后开始累计，旧页面访问记录无法反推出历史独立访客。该指标代表浏览器访客而非精确自然人数，也不作为防机器人流量分析。
 
-新部署需按迁移顺序应用 `hfut-backend/migrations/0003_site_metrics.sql`、`hfut-backend/migrations/0012_d1_read_optimization.sql`、`hfut-backend/migrations/0016_site_daily_visitors.sql` 和 `hfut-backend/migrations/0023_retire_online_presence.sql`，然后部署 Worker。已有生产库只需补执行尚未应用的迁移；若已完成 0016，则只需执行 0017。
+站点统计依赖 `hfut-backend/migrations/0003_site_metrics.sql`、`hfut-backend/migrations/0012_d1_read_optimization.sql` 和 `hfut-backend/migrations/0016_site_daily_visitors.sql`。完整部署仍须按顺序应用仓库中所有尚未执行的迁移；当前在线人数退役使用 `hfut-backend/migrations/0023_retire_online_presence.sql`。若生产库已完成 0022，则只需执行 0023，再部署 Worker。

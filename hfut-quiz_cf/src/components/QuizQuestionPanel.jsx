@@ -402,10 +402,14 @@ export function QuizQuestionPanel({
                 if (isAnswered) {
                   const isCorrectOption = currentQ.rawAnswer?.includes(idx);
                   const isSelectedOption = selectedIndices.includes(idx);
-                  if (isCorrectOption && isSelectedOption) status = 'correct';
-                  else if (!isCorrectOption && isSelectedOption) status = 'wrong';
-                  else if (isCorrectOption && !isSelectedOption) status = 'missed';
-                  else status = 'default';
+                  if (currentQ.type === 'multiple') {
+                    if (isCorrectOption && isSelectedOption) status = 'correct';
+                    else if (!isCorrectOption && isSelectedOption) status = 'wrong';
+                    else if (isCorrectOption && !isSelectedOption) status = 'missed';
+                    else status = 'default';
+                  } else if (isCorrectOption) status = 'correct';
+                  else if (isSelectedOption) status = 'wrong';
+                  else status = 'dimmed';
                 } else if (selectedIndices.includes(idx)) {
                   status = 'selected';
                 }
@@ -430,13 +434,14 @@ export function QuizQuestionPanel({
                     ${status === 'correct' ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200' : ''}
                     ${status === 'wrong' ? 'border-red-500 bg-red-50 text-red-900 dark:border-red-800/80 dark:bg-red-950/20 dark:text-red-200' : ''}
                     ${status === 'missed' ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-800/80 dark:bg-amber-950/20 dark:text-amber-200' : ''}
+                    ${status === 'dimmed' ? 'bg-white border-slate-100 text-slate-400 dark:bg-slate-900/40 dark:border-slate-850 dark:text-slate-500' : ''}
                     ${status === 'default' ? 'text-slate-700 dark:text-slate-300' : ''}`}
                 >
                   <div className={`mt-0.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-bold border transition-colors shrink-0
                     ${status === 'selected' ? 'bg-blue-500 border-blue-500 text-white dark:bg-blue-600 dark:border-blue-600' : ''}
                     ${status === 'correct' ? 'bg-green-500 border-green-500 text-white dark:bg-green-600 dark:border-green-600' : ''}
                     ${status === 'wrong' ? 'bg-red-500 border-red-500 text-white dark:bg-red-600 dark:border-red-600' : ''}
-                    ${status === 'default' ? 'bg-white border-slate-300 text-slate-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400' : ''}`}
+                    ${status === 'default' || status === 'dimmed' ? 'bg-white border-slate-300 text-slate-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400' : ''}`}
                   >
                     {String.fromCharCode(65 + idx)}
                   </div>

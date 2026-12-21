@@ -425,3 +425,20 @@ test('KV read failure marks a cached monitor snapshot stale and pauses cloud wri
   assert.equal(resourceGuardDecision('/api/questions', 'GET', failed), null);
   clearResourceGuardCache();
 });
+
+
+test('unknown monitoring state pauses writes only and does not inherit a global read outage', () => {
+  const state = {
+    level: 2,
+    mode: 'sync-paused',
+    monitorReady: false,
+    reason: 'guard_state_unavailable',
+    metrics: null
+  };
+  const levels = resourceLevelsForState(state);
+  assert.deepEqual(levels, { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: 2 });
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state).reason, 'cloud_sync');
+});

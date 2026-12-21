@@ -108,6 +108,16 @@ npx wrangler d1 execute hfut-db --remote --file=migrations/0025_preserve_private
 
 0024 将匿名答题凭证改为仅保存随机回执 ID 的底层表，并通过可插入视图触发聚合统计，避免每次写入后再 UPDATE 同一条回执清空临时字段。0025 移除题库版本升级时全量删除内部易错统计的触发器。建议先执行迁移，再部署对应 Worker 与前端。
 
+### 私有题库冗余索引清理（0026）
+
+当前易错榜聚合查询使用 `idx_private_bank_attempts_covering`，该索引以 `(bank_id, question_id)` 开头并额外包含 `is_correct`、`user_hash`，能够覆盖原 `idx_private_bank_attempts_ranking` 的前缀访问路径。仓库中没有其他查询独立依赖旧索引，因此迁移 0026 仅删除该索引；错选项统计索引和答题回执主键索引均保留。
+
+```bash
+cd hfut-backend
+npx wrangler d1 execute hfut-db --remote --file=migrations/0026_drop_redundant_private_bank_ranking_index.sql
+```
+
+
 ## 题库 JSON 格式
 
 上传 JSON 至少包含 `name`、`lectures` 和非空 `questions`：

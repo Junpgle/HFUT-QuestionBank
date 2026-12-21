@@ -385,8 +385,6 @@ CREATE INDEX IF NOT EXISTS idx_explanations_uid_created ON Explanations(user_id,
 CREATE INDEX IF NOT EXISTS idx_learning_events_pull ON LearningEvents(user_id,subject,seq);
 CREATE INDEX IF NOT EXISTS idx_learning_events_subject ON LearningEvents(subject);
 CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_covering ON PrivateBankAttemptReceipts(bank_id, question_id, is_correct, user_hash);
-CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_ranking
-ON PrivateBankAttemptReceipts(bank_id,question_id);
 CREATE INDEX IF NOT EXISTS idx_private_bank_attempts_answer_key
 ON PrivateBankAttemptReceipts(bank_id, question_id, answer_key)
 WHERE is_correct=0 AND answer_key IS NOT NULL;

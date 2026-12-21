@@ -32,8 +32,8 @@ const CLOUD_SYNC_PATHS = new Set([
   '/site-sync', '/site-sync/exchange', '/site-sync/course'
 ]);
 const OPTIONAL_BACKEND_PATHS = new Set([
-  '/site-metrics', '/site-metrics/visit', '/onlineCount',
-  '/getWrongQuestionRanking', '/SystemConfig', '/heartbeat',
+  '/site-metrics', '/site-metrics/visit',
+  '/getWrongQuestionRanking', '/SystemConfig',
   '/batchRecord', '/recoverOutageStats'
 ]);
 function isPausedDuringLocalFallback(endpoint) {
@@ -56,7 +56,7 @@ let resourceStatusPromise = null;
 function resourceGuardThreshold(endpoint, method = 'GET') {
   const path = String(endpoint || '').split('?')[0];
   const normalizedMethod = String(method || 'GET').toUpperCase();
-  if (['/site-metrics','/site-metrics/visit','/onlineCount','/getWrongQuestionRanking','/SystemConfig','/announcements','/heartbeat','/batchRecord'].includes(path)) return 1;
+  if (['/site-metrics','/site-metrics/visit','/getWrongQuestionRanking','/SystemConfig','/announcements','/batchRecord'].includes(path)) return 1;
   if (path === '/private-banks' || path.startsWith('/private-banks/')) {
     const isPrivateBankStats = /^\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
     if (isPrivateBankStats) return 1;
@@ -384,16 +384,6 @@ export const api = {
   // ============================
   // ⬇️ 业务接口
   // ============================
-
-  // 获取在线人数（免鉴权简单请求，无 OPTIONS 预检）
-  async getOnlineCount() {
-    return await this.request('/onlineCount', 'GET', null, { skipAuth: true });
-  },
-
-  // 发送心跳
-  async sendHeartbeat() {
-    return await this.request('/heartbeat', 'POST');
-  },
 
   // 批量提交错题统计
   async batchRecord(results) {

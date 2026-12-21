@@ -207,11 +207,9 @@ export function resourceGuardDecision(path, method, state) {
   const warningPaths = new Set([
     '/api/site-metrics',
     '/api/site-metrics/visit',
-    '/api/onlineCount',
     '/api/getWrongQuestionRanking',
     '/api/SystemConfig',
     '/api/announcements',
-    '/api/heartbeat',
     '/api/batchRecord'
   ]);
   const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');

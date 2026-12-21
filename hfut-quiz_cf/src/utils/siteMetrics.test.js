@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadSiteMetrics,siteMetricsDay,cacheSiteMetrics,readSiteMetricsCache,displayOnlineCount,displayMetricCount} from './siteMetrics.js';
+import {loadSiteMetrics,siteMetricsDay,cacheSiteMetrics,readSiteMetricsCache,displayMetricCount} from './siteMetrics.js';
 
 test('concurrent mounts share a visit receipt; failed visits retry safely and later refreshes are read-only',async()=>{
  const ids=[];
@@ -9,11 +9,11 @@ test('concurrent mounts share a visit receipt; failed visits retry safely and la
   recordSiteVisit:async id=>{
    ids.push(id);
    if(ids.length===1)throw Error('offline');
-   return {day:'2026-11-28',pageViews:3,totalPageViews:10,registeredCount:2,onlineCount:0};
+   return {day:'2026-11-28',pageViews:3,totalPageViews:10,registeredCount:2};
   },
   readSiteMetrics:async()=>{
    reads++;
-   return {day:'2026-11-28',pageViews:4,totalPageViews:11,registeredCount:3,onlineCount:2};
+   return {day:'2026-11-28',pageViews:4,totalPageViews:11,registeredCount:3};
   }
  };
  await Promise.allSettled([loadSiteMetrics(api),loadSiteMetrics(api)]);
@@ -34,7 +34,7 @@ test('fresh persisted metrics skip read-only fetches across remounts; forced ref
  const old=globalThis.localStorage,store=new Map();
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}});
  try{
-  const initial={day:'2026-11-28',pageViews:8,totalPageViews:20,registeredCount:4,onlineCount:2};
+  const initial={day:'2026-11-28',pageViews:8,totalPageViews:20,registeredCount:4};
   cacheSiteMetrics(initial);
   let reads=0;
   const api={
@@ -57,10 +57,7 @@ test('fresh persisted metrics skip read-only fetches across remounts; forced ref
  }
 });
 
-test('online count distinguishes unavailable data from a real zero; totals format safely',()=>{
- for(const value of [null,undefined,-1,NaN,'7'])assert.equal(displayOnlineCount(value),null);
- assert.equal(displayOnlineCount(0),1);
- assert.equal(displayOnlineCount(7),7);
+test('metric totals format safely',()=>{
  assert.equal(displayMetricCount(null),'获取中');
  assert.equal(displayMetricCount(undefined),'获取中');
  assert.equal(displayMetricCount(0),'0');
@@ -72,18 +69,18 @@ test('last successful counts persist with their fetch time; legacy cache remains
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}});
  try{
   assert.equal(readSiteMetricsCache(),null);
-  store.set('qbank:site-metrics:last-success:v1',JSON.stringify({day:'2026-11-26',pageViews:80,registeredCount:527,onlineCount:0}));
+  store.set('qbank:site-metrics:last-success:v1',JSON.stringify({day:'2026-11-26',pageViews:80,registeredCount:527}));
   assert.equal(readSiteMetricsCache().totalPageViews,null);
   assert.equal(readSiteMetricsCache().registeredCount,527);
   assert.equal(readSiteMetricsCache().fetchedAt,null);
-  const previous={day:'2026-11-27',pageViews:386,totalPageViews:1234,registeredCount:528,onlineCount:0};
+  const previous={day:'2026-11-27',pageViews:386,totalPageViews:1234,registeredCount:528};
   const fresh=cacheSiteMetrics(previous);
   assert.equal(fresh.cached,false);
   assert.ok(Number.isSafeInteger(fresh.fetchedAt));
   assert.deepEqual(readSiteMetricsCache(),{...fresh,cached:true});
   assert.equal(cacheSiteMetrics({...previous,totalPageViews:null}),null);
   assert.equal(readSiteMetricsCache().pageViews,386);
-  cacheSiteMetrics({day:'2026-11-28',pageViews:0,totalPageViews:1234,registeredCount:529,onlineCount:2});
+  cacheSiteMetrics({day:'2026-11-28',pageViews:0,totalPageViews:1234,registeredCount:529});
   assert.equal(readSiteMetricsCache().pageViews,0);
   assert.equal(readSiteMetricsCache().totalPageViews,1234);
   assert.equal(readSiteMetricsCache().registeredCount,529);

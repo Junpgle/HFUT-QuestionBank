@@ -111,7 +111,7 @@ const RESOURCE_LEVELS = [
     level: 1,
     label: '资源预警',
     threshold: '达到 80%',
-    effect: '暂停访问量、在线人数、排行榜、心跳及非必要统计接口；刷题、智能学习与云同步继续。',
+    effect: '暂停访问量、排行榜及非必要统计接口；刷题、智能学习与云同步继续。',
     tone: 'border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20',
     marker: 'bg-amber-500',
   },

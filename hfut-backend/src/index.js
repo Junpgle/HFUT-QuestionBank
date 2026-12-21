@@ -6,7 +6,7 @@ import {registerAnnouncementRoutes} from './announcements.js';
 import {registeredCommunitySubject} from './community-registry.js';
 import {registerCorrectionRoutes} from './question-corrections.js';
 import {registerFeedbackRoutes} from './site-feedback.js';
-import {registerSiteMetricsRoutes,invalidateRegisteredCount,readOnlineCount} from './site-metrics.js';
+import {registerSiteMetricsRoutes,invalidateRegisteredCount} from './site-metrics.js';
 import {prepareAnonymousStats} from './anonymous-attempts.js';
 import {mergeUserProgress,validateOps} from './progress-merge.js';
 import { Hono } from 'hono'
@@ -117,7 +117,6 @@ app.use('/api/*', async (c, next) => {
   const publicPaths = [
     '/api/login',
     '/api/register',
-    '/api/onlineCount',
     '/api/site-metrics/visit',
     '/api/site-metrics',
     '/api/resource-status',
@@ -290,7 +289,7 @@ function formatProgressRow(row) {
 // ==========================================
 // 🚀 核心功能路由
 // ==========================================
-// 优化 1: 同步全家桶 (合并心跳 + 进度双向同步 + 答题统计 + 版本检查 + 人数统计)
+// 同步全家桶：进度双向同步、答题统计与按需版本检查。
 app.post('/api/sync-all', async (c) => {
   let body;
   try {
@@ -303,16 +302,14 @@ app.post('/api/sync-all', async (c) => {
     let {
       progress = null,
       progressOps = null,
-      heartbeat = true,
       stats = null,
       pullProgress = false,
       checkVersion = false
     } = body || {};
     const privacy=c.get('privacy');
     const guardState=await readResourceGuardState(c.env);
-    if(guardState.level>=1){heartbeat=false;stats=null;checkVersion=false;}
-    if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress||heartbeat!==false))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
-    const now = new Date().toISOString();
+    if(guardState.level>=1){stats=null;checkVersion=false;}
+    if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
     const writeTasks = [];
 
     let mergedProgress=null,validatedOps=null;
@@ -330,12 +327,6 @@ app.post('/api/sync-all', async (c) => {
       writeTasks.push(...statsStatements);
     }
 
-    if (heartbeat !== false) {
-      writeTasks.push(c.env.DB.prepare(
-        'INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?'
-      ).bind(user.id, now, now));
-    }
-
     if (writeTasks.length > 0) await c.env.DB.batch(writeTasks);
 
     const readTasks = [];
@@ -350,10 +341,6 @@ app.post('/api/sync-all', async (c) => {
     let idx = 0;
     const responsePayload = { success: true, statsAck: attemptStats.ack };
     responsePayload.resourceStatus=guardState;
-    if(guardState.level<1){
-      responsePayload.onlineCount=await readOnlineCount(c.env.DB);
-    }
-
     if (mergedProgress!==null) responsePayload.progress=mergedProgress;
     if (validatedOps!==null){responsePayload.progressProtocol=2;responsePayload.ack=validatedOps.map(o=>o.id);}
     if (pullProgress && mergedProgress===null) {
@@ -629,16 +616,13 @@ app.post('/api/login', async (c) => {
       c.header('Cache-Control','no-store');
       return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null,resourceStatus:guardState});
     }
-    // 优化 3: 登录时捎带进度数据 + 首次心跳 + 在线人数 + 版本信息
-    const now = new Date().toISOString();
-    const [, progressRes, versionRes] = await c.env.DB.batch([
-      c.env.DB.prepare('INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?').bind(user.id, now, now),
+    // 登录时捎带初始学习进度与版本信息，不再写入在线状态。
+    const [progressRes, versionRes] = await c.env.DB.batch([
       c.env.DB.prepare('SELECT * FROM UserProgress WHERE user_id = ?').bind(user.id),
       c.env.DB.prepare("SELECT * FROM SystemConfig WHERE key = 'app_version'")
     ]);
 
     const progress = progressRes?.results?.[0];
-    const onlineCount = await readOnlineCount(c.env.DB);
     const versionRow = versionRes?.results?.[0];
 
     c.header('Cache-Control','no-store');
@@ -648,7 +632,6 @@ app.post('/api/login', async (c) => {
       user: { id: user.id, username: user.username, email: user.email },
       privacy,
       initialProgress: formatProgressRow(progress),
-      onlineCount,
       appVersion: versionRow ? { success: true, ...versionRow } : null,
       resourceStatus: guardState
     });
@@ -810,29 +793,6 @@ app.get('/api/getWrongQuestionRanking', async (c) => {
   } catch (e) {
     console.error('[WrongRanking Error]', e?.message || e);
     return c.json({ success: false, error: '排行榜暂不可用' }, 500);
-  }
-});
-
-app.post('/api/heartbeat', async (c) => {
-  try {
-    const user = c.get('user');
-    const now = new Date().toISOString();
-    await c.env.DB.prepare('INSERT INTO UserPresence (user_id, last_seen) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET last_seen = ?').bind(user.id, now, now).run();
-    return c.json({ ok: true });
-  } catch (e) {
-    console.error('[Heartbeat Error]', e?.message || e);
-    return c.json({ error: '心跳更新暂不可用' }, 503);
-  }
-});
-
-app.get('/api/onlineCount', async (c) => {
-  try {
-    const count = await readOnlineCount(c.env.DB);
-    c.header('Cache-Control', 'no-store');
-    return c.json({ count });
-  } catch (e) {
-    console.error('[OnlineCount Error]', e?.message || e);
-    return c.json({ error: '在线人数暂不可用' }, 503);
   }
 });
 

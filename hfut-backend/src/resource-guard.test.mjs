@@ -298,6 +298,8 @@ test('D1 write pressure pauses cloud writes without restricting healthy D1 reads
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
   assert.equal(resourceGuardDecision('/api/private-banks/alpha/questions', 'GET', state), null);
   assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/userProgress', 'GET', state), null);
+  assert.equal(resourceGuardDecision('/api/user/report-bundle', 'GET', state), null);
   assert.equal(resourceGuardDecision('/api/questions', 'GET', state), null);
 });
 

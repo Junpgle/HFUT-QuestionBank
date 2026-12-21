@@ -309,6 +309,7 @@ test('D1 read pressure restricts expensive queries without pausing cloud progres
   };
   assert.equal(resourceGuardDecision('/api/private-banks/alpha/ranking', 'GET', state).resource, 'd1RowsRead');
   assert.equal(resourceGuardDecision('/api/getWrongQuestionRanking', 'GET', state).resource, 'd1RowsRead');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', state), null);
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state), null);
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'GET', state), null);
 });
@@ -320,6 +321,7 @@ test('write protection escalates by write category while preserving ordinary rea
     metrics: { resourceLevels: { workersRequests: 0, d1RowsRead: 0, d1RowsWritten: level } }
   });
   assert.equal(resourceGuardDecision('/api/site-metrics/visit', 'POST', state(1)).reason, 'd1_optional_write');
+  assert.equal(resourceGuardDecision('/api/private-banks/alpha/attempts', 'POST', state(1)).reason, 'd1_optional_write');
   assert.equal(resourceGuardDecision('/api/sync-all', 'POST', state(2)).reason, 'cloud_sync');
   assert.equal(resourceGuardDecision('/api/bank-contributions', 'POST', state(3)).reason, 'non_core_write');
   assert.equal(resourceGuardDecision('/api/private-banks/alpha', 'PUT', state(3)).reason, 'non_core_write');

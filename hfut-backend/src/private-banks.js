@@ -364,8 +364,9 @@ async function saveBank(c,bankId,updating,parsedBody=null){
       const prefix='PRV-'+bankId+'-Q',seen=new Set();
       for(const id of supplied){
         if(typeof id!=='string'||!id.startsWith(prefix)||! /^[1-9][0-9]*$/.test(id.slice(prefix.length)))throw new Error('历史题目映射包含无效题号');
-        const number=Number(id.slice(prefix.length));
-        if(!Number.isSafeInteger(number)||number>metadata.questionCount||seen.has(id))throw new Error('历史题目映射重复或超出题量');
+        const suffix=id.slice(prefix.length);
+        // Private question IDs are stable opaque numeric IDs, not question ordinals.
+        if(suffix.length>20||seen.has(id))throw new Error('历史题目映射重复或格式不正确');
         seen.add(id);
       }
       preserveQuestionIds=[...seen];
@@ -1011,8 +1012,8 @@ export function registerPrivateBankRoutes(app){
         if(!item.questionId.startsWith(prefix))continue;
         const numPart=item.questionId.slice(prefix.length);
         if(!/^[1-9][0-9]*$/.test(numPart))continue;
-        const qNum=Number(numPart);
-        if(Number.isSafeInteger(Number(bank.question_count))&&Number(bank.question_count)>0&&qNum>Number(bank.question_count))continue;
+        // IDs are stable opaque identifiers; their numeric suffix is not a
+        // question ordinal and must not be compared with question_count.
         ack.push(item.attemptId);
         if(enabled&&item.statsEpoch===privacy.statsEpoch&&Number.isSafeInteger(Number(item.version))&&Number(item.version)===Number(bank.version)){
           const answerKey=normalizePrivateAnswerKey(item.answerKey,item.isCorrect);

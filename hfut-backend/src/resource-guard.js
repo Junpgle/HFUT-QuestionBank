@@ -302,7 +302,7 @@ export function resourceProtectionResponse(state) {
     status: 503,
     retryAfter: seconds,
     body: {
-      error: '服务器正在进行资源保护，云端功能暂时暂停；本地题库和学习记录不受影响。',
+      error: '对应资源的部分云端服务暂时受限；本地学习及资源充足的在线服务仍可使用。',
       code: 'RESOURCE_PROTECTION_ACTIVE',
       resourceStatus: state
     }

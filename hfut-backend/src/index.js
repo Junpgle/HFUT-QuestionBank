@@ -18,7 +18,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { sendVerificationMail } from './email-service.js'
 import { registerLearningRoutes } from './learning-sync.js'
 import {registerStudyTimeRoutes} from './study-time.js';
-import {readResourceGuardState,resourceGuardDecision,resourceProtectionResponse,refreshResourceGuard} from './resource-guard.js';
+import {readResourceGuardState,resourceGuardDecision,resourceLevelsForState,resourceProtectionResponse,refreshResourceGuard} from './resource-guard.js';
 import { registerSiteSyncRoutes } from './site-sync.js'
 import { registerPasswordResetRoutes } from './password-reset.js'
 import { authenticateLoginIdentifier } from './login-identifier.js'
@@ -308,7 +308,11 @@ app.post('/api/sync-all', async (c) => {
     } = body || {};
     const privacy=c.get('privacy');
     const guardState=await readResourceGuardState(c.env);
-    if(guardState.level>=1){stats=null;checkVersion=false;}
+    const resourceLevels=resourceLevelsForState(guardState);
+    // Suppress only the operation that consumes the pressured resource:
+    // stats are D1 writes; version lookup is a non-essential D1 read.
+    if(resourceLevels.d1RowsWritten>=1)stats=null;
+    if(resourceLevels.d1RowsRead>=3)checkVersion=false;
     if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
     const writeTasks = [];
 
@@ -598,7 +602,8 @@ app.post('/api/login', async (c) => {
     if (!user) return c.json({ error: '用户名、邮箱或密码错误' }, 401);
     if (user.email_verified === 0) return c.json({ error: '请先完成邮箱验证', needVerify: true }, 403);
     const guardState=await readResourceGuardState(c.env);
-    if (isLegacy(user) && guardState.level<1) {
+    const resourceLevels=resourceLevelsForState(guardState);
+    if (isLegacy(user) && resourceLevels.d1RowsWritten<1) {
       const oldHash = user.password_hash || user.password;
       const newHash = await bcrypt.hash(password, 10);
       await c.env.DB.prepare('UPDATE Users SET password_hash = ?, salt = NULL, is_legacy = 0 WHERE id = ? AND password_hash = ? AND COALESCE(token_version,0) = ?').bind(newHash, user.id, oldHash, Number(user.token_version||0)).run();
@@ -612,7 +617,7 @@ app.post('/api/login', async (c) => {
     }, getJwtSecret(c.env), 'HS256');
 
     const privacy=await readPrivacyStatus(c.env.DB,user.id);
-    if(guardState.level>=1||!privacy.accepted||!privacy.cloudSync){
+    if(resourceLevels.d1RowsRead>=3||!privacy.accepted||!privacy.cloudSync){
       c.header('Cache-Control','no-store');
       return c.json({success:true,token,user:{id:user.id,username:user.username,email:user.email},privacy,initialProgress:null,resourceStatus:guardState});
     }

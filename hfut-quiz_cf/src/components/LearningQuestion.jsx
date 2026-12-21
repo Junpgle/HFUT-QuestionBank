@@ -32,9 +32,9 @@ export default function LearningQuestion({q,task,busy,answer,onAnswer,onDone}){
       <h2 className="font-bold text-lg sm:text-2xl leading-relaxed break-words">{q.question}</h2>
       {!big&&!fill&&<div className="grid gap-2 mt-4">{(q.options||[]).map((o,i)=>{
         const answerIsCorrect=correct(q).includes(i);
-        const right=show&&(intro?answerIsCorrect:selected.includes(i)&&answerIsCorrect);
+        const right=show&&(intro||q.type!=='multiple'?answerIsCorrect:selected.includes(i)&&answerIsCorrect);
         const wrong=show&&!intro&&selected.includes(i)&&!answerIsCorrect;
-        const missed=show&&!intro&&!selected.includes(i)&&answerIsCorrect;
+        const missed=show&&!intro&&q.type==='multiple'&&!selected.includes(i)&&answerIsCorrect;
         const chosen=!show&&selected.includes(i);
         return <button type="button" key={i} disabled={show||busy} aria-pressed={selected.includes(i)} onClick={()=>multiple?change({selected:selected.includes(i)?selected.filter(x=>x!==i):[...selected,i]}):submit([i])} className={'min-h-12 text-left rounded-xl border p-3 sm:p-4 flex gap-3 items-start break-words '+(right?'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200':wrong?'bg-rose-50 border-rose-500 dark:bg-rose-950/40 dark:text-rose-200':missed?'bg-amber-50 border-amber-400 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200':chosen?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700')}>
           <span className="font-bold shrink-0">{String.fromCharCode(65+i)}.</span><span className="flex-1 min-w-0">{o}</span>{right&&<span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300"><CheckCircle2 size={19} className="shrink-0"/>正确</span>}{wrong&&<span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300"><XCircle size={19} className="shrink-0"/>错选</span>}{missed&&<span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-300">漏选</span>}

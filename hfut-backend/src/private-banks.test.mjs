@@ -633,6 +633,41 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   f.sqlite.close();
 });
 
+test('更新私有题库时只保留题目身份和答案均未变化的历史作答凭证',async()=>{
+  const f=await fixture();await f.createBank();
+  const insert=f.sqlite.prepare('INSERT INTO PrivateBankAttemptReceipts(bank_id,attempt_id,question_id,user_hash,is_correct,answer_key) VALUES(?,?,?,?,?,?)');
+  insert.run('alpha','00000000-0000-4000-8000-000000000101','PRV-alpha-Q1','a'.repeat(64),0,'B');
+  insert.run('alpha','00000000-0000-4000-8000-000000000102','PRV-alpha-Q2','b'.repeat(64),0,'C');
+  const payload=f.payload('原始私密题干');
+  const update=await f.call('PUT','/api/private-banks/:bankId',1,{
+    params:{bankId:'alpha'},
+    body:{
+      bankId:'alpha',version:2,
+      metadata:{name:'内部操作系统题库',shortName:'操作系统',category:'专业课程',description:'更新',icon:'🔒',questionCount:1},
+      crypto:await encryptPrivateBankPayload(payload,'alpha',2,f.publicJwk),
+      preserveQuestionIds:['PRV-alpha-Q1']
+    }
+  });
+  assert.equal(update.status,200);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,1);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha','PRV-alpha-Q1').n,1);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha','PRV-alpha-Q2').n,0);
+
+  const changedPayload=f.payload('答案已修订的题干');
+  const second=await f.call('PUT','/api/private-banks/:bankId',1,{
+    params:{bankId:'alpha'},
+    body:{
+      bankId:'alpha',version:3,
+      metadata:{name:'内部操作系统题库',shortName:'操作系统',category:'专业课程',description:'答案修订',icon:'🔒',questionCount:1},
+      crypto:await encryptPrivateBankPayload(changedPayload,'alpha',3,f.publicJwk),
+      preserveQuestionIds:[]
+    }
+  });
+  assert.equal(second.status,200);
+  assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
+  f.sqlite.close();
+});
+
 test('私有题库上传和更新可保存并公开返回 hasAiExplanation 标记',async()=>{
   const f=await fixture();
   const payload1=f.payload('含 AI 解析题干');

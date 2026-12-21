@@ -13,6 +13,9 @@ export default function LearningQuestion({q,task,busy,answer,onAnswer,onDone}){
   const feedbackRef=useRef(null);
   const blanks=fill?parseFillAnswer(q.options?.[0],q.question):[];
   const solution=fill?blanks.map(a=>a.join(' / ')).join('；'):big?q.options?.join('\n')||'':correct(q).map(i=>String.fromCharCode(65+i)+'、'+q.options[i]).join('；');
+  const missing=multiple&&result==='wrong'?correct(q).filter(i=>!selected.includes(i)):[];
+  const wrong=multiple&&result==='wrong'?selected.filter(i=>!correct(q).includes(i)):[];
+  const letters=indices=>indices.map(i=>String.fromCharCode(65+i)).join('、');
   const change=patch=>{if(!busy)onAnswer({...answer,...patch});};
   function submit(v=selected){
     if(show||busy||!v.length)return;
@@ -37,6 +40,12 @@ export default function LearningQuestion({q,task,busy,answer,onAnswer,onDone}){
       {big&&!intro&&<label className="block text-sm mt-4">先独立回忆，可在此输入要点<textarea disabled={show||busy} value={answer.text||''} onChange={e=>change({text:e.target.value})} rows={5} className="mt-2 w-full rounded-xl border p-3 bg-transparent dark:border-slate-700"/></label>}
     </article>
     {show&&<article ref={feedbackRef} className={box}>
+      {multiple&&result&&result!=='self'&&<div role="status" aria-live="polite" className={`mb-4 rounded-2xl border-2 p-4 sm:p-5 ${result==='correct'?'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100':'border-amber-500 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100'}`}>
+        <p className="text-base sm:text-lg font-extrabold">{result==='correct'?'✓ 回答完全正确':wrong.length&&missing.length?'✕ 漏选且错选':wrong.length?'✕ 存在错选':'! 回答不完整 · 漏选'}</p>
+        {wrong.length>0&&<p className="mt-2 text-sm font-semibold">错选：{letters(wrong)}</p>}
+        {missing.length>0&&<p className="mt-1 text-sm font-semibold">漏选：{letters(missing)}</p>}
+        <p className="mt-2 text-sm">正确答案：{letters(correct(q))}</p>
+      </div>}
       {result&&result!=='self'&&<p role="status" className={'font-bold mb-3 '+(result==='correct'?'text-emerald-600':'text-rose-600')}>{result==='correct'?'回答正确':'需要重新巩固'}</p>}
       <h3 className="font-bold text-emerald-600 dark:text-emerald-400">正确答案</h3><p className="whitespace-pre-wrap break-words my-2">{solution}</p>
       {q.explanation&&<><h3 className="font-bold mt-4">解析</h3><Markdown content={q.explanation}/></>}

@@ -313,6 +313,12 @@ app.post('/api/sync-all', async (c) => {
     // stats are D1 writes; version lookup is a non-essential D1 read.
     if(resourceLevels.d1RowsWritten>=1)stats=null;
     if(resourceLevels.d1RowsRead>=3)checkVersion=false;
+    if(resourceLevels.d1RowsRead>=4&&(progress!==null||progressOps!==null||pullProgress)){
+      const protectedResponse=resourceProtectionResponse(guardState);
+      c.header('Cache-Control','no-store');
+      c.header('Retry-After',String(protectedResponse.retryAfter));
+      return c.json(protectedResponse.body,protectedResponse.status);
+    }
     if(!privacy.cloudSync&&(progress!==null||progressOps!==null||pullProgress))return c.json({error:'云同步已关闭，请更新客户端',code:'CLOUD_SYNC_DISABLED',privacy},403);
     const writeTasks = [];
 
@@ -368,7 +374,11 @@ app.post('/api/sync-all', async (c) => {
 app.get('/api/resource-status', async (c) => {
   const state=await readResourceGuardState(c.env);
   c.header('Cache-Control','public, max-age=30, stale-while-revalidate=30');
-  return c.json({success:true,...state});
+  return c.json({
+    success:true,
+    ...state,
+    metrics: state.metrics ? { ...state.metrics, resourceLevels: resourceLevelsForState(state) } : null
+  });
 });
 
 app.get('/api/SystemConfig', async (c) => {

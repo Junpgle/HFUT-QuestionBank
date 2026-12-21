@@ -22,6 +22,7 @@ const migration=readFileSync(new URL('../migrations/0010_private_banks.sql',impo
 const aiExplanationMigration=readFileSync(new URL('../migrations/0016_private_bank_ai_explanation.sql',import.meta.url),'utf8');
 const privateStatsMigration=readFileSync(new URL('../migrations/0015_private_bank_error_ranking.sql',import.meta.url),'utf8');
 const privateOptionStatsMigration=readFileSync(new URL('../migrations/0022_private_bank_option_stats.sql',import.meta.url),'utf8');
+const preservePrivateStatsMigration=readFileSync(new URL('../migrations/0025_preserve_private_bank_attempts.sql',import.meta.url),'utf8');
 const privateCorrectionsMigration=readFileSync(new URL('../migrations/0017_private_bank_corrections.sql',import.meta.url),'utf8');
 async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=true}={}){
   const sqlite=new DatabaseSync(':memory:');
@@ -37,6 +38,7 @@ async function fixture({crossRealmBlobs=false,d1ArrayBlobs=false,progressIndex=t
   if(progressIndex)sqlite.exec(readFileSync(new URL('../migrations/0014_private_bank_progress_index.sql',import.meta.url),'utf8'));
   sqlite.exec(privateStatsMigration);
   sqlite.exec(privateOptionStatsMigration);
+  sqlite.exec(preservePrivateStatsMigration);
   sqlite.exec(privateCorrectionsMigration);
   const toCrossRealmArrayBuffer=bytes=>{
     const buffer=runInNewContext('new ArrayBuffer('+bytes.byteLength+')');
@@ -620,14 +622,14 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   assert.deepEqual(invalidBankQuestion.body.statsAck,[]);
 
   f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
-  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,0);
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,5,'version changes no longer delete all receipts through a trigger');
   const staleVersion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
     body:{results:[{attemptId:'00000000-0000-4000-8000-000000000007',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.equal(staleVersion.body.statsAck.length,1);
   const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
-  assert.deepEqual(afterStale.body.ranking,[]);
+  assert.equal(afterStale.body.ranking[0].totalAttempts,5,'history remains until the update preview selectively prunes changed questions');
   f.sqlite.close();
 });
 

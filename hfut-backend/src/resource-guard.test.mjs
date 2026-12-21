@@ -468,7 +468,8 @@ test('recent smoothed trend drops a completed one-time migration spike from proj
   });
   const t0 = Date.parse('2026-12-21T12:30:00Z');
   const first = await refreshResourceGuard(env, { now: t0, fetcher });
-  assert.ok(first.metrics.projectedRatio > 1.1, 'first sample keeps conservative cumulative fallback');
+  assert.ok(first.metrics.projectedRatio <= first.metrics.actualRatio + 1e-9, 'without enough trend samples, projection falls back to actual usage instead of stale cumulative average');
+  assert.equal(first.level, 0, 'a completed migration spike alone does not keep predictive L2 active');
   d1RowsWritten += 100;
   await refreshResourceGuard(env, { now: t0 + 15 * 60_000, fetcher });
   d1RowsWritten += 100;

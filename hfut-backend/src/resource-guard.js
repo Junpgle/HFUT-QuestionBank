@@ -316,7 +316,8 @@ export function resourceGuardDecision(path, method, state) {
   }
 
   const restrictedWritePrefixes = [
-    '/api/bank-contributions', '/api/question-corrections', '/api/correction-jobs',
+    '/api/bank-contributions', '/api/bank-contribution-jobs',
+    '/api/question-corrections', '/api/correction-jobs',
     '/api/feedback', '/api/feedback-jobs'
   ];
   const restrictedWrite = restrictedWritePrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));

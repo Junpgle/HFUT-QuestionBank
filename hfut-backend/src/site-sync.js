@@ -182,7 +182,14 @@ export function registerSiteSyncRoutes(app) {
     try{
       for(let attempt=0;attempt<5;attempt++){
         const prev=await c.env.DB.prepare('SELECT payload,version FROM SiteSyncState WHERE user_id=?').bind(id).first();
-        const merged=mergeSnapshots(prev?parseSnapshot(JSON.parse(prev.payload)):empty(),patch);
+        const current=prev?parseSnapshot(JSON.parse(prev.payload)):empty();
+        const existingControl=current.controls[input.course];
+        // Course settings are a boolean state. Re-submitting the same state
+        // must not bump the snapshot version or updated_at just because the
+        // client generated a newer timestamp/device marker.
+        if(existingControl && existingControl.disabled===input.disabled)
+          return send(c,{success:true,control:existingControl,unchanged:true});
+        const merged=mergeSnapshots(current,patch);
         const body=JSON.stringify(merged);
         const result=prev
           ? await c.env.DB.prepare('UPDATE SiteSyncState SET payload=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND version=?').bind(body,id,prev.version).run()

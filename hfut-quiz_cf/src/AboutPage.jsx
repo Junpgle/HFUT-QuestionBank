@@ -111,7 +111,7 @@ const RESOURCE_LEVELS = [
     level: 1,
     label: '资源预警',
     threshold: '达到 80%',
-    effect: '暂停访问量、排行榜及非必要统计接口；刷题、智能学习与云同步继续。',
+    effect: '仅限制 Workers 请求维度的非必要高频接口；D1 读取与写入按各自额度独立判断。',
     tone: 'border-amber-200 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20',
     marker: 'bg-amber-500',
   },
@@ -119,7 +119,7 @@ const RESOURCE_LEVELS = [
     level: 2,
     label: '云同步暂停',
     threshold: '达到 85%',
-    effect: '暂停普通进度、智能学习、学习时长等云同步；本地学习与在线题库继续开放。',
+    effect: '仅当 D1 写入达到对应阈值时暂停云同步；在线题库读取不受写入额度影响。',
     tone: 'border-orange-200 bg-orange-50/70 dark:border-orange-900/60 dark:bg-orange-950/20',
     marker: 'bg-orange-500',
   },
@@ -127,7 +127,7 @@ const RESOURCE_LEVELS = [
     level: 3,
     label: '非核心服务暂停',
     threshold: '达到 90%',
-    effect: '暂停题库投稿、题目勘误与私有题库写入管理；本地刷题、智能学习及已有题库（含已授权私有题库）读取与刷题继续可用。',
+    effect: '仅限制 D1 写入维度的投稿、勘误与私有题库管理；额度充足的读取服务继续开放。',
     tone: 'border-orange-300 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/30',
     marker: 'bg-orange-600',
   },
@@ -135,29 +135,27 @@ const RESOURCE_LEVELS = [
     level: 4,
     label: '核心保护模式',
     threshold: '达到 95%',
-    effect: '限制其他非核心后端 API；登录、注册、邮箱验证、密码找回及账号权利接口保留。本地题库、普通刷题和智能学习仍可使用，云同步暂停。',
+    effect: '只对达到严重阈值的资源维度实施核心保护；其他资源充足时仍可继续提供对应服务。',
     tone: 'border-rose-200 bg-rose-50/70 dark:border-rose-900/60 dark:bg-rose-950/20',
     marker: 'bg-rose-500',
   },
 ];
 
 const RESOURCE_METRICS = [
-  {
-    key: 'workersRequests',
-    label: 'Workers 请求',
-    unit: '次',
-  },
-  {
-    key: 'd1RowsRead',
-    label: 'D1 行读取',
-    unit: '行',
-  },
-  {
-    key: 'd1RowsWritten',
-    label: 'D1 行写入',
-    unit: '行',
-  },
+  { key: 'workersRequests', label: 'Workers 请求', unit: '次', normal: '请求服务正常', protected: '限制非必要 API' },
+  { key: 'd1RowsRead', label: 'D1 行读取', unit: '行', normal: '读取服务正常', protected: '限制高消耗查询' },
+  { key: 'd1RowsWritten', label: 'D1 行写入', unit: '行', normal: '写入服务正常', protected: '按写入压力逐级暂停' },
 ];
+
+function resourceLevelDescription(key, level) {
+  if (level <= 0) return RESOURCE_METRICS.find(item => item.key === key)?.normal || '正常';
+  if (key === 'workersRequests') return level >= 4 ? '请求核心保护' : '限制非必要 API';
+  if (key === 'd1RowsRead') return level >= 3 ? '限制更多查询' : '限制高消耗查询';
+  if (level >= 4) return '暂停非核心写入';
+  if (level >= 3) return '暂停投稿与管理写入';
+  if (level >= 2) return '暂停云端同步';
+  return '暂停统计写入';
+}
 
 function communityBankUrl(file) {
   return 'https://github.com/Junpgle/HFUT-QuestionBank/blob/main/hfut-quiz_cf/public/' + encodeURIComponent(file).replace(/%2F/g, '/');
@@ -258,7 +256,7 @@ function ResourceStatusSection() {
         <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">当前保护等级</span>
+              <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">当前最高保护等级</span>
               {resourceLoading && <span className="text-xs text-slate-400">读取中</span>}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -296,7 +294,7 @@ function ResourceStatusSection() {
               <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {level === 0
                   ? '所有服务正常运行。'
-                  : currentLevel.effect}
+                  : currentLevel.effect + ' 各项资源独立计算保护等级，不再因单项资源紧张而连带关闭其他资源的服务。'}
               </p>
             )}
 
@@ -336,6 +334,7 @@ function ResourceStatusSection() {
               <Database size={17} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">今日资源用量</h3>
             </div>
+            <p className="mb-4 text-xs leading-5 text-slate-500 dark:text-slate-400">Workers、D1 读取和 D1 写入分别计算保护等级；单项资源受限不会自动关闭其他资源的可用服务。</p>
             {hasMetrics ? (
               <div className="space-y-5">
                 {RESOURCE_METRICS.map(item => {
@@ -353,6 +352,9 @@ function ResourceStatusSection() {
                         <div className="shrink-0 text-right">
                           <p className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{formatPercent(percent)}</p>
                           <p className="text-xs tabular-nums text-slate-400 dark:text-slate-500">{formatCount(used)} / {formatCount(limit)} {item.unit}</p>
+                          <p className={'mt-1 text-xs font-semibold ' + (Number(metrics.resourceLevels?.[item.key] || 0) > 0 ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400')}>
+                            {resourceLevelDescription(item.key, Number(metrics.resourceLevels?.[item.key] || 0))}
+                          </p>
                         </div>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, percent))}>
@@ -377,7 +379,7 @@ function ResourceStatusSection() {
           <p>监控范围：Cloudflare 账户级当日 Workers 请求、D1 行读取和 D1 行写入；同一账户下其他 Worker / D1 资源也可能计入。实际占用达标时按阈值分级；仅在当日已过 6 小时且实际占用达到 35% 后启用速度趋势预测，预测最高仅触发至 L2（云同步暂停），L3/L4 仅由实际占用触发；增速放缓后预测等级会自动回落。</p>
           <p>各项分母是 Qbank 自动保护策略设定的日预算，不是 Cloudflare 全产品账单总览；KV 存储与读写等指标尚未纳入当前分级计算。</p>
           <p>监控频率：北京时间 08:00–24:00 每 15 分钟一次，00:00–08:00 每小时一次。手动「重新读取」只读取最近一次监测快照，不会额外触发 Analytics 统计。</p>
-          <p>保护等级按当日已达到的最高等级保持，不会因短时用量回落立即解除；新统计周期开始后重新评估。</p>
+          <p>Workers 请求、D1 行读取和 D1 行写入分别计算实际占用与速度预测，并独立触发对应服务保护；同一资源的实际占用最高等级当日保持，纯预测等级可随增速放缓回落。新统计周期开始后重新评估。</p>
           </div>
         </details>
       </div>

@@ -436,7 +436,7 @@ export function QuizQuestionPanel({
                     {String.fromCharCode(65 + idx)}
                   </div>
                   <span className="flex-1 text-sm sm:text-base md:text-lg leading-snug"><MemoryKeywordText text={opt} keywords={status==='correct'?memoryKeywords:undefined}/></span>
-                  {status === 'correct' && <CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'text-green-500 shrink-0 w-5 h-5 md:w-6 md:h-6 dark:text-green-400'} />}
+                  {status === 'correct' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-green-700 dark:text-green-300"><CheckCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-green-400'} />正确</span>}
                   {status === 'wrong' && <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-300"><XCircle className={(feedbackKey===questionKey?'qbank-result-icon ':'')+'w-5 h-5 dark:text-red-400'} />错选</span>}
                   {status === 'missed' && <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-300">漏选</span>}
                 </button>

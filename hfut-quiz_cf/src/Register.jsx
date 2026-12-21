@@ -17,6 +17,9 @@ const Register = () => {
 
     const msgTimerRef = useRef(null);
     const redirectTimerRef = useRef(null);
+    // 防止快速连点或表单重复提交导致同一验证码并发验证。
+    const verifyInFlightRef = useRef(false);
+    const verificationCompleteRef = useRef(false);
 
     useEffect(() => () => {
         if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
@@ -66,17 +69,22 @@ const Register = () => {
     // 2. 验证激活
     const handleVerify = async (e) => {
         e.preventDefault();
+        // React 状态更新可能尚未完成，使用 ref 同步锁拦截同一时刻的重复提交。
+        if (verifyInFlightRef.current || verificationCompleteRef.current) return;
         if (formData.code.length !== 6) return showMsg("请输入 6 位验证码");
 
+        verifyInFlightRef.current = true;
         setLoading(true);
         try {
             await api.verifyEmail(formData.email, formData.code);
+            verificationCompleteRef.current = true;
             showMsg("🎉 账号激活成功！正在为您跳转...", false);
             if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
             redirectTimerRef.current = setTimeout(() => { window.location.hash = "/"; }, 2000);
         } catch (err) {
             showMsg(err.message);
         } finally {
+            verifyInFlightRef.current = false;
             setLoading(false);
         }
     };

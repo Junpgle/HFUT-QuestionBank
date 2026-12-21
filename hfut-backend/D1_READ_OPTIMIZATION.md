@@ -22,4 +22,4 @@ npm run deploy
 
 0014 会在迁移时回填现有 JSON 进度，属于一次性全量扫描；后续写入由触发器维护索引，删除操作只访问命中用户。迁移可重复执行。
 
-部署后检查私有题库删除、`/api/site-metrics`、`/api/onlineCount` 及 D1 Insights。计数器以少量额外写入换取大量读取减少，不需要新增 KV/R2 或付费资源。
+部署后检查私有题库删除、`/api/site-metrics` 及 D1 Insights。计数器以少量额外写入换取大量读取减少，不需要新增 KV/R2 或付费资源。

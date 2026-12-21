@@ -1069,7 +1069,7 @@ export function registerPrivateBankRoutes(app){
           if(typeof key!=='string'||!/^[A-Z]{1,26}$/.test(key)||cnt<=0)continue;
           let map=optionStatsByQuestion.get(statRow.question_id);
           if(!map){map={};optionStatsByQuestion.set(statRow.question_id,map);}
-          for(const ch of new Set(key))map[ch]=(map[ch]||0)+cnt;
+          map[key]=(map[key]||0)+cnt;
         }
       }
       return send(c,{success:true,ranking:rows.map((item,index)=>({

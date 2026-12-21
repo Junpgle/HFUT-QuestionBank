@@ -2,11 +2,17 @@ import {useModalExit} from '../utils/studyMotion';
 import { CheckCircle, XCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
+import { getMultipleOptionErrorStats } from '../utils/rankingMerge.js';
 
 export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited, onToggleFavorite, isMastered, onToggleMastered }) {
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
+  const isGlobalMultiple = viewingRankQuestion.type === 'multiple' && rankInfo?.scope !== 'personal';
+  const multipleOptionErrors = isGlobalMultiple
+    ? getMultipleOptionErrorStats(rankInfo?.optionStats || {}, rawAnswer, options?.length || 0)
+    : { wrongOptionCounts: {}, missedOptionCounts: {} };
+
   const typeBadgeClass =
     viewingRankQuestion.type === 'multiple'
       ? 'bg-purple-100 text-purple-700'
@@ -75,13 +81,19 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
               const totalSelections = Object.values(optionStats).reduce((sum, count) => sum + count, 0);
               const selectionRate = totalSelections > 0 ? Math.round((selectionCount / totalSelections) * 100) : 0;
               const isFrequentlyWrong = !isCorrect && selectionCount > 0 && selectionRate >= 15;
+              const wrongCount = multipleOptionErrors.wrongOptionCounts[optionLetter] || 0;
+              const missedCount = multipleOptionErrors.missedOptionCounts[optionLetter] || 0;
+              const showWrongCount = isGlobalMultiple && !isCorrect && wrongCount > 0;
+              const showMissedCount = isGlobalMultiple && isCorrect && missedCount > 0;
 
               return (
-                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex gap-3 transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/20 border-green-300 dark:border-green-800/60 text-green-900 dark:text-green-200 shadow-sm' : isFrequentlyWrong ? 'bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/60 text-red-900 dark:text-red-200 shadow-sm' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
-                  <span className={`font-bold shrink-0 ${isCorrect ? 'text-green-700 dark:text-green-400' : isFrequentlyWrong ? 'text-red-700 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
-                  <span className="flex-1"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
+                <div key={i} className={`p-4 rounded-xl border-2 text-sm flex gap-3 items-center transition-all ${isCorrect ? 'bg-green-50 dark:bg-green-950/20 border-green-300 dark:border-green-800/60 text-green-900 dark:text-green-200 shadow-sm' : (showWrongCount || isFrequentlyWrong) ? 'bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/60 text-red-900 dark:text-red-200 shadow-sm' : 'bg-white dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                  <span className={`font-bold shrink-0 ${isCorrect ? 'text-green-700 dark:text-green-400' : (showWrongCount || isFrequentlyWrong) ? 'text-red-700 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>{optionLetter}.</span>
+                  <span className="flex-1 min-w-0"><MemoryKeywordText text={opt} keywords={isCorrect?viewingRankQuestion.memoryKeywords:undefined}/></span>
+                  {isGlobalMultiple && showMissedCount && <span className="shrink-0 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">漏选 {missedCount} 次</span>}
+                  {isGlobalMultiple && showWrongCount && <span className="shrink-0 rounded-lg bg-red-100 px-2.5 py-1 text-xs font-bold text-red-800 dark:bg-red-900/40 dark:text-red-300">错选 {wrongCount} 次</span>}
                   {isCorrect && <div className="flex items-center gap-1 shrink-0"><CheckCircle size={18} className="text-green-600 dark:text-green-400" /><span className="text-xs font-bold text-green-700 dark:text-green-400">正确答案</span></div>}
-                  {isFrequentlyWrong && <div className="flex items-center gap-1 shrink-0"><XCircle size={18} className="text-red-600 dark:text-red-400" /><span className="text-xs font-bold text-red-700 dark:text-red-400">易错项 {selectionRate}%</span></div>}
+                  {!isGlobalMultiple && isFrequentlyWrong && <div className="flex items-center gap-1 shrink-0"><XCircle size={18} className="text-red-600 dark:text-red-400" /><span className="text-xs font-bold text-red-700 dark:text-red-400">易错项 {selectionRate}%</span></div>}
                 </div>
               );
             })}

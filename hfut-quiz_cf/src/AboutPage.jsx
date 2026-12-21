@@ -224,6 +224,12 @@ function ResourceStatusSection() {
   const metrics = resourceStatus?.metrics && typeof resourceStatus.metrics === 'object' ? resourceStatus.metrics : null;
   const monitorReady = resourceStatus?.monitorReady === true;
   const hasMetrics = monitorReady && !!metrics;
+  const metricProtectionLevel = key => {
+    const stored = Number(metrics?.resourceLevels?.[key] || 0);
+    return key === 'd1RowsWritten' && (!monitorReady || resourceStatus?.stale)
+      ? Math.max(2, stored)
+      : stored;
+  };
   const riskPercent = metrics ? Number(metrics.riskRatio) * 100 : NaN;
   const actualPercent = metrics ? Number(metrics.actualRatio) * 100 : NaN;
   const levelTone = !monitorReady || resourceStatus?.stale
@@ -352,8 +358,8 @@ function ResourceStatusSection() {
                         <div className="shrink-0 text-right">
                           <p className="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{formatPercent(percent)}</p>
                           <p className="text-xs tabular-nums text-slate-400 dark:text-slate-500">{formatCount(used)} / {formatCount(limit)} {item.unit}</p>
-                          <p className={'mt-1 text-xs font-semibold ' + (Number(metrics.resourceLevels?.[item.key] || 0) > 0 ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400')}>
-                            {resourceLevelDescription(item.key, Number(metrics.resourceLevels?.[item.key] || 0))}
+                          <p className={'mt-1 text-xs font-semibold ' + (metricProtectionLevel(item.key) > 0 ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400')}>
+                            {resourceLevelDescription(item.key, metricProtectionLevel(item.key))}
                           </p>
                         </div>
                       </div>

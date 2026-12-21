@@ -199,68 +199,96 @@ export async function readResourceGuardState(env, now = Date.now()) {
 
 export function resourceGuardDecision(path, method, state) {
   const level = Number(state?.level) || 0;
-  // Account onboarding is core functionality: resource protection must never
-  // proactively block registration or email verification, even at level 4.
-  const essentialAccountPaths = new Set(['/api/register', '/api/verify-email']);
-  if (method === 'OPTIONS' || path === '/api/login' || path === '/api/resource-status' || essentialAccountPaths.has(path)) return null;
-
-  const warningPaths = new Set([
-    '/api/site-metrics',
-    '/api/site-metrics/visit',
-    '/api/getWrongQuestionRanking',
-    '/api/SystemConfig',
-    '/api/announcements',
-    '/api/batchRecord'
-  ]);
-  const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');
-  const privateBankStatsPath = privateBankPath && /^\/api\/private-banks\/[^/]+\/(ranking|attempts)$/.test(path);
-  const privateBankReadOrStudyPath = privateBankPath && (
-    (method === 'GET' && !privateBankStatsPath)
-    || (method === 'POST' && /^\/api\/private-banks\/[^/]+\/(session|offline-lease)$/.test(path))
-  );
-  const privateBankWritePath = privateBankPath && !privateBankStatsPath && !privateBankReadOrStudyPath;
-  if (level >= 1 && (warningPaths.has(path) || privateBankStatsPath)) return { blocked: true, level, reason: 'optional_service' };
-
-  const syncPaths = new Set([
-    '/api/sync-all',
-    '/api/secureSync',
-    '/api/userProgress',
-    '/api/user/report-bundle',
-    '/api/learning/exchange',
-    '/api/learning/events',
-    '/api/study-time/exchange',
-    '/api/site-sync',
-    '/api/site-sync/exchange',
-    '/api/site-sync/course'
-  ]);
-  if (level >= 2 && (syncPaths.has(path) || path.startsWith('/api/site-sync/'))) {
-    return { blocked: true, level, reason: 'cloud_sync' };
+  const metrics = state?.metrics || {};
+  const resourceLevels = metrics.resourceLevels || null;
+  // Backward compatibility for snapshots written before independent resource levels.
+  const legacyLevel = resourceLevels ? 0 : level;
+  const workersLevel = Number(resourceLevels?.workersRequests ?? legacyLevel) || 0;
+  const readsLevel = Number(resourceLevels?.d1RowsRead ?? legacyLevel) || 0;
+  let writesLevel = Number(resourceLevels?.d1RowsWritten ?? legacyLevel) || 0;
+  // A stale monitor must fail safe for cloud writes, but must not turn an
+  // unknown write budget into a blanket read outage.
+  if (state?.stale || state?.reason === 'guard_state_unavailable' || state?.monitorReady === false) {
+    writesLevel = Math.max(writesLevel, 2);
   }
 
-  const restrictedPaths = [
-    '/api/bank-contributions',
-    '/api/question-corrections',
-    '/api/correction-jobs',
-    '/api/bank-contribution-jobs',
-    '/api/feedback',
-    '/api/feedback-jobs'
-  ];
-  const restricted = restrictedPaths.some(prefix => path === prefix || path.startsWith(prefix + '/'));
-  if (level >= 3 && (restricted || privateBankWritePath)) return { blocked: true, level, reason: 'non_core_service' };
+  const essentialAccountPaths = new Set([
+    '/api/register', '/api/verify-email', '/api/login',
+    '/api/password-reset/request', '/api/password-reset/confirm',
+    '/api/account/privacy', '/api/account/privacy/withdraw', '/api/account/delete',
+    '/api/resource-status'
+  ]);
+  if (method === 'OPTIONS' || essentialAccountPaths.has(path)) return null;
 
-  if (level >= 4) {
-    const securityPaths = new Set([
-      '/api/password-reset/request',
-      '/api/password-reset/confirm',
-      '/api/account/privacy',
-      '/api/account/privacy/withdraw',
-      '/api/account/delete'
-    ]);
-    if (!securityPaths.has(path)) return { blocked: true, level, reason: 'critical_protection' };
+  // Workers request pressure is independent: protect request-heavy optional
+  // endpoints without closing D1 reads merely because another quota is high.
+  const workersOptionalPaths = new Set([
+    '/api/site-metrics', '/api/site-metrics/visit', '/api/getWrongQuestionRanking',
+    '/api/SystemConfig', '/api/announcements', '/api/batchRecord'
+  ]);
+  if (workersLevel >= 1 && workersOptionalPaths.has(path)) {
+    return { blocked: true, level: workersLevel, resource: 'workersRequests', reason: 'workers_optional_service' };
+  }
+  if (workersLevel >= 4 && method !== 'GET' && method !== 'HEAD') {
+    return { blocked: true, level: workersLevel, resource: 'workersRequests', reason: 'workers_critical_protection' };
+  }
+
+  // D1 read protection only applies to query-heavy endpoints. Ordinary bank,
+  // question, progress and private-bank reads remain available while read
+  // capacity is healthy, regardless of write pressure.
+  const privateBankPath = path === '/api/private-banks' || path.startsWith('/api/private-banks/');
+  const privateBankStatsPath = privateBankPath && /^\\/api\\/private-banks\\/[^/]+\\/(ranking|attempts)$/.test(path);
+  const expensiveReadPaths = new Set([
+    '/api/getWrongQuestionRanking',
+    '/api/user/report-bundle',
+    '/api/user/comments',
+    '/api/user/explanations',
+    '/api/feedback-jobs',
+    '/api/correction-jobs',
+    '/api/bank-contribution-jobs'
+  ]);
+  if (readsLevel >= 1 && (privateBankStatsPath || expensiveReadPaths.has(path))) {
+    return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_pressure' };
+  }
+  if (readsLevel >= 3 && (path === '/api/site-metrics' || path === '/api/SystemConfig')) {
+    return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_pressure' };
+  }
+
+  // D1 write protection is method-aware. At L1 stop low-value telemetry;
+  // at L2 pause deferred sync; at L3 pause community/private-bank mutations;
+  // at L4 stop remaining non-essential writes while preserving reads.
+  const telemetryWritePaths = new Set(['/api/site-metrics/visit', '/api/batchRecord']);
+  if (writesLevel >= 1 && telemetryWritePaths.has(path)) {
+    return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'd1_optional_write' };
+  }
+
+  const syncPaths = new Set([
+    '/api/sync-all', '/api/secureSync', '/api/userProgress',
+    '/api/user/report-bundle', '/api/learning/exchange', '/api/learning/events',
+    '/api/study-time/exchange', '/api/site-sync', '/api/site-sync/exchange',
+    '/api/site-sync/course'
+  ]);
+  if (writesLevel >= 2 && (syncPaths.has(path) || path.startsWith('/api/site-sync/'))) {
+    return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'cloud_sync' };
+  }
+
+  const restrictedWritePrefixes = [
+    '/api/bank-contributions', '/api/question-corrections', '/api/correction-jobs',
+    '/api/feedback', '/api/feedback-jobs'
+  ];
+  const restrictedWrite = restrictedWritePrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
+  const privateBankWritePath = privateBankPath && !privateBankStatsPath &&
+    !(method === 'GET' || method === 'HEAD') &&
+    !(/^\\/api\\/private-banks\\/[^/]+\\/(session|offline-lease)$/.test(path));
+  if (writesLevel >= 3 && (restrictedWrite && method !== 'GET' && method !== 'HEAD' || privateBankWritePath)) {
+    return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'non_core_write' };
+  }
+
+  if (writesLevel >= 4 && method !== 'GET' && method !== 'HEAD') {
+    return { blocked: true, level: writesLevel, resource: 'd1RowsWritten', reason: 'd1_write_critical_protection' };
   }
   return null;
 }
-
 export function resourceProtectionResponse(state) {
   const resetAt = state?.resetAt || nextUtcMidnight(Date.now());
   const transient = state?.stale === true || state?.monitorReady === false;
@@ -282,25 +310,36 @@ export function calculateResourceLevel({ workersRequests, d1RowsRead, d1RowsWrit
     d1RowsRead: Math.max(0, Number(d1RowsRead) || 0) / RESOURCE_LIMITS.d1RowsRead,
     d1RowsWritten: Math.max(0, Number(d1RowsWritten) || 0) / RESOURCE_LIMITS.d1RowsWritten
   };
-  const actualRatio = Math.max(...Object.values(actualRatios));
   const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
   const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
-  const projectionActive = elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO && actualRatio >= PROJECTION_MIN_ACTUAL_RATIO;
-  const projectedRatio = projectionActive ? actualRatio / elapsedRatio : actualRatio;
+  const projectionActive = elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO;
+  const projectedRatios = Object.fromEntries(Object.entries(actualRatios).map(([key, ratio]) => [
+    key,
+    projectionActive && ratio >= PROJECTION_MIN_ACTUAL_RATIO ? ratio / elapsedRatio : ratio
+  ]));
+  const actualResourceLevels = Object.fromEntries(Object.entries(actualRatios).map(([key, ratio]) => [key, levelForRatio(ratio)]));
+  const projectedResourceLevels = Object.fromEntries(Object.entries(projectedRatios).map(([key, ratio]) => [
+    key, Math.min(MAX_PROJECTED_LEVEL, levelForRatio(ratio))
+  ]));
+  const resourceLevels = Object.fromEntries(Object.keys(actualRatios).map(key => [
+    key, Math.max(actualResourceLevels[key], projectedResourceLevels[key])
+  ]));
+  const actualRatio = Math.max(...Object.values(actualRatios));
+  const projectedRatio = Math.max(...Object.values(projectedRatios));
   const riskRatio = Math.max(actualRatio, projectedRatio);
-  const actualLevel = levelForRatio(actualRatio);
-  const projectedLevel = Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projectedRatio));
-  const level = Math.max(actualLevel, projectedLevel);
   return {
-    level,
+    level: Math.max(...Object.values(resourceLevels)),
+    resourceLevels,
+    actualResourceLevels,
+    projectedResourceLevels,
+    actualRatios,
+    projectedRatios,
     actualRatio,
     projectedRatio,
     riskRatio,
-    elapsedRatio,
-    actualRatios
+    elapsedRatio
   };
 }
-
 export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fetch } = {}) {
   if (!env?.RESOURCE_GUARD) return { ...defaultState(now), reason: 'kv_binding_missing' };
   const token = env.QBANK_CF_ANALYTICS_TOKEN;
@@ -360,10 +399,25 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   const calculated = calculateResourceLevel(metrics, now);
   const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
   const previous = normalizeStoredState(previousRaw, now);
-  const previousActualLevel = previous.day === day && previous.metrics
-    ? levelForRatio(Number(previous.metrics.actualRatio) || 0)
-    : 0;
-  const level = Math.max(previousActualLevel, calculated.level);
+  const previousActualRatios = previous.day === day && previous.metrics
+    ? (previous.metrics.actualRatios || {
+        workersRequests: Number(previous.metrics.workersRequests) / RESOURCE_LIMITS.workersRequests,
+        d1RowsRead: Number(previous.metrics.d1RowsRead) / RESOURCE_LIMITS.d1RowsRead,
+        d1RowsWritten: Number(previous.metrics.d1RowsWritten) / RESOURCE_LIMITS.d1RowsWritten
+      })
+    : {};
+  const previousActualLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
+    key, levelForRatio(Number(previousActualRatios[key]) || 0)
+  ]));
+  // Actual quota consumption is monotonic during the day; retain each
+  // resource's own highest actual tier without coupling unrelated resources.
+  const actualResourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
+    key, Math.max(calculated.actualResourceLevels[key], previousActualLevels[key])
+  ]));
+  const resourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
+    key, Math.max(actualResourceLevels[key], calculated.projectedResourceLevels[key])
+  ]));
+  const level = Math.max(...Object.values(resourceLevels));
   const mode = modeForLevel(level);
   const state = {
     day,
@@ -377,6 +431,11 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
       actualRatio: calculated.actualRatio,
       projectedRatio: calculated.projectedRatio,
       riskRatio: calculated.riskRatio,
+      actualRatios: calculated.actualRatios,
+      projectedRatios: calculated.projectedRatios,
+      actualResourceLevels,
+      projectedResourceLevels: calculated.projectedResourceLevels,
+      resourceLevels,
       percentages: {
         workersRequests: Math.round(metrics.workersRequests / RESOURCE_LIMITS.workersRequests * 1000) / 10,
         d1RowsRead: Math.round(metrics.d1RowsRead / RESOURCE_LIMITS.d1RowsRead * 1000) / 10,

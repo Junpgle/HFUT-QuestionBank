@@ -283,7 +283,13 @@ export function resourceGuardDecision(path, method, state) {
   if (readsLevel >= 3 && (path === '/api/site-metrics' || path === '/api/SystemConfig')) {
     return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_pressure' };
   }
-  if (readsLevel >= 4 && (method === 'GET' || method === 'HEAD')) {
+  const readDependentMutation = method !== 'GET' && method !== 'HEAD' && (
+    privateBankPath ||
+    ['/api/secureSync', '/api/learning/exchange', '/api/learning/events', '/api/study-time/exchange']
+      .includes(path) ||
+    path === '/api/site-sync' || path.startsWith('/api/site-sync/')
+  );
+  if (readsLevel >= 4 && ((method === 'GET' || method === 'HEAD') || readDependentMutation)) {
     return { blocked: true, level: readsLevel, resource: 'd1RowsRead', reason: 'd1_read_critical_protection' };
   }
 

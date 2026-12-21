@@ -201,11 +201,20 @@ export function resourceGuardDecision(path, method, state) {
   const level = Number(state?.level) || 0;
   const metrics = state?.metrics || {};
   const resourceLevels = metrics.resourceLevels || null;
-  // Backward compatibility for snapshots written before independent resource levels.
-  const legacyLevel = resourceLevels ? 0 : level;
-  const workersLevel = Number(resourceLevels?.workersRequests ?? legacyLevel) || 0;
-  const readsLevel = Number(resourceLevels?.d1RowsRead ?? legacyLevel) || 0;
-  let writesLevel = Number(resourceLevels?.d1RowsWritten ?? legacyLevel) || 0;
+  // Migrate legacy snapshots using their raw counters when available. If a
+  // snapshot has no counters, retain the old global fail-safe behavior.
+  const hasLegacyCounters = ['workersRequests', 'd1RowsRead', 'd1RowsWritten']
+    .every(key => Number.isFinite(Number(metrics[key])));
+  const legacyLevels = resourceLevels || (hasLegacyCounters
+    ? {
+        workersRequests: levelForRatio(Number(metrics.workersRequests) / RESOURCE_LIMITS.workersRequests),
+        d1RowsRead: levelForRatio(Number(metrics.d1RowsRead) / RESOURCE_LIMITS.d1RowsRead),
+        d1RowsWritten: levelForRatio(Number(metrics.d1RowsWritten) / RESOURCE_LIMITS.d1RowsWritten)
+      }
+    : { workersRequests: level, d1RowsRead: level, d1RowsWritten: level });
+  const workersLevel = Number(legacyLevels.workersRequests) || 0;
+  const readsLevel = Number(legacyLevels.d1RowsRead) || 0;
+  let writesLevel = Number(legacyLevels.d1RowsWritten) || 0;
   // A stale monitor must fail safe for cloud writes, but must not turn an
   // unknown write budget into a blanket read outage.
   if (state?.stale || state?.reason === 'guard_state_unavailable' || state?.monitorReady === false) {
@@ -221,7 +230,7 @@ export function resourceGuardDecision(path, method, state) {
   if (method === 'OPTIONS' || essentialAccountPaths.has(path)) return null;
   // Preserve the former fail-closed behavior for a legacy L4 snapshot until
   // the next monitor refresh writes independent per-resource levels.
-  if (!resourceLevels && level >= 4) {
+  if (!resourceLevels && !hasLegacyCounters && level >= 4) {
     return { blocked: true, level, resource: 'legacy', reason: 'critical_protection' };
   }
 

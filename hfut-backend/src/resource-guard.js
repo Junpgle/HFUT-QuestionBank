@@ -206,11 +206,18 @@ export function resourceGuardDecision(path, method, state) {
   const hasLegacyCounters = ['workersRequests', 'd1RowsRead', 'd1RowsWritten']
     .every(key => Number.isFinite(Number(metrics[key])));
   const legacyLevels = resourceLevels || (hasLegacyCounters
-    ? {
-        workersRequests: levelForRatio(Number(metrics.workersRequests) / RESOURCE_LIMITS.workersRequests),
-        d1RowsRead: levelForRatio(Number(metrics.d1RowsRead) / RESOURCE_LIMITS.d1RowsRead),
-        d1RowsWritten: levelForRatio(Number(metrics.d1RowsWritten) / RESOURCE_LIMITS.d1RowsWritten)
-      }
+    ? (() => {
+        const now = Date.now();
+        const start = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+        const elapsedRatio = Math.max(0, Math.min(1, (now - start) / DAY_MS));
+        return Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => {
+          const ratio = Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key];
+          const projected = elapsedRatio >= PROJECTION_MIN_ELAPSED_RATIO && ratio >= PROJECTION_MIN_ACTUAL_RATIO
+            ? ratio / elapsedRatio
+            : ratio;
+          return [key, Math.max(levelForRatio(ratio), Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projected)))];
+        }));
+      })()
     : { workersRequests: level, d1RowsRead: level, d1RowsWritten: level });
   const workersLevel = Number(legacyLevels.workersRequests) || 0;
   const readsLevel = Number(legacyLevels.d1RowsRead) || 0;

@@ -8,7 +8,9 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
-  const isGlobalMultiple = viewingRankQuestion.type === 'multiple' && rankInfo?.scope !== 'personal';
+  const isGlobalMultiple = viewingRankQuestion.type === 'multiple'
+    && rankInfo?.scope !== 'personal'
+    && !String(rankInfo?.questionId || viewingRankQuestion.id || '').startsWith('PRV-');
   const multipleOptionErrors = isGlobalMultiple
     ? getMultipleOptionErrorStats(rankInfo?.optionStats || {}, rawAnswer, options?.length || 0)
     : { wrongOptionCounts: {}, missedOptionCounts: {} };

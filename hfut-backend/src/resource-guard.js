@@ -400,7 +400,7 @@ function calculateRecentTrend(metrics, samples, now = Date.now()) {
   const history = [...valid, current];
   const projectedRatios = {};
   const trendRates = {};
-  for ( (const key of Object.keys(RESOURCE_LIMITS)) ) {
+  for (const key of Object.keys(RESOURCE_LIMITS)) {
     const rates = [];
     for (let i = 1; i < history.length; i++) {
       const elapsed = history[i].at - history[i - 1].at;
@@ -409,7 +409,7 @@ function calculateRecentTrend(metrics, samples, now = Date.now()) {
       rates.push(delta / elapsed * DAY_MS / RESOURCE_LIMITS[key]);
     }
     rates.sort((a, b) => a - b);
-    const medianRate = rates.length
+    const medianRate = rates.length >= TREND_MIN_INTERVALS
       ? (rates.length % 2 ? rates[(rates.length - 1) / 2] : (rates[rates.length / 2 - 1] + rates[rates.length / 2]) / 2)
       : null;
     const actualRatio = Math.max(0, Number(metrics[key]) || 0) / RESOURCE_LIMITS[key];

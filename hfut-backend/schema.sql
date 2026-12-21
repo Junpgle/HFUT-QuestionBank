@@ -469,7 +469,7 @@ BEGIN
     category=CASE WHEN excluded.category<>'' THEN excluded.category ELSE category END,
     option_stats=CASE WHEN excluded.error_count>0 THEN json_set(
       COALESCE(option_stats,'{}'),'$."'||NEW.answer_key||'"',
-      COALESCE(json_extract(option_stats,'$."'||NEW.answer_key||'"),0)+1)
+      COALESCE(json_extract(option_stats,'$."'||NEW.answer_key||'"'),0)+1)
       ELSE option_stats END;
 END;
 

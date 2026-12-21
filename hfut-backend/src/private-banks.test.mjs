@@ -638,7 +638,7 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   });
   assert.equal(staleVersion.body.statsAck.length,1);
   const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
-  assert.equal(afterStale.body.ranking[0].totalAttempts,6,'history remains until the update preview selectively prunes changed questions');
+  assert.equal(afterStale.body.ranking[0].totalAttempts,5,'stale-version attempts are acknowledged but do not affect current-version ranking totals');
   f.sqlite.close();
 });
 

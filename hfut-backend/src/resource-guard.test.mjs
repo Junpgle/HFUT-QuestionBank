@@ -375,7 +375,7 @@ test('resourceLevelsForState keeps legacy snapshots separated by their raw quota
     level: 3,
     monitorReady: true,
     metrics: { workersRequests: 10_000, d1RowsRead: 4_100_000, d1RowsWritten: 10_000 }
-  });
+  }, Date.parse('2026-12-21T23:59:00Z'));
   assert.equal(levels.workersRequests, 0);
   assert.equal(levels.d1RowsRead, 1);
   assert.equal(levels.d1RowsWritten, 0);

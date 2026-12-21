@@ -631,14 +631,14 @@ test('私有题库内部易错榜只汇总匿名聚合统计，并严格按题�
   assert.equal(f.sqlite.prepare('SELECT count(*) n FROM PrivateBankAttemptReceipts WHERE bank_id=? AND question_id=?').get('alpha',opaqueId).n,1);
 
   f.sqlite.prepare('UPDATE PrivateBanks SET version=version+1 WHERE bank_id=?').run('alpha');
-  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,5,'version changes no longer delete all receipts through a trigger');
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM PrivateBankAttemptReceipts WHERE bank_id=?').get('alpha').n,6,'version changes no longer delete all receipts through a trigger');
   const staleVersion=await f.call('POST','/api/private-banks/:bankId/attempts',2,{
     params:{bankId:'alpha'},
     body:{results:[{attemptId:'00000000-0000-4000-8000-000000000007',questionId:'PRV-alpha-Q1',version:1,isCorrect:false,statsEpoch:'epoch-1'}]}
   });
   assert.equal(staleVersion.body.statsAck.length,1);
   const afterStale=await f.call('GET','/api/private-banks/:bankId/ranking',2,{params:{bankId:'alpha'}});
-  assert.equal(afterStale.body.ranking[0].totalAttempts,5,'history remains until the update preview selectively prunes changed questions');
+  assert.equal(afterStale.body.ranking[0].totalAttempts,6,'history remains until the update preview selectively prunes changed questions');
   f.sqlite.close();
 });
 

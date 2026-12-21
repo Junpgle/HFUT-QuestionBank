@@ -12,13 +12,10 @@ function mergeOptionStats(target, source, letterMap = null) {
     if (typeof rawKey !== 'string' || !/^[A-Z]{1,26}$/.test(rawKey)) continue;
     const val = count(rawValue);
     if (val <= 0) continue;
-    const letters = new Set(rawKey);
-    for (const ch of letters) {
-      const dest = letterMap ? letterMap[ch] : ch;
-      if (typeof dest === 'string' && /^[A-Z]$/.test(dest)) {
-        target[dest] = (target[dest] || 0) + val;
-      }
-    }
+    const mapped = [...new Set([...rawKey].map(ch => letterMap ? letterMap[ch] : ch)
+      .filter(dest => typeof dest === 'string' && /^[A-Z]$/.test(dest)))].sort().join('');
+    if (!mapped) continue;
+    target[mapped] = (target[mapped] || 0) + val;
   }
 }
 

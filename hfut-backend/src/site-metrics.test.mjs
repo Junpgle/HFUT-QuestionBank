@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {chinaDay,recordSiteVisit,readSiteMetrics,readOnlineCount,invalidateRegisteredCount,registerSiteMetricsRoutes} from './site-metrics.js';
+import {chinaDay,recordSiteVisit,readSiteMetrics,invalidateRegisteredCount,registerSiteMetricsRoutes} from './site-metrics.js';
 function fixture(){
  const sql=new DatabaseSync(':memory:');
  sql.exec("CREATE TABLE SystemConfig(key TEXT PRIMARY KEY,value TEXT); CREATE TABLE Users(id INTEGER PRIMARY KEY,email_verified INTEGER); INSERT INTO Users VALUES(1,1),(2,0),(3,1); CREATE TABLE UserPresence(user_id INTEGER,last_seen TEXT); INSERT INTO UserPresence VALUES(1,'2026-11-28T15:59:00Z');");
@@ -19,7 +19,7 @@ const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 test('PV counts independent loads, deduplicates retries, resets at China midnight',async()=>{
  const {db,sql}=fixture(),t=Date.parse('2026-11-28T15:59:59Z');
  assert.equal(chinaDay(t),'2026-11-28');assert.equal(chinaDay(t+1000),'2026-11-29');
- assert.deepEqual(await recordSiteVisit(db,id(1),t),{day:'2026-11-28',pageViews:1,totalPageViews:1,measuredPageViews:1,historicalPageViewsEstimate:0,todayVisitors:1,registeredCount:2,onlineCount:1});
+ assert.deepEqual(await recordSiteVisit(db,id(1),t),{day:'2026-11-28',pageViews:1,totalPageViews:1,measuredPageViews:1,historicalPageViewsEstimate:0,todayVisitors:1,registeredCount:2});
  assert.equal((await recordSiteVisit(db,id(1),t)).pageViews,1);
  assert.equal((await recordSiteVisit(db,id(2),t)).pageViews,2);
  assert.equal((await recordSiteVisit(db,id(1),t+1000)).pageViews,0);
@@ -69,20 +69,6 @@ test('estimated history is added once and kept separate from measured visits',as
  sql.close();
 });
 
-test('online snapshot is shared by DB wrappers and refreshes only after five minutes',async()=>{
- const {db,sql,statements}=fixture(),t=Date.parse('2026-11-28T15:59:59Z');
- const peer={...db};
- assert.equal(await readOnlineCount(db,t),1);
- sql.prepare('INSERT INTO UserPresence VALUES(?,?)').run(2,new Date(t+200000).toISOString());
- // Keep both accounts active when the five-minute snapshot is refreshed.
- sql.prepare('UPDATE UserPresence SET last_seen=? WHERE user_id=1').run(new Date(t+240000).toISOString());
- assert.equal(await readOnlineCount(peer,t+1000),1);
- assert.equal((await readSiteMetrics(peer,t+299999)).onlineCount,1);
- assert.equal(await readOnlineCount(peer,t+300000),2);
- assert.equal(statements.filter(q=>q.includes('COUNT(*) FROM UserPresence')).length,2);
- assert.ok(sql.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM UserPresence WHERE last_seen>?").all('').some(r=>r.detail.includes('idx_user_presence_last_seen')));
- sql.close();
-});
 test('verified counter tracks lifecycle, backfill is idempotent, duplicate receipts remain exact',async()=>{
  const {db,sql}=fixture(),t=Date.parse('2026-11-28T15:59:59Z');
  assert.equal((await readSiteMetrics(db,t)).registeredCount,2);

@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.25.2 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 其他改动
+* 迁移 Qbank 验证邮件至 junpgle.dev by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/340
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.25.1...v6.25.2
+
 ## 6.25.1 (2026-12-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

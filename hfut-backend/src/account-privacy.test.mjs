@@ -18,10 +18,10 @@ function setup(){
  db.exec(readFileSync(new URL('../migrations/0010_private_banks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0011_bank_contribution_chunks.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../migrations/0013_fix_private_bank_delete_triggers.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../migrations/0017_retire_online_presence.sql',import.meta.url),'utf8'));
  const hash=bcrypt.hashSync('my-test-password',4);
  for(const i of [1,2]){
   db.prepare('INSERT INTO Users(id,username,email,password_hash,email_verified) VALUES(?,?,?,?,1)').run(i,'u'+i,'u'+i+'@test.example',hash);
-  db.prepare('INSERT INTO UserPresence(user_id) VALUES(?)').run(i);
   db.prepare('INSERT INTO UserProgress(user_id) VALUES(?)').run(i);
   db.prepare('INSERT INTO Comments(id,question_id,user_id,content) VALUES(?,?,?,?)').run(i,'L1-1',i,'note');
   db.prepare('INSERT INTO Explanations(id,question_id,user_id,content) VALUES(?,?,?,?)').run(i,'L1-1',i,'note');
@@ -73,14 +73,13 @@ test('account deletion requires authentication, explicit confirmation and passwo
  assert.equal(db.prepare('SELECT count(*) n FROM PrivateBankGrants WHERE user_id=1').get().n,0);
  assert.equal(db.prepare('SELECT count(*) n FROM BankContributionChunks WHERE contribution_id=?').get('contrib-alpha').n,0);
  assert.equal(db.prepare("SELECT count(*) n FROM LearningEvents WHERE subject='private-alpha'").get().n,0);
- for(const table of ['UserProgress','UserPresence','Comments','Explanations','CommentLikes','ExplanationLikes','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests','AccountConsents','AccountDeleteRate']){
+ for(const table of ['UserProgress','Comments','Explanations','CommentLikes','ExplanationLikes','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests','AccountConsents','AccountDeleteRate']){
   assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=1').get().n,0,table);
  }
- for(const table of ['UserProgress','UserPresence','Comments','Explanations','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests'])assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=2').get().n,1,table);
+ for(const table of ['UserProgress','Comments','Explanations','SiteSyncState','LearningEvents','QuestionAttemptReceipts','PasswordResetRequests'])assert.equal(db.prepare('SELECT count(*) n FROM '+table+' WHERE user_id=2').get().n,1,table);
  assert.equal(db.prepare('SELECT count(*) n FROM CommentLikes WHERE comment_id=1').get().n,0);
  assert.equal(db.prepare('SELECT count(*) n FROM ExplanationLikes WHERE explanation_id=1').get().n,0);
  assert.equal(db.prepare('SELECT total_attempts FROM QuestionStats WHERE question_id=?').get('L1-1').total_attempts,2);
- assert.throws(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
  assert.throws(()=>db.prepare('INSERT INTO UserProgress(user_id) VALUES(1)').run());
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,401);
 });
@@ -92,8 +91,6 @@ test('old accounts, withdrawal and re-consent are enforced; rights remain access
  assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'cloud',shareStats:true})).data.accepted,true);
  assert.equal((await call('privacy/withdraw',{scope:'transfer',confirm:true})).data.state,'withdrawn');
  assert.equal((await call('privacy')).data.withdrawal.scope,'transfer');
- assert.equal(db.prepare('SELECT count(*) n FROM UserPresence WHERE user_id=1').get().n,0);
- assert.throws(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
  assert.throws(()=>db.prepare('UPDATE UserProgress SET history=? WHERE user_id=1').run('[]'));
  assert.throws(()=>db.prepare('INSERT INTO LearningEvents(user_id,subject,event_id,payload) VALUES(?,?,?,?)').run(1,'innovation','blocked','{}'));
  assert.equal(db.prepare('SELECT count(*) n FROM UserProgress WHERE user_id=1').get().n,1);
@@ -105,7 +102,6 @@ test('old accounts, withdrawal and re-consent are enforced; rights remain access
  assert.equal((await call('privacy',{policyVersion:'old',consent:true,transferConsent:true})).status,400);
  assert.equal((await call('privacy',{policyVersion:POLICY_VERSION,consent:true,transferConsent:true,mode:'cloud',shareStats:true})).data.accepted,true);
  assert.ok((await call('privacy')).data.withdrawal.resumed_at);
- assert.doesNotThrow(()=>db.prepare('INSERT INTO UserPresence(user_id) VALUES(1)').run());
  assert.equal((await call('privacy/withdraw',{scope:'all',confirm:true})).data.state,'withdrawn');
  assert.equal((await call('delete',{confirm:true,password:'my-test-password'})).status,200);
  assert.equal(db.prepare('SELECT count(*) n FROM AccountPrivacyWithdrawals WHERE user_id=1').get().n,0);

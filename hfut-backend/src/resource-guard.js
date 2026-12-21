@@ -228,7 +228,9 @@ export function resourceLevelsForState(state) {
 
 export function resourceGuardDecision(path, method, state) {
   const level = Number(state?.level) || 0;
+  const metrics = state?.metrics || {};
   const resourceLevels = metrics.resourceLevels || null;
+  const hasLegacyCounters = ['workersRequests', 'd1RowsRead', 'd1RowsWritten'].every(key => Number.isFinite(Number(metrics[key])));
   const levels = resourceLevelsForState(state);
   const workersLevel = levels.workersRequests;
   const readsLevel = levels.d1RowsRead;

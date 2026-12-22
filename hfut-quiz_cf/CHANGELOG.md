@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.27.5 (2026-12-22)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(startup): 防止核心程序启动无限等待 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/364
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.4...v6.27.5
+
 ## 6.27.4 (2026-12-22)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

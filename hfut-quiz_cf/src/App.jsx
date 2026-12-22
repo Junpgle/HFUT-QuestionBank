@@ -90,6 +90,7 @@ import {
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
 import {readActiveSubject, saveActiveSubject, clearActiveSubject} from './utils/activeSubjectRecovery.js';
+import {createStorageWriteQueue} from './utils/storageWriteQueue.js';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
 import {enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
@@ -827,8 +828,7 @@ function App({active=true}) {
         const source=activeTrialSubject?(trialProgress?.history||[]):history;
         return subjectAttemptHistory(source,currentSubjectQids,activeSharedPairs);
     }, [history, currentSubjectQids, activeTrialSubject, trialProgress,activeSharedPairs]);
-    const historicalWrongIds = useMemo(() => {
-        if (currentMode !== 'dashboard') return EMPTY_SET;
+    const computeHistoricalWrongIds = useCallback(() => {
         const ids = new Set([...effectiveWrongIds].filter(id => currentSubjectQids.has(id)));
         for (const attempt of currentHistory) {
             if (attempt.action === 'answer' && (attempt.objectiveCorrect ?? attempt.isCorrect) === false) {
@@ -836,7 +836,11 @@ function App({active=true}) {
             }
         }
         return ids;
-    }, [currentMode, currentHistory, currentSubjectQids, effectiveWrongIds]);
+    }, [currentHistory, currentSubjectQids, effectiveWrongIds]);
+    const historicalWrongIds = useMemo(
+        () => (currentMode === 'dashboard' ? computeHistoricalWrongIds() : EMPTY_SET),
+        [currentMode, computeHistoricalWrongIds]
+    );
     const filterProgressBySubject = (items = [], subjectId = 'all') => {
         if (subjectId === 'all') return items;
         return items.filter(item => getQuestionSubjectId(item) === subjectId);
@@ -2060,50 +2064,22 @@ function App({active=true}) {
         }
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,answerResults,syncStatus]);
     // 保存本地数据 (Hooks)：合并防抖并串行写入 IndexedDB，降低 iOS 并发序列化内存峰值；页面隐藏/卸载时立即刷盘
-    const pendingStorageWritesRef = useRef(new Map());
-    const storageFlushTimerRef = useRef(null);
-    const storageWriteChainRef = useRef(Promise.resolve());
+    const storageWriteQueueRef = useRef(null);
+    const getStorageWriteQueue = useCallback(() => {
+        if (!storageWriteQueueRef.current) {
+            storageWriteQueueRef.current = createStorageWriteQueue({ write: safeSet, delayMs: 1200 });
+        }
+        return storageWriteQueueRef.current;
+    }, []);
     const flushPendingStorageWrites = useCallback((immediate = false) => {
-        if (storageFlushTimerRef.current !== null) {
-            clearTimeout(storageFlushTimerRef.current);
-            storageFlushTimerRef.current = null;
-        }
-        const pending = pendingStorageWritesRef.current;
-        if (!pending.size) return;
-        const entries = Array.from(pending.entries());
-        pending.clear();
-        if (immediate) {
-            for (const [key, writer] of entries) {
-                safeSet(key, writer());
-            }
-            return;
-        }
-        for (const [key, writer] of entries) {
-            storageWriteChainRef.current = storageWriteChainRef.current
-                .catch(() => {})
-                .then(() => {
-                    if (pendingStorageWritesRef.current.has(key)) return;
-                    return safeSet(key, writer());
-                });
-        }
-    }, []);
+        getStorageWriteQueue().flush(immediate);
+    }, [getStorageWriteQueue]);
     const cancelPendingStorageWrites = useCallback((keys) => {
-        const pending = pendingStorageWritesRef.current;
-        if (!keys) {
-            pending.clear();
-        } else {
-            for (const key of keys) pending.delete(key);
-        }
-        if (!pending.size && storageFlushTimerRef.current !== null) {
-            clearTimeout(storageFlushTimerRef.current);
-            storageFlushTimerRef.current = null;
-        }
-    }, []);
+        getStorageWriteQueue().cancel(keys);
+    }, [getStorageWriteQueue]);
     const scheduleStorageWrite = useCallback((key, writer) => {
-        pendingStorageWritesRef.current.set(key, writer);
-        if (storageFlushTimerRef.current !== null) return;
-        storageFlushTimerRef.current = setTimeout(() => flushPendingStorageWrites(false), 1200);
-    }, [flushPendingStorageWrites]);
+        getStorageWriteQueue().schedule(key, writer);
+    }, [getStorageWriteQueue]);
     useEffect(() => {
         const onVisibility = () => {
             if (document.hidden) flushPendingStorageWrites(true);
@@ -3445,7 +3421,9 @@ function App({active=true}) {
         // 两种错题范围沿用相同的抽题逻辑，保留原始筛选值供续练使用。
         const isHistory = quizConfig.filter === 'historicalWrong';
         const filter = isHistory ? 'wrong' : quizConfig.filter;
-        const practiceWrongIds = isHistory ? historicalWrongIds : effectiveWrongIds;
+        const practiceWrongIds = isHistory
+            ? (currentMode === 'dashboard' ? historicalWrongIds : computeHistoricalWrongIds())
+            : effectiveWrongIds;
         if(activePrivateBankProvider){
             try{
                 const selected=await activePrivateBankProvider.selectQuiz({config:{...quizConfig,filter,type:selectedTypes,mode},brushedIds:[...done.brushedIds],memorizedIds:[...done.memorizedIds],wrongIds:[...practiceWrongIds],favoriteIds:[...effectiveFavoriteIds],masteredIds:[...effectiveMasteredIds]});
@@ -5369,6 +5347,11 @@ function App({active=true}) {
         {value:'favorite',label:'收藏'},
     ].map((option,index)=>({...option,className:index<4?'max-md:basis-1/4 !px-1':'!px-1'}));
     const mobileQuizFilterLabel = quizFilterOptions.find(option=>option.value===quizConfig.filter)?.label ?? '随机';
+    const resumeDisabled = Boolean(
+        lastSession &&
+        bankStatus !== 'ready' &&
+        (activeTrialSubject || lastSession.subjectId?.startsWith('private-') || lastSession.subjectId === 'cql-hanzi' || !Array.isArray(lastSession.questions))
+    );
     const renderDashboard = () => (
         <div className="flex flex-1 flex-col">
             <PageNav
@@ -5512,14 +5495,15 @@ function App({active=true}) {
                     {/* 左侧主内容：先选学习方式，再调整练习设置 */}
                     <div className="flex flex-col gap-4 lg:col-span-8">
                         {lastSession && (
-                            <button type="button" onClick={resumeLastSession} data-dashboard-resume data-qbank-page-vt style={{ viewTransitionName: 'mode-card-resume' }}
-                                    className="md:hidden qb-press group relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
+                            <button type="button" onClick={resumeLastSession} disabled={resumeDisabled} data-dashboard-resume data-qbank-page-vt style={{ viewTransitionName: 'mode-card-resume' }}
+                                    className="md:hidden qb-press group relative flex w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 disabled:cursor-wait disabled:opacity-65 disabled:hover:translate-y-0 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
                                 <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
                                 <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
                                 <span className="relative z-10 min-w-0 flex-1">
                                     <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
-                                    <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                        剩余 {(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题</span>
+                                    <span className="block truncate text-[0.8125rem] text-indigo-100">{resumeDisabled
+                                        ? '正在加载题库…'
+                                        : `${lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} · 剩余 ${(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题`}</span>
                                 </span>
                                 <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
                             </button>
@@ -5812,14 +5796,15 @@ function App({active=true}) {
                                 </span>
                             </button>
                             {lastSession && (
-                                <button type="button" onClick={resumeLastSession} data-dashboard-resume
-                                        className="hidden md:flex md:col-span-2 qb-press group relative w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
+                                <button type="button" onClick={resumeLastSession} disabled={resumeDisabled} data-dashboard-resume
+                                        className="hidden md:flex md:col-span-2 qb-press group relative w-full items-center gap-3 overflow-hidden rounded-[1.5rem] border border-indigo-400/20 bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 px-4 py-3.5 text-left text-white shadow-lg shadow-indigo-200/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-300/60 disabled:cursor-wait disabled:opacity-65 disabled:hover:translate-y-0 dark:shadow-indigo-950/35 dark:hover:shadow-indigo-950/50">
                                     <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-12 h-32 w-32 rounded-full bg-white/10"/>
                                     <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner backdrop-blur-sm"><Bookmark size={20} aria-hidden="true"/></span>
                                     <span className="relative z-10 min-w-0 flex-1">
                                         <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
-                                        <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                            剩余 {(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题</span>
+                                        <span className="block truncate text-[0.8125rem] text-indigo-100">{resumeDisabled
+                                            ? '正在加载题库…'
+                                            : `${lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} · 剩余 ${(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题`}</span>
                                     </span>
                                     <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
                                 </button>

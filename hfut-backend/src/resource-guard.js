@@ -62,7 +62,8 @@ function defaultState(now = Date.now()) {
     metrics: null,
     lastCheckedAt: null,
     resetAt: nextUtcMidnight(now),
-    stale: false
+    stale: false,
+    ...(examOverrideActive ? { temporarySyncOverride: previousRaw.temporarySyncOverride } : {})
   };
 }
 
@@ -502,9 +503,19 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
   const projectedResourceLevels = Object.fromEntries(Object.keys(RESOURCE_LIMITS).map(key => [
     key, Math.min(MAX_PROJECTED_LEVEL, levelForRatio(projectedRatios[key]))
   ]));
+  const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
+  const overrideExpiresAt = Date.parse(previousRaw?.temporarySyncOverride?.expiresAt || '');
+  const examOverrideActive = previousRaw?.temporarySyncOverride?.enabled === true &&
+    Number.isFinite(overrideExpiresAt) && now < overrideExpiresAt;
+  // During the explicitly bounded exam window, ignore only predictive D1-write
+  // pressure. Actual quota thresholds remain enforced and all raw metrics/trend
+  // samples continue to be collected normally.
+  if (examOverrideActive) {
+    projectedRatios.d1RowsWritten = calculated.actualRatios.d1RowsWritten;
+    projectedResourceLevels.d1RowsWritten = calculated.actualResourceLevels.d1RowsWritten;
+  }
   const projectedRatio = Math.max(...Object.values(projectedRatios));
   const riskRatio = Math.max(calculated.actualRatio, projectedRatio);
-  const previousRaw = await env.RESOURCE_GUARD.get(STATE_KEY, 'json').catch(() => null);
   const previous = normalizeStoredState(previousRaw, now);
   const previousActualRatios = previous.day === day && previous.metrics
     ? (previous.metrics.actualRatios || (
@@ -544,7 +555,7 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
       riskRatio,
       trend: { ready: trend.trendReady, sampleCount: trend.sampleCount, rates: trend.trendRates },
       actualRatios: calculated.actualRatios,
-      projectedRatios: calculated.projectedRatios,
+      projectedRatios,
       actualResourceLevels,
       projectedResourceLevels,
       resourceLevels,

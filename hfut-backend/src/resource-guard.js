@@ -62,8 +62,7 @@ function defaultState(now = Date.now()) {
     metrics: null,
     lastCheckedAt: null,
     resetAt: nextUtcMidnight(now),
-    stale: false,
-    ...(examOverrideActive ? { temporarySyncOverride: previousRaw.temporarySyncOverride } : {})
+    stale: false
   };
 }
 
@@ -567,7 +566,8 @@ export async function refreshResourceGuard(env, { now = Date.now(), fetcher = fe
     },
     lastCheckedAt: new Date(now).toISOString(),
     resetAt: nextUtcMidnight(now),
-    stale: false
+    stale: false,
+    ...(examOverrideActive ? { temporarySyncOverride: previousRaw.temporarySyncOverride } : {})
   };
   const nextTrendSamples = [...(Array.isArray(previousTrend) ? previousTrend : []), trend.sample]
     .filter(sample => sample.day === day && now - sample.at <= 2 * 60 * 60_000)

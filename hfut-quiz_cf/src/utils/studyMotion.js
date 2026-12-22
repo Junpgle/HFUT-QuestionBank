@@ -33,7 +33,7 @@ export function useQuestionMotion(key,index){
     if(!target?.animate)return;
     const backwards=Number.isFinite(index)&&Number.isFinite(old.index)&&index<old.index;
     const animation=target.animate([
-      {translate:(backwards?'-8px':'8px')+' 0',opacity:.78},
+      {translate:(backwards?'-12px':'12px')+' 0',opacity:.78},
       {translate:'0px 0',opacity:1}
     ],{duration:130,easing:'cubic-bezier(.22,1,.36,1)'});
     animation.id='qbank-question-switch';

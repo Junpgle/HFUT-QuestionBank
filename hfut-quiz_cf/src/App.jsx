@@ -13,7 +13,7 @@ import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} fr
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
 import {createQuizSessionClock} from './utils/quizSessionStats.js';
-import {lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
+import {lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
 import {loadSiteMetrics,readSiteMetricsCache} from './utils/siteMetrics';
@@ -194,6 +194,8 @@ const privateBankTrialLoader = createModalLoader(() => import('./components/Priv
 const StudyCompletion = lazy(() => import('./components/StudyCompletion').then(m => ({default:m.StudyCompletion})));
 const UpdateNoticeModal = lazy(() => import('./components/UpdateNoticeModal').then(m => ({default:m.UpdateNoticeModal})));
 const Markdown = lazy(() => import('./components/Markdown').then(m => ({default:m.Markdown})));
+
+const EMPTY_SET = new Set();
 
 function App({active=true}) {
     const {pathname, state: locationState, key: locationKey} = useLocation();
@@ -423,9 +425,18 @@ function App({active=true}) {
             return [...previous.filter(item=>item.id!==subject.id),subject];
         });
     };
-    const progressBySubject = useMemo(() => indexSubjectProgress({
-        history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds
-    }, NON_MASTERY_QUESTION_IDS), [history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds]);
+    const [questions, setQuestions] = useState([]);
+    const [currentMode, setCurrentMode] = useState('dashboard');
+    const isInActiveCardStudy = ['quiz', 'memorize', 'mistakes', 'favorites'].includes(currentMode) && questions.length > 0;
+    const progressBySubjectRef = useRef(null);
+    const progressBySubject = useMemo(() => {
+        if (isInActiveCardStudy && progressBySubjectRef.current) return progressBySubjectRef.current;
+        const next = indexSubjectProgress({
+            history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds
+        }, NON_MASTERY_QUESTION_IDS);
+        progressBySubjectRef.current = next;
+        return next;
+    }, [isInActiveCardStudy, history, brushedIds, masteredIds, memorizedIds, favoriteIds, wrongIds]);
     const allSubjects = useMemo(() => {
         const baseList = [...SUBJECTS, ...privateSubjects, ...customSubjects];
         return baseList.map(s => {
@@ -609,13 +620,21 @@ function App({active=true}) {
         });
     }, [nonMasteryQuestionIds,activeTrialSubject]);
     // 学习数据
+    // 新增：根据当前选中学科加载的题库，实现对已掌握、已背诵、已刷过题目以及历史记录的 100% 精准学科隔离
+    const currentSubjectQids = useMemo(() => {
+        if(activePrivateBankSummary)return new Set(activePrivateBankSummary.questionIds);
+        if (!allQuestionBank) return new Set();
+        const ids = Object.values(allQuestionBank).flat().map(q => q.id);
+        return new Set(ids);
+    }, [allQuestionBank,activePrivateBankSummary]);
     // 动态计算当前选中学科下的错题数量，实现错题卡片学科隔离
     const currentWrongCount = useMemo(() => {
-        if(activePrivateBankSummary)return activePrivateBankSummary.questionIds.filter(id=>effectiveWrongIds.has(id)).length;
-        if (!allQuestionBank) return 0;
-        const currentQs = Object.values(allQuestionBank).flat();
-        return currentQs.filter(q => effectiveWrongIds.has(q.id)).length;
-    }, [allQuestionBank,activePrivateBankSummary,effectiveWrongIds]);
+        let count = 0;
+        for (const id of effectiveWrongIds) {
+            if (currentSubjectQids.has(id)) count += 1;
+        }
+        return count;
+    }, [currentSubjectQids, effectiveWrongIds]);
     const [lastSessions, setLastSessions] = useState({});
     const loadedSessionSubjectsRef = useRef(new Set());
     const mutatedSessionSubjectsRef = useRef(new Set());
@@ -634,7 +653,7 @@ function App({active=true}) {
     },[activeTrialSubject,bankStatus,allQuestionBank,currentUser?.id,privatePracticeRevision]);
     const lastSession = activeTrialSubject?trialLastSession:currentSubject?.privateBank?privateLastSession:(selectedSubject ? (lastSessions[selectedSubject] || null) : null);
 
-    const setSubjectLastSession = (subjectId, session) => {
+    const setSubjectLastSession = (subjectId, session, { syncState = true } = {}) => {
         if (!subjectId) return;
         if(String(subjectId).startsWith('trial-')){
             if(activeTrialSubject?.id!==subjectId)return;
@@ -642,26 +661,28 @@ function App({active=true}) {
             const uid='trial:'+String(currentUser?.id??'guest')+':'+activeTrialSubject.snapshotKey;
             if(session)writePrivatePractice(uid,privateId,1,{...session,subjectId:privateId});
             else clearPrivatePractice(uid,privateId);
-            setPrivatePracticeRevision(v=>v+1);
+            if(syncState)setPrivatePracticeRevision(v=>v+1);
             return;
         }
         if (String(subjectId).startsWith('private-')) {
             const version=privateSubjects.find(s=>s.id===subjectId)?.version;
             if(session&&activePrivateBankSummary&&selectedSubject===subjectId)writePrivatePractice(currentUser?.id,subjectId,version,session);
             else if(!session)clearPrivatePractice(currentUser?.id,subjectId);
-            setPrivatePracticeRevision(v=>v+1);
+            if(syncState)setPrivatePracticeRevision(v=>v+1);
             return;
         }
         cancelSessionSaveRef.current?.();
         const normalized = session ? normalizeLastSession(session, subjectId) : null;
         loadedSessionSubjectsRef.current.add(subjectId);
         mutatedSessionSubjectsRef.current.add(subjectId);
-        setLastSessions(prev => {
-            const next = { ...prev };
-            if (normalized) next[subjectId] = normalized;
-            else delete next[subjectId];
-            return next;
-        });
+        if (syncState) {
+            setLastSessions(prev => {
+                const next = { ...prev };
+                if (normalized) next[subjectId] = normalized;
+                else delete next[subjectId];
+                return next;
+            });
+        }
         if (normalized) {
             saveSubjectLastSession(subjectId, normalized).catch(console.error);
         } else {
@@ -672,14 +693,6 @@ function App({active=true}) {
     const [hydrationError, setHydrationError] = useState(false);
     const [hydrationAttempt, setHydrationAttempt] = useState(0);
     const [hydrationProgress, setHydrationProgress] = useState({percent:0,detail:'正在连接本地数据库…'});
-
-    // 新增：根据当前选中学科加载的题库，实现对已掌握、已背诵、已刷过题目以及历史记录的 100% 精准学科隔离
-    const currentSubjectQids = useMemo(() => {
-        if(activePrivateBankSummary)return new Set(activePrivateBankSummary.questionIds);
-        if (!allQuestionBank) return new Set();
-        const ids = Object.values(allQuestionBank).flat().map(q => q.id);
-        return new Set(ids);
-    }, [allQuestionBank,activePrivateBankSummary]);
 
     const currentMasteredIds = useMemo(() => {
         const filtered = Array.from(effectiveMasteredIds).filter(id => currentSubjectQids.has(id) && !nonMasteryQuestionIds.has(id));
@@ -804,6 +817,7 @@ function App({active=true}) {
         return subjectAttemptHistory(source,currentSubjectQids,activeSharedPairs);
     }, [history, currentSubjectQids, activeTrialSubject, trialProgress,activeSharedPairs]);
     const historicalWrongIds = useMemo(() => {
+        if (currentMode !== 'dashboard') return EMPTY_SET;
         const ids = new Set([...effectiveWrongIds].filter(id => currentSubjectQids.has(id)));
         for (const attempt of currentHistory) {
             if (attempt.action === 'answer' && (attempt.objectiveCorrect ?? attempt.isCorrect) === false) {
@@ -811,7 +825,7 @@ function App({active=true}) {
             }
         }
         return ids;
-    }, [currentHistory, currentSubjectQids, effectiveWrongIds]);
+    }, [currentMode, currentHistory, currentSubjectQids, effectiveWrongIds]);
     const filterProgressBySubject = (items = [], subjectId = 'all') => {
         if (subjectId === 'all') return items;
         return items.filter(item => getQuestionSubjectId(item) === subjectId);
@@ -882,12 +896,10 @@ function App({active=true}) {
     const [mobileDraftQuizConfig, setMobileDraftQuizConfig] = useState(null);
     const [mobileDraftThreshold, setMobileDraftThreshold] = useState(2);
     const [mobileDraftCustomThreshold, setMobileDraftCustomThreshold] = useState('2');
-    const [questions, setQuestions] = useState([]);
     const [syncStatus, setSyncStatus] = useState(null);
     const [syncMsg, setSyncMsg] = useState("");
     const [showResetModal, setShowResetModal] = useState(false);
     const [studyCompletion,setStudyCompletion]=useState(null);
-    const [currentMode, setCurrentMode] = useState('dashboard');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [privateActiveQuestion,setPrivateActiveQuestion]=useState(null);
     const [privateQuestionError,setPrivateQuestionError]=useState('');
@@ -901,6 +913,37 @@ function App({active=true}) {
         return ()=>{active=false;};
     },[activePrivateBankProvider,isQuestionMode,privateActiveQuestionId,privateQuestionRetry]);
     const currentQuestion=isQuestionMode?(selectedSubject?.startsWith('private-')?(privateActiveQuestion?.id===privateActiveQuestionId?privateActiveQuestion:null):(questions[currentIndex]||null)):null;
+    const currentQuestionHistory = useMemo(() => {
+        if (activeTrialSubject || !isQuestionMode || !currentQuestion) return null;
+        const showQuestionMeta = Boolean(activePrivateBankProvider) || selectedSubject === SHARED_XIGAI_SOURCE_SUBJECT_ID;
+        const pair = showQuestionMeta
+            ? (activeSharedPairs.find(item => item.publicId === currentQuestion.id || item.privateId === currentQuestion.id) || null)
+            : null;
+        const oldIds = showQuestionMeta
+            ? (activePrivateBankSummary?.questionAliases || []).filter(a => a.toId === currentQuestion.id).map(a => a.fromId)
+            : [];
+        return buildQuestionHistorySummary({
+            question: currentQuestion,
+            brushedIds: effectiveBrushedIds,
+            memorizedIds: effectiveMemorizedIds,
+            masteredIds: effectiveMasteredIds,
+            history: currentHistory,
+            pair,
+            oldIds,
+        });
+    }, [
+        activeTrialSubject,
+        isQuestionMode,
+        currentQuestion,
+        activePrivateBankProvider,
+        selectedSubject,
+        activeSharedPairs,
+        activePrivateBankSummary,
+        effectiveBrushedIds,
+        effectiveMemorizedIds,
+        effectiveMasteredIds,
+        currentHistory,
+    ]);
     const [showExplanation, setShowExplanation] = useState(false);
     const [selectedIndices, setSelectedIndices] = useState([]);
     const [selectedByQuestion, setSelectedByQuestion] = useState({});
@@ -2005,31 +2048,75 @@ function App({active=true}) {
             console.warn('私有题库重复题进度合并失败',error);
         }
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,answerResults,syncStatus]);
-    // 保存本地数据 (Hooks)
+    // 保存本地数据 (Hooks)：合并防抖写入 IndexedDB，并在页面隐藏/卸载时立即刷盘
+    const pendingStorageWritesRef = useRef(new Map());
+    const storageFlushTimerRef = useRef(null);
+    const flushPendingStorageWrites = useCallback(() => {
+        if (storageFlushTimerRef.current !== null) {
+            clearTimeout(storageFlushTimerRef.current);
+            storageFlushTimerRef.current = null;
+        }
+        const pending = pendingStorageWritesRef.current;
+        if (!pending.size) return;
+        const entries = Array.from(pending.entries());
+        pending.clear();
+        for (const [key, writer] of entries) {
+            safeSet(key, writer());
+        }
+    }, []);
+    const cancelPendingStorageWrites = useCallback((keys) => {
+        const pending = pendingStorageWritesRef.current;
+        if (!keys) {
+            pending.clear();
+        } else {
+            for (const key of keys) pending.delete(key);
+        }
+        if (!pending.size && storageFlushTimerRef.current !== null) {
+            clearTimeout(storageFlushTimerRef.current);
+            storageFlushTimerRef.current = null;
+        }
+    }, []);
+    const scheduleStorageWrite = useCallback((key, writer) => {
+        pendingStorageWritesRef.current.set(key, writer);
+        if (storageFlushTimerRef.current !== null) return;
+        storageFlushTimerRef.current = setTimeout(flushPendingStorageWrites, 300);
+    }, [flushPendingStorageWrites]);
     useEffect(() => {
-        if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));
-    }, [brushedIds, hydrated]);
+        const onVisibility = () => {
+            if (document.hidden) flushPendingStorageWrites();
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', flushPendingStorageWrites);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('pagehide', flushPendingStorageWrites);
+            flushPendingStorageWrites();
+        };
+    }, [flushPendingStorageWrites]);
     useEffect(() => {
-        if (hydrated) safeSet('app_memorizedIds', Array.from(memorizedIds));
-    }, [memorizedIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_brushedIds', () => Array.from(brushedIds));
+    }, [brushedIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_masteredIds', Array.from(masteredIds));
-    }, [masteredIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_memorizedIds', () => Array.from(memorizedIds));
+    }, [memorizedIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_correctStreaks', correctStreaks);
-    }, [correctStreaks, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_masteredIds', () => Array.from(masteredIds));
+    }, [masteredIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_wrongIds', Array.from(wrongIds));
-    }, [wrongIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_correctStreaks', () => correctStreaks);
+    }, [correctStreaks, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_favoriteIds', Array.from(favoriteIds));
-    }, [favoriteIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_wrongIds', () => Array.from(wrongIds));
+    }, [wrongIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_history', history.map(sanitizePrivateHistoryEntry));
-    }, [history, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_favoriteIds', () => Array.from(favoriteIds));
+    }, [favoriteIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_custom_notes', customNotes);
-    }, [customNotes, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_history', () => history.map(sanitizePrivateHistoryEntry));
+    }, [history, hydrated, scheduleStorageWrite]);
+    useEffect(() => {
+        if (hydrated) scheduleStorageWrite('app_custom_notes', () => customNotes);
+    }, [customNotes, hydrated, scheduleStorageWrite]);
     useEffect(() => {
         if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-') || selectedSubject.startsWith('trial-')) return;
         if (loadedSessionSubjectsRef.current.has(selectedSubject)) return;
@@ -2073,7 +2160,7 @@ function App({active=true}) {
         const cancel = scheduleSessionSave(() => {
             const snapshot = buildSnapshot();
             lastSavedElapsedMs = snapshot.elapsedMs;
-            setSubjectLastSession(targetSubjectId, snapshot);
+            setSubjectLastSession(targetSubjectId, snapshot, { syncState: false });
         });
         cancelSessionSaveRef.current = cancel;
         const flushElapsedOnLeave = () => {
@@ -2081,7 +2168,7 @@ function App({active=true}) {
             const snapshot = buildSnapshot();
             if (lastSavedElapsedMs === snapshot.elapsedMs) return;
             lastSavedElapsedMs = snapshot.elapsedMs;
-            setSubjectLastSession(targetSubjectId, snapshot);
+            setSubjectLastSession(targetSubjectId, snapshot, { syncState: false });
         };
         const handleVisibilityFlush = () => {
             if (document.hidden) flushElapsedOnLeave();
@@ -3261,6 +3348,15 @@ function App({active=true}) {
         mutatedSessionSubjectsRef.current.clear();
         
         // 同时物理清理 IndexedDB (localforage) 与 localStorage 的进度缓存，确保重置彻底干净
+        cancelPendingStorageWrites([
+            'app_brushedIds',
+            'app_memorizedIds',
+            'app_masteredIds',
+            'app_correctStreaks',
+            'app_wrongIds',
+            'app_favoriteIds',
+            'app_history',
+        ]);
         localforage.removeItem('app_brushedIds').catch(console.warn);
         localforage.removeItem('app_memorizedIds').catch(console.warn);
         localforage.removeItem('app_masteredIds').catch(console.warn);
@@ -4660,6 +4756,14 @@ function App({active=true}) {
             setActiveModeCard(null);
         });
     };
+    const changeQuestionRef = useRef(changeQuestion);
+    const exitToDashboardRef = useRef(exitToDashboard);
+    useLayoutEffect(() => {
+        changeQuestionRef.current = changeQuestion;
+        exitToDashboardRef.current = exitToDashboard;
+    });
+    const stableChangeQuestion = useCallback((idx) => changeQuestionRef.current?.(idx), []);
+    const stableExitToDashboard = useCallback(() => exitToDashboardRef.current?.(), []);
     const isCardStudyMode = mode => ['quiz', 'memorize', 'mistakes', 'favorites'].includes(mode);
     const switchStudyMode = nextMode => {
         if(completionPendingRef.current || bankStatus!=='ready' || !nextMode)return;
@@ -5829,8 +5933,8 @@ function App({active=true}) {
                                 answerResults={answerResults}
                                 currentMode={currentMode}
                                 isQuiz={currentMode !== 'memorize'}
-                                onExit={exitToDashboard}
-                                onChangeQuestion={changeQuestion}
+                                onExit={stableExitToDashboard}
+                                onChangeQuestion={stableChangeQuestion}
                                 hideTopControls
                                 sessionKey={quizSessionKey}
                                 sessionClock={quizSessionClock}
@@ -5864,22 +5968,7 @@ function App({active=true}) {
         }
         const isQuiz = currentMode !== 'memorize';
         const showContent = !isQuiz || showExplanation;
-        const showQuestionMeta = !activeTrialSubject && (Boolean(activePrivateBankProvider) || selectedSubject === SHARED_XIGAI_SOURCE_SUBJECT_ID);
-        const questionPair = showQuestionMeta ? getSharedXigaiPair(currentQ.id) : null;
-        const questionOldIds = showQuestionMeta
-            ? (activePrivateBankSummary?.questionAliases || []).filter(a => a.toId === currentQ.id).map(a => a.fromId)
-            : [];
-        const questionHistory = activeTrialSubject
-            ? null
-            : buildQuestionHistorySummary({
-                question: currentQ,
-                brushedIds: effectiveBrushedIds,
-                memorizedIds: effectiveMemorizedIds,
-                masteredIds: effectiveMasteredIds,
-                history: currentHistory,
-                pair: questionPair,
-                oldIds: questionOldIds,
-            });
+        const questionHistory = currentQuestionHistory;
         return (
             <>
                 {cardNav}
@@ -5891,8 +5980,8 @@ function App({active=true}) {
                         answerResults={answerResults}
                         currentMode={currentMode}
                         isQuiz={isQuiz}
-                        onExit={exitToDashboard}
-                        onChangeQuestion={changeQuestion}
+                        onExit={stableExitToDashboard}
+                        onChangeQuestion={stableChangeQuestion}
                         hideTopControls
                         sessionKey={quizSessionKey}
                         sessionClock={quizSessionClock}
@@ -5954,7 +6043,7 @@ function App({active=true}) {
                                 </Suspense>
                             </div>
                             {showContent && (
-                                <div className="qbank-reveal"><div className="qbank-reveal-inner">
+                                <div className="qbank-answer-reveal">
                                 <Suspense fallback={null}>
                                     <QuizDiscussionPanel
                                         currentQ={currentQ}
@@ -5967,7 +6056,7 @@ function App({active=true}) {
                                         trialMode={!!activeTrialSubject}
                                     />
                                 </Suspense>
-                                </div></div>
+                                </div>
                             )}
                             {questionHistory && (
                                 <QuestionHistoryCard

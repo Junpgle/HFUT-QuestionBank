@@ -480,3 +480,57 @@ test('recent smoothed trend drops a completed one-time migration spike from proj
   assert.equal(third.metrics.d1RowsWritten, 57_781);
   clearResourceGuardCache();
 });
+
+
+test('bounded exam override is reapplied by each 15-minute monitor refresh until expiry', async () => {
+  clearResourceGuardCache();
+  const expiresAt = '2026-12-22T11:00:00.000Z'; // 19:00 Beijing
+  const initial = {
+    day: '2026-12-22',
+    level: 2,
+    mode: 'sync-paused',
+    label: '云同步暂停',
+    monitorReady: true,
+    metrics: {
+      actualRatio: 0.44869,
+      actualRatios: { workersRequests: 0.07342, d1RowsRead: 0.0388214, d1RowsWritten: 0.44869 }
+    },
+    temporarySyncOverride: { enabled: true, expiresAt, reason: 'exam-evening' }
+  };
+  const values = new Map([['qbank-resource-guard:v1', initial]]);
+  const env = {
+    QBANK_CF_ANALYTICS_TOKEN: 'test-token',
+    QBANK_CF_ACCOUNT_ID: 'test-account',
+    RESOURCE_GUARD: {
+      async get(key) { return values.has(key) ? values.get(key) : null; },
+      async put(key, value) { values.set(key, JSON.parse(value)); }
+    }
+  };
+  const fetcher = async () => ({
+    ok: true,
+    async json() {
+      return { data: { viewer: { accounts: [{
+        workersInvocationsAdaptive: [{ sum: { requests: 7_342 } }],
+        d1AnalyticsAdaptiveGroups: [{ sum: { rowsRead: 194_107, rowsWritten: 44_869 } }]
+      }] } } };
+    }
+  });
+
+  const duringWindow = await refreshResourceGuard(env, {
+    now: Date.parse('2026-12-22T09:15:00.000Z'),
+    fetcher
+  });
+  assert.equal(duringWindow.level, 0, 'forecast-only write pressure is suppressed before exam cutoff');
+  assert.equal(duringWindow.temporarySyncOverride.expiresAt, expiresAt);
+  assert.equal(resourceGuardDecision('/api/sync-all', 'POST', duringWindow), null);
+  assert.equal(duringWindow.metrics.d1RowsWritten, 44_869, 'real write usage remains intact');
+  assert.ok(duringWindow.metrics.trend.ready === false || Number.isFinite(duringWindow.metrics.trend.rates.d1RowsWritten));
+
+  const afterExpiry = await refreshResourceGuard(env, {
+    now: Date.parse('2026-12-22T11:15:00.000Z'),
+    fetcher
+  });
+  assert.equal(afterExpiry.temporarySyncOverride, undefined, 'expired override is not carried forward');
+  assert.equal(afterExpiry.level, 0, 'with only 44.9% actual usage, normal thresholds still permit sync');
+  clearResourceGuardCache();
+});

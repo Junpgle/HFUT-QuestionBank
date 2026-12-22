@@ -1,6 +1,7 @@
-import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
+import {Component,useCallback,useEffect,useState,useSyncExternalStore} from 'react';
 import {CircleArrowUp,Loader2} from 'lucide-react';
 import {forceAppReload} from '../utils/appUpdate.js';
+import {describeChunkFailure,isChunkLoadError} from '../utils/chunkRecovery.js';
 import {isRouteErrorResponse,useRouteError} from 'react-router-dom';
 import {LoadingProgress} from './LoadingProgress.jsx';
 import {getResourceLoadSnapshot,subscribeResourceLoad} from '../utils/resourceLoadProgress.js';
@@ -60,9 +61,21 @@ export function RouteError(){
     try{await forceAppReload();}
     catch{setRefreshError('升级失败，请检查网络，或使用独立恢复页面。');setRefreshing(false);}
   };
+  const [online,setOnline]=useState(()=>typeof navigator==='undefined'?true:navigator.onLine!==false);
+  useEffect(()=>{
+    const onOnline=()=>setOnline(true);
+    const onOffline=()=>setOnline(false);
+    window.addEventListener('online',onOnline);
+    window.addEventListener('offline',onOffline);
+    return ()=>{
+      window.removeEventListener('online',onOnline);
+      window.removeEventListener('offline',onOffline);
+    };
+  },[]);
   const missing=!error||isRouteErrorResponse(error)&&error.status===404;
   const message=typeof error?.message==='string'?error.message:'';
-  const chunkFailure=/dynamically imported module|loading chunk|importing a module script|module script failed|failed to fetch.*module|preload css/i.test(message);
+  const chunkFailure=isChunkLoadError(error);
+  const chunkInfo=chunkFailure?describeChunkFailure(error,{online}):null;
   const [recoveryHref]=useState(()=>{
     const recovery=new URL('./recovery.html',window.location.href);
     recovery.searchParams.set('__qbank_refresh',String(Date.now()));
@@ -73,7 +86,23 @@ export function RouteError(){
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6 text-center space-y-3 dark:bg-slate-950">
       <div className="text-3xl">🙈</div>
       <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">{missing?'页面不存在':chunkFailure?'应用资源加载失败':'页面运行异常'}</h1>
-      <p className="text-slate-500 dark:text-slate-400">{missing?'请检查链接，或返回主页。':chunkFailure?'可能是版本更新后的资源缓存冲突。':'请重新加载应用；若问题仍存在，可查看错误信息。'}</p>
+      <p className="max-w-md text-slate-500 dark:text-slate-400">{missing?'请检查链接，或返回主页。':chunkInfo?chunkInfo.summary:'请重新加载应用；若问题仍存在，可查看错误信息。'}</p>
+      {chunkInfo&&(
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 text-left text-sm space-y-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <p className="font-semibold text-slate-700 dark:text-slate-200">可能原因</p>
+            <ul className="mt-1 list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+              {chunkInfo.reasons.map(reason=><li key={reason}>{reason}</li>)}
+            </ul>
+          </div>
+          <div>
+            <p className="font-semibold text-slate-700 dark:text-slate-200">解决方法</p>
+            <ol className="mt-1 list-decimal pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+              {chunkInfo.steps.map(step=><li key={step}>{step}</li>)}
+            </ol>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold disabled:opacity-60">{refreshing?<Loader2 size={16} className="animate-spin" aria-hidden="true"/>:<CircleArrowUp size={16} aria-hidden="true"/>}{refreshing?'正在升级…':'强制升级'}</button>
         <a href="./#/" className="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-semibold dark:bg-slate-800 dark:text-slate-200">返回主页</a>
@@ -87,4 +116,17 @@ export function RouteError(){
       </details>}
     </div>
   );
+}
+
+export class OptionalChunkBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    console.warn(`可选模块加载失败（${this.props.label || '未知模块'}）`, error);
+  }
+  render() {
+    return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
+  }
 }

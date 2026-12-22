@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.27.4 (2026-12-22)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(pwa): 增强动态模块加载失败的自动恢复、局部降级与错误诊断提示 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/361
+* fix(pwa): 修复手动升级后重新打开回退到旧版本的问题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/363
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.3...v6.27.4
+
 ## 6.27.3 (2026-12-22)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

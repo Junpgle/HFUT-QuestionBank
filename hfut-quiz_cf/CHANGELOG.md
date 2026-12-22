@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.27.3 (2026-12-22)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(quiz): 修复返回首页或切换学科后继续学习入口消失的问题 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/358
+* fix(quiz): 修复本地进度写入竞态、跨模式历史错题抽题与继续学习加载态 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/360
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.2...v6.27.3
+
 ## 6.27.2 (2026-12-22)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

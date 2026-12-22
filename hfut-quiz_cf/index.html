@@ -18,16 +18,24 @@
       <div role="status" style="display:grid;place-content:center;min-height:85vh;padding:24px;text-align:center;color:#64748b;font:15px/1.8 system-ui,sans-serif">
         <strong style="color:#2563eb;font-size:24px">Qbank</strong>
         正在加载 Qbank 核心程序…
-        <p id="qbank-boot-slow" role="note" hidden style="margin:12px auto 0;max-width:20rem;padding:10px 14px;border:1px solid rgba(245,158,11,.35);border-radius:12px;background:rgba(254,243,199,.85);color:#92400e;font-size:12px;line-height:1.6">当前网络环境较差，建议切换移动或电信网络再试。</p>
+        <p id="qbank-boot-slow" role="note" hidden style="margin:12px auto 0;max-width:20rem;padding:10px 14px;border:1px solid rgba(245,158,11,.35);border-radius:12px;background:rgba(254,243,199,.85);color:#92400e;font-size:12px;line-height:1.6">核心程序尚未启动，可能是资源下载超时或程序异常。<br><a href="./recovery.html">打开独立恢复页面</a> · <a href="./safe.html">安全启动</a><br>本地学习记录不会被清除。</p>
       </div>
     </div>
     <!-- 导航栏挂在这里：#root 是滚动容器，背景模糊需要在它外面才能取到页面内容 -->
     <div id="app-nav-host"></div>
     <script>
-      window.setTimeout(function () {
-        var el = document.getElementById('qbank-boot-slow');
-        if (el) el.hidden = false;
-      }, 20000);
+      (function () {
+        function showFailure() {
+          var el = document.getElementById('qbank-boot-slow');
+          if (el) el.hidden = false;
+        }
+        window.addEventListener('error', function (event) {
+          if (event.target && event.target.tagName === 'SCRIPT') showFailure();
+          else if (event.error) showFailure();
+        }, true);
+        window.addEventListener('unhandledrejection', showFailure);
+        window.setTimeout(showFailure, 12000);
+      })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>

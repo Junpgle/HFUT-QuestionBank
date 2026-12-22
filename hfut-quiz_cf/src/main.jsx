@@ -11,6 +11,13 @@ import { RouteLoading, RouteError } from './components/RouteFallbacks';
 import { retryDynamicImport } from './utils/chunkRecovery.js';
 import { trackResourceLoad } from './utils/resourceLoadProgress.js';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
+import {
+  activateWaitingOrInstallingWorker,
+  clearPendingSwUpgrade,
+  hasPendingSwUpgrade,
+  markPendingSwUpgrade,
+  shouldReloadAfterPendingUpgrade,
+} from './utils/swActivation.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
 import {applyFontScalePercent, DEFAULT_FONT_SCALE_PERCENT, getFontScalePercent} from './utils/fontScale.js';
 import {AppLayout} from './components/layout/AppLayout.jsx';
@@ -29,6 +36,7 @@ const startupUrl = new URL(window.location.href);
 const safeMode = /\/safe(?:\.html)?\/?$/.test(startupUrl.pathname);
 const upgrading=startupUrl.searchParams.has(REFRESH_PARAM);
 if (upgrading) {
+  if (!safeMode) markPendingSwUpgrade(localStorage);
   startupUrl.searchParams.delete(REFRESH_PARAM);
   window.history.replaceState(window.history.state, '', startupUrl.href);
 }
@@ -43,11 +51,12 @@ try {
 } catch { /* 忽略清理旧版本缓存时的存储异常 */ }
 
 const preview = isPreview(import.meta.env.VITE_QBANK_PREVIEW, window.location.hostname);
+const pendingUpgrade = !preview && !safeMode && (upgrading || hasPendingSwUpgrade(localStorage));
 initializePwaInstall(!preview && !safeMode);
 // 首个路由代码到达后再安装离线资源，避免大文件预缓存与首页争抢带宽。
 async function registerOfflineCache() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  // 原生注册不绑定 controllerchange 刷新，其他标签页升级也不打断答题。
+  // 原生注册不绑定默认 controllerchange 刷新，其他标签页升级也不打断答题。
   const registration = await navigator.serviceWorker.register('./sw.js', {
     updateViaCache: 'none',
   }).catch(() => null);
@@ -55,24 +64,37 @@ async function registerOfflineCache() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') registration.update().catch(() => {});
   });
-  if (!upgrading) return;
 
-  // 仅授权本次手动刷新对应的 worker，不能在后续后台检查时沿用。
-  if (!registration.installing && !registration.waiting) {
-    await registration.update().catch(() => {});
+  const hadPendingUpgrade = !upgrading && hasPendingSwUpgrade(localStorage);
+  const bypassWaiting = !navigator.serviceWorker.controller && Boolean(registration.waiting);
+  const shouldActivateNow = upgrading || hadPendingUpgrade || bypassWaiting;
+  if (!shouldActivateNow) return;
+
+  if (hadPendingUpgrade && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener(
+      'controllerchange',
+      () => {
+        clearPendingSwUpgrade(localStorage);
+        if (shouldReloadAfterPendingUpgrade({ storage: sessionStorage })) {
+          window.location.reload();
+        }
+      },
+      { once: true },
+    );
   }
-  const candidate = registration.installing || registration.waiting;
-  if (!candidate) return;
-  const activate = () => {
-    if (candidate.state === 'installing') return;
-    candidate.removeEventListener('statechange', activate);
-    if (candidate.state === 'installed') candidate.postMessage({type:'SKIP_WAITING'});
-  };
-  candidate.addEventListener('statechange', activate);
-  activate();
+
+  // 仅授权本次手动刷新或未完成的升级任务激活新 worker，不能在后续后台检查时沿用。
+  await activateWaitingOrInstallingWorker(registration, {
+    onActivated: () => clearPendingSwUpgrade(localStorage),
+    onNoUpdate: () => clearPendingSwUpgrade(localStorage),
+  });
 }
 
 let registrationScheduled = false;
+if (pendingUpgrade) {
+  registrationScheduled = true;
+  registerOfflineCache();
+}
 function routePage(load) {
   return lazy(async () => {
     const page = await retryDynamicImport(load);

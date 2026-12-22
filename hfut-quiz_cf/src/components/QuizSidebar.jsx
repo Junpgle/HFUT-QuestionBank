@@ -158,7 +158,27 @@ const QuizSidebarButton=memo(function QuizSidebarButton({index,isCurrent,status}
   );
 });
 
-export const QuizSidebar=memo(function QuizSidebar({
+function useIsDesktopSidebar(){
+  const [isDesktop,setIsDesktop]=useState(()=>{
+    if(typeof window==='undefined'||typeof window.matchMedia!=='function')return true;
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
+  useEffect(()=>{
+    if(typeof window==='undefined'||typeof window.matchMedia!=='function')return undefined;
+    const media=window.matchMedia('(min-width: 768px)');
+    const sync=()=>setIsDesktop(media.matches);
+    sync();
+    if(media.addEventListener)media.addEventListener('change',sync);
+    else media.addListener?.(sync);
+    return ()=>{
+      if(media.removeEventListener)media.removeEventListener('change',sync);
+      else media.removeListener?.(sync);
+    };
+  },[]);
+  return isDesktop;
+}
+
+const QuizSidebarContent=memo(function QuizSidebarContent({
   questions,
   currentIndex,
   answerResults,
@@ -244,4 +264,10 @@ export const QuizSidebar=memo(function QuizSidebar({
       </div>
     </div>
   );
+});
+
+export const QuizSidebar=memo(function QuizSidebar(props){
+  const isDesktop=useIsDesktopSidebar();
+  if(!isDesktop)return null;
+  return <QuizSidebarContent {...props}/>;
 });

@@ -17,6 +17,10 @@ export const inferSessionSubjectId = (session) => {
   if (typeof session.subjectId === 'string' && session.subjectId.trim()) {
     return session.subjectId.trim();
   }
+  if (Array.isArray(session.questionIds)) {
+    const firstId = session.questionIds.find((id) => typeof id === 'string' && id.trim());
+    if (firstId) return getQuestionSubjectId(firstId);
+  }
   if (Array.isArray(session.questions)) {
     const firstWithId = session.questions.find((q) => q && q.id);
     if (firstWithId) return getQuestionSubjectId(firstWithId.id);
@@ -24,11 +28,26 @@ export const inferSessionSubjectId = (session) => {
   return null;
 };
 
+const extractSessionQuestionIds = (raw) => {
+  if (Array.isArray(raw?.questionIds) && raw.questionIds.length > 0) {
+    const ids = raw.questionIds.filter((id) => typeof id === 'string' && id.trim());
+    return ids.length === raw.questionIds.length ? ids : null;
+  }
+  if (Array.isArray(raw?.questions) && raw.questions.length > 0) {
+    const ids = raw.questions
+      .map((q) => (typeof q === 'string' ? q : q?.id))
+      .filter((id) => typeof id === 'string' && id.trim());
+    return ids.length === raw.questions.length ? ids : null;
+  }
+  return null;
+};
+
 export const normalizeLastSession = (raw, expectedSubjectId = null) => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!VALID_SESSION_MODES.includes(raw.mode)) return null;
-  if (!Array.isArray(raw.questions) || raw.questions.length === 0) return null;
-  if (!Number.isInteger(raw.currentIndex) || raw.currentIndex < 0 || raw.currentIndex >= raw.questions.length) {
+  const rawIds = extractSessionQuestionIds(raw);
+  if (!rawIds || rawIds.length === 0) return null;
+  if (!Number.isInteger(raw.currentIndex) || raw.currentIndex < 0 || raw.currentIndex >= rawIds.length) {
     return null;
   }
 
@@ -41,41 +60,91 @@ export const normalizeLastSession = (raw, expectedSubjectId = null) => {
   const subjectId = expectedSubjectId || inferred;
   if (!subjectId || String(subjectId).startsWith('private-')) return null;
 
-  let questions=raw.questions,currentIndex=raw.currentIndex;
-  const remap=values=>Object.fromEntries(Object.entries(values||{}).map(([id,value])=>[canonicalHanziId(id),value]));
-  if(subjectId==='cql-hanzi'){
-    const target=canonicalHanziId(questions[currentIndex]?.id),seen=new Set();
-    const before=questions.slice(0,currentIndex).filter(q=>!HANZI_RETIRED.has(q.id)).map(q=>canonicalHanziId(q.id));
-    questions=questions.map(q=>({...q,id:canonicalHanziId(q.id)})).filter(q=>!HANZI_RETIRED.has(q.id)&&!seen.has(q.id)&&seen.add(q.id));
-    if(!questions.length)return null;
-    const found=questions.findIndex(q=>q.id===target);currentIndex=found>=0?found:Math.min(new Set(before).size,questions.length-1);
+  let questionIds = rawIds;
+  let currentIndex = raw.currentIndex;
+  const remap = (values) => Object.fromEntries(Object.entries(values || {}).map(([id, value]) => [canonicalHanziId(id), value]));
+  if (subjectId === 'cql-hanzi') {
+    const target = canonicalHanziId(questionIds[currentIndex]);
+    const seen = new Set();
+    const before = questionIds
+      .slice(0, currentIndex)
+      .filter((id) => !HANZI_RETIRED.has(id))
+      .map((id) => canonicalHanziId(id));
+    questionIds = questionIds
+      .filter((id) => !HANZI_RETIRED.has(id))
+      .map((id) => canonicalHanziId(id))
+      .filter((id) => !seen.has(id) && seen.add(id));
+    if (!questionIds.length) return null;
+    const found = questionIds.indexOf(target);
+    currentIndex = found >= 0 ? found : Math.min(new Set(before).size, questionIds.length - 1);
   }
   return {
     subjectId,
     mode: raw.mode,
-    questions,
+    questionIds,
     currentIndex,
     quizConfig: raw.quizConfig && typeof raw.quizConfig === 'object' && !Array.isArray(raw.quizConfig) ? raw.quizConfig : null,
-    answerResults: raw.answerResults && typeof raw.answerResults === 'object' && !Array.isArray(raw.answerResults) ? (subjectId==='cql-hanzi'?remap(raw.answerResults):raw.answerResults) : {},
-    selectedByQuestion: raw.selectedByQuestion && typeof raw.selectedByQuestion === 'object' && !Array.isArray(raw.selectedByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.selectedByQuestion):raw.selectedByQuestion) : {},
-    fillInputsByQuestion: raw.fillInputsByQuestion && typeof raw.fillInputsByQuestion === 'object' && !Array.isArray(raw.fillInputsByQuestion) ? (subjectId==='cql-hanzi'?remap(raw.fillInputsByQuestion):raw.fillInputsByQuestion) : {},
+    answerResults: raw.answerResults && typeof raw.answerResults === 'object' && !Array.isArray(raw.answerResults) ? (subjectId === 'cql-hanzi' ? remap(raw.answerResults) : raw.answerResults) : {},
+    selectedByQuestion: raw.selectedByQuestion && typeof raw.selectedByQuestion === 'object' && !Array.isArray(raw.selectedByQuestion) ? (subjectId === 'cql-hanzi' ? remap(raw.selectedByQuestion) : raw.selectedByQuestion) : {},
+    fillInputsByQuestion: raw.fillInputsByQuestion && typeof raw.fillInputsByQuestion === 'object' && !Array.isArray(raw.fillInputsByQuestion) ? (subjectId === 'cql-hanzi' ? remap(raw.fillInputsByQuestion) : raw.fillInputsByQuestion) : {},
     elapsedMs: normalizeQuizElapsedMs(raw.elapsedMs),
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now(),
   };
 };
 
-export const shouldPersistSession = ({ mode, questions, currentIndex, answerResults }) => {
+export const resolveLastSessionQuestions = (session, questionBank) => {
+  if (!session || typeof session !== 'object') return null;
+  if (Array.isArray(session.questionIds) && session.questionIds.length > 0) {
+    const map = new Map();
+    for (const items of Object.values(questionBank || {})) {
+      if (!Array.isArray(items)) continue;
+      for (const item of items) {
+        if (item?.id) map.set(item.id, item);
+      }
+    }
+    const isHanzi = session.subjectId === 'cql-hanzi';
+    const questions = [];
+    let resolvedIndex = -1;
+    let keptBeforeTarget = 0;
+    for (let i = 0; i < session.questionIds.length; i += 1) {
+      const rawId = session.questionIds[i];
+      const lookupId = isHanzi ? canonicalHanziId(rawId) : rawId;
+      const question = map.get(lookupId);
+      if (!question) continue;
+      if (i === session.currentIndex) resolvedIndex = questions.length;
+      if (i < session.currentIndex) keptBeforeTarget += 1;
+      questions.push(question);
+    }
+    if (!questions.length) return null;
+    const currentIndex = resolvedIndex >= 0
+      ? resolvedIndex
+      : Math.max(0, Math.min(keptBeforeTarget, questions.length - 1));
+    return { questions, currentIndex };
+  }
+  if (Array.isArray(session.questions) && session.questions.length > 0) {
+    const currentIndex = Number.isInteger(session.currentIndex)
+      ? Math.max(0, Math.min(session.currentIndex, session.questions.length - 1))
+      : 0;
+    return { questions: session.questions, currentIndex };
+  }
+  return null;
+};
+
+export const shouldPersistSession = ({ mode, questions, questionIds, currentIndex, answerResults }) => {
   if (!VALID_SESSION_MODES.includes(mode)) return false;
-  if (!Array.isArray(questions) || questions.length === 0) return false;
-  if (!Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= questions.length) {
+  const ids = Array.isArray(questionIds) && questionIds.length > 0
+    ? questionIds
+    : (Array.isArray(questions) ? questions.map((q) => (typeof q === 'string' ? q : q?.id)) : null);
+  if (!Array.isArray(ids) || ids.length === 0) return false;
+  if (!Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= ids.length) {
     return false;
   }
 
-  const isLastQuestion = currentIndex === questions.length - 1;
+  const isLastQuestion = currentIndex === ids.length - 1;
   const results = answerResults && typeof answerResults === 'object' ? answerResults : {};
   const allAnswered =
     mode !== 'memorize' &&
-    questions.every((q) => q?.id && Object.prototype.hasOwnProperty.call(results, q.id));
+    ids.every((id) => Boolean(id) && Object.prototype.hasOwnProperty.call(results, id));
 
   return !(isLastQuestion && allAnswered);
 };

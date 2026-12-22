@@ -77,6 +77,8 @@ import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
+    pruneInactiveSubjectSessionRefs,
+    pruneInactiveSubjectSessions,
     resolveLastSessionQuestions,
     shouldPersistSession,
     LAST_SESSION_KEY_PREFIX,
@@ -582,16 +584,12 @@ function App({active=true}) {
         setAllQuestionBank({});setPrivateBankSummary(null);setPrivateBankProvider(null);setPrivateBankAccessMode(null);
         setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);setTopicCramRequest(null);
         setQuestionThread({});
-        setLastSessions(prev=>{
-            const keys=Object.keys(prev);
-            if(!keys.length)return prev;
-            if(!selectedSubject)return {};
-            if(keys.length===1&&keys[0]===selectedSubject)return prev;
-            return Object.prototype.hasOwnProperty.call(prev,selectedSubject)?{[selectedSubject]:prev[selectedSubject]}:{};
-        });
-        for(const key of Array.from(loadedSessionSubjectsRef.current)){
-            if(key!==selectedSubject)loadedSessionSubjectsRef.current.delete(key);
-        }
+        setLastSessions(prev => pruneInactiveSubjectSessions(prev, selectedSubject));
+        pruneInactiveSubjectSessionRefs(
+            loadedSessionSubjectsRef.current,
+            mutatedSessionSubjectsRef.current,
+            selectedSubject
+        );
         if(['quiz','memorize','mistakes','favorites'].includes(currentMode)){setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setSelectedIndices([]);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);}
         const previous=privateBankWorkerRef.current;privateBankWorkerRef.current=null;previous?.dispose();
         return ()=>{const worker=privateBankWorkerRef.current;if(worker){worker.dispose();privateBankWorkerRef.current=null;}};

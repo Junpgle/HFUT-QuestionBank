@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   inferSessionSubjectId,
   normalizeLastSession,
+  pruneInactiveSubjectSessionRefs,
+  pruneInactiveSubjectSessions,
   resolveLastSessionQuestions,
   shouldPersistSession,
 } from './lastSession.js';
@@ -119,4 +121,38 @@ test('shouldPersistSession supports questionIds and full questions arrays', () =
     currentIndex: 0,
     answerResults: { Q1: 'correct' },
   }), true);
+});
+
+test('pruneInactiveSubjectSessions and pruneInactiveSubjectSessionRefs clear inactive state when returning home', () => {
+  const sessions = { innovation: { subjectId: 'innovation', mode: 'quiz', questionIds: ['INNO-1'], currentIndex: 0 } };
+  const loaded = new Set(['innovation']);
+  const mutated = new Set(['innovation']);
+
+  assert.deepEqual(pruneInactiveSubjectSessions(sessions, null), {});
+  pruneInactiveSubjectSessionRefs(loaded, mutated, null);
+
+  assert.equal(loaded.has('innovation'), false);
+  assert.equal(mutated.has('innovation'), false);
+  assert.equal(loaded.size, 0);
+  assert.equal(mutated.size, 0);
+
+  const empty = {};
+  assert.equal(pruneInactiveSubjectSessions(empty, null), empty);
+});
+
+test('pruneInactiveSubjectSessions and pruneInactiveSubjectSessionRefs keep only active subject when switching', () => {
+  const innovationSession = { subjectId: 'innovation', mode: 'quiz', questionIds: ['INNO-1'], currentIndex: 0 };
+  const maogaiSession = { subjectId: 'maogai', mode: 'memorize', questionIds: ['MG-1'], currentIndex: 0 };
+  const sessions = { innovation: innovationSession, maogai: maogaiSession };
+  const loaded = new Set(['innovation', 'maogai']);
+  const mutated = new Set(['innovation', 'maogai']);
+
+  const pruned = pruneInactiveSubjectSessions(sessions, 'maogai');
+  assert.deepEqual(pruned, { maogai: maogaiSession });
+  assert.equal(pruneInactiveSubjectSessions(pruned, 'maogai'), pruned);
+  assert.deepEqual(pruneInactiveSubjectSessions(sessions, 'xigai'), {});
+
+  pruneInactiveSubjectSessionRefs(loaded, mutated, 'maogai');
+  assert.deepEqual(Array.from(loaded), ['maogai']);
+  assert.deepEqual(Array.from(mutated), ['maogai']);
 });

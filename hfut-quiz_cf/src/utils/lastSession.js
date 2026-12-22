@@ -149,6 +149,30 @@ export const shouldPersistSession = ({ mode, questions, questionIds, currentInde
   return !(isLastQuestion && allAnswered);
 };
 
+export const pruneInactiveSubjectSessions = (sessions, activeSubjectId = null) => {
+  if (!sessions || typeof sessions !== 'object') return {};
+  const keys = Object.keys(sessions);
+  if (!keys.length) return sessions;
+  if (!activeSubjectId) return {};
+  if (keys.length === 1 && keys[0] === activeSubjectId) return sessions;
+  return Object.prototype.hasOwnProperty.call(sessions, activeSubjectId)
+    ? { [activeSubjectId]: sessions[activeSubjectId] }
+    : {};
+};
+
+export const pruneInactiveSubjectSessionRefs = (loadedSubjects, mutatedSubjects, activeSubjectId = null) => {
+  if (loadedSubjects instanceof Set) {
+    for (const key of Array.from(loadedSubjects)) {
+      if (key !== activeSubjectId) loadedSubjects.delete(key);
+    }
+  }
+  if (mutatedSubjects instanceof Set) {
+    for (const key of Array.from(mutatedSubjects)) {
+      if (key !== activeSubjectId) mutatedSubjects.delete(key);
+    }
+  }
+};
+
 let globalClearChain = Promise.resolve();
 const subjectChains = new Map();
 

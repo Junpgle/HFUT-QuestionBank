@@ -182,4 +182,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 }
 
-startApp();
+startApp().catch(error => {
+  console.error('Qbank 启动失败', error);
+  const notice = document.getElementById('qbank-boot-slow');
+  if (notice) notice.hidden = false;
+});

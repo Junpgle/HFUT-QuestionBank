@@ -8,6 +8,7 @@ import { isPreview, resolveApiBase } from './config/apiEnvironment.js';
 import './index.css';
 import {installPointerGuard} from './utils/pointerGuard.js';
 import { RouteLoading, RouteError } from './components/RouteFallbacks';
+import { retryDynamicImport } from './utils/chunkRecovery.js';
 import { trackResourceLoad } from './utils/resourceLoadProgress.js';
 import {REFRESH_PARAM} from './utils/appUpdate.js';
 import {applyTheme, getThemeMode, THEME_MODES} from './utils/theme.js';
@@ -74,7 +75,7 @@ async function registerOfflineCache() {
 let registrationScheduled = false;
 function routePage(load) {
   return lazy(async () => {
-    const page = await load();
+    const page = await retryDynamicImport(load);
     if (!preview && !safeMode && !registrationScheduled) {
       registrationScheduled = true;
       window.setTimeout(registerOfflineCache, 1000);

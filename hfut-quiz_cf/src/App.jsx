@@ -26,7 +26,7 @@ import {
     Bookmark, Eye, TrendingUp, ThumbsUp, X, Star, RefreshCw, Trophy, Loader2
 } from 'lucide-react';
 import {validateContent} from './contentFilter.js';
-import {RouteLoading} from './components/RouteFallbacks';
+import {OptionalChunkBoundary, RouteLoading} from './components/RouteFallbacks';
 import {LoadingProgress} from './components/LoadingProgress.jsx';
 import {trackResourceLoad} from './utils/resourceLoadProgress.js';
 import {useQuestionScrollReset,useSharedModalTransition} from './utils/studyMotion';
@@ -89,6 +89,7 @@ import {
     clearAllLastSessions
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
+import {retryDynamicImport} from './utils/chunkRecovery.js';
 import {readActiveSubject, saveActiveSubject, clearActiveSubject} from './utils/activeSubjectRecovery.js';
 import {createStorageWriteQueue} from './utils/storageWriteQueue.js';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
@@ -181,24 +182,26 @@ const toggleQuizQuestionType = (value, currentValue) => {
     return current.includes(value)?current.filter(type=>type!==value):[...current,value];
 };
 
-const SmartLearning = lazy(trackResourceLoad('smart-learning', () => import('./components/SmartLearning.jsx')));
-const QuestionBankBrowse = lazy(trackResourceLoad('bank-browse', () => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse}))));
-const PrivateQuestionBankBrowse = lazy(trackResourceLoad('private-bank-browse', () => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse}))));
-const BankSquare = lazy(trackResourceLoad('bank-square', () => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare}))));
+const lazyWithRetry = (loader, options) => lazy(() => retryDynamicImport(loader, options));
+
+const SmartLearning = lazyWithRetry(trackResourceLoad('smart-learning', () => import('./components/SmartLearning.jsx')));
+const QuestionBankBrowse = lazyWithRetry(trackResourceLoad('bank-browse', () => import('./components/QuestionBankBrowse.jsx').then(m => ({default:m.QuestionBankBrowse}))));
+const PrivateQuestionBankBrowse = lazyWithRetry(trackResourceLoad('private-bank-browse', () => import('./components/PrivateQuestionBankBrowse.jsx').then(m => ({default:m.PrivateQuestionBankBrowse}))));
+const BankSquare = lazyWithRetry(trackResourceLoad('bank-square', () => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare}))));
 const dashboardSearchPanelLoader = createModalLoader(() => import('./components/DashboardSearchPanel').then(m => ({default:m.DashboardSearchPanel})));
 const resetConfirmModalLoader = createModalLoader(() => import('./components/ResetConfirmModal').then(m => ({default:m.ResetConfirmModal})));
-const QuizSidebar = lazy(() => import('./components/QuizSidebar').then(m => ({default:m.QuizSidebar})));
-const QuizQuestionPanel = lazy(trackResourceLoad('quiz-panel', () => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel}))));
-const QuestionCompare = lazy(() => import('./components/QuestionCompare').then(m => ({default:m.QuestionCompare})));
-const QuizNavControls = lazy(() => import('./components/QuizNavControls').then(m => ({default:m.QuizNavControls})));
-const QuizDiscussionPanel = lazy(() => import('./components/QuizDiscussionPanel').then(m => ({default:m.QuizDiscussionPanel})));
+const QuizSidebar = lazyWithRetry(() => import('./components/QuizSidebar').then(m => ({default:m.QuizSidebar})));
+const QuizQuestionPanel = lazyWithRetry(trackResourceLoad('quiz-panel', () => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel}))));
+const QuestionCompare = lazyWithRetry(() => import('./components/QuestionCompare').then(m => ({default:m.QuestionCompare})), {autoReload:false});
+const QuizNavControls = lazyWithRetry(() => import('./components/QuizNavControls').then(m => ({default:m.QuizNavControls})));
+const QuizDiscussionPanel = lazyWithRetry(() => import('./components/QuizDiscussionPanel').then(m => ({default:m.QuizDiscussionPanel})), {autoReload:false});
 const loginScreenLoader = createModalLoader(trackResourceLoad('login', () => import('./components/LoginScreen').then(m => ({default:m.LoginScreen}))));
 const questionDetailModalLoader = createModalLoader(() => import('./components/QuestionDetailModal').then(m => ({default:m.QuestionDetailModal})));
-const RankingPage = lazy(trackResourceLoad('ranking', () => import('./components/RankingPage').then(m => ({default:m.RankingPage}))));
+const RankingPage = lazyWithRetry(trackResourceLoad('ranking', () => import('./components/RankingPage').then(m => ({default:m.RankingPage}))));
 const privateBankTrialLoader = createModalLoader(() => import('./components/PrivateBankTrial.jsx').then(m => ({default:m.PrivateBankTrial})));
-const StudyCompletion = lazy(() => import('./components/StudyCompletion').then(m => ({default:m.StudyCompletion})));
-const UpdateNoticeModal = lazy(() => import('./components/UpdateNoticeModal').then(m => ({default:m.UpdateNoticeModal})));
-const Markdown = lazy(() => import('./components/Markdown').then(m => ({default:m.Markdown})));
+const StudyCompletion = lazyWithRetry(() => import('./components/StudyCompletion').then(m => ({default:m.StudyCompletion})));
+const UpdateNoticeModal = lazyWithRetry(() => import('./components/UpdateNoticeModal').then(m => ({default:m.UpdateNoticeModal})), {autoReload:false});
+const Markdown = lazyWithRetry(() => import('./components/Markdown').then(m => ({default:m.Markdown})));
 
 const EMPTY_SET = new Set();
 
@@ -6107,7 +6110,7 @@ function App({active=true}) {
                                             return n;
                                         })}
                                         onFillSubmit={submitFillAnswer}
-                                        headerAction={<Suspense fallback={null}><QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={currentChapterOptions} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} /></Suspense>}
+                                        headerAction={<OptionalChunkBoundary label="题目对比模块"><Suspense fallback={null}><QuestionCompare disabled={isQuiz&&!isAnswered} key={currentQ.id} current={currentQ} bank={allQuestionBank} privateBankProvider={activePrivateBankProvider} chapterOptions={currentChapterOptions} brushedIds={effectiveBrushedIds} favoriteIds={effectiveFavoriteIds} onTrialUnlock={activeTrialSubject?openTrialUnlock:undefined} selectedIndices={isQuiz&&isAnswered?selectedIndices:[]} attemptHistory={currentHistory} /></Suspense></OptionalChunkBoundary>}
                                     />
                                 </Suspense>
                                 <Suspense fallback={null}>
@@ -6133,6 +6136,7 @@ function App({active=true}) {
                             </div>
                             {showContent && (
                                 <div className="qbank-answer-reveal">
+                                <OptionalChunkBoundary label="讨论区组件">
                                 <Suspense fallback={null}>
                                     <QuizDiscussionPanel
                                         currentQ={currentQ}
@@ -6145,6 +6149,7 @@ function App({active=true}) {
                                         trialMode={!!activeTrialSubject}
                                     />
                                 </Suspense>
+                                </OptionalChunkBoundary>
                                 </div>
                             )}
                             {questionHistory && (

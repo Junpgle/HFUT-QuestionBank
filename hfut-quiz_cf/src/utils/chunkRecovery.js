@@ -132,6 +132,7 @@ export function shouldAutoReloadForChunkError({
 export async function retryDynamicImport(loader, options = {}) {
   const {
     retries = 1,
+    timeoutMs = 20000,
     retryDelayMs = 400,
     autoReload = true,
     cooldownMs = DEFAULT_AUTO_RELOAD_COOLDOWN_MS,
@@ -147,7 +148,17 @@ export async function retryDynamicImport(loader, options = {}) {
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      return await loader();
+      let timer;
+      try {
+        return await Promise.race([
+          Promise.resolve().then(loader),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Loading chunk timed out')), timeoutMs);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
     } catch (error) {
       lastError = error;
       if (!isChunkLoadError(error)) {

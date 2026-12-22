@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.27.2 (2026-12-22)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 性能优化
+* perf(quiz): 优化刷题作答与切题的交互响应速度 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/355
+* perf(quiz): 降低长会话内存峰值并支持异常重载恢复课程 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/356
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.1...v6.27.2
+
 ## 6.27.1 (2026-12-22)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

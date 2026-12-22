@@ -13,8 +13,8 @@
     --qbank-nav-height: calc(var(--qbank-nav-control) + var(--qbank-nav-inset) + var(--qbank-nav-inset) + 2px);
     --qbank-nav-offset: calc(8px + var(--qbank-nav-height));
     --qbank-motion-press: 100ms;
-    --qbank-motion-feedback: 160ms;
-    --qbank-motion-content: 200ms;
+    --qbank-motion-feedback: 120ms;
+    --qbank-motion-content: 140ms;
     --qbank-motion-expand: 240ms;
     --qbank-motion-layout: 320ms;
     --qbank-motion-page: 350ms;
@@ -530,16 +530,29 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 }
 .qbank-question-grid > button { transition: background-color var(--qbank-motion-feedback) ease, color var(--qbank-motion-feedback) ease, border-color var(--qbank-motion-feedback) ease; }
 .qbank-question-grid:not([data-qbank-indicator-ready="true"]) > [aria-current="true"] { outline: 2px solid #3b82f6; }
-[data-quiz-option] { transition: background-color var(--qbank-motion-feedback) ease, color var(--qbank-motion-feedback) ease, border-color var(--qbank-motion-feedback) ease; }
+[data-quiz-option] { transition: background-color var(--qbank-motion-feedback) ease, color var(--qbank-motion-feedback) ease, border-color var(--qbank-motion-feedback) ease, scale var(--qbank-motion-press) ease-out; }
+@media (hover: hover) {
+  [data-quiz-option]:not(:disabled):active { scale: .99; }
+}
+@media (pointer: coarse) {
+  [data-quiz-option]:not(:disabled):active { scale: .99; }
+}
 [data-quiz-option][data-qbank-live-feedback="true"][data-qbank-option-result="wrong"] { animation: qbank-wrong var(--qbank-motion-content) ease-out; }
 .qbank-result-icon { animation: qbank-result var(--qbank-motion-feedback) var(--qbank-motion-ease); }
 [data-learning-status="complete"] > svg { animation: qbank-result var(--qbank-motion-feedback) var(--qbank-motion-ease); }
 @keyframes qbank-wrong { 0%,100% { translate: 0 0; } 25% { translate: -3px 0; } 60% { translate: 3px 0; } }
 @keyframes qbank-result { from { scale: .75; opacity: .65; } to { scale: 1; opacity: 1; } }
-.qbank-reveal { display: grid; grid-template-rows: 1fr; animation: qbank-reveal var(--qbank-motion-expand) var(--qbank-motion-ease); }
-.qbank-reveal-inner { min-height: 0; animation: qbank-reveal-clip var(--qbank-motion-expand) linear; }
-@keyframes qbank-reveal { from { grid-template-rows: 0fr; opacity: .6; } to { grid-template-rows: 1fr; opacity: 1; } }
-@keyframes qbank-reveal-clip { from,to { overflow: hidden; } }
+.qbank-answer-reveal { animation: qbank-answer-reveal var(--qbank-motion-content) var(--qbank-motion-ease) both; }
+@keyframes qbank-answer-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+[data-testid="quiz-sidebar-scroll"] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 288px auto 600px;
+}
+@supports not (content-visibility: auto) {
+  [data-testid="quiz-sidebar-scroll"] {
+    contain: layout style paint;
+  }
+}
 .qbank-modal-backdrop { animation: modal-backdrop-enter var(--qbank-motion-expand) ease; }
 .qbank-modal-panel { animation: modal-content-enter var(--qbank-motion-expand) var(--qbank-motion-ease); }
 .qbank-log-expand { transition: max-height var(--qbank-motion-expand) var(--qbank-motion-ease); }
@@ -561,7 +574,7 @@ html.dark .qbank-question-indicator { border-color: #60a5fa; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  :is([data-quiz-action], [data-question-status], .wide-hand-toggle):active { scale: 1; }
+  :is([data-quiz-action], [data-question-status], [data-quiz-option], .wide-hand-toggle):active { scale: 1; }
 }
 
 /* 第二阶段：局部手势、完成结算及真实列表重排。 */

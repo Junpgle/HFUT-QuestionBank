@@ -159,7 +159,24 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   async function commit(e,attempt=null){
     if(lock.current||!data)return false;
     lock.current=true;setBusy(true);setError('');
-    try{const next=await appendLearning(user,subject,e,e.kind==='plan'?null:draftRef.current||draft);if(attempt&&onAttempt){try{await onAttempt(attempt);}catch(err){console.error('共享答题统计保存失败',err);if(alive.current)setError('记忆记录已保存，但共享答题统计保存失败，请检查本地存储。');}}if(alive.current){setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));setNow(Date.now());setTask(null);}if(user?.privacy?.cloudSync&&!subject.startsWith('custom_'))scheduleLearningSync(user,subject).catch(()=>{});if(e.kind==='plan')formDirty.current=false;else {draftRef.current=null;setDraft(null);writeDraft(user,subject,null);}return true;}
+    try{
+      const next=await appendLearning(user,subject,e,e.kind==='plan'?null:draftRef.current||draft);
+      if(alive.current){
+        setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));
+        setNow(Date.now());
+        setTask(null);
+      }
+      if(e.kind==='plan')formDirty.current=false;
+      else {draftRef.current=null;setDraft(null);writeDraft(user,subject,null);}
+      if(attempt&&onAttempt){
+        Promise.resolve().then(()=>onAttempt(attempt)).catch(err=>{
+          console.error('共享答题统计保存失败',err);
+          if(alive.current)setError('记忆记录已保存，但共享答题统计保存失败，请检查本地存储。');
+        });
+      }
+      if(user?.privacy?.cloudSync&&!subject.startsWith('custom_'))scheduleLearningSync(user,subject).catch(()=>{});
+      return true;
+    }
     catch(err){if(alive.current){if(err.code==='STALE_CARD'){setData(await loadLearning(user,subject));draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);setError(err.message);}else setError('本地保存失败，学习进度未提交，请重试。');}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
@@ -1588,7 +1605,7 @@ function SmartLearningQuestion({
       </div>
 
       {show&&(
-        <div className="qbank-reveal"><div className="qbank-reveal-inner">
+        <div className="qbank-answer-reveal">
         <div className="bg-white rounded-card p-5 md:p-8 shadow-card border border-slate-200/90 space-y-4 dark:bg-slate-900 dark:border-slate-800">
           {!intro&&!relearning&&result!==null&&result!=='self'&&(
             <div
@@ -1617,7 +1634,7 @@ function SmartLearningQuestion({
             </CollapsibleExplanation>
           </div>
         </div>
-        </div></div>
+        </div>
       )}
     </>
   );

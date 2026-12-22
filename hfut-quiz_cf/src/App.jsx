@@ -13,7 +13,7 @@ import {getPrivateBankAnswerRevisionResets,migratePrivateBankProgressAliases} fr
 import {privacyRedirect} from './utils/privacyNavigation.js';
 import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
 import {createQuizSessionClock} from './utils/quizSessionStats.js';
-import {lazy, Suspense, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
+import {lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
 import {flushSync} from 'react-dom';
 import {api} from './api';
 import {loadSiteMetrics,readSiteMetricsCache} from './utils/siteMetrics';
@@ -77,6 +77,7 @@ import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
 import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
+    resolveLastSessionQuestions,
     shouldPersistSession,
     LAST_SESSION_KEY_PREFIX,
     loadSubjectLastSession,
@@ -86,6 +87,7 @@ import {
     clearAllLastSessions
 } from './utils/lastSession';
 import {forceAppReload, isNewerVersion} from './utils/appUpdate';
+import {readActiveSubject, saveActiveSubject, clearActiveSubject} from './utils/activeSubjectRecovery.js';
 import {parseFillAnswer, gradeFill} from './utils/fillAnswer';
 import {enrichCustomBank,enrichCustomQuestion} from './utils/deriveMemoryKeywords.js';
 import {parseCulturalRelicsJson, RELICS_SUBJECT_ID} from './utils/culturalRelics.js';
@@ -564,10 +566,21 @@ function App({active=true}) {
             ).forEach(key=>localStorage.removeItem(key));
         }catch{ /* ignore */ }
     },[]);
-    // 切换题库或账号时销毁上一份私有题库 Worker，避免旧数据跨会话残留。
+    // 切换题库或账号时销毁上一份私有题库 Worker 并释放非当前学科的内存缓存，避免长会话残留。
     useEffect(()=>{
         setAllQuestionBank({});setPrivateBankSummary(null);setPrivateBankProvider(null);setPrivateBankAccessMode(null);
         setSearchKeyword('');setSearchResults([]);setShowSearchResults(false);setViewingRankQuestion(null);setTopicCramRequest(null);
+        setQuestionThread({});
+        setLastSessions(prev=>{
+            const keys=Object.keys(prev);
+            if(!keys.length)return prev;
+            if(!selectedSubject)return {};
+            if(keys.length===1&&keys[0]===selectedSubject)return prev;
+            return Object.prototype.hasOwnProperty.call(prev,selectedSubject)?{[selectedSubject]:prev[selectedSubject]}:{};
+        });
+        for(const key of Array.from(loadedSessionSubjectsRef.current)){
+            if(key!==selectedSubject)loadedSessionSubjectsRef.current.delete(key);
+        }
         if(['quiz','memorize','mistakes','favorites'].includes(currentMode)){setCurrentMode('dashboard');setQuestions([]);setCurrentIndex(0);setSelectedIndices([]);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);}
         const previous=privateBankWorkerRef.current;privateBankWorkerRef.current=null;previous?.dispose();
         return ()=>{const worker=privateBankWorkerRef.current;if(worker){worker.dispose();privateBankWorkerRef.current=null;}};
@@ -2005,31 +2018,88 @@ function App({active=true}) {
             console.warn('私有题库重复题进度合并失败',error);
         }
     },[hydrated,journalReady,currentUser?.id,currentUser?.privacy?.cloudSync,activePrivateBankSummary,bankStatus,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,answerResults,syncStatus]);
-    // 保存本地数据 (Hooks)
+    // 保存本地数据 (Hooks)：合并防抖并串行写入 IndexedDB，降低 iOS 并发序列化内存峰值；页面隐藏/卸载时立即刷盘
+    const pendingStorageWritesRef = useRef(new Map());
+    const storageFlushTimerRef = useRef(null);
+    const storageWriteChainRef = useRef(Promise.resolve());
+    const flushPendingStorageWrites = useCallback((immediate = false) => {
+        if (storageFlushTimerRef.current !== null) {
+            clearTimeout(storageFlushTimerRef.current);
+            storageFlushTimerRef.current = null;
+        }
+        const pending = pendingStorageWritesRef.current;
+        if (!pending.size) return;
+        const entries = Array.from(pending.entries());
+        pending.clear();
+        if (immediate) {
+            for (const [key, writer] of entries) {
+                safeSet(key, writer());
+            }
+            return;
+        }
+        for (const [key, writer] of entries) {
+            storageWriteChainRef.current = storageWriteChainRef.current
+                .catch(() => {})
+                .then(() => {
+                    if (pendingStorageWritesRef.current.has(key)) return;
+                    return safeSet(key, writer());
+                });
+        }
+    }, []);
+    const cancelPendingStorageWrites = useCallback((keys) => {
+        const pending = pendingStorageWritesRef.current;
+        if (!keys) {
+            pending.clear();
+        } else {
+            for (const key of keys) pending.delete(key);
+        }
+        if (!pending.size && storageFlushTimerRef.current !== null) {
+            clearTimeout(storageFlushTimerRef.current);
+            storageFlushTimerRef.current = null;
+        }
+    }, []);
+    const scheduleStorageWrite = useCallback((key, writer) => {
+        pendingStorageWritesRef.current.set(key, writer);
+        if (storageFlushTimerRef.current !== null) return;
+        storageFlushTimerRef.current = setTimeout(() => flushPendingStorageWrites(false), 1200);
+    }, [flushPendingStorageWrites]);
     useEffect(() => {
-        if (hydrated) safeSet('app_brushedIds', Array.from(brushedIds));
-    }, [brushedIds, hydrated]);
+        const onVisibility = () => {
+            if (document.hidden) flushPendingStorageWrites(true);
+        };
+        const onPageHide = () => flushPendingStorageWrites(true);
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('pagehide', onPageHide);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('pagehide', onPageHide);
+            flushPendingStorageWrites(true);
+        };
+    }, [flushPendingStorageWrites]);
     useEffect(() => {
-        if (hydrated) safeSet('app_memorizedIds', Array.from(memorizedIds));
-    }, [memorizedIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_brushedIds', () => Array.from(brushedIds));
+    }, [brushedIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_masteredIds', Array.from(masteredIds));
-    }, [masteredIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_memorizedIds', () => Array.from(memorizedIds));
+    }, [memorizedIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_correctStreaks', correctStreaks);
-    }, [correctStreaks, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_masteredIds', () => Array.from(masteredIds));
+    }, [masteredIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_wrongIds', Array.from(wrongIds));
-    }, [wrongIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_correctStreaks', () => correctStreaks);
+    }, [correctStreaks, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_favoriteIds', Array.from(favoriteIds));
-    }, [favoriteIds, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_wrongIds', () => Array.from(wrongIds));
+    }, [wrongIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_history', history.map(sanitizePrivateHistoryEntry));
-    }, [history, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_favoriteIds', () => Array.from(favoriteIds));
+    }, [favoriteIds, hydrated, scheduleStorageWrite]);
     useEffect(() => {
-        if (hydrated) safeSet('app_custom_notes', customNotes);
-    }, [customNotes, hydrated]);
+        if (hydrated) scheduleStorageWrite('app_history', () => history.map(sanitizePrivateHistoryEntry));
+    }, [history, hydrated, scheduleStorageWrite]);
+    useEffect(() => {
+        if (hydrated) scheduleStorageWrite('app_custom_notes', () => customNotes);
+    }, [customNotes, hydrated, scheduleStorageWrite]);
     useEffect(() => {
         if (!hydrated || !selectedSubject || selectedSubject.startsWith('private-') || selectedSubject.startsWith('trial-')) return;
         if (loadedSessionSubjectsRef.current.has(selectedSubject)) return;
@@ -3261,6 +3331,15 @@ function App({active=true}) {
         mutatedSessionSubjectsRef.current.clear();
         
         // 同时物理清理 IndexedDB (localforage) 与 localStorage 的进度缓存，确保重置彻底干净
+        cancelPendingStorageWrites([
+            'app_brushedIds',
+            'app_memorizedIds',
+            'app_masteredIds',
+            'app_correctStreaks',
+            'app_wrongIds',
+            'app_favoriteIds',
+            'app_history',
+        ]);
         localforage.removeItem('app_brushedIds').catch(console.warn);
         localforage.removeItem('app_memorizedIds').catch(console.warn);
         localforage.removeItem('app_masteredIds').catch(console.warn);
@@ -3352,21 +3431,36 @@ function App({active=true}) {
     const resumeLastSession = () => {
         const session = lastSession;
         if (!session) return;
-        if((activeTrialSubject||session.subjectId==='cql-hanzi'||session.subjectId.startsWith('private-'))&&bankStatus!=='ready')return;
-        const live=new Map(Object.values(allQuestionBank||{}).flat().map(q=>[q.id,q]));
-        const resumed=session.subjectId==='cql-hanzi'?session.questions.map(q=>live.get(canonicalHanziId(q.id))||q):session.questions;
+        const isPrivateOrTrial = Boolean(activeTrialSubject || session.subjectId.startsWith('private-'));
+        if ((isPrivateOrTrial || session.subjectId === 'cql-hanzi' || !Array.isArray(session.questions)) && bankStatus !== 'ready') return;
+        let resumed = session.questions;
+        let restoredIndex = session.currentIndex;
         const restoredAnswers = {...session.answerResults};
         const restoredSelections = {...session.selectedByQuestion};
         const restoredFillInputs = {...session.fillInputsByQuestion};
-        // Cached answer feedback refers to old option indices. Keep global progress, but
-        // never attach old correctness / selected indices to a changed question.
-        if(session.subjectId==='cql-hanzi')session.questions.forEach((old,index)=>{
-            const current=resumed[index];
-            if(current!==old&&(JSON.stringify(current.options)!==JSON.stringify(old.options)||JSON.stringify(current.rawAnswer)!==JSON.stringify(old.rawAnswer))){
-                delete restoredAnswers[current.id];delete restoredSelections[current.id];delete restoredFillInputs[current.id];
+        if (!isPrivateOrTrial && Array.isArray(session.questionIds)) {
+            const resolved = resolveLastSessionQuestions(session, allQuestionBank);
+            if (!resolved) {
+                setSubjectLastSession(selectedSubject || session.subjectId, null);
+                return;
             }
-        });
-        const currentQ = resumed?.[session.currentIndex];
+            resumed = resolved.questions;
+            restoredIndex = resolved.currentIndex;
+        } else if (session.subjectId === 'cql-hanzi' && Array.isArray(session.questions)) {
+            const live = new Map(Object.values(allQuestionBank || {}).flat().map(q => [q.id, q]));
+            resumed = session.questions.map(q => live.get(canonicalHanziId(q.id)) || q);
+            // Cached answer feedback refers to old option indices. Keep global progress, but
+            // never attach old correctness / selected indices to a changed question.
+            session.questions.forEach((old, index) => {
+                const current = resumed[index];
+                if (current !== old && (JSON.stringify(current.options) !== JSON.stringify(old.options) || JSON.stringify(current.rawAnswer) !== JSON.stringify(old.rawAnswer))) {
+                    delete restoredAnswers[current.id];
+                    delete restoredSelections[current.id];
+                    delete restoredFillInputs[current.id];
+                }
+            });
+        }
+        const currentQ = resumed?.[restoredIndex];
         const currentQid = currentQ?.id;
         const currentSelection = currentQid ? (restoredSelections[currentQid] || []) : [];
         const currentFillInput = currentQid ? (restoredFillInputs[currentQid] || []) : [];
@@ -3375,8 +3469,8 @@ function App({active=true}) {
         runTransition(() => {
             setActiveModeCard('resume');
             resetQuizSessionTimer(session.elapsedMs, { reviewing: session.mode !== 'memorize' && answered });
-            setQuestions(String(selectedSubject||session.subjectId||'').startsWith('custom_')?resumed.map(enrichCustomQuestion):resumed);
-            setCurrentIndex(session.currentIndex);
+            setQuestions(String(selectedSubject || session.subjectId || '').startsWith('custom_') ? resumed.map(enrichCustomQuestion) : resumed);
+            setCurrentIndex(restoredIndex);
             if (session.quizConfig) setQuizConfig(session.quizConfig);
             setAnswerResults(restoredAnswers);
             setSelectedByQuestion(restoredSelections);
@@ -3666,6 +3760,25 @@ function App({active=true}) {
     // ✅ 改动：加载排行榜 (仅官方题库可用，带 30 分钟本地持久化缓存)
     const rankingCacheRef = useRef({});
     const RANKING_CACHE_TTL = 30 * 60 * 1000;
+    const trimQuestionThread = (nextMap) => {
+        const keys = Object.keys(nextMap);
+        if (keys.length <= 20) return nextMap;
+        const trimmed = {};
+        for (const key of keys.slice(-20)) trimmed[key] = nextMap[key];
+        return trimmed;
+    };
+    useEffect(() => {
+        rankingCacheRef.current = {};
+    }, [selectedSubject, currentUser?.id]);
+    useEffect(() => {
+        const releaseBackgroundCaches = () => {
+            if (!document.hidden) return;
+            rankingCacheRef.current = {};
+            setQuestionThread(prev => (Object.keys(prev).length ? {} : prev));
+        };
+        document.addEventListener('visibilitychange', releaseBackgroundCaches);
+        return () => document.removeEventListener('visibilitychange', releaseBackgroundCaches);
+    }, []);
     const loadWrongQuestionRanking = async (subjectId = selectedSubject, force = false) => {
         if (!subjectId || subjectId.startsWith('custom_')) {
             setWrongQuestionRanking([]);
@@ -3896,13 +4009,13 @@ function App({active=true}) {
         // 乐观更新 UI
         setQuestionThread(prev => {
             const thread = prev[questionId] || {comments: [], explanations: []};
-            return {
+            return trimQuestionThread({
                 ...prev,
                 [questionId]: {
                     ...thread,
                     comments: [commentPayload, ...thread.comments]
                 }
-            };
+            });
         });
         setNewComment('');
         try {
@@ -3918,7 +4031,7 @@ function App({active=true}) {
                         comments: thread.comments.map(c => (c.id === tempId ? res.comment : c))
                     };
                     setCachedThread(questionId, nextThread);
-                    return { ...prev, [questionId]: nextThread };
+                    return trimQuestionThread({ ...prev, [questionId]: nextThread });
                 });
                 invalidateReportBundleCache();
             } else {
@@ -4932,14 +5045,43 @@ function App({active=true}) {
         }
     }, [inSquare, active]);
     const handledRestoreKeyRef = useRef(null);
+    const activeSubjectRecoverySettledRef = useRef(false);
     useLayoutEffect(() => {
         const restoreId = locationState?.restoreSubjectId;
         if (!active || pathname !== '/' || !restoreId || handledRestoreKeyRef.current === locationKey) return;
         if (!allSubjects.some(subject => subject.id === restoreId)) return;
         handledRestoreKeyRef.current = locationKey;
+        activeSubjectRecoverySettledRef.current = true;
         resetSubjectWorkspace(restoreId, false);
         navigate('/', { replace: true, state: null });
     }, [active, pathname, locationState, locationKey, allSubjects, navigate]);
+    useEffect(() => {
+        if (activeSubjectRecoverySettledRef.current || !hydrated) return;
+        if (selectedSubject || locationState?.restoreSubjectId || inSquare || !active || pathname !== '/' || showLoginScreen) {
+            activeSubjectRecoverySettledRef.current = true;
+            return;
+        }
+        const saved = readActiveSubject(currentUser?.id ?? null);
+        if (!saved) {
+            activeSubjectRecoverySettledRef.current = true;
+            return;
+        }
+        if (saved.startsWith('private-') && !privateSubjectsLoaded) return;
+        activeSubjectRecoverySettledRef.current = true;
+        if (allSubjects.some(subject => subject.id === saved)) {
+            setSelectedSubject(saved);
+        } else {
+            clearActiveSubject();
+        }
+    }, [hydrated, active, pathname, inSquare, selectedSubject, locationState, showLoginScreen, allSubjects, privateSubjectsLoaded, currentUser?.id]);
+    useEffect(() => {
+        if (!activeSubjectRecoverySettledRef.current) return;
+        if (selectedSubject && !String(selectedSubject).startsWith('trial-')) {
+            saveActiveSubject(selectedSubject, currentUser?.id ?? null);
+        } else {
+            clearActiveSubject();
+        }
+    }, [selectedSubject, currentUser?.id]);
     // 内置题库已有内容版本校验，升级时无需逐个清空本地版本。
     const handleAppRefresh = () => forceAppReload({reuseAssets:true});
     const startPrivateBankTrial=({bank,bankData,rows,progress,snapshotKey})=>{
@@ -5012,6 +5154,7 @@ function App({active=true}) {
     };
     const logout = () => {
         if (!window.confirm('确定要退出当前账号登录吗？')) return;
+        clearActiveSubject();
         api.logout();
         setCurrentUser(null);
         setShowLoginScreen(false);
@@ -5327,7 +5470,7 @@ function App({active=true}) {
                                 <span className="relative z-10 min-w-0 flex-1">
                                     <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
                                     <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                        剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
+                                        剩余 {(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题</span>
                                 </span>
                                 <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
                             </button>
@@ -5627,7 +5770,7 @@ function App({active=true}) {
                                     <span className="relative z-10 min-w-0 flex-1">
                                         <span className="block text-[0.9375rem] font-bold leading-6 text-white">继续上次的学习</span>
                                         <span className="block truncate text-[0.8125rem] text-indigo-100">{lastSession.mode === 'memorize' ? '背题模式' : (lastSession.mode === 'mistakes' ? '错题攻坚' : (lastSession.mode === 'favorites' ? '我的收藏' : '刷题模式'))} ·
-                                            剩余 {lastSession.questions.length - lastSession.currentIndex} 题</span>
+                                            剩余 {(lastSession.questionIds?.length ?? lastSession.questions?.length ?? 0) - lastSession.currentIndex} 题</span>
                                     </span>
                                     <ChevronRight size={20} aria-hidden="true" className="relative z-10 shrink-0 text-white/90"/>
                                 </button>
@@ -5756,29 +5899,45 @@ function App({active=true}) {
         </div>
         </div>
     );
-    // --- 修复版：计算最近7天刷题数据 ---
-    const weeklyStats = (() => {
+    // --- 修复版：计算最近7天刷题数据（仅在课程主页按需计算，避免刷题渲染期重复遍历全量历史） ---
+    const weeklyStats = useMemo(() => {
+        if (currentMode !== 'dashboard') return {data: [], max: 5};
         const stats = [];
         const today = new Date();
-        let maxCount = 5;
+        today.setHours(0, 0, 0, 0);
+        const buckets = new Map();
         for (let i = 6; i >= 0; i--) {
-            const d = new Date();
+            const d = new Date(today);
             d.setDate(today.getDate() - i);
-            d.setHours(0, 0, 0, 0);
-            const dateStr = d.toLocaleDateString('zh-CN', {month: 'numeric', day: 'numeric'});
-            const dayEntries = currentHistory.filter(h => {
-                const hDate = new Date(h.timestamp);
-                hDate.setHours(0, 0, 0, 0);
-                return hDate.getTime() === d.getTime();
-            });
-            const count = dayEntries.length;
-            const masteredCount = dayEntries.filter(entry => currentMasteredIds.has(entry.questionId)).length;
-            const unmasteredCount = count - masteredCount;
-            if (count > maxCount) maxCount = count;
-            stats.push({date: dateStr, count, masteredCount, unmasteredCount, isToday: i === 0});
+            const ts = d.getTime();
+            const bucket = {
+                date: d.toLocaleDateString('zh-CN', {month: 'numeric', day: 'numeric'}),
+                count: 0,
+                masteredCount: 0,
+                unmasteredCount: 0,
+                isToday: i === 0
+            };
+            buckets.set(ts, bucket);
+            stats.push(bucket);
+        }
+        const earliestTs = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6).getTime();
+        for (const entry of currentHistory) {
+            const hDate = new Date(entry.timestamp);
+            hDate.setHours(0, 0, 0, 0);
+            const ts = hDate.getTime();
+            if (ts < earliestTs) continue;
+            const bucket = buckets.get(ts);
+            if (!bucket) continue;
+            bucket.count += 1;
+            if (currentMasteredIds.has(entry.questionId)) bucket.masteredCount += 1;
+            else bucket.unmasteredCount += 1;
+        }
+        let maxCount = 5;
+        for (const bucket of stats) {
+            if (bucket.count > maxCount) maxCount = bucket.count;
         }
         return {data: stats, max: maxCount};
-    })();
+    }, [currentMode, currentHistory, currentMasteredIds]);
     const renderCard = () => {
         const cardBankShortName = activeTrialSubject ? activeTrialSubject.name : (activeQuickBank?.name || currentSubject?.shortName || currentSubject?.name);
         const modeMeta = currentMode === 'memorize'

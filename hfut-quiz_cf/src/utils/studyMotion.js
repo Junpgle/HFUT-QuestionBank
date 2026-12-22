@@ -33,9 +33,9 @@ export function useQuestionMotion(key,index){
     if(!target?.animate)return;
     const backwards=Number.isFinite(index)&&Number.isFinite(old.index)&&index<old.index;
     const animation=target.animate([
-      {translate:(backwards?'-12px':'12px')+' 0',opacity:.72},
+      {translate:(backwards?'-12px':'12px')+' 0',opacity:.78},
       {translate:'0px 0',opacity:1}
-    ],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'});
+    ],{duration:130,easing:'cubic-bezier(.22,1,.36,1)'});
     animation.id='qbank-question-switch';
     const stop=watchMotionEnvironment(()=>animation.cancel(),{resize:true});
     return ()=>{stop();animation.cancel();};
@@ -46,13 +46,20 @@ export function useQuestionMotion(key,index){
 // 高亮框是独立于题号背景和强化液位的真实 DOM 元素。
 export function useMovingQuestionIndicator(selectionKey){
   const ref=useRef(null);
+  const updateRef=useRef(null);
+  const selectedObserverRef=useRef(null);
   useLayoutEffect(()=>{
-    const grid=ref.current,indicator=grid?.querySelector('[data-qbank-question-indicator]');
-    if(!grid||!indicator)return;
-    const selected=grid.querySelector('[aria-current="true"]');
-    if(!selected){indicator.hidden=true;delete grid.dataset.qbankIndicatorReady;return;}
+    const grid=ref.current;
+    if(!grid)return;
+    const indicator=grid.querySelector('[data-qbank-question-indicator]');
+    if(!indicator)return;
     const update=()=>{
-      if(!selected.offsetWidth||!selected.offsetHeight){indicator.hidden=true;delete grid.dataset.qbankIndicatorReady;return;}
+      const selected=grid.querySelector('[aria-current="true"]');
+      if(!selected||!selected.offsetWidth||!selected.offsetHeight){
+        indicator.hidden=true;
+        delete grid.dataset.qbankIndicatorReady;
+        return;
+      }
       const first=indicator.hidden;
       if(first)delete grid.dataset.qbankIndicatorReady;
       indicator.hidden=false;
@@ -62,12 +69,35 @@ export function useMovingQuestionIndicator(selectionKey){
       if(first||!grid.dataset.qbankIndicatorReady)indicator.getBoundingClientRect();
       grid.dataset.qbankIndicatorReady='true';
     };
-    update();
-    const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
-    observer?.observe(grid);observer?.observe(selected);
+    updateRef.current=update;
+    const gridObserver=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
+    gridObserver?.observe(grid);
     const resize=()=>{delete grid.dataset.qbankIndicatorReady;update();};
     window.addEventListener('resize',resize);
-    return ()=>{observer?.disconnect();window.removeEventListener('resize',resize);};
+    return ()=>{
+      updateRef.current=null;
+      selectedObserverRef.current?.disconnect();
+      selectedObserverRef.current=null;
+      gridObserver?.disconnect();
+      window.removeEventListener('resize',resize);
+    };
+  },[]);
+  useLayoutEffect(()=>{
+    const grid=ref.current;
+    if(!grid)return;
+    updateRef.current?.();
+    selectedObserverRef.current?.disconnect();
+    const selected=grid.querySelector('[aria-current="true"]');
+    if(selected&&typeof ResizeObserver==='function'){
+      const obs=new ResizeObserver(()=>updateRef.current?.());
+      obs.observe(selected);
+      selectedObserverRef.current=obs;
+      return ()=>{
+        obs.disconnect();
+        if(selectedObserverRef.current===obs)selectedObserverRef.current=null;
+      };
+    }
+    selectedObserverRef.current=null;
   },[selectionKey]);
   return ref;
 }

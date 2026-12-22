@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
 import {computeQuizSessionStats,createQuizSessionClock,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
 import {FullscreenButton} from './FullscreenButton';
@@ -59,7 +59,7 @@ function QuizSessionStats({sessionKey,sessionClock=null,questions,answerResults,
     };
   },[sessionKey,sessionClock,fallbackClock,clock,clockState.running]);
 
-  const stats=computeQuizSessionStats(questions,answerResults);
+  const stats=useMemo(()=>computeQuizSessionStats(questions,answerResults),[questions,answerResults]);
   const accuracyColor=stats.accuracy==null
     ?'text-slate-400 dark:text-slate-500'
     :stats.accuracy>=80
@@ -146,6 +146,18 @@ function QuizSessionStats({sessionKey,sessionClock=null,questions,answerResults,
   );
 }
 
+const QuizSidebarButton=memo(function QuizSidebarButton({index,isCurrent,status}){
+  let statusColor='bg-slate-50 text-slate-400 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-500 dark:hover:bg-slate-800';
+  if(isCurrent)statusColor='bg-blue-600 text-white shadow-md';
+  else if(status==='correct')statusColor='bg-green-50 text-green-700 border border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-900/40';
+  else if(status==='wrong')statusColor='bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/40';
+  return (
+    <button data-qbank-question-index={index} aria-current={isCurrent?'true':undefined} className={`aspect-square rounded-lg text-sm font-bold flex items-center justify-center ${statusColor}`}>
+      {index+1}
+    </button>
+  );
+});
+
 function useIsDesktopSidebar(){
   const [isDesktop,setIsDesktop]=useState(()=>{
     if(typeof window==='undefined'||typeof window.matchMedia!=='function')return true;
@@ -166,7 +178,7 @@ function useIsDesktopSidebar(){
   return isDesktop;
 }
 
-function QuizSidebarContent({
+const QuizSidebarContent=memo(function QuizSidebarContent({
   questions,
   currentIndex,
   answerResults,
@@ -182,6 +194,12 @@ function QuizSidebarContent({
   const scrollRef=useRef(null);
   const activeQuestionId=questions[currentIndex]?.id;
   const resolvedSessionKey=sessionKey||`${currentMode}:${questions.length}:${questions[0]?.id??''}:${questions[questions.length-1]?.id??''}`;
+  const handleGridClick=useCallback(e=>{
+    const button=e.target.closest?.('[data-qbank-question-index]');
+    if(!button)return;
+    const idx=Number(button.dataset.qbankQuestionIndex);
+    if(Number.isInteger(idx))onChangeQuestion(idx);
+  },[onChangeQuestion]);
   useLayoutEffect(()=>{
     const scroller=scrollRef.current;
     if(!scroller||!scroller.clientHeight)return;
@@ -228,21 +246,16 @@ function QuizSidebarContent({
       />
 
       <div ref={scrollRef} data-testid="quiz-sidebar-scroll" className="flex-1 min-h-0 overflow-y-auto p-4">
-        <div ref={gridRef} className="relative grid grid-cols-5 gap-2 qbank-question-grid">
+        <div ref={gridRef} onClick={handleGridClick} className="relative grid grid-cols-5 gap-2 qbank-question-grid">
           <span hidden aria-hidden="true" data-qbank-question-indicator className="qbank-question-indicator"/>
-          {questions.map((q, i) => {
-            let statusColor = 'bg-slate-50 text-slate-400 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-500 dark:hover:bg-slate-800';
-            const qid = q.id;
-            if (i === currentIndex) statusColor = 'bg-blue-600 text-white shadow-md';
-            else if (answerResults[qid] === 'correct') statusColor = 'bg-green-50 text-green-700 border border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-900/40';
-            else if (answerResults[qid] === 'wrong') statusColor = 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/40';
-
-            return (
-              <button key={i} data-qbank-question-index={i} aria-current={i===currentIndex?'true':undefined} onClick={() => onChangeQuestion(i)} className={`aspect-square rounded-lg text-sm font-bold flex items-center justify-center transition-all ${statusColor}`}>
-                {i + 1}
-              </button>
-            );
-          })}
+          {questions.map((q, i) => (
+            <QuizSidebarButton
+              key={i}
+              index={i}
+              isCurrent={i === currentIndex}
+              status={answerResults[q.id]}
+            />
+          ))}
         </div>
       </div>
 
@@ -251,10 +264,10 @@ function QuizSidebarContent({
       </div>
     </div>
   );
-}
+});
 
-export function QuizSidebar(props){
+export const QuizSidebar=memo(function QuizSidebar(props){
   const isDesktop=useIsDesktopSidebar();
   if(!isDesktop)return null;
   return <QuizSidebarContent {...props}/>;
-}
+});

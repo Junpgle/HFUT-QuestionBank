@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import {useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
 import { buttonClasses } from './ui/styles.js';
@@ -18,7 +18,7 @@ import {
   setTranslateEnabled,
 } from '../utils/offlineDict';
 
-export function QuizQuestionPanel({
+export const QuizQuestionPanel = memo(function QuizQuestionPanel({
   currentQ,
   revisionNotice=null,
   isQuiz,
@@ -428,7 +428,7 @@ export function QuizQuestionPanel({
                   aria-keyshortcuts={isQuiz&&!isAnswered&&idx<8?`${idx+1} ${String.fromCharCode(65+idx)}`:undefined}
                   aria-pressed={isQuiz&&!isAnswered?selectedIndices.includes(idx):undefined}
                   onClick={() => onOptionClick(idx)}
-                  className={`w-full p-3.5 sm:p-4 md:p-5 rounded-xl text-left border-2 transition-all flex items-start gap-3 md:gap-4 group relative
+                  className={`w-full p-3.5 sm:p-4 md:p-5 rounded-xl text-left border-2 flex items-start gap-3 md:gap-4 group relative
                     ${status === 'default' ? 'border-slate-100 bg-white hover:border-blue-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-blue-900/60 dark:hover:bg-slate-850' : ''}
                     ${status === 'selected' ? 'border-blue-500 bg-blue-50 text-blue-900 dark:border-blue-800/80 dark:bg-blue-950/20 dark:text-blue-200' : ''}
                     ${status === 'correct' ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200' : ''}
@@ -493,4 +493,4 @@ export function QuizQuestionPanel({
       </div>
     </div>
   );
-}
+});

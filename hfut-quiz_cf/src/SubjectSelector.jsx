@@ -319,7 +319,7 @@ export const SubjectSelector = ({
                         {/* 向上延伸至统一导航占位，避免顶部出现换色横带。 */}
                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(-1*var(--qbank-nav-offset))] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
                         <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
-                            <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
+                            <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
                             <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
                                 {currentUser ? (

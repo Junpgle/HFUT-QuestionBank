@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useSt
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { navigateStudyPage } from '../../utils/studyNavigation.js';
-import { BookOpen, Check, ChevronDown, ChevronLeft, CircleArrowUp, Database, Download, DownloadCloud, FileDown, FileUp, Github, House, KeyRound, Loader2, LogIn, LogOut, Menu, MessageSquarePlus, Settings, UploadCloud } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, CircleArrowUp, Database, Download, DownloadCloud, FileDown, FileUp, GitBranch, House, KeyRound, Loader2, LogIn, LogOut, Menu, MessageSquarePlus, Settings, UploadCloud } from 'lucide-react';
 import { FullscreenButton } from '../FullscreenButton';
 import { getInstallMode, openPwaInstall, subscribeInstallMode } from '../../utils/pwaInstall.js';
 import { ICON_BUTTON, cn } from '../ui/styles.js';
@@ -355,7 +355,7 @@ export function GitHubLink({ compact = false }) {
       title="GitHub 开源仓库"
       className={(compact ? HOME_ICON_BUTTON : ICON_BUTTON) + ' no-underline'}
     >
-      <Github size={compact ? 16 : 18} aria-hidden="true" />
+      <GitBranch size={compact ? 16 : 18} aria-hidden="true" />
     </a>
   );
 }
@@ -518,7 +518,7 @@ function NavSettingsMenu({ settingsItems, showCompactActions = false, fullscreen
             </button>
           )}
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={NAV_MENU_ITEM_CLASS + ' no-underline'}>
-            <Github size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
+            <GitBranch size={16} aria-hidden="true" /><span>GitHub 开源仓库</span>
           </a>
           {installMode !== 'none' && (
             <button type="button" role="menuitem" onClick={() => { close(); openPwaInstall(); }} className={NAV_MENU_ITEM_CLASS}>

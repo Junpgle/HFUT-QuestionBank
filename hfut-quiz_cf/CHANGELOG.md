@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.27.6 (2026-12-23)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix: widen announcement modal on desktop by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/368
+### 工程与维护
+* build: adapt Tailwind CSS 4 and integrate upstream dependency updates by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/367
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.5...v6.27.6
+
 ## 6.27.5 (2026-12-22)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

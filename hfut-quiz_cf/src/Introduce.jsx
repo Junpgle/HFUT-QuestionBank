@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     ArrowRight, BarChart3, BookOpen, Brain, Calendar, CheckCircle, ChevronRight,
-    Clock, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
+    Clock, GitBranch, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { GithubIcon } from './components/ui/GithubIcon.jsx';
 import { AppShell } from './components/layout/AppShell';

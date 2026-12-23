@@ -62,7 +62,7 @@ export function ExamUpdateReminder({ open, announcement, onClose }) {
         aria-labelledby={titleId}
         tabIndex={-1}
         onClick={event => event.stopPropagation()}
-        className="qbank-modal-panel flex max-h-[90dvh] w-full flex-col overflow-y-auto rounded-t-card border border-slate-200/90 bg-white p-5 pb-[max(1.25rem,var(--qbank-safe-bottom))] shadow-pop outline-none sm:max-w-lg sm:rounded-card sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+        className="qbank-modal-panel flex max-h-[90dvh] w-full flex-col overflow-y-auto rounded-t-card border border-slate-200/90 bg-white p-5 pb-[max(1.25rem,var(--qbank-safe-bottom))] shadow-pop outline-none sm:max-w-2xl sm:rounded-card sm:p-6 lg:max-w-3xl 2xl:max-w-4xl dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex items-start gap-3">
           <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ' + tone.icon}>

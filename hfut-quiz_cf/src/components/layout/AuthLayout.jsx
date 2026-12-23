@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef } from 'react';
 import { BookOpen, Brain, Cloud, ShieldCheck } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { PageNav } from './AppLayout.jsx';
+import { SPRING_POP, runAnime, useAnimeStaggerEntrance } from '../../utils/animeMotion.js';
 
 const features = [
   { icon: BookOpen, title: '题库与练习', description: '按自己的节奏刷题，整理错题与知识点。' },
@@ -10,6 +12,13 @@ const features = [
 
 // 桌面双栏、窄屏单栏；内容始终参与正常文档流，避免短屏时截断表单。
 export function AuthLayout({ title, description, icon: Icon, children, wideForm = false, footerAccount = true, progress, onHome, back }) {
+  const asideListRef = useAnimeStaggerEntrance([], { selector: ':scope > li', y: 18, scale: 0.95, staggerMs: 55, maxItems: 6, skipDuringVt: true });
+  const headerRef = useAnimeStaggerEntrance([], { selector: '[data-anime-auth-head]', y: 18, scale: 0.95, staggerMs: 50, maxItems: 6, skipDuringVt: true });
+  const iconBadgeRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!iconBadgeRef.current) return undefined;
+    return runAnime(iconBadgeRef.current, { rotate: [-10, 0], scale: [0.78, 1], opacity: [0, 1], ease: SPRING_POP() });
+  }, []);
   return (
     <AppShell>
       <PageNav footerAccount={footerAccount} onHome={onHome} back={back} />
@@ -24,7 +33,7 @@ export function AuthLayout({ title, description, icon: Icon, children, wideForm 
               </div>
               <h2 className="text-[1.75rem] font-bold leading-tight tracking-tight text-slate-950 dark:text-white">让每一次练习，<br />都更接近目标。</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">从日常练习到考前复习，把学习进度与知识积累留在自己的账号里。</p>
-              <ul className="mt-8 space-y-5">
+              <ul ref={asideListRef} className="mt-8 space-y-5">
                 {features.map(({ icon: FeatureIcon, title: featureTitle, description: featureDescription }) => (
                   <li key={featureTitle} className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400"><FeatureIcon size={19} aria-hidden="true" /></span>
@@ -38,13 +47,13 @@ export function AuthLayout({ title, description, icon: Icon, children, wideForm 
 
           <section className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10 xl:p-12">
             <div className={'mx-auto w-full min-w-0 ' + (wideForm ? 'max-w-xl' : 'max-w-md')}>
-              <header className="mb-6 text-center lg:text-left">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 lg:mx-0">
+              <header ref={headerRef} className="mb-6 text-center lg:text-left">
+                <div ref={iconBadgeRef} data-anime-auth-head className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 lg:mx-0">
                   <Icon size={27} aria-hidden="true" />
                 </div>
-                <p className="mb-1 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-400 lg:hidden">Qbank · HFUT 刷题系统</p>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50 sm:text-3xl">{title}</h1>
-                {description && <div className="mt-2 break-words text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</div>}
+                <p data-anime-auth-head className="mb-1 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-400 lg:hidden">Qbank · HFUT 刷题系统</p>
+                <h1 data-anime-auth-head className="text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50 sm:text-3xl">{title}</h1>
+                {description && <div data-anime-auth-head className="mt-2 break-words text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</div>}
               </header>
               {progress}
               {children}

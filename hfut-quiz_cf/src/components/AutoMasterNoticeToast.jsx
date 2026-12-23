@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AlertTriangle, CheckCircle, RotateCcw, Sparkles, X } from 'lucide-react';
+import { SPRING_POP, SPRING_SNAPPY, runAnime, triggerCelebrateBurst, triggerMicroPop } from '../utils/animeMotion';
 
 export function AutoMasterNoticeToast({ notice, onDismiss }) {
   const popoverRef = useRef(null);
@@ -32,7 +33,23 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
       // ignore ariaNotify errors
     }
 
+    const cleanups = [];
+    cleanups.push(runAnime(el, {
+      translateY: [-24, 0],
+      scale: [0.92, 1],
+      opacity: [0, 1],
+      ease: SPRING_SNAPPY(),
+    }, { skipDuringVt: false }));
+    const iconEl = el.querySelector('[data-anime-toast-icon]');
+    if (iconEl) {
+      cleanups.push(triggerMicroPop(iconEl, { scale: [0.6, 1], rotate: [-14, 0], ease: SPRING_POP() }));
+      if (!isUnmaster) {
+        cleanups.push(triggerCelebrateBurst(iconEl, { count: 8, radius: 32 }));
+      }
+    }
+
     return () => {
+      for (const fn of cleanups) fn();
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) {
           el.hidePopover();
@@ -41,7 +58,7 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
         // ignore
       }
     };
-  }, [notice, announcementText]);
+  }, [notice, announcementText, isUnmaster]);
 
   const handleClose = () => {
     const el = popoverRef.current;
@@ -81,6 +98,7 @@ export function AutoMasterNoticeToast({ notice, onDismiss }) {
         >
           <div className="flex items-start gap-3.5">
             <div
+              data-anime-toast-icon
               className={`shrink-0 w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-md ${
                 isUnmaster
                   ? 'bg-amber-500 shadow-amber-500/25'

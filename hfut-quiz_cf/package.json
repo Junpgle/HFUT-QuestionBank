@@ -13,6 +13,7 @@
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
+    "animejs": "^5.1.0",
     "jszip": "^3.10.2",
     "localforage": "^1.10.0",
     "lucide-react": "^1.94.0",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -38,7 +40,6 @@
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4",
-    "vite-plugin-pwa": "^2.0.0",
-    "@tailwindcss/postcss": "^4.3.5"
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

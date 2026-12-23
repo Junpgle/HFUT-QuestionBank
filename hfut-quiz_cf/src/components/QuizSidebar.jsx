@@ -1,5 +1,6 @@
 import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
+import {SPRING_POP,triggerMicroPop} from '../utils/animeMotion';
 import {computeQuizSessionStats,createQuizSessionClock,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
 import {FullscreenButton} from './FullscreenButton';
 import {Button} from './ui/Button.jsx';
@@ -60,6 +61,16 @@ function QuizSessionStats({sessionKey,sessionClock=null,questions,answerResults,
   },[sessionKey,sessionClock,fallbackClock,clock,clockState.running]);
 
   const stats=useMemo(()=>computeQuizSessionStats(questions,answerResults),[questions,answerResults]);
+  const correctNumRef=useRef(null);
+  const prevCorrectRef=useRef(stats.correct);
+  useEffect(()=>{
+    const prev=prevCorrectRef.current;
+    prevCorrectRef.current=stats.correct;
+    if(stats.correct>prev&&correctNumRef.current){
+      return triggerMicroPop(correctNumRef.current,{scale:[0.8,1],ease:SPRING_POP()});
+    }
+    return undefined;
+  },[stats.correct]);
   const accuracyColor=stats.accuracy==null
     ?'text-slate-400 dark:text-slate-500'
     :stats.accuracy>=80
@@ -115,7 +126,7 @@ function QuizSessionStats({sessionKey,sessionClock=null,questions,answerResults,
             <div className="min-w-0 border-x border-slate-200/80 px-1 dark:border-slate-800">
               <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">对 / 错</p>
               <p translate="no" className="notranslate mt-0.5 text-xs font-bold tabular-nums">
-                <span className="text-emerald-600 dark:text-emerald-400">{stats.correct}</span>
+                <span ref={correctNumRef} className="inline-block text-emerald-600 dark:text-emerald-400">{stats.correct}</span>
                 <span className="mx-0.5 text-slate-300 dark:text-slate-600">/</span>
                 <span className="text-red-600 dark:text-red-400">{stats.wrong}</span>
               </p>

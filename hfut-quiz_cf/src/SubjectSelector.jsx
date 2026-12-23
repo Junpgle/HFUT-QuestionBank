@@ -7,12 +7,13 @@ import { navigateStudyPage } from './utils/studyNavigation.js';
 import { Banner } from './components/ui/Banner.jsx';
 import { Button, IconButton } from './components/ui/Button.jsx';
 import { cn } from './components/ui/styles.js';
-import {Suspense,useEffect,useMemo,useState} from 'react';
+import {Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {flushSync} from 'react-dom';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {createModalLoader,useModalModule} from './components/usePreloadedLazy.js';
 import {LazyModalLoading} from './components/LazyModalLoading.jsx';
-import {useSharedModalTransition} from './utils/studyMotion.js';
+import {motionAllowed,useSharedModalTransition} from './utils/studyMotion.js';
+import {SPRING_POP,clearAnimeStyles,runAnime,useAnimeCountUpRef,useAnimeStaggerEntrance} from './utils/animeMotion.js';
 import { clearCustomExtensionDraft } from './utils/extensionCustomImport.js';
 import { isMyBank } from './utils/myBanks.js';
 import { BookOpen, Brain, LibraryBig, MinusCircle, ChevronLeft, ChevronRight, DownloadCloud, FileDown, FileUp, GraduationCap, Loader2, Settings, Trash2, UploadCloud, User, Users, Eye, Wand2, Star, X, RefreshCw, Database, PencilLine, LogOut, LogIn, Clock } from 'lucide-react';
@@ -27,6 +28,63 @@ import { formatStudyTime, localDateKey } from './utils/studyTimeIntervals.js';
 const uploadModal = createModalLoader(() => import('./CustomUploadModal.jsx'));
 const aiModal = createModalLoader(() => import('./AIQuestionModal.jsx'));
 const apiSettingsModal = createModalLoader(() => import('./ApiSettingsModal.jsx'));
+
+function AnimatedMetricValue({ value }) {
+    const ref = useAnimeCountUpRef(value, { format: displayMetricCount, duration: 950, skipDuringVt: false });
+    return <>
+        <span ref={ref} aria-hidden="true" />
+        <span className="sr-only">{displayMetricCount(value)}</span>
+    </>;
+}
+
+function AnimatedProgressText({ count, total, emptyPrefix }) {
+    const safeCount = Number.isFinite(count) ? count : 0;
+    const safeTotal = Number.isFinite(total) ? total : 0;
+    const format = n => (safeTotal > 0
+        ? `${n}/${safeTotal} · ${Math.min(100, Math.round((n / safeTotal) * 100))}%`
+        : `${emptyPrefix} ${n} 题`);
+    const ref = useAnimeCountUpRef(safeCount, { format, duration: 860, skipDuringVt: false });
+    return <>
+        <span ref={ref} aria-hidden="true" />
+        <span className="sr-only">{format(safeCount)}</span>
+    </>;
+}
+
+function AnimatedProgressBar({ percent, className, title }) {
+    const ref = useRef(null);
+    const hasPlayedRef = useRef(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || hasPlayedRef.current || percent <= 0 || !motionAllowed()) return undefined;
+        el.style.transformOrigin = 'left center';
+        el.style.transform = 'scaleX(0)';
+        let started = false;
+        let stop = () => {};
+        const frame = window.requestAnimationFrame(() => {
+            if (!ref.current || !motionAllowed()) {
+                clearAnimeStyles(el, ['transform', 'transformOrigin', 'scale']);
+                return;
+            }
+            started = true;
+            stop = runAnime(
+                ref.current,
+                {
+                    scaleX: [0, 1],
+                    duration: 860,
+                    ease: 'outCubic',
+                    onComplete: () => { hasPlayedRef.current = true; },
+                },
+                { clearProps: true, skipDuringVt: false },
+            );
+        });
+        return () => {
+            window.cancelAnimationFrame(frame);
+            if (started) stop();
+            else clearAnimeStyles(el, ['transform', 'transformOrigin', 'scale']);
+        };
+    }, [percent]);
+    return <div ref={ref} className={className} style={{ width: `${percent}%` }} title={title} />;
+}
 export const SubjectSelector = ({ 
     allSubjects, 
     showUploadModal, 
@@ -133,6 +191,18 @@ export const SubjectSelector = ({
         return () => window.removeEventListener('keydown', onKey);
     }, [guestPrompt]);
     const [isEditingOrder, setIsEditingOrder] = useState(false);
+    const brandIconRef = useRef(null);
+    useLayoutEffect(() => {
+        if (!brandIconRef.current) return undefined;
+        return runAnime(brandIconRef.current, {
+            scale: [0.75, 1],
+            rotate: [-10, 0],
+            opacity: [0, 1],
+            ease: SPRING_POP(),
+        });
+    }, []);
+    const heroStatsDesktopRef = useAnimeStaggerEntrance([], { selector: ':scope > *', y: 14, scale: 0.96, duration: 320, staggerMs: 40, maxItems: 6, once: true });
+    const heroStatsMobileRef = useAnimeStaggerEntrance([], { selector: ':scope > *', y: 14, scale: 0.96, duration: 320, staggerMs: 40, maxItems: 6, once: true });
     // 首页标题区的站点统计：宽屏为右侧 2×2 指标网格，窄屏自动换行显示在标题下方。
     const homeStats = [
         {icon: User, label: '今日在线', value: siteMetrics?.todayVisitors ?? null, title: '今天访问过网站的独立浏览器数量，按匿名标识去重（北京时间）'},
@@ -191,6 +261,9 @@ export const SubjectSelector = ({
         return list;
     }, [allSubjects, overrides, sortOrder, bankChoices, isGuest]);
 
+    const subjectCount = customizedSubjects.length;
+    const homeGridEntranceRef = useAnimeStaggerEntrance([subjectCount], { selector: '[data-qbank-page-vt]', y: 18, scale: 0.96, duration: 360, staggerMs: 38, maxItems: 12, ease: 'outQuart', once: true });
+
     // 恢复首页原有的手动排序能力；排序仅保存在本机，不影响学习记录。
     const handleMoveSubject = (id, direction) => {
         const currentIds = customizedSubjects.map(subject => subject.id);
@@ -246,7 +319,7 @@ export const SubjectSelector = ({
                         {/* 向上延伸至统一导航占位，避免顶部出现换色横带。 */}
                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[calc(-1*var(--qbank-nav-offset))] h-[342px] bg-[radial-gradient(56%_90%_at_16%_0%,rgb(37_99_235/0.10),transparent_70%)] dark:bg-[radial-gradient(56%_90%_at_16%_0%,rgb(59_130_246/0.16),transparent_70%)]"/>
                         <div className="app-container relative pb-0 pt-5 sm:pb-0 sm:pt-9">
-                            <div className="app-rise flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
+                            <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
                             <div className="relative z-50 flex min-w-0 flex-col items-start gap-3 sm:gap-4">
 
                                 {currentUser ? (
@@ -256,7 +329,7 @@ export const SubjectSelector = ({
                                     </div>
                                 ) : null}
                                 <div style={{'--i': 1}} className="flex items-center gap-3 sm:gap-4">
-                                    <Link to="/introduce" aria-label="Qbank 产品介绍" title="Qbank 产品介绍" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
+                                    <Link ref={brandIconRef} to="/introduce" aria-label="Qbank 产品介绍" title="Qbank 产品介绍" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.26)] sm:h-14 sm:w-14">
                                         <BookOpen size={26} className="sm:h-7 sm:w-7" aria-hidden="true"/>
                                     </Link>
                                     <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -273,17 +346,17 @@ export const SubjectSelector = ({
                                 }} />
 
                                 {/* 宽屏的统计信息为右侧 2×2 卡片，窄屏铺满为 2×2 / 4 列卡片。 */}
-                                <div style={{'--i': 4}} className="stats-line grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:hidden">
+                                <div ref={heroStatsMobileRef} style={{'--i': 4}} className="stats-line grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:hidden">
                                     {homeStats.map(({icon:Icon,label,value,title})=>(
                                         <div key={label} title={title} className="flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-card dark:border-slate-800 dark:bg-slate-900/95">
                                             <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                                                 <Icon size={13} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
                                                 <span className="truncate">{label}</span>
                                             </span>
-                                            <strong className="whitespace-nowrap text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                            <strong className="whitespace-nowrap text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50"><AnimatedMetricValue value={value}/></strong>
                                         </div>
                                     ))}
-                                    <a href="#/report" title="查看每日学习时长" className="qb-press group flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-card outline-none transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
+                                    <a href="#/report" title="查看每日学习时长" className="qb-press qbank-card-lift group flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-card outline-none hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
                                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 group-hover:text-blue-700 dark:text-slate-400 dark:group-hover:text-blue-300">
                                             <Clock size={13} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
                                             <span className="truncate">今日学习</span>
@@ -294,17 +367,17 @@ export const SubjectSelector = ({
                                 </div>
                             </div>
                             {/* 宽屏：统计信息以 2×2 指标卡片排列在标题右侧，并与左侧底部对齐 */}
-                            <div data-home-stats-grid style={{'--i': 4}} className="hidden shrink-0 gap-2.5 xl:grid xl:w-[356px] xl:grid-cols-2">
+                            <div ref={heroStatsDesktopRef} data-home-stats-grid style={{'--i': 4}} className="hidden shrink-0 gap-2.5 xl:grid xl:w-[356px] xl:grid-cols-2">
                                 {homeStats.map(({icon:Icon,label,value,title})=>(
                                     <div key={label} title={title} className="flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card dark:border-slate-800 dark:bg-slate-900/95">
                                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             <Icon size={14} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
                                             <span className="truncate">{label}</span>
                                         </span>
-                                        <strong className="whitespace-nowrap text-[1.1875rem] font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{displayMetricCount(value)}</strong>
+                                        <strong className="whitespace-nowrap text-[1.1875rem] font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50"><AnimatedMetricValue value={value}/></strong>
                                     </div>
                                 ))}
-                                <a href="#/report" title="查看每日学习时长" className="qb-press group flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card outline-none transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
+                                <a href="#/report" title="查看每日学习时长" className="qb-press qbank-card-lift group flex flex-col justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-3 shadow-card outline-none hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-blue-800 dark:hover:bg-blue-950/30">
                                     <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 group-hover:text-blue-700 dark:text-slate-400 dark:group-hover:text-blue-300">
                                         <Clock size={14} aria-hidden="true" className="shrink-0 text-blue-600 dark:text-blue-400"/>
                                         <span className="truncate">今日学习</span>
@@ -347,7 +420,7 @@ export const SubjectSelector = ({
                             </Button>
                         </div>
 
-                        <div data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        <div ref={homeGridEntranceRef} data-home-grid className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                             {isGuest && customizedSubjects.length === 0 && (
                                 <section data-guest-onboarding aria-labelledby="guest-onboarding-title"
                                     className="relative isolate col-span-full overflow-hidden rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-white via-blue-50/90 to-indigo-50/80 p-5 shadow-lg shadow-blue-100/60 sm:p-7 dark:border-blue-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 dark:shadow-black/20">
@@ -430,9 +503,9 @@ export const SubjectSelector = ({
                                                 setSelectedSubject(subject.id);
                                             }
                                         }}
-                                        className={cn(cardClass, disabledForGuest
+                                        className={cn(cardClass, 'qbank-card-lift', disabledForGuest
                                             ? 'border-slate-200/70 opacity-60'
-                                            : 'cursor-pointer hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70 dark:hover:shadow-none')}
+                                            : 'cursor-pointer hover:border-blue-300 hover:shadow-pop dark:hover:border-blue-900/70')}
                                     >
                                         <div className="absolute right-3 top-3 z-20 flex items-center gap-1">
                                             <button type="button" onClick={e => { e.stopPropagation(); openModalFrom(e.currentTarget, () => setEditingSubject(subject)); }} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[.06] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200" title="编辑分类和属性" aria-label={'编辑分类和属性：' + subject.name}>
@@ -471,18 +544,14 @@ export const SubjectSelector = ({
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"/>
                                                         <span>刷题</span>
                                                         <span translate="no" className="notranslate font-semibold tabular-nums text-slate-800 dark:text-slate-100">
-                                                            {subject.totalCount > 0
-                                                                ? `${subject.brushedCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.brushedCount || 0) / subject.totalCount) * 100))}%`
-                                                                : `已刷 ${subject.brushedCount || 0} 题`}
+                                                            <AnimatedProgressText count={subject.brushedCount || 0} total={subject.totalCount || 0} emptyPrefix="已刷"/>
                                                         </span>
                                                     </span>
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"/>
                                                         <span>掌握</span>
                                                         <span translate="no" className="notranslate font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-                                                            {subject.totalCount > 0
-                                                                ? `${subject.masteredCount || 0}/${subject.totalCount} · ${Math.min(100, Math.round(((subject.masteredCount || 0) / subject.totalCount) * 100))}%`
-                                                                : `已掌握 ${subject.masteredCount || 0} 题`}
+                                                            <AnimatedProgressText count={subject.masteredCount || 0} total={subject.totalCount || 0} emptyPrefix="已掌握"/>
                                                         </span>
                                                     </span>
                                                 </div>
@@ -498,14 +567,14 @@ export const SubjectSelector = ({
                                                             return (
                                                                 <>
                                                                     {/* 蓝色先铺出完整刷题范围，绿色覆盖其上的已掌握范围，避免两段拼接产生缝隙。 */}
-                                                                    <div
+                                                                    <AnimatedProgressBar
+                                                                        percent={brushedPercent}
                                                                         className="absolute inset-y-0 left-0 rounded-full bg-blue-500/90 transition-[width] duration-500 dark:bg-blue-400/90"
-                                                                        style={{ width: `${brushedPercent}%` }}
                                                                         title={`已刷 ${subject.brushedCount || 0} 题`}
                                                                     />
-                                                                    <div
+                                                                    <AnimatedProgressBar
+                                                                        percent={masteredPercent}
                                                                         className="absolute inset-y-0 left-0 z-10 rounded-full bg-emerald-400 transition-[width] duration-500 dark:bg-emerald-400"
-                                                                        style={{ width: `${masteredPercent}%` }}
                                                                         title={`已掌握 ${subject.masteredCount || 0} 题`}
                                                                     />
                                                                 </>

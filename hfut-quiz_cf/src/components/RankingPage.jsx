@@ -3,6 +3,7 @@ import { AlertCircle, AlertTriangle, ChevronRight, Layers, Trophy, RefreshCw, Us
 import { cn } from './ui/styles.js';
 import { useLazyPrivateQuestion } from '../utils/useLazyPrivateQuestion.js';
 import { blockPrivateQuestionCopy } from '../utils/privateQuestionCopy.js';
+import { useAnimeStaggerEntrance } from '../utils/animeMotion.js';
 
 // 私有题库只在题目卡片接近可视区域时从 Worker 读取当前展示题，避免整榜题干进入主线程。
 function RankingRow({ item, index, onOpenQuestion, privateBankProvider, scrollRootRef }) {
@@ -32,7 +33,7 @@ function RankingRow({ item, index, onOpenQuestion, privateBankProvider, scrollRo
       <button
         type="button"
         onClick={(event) => onOpenQuestion(item, event.currentTarget)}
-        className="qb-press flex w-full gap-3 rounded-card border border-slate-200/90 bg-white p-4 text-left shadow-card transition-colors hover:border-orange-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-700 md:p-5"
+        className="qb-press qbank-card-lift flex w-full gap-3 rounded-card border border-slate-200/90 bg-white p-4 text-left shadow-card hover:border-orange-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-700 md:p-5"
       >
         <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold', ['bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300'][index] || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
           {index < 3 ? <Trophy size={24} aria-hidden="true" /> : (index + 1)}
@@ -70,6 +71,15 @@ export function RankingPage({
   globalCount
 }) {
   const scrollRootRef = useRef(null);
+  const listRef = useAnimeStaggerEntrance([scope, wrongQuestionRanking.length], {
+    selector: ':scope > div',
+    y: 14,
+    scale: 0.98,
+    duration: 280,
+    staggerMs: 28,
+    maxItems: 12,
+    ease: 'outQuart',
+  });
   const tabs = [
     { id: 'global', label: globalLabel, count: globalCount },
     { id: 'personal', label: '个人易错', count: personalCount }
@@ -131,16 +141,18 @@ export function RankingPage({
             <p className="text-sm text-slate-600 dark:text-slate-400">{loading ? '正在加载易错榜…' : (error || emptyMessage)}</p>
           </div>
         ) : (
-          wrongQuestionRanking.map((item, index) => (
-            <RankingRow
-              key={item.questionId}
-              item={item}
-              index={index}
-              onOpenQuestion={onOpenQuestion}
-              privateBankProvider={privateBankProvider}
-              scrollRootRef={scrollRootRef}
-            />
-          ))
+          <div ref={listRef} className="flex flex-col gap-3">
+            {wrongQuestionRanking.map((item, index) => (
+              <RankingRow
+                key={item.questionId}
+                item={item}
+                index={index}
+                onOpenQuestion={onOpenQuestion}
+                privateBankProvider={privateBankProvider}
+                scrollRootRef={scrollRootRef}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>

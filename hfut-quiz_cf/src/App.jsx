@@ -14,6 +14,7 @@ import {privacyRedirect} from './utils/privacyNavigation.js';
 import {getStudyScrollViewKey,resolveStudyScrollAction} from './utils/studyScroll.js';
 import {createQuizSessionClock} from './utils/quizSessionStats.js';
 import {lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo} from 'react';
+import {stagger} from 'animejs';
 import {flushSync} from 'react-dom';
 import {api} from './api';
 import {loadSiteMetrics,readSiteMetricsCache} from './utils/siteMetrics';
@@ -29,7 +30,8 @@ import {validateContent} from './contentFilter.js';
 import {OptionalChunkBoundary, RouteLoading} from './components/RouteFallbacks';
 import {LoadingProgress} from './components/LoadingProgress.jsx';
 import {trackResourceLoad} from './utils/resourceLoadProgress.js';
-import {useQuestionScrollReset,useSharedModalTransition} from './utils/studyMotion';
+import {motionAllowed,useQuestionScrollReset,useSharedModalTransition} from './utils/studyMotion';
+import {clearAnimeStyles,runAnime,useAnimeCountUpRef} from './utils/animeMotion';
 import {createModalLoader,useModalModule} from './components/usePreloadedLazy.js';
 import {LazyDialogLoading,LazyModalLoading,LazySearchPanelLoading} from './components/LazyModalLoading.jsx';
 import {navigateStudyPage} from './utils/studyNavigation.js';
@@ -128,6 +130,52 @@ const sanitizePrivateHistoryEntry=item=>{
     if(Number.isSafeInteger(answerRevisionVersion)&&answerRevisionVersion>0)safe.answerRevisionVersion=answerRevisionVersion;
     return safe;
 };
+
+function DashboardCountValue({ value }) {
+    const ref = useAnimeCountUpRef(value, { format: n => String(n), duration: 760, skipDuringVt: false });
+    return <>
+        <span ref={ref} aria-hidden="true" />
+        <span className="sr-only">{value}</span>
+    </>;
+}
+
+function DashboardWeeklyBars({ children, triggerKey }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const container = ref.current;
+        if (!container || !motionAllowed()) return undefined;
+        const bars = [...container.querySelectorAll('[data-anime-weekly-bar]')];
+        if (!bars.length) return undefined;
+        for (const bar of bars) {
+            bar.style.transformOrigin = 'bottom center';
+            bar.style.transform = 'scaleY(0)';
+        }
+        let started = false;
+        let stop = () => {};
+        const frame = window.requestAnimationFrame(() => {
+            if (!ref.current || !motionAllowed()) {
+                clearAnimeStyles(bars, ['transform', 'transformOrigin', 'scale']);
+                return;
+            }
+            started = true;
+            stop = runAnime(
+                bars,
+                { scaleY: [0, 1], duration: 700, delay: stagger(40), ease: 'outCubic' },
+                { clearProps: true, skipDuringVt: false },
+            );
+        });
+        return () => {
+            window.cancelAnimationFrame(frame);
+            if (started) stop();
+            else clearAnimeStyles(bars, ['transform', 'transformOrigin', 'scale']);
+        };
+    }, [triggerKey]);
+    return (
+        <div ref={ref} className="flex h-28 items-end justify-between gap-2 lg:h-auto lg:min-h-[7rem] lg:flex-1">
+            {children}
+        </div>
+    );
+}
 
 const privateBankOfflineTime=timestamp=>new Date(Number(timestamp)).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
@@ -5876,11 +5924,11 @@ function App({active=true}) {
                             <div className="mb-4 grid grid-cols-2 gap-3">
                                 <div className="rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white px-3 py-2.5 text-center shadow-inner shadow-slate-100/70 dark:border-slate-800/70 dark:from-slate-950/70 dark:to-slate-900 dark:shadow-none">
                                     <div className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">累计已刷</div>
-                                    <div className="text-xl font-bold leading-7 tabular-nums text-slate-800 dark:text-slate-100">{currentBrushedIds.size}</div>
+                                    <div className="text-xl font-bold leading-7 tabular-nums text-slate-800 dark:text-slate-100"><DashboardCountValue value={currentBrushedIds.size}/></div>
                                 </div>
                                 <div className="rounded-xl border border-green-100 bg-gradient-to-br from-green-50 to-emerald-50/70 px-3 py-2.5 text-center shadow-inner shadow-green-100/70 dark:border-green-900/25 dark:from-green-950/30 dark:to-emerald-950/20 dark:shadow-none">
                                     <div className="mb-1 text-xs font-medium text-green-700 dark:text-green-400">已掌握</div>
-                                    <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400">{currentMasteredIds.size}</div>
+                                    <div className="text-xl font-bold leading-7 tabular-nums text-green-700 dark:text-green-400"><DashboardCountValue value={currentMasteredIds.size}/></div>
                                 </div>
                             </div>
                             <div className="flex min-h-0 flex-1 flex-col border-t border-slate-100 pt-3 dark:border-slate-800">
@@ -5891,7 +5939,7 @@ function App({active=true}) {
                                     </div>
                                     <span>按当前掌握状态</span>
                                 </div>
-                                <div className="flex h-28 items-end justify-between gap-2 lg:h-auto lg:min-h-[7rem] lg:flex-1">
+                                <DashboardWeeklyBars triggerKey={selectedSubject}>
                                     {weeklyStats.data.map((day, idx) => {
                                         const rawPercent = (day.count / weeklyStats.max) * 100;
                                         const heightPercent = day.count === 0 ? 8 : Math.max(15, rawPercent);
@@ -5904,6 +5952,7 @@ function App({active=true}) {
                                                         <div className="pointer-events-none absolute -top-7 z-10 mb-1 whitespace-nowrap rounded bg-slate-800 px-1.5 py-1 text-[0.625rem] text-white opacity-0 transition-opacity group-hover/bar:opacity-100 dark:border dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">{tooltip}</div>
                                                     )}
                                                     <div
+                                                        data-anime-weekly-bar
                                                         title={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         aria-label={day.count > 0 ? tooltip : `${day.date}：暂无学习记录`}
                                                         style={{height: `${heightPercent}%`}}
@@ -5927,7 +5976,7 @@ function App({active=true}) {
                                             </div>
                                         );
                                     })}
-                                </div>
+                                </DashboardWeeklyBars>
                             </div>
                         </Link>
                     </div>

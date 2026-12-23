@@ -302,6 +302,12 @@ html.qbank-subject-transition [data-qbank-dashboard-shell] [data-qbank-page-vt] 
     view-transition-name: none !important;
 }
 
+/* 首页 ↔ 题库广场/页签切换期间屏蔽首页学科卡片网格的独立 view-transition-name，
+   避免多张学科卡片同时飞移重排并造成掉帧。 */
+html.qbank-tab-transition [data-home-grid] [data-qbank-page-vt] {
+    view-transition-name: none !important;
+}
+
 /* Premium spring-like elastic animations for popups and modals */
 .animate-fade-in {
     animation: modal-backdrop-enter var(--qbank-motion-expand) ease both;
@@ -1269,6 +1275,26 @@ body:has(.app-nav--with-bank:not([data-nav-hidden='true']):not([data-anchor-mode
 }
 @media (pointer: coarse) {
     .qb-press:active:not(:disabled) { scale: .98; }
+}
+
+/* 卡片悬停/键盘聚焦浮起：使用独立 translate 属性，与 .qb-press 的 scale 叠加互不干扰，纯 GPU 合成。 */
+@media (prefers-reduced-motion: no-preference) {
+    .qbank-card-lift {
+        transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate;
+        transition-duration: 240ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .qbank-card-lift:focus-visible:not([aria-disabled="true"]) {
+        translate: 0 -5px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .qbank-card-lift:hover:not([aria-disabled="true"]) {
+        translate: 0 -5px;
+    }
+    html.dark .qbank-card-lift:hover:not([aria-disabled="true"]) {
+        box-shadow: 0 12px 28px -8px rgb(37 99 235 / 0.24);
+    }
 }
 
 /* Hero 与分区的进入：一次性错落淡入，位移不超过 6px，结束后不留 transform。 */

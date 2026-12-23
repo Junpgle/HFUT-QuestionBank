@@ -1,8 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* Tailwind CSS 4 将未显式指定颜色的边框默认值改为 currentColor。
+   恢复旧版 Qbank 的浅色边框基线；组件自身的 border-* / dark:border-* 工具类仍可覆盖。 */
+@layer base {
+    *,
+    ::before,
+    ::after,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-slate-200, currentColor);
+    }
+}
 
 /* 全站唯一安全区：系统栏留在应用滚动视口之外，路由不再重复扣除。
    CSS 变量也供固定控件、原生顶层弹窗及自动化测试使用。 */

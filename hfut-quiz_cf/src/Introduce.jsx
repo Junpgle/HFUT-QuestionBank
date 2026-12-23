@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     ArrowRight, BarChart3, BookOpen, Brain, Calendar, CheckCircle, ChevronRight,
-    Clock, Github, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
+    Clock, GitBranch, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import { buttonClasses, cn, SEGMENT_TRACK, segmentedItem } from './components/ui/styles.js';
@@ -150,7 +150,7 @@ const featureCatalog = [
     { icon: BarChart3, tone: 'emerald', title: '学习数据与统计', items: [['科目学习概览', '查看刷题量、掌握度、错题、收藏及学习进度。'], ['每日学习时长', '记录有效学习时长，回顾每日学习情况。'], ['数据报表', '集中查看学习记录及有学习数据的课程。'], ['全站与个人易错榜', '内置题库支持切换全站与个人本地高频错题，私有题库支持库内易错榜。', '2026-12-18'], ['站点统计', '展示今日独立访客、累计浏览量与注册人数，支持缓存兜底。', '2026-12-17']] },
     { icon: ShieldCheck, tone: 'sky', title: '账号、同步与数据权利', items: [['邮箱验证与密码找回', '注册邮箱验证，通过绑定邮箱重置密码。'], ['仅本地或云同步', '登录后可选择本地学习或授权云同步。'], ['自动与手动同步', '同步支持的题库进度、错题、收藏、智能学习及学习时长。'], ['数据导入导出', '支持本地学习记录备份及符合条件的题库导出。'], ['云端备份与恢复', '启用云同步后可手动备份或合并恢复进度。'], ['个人数据与隐私设置', '管理同步授权、统计贡献、下载个人数据及删除账号。']] },
     { icon: Clock, tone: 'amber', title: '多设备与交互体验', items: [['响应式布局', '适配电脑、平板及手机的页面与答题布局。'], ['键盘快捷键', '支持 1–8 / A–H 选择、0/Q 多选全选、H 填空提示、S 收藏、M 标记已掌握、Space/F 显答、Enter 提交与翻题返回。', '2026-12-20'], ['全站无级自定义字号', '顶栏外观菜单支持 50%–150% 字号无级滑块调节、±5% 微调与跨标签页同步。', '2026-12-18'], ['共享元素视图过渡动画', '统一页面、弹窗与抽屉的视图过渡动画，常驻学习工作区无重载切换。', '2026-12-18'], ['移动端快捷答题卡', '手机底部快速选择答案，方便单手操作。'], ['浅色、深色与跟随系统', '按偏好切换外观。'], ['全屏模式', '减少界面干扰，专注阅读或练习。'], ['PWA 与离线缓存', '支持全站 PWA 安装引导入口、安装到设备及使用已缓存的本地学习资源。', '2026-12-07']] },
-    { icon: Github, tone: 'slate', title: '更新与系统保障', items: [['资源加载进度与弱网提示', '展示应用资源加载模块详情、实时进度与弱网环境提示。', '2026-12-19'], ['动态全局公告', '支持云端动态发布 Markdown 格式全局公告与考前提醒。', '2026-12-10'], ['版本更新提示', '检查新版本并提醒更新。'], ['强制升级', '重新获取应用资源及内置题库，保留学习记录。'], ['安全启动与恢复', '应用资源加载异常时提供恢复入口。'], ['资源状态与自动保护', '公开后端监控快照，按资源风险自动分级保护。'], ['开源与使用文档', '查看源码、使用指南、导入规范与贡献说明。']] },
+    { icon: GitBranch, tone: 'slate', title: '更新与系统保障', items: [['资源加载进度与弱网提示', '展示应用资源加载模块详情、实时进度与弱网环境提示。', '2026-12-19'], ['动态全局公告', '支持云端动态发布 Markdown 格式全局公告与考前提醒。', '2026-12-10'], ['版本更新提示', '检查新版本并提醒更新。'], ['强制升级', '重新获取应用资源及内置题库，保留学习记录。'], ['安全启动与恢复', '应用资源加载异常时提供恢复入口。'], ['资源状态与自动保护', '公开后端监控快照，按资源风险自动分级保护。'], ['开源与使用文档', '查看源码、使用指南、导入规范与贡献说明。']] },
 ];
 
 const demoQuestions = [
@@ -1037,7 +1037,7 @@ export default function LandingPage() {
                     >
                         <div className="flex min-w-0 items-start gap-4">
                             <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white sm:flex dark:bg-slate-800">
-                                <Github size={22} aria-hidden="true" />
+                                <GitBranch size={22} aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
                                 <h2 id="open-source-heading" className="text-lg font-bold text-slate-950 sm:text-xl dark:text-slate-50">
@@ -1058,7 +1058,7 @@ export default function LandingPage() {
                                 rel="noopener noreferrer"
                                 className={buttonClasses('secondary', 'md')}
                             >
-                                <Github aria-hidden="true" />GitHub
+                                <GitBranch aria-hidden="true" />GitHub
                             </a>
                         </div>
                     </section>

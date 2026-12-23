@@ -12,7 +12,7 @@ import {
   Database,
   ExternalLink,
   ChevronDown,
-  Github,
+  GitBranch,
   Heart,
   Layers3,
   RefreshCw,
@@ -450,7 +450,7 @@ export default function AboutPage() {
                 <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">从整理题库到智能记忆学习，Qbank 希望让合工大同学更方便地发现、练习与分享学习资料，把时间留给真正需要复习的知识。</p>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
                   <a href="#/" className={buttonClasses('primary', 'md')}><BookOpen size={16} aria-hidden="true" />开始学习<ArrowUpRight size={14} aria-hidden="true" /></a>
-                  <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'md')}><Github size={17} aria-hidden="true" />GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
+                  <a href="https://github.com/Junpgle/HFUT-QuestionBank" target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'md')}><GitBranch size={17} aria-hidden="true" />GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
                 </div>
                 <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">个人非官方开源学习工具，与合肥工业大学无隶属关系。</p>
               </div>
@@ -526,7 +526,7 @@ export default function AboutPage() {
               </div>
             </div>
             <a href="https://github.com/Junpgle" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:text-blue-400">
-              <Github size={16} aria-hidden="true" />
+              <GitBranch size={16} aria-hidden="true" />
               GitHub 主页
               <ExternalLink size={13} aria-hidden="true" />
             </a>
@@ -587,7 +587,7 @@ export default function AboutPage() {
               <article key={author.displayName} className="rounded-card border border-slate-200/80 bg-white p-4 shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                    <Github size={20} aria-hidden="true" />
+                    <GitBranch size={20} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-extrabold text-slate-950 dark:text-slate-50">{author.displayName}</h3>

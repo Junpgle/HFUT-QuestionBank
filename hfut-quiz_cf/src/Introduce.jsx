@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import {
     ArrowRight, BarChart3, BookOpen, Brain, Calendar, CheckCircle, ChevronRight,
-    Clock, GitBranch, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
+    Clock, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
+import { GithubIcon } from './components/ui/GithubIcon.jsx';
 import { AppShell } from './components/layout/AppShell';
 import { buttonClasses, cn, SEGMENT_TRACK, segmentedItem } from './components/ui/styles.js';
 
@@ -1037,7 +1038,7 @@ export default function LandingPage() {
                     >
                         <div className="flex min-w-0 items-start gap-4">
                             <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white sm:flex dark:bg-slate-800">
-                                <GitBranch size={22} aria-hidden="true" />
+                                <GithubIcon size={22} aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
                                 <h2 id="open-source-heading" className="text-lg font-bold text-slate-950 sm:text-xl dark:text-slate-50">
@@ -1058,7 +1059,7 @@ export default function LandingPage() {
                                 rel="noopener noreferrer"
                                 className={buttonClasses('secondary', 'md')}
                             >
-                                <GitBranch aria-hidden="true" />GitHub
+                                <GithubIcon aria-hidden="true" />GitHub
                             </a>
                         </div>
                     </section>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BookOpen, Brain, LibraryBig, Star } from 'lucide-react';
 import { getBankTags } from '../utils/myBanks.js';
 import { filterByFacets, toggleInSet } from '../utils/bankFacets.js';
+import { SPRING_POP, triggerCelebrateBurst, triggerMicroPop, useAnimeStaggerEntrance } from '../utils/animeMotion.js';
 
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : []; // eslint-disable-line no-undef -- 构建时注入
@@ -36,6 +37,8 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
     }, [filtered, favoriteIds]);
     const filtersActive = Boolean(query.trim()) || categories.length > 0 || tags.length > 0;
     const resetFilters = () => { setQuery(''); setCategories([]); setTags([]); };
+    const filterKey = `${categories.join(',')}|${tags.join(',')}|${query.trim()}`;
+    const gridRef = useAnimeStaggerEntrance([filterKey], { selector: ':scope > article', y: 18, scale: 0.96, staggerMs: 32, maxItems: 18, skipInitial: true });
 
     return (
         <section aria-labelledby={showTitle ? 'home-square-title' : undefined} data-testid="home-square-panel" className="space-y-4">
@@ -62,7 +65,7 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
             </div>
 
             {visible.length ? (
-                <div className="qbank-reveal-stagger qbank-reveal grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
+                <div ref={gridRef} className="qbank-reveal-stagger qbank-reveal grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {visible.map(subject => {
                         const favorited = favoriteIds.includes(subject.id);
                         const Icon = subject.id === 'innovation' ? Brain : BookOpen;
@@ -70,10 +73,16 @@ export function HomeBankGrid({ catalog, favoriteIds, onToggleFavorite, onOpen, q
                             <article key={subject.id} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
                                 onClick={onOpen ? () => onOpen(subject) : undefined}
                                 onKeyDown={onOpen ? event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onOpen(subject); } } : undefined}
-                                className={'flex min-w-0 flex-col rounded-card border bg-white p-3.5 text-left shadow-card sm:p-4 dark:bg-slate-900 ' + (onOpen ? 'cursor-pointer transition-colors hover:border-blue-300 dark:hover:border-blue-900/70 ' : '') + (favorited ? 'border-amber-200/80 dark:border-amber-900/50' : 'border-slate-200/90 dark:border-slate-800')}>
+                                className={'qbank-card-lift flex min-w-0 flex-col rounded-card border bg-white p-3.5 text-left shadow-card sm:p-4 dark:bg-slate-900 ' + (onOpen ? 'cursor-pointer hover:border-blue-300 dark:hover:border-blue-900/70 ' : '') + (favorited ? 'border-amber-200/80 dark:border-amber-900/50' : 'border-slate-200/90 dark:border-slate-800')}>
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20} aria-hidden="true"/></div>
-                                    <button type="button" onClick={event => { event.stopPropagation(); onToggleFavorite(subject.id); }} aria-pressed={favorited} aria-label={(favorited ? '取消收藏：' : '收藏：') + subject.name} title={favorited ? '取消收藏' : '收藏'} className={starButton(favorited)}>
+                                    <button type="button" onClick={event => {
+                                        event.stopPropagation();
+                                        const btn = event.currentTarget;
+                                        triggerMicroPop(btn.querySelector('svg'), { scale: [0.68, 1], rotate: [-18, 0], ease: SPRING_POP() });
+                                        if (!favorited) triggerCelebrateBurst(btn, { count: 6, radius: 24, colors: ['#f59e0b', '#fbbf24', '#fde047'] });
+                                        onToggleFavorite(subject.id);
+                                    }} aria-pressed={favorited} aria-label={(favorited ? '取消收藏：' : '收藏：') + subject.name} title={favorited ? '取消收藏' : '收藏'} className={starButton(favorited)}>
                                         <Star size={18} aria-hidden="true" className={favorited ? 'fill-amber-400' : undefined}/>
                                     </button>
                                 </div>

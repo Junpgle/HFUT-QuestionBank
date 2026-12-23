@@ -11,6 +11,7 @@ import {getBankTags, isMyBank} from '../utils/myBanks.js';
 import {filterByFacets, toggleInSet} from '../utils/bankFacets.js';
 import {getBankUpdateLabel, sortBanksByUpdatedAt} from '../utils/bankUpdates.js';
 import {useScrollReveal} from './layout/useScrollReveal.js';
+import {SPRING_POP,triggerCelebrateBurst,triggerMicroPop,useAnimeStaggerEntrance} from '../utils/animeMotion.js';
 
 const aiFiles = typeof __QBANK_AI_EXPLANATION_FILES__ !== 'undefined' ? __QBANK_AI_EXPLANATION_FILES__ : [];
 const bankUpdateTimes = typeof __QBANK_BANK_UPDATE_TIMES__ !== 'undefined' ? __QBANK_BANK_UPDATE_TIMES__ : {};
@@ -76,6 +77,8 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
         ()=>listing?filterByFacets(listing.sorted,{categories,tags,query,aiFiles}):[],
         [listing,categories,tags,query]
     );
+    const filterKey=`${categories.join(',')}|${tags.join(',')}|${query.trim()}`;
+    const resultsGridRef=useAnimeStaggerEntrance([filterKey,active],{selector:':scope > article',y:14,scale:0.98,duration:240,staggerMs:24,maxItems:12,ease:'outQuart',enabled:active,skipInitial:true});
     if(!listing)return null;
     const {privateSubjects,publicSubjects,categoryOptions,tagOptions,authorizedIds,pinnedOrder}=listing;
     const filtersActive=Boolean(query.trim())||categories.length>0||tags.length>0;
@@ -158,7 +161,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                 </section>
                 {catalogError&&<p className="mb-3 text-xs text-slate-500">{catalogError} <button type="button" className="underline" onClick={()=>setCatalogRevision(v=>v+1)}>重试</button></p>}
                 {trialBank&&<PrivateBankTrial key={trialBank.bankId} bank={trialBank} currentUser={currentUser} onRequireLogin={onRequireLogin} onClose={()=>trialModalTransition.close(()=>setTrialBank(null))} onStartTrial={trial=>{setTrialBank(null);onTrialStart?.(trial);}} onUnlock={(raw,resume)=>{onUnlockPrivateBank?.(raw);onChange(raw.id || 'private-'+raw.bankId,true);setTrialBank(null);onTrialResume?.(raw,resume);}} onTrialProgress={onTrialProgress}/>}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
+                <div ref={resultsGridRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
                     {results.map(subject=>{
                         const authorized=subject.privateBank&&authorizedIds.has(subject.id);
                         const pinned=pinnedOrder.has(subject.id);
@@ -170,7 +173,7 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                         const descriptionText=questionCount>0&&!String(description).includes(String(questionCount))
                             ? description+' · '+questionCount+' 道题'
                             : description;
-                        return <article key={subject.id} data-qbank-page-vt={active?'true':undefined} style={active?{viewTransitionName:'card-'+subject.id}:undefined} className="qbank-bank-card-reveal flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+                        return <article key={subject.id} className="qbank-bank-card-reveal qbank-card-lift flex min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm hover:border-blue-200 hover:shadow-md sm:p-4 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900/60">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><Icon size={20}/></div>
                                 <div className="flex shrink-0 flex-col items-end gap-1">
@@ -191,7 +194,12 @@ export function BankSquare({active=true, navActions, navLeadActions, children, s
                                     <p className="text-xs text-slate-500">{subject.creatorLabel?'创建者：'+subject.creatorLabel:'邀请制题库'} · {subject.trialEnabled?'固定 '+subject.trialCount+' 题试用':'需邀请码'}</p>
                                     <button type="button" onClick={event=>trialModalTransition.open(event.currentTarget,()=>setTrialBank(subject))} className="w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-bold text-white">{subject.trialEnabled?'免费试用 / 解锁':'查看解锁方式'}</button>
                                 </div>
-                                : <button type="button" onClick={()=>onChange(subject.id,!added)} aria-label={(added?'移出首页：':'添加到首页：')+subject.name}
+                                : <button type="button" onClick={event=>{
+                                        const btn=event.currentTarget;
+                                        triggerMicroPop(btn.querySelector('svg'),{scale:[0.72,1],ease:SPRING_POP()});
+                                        if(!added)triggerCelebrateBurst(btn,{count:6,radius:26});
+                                        onChange(subject.id,!added);
+                                    }} aria-label={(added?'移出首页：':'添加到首页：')+subject.name}
                                     className={'mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all sm:text-sm '+(added?'border-slate-200 text-slate-500 hover:text-red-600 dark:border-slate-700 dark:text-slate-400':'border-blue-100 bg-blue-50 text-blue-700 hover:border-blue-300 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-400')}>
                                     {added?<Check size={16}/>:<Plus size={16}/>} {added?'已添加 · 移出':'添加到首页'}
                                 </button>}

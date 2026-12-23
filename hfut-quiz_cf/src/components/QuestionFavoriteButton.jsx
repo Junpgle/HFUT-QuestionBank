@@ -1,12 +1,18 @@
 import {Star} from 'lucide-react';
 import {QuestionStatusButton} from './QuestionStatusButton';
+import {triggerCelebrateBurst} from '../utils/animeMotion';
 
 export function QuestionFavoriteButton({isFavorited,onToggleFavorite}){
   return (
     <QuestionStatusButton
       label={isFavorited ? '已收藏' : '收藏'}
       data-question-favorite
-      onClick={onToggleFavorite}
+      onClick={event=>{
+        if(!isFavorited){
+          triggerCelebrateBurst(event.currentTarget,{count:6,radius:24,colors:['#f59e0b','#fbbf24','#fde047']});
+        }
+        onToggleFavorite?.(event);
+      }}
       aria-pressed={!!isFavorited}
       aria-label={isFavorited ? '取消收藏此题' : '收藏此题'}
       aria-keyshortcuts="S"

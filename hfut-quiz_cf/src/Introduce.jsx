@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { stagger } from 'animejs';
 import {
     ArrowRight, BarChart3, BookOpen, Brain, Calendar, CheckCircle, ChevronRight,
     Clock, GitBranch, Layers, RotateCcw, Search, ShieldCheck, Sparkles, Users, X,
@@ -6,6 +7,7 @@ import {
 import { GithubIcon } from './components/ui/GithubIcon.jsx';
 import { AppShell } from './components/layout/AppShell';
 import { buttonClasses, cn, SEGMENT_TRACK, segmentedItem } from './components/ui/styles.js';
+import { SPRING_GENTLE, SPRING_POP, SPRING_SNAPPY, runAnime, runAnimeTimeline, triggerCelebrateBurst, triggerMicroPop, useAnimeBarReveal } from './utils/animeMotion.js';
 
 const CARD = 'min-w-0 rounded-card border border-slate-200/90 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900';
 
@@ -223,9 +225,23 @@ function SectionHeader({ eyebrow, title, description, headingId }) {
 
 function StudyPreview() {
     const [tab, setTab] = useState('plan');
+    const previewBodyRef = useRef(null);
+    const planBarsRef = useAnimeBarReveal([tab], { selector: '[data-anime-bar-x]', axis: 'x', duration: 560, staggerMs: 48, enabled: tab === 'plan' });
+    const statsBarsYRef = useAnimeBarReveal([tab], { selector: '[data-anime-bar-y]', axis: 'y', duration: 540, staggerMs: 36, enabled: tab === 'stats' });
+    const statsBarsXRef = useAnimeBarReveal([tab], { selector: '[data-anime-bar-x]', axis: 'x', duration: 560, staggerMs: 48, enabled: tab === 'stats' });
+    const firstRenderRef = useRef(true);
+
+    useLayoutEffect(() => {
+        if (firstRenderRef.current) {
+            firstRenderRef.current = false;
+            return undefined;
+        }
+        if (!previewBodyRef.current) return undefined;
+        return runAnime(previewBodyRef.current, { opacity: [0.3, 1], translateY: [14, 0], scale: [0.98, 1], ease: SPRING_SNAPPY() });
+    }, [tab]);
 
     return (
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-pop ring-1 ring-slate-950/[0.03] dark:border-slate-700/80 dark:bg-slate-900/95 dark:ring-white/[0.04]">
+        <div data-anime-hero-preview className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-pop ring-1 ring-slate-950/[0.03] dark:border-slate-700/80 dark:bg-slate-900/95 dark:ring-white/[0.04]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
@@ -257,7 +273,7 @@ function StudyPreview() {
             </div>
 
             {tab === 'plan' ? (
-                <div className="space-y-3.5 p-4 sm:p-5">
+                <div ref={el => { previewBodyRef.current = el; planBarsRef.current = el; }} className="space-y-3.5 p-4 sm:p-5">
                     <div className="rounded-xl border border-slate-200/70 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-800/60">
                         <div className="flex items-center justify-between gap-2 text-sm">
                             <span className="font-semibold text-slate-700 dark:text-slate-200">今日学习计划</span>
@@ -276,8 +292,8 @@ function StudyPreview() {
                             aria-label="示例学习进度 60%"
                             className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
                         >
-                            <div className="h-full w-[24%] bg-blue-600 dark:bg-blue-400" />
-                            <div className="h-full w-[36%] bg-indigo-500 dark:bg-sky-400" />
+                            <div data-anime-bar-x className="h-full w-[24%] bg-blue-600 dark:bg-blue-400" />
+                            <div data-anime-bar-x className="h-full w-[36%] bg-indigo-500 dark:bg-sky-400" />
                         </div>
                         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                             <span className="inline-flex items-center gap-1.5">
@@ -311,7 +327,7 @@ function StudyPreview() {
                     </div>
                 </div>
             ) : (
-                <div className="space-y-3.5 p-4 sm:p-5">
+                <div ref={el => { previewBodyRef.current = el; statsBarsYRef.current = el; statsBarsXRef.current = el; }} className="space-y-3.5 p-4 sm:p-5">
                     <div className="rounded-xl border border-slate-200/70 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-800/60">
                         <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="font-semibold text-slate-700 dark:text-slate-200">近 7 日复习节奏（示例）</span>
@@ -322,6 +338,7 @@ function StudyPreview() {
                                 <div key={item.day} className="flex h-full flex-col items-center justify-end gap-1.5">
                                     <div className="flex w-full flex-1 items-end justify-center">
                                         <div
+                                            data-anime-bar-y
                                             title={`周${item.day}：${item.count} 题`}
                                             style={{ height: item.height }}
                                             className={cn(
@@ -349,7 +366,7 @@ function StudyPreview() {
                                     <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-100">{ch.pct}%</span>
                                 </div>
                                 <div aria-label={`${ch.name} ${ch.pct}%`} className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                                    <div style={{ width: `${ch.pct}%` }} className="h-full rounded-full bg-blue-600 dark:bg-blue-400" />
+                                    <div data-anime-bar-x style={{ width: `${ch.pct}%` }} className="h-full rounded-full bg-blue-600 dark:bg-blue-400" />
                                 </div>
                             </div>
                         ))}
@@ -363,10 +380,35 @@ function StudyPreview() {
 function PracticeDemo() {
     const [questionIdx, setQuestionIdx] = useState(0);
     const [selected, setSelected] = useState(null);
+    const optionsRef = useRef(null);
+    const explanationRef = useRef(null);
 
     const current = demoQuestions[questionIdx];
     const answered = selected !== null;
     const isCorrect = answered && selected === current.correctIndex;
+
+    useEffect(() => {
+        if (!optionsRef.current) return undefined;
+        const buttons = optionsRef.current.querySelectorAll('button');
+        if (!buttons.length) return undefined;
+        return runAnime(buttons, { opacity: [0, 1], translateY: [12, 0], duration: 280, delay: stagger(36), ease: 'outQuart' });
+    }, [questionIdx]);
+
+    useEffect(() => {
+        if (!answered) return undefined;
+        const cleanups = [];
+        if (isCorrect && optionsRef.current) {
+            const btn = optionsRef.current.querySelectorAll('button')[current.correctIndex];
+            if (btn) {
+                cleanups.push(triggerMicroPop(btn, { scale: [0.95, 1], ease: SPRING_POP() }));
+                cleanups.push(triggerCelebrateBurst(btn.querySelector('svg') || btn, { count: 8, radius: 34 }));
+            }
+        }
+        if (explanationRef.current) {
+            cleanups.push(runAnime(explanationRef.current, { opacity: [0, 1], translateY: [14, 0], scale: [0.97, 1], ease: SPRING_SNAPPY() }));
+        }
+        return () => { for (const fn of cleanups) fn(); };
+    }, [answered, isCorrect, current.correctIndex]);
 
     const selectQuestion = nextIdx => {
         setQuestionIdx(nextIdx);
@@ -408,7 +450,7 @@ function PracticeDemo() {
 
             <div className="p-4 sm:p-6">
                 <h3 className="text-lg font-bold leading-7 text-slate-950 dark:text-slate-50">{current.prompt}</h3>
-                <div className="mt-4 grid gap-2.5" role="group" aria-label="选择答案">
+                <div ref={optionsRef} className="mt-4 grid gap-2.5" role="group" aria-label="选择答案">
                     {current.options.map((option, index) => {
                         const correct = answered && index === current.correctIndex;
                         const wrong = answered && selected === index && index !== current.correctIndex;
@@ -446,7 +488,7 @@ function PracticeDemo() {
                 </div>
 
                 {answered && (
-                    <div aria-live="polite" className="mt-4">
+                    <div ref={explanationRef} aria-live="polite" className="mt-4">
                         <div className={cn(
                             'rounded-xl border p-4 text-sm leading-6',
                             isCorrect
@@ -815,6 +857,34 @@ export default function LandingPage() {
     });
 
     const totalCapabilities = featureCatalog.reduce((sum, group) => sum + group.items.length, 0);
+    const heroRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const root = heroRef.current;
+        if (!root) return undefined;
+        const steps = [...root.querySelectorAll('[data-anime-hero]')];
+        const preview = root.querySelector('[data-anime-hero-preview]');
+        const targets = [...steps, preview].filter(Boolean);
+        return runAnimeTimeline(tl => {
+            if (steps.length) {
+                tl.add(steps, {
+                    opacity: [0, 1],
+                    translateY: [26, 0],
+                    scale: [0.97, 1],
+                    delay: stagger(65),
+                    ease: SPRING_GENTLE(),
+                }, 0);
+            }
+            if (preview) {
+                tl.add(preview, {
+                    opacity: [0, 1],
+                    translateY: [28, 0],
+                    scale: [0.95, 1],
+                    ease: SPRING_GENTLE(),
+                }, 140);
+            }
+        }, targets);
+    }, []);
 
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -838,10 +908,10 @@ export default function LandingPage() {
         <AppShell>
             <main className="flex-1">
                 <section className="app-container pt-5 sm:pt-9" aria-labelledby="intro-heading">
-                    <div className="app-rise intro-hero-surface relative isolate overflow-hidden rounded-[1.75rem] border border-blue-200/70 p-5 shadow-card ring-1 ring-inset ring-white/80 sm:p-8 lg:p-10 dark:border-slate-800 dark:ring-white/[0.05]">
+                    <div ref={heroRef} className="intro-hero-surface relative isolate overflow-hidden rounded-[1.75rem] border border-blue-200/70 p-5 shadow-card ring-1 ring-inset ring-white/80 sm:p-8 lg:p-10 dark:border-slate-800 dark:ring-white/[0.05]">
                         <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-10">
                             <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div data-anime-hero className="flex flex-wrap items-center gap-3">
                                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-blue-600 text-white shadow-[0_8px_20px_rgb(37_99_235/0.28)] sm:h-14 sm:w-14">
                                         <BookOpen size={26} aria-hidden="true" />
                                     </span>
@@ -856,18 +926,18 @@ export default function LandingPage() {
                                     </div>
                                 </div>
 
-                                <h1 id="intro-heading" className="mt-6 text-balance text-[2.15rem] font-bold leading-[1.16] tracking-tight text-slate-950 sm:text-5xl xl:text-6xl dark:text-slate-50">
+                                <h1 id="intro-heading" data-anime-hero className="mt-6 text-balance text-[2.15rem] font-bold leading-[1.16] tracking-tight text-slate-950 sm:text-5xl xl:text-6xl dark:text-slate-50">
                                     复习有计划，<br className="hidden sm:block" />
                                     <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-sky-300">
                                         学习有进度。
                                     </span>
                                 </h1>
 
-                                <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
+                                <p data-anime-hero className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
                                     找题库、刷题、背题、智能复习。无论是日常学习还是考前准备，都可以按自己的节奏来。
                                 </p>
 
-                                <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+                                <div data-anime-hero className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
                                     <a href="#/" className={buttonClasses('primary', 'lg', '!px-5 sm:!px-6')}>
                                         {account.loggedIn ? '进入题库' : '开始学习'}<ArrowRight aria-hidden="true" />
                                     </a>
@@ -879,7 +949,7 @@ export default function LandingPage() {
                                     </a>
                                 </div>
 
-                                <dl className="mt-6 grid grid-cols-2 gap-2.5 border-t border-slate-200/80 pt-5 sm:grid-cols-4 dark:border-slate-800/80">
+                                <dl data-anime-hero className="mt-6 grid grid-cols-2 gap-2.5 border-t border-slate-200/80 pt-5 sm:grid-cols-4 dark:border-slate-800/80">
                                     {heroHighlights.map(item => (
                                         <div key={item.label} className="min-w-0">
                                             <dt className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400">{item.label}</dt>

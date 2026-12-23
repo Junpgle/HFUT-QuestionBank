@@ -1,5 +1,7 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { stagger } from 'animejs';
 import {useQuestionMotion,useQuestionSwipe} from '../utils/studyMotion';
+import {SPRING_POP,SPRING_SNAPPY,runAnime,triggerCelebrateBurst,triggerMicroPop} from '../utils/animeMotion';
 import { QuestionFavoriteButton } from './QuestionFavoriteButton';
 import { buttonClasses } from './ui/styles.js';
 import { QuestionStatusButton } from './QuestionStatusButton';
@@ -50,12 +52,25 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
   const swipe=useQuestionSwipe(onSwipeQuestion,questionKey);
   const answerFeedbackRef=useRef({key:questionKey,answered:isAnswered});
   const [feedbackKey,setFeedbackKey]=useState(null);
+  const contentRef=useRef(null);
   useLayoutEffect(()=>{
     const previous=answerFeedbackRef.current;
     answerFeedbackRef.current={key:questionKey,answered:isAnswered};
     if(previous.key===questionKey&&!previous.answered&&isAnswered&&isQuiz)setFeedbackKey(questionKey);
     else if(previous.key!==questionKey||!isAnswered||!isQuiz)setFeedbackKey(null);
   },[questionKey,isAnswered,isQuiz]);
+  useLayoutEffect(()=>{
+    if(!contentRef.current||isAnswered)return undefined;
+    const options=contentRef.current.querySelectorAll('[data-quiz-option]');
+    if(!options.length)return undefined;
+    return runAnime(options,{
+      opacity:[0,1],
+      translateY:[12,0],
+      duration:240,
+      delay:stagger(28),
+      ease:'outQuart',
+    });
+  },[questionKey,isAnswered]);
   const [hintState, setHintState] = useState({ key: questionKey, count: 0 });
   const [lookupState, setLookupState] = useState({ key: questionKey, tokenIndex: null, result: null });
   // Translation is a bank capability, not a detection of isolated Latin letters.
@@ -78,6 +93,41 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
   const multipleWrong = selectedIndices.filter(i => !multipleCorrect.includes(i));
   const multipleLetters = indices => indices.map(i => String.fromCharCode(65 + i)).join('、');
   const multipleFeedback = isQuiz && isAnswered && currentQ.type === 'multiple';
+
+  useEffect(()=>{
+    if(feedbackKey!==questionKey||!isQuiz||!isAnswered||!contentRef.current)return undefined;
+    const cleanups=[];
+    const correctOption=contentRef.current.querySelector('[data-qbank-option-result="correct"]');
+    const wrongOption=contentRef.current.querySelector('[data-qbank-option-result="wrong"]');
+    const missedOption=contentRef.current.querySelector('[data-qbank-option-result="missed"]');
+    if(correctOption){
+      cleanups.push(triggerMicroPop(correctOption,{scale:[0.95,1],ease:SPRING_POP()}));
+      if(!wrongOption&&!missedOption){
+        const icon=correctOption.querySelector('svg')||correctOption;
+        cleanups.push(triggerCelebrateBurst(icon,{count:8,radius:34}));
+      }
+    }
+    if(wrongOption){
+      cleanups.push(runAnime(wrongOption,{
+        translateX:[0,-7,6,-4,2,0],
+        duration:360,
+        ease:'outQuad',
+      }));
+    }
+    const feedbackCards=contentRef.current.querySelectorAll('[data-anime-feedback-card]');
+    if(feedbackCards.length){
+      cleanups.push(runAnime(feedbackCards,{
+        opacity:[0,1],
+        translateY:[18,0],
+        scale:[0.96,1],
+        ease:SPRING_SNAPPY(),
+      }));
+      if(currentQ.type==='fill'&&fillResult.isCorrect){
+        cleanups.push(triggerCelebrateBurst(feedbackCards[0],{count:8,radius:36}));
+      }
+    }
+    return ()=>{for(const fn of cleanups)fn();};
+  },[feedbackKey,questionKey,isQuiz,isAnswered,currentQ.type,fillResult.isCorrect]);
 
   const handleToggleTranslate = async () => {
     if (!supportsTranslation) return;
@@ -169,7 +219,12 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
                 : correctStreak > 0 && masterThreshold > 1
                   ? `标记掌握 (${correctStreak}/${masterThreshold})`
                   : '标记掌握'}
-              onClick={onToggleMastered}
+              onClick={event => {
+                if (!isMastered) {
+                  triggerCelebrateBurst(event.currentTarget, { count: 6, radius: 24, colors: ['#10b981', '#34d399', '#6ee7b7'] });
+                }
+                onToggleMastered(event);
+              }}
               aria-pressed={!!isMastered}
               aria-label={isMastered ? '取消标记已掌握' : '标记为已掌握'}
               aria-keyshortcuts="M"
@@ -192,7 +247,7 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
         </div>
       </div>
       {revisionNotice&&<div role="note" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"><strong>教师修正版提醒 · 此前学过</strong><p>旧版：{revisionNotice.oldAnswer}</p>{(!isQuiz||isAnswered)?<p>新版：{revisionNotice.newAnswer}</p>:<p>正确答案或选项已更新，请重新判断；作答后显示新版答案。</p>}</div>}
-      <div ref={motionRef} data-qbank-question-content>
+      <div ref={el=>{contentRef.current=el;if(motionRef)motionRef.current=el;}} data-qbank-question-content>
       <h2
         {...swipe}
         data-qbank-swipe={onSwipeQuestion?true:undefined}
@@ -367,7 +422,7 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
             </div>
           )}
           {isAnswered && (
-            <div className={`mt-4 rounded-xl border-2 p-4 space-y-2 animate-enter ${
+            <div data-anime-feedback-card className={`mt-4 rounded-xl border-2 p-4 space-y-2 animate-enter ${
               fillResult.isCorrect
                 ? 'border-green-500 bg-green-50 text-green-900 dark:border-green-800/80 dark:bg-green-950/20 dark:text-green-200'
                 : 'border-red-500 bg-red-50 text-red-900 dark:border-red-800/80 dark:bg-red-950/20 dark:text-red-200'
@@ -454,7 +509,7 @@ export const QuizQuestionPanel = memo(function QuizQuestionPanel({
             })}
           </div>
           {multipleFeedback && (
-            <div role="status" aria-live="polite" data-multiple-answer-feedback
+            <div role="status" aria-live="polite" data-multiple-answer-feedback data-anime-feedback-card
               className={`mt-4 rounded-2xl border-2 p-4 sm:p-5 animate-enter ${
                 multipleMissing.length === 0 && multipleWrong.length === 0
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100'

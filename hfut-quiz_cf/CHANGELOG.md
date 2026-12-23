@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.28.0 (2026-12-23)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 新功能
+* feat(ui): 集成 anime.js 补充交互与数据动效 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/370
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.27.6...v6.28.0
+
 ## 6.27.6 (2026-12-23)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

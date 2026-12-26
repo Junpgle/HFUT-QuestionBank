@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.28.2 (2026-12-26)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.28.1...v6.28.2
+
 ## 6.28.1 (2026-12-25)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

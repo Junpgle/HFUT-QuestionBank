@@ -141,7 +141,7 @@ jobs:
           echo "Scope: run_frontend=${run_frontend}, run_backend=${run_backend}"
           echo "run_frontend=${run_frontend}" >> "$GITHUB_OUTPUT"
           echo "run_backend=${run_backend}" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm

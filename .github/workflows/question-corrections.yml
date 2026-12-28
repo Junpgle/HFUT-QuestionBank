@@ -31,7 +31,7 @@ jobs:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.QBANK_CORRECTION_GITHUB_TOKEN }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.queue.outputs.has_work != 'false'
         with:
           node-version: '22'

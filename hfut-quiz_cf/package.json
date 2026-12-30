@@ -1,7 +1,7 @@
 {
   "name": "hfut-quiz",
   "private": true,
-  "version": "6.29.3",
+  "version": "6.29.4",
   "type": "module",
   "scripts": {
     "dev": "vite",

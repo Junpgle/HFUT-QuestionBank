@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.29.1 (2026-12-30)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(sync): 修复创新创业等价组共享状态同步循环 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/392
+### 工程与维护
+* chore(contributors): 补记题库贡献者共同作者署名 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/390
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.29.0...v6.29.1
+
 ## 6.29.0 (2026-12-30)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

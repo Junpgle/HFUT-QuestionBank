@@ -137,3 +137,16 @@ export function parseProgressRead(response){
   if(response?.found!==true||!hasCompleteProgress(response.progress))throw Error('云端进度响应不完整，保留本地数据');
   return normalizeProgress(response.progress);
 }
+
+// 只连续处理首批开始时已有的积压，持续答题不会无限占用跨标签页同步锁。
+export async function syncProgressBatches(options,send){
+  let result=await send(options);
+  let remaining=result?.backlog||0;
+  while(result?.success&&remaining>0&&!options.keepalive){
+    result=await send({includeProgress:true,heartbeat:false,batchLimit:Math.min(1500,remaining)});
+    const sent=result?.uploaded;
+    if(!sent)break;
+    remaining=Math.min(remaining-sent,result?.backlog||0);
+  }
+  return result;
+}

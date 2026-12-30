@@ -8,6 +8,8 @@ on:
         required: true
       CLOUDFLARE_D1_API_TOKEN:
         required: false
+      CLOUDFLARE_CACHE_PURGE_TOKEN:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -45,6 +47,7 @@ jobs:
           git merge-base --is-ancestor "$sha" origin/main
           # Keep the current CI gate even when manually redeploying an older tag.
           cp scripts/check-pwa-upgrade.sh "$RUNNER_TEMP/qbank-check-pwa-upgrade.sh"
+          cp scripts/verify-frontend-assets.mjs "$RUNNER_TEMP/qbank-verify-frontend-assets.mjs"
           cp hfut-quiz_cf/tests/pwa-upgrade.mjs "$RUNNER_TEMP/qbank-pwa-upgrade.mjs"
           git checkout --detach "$sha"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -194,6 +197,13 @@ jobs:
               printf '### %s check\nHTTP 200, but the released asset graph was not visible after five checks. Deployment: %s\nManual browser verification required.\n' "$domain" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+      - name: Verify custom-domain asset content types and purge poisoned cache
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          QBANK_VERIFY_ORIGINS: https://qbank.junpgle.dev,https://qbank.junpgle.me
+          QBANK_CACHE_ZONES: junpgle.dev,junpgle.me
+        run: node "$RUNNER_TEMP/qbank-verify-frontend-assets.mjs"
       - name: Sync production version notice to D1
         if: vars.QBANK_VERSION_CONFIG_SYNC_ENABLED == 'true'
         env:

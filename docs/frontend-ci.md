@@ -6,7 +6,7 @@
 
 本 PR 默认不修改现有 Cloudflare Pages 控制台配置，三个 GitHub 仓库 Variables 默认均未启用。现有 question-bank 项目仍由 Git 集成自动构建，须在迁移时关闭重复部署。
 
-1. 在 GitHub Settings → Secrets and variables → Actions 配置 CLOUDFLARE_ACCOUNT_ID 与 CLOUDFLARE_API_TOKEN（只授予目标账号的 Cloudflare Pages Edit，不授予 Worker/D1 权限）。也可配置在对应 GitHub Environment。创建 frontend-production、frontend-preview Environment；生产环境建议设置 main 分支限制及人工审核（确保 Worker 已手动部署）。
+1. 在 GitHub Settings → Secrets and variables → Actions 配置 CLOUDFLARE_ACCOUNT_ID 与 CLOUDFLARE_API_TOKEN（只授予目标账号的 Cloudflare Pages Edit，不授予 Worker/D1 权限）。也可配置在对应 GitHub Environment。创建 frontend-production、frontend-preview Environment；生产环境建议设置 main 分支限制及人工审核（确保 Worker 已手动部署）。如需自动清理自定义域名异常缓存，另建并配置 `CLOUDFLARE_CACHE_PURGE_TOKEN`（见下文「自定义域名资源校验与缓存清理」），不要扩大原 Pages Token 权限。
 2. Cloudflare Pages → question-bank → Settings → Builds & deployments：保留生产分支 main；关闭自动 production 部署与所有自动 preview 分支构建。Git 集成项目仍可通过 Wrangler 直接部署，无需迁移域名。
 3. 设置仓库 Variables QBANK_RELEASE_ENABLED=true、QBANK_FRONTEND_DEPLOY_ENABLED=true、QBANK_PREVIEW_DEPLOY_ENABLED=true；不要在关闭旧自动部署之前启用新生产发布。首次需要在 Actions 手动运行 Frontend Release Please 生成发布 PR，合并后触发新版本部署。已有正式版本仅在需要补发时手动运行 Deploy frontend release。
 4. 默认 GITHUB_TOKEN 需要仓库 Actions 设置允许创建 PR。可选 RELEASE_PLEASE_TOKEN 采用细粒度 PAT 让机器人创建的 PR 触发 CI；不需要 Cloudflare Token 用于 Release Please。
@@ -30,11 +30,17 @@
 
 ## 发布工作流维护与补发
 
-Release Please 调用可复用部署工作流时显式传递 Pages 凭据及可选的独立 D1 Token，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。
+Release Please 调用可复用部署工作流时显式传递 Pages 凭据及可选的独立 D1、缓存清理 Token，不传递其他凭据。修改 deploy-frontend.yml 并推送 main 时会重新部署最新正式 Release（不是 main 的未发布代码），用于验证部署配置和恢复失败的发布；也可手动运行 Deploy frontend release。凭据缺失时立即停止上传。
 
 ## 正式站冒烟测试
 
 先通过 Cloudflare Pages API 校验 canonical_deployment 为 production、状态 success、提交 SHA 与正式 Release 一致且绑定 qbank.junpgle.me；再通过部署专属 pages.dev URL 检查 HTML 引用的构建资源。正式自定义域名单独检查：HTTP 200 必须引用相同资源；HTTP 403 记录警告并要求人工浏览器核验（Bot Fight Mode 等可能拦截 CI），不是自定义域名访问成功的证明；其余非 200 状态仍失败。不关闭防护、不对生产后端发起测试请求。
+
+### 自定义域名资源校验与缓存清理
+
+部署完成并确认自定义域名引用新入口后，会逐个请求本次 `dist/assets` 中的全部构建文件（JS/CSS），校验 HTTP 200 且 Content-Type 不是 `text/html`（JS 必须包含 javascript、CSS 必须为 text/css）。Cloudflare Pages 的 SPA 回退页可能在部署切换瞬间以 HTTP 200 返回 `index.html`，并被 `/assets/*` 的 `immutable` 规则缓存在边缘节点；这种情况会被判定为异常资源。
+
+发现异常时脚本会按 URL 调用 Cloudflare `purge_cache` 清理对应 Zone 的异常缓存，并在清理后轮询复检直到恢复；复检仍异常则发布任务失败。调用缓存清理接口需要独立的 `CLOUDFLARE_CACHE_PURGE_TOKEN` Secret：在 Cloudflare API Tokens 中创建仅限 `junpgle.dev`、`junpgle.me` 两个 Zone 的 Zone→Zone Read 与 Zone→Cache Purge 权限 Token，并配置到仓库或 `frontend-production` Environment；不要复用或扩大 Pages Token。未配置该 Token 时，若部署检查全部正常仍可继续；一旦发现异常资源会明确报错并阻止静默成功。自定义域名对 CI 返回 HTTP 403 时按现有规则视为安全过滤并跳过对应资源校验。
 
 ## 自动同步后端版本通知（可选）
 

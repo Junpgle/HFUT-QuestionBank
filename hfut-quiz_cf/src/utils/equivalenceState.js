@@ -93,3 +93,19 @@ export function reconcileEquivalenceProgress(input = {}) {
   }
   return {brushedIds, memorizedIds, masteredIds, wrongIds, favoriteIds, correctStreaks, history};
 }
+// 将已规范化的同步视图与历史派生状态对齐，确保 journal.view、云端响应与界面状态一致。
+export const normalizeEquivalenceProgressView = (input = {}, correctStreaks = {}) => {
+  const reconciled = reconcileEquivalenceProgress({ ...input, correctStreaks });
+  const toArray = (value) => [...value].sort();
+  return {
+    view: {
+      brushedIds: toArray(reconciled.brushedIds),
+      memorizedIds: toArray(reconciled.memorizedIds),
+      masteredIds: toArray(reconciled.masteredIds),
+      wrongIds: toArray(reconciled.wrongIds),
+      favoriteIds: toArray(reconciled.favoriteIds),
+      history: reconciled.history,
+    },
+    correctStreaks: reconciled.correctStreaks,
+  };
+};

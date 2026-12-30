@@ -97,21 +97,21 @@ export function observeJournal(journal,view){
 
 // Persist only newly observed operations, never replace another tab's dirty log.
 // The server response is canonical; preserve all pending operations not acknowledged by ID.
-export function mergeJournalWrite(stored,previous,next,mode='local',cloud=null,ack=[]){
+export function mergeJournalWrite(stored,previous,next,mode='local',cloud=null,ack=[],normalizeView=view=>view){
   if(!stored?.view||!Array.isArray(stored.pending))return next;
   const oldIds=new Set((previous?.pending||[]).map(o=>o.id));
   const newOps=next.pending.filter(o=>!oldIds.has(o.id));
   if(mode==='remote'){
     const pending=coalesceOps(acknowledgeOps(stored.pending,ack),newOps);
-    return {...stored,...next,pending,view:reconcileProgress(cloud,stored.view,pending)};
+    return {...stored,...next,pending,view:normalizeView(reconcileProgress(cloud,stored.view,pending))};
   }
   if(mode==='init'){
     // A concurrently opened tab may have already saved a journal during initialization.
     const pending=coalesceOps(stored.pending,next.pending);
-    return {...stored,...next,pending,view:applyOps(stored.view,pending)};
+    return {...stored,...next,pending,view:normalizeView(applyOps(stored.view,pending))};
   }
   const pending=coalesceOps(stored.pending,newOps);
-  return {...stored,...next,pending,view:applyOps(stored.view,newOps)};
+  return {...stored,...next,pending,view:normalizeView(applyOps(stored.view,newOps))};
 }
 
 // An empty local journal is not proof that the account has no cloud progress.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.29.3 (2026-12-30)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(pwa): 保留上一版程序文件并校验离线缓存完整性 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/397
+* fix(sync): 连续分批上传积压的学习记录并修正同步提示 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/398
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.29.2...v6.29.3
+
 ## 6.29.2 (2026-12-30)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

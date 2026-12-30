@@ -22,14 +22,14 @@ import {parseInnovationJson} from './innovationBank.js';
 import {normalizeQuestionId, normalizeSet, hasQuestionState} from './questionId.js';
 import {normalizeCorrectStreaks} from './mastery.js';
 import {migrateHanziHistory, migrateHanziNotes} from './hanziRevision.js';
-import {normalizeProgress, makeJournal, diffProgress, applyOps} from './progressSync.js';
+import {normalizeProgress, makeJournal, diffProgress, applyOps, mergeJournalWrite} from './progressSync.js';
 import {normalizeLastSession, resolveLastSessionQuestions} from './lastSession.js';
 import {parseBackup} from '../learning/backup.js';
 import {replayEvents, dailyPlan} from '../learning/scheduler.js';
 import {buildPersonalWrongRanking, publicRankingRows} from './rankingMerge.js';
 import {buildEquivalentOptionMap, getQuestionAnswerIndices, mapEquivalentSelection} from './equivalenceOptions.js';
 import {computeQuizSessionStats} from './quizSessionStats.js';
-import {reconcileEquivalenceProgress, summarizeEquivalentHistory} from './equivalenceState.js';
+import {reconcileEquivalenceProgress, summarizeEquivalentHistory, normalizeEquivalenceProgressView} from './equivalenceState.js';
 
 const rawBank=JSON.parse(readFileSync(new URL('../../public/innovation.json',import.meta.url),'utf8'));
 const bank=parseInnovationJson(rawBank);
@@ -355,4 +355,28 @@ test('会话侧栏统计按等价组去重，组内重复题只计一次', () =>
   assert.equal(stats.correct, 1);
   assert.equal(stats.wrong, 0);
   assert.equal(stats.remaining, 1);
+});
+
+
+test('云同步响应先对齐等价组派生状态，避免 mastered 与旧错题别名反复生成删除操作', () => {
+  const legacyServer = normalizeProgress({
+    wrongIds: ['OLD-99-167'],
+    masteredIds: ['L7-2'],
+    history: [{id: 'wrong-old', questionId: 'OLD-99-167', action: 'answer', isCorrect: false, timestamp: '2026-12-01T00:00:00.000Z'}]
+  });
+  const aligned = normalizeEquivalenceProgressView(legacyServer, {});
+  assert.deepEqual(aligned.view.wrongIds, [], '已掌握题目的错题状态应在归一化视图中移除');
+  assert.deepEqual(aligned.view.masteredIds, ['L7-2']);
+
+  const stored = {view: legacyServer, pending: [], lastPull: 0};
+  const next = {view: aligned.view, pending: [], lastPull: 1};
+  const merged = mergeJournalWrite(stored, stored, next, 'remote', legacyServer, [], (view) => normalizeEquivalenceProgressView(view, {}).view);
+  assert.deepEqual(merged.view.wrongIds, [], '写入 journal 的视图与界面状态一致，不再重新产生待上传 diff');
+  assert.equal(diffProgress(merged.view, merged.view).length, 0);
+  assert.equal(merged.pending.length, 0);
+
+  // 即使云响应来自旧别名，前端也能稳定收敛，不会每轮同步都重新入队。
+  const repeat = mergeJournalWrite(merged, merged, {...merged, lastPull: 2}, 'remote', legacyServer, [], (view) => normalizeEquivalenceProgressView(view, {}).view);
+  assert.deepEqual(repeat.view.wrongIds, []);
+  assert.equal(repeat.pending.length, 0);
 });

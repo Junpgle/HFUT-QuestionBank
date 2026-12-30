@@ -78,7 +78,7 @@ import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,recon
 import {normalizeSet, normalizeQuestionId, getQuestionSubjectId, hasQuestionState} from './utils/questionId';
 import {INNOVATION_TOTAL_QUESTION_COUNT, INNOVATION_EQUIVALENCE_GROUP_COUNT, getInnovationEquivalenceGroup, getInnovationEquivalentPeerIds} from './utils/innovationDuplicates.js';
 import {mapEquivalentSelection} from './utils/equivalenceOptions.js';
-import {reconcileEquivalenceProgress} from './utils/equivalenceState.js';
+import {normalizeEquivalenceProgressView} from './utils/equivalenceState.js';
 import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
@@ -1381,6 +1381,10 @@ function App({active=true}) {
     const journalKey=uid=>'app_progress_journal_v2:'+uid;
     const currentView=()=>normalizeProgress(latestSyncDataRef.current||{});
     const withJournalLock=(uid,fn)=>navigator.locks?navigator.locks.request('qbank-progress-journal:'+uid,fn):fn();
+    const reconcileJournalView=rawView=>normalizeEquivalenceProgressView(
+        normalizeProgress(rawView),
+        latestSyncDataRef.current?.correctStreaks||{}
+    );
     const persistJournal=(j,mode='local',cloud=null,ack=[])=>{
         const previous=journalRef.current;
         journalRef.current=j;
@@ -1394,22 +1398,22 @@ function App({active=true}) {
                     const next=merge(stored);
                     await localforage.setItem(journalKey(uid),next);
                     return next;
-                })
+                }),view=>reconcileJournalView(view).view
             )
         ).catch(err=>{console.error('进度增量本地保存失败',err);setSyncStatus('error');setSyncMsg('本地进度保存失败');return null;});
         return journalWriteRef.current;
     };
     const applyView=rawView=>{
-        const view=normalizeProgress(rawView);
         const snap=latestSyncDataRef.current||{};
+        const reconciled=reconcileJournalView(rawView);
+        const view=reconciled.view;
         const next={};
         for(const k of FIELDS)next[k]=new Set([...view[k],...Array.from(snap[k]||[]).filter(id=>String(id).startsWith('custom_'))]);
         next.history=[...view.history,...(snap.history||[]).filter(h=>String(h?.questionId).startsWith('custom_'))].sort((x,y)=>Date.parse(y.timestamp)-Date.parse(x.timestamp));
-        const reconciled=reconcileEquivalenceProgress({...next,correctStreaks:snap.correctStreaks||{}});
-        next.brushedIds=reconciled.brushedIds;next.memorizedIds=reconciled.memorizedIds;next.masteredIds=reconciled.masteredIds;next.wrongIds=reconciled.wrongIds;next.favoriteIds=reconciled.favoriteIds;next.history=reconciled.history;
         latestSyncDataRef.current={...snap,...next,correctStreaks:reconciled.correctStreaks};
         setBrushedIds(next.brushedIds);setMemorizedIds(next.memorizedIds);setMasteredIds(next.masteredIds);setWrongIds(next.wrongIds);setFavoriteIds(next.favoriteIds);setHistory(next.history);
         if(!sameProgressRecord(correctStreaks,reconciled.correctStreaks))setCorrectStreaks(reconciled.correctStreaks);
+        return view;
     };
     function captureProgress(){
         const j=journalRef.current;
@@ -1533,7 +1537,7 @@ function App({active=true}) {
         if(disk?.view&&Array.isArray(disk.pending)&&String(disk.userId)===String(uid)){
             const local=captureProgress();
             const pending=coalesceOps(disk.pending,local.pending.filter(o=>!j.pending.some(x=>x.id===o.id)));
-            j={...disk,view:applyOps(disk.view,pending),pending};
+            j={...disk,view:reconcileJournalView(applyOps(disk.view,pending)).view,pending};
             journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
         }
         if(readOnly||(privacy.cloudSync&&needsInitialProgressRead(j.view,initialReadUidRef.current===String(uid)))){
@@ -1543,7 +1547,7 @@ function App({active=true}) {
                 const cloud=parseProgressRead(await api.getUserProgress());
                 if(String(api.getCurrentUser()?.id)!==String(uid)||String(journalRef.current?.userId)!==String(uid))return null;
                 const latest=captureProgress();
-                const next={...latest,view:reconcileProgress(cloud,latest.view,latest.pending),lastPull:Date.now()};
+                const next={...latest,view:reconcileJournalView(reconcileProgress(cloud,latest.view,latest.pending)).view,lastPull:Date.now()};
                 applyView(next.view);
                 const saved=await persistJournal(next,'remote',cloud,[]);
                 if(!saved)throw Error('本地进度保存失败，未完成恢复');
@@ -1551,7 +1555,7 @@ function App({active=true}) {
                 // Keep edits observed while the read request was in flight.
                 const current=journalRef.current;
                 const pending=coalesceOps(saved.pending,current.pending);
-                const restored={...saved,pending,view:applyOps(saved.view,pending)};
+                const restored={...saved,pending,view:reconcileJournalView(applyOps(saved.view,pending)).view};
                 journalRef.current=restored;
                 progressDirtyRef.current=!!pending.length;
                 applyView(restored.view);
@@ -1601,7 +1605,7 @@ function App({active=true}) {
             if(payload.progressOps!==null){
                 const latest=captureProgress();
                 const pending=acknowledgeOps(latest.pending,res.ack);
-                const view=reconcileProgress(res.progress,latest.view,pending);
+                const view=reconcileJournalView(reconcileProgress(res.progress,latest.view,pending)).view;
                 const next={...latest,view,pending,lastPull:Date.now(),dirtySince:pending.length?latest.dirtySince:0,lastChange:pending.length?latest.lastChange:0};
                 lastPullRef.current=next.lastPull;
                 applyView(view);
@@ -1668,6 +1672,7 @@ function App({active=true}) {
             }
             lastPullRef.current=j.lastPull||0;
             // The account journal is the durable source for pending removals and additions after reload.
+            j={...j,view:reconcileJournalView(j.view).view};
             applyView(j.view);
             const stored=await persistJournal(j,hasLoginProgress?'remote':'init',hasLoginProgress?initial.progress:null);
             if(stored&&journalRef.current===j){journalRef.current=stored;progressDirtyRef.current=!!stored.pending.length;applyView(stored.view);}
@@ -1840,22 +1845,21 @@ function App({active=true}) {
                 });
                 if(cancelled)return;
                 setHydrationProgress({percent:70,detail:'正在恢复答题记录、错题与收藏状态…'});
-                const reconciled=reconcileEquivalenceProgress({
+                const reconciled=normalizeEquivalenceProgressView({
                     brushedIds:normalizeSet(snapshot.app_brushedIds),
                     memorizedIds:normalizeSet(snapshot.app_memorizedIds),
                     masteredIds:normalizeSet(snapshot.app_masteredIds),
                     wrongIds:normalizeSet(snapshot.app_wrongIds),
                     favoriteIds:normalizeSet(snapshot.app_favoriteIds),
-                    correctStreaks:normalizeCorrectStreaks(snapshot.app_correctStreaks),
                     history:migrateHanziHistory(snapshot.app_history)
-                });
-                setBrushedIds(reconciled.brushedIds);
-                setMemorizedIds(reconciled.memorizedIds);
-                setMasteredIds(reconciled.masteredIds);
+                }, normalizeCorrectStreaks(snapshot.app_correctStreaks));
+                setBrushedIds(new Set(reconciled.view.brushedIds));
+                setMemorizedIds(new Set(reconciled.view.memorizedIds));
+                setMasteredIds(new Set(reconciled.view.masteredIds));
                 setCorrectStreaks(reconciled.correctStreaks);
-                setWrongIds(reconciled.wrongIds);
-                setFavoriteIds(reconciled.favoriteIds);
-                setHistory(reconciled.history);
+                setWrongIds(new Set(reconciled.view.wrongIds));
+                setFavoriteIds(new Set(reconciled.view.favoriteIds));
+                setHistory(reconciled.view.history);
                 setCustomNotes(migrateHanziNotes(snapshot.app_custom_notes));
                 setHydrationProgress({percent:76,detail:'正在恢复上次答题位置…'});
                 const migratedSess = await migrateLegacyLastSession();

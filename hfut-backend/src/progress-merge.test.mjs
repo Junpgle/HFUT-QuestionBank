@@ -82,3 +82,56 @@ test('private answer revision markers survive duplicate history normalization an
  assert.equal(merged.history.length,1);
  assert.equal(merged.history[0].answerRevisionVersion,5);
 });
+
+test('创新创业等价组在云端规范化：旧 OLD 题号并入 groupKey，删除 groupKey 不会复活旧记录',async()=>{
+ const {normalizeProgress,applyOps}=await import('./progress-merge.js');
+ const normalized=normalizeProgress({
+  brushedIds:['OLD-99-167','L7-2'],
+  wrongIds:['OLD-99-15','OLD-99-1'],
+  masteredIds:['OLD-99-762','OLD-99-761'],
+  favoriteIds:['OLD-99-725','OLD-99-724'],
+  history:[{id:'old-history',questionId:'OLD-99-167',timestamp:'2026-12-01T00:00:00.000Z',action:'answer',isCorrect:false}]
+ });
+ assert.deepEqual(normalized.brushedIds,['L7-2']);
+ assert.deepEqual(normalized.wrongIds,['OLD-99-1']);
+ assert.deepEqual(normalized.masteredIds,['OLD-99-761']);
+ assert.deepEqual(normalized.favoriteIds,['OLD-99-724']);
+ assert.equal(normalized.history[0].questionId,'OLD-99-167','历史原始题号保持不变');
+ assert.deepEqual(applyOps({wrongIds:['OLD-99-167']},[{id:crypto.randomUUID(),field:'wrongIds',key:'L7-2',value:null}]).wrongIds,[]);
+ assert.deepEqual(applyOps({favoriteIds:['OLD-99-167']},[{id:crypto.randomUUID(),field:'favoriteIds',key:'OLD-99-167',value:null}]).favoriteIds,[]);
+});
+
+test('已掌握题目移除旧题号错题后不会因云端旧别名反复回弹入队',async()=>{
+ const {db,sql}=fixture();
+ const history=[{id:'wrong-old',questionId:'OLD-99-167',timestamp:'2026-12-01T00:00:00.000Z',action:'answer',isCorrect:false}];
+ sql.prepare('INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(
+  9,JSON.stringify(['OLD-99-167']),'[]',JSON.stringify(['L7-2']),JSON.stringify(['OLD-99-167']),JSON.stringify(['OLD-99-167']),JSON.stringify(history),'2026-12-02T00:00:00.000Z'
+ );
+ // 首次同步即使没有新操作，也会把旧数据迁移为 groupKey 并落库。
+ const migrated=await mergeUserProgress(db,9);
+ assert.deepEqual(migrated.brushedIds,['L7-2']);
+ assert.deepEqual(migrated.masteredIds,['L7-2']);
+ assert.deepEqual(migrated.wrongIds,['L7-2']);
+ assert.deepEqual(migrated.favoriteIds,['L7-2']);
+ const storedBefore=sql.prepare('SELECT * FROM UserProgress WHERE user_id=9').get();
+ assert.deepEqual(JSON.parse(storedBefore.wrong_ids),['L7-2']);
+ assert.deepEqual(JSON.parse(storedBefore.favorite_ids),['L7-2']);
+ // 前端按“已掌握→移出错题”和取消收藏产生 groupKey 删除操作；云端确认后不得重新出现旧题号。
+ const ops=[
+  {id:crypto.randomUUID(),field:'wrongIds',key:'L7-2',value:null},
+  {id:crypto.randomUUID(),field:'favoriteIds',key:'L7-2',value:null}
+ ];
+ const after=await mergeUserProgress(db,9,{ops});
+ assert.deepEqual(after.wrongIds,[]);
+ assert.deepEqual(after.favoriteIds,[]);
+ const storedAfter=sql.prepare('SELECT wrong_ids,favorite_ids,history FROM UserProgress WHERE user_id=9').get();
+ assert.deepEqual(JSON.parse(storedAfter.wrong_ids),[]);
+ assert.deepEqual(JSON.parse(storedAfter.favorite_ids),[]);
+ assert.equal(JSON.parse(storedAfter.history)[0].questionId,'OLD-99-167');
+ // 后续空同步返回稳定结果，前端不会再次生成同一删除操作。
+ const stable=await mergeUserProgress(db,9,{ops:[]});
+ assert.deepEqual(stable.wrongIds,[]);
+ assert.deepEqual(stable.favoriteIds,[]);
+ assert.deepEqual(stable.brushedIds,['L7-2']);
+ sql.close();
+});

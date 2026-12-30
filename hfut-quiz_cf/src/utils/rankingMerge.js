@@ -1,7 +1,43 @@
-import {getQuestionSubjectId} from './questionId.js';
+import {getQuestionSubjectId,normalizeQuestionId} from './questionId.js';
 
 export function publicRankingRows(rows,subjectId,limit){
-  return rows.filter(item=>item&&getQuestionSubjectId(item.questionId)===subjectId).slice(0,limit);
+  if(!Array.isArray(rows))return [];
+  if(subjectId!=='innovation'){
+    return rows.filter(item=>item&&getQuestionSubjectId(item.questionId)===subjectId).slice(0,limit);
+  }
+  // 创新创业题库的完全重复题仍保留在原题库中，历史统计可能分别落在旧题号与规范题号上。
+  // 展示榜单时按规范题号合并计数，选项字母在完全重复题中一致，可直接累加。
+  const merged=new Map();
+  let changed=false;
+  for(const item of rows){
+    if(!item?.questionId)continue;
+    const canonical=normalizeQuestionId(item.questionId);
+    if(getQuestionSubjectId(canonical)!==subjectId)continue;
+    const previous=merged.get(canonical);
+    if(previous){
+      changed=true;
+      previous.errorCount=count(previous.errorCount)+count(item.errorCount);
+      previous.totalAttempts=count(previous.totalAttempts)+count(item.totalAttempts);
+      previous.errorRate=previous.totalAttempts>0?Math.round(previous.errorCount/previous.totalAttempts*100):0;
+      mergeOptionStats(previous.optionStats,item.optionStats);
+      continue;
+    }
+    const optionStats={};
+    mergeOptionStats(optionStats,item.optionStats);
+    merged.set(canonical,{
+      ...item,
+      questionId:canonical,
+      errorCount:count(item.errorCount),
+      totalAttempts:count(item.totalAttempts),
+      ...(Object.keys(optionStats).length>0?{optionStats}:{})
+    });
+  }
+  let result=[...merged.values()];
+  if(changed){
+    result.sort((a,b)=>b.errorCount-a.errorCount||(b.errorRate||0)-(a.errorRate||0)||b.totalAttempts-a.totalAttempts||a.questionId.localeCompare(b.questionId));
+    result=result.map((row,index)=>({...row,rank:index+1}));
+  }
+  return Number.isFinite(Number(limit))?result.slice(0,Math.max(0,Number(limit))):result;
 }
 
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
@@ -220,9 +256,10 @@ export function buildPersonalWrongRanking({
   defaultCategory = '未分类',
   limit = 50
 } = {}) {
+  const canonicalId = (id) => (isPrivate ? id : normalizeQuestionId(id));
   const questionMap = new Map();
   for (const q of questions || []) {
-    if (q?.id) questionMap.set(q.id, q);
+    if (q?.id) questionMap.set(canonicalId(q.id), q);
   }
 
   const statsMap = new Map();
@@ -234,15 +271,16 @@ export function buildPersonalWrongRanking({
       if (seenIds.has(h.id)) continue;
       seenIds.add(h.id);
     }
-    if (questionMap.size > 0 && !questionMap.has(h.questionId)) continue;
+    const questionId = canonicalId(h.questionId);
+    if (questionMap.size > 0 && !questionMap.has(questionId)) continue;
 
     const correct = h.objectiveCorrect ?? h.isCorrect;
     if (typeof correct !== 'boolean') continue;
 
-    let entry = statsMap.get(h.questionId);
+    let entry = statsMap.get(questionId);
     if (!entry) {
       entry = { totalAttempts: 0, errorCount: 0, lastWrongAt: null, optionStats: {} };
-      statsMap.set(h.questionId, entry);
+      statsMap.set(questionId, entry);
     }
 
     entry.totalAttempts += 1;
@@ -253,13 +291,14 @@ export function buildPersonalWrongRanking({
         entry.lastWrongAt = entry.lastWrongAt === null ? ts : Math.max(entry.lastWrongAt, ts);
       }
       if (!isPrivate) {
-        recordPersonalOptionStats(entry.optionStats, h, questionMap.get(h.questionId));
+        recordPersonalOptionStats(entry.optionStats, h, questionMap.get(questionId));
       }
     }
   }
 
-  for (const questionId of wrongIds || []) {
-    if (!questionId) continue;
+  for (const rawQuestionId of wrongIds || []) {
+    if (!rawQuestionId) continue;
+    const questionId = canonicalId(rawQuestionId);
     if (questionMap.size > 0 && !questionMap.has(questionId)) continue;
     const entry = statsMap.get(questionId);
     if (!entry) {

@@ -1,3 +1,4 @@
+import {getQuestionStateKey} from '../utils/questionStateKey.js';
 // Public exam windows use Beijing calendar dates, independently of personal plans.
 // The 2026-12-05 public window applies to all banks; later dates may target individual subjects.
 export const PUBLIC_EXAMS=[{date:'2026-12-05',subjects:['*']}];
@@ -25,13 +26,14 @@ export function summarizeCram(ids,attempts){
   const stats=new Map();
   let correct=0;
   for(const [index,a] of attempts.entries()){
-    const old=stats.get(a.questionId)||{count:0,streak:0,wrong:0};
+    const key=getQuestionStateKey(a.questionId);
+    const old=stats.get(key)||{count:0,streak:0,wrong:0};
     const ok=a.isCorrect===true;
     if(ok)correct++;
-    stats.set(a.questionId,{count:old.count+1,streak:ok?old.streak+1:0,wrong:old.wrong+Number(!ok),last:index,correct:ok});
+    stats.set(key,{count:old.count+1,streak:ok?old.streak+1:0,wrong:old.wrong+Number(!ok),last:index,correct:ok});
   }
   let round=Infinity,weak=0,covered=0;
-  for(const id of ids){
+  for(const id of [...new Set(ids.map(getQuestionStateKey))]){
     const s=stats.get(id);round=Math.min(round,s?.count||0);
     if(s)covered++;
     if(s&&!s.correct)weak++;
@@ -48,8 +50,9 @@ export function nextCramQuestion(ids,attempts,{wrongIds=new Set(),masteredIds=ne
   if(ids.length===1)recent.clear();
   const candidates=ids.filter(id=>!recent.has(id));
   const pool=candidates.length?candidates:ids;
-  const due=pool.filter(id=>{const s=stats.get(id);return s&&!s.correct&&n-s.last>=5;});
-  if(due.length&&n%2===0)return due.sort((a,b)=>stats.get(a).last-stats.get(b).last)[0];
-  const priority=id=>{const s=stats.get(id);return (s&&!s.correct?8:0)+(wrongIds.has(id)?4:0)+(!brushedIds.has(id)?2:0)+(!masteredIds.has(id)?1:0)-Math.min(s?.streak||0,3);};
-  return [...pool].sort((a,b)=>(stats.get(a)?.count||0)-(stats.get(b)?.count||0)||priority(b)-priority(a)||(stats.get(a)?.last??-1)-(stats.get(b)?.last??-1)||String(a).localeCompare(String(b)))[0];
+  const stateOf=id=>getQuestionStateKey(id);
+  const due=pool.filter(id=>{const s=stats.get(stateOf(id));return s&&!s.correct&&n-s.last>=5;});
+  if(due.length&&n%2===0)return due.sort((a,b)=>stats.get(stateOf(a)).last-stats.get(stateOf(b)).last)[0];
+  const priority=id=>{const key=stateOf(id);const s=stats.get(key);return (s&&!s.correct?8:0)+(wrongIds.has(key)?4:0)+(!brushedIds.has(key)?2:0)+(!masteredIds.has(key)?1:0)-Math.min(s?.streak||0,3);};
+  return [...pool].sort((a,b)=>(stats.get(stateOf(a))?.count||0)-(stats.get(stateOf(b))?.count||0)||priority(b)-priority(a)||(stats.get(stateOf(a))?.last??-1)-(stats.get(stateOf(b))?.last??-1)||String(a).localeCompare(String(b)))[0];
 }

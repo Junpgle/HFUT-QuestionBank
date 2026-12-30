@@ -1,4 +1,5 @@
 import {localDay} from './scheduler.js';
+import {canonicalHanziId} from '../utils/hanziRevision.js';
 export const FORMAT='qbank-smart-learning-v1';
 export const LIMIT=20*1024*1024;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,9 +22,10 @@ export function parseBackup(raw,subject,ids,now=Date.now()){
       if(p.startDay!==undefined&&(!day(p.startDay)||p.startDay>base.day))throw Error('备份计划起始日期无效');
       events.push({...base,plan:{exam:p.exam,reserve:p.reserve,scope:p.scope,target:p.target??.9,...(p.startDay?{startDay:p.startDay}:{})}});
     }else{
-      if(!validIds.has(e.questionId))throw Error('备份含当前题库不存在的题目，请先恢复相应题库版本');
-      if(e.kind==='intro')events.push({...base,questionId:e.questionId,...(e.difficult===true?{difficult:true}:{}),...(uuid.test(e.relearnOf||'')?{relearnOf:e.relearnOf}:{})});
-      else if(e.kind==='rate'&&[1,2,3,4].includes(e.rating))events.push({...base,questionId:e.questionId,rating:e.rating,...(e.source==='practice'?{source:'practice'}:{}),...(e.rating===1&&e.relearned===true?{relearned:true}:{})});
+      const questionId=canonicalHanziId(e.questionId);
+      if(!validIds.has(questionId))throw Error('备份含当前题库不存在的题目，请先恢复相应题库版本');
+      if(e.kind==='intro')events.push({...base,questionId,...(e.difficult===true?{difficult:true}:{}),...(uuid.test(e.relearnOf||'')?{relearnOf:e.relearnOf}:{})});
+      else if(e.kind==='rate'&&[1,2,3,4].includes(e.rating))events.push({...base,questionId,rating:e.rating,...(e.source==='practice'?{source:'practice'}:{}),...(e.rating===1&&e.relearned===true?{relearned:true}:{})});
       else throw Error('备份学习事件无效');
     }
   }

@@ -1,0 +1,3903 @@
+{
+  "generatedAt": "2026-12-30",
+  "scope": "hfut-quiz_cf/public/innovation.json 全库 1568 题（L1-L7 592 题 + OLD-99 976 题）",
+  "summary": {
+    "examined": 1568,
+    "banks": {
+      "1": 75,
+      "2": 96,
+      "3": 77,
+      "4": 80,
+      "5": 90,
+      "6": 86,
+      "7": 88,
+      "99": 976
+    },
+    "exact": {
+      "groups": 146,
+      "items": 292,
+      "byCategory": {
+        "L3↔L4（同为锁定分卷）": 2,
+        "OLD-99 内部": 3,
+        "L5↔OLD-99": 67,
+        "L7↔OLD-99": 74
+      },
+      "answerInconsistentGroups": 0,
+      "ifOnePerPairRemaining": 1422,
+      "ifOnlyRemoveOldSideRemaining": 1424,
+      "oldSideRemovable": 144,
+      "originalGroups": 146,
+      "retainedByNearGroupOverride": 3,
+      "effectiveAutoDedupeGroups": 173,
+      "effectiveAutoDedupeAliases": 173,
+      "effectiveVisibleQuestions": 1568,
+      "effectiveVisibleOld99": 976,
+      "effectiveVisibleL4": 80,
+      "ifOnePerPairRemainingOriginal": 1422,
+      "ifOnePerPairRemainingEffective": 1395,
+      "exactDerivedAutoDedupeGroups": 143,
+      "b1ConfirmedAutoDedupeGroups": 30,
+      "effectiveVisibleL2": 96,
+      "equivalenceGroups": 1395,
+      "displayHiddenQuestions": 0
+    },
+    "near": {
+      "B1_wordingVariantGroups": 30,
+      "B2_optionSupersetGroups": 16,
+      "B3_answerOrStructureConflictGroups": 7,
+      "B4_crossTypeGroups": 4,
+      "fillChoicePairs": 31,
+      "B1_purePunctuationAndSameOptionsGroups": 0,
+      "B1_pendingWordingConfirmationGroups": 0,
+      "B1_totalGroups": 30,
+      "B1_confirmedDuplicateGroups": 30
+    },
+    "falsePositiveGroups": 5,
+    "effectiveRetainedExactPairs": [
+      {
+        "keep": "L5-37",
+        "remove": "OLD-99-171",
+        "reason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+      },
+      {
+        "keep": "L5-3",
+        "remove": "OLD-99-173",
+        "reason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+      },
+      {
+        "keep": "L5-22",
+        "remove": "OLD-99-174",
+        "reason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+      }
+    ],
+    "finalDedup": {
+      "mode": "full-display-shared-state",
+      "totalAliasGroups": 173,
+      "exactDerivedGroups": 143,
+      "b1ConfirmedGroups": 30,
+      "retainedNearGroupOverlapExactPairs": 3,
+      "visibleQuestions": 1568,
+      "visibleByChapter": {
+        "L1": 75,
+        "L2": 96,
+        "L3": 77,
+        "L4": 80,
+        "L5": 90,
+        "L6": 86,
+        "L7": 88,
+        "OLD-99": 976
+      },
+      "minimumKeptQuestions": 1568,
+      "equivalenceGroups": 1395,
+      "uniqueCanonicalQuestions": 1395,
+      "progressTotalQuestions": 1395,
+      "hiddenQuestions": 0,
+      "stateSync": {
+        "strategy": "equivalent-group-shared-state",
+        "groupKey": "每个等价组稳定规范题号（L 侧优先，OLD 内部按批注选定）",
+        "localStorage": "状态集合按 groupKey 只存一份；旧题号读写映射到 groupKey",
+        "cloudAndOutbox": "进度集合与 outbox 操作键映射为 groupKey；历史保留原始 questionId",
+        "historyMerge": "同组多条历史按最近作答时间优先；错题按曾答错且未掌握保留；连击/掌握度按组去重；不删除原始记录",
+        "optionMapping": "对错结果与掌握状态共享；展示所选答案按选项文本及正确/错误角色匹配，不直接复制选项下标",
+        "independentContent": [
+          "explanations",
+          "notes",
+          "comments",
+          "corrections"
+        ]
+      },
+      "note": "展示/练习/统计均不删题、不隐藏重复题：全库 1568 题（OLD-99 976、L1–L7 592）完整展示；duplicateOf 仅用于 groupKey 共享答题状态与进度/统计按等价组去重（进度分母 1395）"
+    }
+  },
+  "exactDuplicates": [
+    {
+      "category": "L3↔L4（同为锁定分卷）",
+      "ids": [
+        "L3-69",
+        "L4-69"
+      ],
+      "keep": null,
+      "removeCandidate": null,
+      "bothLocked": true,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "成功创业者能够创造性地整合和利用资源",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L3↔L4（同为锁定分卷）",
+      "ids": [
+        "L3-70",
+        "L4-70"
+      ],
+      "keep": null,
+      "removeCandidate": null,
+      "bothLocked": true,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "广义的创造力是辨别和区分各类人才的重要标志",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "OLD-99 内部",
+      "ids": [
+        "OLD-99-1",
+        "OLD-99-15"
+      ],
+      "keep": "OLD-99-1",
+      "removeCandidate": "OLD-99-15",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "Timmons创业过程模型的核心要素是（）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-42",
+        "OLD-99-6"
+      ],
+      "keep": "L5-42",
+      "removeCandidate": "OLD-99-6",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "（）企业创造营收与利润的手段和方法。",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-14",
+        "OLD-99-7"
+      ],
+      "keep": "L7-14",
+      "removeCandidate": "OLD-99-7",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "（）是商业计划书中最重要的部分，也是向风险投资者（评审人）明晰产品的核心环节。",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-15",
+        "OLD-99-8"
+      ],
+      "keep": "L7-15",
+      "removeCandidate": "OLD-99-8",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "（）通常被视为项目获得成功的最关键因素，也是商业计划书要详细阐述的内容。",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-19",
+        "OLD-99-9"
+      ],
+      "keep": "L5-19",
+      "removeCandidate": "OLD-99-9",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "“会员费、交易分成、广告费”，以上描述的是大型平台企业商业模式中的哪一个要素？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-10",
+        "OLD-99-18"
+      ],
+      "keep": "L5-10",
+      "removeCandidate": "OLD-99-18",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "阿里巴巴不属于以下哪一种商业模式？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-37",
+        "OLD-99-25"
+      ],
+      "keep": "L7-37",
+      "removeCandidate": "OLD-99-25",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "产品的技术先进性一般在商业计划书的哪一个部分详细阐述？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-54",
+        "OLD-99-53"
+      ],
+      "keep": "L5-54",
+      "removeCandidate": "OLD-99-53",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "促进两个或多个有明显区别但有相互依赖的客户之间的交互和交易，属于（）商业模式",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-18",
+        "OLD-99-60"
+      ],
+      "keep": "L5-18",
+      "removeCandidate": "OLD-99-60",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "当测算得出的成本、收入、利润等量化数据达不到要求时，则该商业模式不能通过以下哪一类检验？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-31",
+        "OLD-99-65"
+      ],
+      "keep": "L5-31",
+      "removeCandidate": "OLD-99-65",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "多边平台式商业模式主要促进什么？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-32",
+        "OLD-99-68"
+      ],
+      "keep": "L5-32",
+      "removeCandidate": "OLD-99-68",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "非绑定式商业模式允许客户做什么？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-42",
+        "OLD-99-71"
+      ],
+      "keep": "L7-42",
+      "removeCandidate": "OLD-99-71",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "风险投资是公司发展过程中重要的资金来源，以下不同类型风险投资者中，面临风险最大的是？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-43",
+        "OLD-99-80"
+      ],
+      "keep": "L7-43",
+      "removeCandidate": "OLD-99-80",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "根据投资进程，风险投资者可以划分为不同类型，以下最适合初创期创业公司的风险投资者是？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-49",
+        "OLD-99-92"
+      ],
+      "keep": "L5-49",
+      "removeCandidate": "OLD-99-92",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于核心资源，下列说法错误的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-46",
+        "OLD-99-93"
+      ],
+      "keep": "L7-46",
+      "removeCandidate": "OLD-99-93",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于路演PPT，以下描述错误的是？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-16",
+        "OLD-99-94"
+      ],
+      "keep": "L7-16",
+      "removeCandidate": "OLD-99-94",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书，下列说法正确的是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-13",
+        "OLD-99-95"
+      ],
+      "keep": "L7-13",
+      "removeCandidate": "OLD-99-95",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书，以下说法错误的是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-40",
+        "OLD-99-96"
+      ],
+      "keep": "L7-40",
+      "removeCandidate": "OLD-99-96",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书的团队与管理部分，以下描述错误的是？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-35",
+        "OLD-99-97"
+      ],
+      "keep": "L7-35",
+      "removeCandidate": "OLD-99-97",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书的摘要，以下描述错误的是？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-12",
+        "OLD-99-98"
+      ],
+      "keep": "L7-12",
+      "removeCandidate": "OLD-99-98",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书下列说法错误的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-24",
+        "OLD-99-99"
+      ],
+      "keep": "L7-24",
+      "removeCandidate": "OLD-99-99",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业计划书中的融资和退出的问题，说法正确的是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-35",
+        "OLD-99-100"
+      ],
+      "keep": "L5-35",
+      "removeCandidate": "OLD-99-100",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业模式,下列说法不正确的是（）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-39",
+        "OLD-99-101"
+      ],
+      "keep": "L5-39",
+      "removeCandidate": "OLD-99-101",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业模式的表述，以下说法不正确的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-34",
+        "OLD-99-103"
+      ],
+      "keep": "L5-34",
+      "removeCandidate": "OLD-99-103",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业模式的描述，以下说法不正确的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-16",
+        "OLD-99-104"
+      ],
+      "keep": "L5-16",
+      "removeCandidate": "OLD-99-104",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于商业模式设计，以下说法错误的是？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-47",
+        "OLD-99-105"
+      ],
+      "keep": "L7-47",
+      "removeCandidate": "OLD-99-105",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于项目路演，以下描述错误的是？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-48",
+        "OLD-99-106"
+      ],
+      "keep": "L7-48",
+      "removeCandidate": "OLD-99-106",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "关于项目路演，以下描述最正确的是？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-9",
+        "OLD-99-123"
+      ],
+      "keep": "L5-9",
+      "removeCandidate": "OLD-99-123",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "借助于网络平台的聚集效应，为利基市场提供多品种、小批量的小众特色产品，这属于以下哪一种商业模式？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-33",
+        "OLD-99-126"
+      ],
+      "keep": "L5-33",
+      "removeCandidate": "OLD-99-126",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "开放式商业模式的核心目的是什么？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-13",
+        "OLD-99-131"
+      ],
+      "keep": "L5-13",
+      "removeCandidate": "OLD-99-131",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "客户可以根据自己的需求和偏好灵活地选择是否继续使用产品或服务，并且通常可以随时取消或更改服务。这属于以下哪一种商业模式？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-12",
+        "OLD-99-137"
+      ],
+      "keep": "L5-12",
+      "removeCandidate": "OLD-99-137",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "零售模式属于以下哪一种商业模式？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-8",
+        "OLD-99-143"
+      ],
+      "keep": "L5-8",
+      "removeCandidate": "OLD-99-143",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "描述企业商业联盟范围的是以下哪一个商业模式要素？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-3",
+        "OLD-99-145"
+      ],
+      "keep": "L7-3",
+      "removeCandidate": "OLD-99-145",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "哪种类型的商业计划书通常用于检测创业项目灵感的初始反应？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-28",
+        "OLD-99-147"
+      ],
+      "keep": "L7-28",
+      "removeCandidate": "OLD-99-147",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "你认为创业团队介绍中的哪项内容最受投资人关注（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-7",
+        "OLD-99-150"
+      ],
+      "keep": "L5-7",
+      "removeCandidate": "OLD-99-150",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "企业的分销策略涉及的是商业模式九要素中的哪一个？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-17",
+        "OLD-99-158"
+      ],
+      "keep": "L5-17",
+      "removeCandidate": "OLD-99-158",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "如果商业模式所讲的故事没有意义，企业运营中必备的参与各方（顾客、供货商、分销商）不会按照假设行动，则该商业模式不能通过以下哪一类检验？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-38",
+        "OLD-99-159"
+      ],
+      "keep": "L7-38",
+      "removeCandidate": "OLD-99-159",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "如果想了解项目的行业竞争格局及市场成长性，评阅人可以重点阅读商业计划书的哪一个部分？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-34",
+        "OLD-99-160"
+      ],
+      "keep": "L7-34",
+      "removeCandidate": "OLD-99-160",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "如果想要检测评阅人对于创业项目灵感的初始反应，应采用以下哪一类商业计划书最合适？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-26",
+        "OLD-99-164"
+      ],
+      "keep": "L7-26",
+      "removeCandidate": "OLD-99-164",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书的基本内容包括（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-45",
+        "OLD-99-165"
+      ],
+      "keep": "L7-45",
+      "removeCandidate": "OLD-99-165",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书的所有陈述都要有详细的证据资料作为支撑，这些证据资料通常会在商业计划书的哪一个部分体现？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-33",
+        "OLD-99-166"
+      ],
+      "keep": "L7-33",
+      "removeCandidate": "OLD-99-166",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书的主要用途不包括以下哪一个？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-2",
+        "OLD-99-167"
+      ],
+      "keep": "L7-2",
+      "removeCandidate": "OLD-99-167",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书的主要用途不包括以下哪一项？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-29",
+        "OLD-99-169"
+      ],
+      "keep": "L7-29",
+      "removeCandidate": "OLD-99-169",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书摘要应该（）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-23",
+        "OLD-99-170"
+      ],
+      "keep": "L7-23",
+      "removeCandidate": "OLD-99-170",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业计划书中针对市场的分析，下列表述正确的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-37",
+        "OLD-99-171"
+      ],
+      "keep": "L5-37",
+      "removeCandidate": "OLD-99-171",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式的核心是（）",
+      "answer": "A",
+      "autoDedupe": false,
+      "retentionReason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-3",
+        "OLD-99-173"
+      ],
+      "keep": "L5-3",
+      "removeCandidate": "OLD-99-173",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式的核心是什么？",
+      "answer": "B",
+      "autoDedupe": false,
+      "retentionReason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-22",
+        "OLD-99-174"
+      ],
+      "keep": "L5-22",
+      "removeCandidate": "OLD-99-174",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式的核心是什么？",
+      "answer": "B",
+      "autoDedupe": false,
+      "retentionReason": "用户批注：B2/B3/B4/B5 全部保留，该完全重复副本位于其组内，一并保留"
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-38",
+        "OLD-99-175"
+      ],
+      "keep": "L5-38",
+      "removeCandidate": "OLD-99-175",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式的价值创造不包括（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-45",
+        "OLD-99-177"
+      ],
+      "keep": "L5-45",
+      "removeCandidate": "OLD-99-177",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式的设计要素中的“价值主张”是指（）",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-41",
+        "OLD-99-181"
+      ],
+      "keep": "L5-41",
+      "removeCandidate": "OLD-99-181",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式画布的顾客细分，不正确的说法是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-48",
+        "OLD-99-182"
+      ],
+      "keep": "L5-48",
+      "removeCandidate": "OLD-99-182",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式画布的客户关系是指的( )的关系",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-46",
+        "OLD-99-183"
+      ],
+      "keep": "L5-46",
+      "removeCandidate": "OLD-99-183",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式画布中的渠道通路指的是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-20",
+        "OLD-99-185"
+      ],
+      "keep": "L5-20",
+      "removeCandidate": "OLD-99-185",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式要能够引起所有利益相关者的情感共鸣和认同，这指的是商业模式应符合以下哪一个原则？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-21",
+        "OLD-99-186"
+      ],
+      "keep": "L5-21",
+      "removeCandidate": "OLD-99-186",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式应以企业的战略目标和愿景为基础，这指的是商业模式应符合以下哪一个原则？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-4",
+        "OLD-99-187"
+      ],
+      "keep": "L5-4",
+      "removeCandidate": "OLD-99-187",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式中的价值主张描述的是以下哪一种价值创造？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-6",
+        "OLD-99-188"
+      ],
+      "keep": "L5-6",
+      "removeCandidate": "OLD-99-188",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式中的商业生态描述的是以下哪一种价值创造？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-5",
+        "OLD-99-189"
+      ],
+      "keep": "L5-5",
+      "removeCandidate": "OLD-99-189",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业模式中的盈利模式描述的是以下哪一种价值创造？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-31",
+        "OLD-99-190"
+      ],
+      "keep": "L7-31",
+      "removeCandidate": "OLD-99-190",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "商业信息的收集，可以通过哪些途径实现（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-11",
+        "OLD-99-198"
+      ],
+      "keep": "L5-11",
+      "removeCandidate": "OLD-99-198",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "特许经营模式属于以下哪一种商业模式？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-30",
+        "OLD-99-199"
+      ],
+      "keep": "L7-30",
+      "removeCandidate": "OLD-99-199",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "同一行业内的不同的企业，其商业计划书（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-32",
+        "OLD-99-208"
+      ],
+      "keep": "L7-32",
+      "removeCandidate": "OLD-99-208",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "细分市场指的是（）",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-21",
+        "OLD-99-209"
+      ],
+      "keep": "L7-21",
+      "removeCandidate": "OLD-99-209",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "下列关于产品和服务的描述，不正确的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-17",
+        "OLD-99-210"
+      ],
+      "keep": "L7-17",
+      "removeCandidate": "OLD-99-210",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "下列关于撰写商业计划书的描述正确的是（）",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-30",
+        "OLD-99-211"
+      ],
+      "keep": "L5-30",
+      "removeCandidate": "OLD-99-211",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "下列哪一项不是长尾式商业模式的特点？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-19",
+        "OLD-99-212"
+      ],
+      "keep": "L7-19",
+      "removeCandidate": "OLD-99-212",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "下列内容不属于商业计划书基本内容的是（）",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-43",
+        "OLD-99-213"
+      ],
+      "keep": "L5-43",
+      "removeCandidate": "OLD-99-213",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "下面关于商业模式创新的说法正确的是（)",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-41",
+        "OLD-99-216"
+      ],
+      "keep": "L7-41",
+      "removeCandidate": "OLD-99-216",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "项目的融资需求与未来财务预期，应在商业计划书的哪一个部分阐述？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-36",
+        "OLD-99-224"
+      ],
+      "keep": "L7-36",
+      "removeCandidate": "OLD-99-224",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "行业痛点的解决方案一般在商业计划书的哪一个部分详细阐述？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-39",
+        "OLD-99-228"
+      ],
+      "keep": "L7-39",
+      "removeCandidate": "OLD-99-228",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "要了解清楚团队将如何生产出给客户带来价值的产品或服务，评阅人可以重点阅读商业计划书的哪一个部分？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-18",
+        "OLD-99-231"
+      ],
+      "keep": "L7-18",
+      "removeCandidate": "OLD-99-231",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下不属于商业计划书内容的是（）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-47",
+        "OLD-99-232"
+      ],
+      "keep": "L5-47",
+      "removeCandidate": "OLD-99-232",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下不属于商业模式画布的9大构成要素的是？（ ）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-50",
+        "OLD-99-233"
+      ],
+      "keep": "L5-50",
+      "removeCandidate": "OLD-99-233",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下对“关键业务”表述正确的是()",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-36",
+        "OLD-99-240"
+      ],
+      "keep": "L5-36",
+      "removeCandidate": "OLD-99-240",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下关于商业模式，说法正确的是（）",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-40",
+        "OLD-99-241"
+      ],
+      "keep": "L5-40",
+      "removeCandidate": "OLD-99-241",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下关于商业模式的表述，说法不正确的是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-2",
+        "OLD-99-242"
+      ],
+      "keep": "L5-2",
+      "removeCandidate": "OLD-99-242",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下关于商业模式的描述，错误的是？",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-7",
+        "OLD-99-247"
+      ],
+      "keep": "L7-7",
+      "removeCandidate": "OLD-99-247",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下哪个不是商业计划书摘要的目的？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-4",
+        "OLD-99-261"
+      ],
+      "keep": "L7-4",
+      "removeCandidate": "OLD-99-261",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "以下哪一项不是商业计划书的基本组成部分？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-5",
+        "OLD-99-266"
+      ],
+      "keep": "L7-5",
+      "removeCandidate": "OLD-99-266",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在编写商业计划书摘要时，以下哪一项关于产品与服务的描述是不恰当的？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-9",
+        "OLD-99-267"
+      ],
+      "keep": "L7-9",
+      "removeCandidate": "OLD-99-267",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在财务计划中，以下哪项不是必须包含的？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-20",
+        "OLD-99-269"
+      ],
+      "keep": "L7-20",
+      "removeCandidate": "OLD-99-269",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在创业计划书中，下列哪一项不属于产品和服务方面的内容",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-11",
+        "OLD-99-271"
+      ],
+      "keep": "L7-11",
+      "removeCandidate": "OLD-99-271",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在路演PPT中，关于图表的使用，以下哪项是正确的？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-6",
+        "OLD-99-273"
+      ],
+      "keep": "L7-6",
+      "removeCandidate": "OLD-99-273",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在描述项目的核心竞争力时，以下哪项内容不是通常考虑的？",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-22",
+        "OLD-99-274"
+      ],
+      "keep": "L7-22",
+      "removeCandidate": "OLD-99-274",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在商业计划书中,以下内容不属于营销计划的是（）",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-8",
+        "OLD-99-276"
+      ],
+      "keep": "L7-8",
+      "removeCandidate": "OLD-99-276",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在制定营销策略时，以下哪项不是必须考虑的？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-10",
+        "OLD-99-279"
+      ],
+      "keep": "L7-10",
+      "removeCandidate": "OLD-99-279",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "在准备路演PPT时，以下哪项内容是不符合要求的？",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-14",
+        "OLD-99-280"
+      ],
+      "keep": "L5-14",
+      "removeCandidate": "OLD-99-280",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "增加一方（例如买方）用户数量会增加其他方（如卖方）用户的价值。这属于以下哪一种商业模式的特点？",
+      "answer": "C",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-27",
+        "OLD-99-284"
+      ],
+      "keep": "L7-27",
+      "removeCandidate": "OLD-99-284",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "single",
+      "question": "撰写商业计划书的基本要求是（）",
+      "answer": "D",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-72",
+        "OLD-99-357"
+      ],
+      "keep": "L5-72",
+      "removeCandidate": "OLD-99-357",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "根据商业模式画布，哪些属于核心资源（）",
+      "answer": "ABCDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-66",
+        "OLD-99-364"
+      ],
+      "keep": "L7-66",
+      "removeCandidate": "OLD-99-364",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "关于创业计划的撰写技巧，以下表述正确的是（）",
+      "answer": "BCDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-69",
+        "OLD-99-368"
+      ],
+      "keep": "L7-69",
+      "removeCandidate": "OLD-99-368",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "关于风险分析的目的，以下说法错误的是（）",
+      "answer": "ABDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-61",
+        "OLD-99-372"
+      ],
+      "keep": "L7-61",
+      "removeCandidate": "OLD-99-372",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "关于商业计划书描述正确的是：( )",
+      "answer": "ABCDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-66",
+        "OLD-99-373"
+      ],
+      "keep": "L5-66",
+      "removeCandidate": "OLD-99-373",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "关于商业模式的表述，以下说法不正确的是（）",
+      "answer": "CDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-64",
+        "OLD-99-417"
+      ],
+      "keep": "L7-64",
+      "removeCandidate": "OLD-99-417",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "商业计划书里的营销计划主要包括（ ）",
+      "answer": "ABDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-62",
+        "OLD-99-451"
+      ],
+      "keep": "L7-62",
+      "removeCandidate": "OLD-99-451",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "下列内容属于商业计划书基本内容的是（）",
+      "answer": "BCD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-73",
+        "OLD-99-469"
+      ],
+      "keep": "L5-73",
+      "removeCandidate": "OLD-99-469",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下关于 成本结构，说法正确的是（）",
+      "answer": "ABD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-69",
+        "OLD-99-470"
+      ],
+      "keep": "L5-69",
+      "removeCandidate": "OLD-99-470",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下关于客户关系管理描述正确的是（）",
+      "answer": "ABCD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-67",
+        "OLD-99-471"
+      ],
+      "keep": "L5-67",
+      "removeCandidate": "OLD-99-471",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下关于商业模式要素中价值主张要素描述正确的是（）",
+      "answer": "AC",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-65",
+        "OLD-99-472"
+      ],
+      "keep": "L7-65",
+      "removeCandidate": "OLD-99-472",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下关于市场机会的描述中，正确的是（）",
+      "answer": "CE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-70",
+        "OLD-99-477"
+      ],
+      "keep": "L5-70",
+      "removeCandidate": "OLD-99-477",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下可以用来维护客户关系的方式有（）",
+      "answer": "ABCE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-68",
+        "OLD-99-491"
+      ],
+      "keep": "L5-68",
+      "removeCandidate": "OLD-99-491",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下属于商业模式画布的9大构成要素的是？（ ）",
+      "answer": "ABCDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-71",
+        "OLD-99-492"
+      ],
+      "keep": "L5-71",
+      "removeCandidate": "OLD-99-492",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下属于商业模式中核心资源的是（）",
+      "answer": "BCDE",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-63",
+        "OLD-99-494"
+      ],
+      "keep": "L7-63",
+      "removeCandidate": "OLD-99-494",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "以下选项属于商业计划书作用的是（）",
+      "answer": "ABD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-68",
+        "OLD-99-495"
+      ],
+      "keep": "L7-68",
+      "removeCandidate": "OLD-99-495",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "营销策划的基本内容包含（）",
+      "answer": "ABCD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-67",
+        "OLD-99-514"
+      ],
+      "keep": "L7-67",
+      "removeCandidate": "OLD-99-514",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "multiple",
+      "question": "做竞争分析时，要尽可能地详尽地罗列和分类竞争对手的情况,包括",
+      "answer": "ABCD",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-85",
+        "OLD-99-593"
+      ],
+      "keep": "L7-85",
+      "removeCandidate": "OLD-99-593",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "不同类型商业计划书的内容都很详尽，但结构可以根据撰写者的写作习惯安排。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-75",
+        "OLD-99-596"
+      ],
+      "keep": "L7-75",
+      "removeCandidate": "OLD-99-596",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "产品的生产组织方式、成本核算、产品定价、销售渠道和营销方案是构成商业计划书完整性的基本内容",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-85",
+        "OLD-99-598"
+      ],
+      "keep": "L5-85",
+      "removeCandidate": "OLD-99-598",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "成本结构是商业模式九要素之一，它描述了支撑企业业务运营的所有成本，并需要与价值主张紧密联系。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-88",
+        "OLD-99-647"
+      ],
+      "keep": "L5-88",
+      "removeCandidate": "OLD-99-647",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "定义消费者群体的过程被称为市场细分。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-81",
+        "OLD-99-650"
+      ],
+      "keep": "L5-81",
+      "removeCandidate": "OLD-99-650",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "多边平台式商业模式只涉及两个客户群之间的交互。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-83",
+        "OLD-99-655"
+      ],
+      "keep": "L5-83",
+      "removeCandidate": "OLD-99-655",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "非绑定式商业模式不允许客户有任何形式的承诺或合同。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-91",
+        "OLD-99-693"
+      ],
+      "keep": "L5-91",
+      "removeCandidate": "OLD-99-693",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "经典销售商业模式通过销售产品或提供服务来获取收入，是互联网出现之前最主流的商业模式，互联网出现之后不再适用。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-82",
+        "OLD-99-694"
+      ],
+      "keep": "L5-82",
+      "removeCandidate": "OLD-99-694",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "经典销售商业模式在互联网时代已经不再适用。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-78",
+        "OLD-99-704"
+      ],
+      "keep": "L5-78",
+      "removeCandidate": "OLD-99-704",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "客户关系管理就是利用现代信息技术提升客户的个性化服务水平，以吸引新客户、保留老客户，将已有客户转为忠实客户。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-84",
+        "OLD-99-705"
+      ],
+      "keep": "L5-84",
+      "removeCandidate": "OLD-99-705",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "客户关系管理只关注吸引新客户，与保留老客户和将已有客户转为忠实客户无关。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-77",
+        "OLD-99-712"
+      ],
+      "keep": "L7-77",
+      "removeCandidate": "OLD-99-712",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "路演PPT的篇幅越长越好，可以展示更多内容。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-79",
+        "OLD-99-713"
+      ],
+      "keep": "L7-79",
+      "removeCandidate": "OLD-99-713",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "路演PPT中使用的图表颜色可以多于3种，以增加视觉效果。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-86",
+        "OLD-99-721"
+      ],
+      "keep": "L7-86",
+      "removeCandidate": "OLD-99-721",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "评阅人可从商业计划书的摘要中获取项目背景信息，因而项目概况中无需再对项目背景进行阐述。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-89",
+        "OLD-99-722"
+      ],
+      "keep": "L5-89",
+      "removeCandidate": "OLD-99-722",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "企业的成本结构必须时刻与价值主张联系起来，确保成本用在刀刃上。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "OLD-99 内部",
+      "ids": [
+        "OLD-99-724",
+        "OLD-99-725"
+      ],
+      "keep": "OLD-99-724",
+      "removeCandidate": "OLD-99-725",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "人力资本主要指教育、经验、技能等。",
+      "answer": "A",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-76",
+        "OLD-99-732"
+      ],
+      "keep": "L7-76",
+      "removeCandidate": "OLD-99-732",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书的内容和格式，必须按照统一的标准模版填写",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-84",
+        "OLD-99-733"
+      ],
+      "keep": "L7-84",
+      "removeCandidate": "OLD-99-733",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书的主要目的是向投资者展示公司的全部细节，以便获得投资。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-89",
+        "OLD-99-734"
+      ],
+      "keep": "L7-89",
+      "removeCandidate": "OLD-99-734",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书各部分的内容相互独立，不存在逻辑关联。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-70",
+        "OLD-99-735"
+      ],
+      "keep": "L7-70",
+      "removeCandidate": "OLD-99-735",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书是创业者商业理念的书面表达，它将判明市场机会并给出创业公司（项目）的发展规划",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-83",
+        "OLD-99-736"
+      ],
+      "keep": "L7-83",
+      "removeCandidate": "OLD-99-736",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书是一种详细描述创新创业项目的文件，具有相对固定的格式。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-73",
+        "OLD-99-737"
+      ],
+      "keep": "L7-73",
+      "removeCandidate": "OLD-99-737",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书与“融资计划书”、\"可行性分析报告\"是完全不同的概念",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-82",
+        "OLD-99-739"
+      ],
+      "keep": "L7-82",
+      "removeCandidate": "OLD-99-739",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书摘要的长度越长越好，以便提供足够的信息。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-81",
+        "OLD-99-740"
+      ],
+      "keep": "L7-81",
+      "removeCandidate": "OLD-99-740",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书摘要应包含项目的所有细节。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-88",
+        "OLD-99-741"
+      ],
+      "keep": "L7-88",
+      "removeCandidate": "OLD-99-741",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书只需要对创业核心团队进行介绍，外部专家团队并不重要。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-87",
+        "OLD-99-742"
+      ],
+      "keep": "L7-87",
+      "removeCandidate": "OLD-99-742",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业计划书中关于市场容量及成长性的数据，应优先通过调研的方式获得一手数据。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-77",
+        "OLD-99-748"
+      ],
+      "keep": "L5-77",
+      "removeCandidate": "OLD-99-748",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式画布中,渠道通路要素中,常见的渠道类型主要有自有渠道与合作伙伴渠道。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-76",
+        "OLD-99-749"
+      ],
+      "keep": "L5-76",
+      "removeCandidate": "OLD-99-749",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式画布中的“客户细分”是指你与谁合作。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-79",
+        "OLD-99-750"
+      ],
+      "keep": "L5-79",
+      "removeCandidate": "OLD-99-750",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式画布中的成本结构是指运营一个商业模式中的固定成本。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-86",
+        "OLD-99-751"
+      ],
+      "keep": "L5-86",
+      "removeCandidate": "OLD-99-751",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式仅仅是关于产品或服务本身的描述。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-90",
+        "OLD-99-752"
+      ],
+      "keep": "L5-90",
+      "removeCandidate": "OLD-99-752",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式九要素之间是相互独立的，彼此没有关联。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-75",
+        "OLD-99-754"
+      ],
+      "keep": "L5-75",
+      "removeCandidate": "OLD-99-754",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式是关于如何创造价值并实现盈利的整体策略，而不仅仅是产品或服务本身",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-87",
+        "OLD-99-755"
+      ],
+      "keep": "L5-87",
+      "removeCandidate": "OLD-99-755",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式是企业战略和业务流程的连接环节。",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-74",
+        "OLD-99-756"
+      ],
+      "keep": "L5-74",
+      "removeCandidate": "OLD-99-756",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "商业模式中的价值创造，包括为顾客创造价值和为企业创造价值",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "OLD-99 内部",
+      "ids": [
+        "OLD-99-761",
+        "OLD-99-762"
+      ],
+      "keep": "OLD-99-761",
+      "removeCandidate": "OLD-99-762",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "社会资本是指企业拥有的资金和设备。",
+      "answer": "B",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-71",
+        "OLD-99-793"
+      ],
+      "keep": "L7-71",
+      "removeCandidate": "OLD-99-793",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "优秀的管理团队通常被视为项目获得成功的最关键因素",
+      "answer": "正确",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-78",
+        "OLD-99-798"
+      ],
+      "keep": "L7-78",
+      "removeCandidate": "OLD-99-798",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "在路演过程中，演讲者的声音越大越好，以显示自信。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-80",
+        "OLD-99-799"
+      ],
+      "keep": "L7-80",
+      "removeCandidate": "OLD-99-799",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "在营销计划中，只需考虑产品定价和促销活动，无需考虑市场需求和销售渠道。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L5↔OLD-99",
+      "ids": [
+        "L5-80",
+        "OLD-99-802"
+      ],
+      "keep": "L5-80",
+      "removeCandidate": "OLD-99-802",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "长尾式商业模式主要服务于主流市场。",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-72",
+        "OLD-99-813"
+      ],
+      "keep": "L7-72",
+      "removeCandidate": "OLD-99-813",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "撰写创业计划书可以直接借鉴他人的商业计划书",
+      "answer": "错误",
+      "autoDedupe": true
+    },
+    {
+      "category": "L7↔OLD-99",
+      "ids": [
+        "L7-74",
+        "OLD-99-814"
+      ],
+      "keep": "L7-74",
+      "removeCandidate": "OLD-99-814",
+      "bothLocked": false,
+      "answerConsistent": true,
+      "type": "judgment",
+      "question": "撰写商业计划书的根本目的是为了更顺利地从投资人处获得投资",
+      "answer": "错误",
+      "autoDedupe": true
+    }
+  ],
+  "nearDuplicates": {
+    "B1_wordingVariants": [
+      {
+        "ids": [
+          "L1-66",
+          "OLD-99-728"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "题干少“是”字",
+        "questionA": "如果我只是想成为优秀的雇员而非企业家，就没有必要接受创新创业教育。",
+        "questionB": "如果我只想成为优秀的雇员而非企业家，就没有必要接受创新创业教育。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L1-66",
+        "aliasId": "OLD-99-728",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L3-10",
+          "OLD-99-144"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "题干少“以下”",
+        "questionA": "以下哪一个理论强调通过对资源的协调和组合以构成企业的竞争优势？",
+        "questionB": "哪一个理论强调通过对资源的协调和组合以构成企业的竞争优势？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L3-10",
+        "aliasId": "OLD-99-144",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-9",
+          "OLD-99-138"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“此种/这种”",
+        "questionA": "鲁班因为被锯齿状的树叶割伤了手后而发明了锯子。关于此种创新思维类型的描述最准确的是？",
+        "questionB": "鲁班因为被锯齿状的树叶割伤了手后而发明了锯子。关于这种创新思维类型的描述最准确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-9",
+        "aliasId": "OLD-99-138",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-17",
+          "OLD-99-203"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "题干少“你认为”",
+        "questionA": "为了改善生活水平、补贴家用，小李夫妇在大学城开了一家小吃店，专卖家乡的特色小吃。你认为小李夫妇最接近于以下哪一类创业者？",
+        "questionB": "为了改善生活水平、补贴家用，小李夫妇在大学城开了一家小吃店，专卖家乡的特色小吃。小李夫妇最接近于以下哪一类创业者？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-17",
+        "aliasId": "OLD-99-203",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-16",
+          "OLD-99-140"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "题干少“你认为”",
+        "questionA": "马斯克的终极目标是通过他的公司和项目，实现人类跨行星生存，推动人类向多行星文明发展。你认为马斯克最接近于以下哪一类创业者？",
+        "questionB": "马斯克的终极目标是通过他的公司和项目，实现人类跨行星生存，推动人类向多行星文明发展。马斯克最接近于以下哪一类创业者？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-16",
+        "aliasId": "OLD-99-140",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L7-44",
+          "OLD-99-229"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "L7-44 题干“商业技术书”为笔误，OLD-229 已修正为“商业计划书”",
+        "questionA": "要了解项目团队是否针对各类风险设计规避措施和防范方法，评阅人可重点阅读商业技术书的哪一个部分？",
+        "questionB": "要了解项目团队是否针对各类风险设计规避措施和防范方法，评阅人可重点阅读商业计划书的哪一个部分？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L7-44",
+        "aliasId": "OLD-99-229",
+        "resolution": "题干“商业技术书”统一修正为“商业计划书”，已同步源工作簿与题库 JSON"
+      },
+      {
+        "ids": [
+          "L2-8",
+          "OLD-99-11"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“描述/主要描述”",
+        "questionA": "“他山之石，可以攻玉”描述的是以下哪一类创新思维方式？",
+        "questionB": "“他山之石，可以攻玉”主要描述的是以下哪一类创新思维方式？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-8",
+        "aliasId": "OLD-99-11",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L1-25",
+          "OLD-99-141"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“以下关于…/对…”",
+        "questionA": "美国人工智能实验室OpenAI首席执行官山姆·奥特曼认为，伟大的创业公司具有四个核心要素，以下关于这四个核心要素的描述正确的是？",
+        "questionB": "美国人工智能实验室OpenAI首席执行官山姆·奥特曼认为，伟大的创业公司具有四个核心要素，对这四个核心要素的描述正确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L1-25",
+        "aliasId": "OLD-99-141",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-14",
+          "OLD-99-88"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“不正确的是/不准确的是”，引号差异",
+        "questionA": "关于机会、商业机会与创业机会，以下描述不正确的是？",
+        "questionB": "关于“机会”、“商业机会”与“创业机会”，以下描述不准确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-14",
+        "aliasId": "OLD-99-88",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L3-2",
+          "OLD-99-22"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "题干少“以下”",
+        "questionA": "以下被称为创造人类社会财富源泉的是？",
+        "questionB": "被称为创造人类社会财富源泉的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L3-2",
+        "aliasId": "OLD-99-22",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-6",
+          "OLD-99-17"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "题干语句微调，选项一致",
+        "questionA": "阿基米德发现浮力定律，有一个流传甚广的故事：古希腊叙拉古城邦的希龙国王让金匠打造了一顶黄金王冠，但他怀疑金匠在王冠中掺假，于是请阿基米德鉴定他的新王冠是不是纯金的。阿基米德苦苦思索，一直没找到好的方法。有一天，他进浴盆洗澡看到水溢了出来，突然悟到可以用测定固体在水中排水量的办法，来确定金冠的比重。这体现了创新思维的哪一个特点？",
+        "questionB": "阿基米德发现浮力定律，有一个流传甚广的故事：古希腊叙拉古城邦的希龙国王让金匠打造了一顶黄金王冠，但他怀疑金匠在王冠中掺假，便请阿基米德进行鉴定。阿基米德苦苦思索，一直没找到好的方法。有一天，他进浴盆洗澡看到水溢了出来，突然悟到可以用测定固体在水中排水量的办法，来确定金冠的比重。这个故事体现了创新思维的哪一个特点？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-6",
+        "aliasId": "OLD-99-17",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L1-67",
+          "OLD-99-609"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "题干多“毕业后”",
+        "questionA": "创新创业能力只能在走上工作岗位后或者真实创业实践过程中才能进行锻造。",
+        "questionB": "创新创业能力只能在毕业后走上工作岗位或者真实创业实践过程中才能进行锻造。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L1-67",
+        "aliasId": "OLD-99-609",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-24",
+          "L2-27"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "L2 内部重复；L2-27 题干“创新思维不不包括”为笔误",
+        "questionA": "创新思维不包括",
+        "questionB": "创新思维不不包括",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-24",
+        "aliasId": "L2-27",
+        "resolution": "题干“创新思维不不包括”修正为“创新思维不包括”，已同步源工作簿与题库 JSON"
+      },
+      {
+        "ids": [
+          "L3-6",
+          "OLD-99-230"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "引号与“典型特征”措辞",
+        "questionA": "以下不属于企业家特征的是？",
+        "questionB": "以下不属于“企业家”典型特征的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L3-6",
+        "aliasId": "OLD-99-230",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-12",
+          "OLD-99-62"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "人名与“（1777-1855，德国数学家）”位置微调",
+        "questionA": "高斯（1777-1855，德国数学家），为证明某个定理，被折服了两年仍一无所获，可是有一天，正如他自己后来所说：“像闪电一样，迷底一下就解开了。”这描述的是创新思维过程的哪一个阶段？",
+        "questionB": "德国数学家高斯为证明某个定理，被折服了两年仍一无所获，可是有一天，正如他自己后来所说：“像闪电一样，迷底一下就解开了。”这描述的是创新思维过程的哪一个阶段？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-12",
+        "aliasId": "OLD-99-62",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-13",
+          "OLD-99-87"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“关于创业/关于‘创业’的内涵”",
+        "questionA": "关于创业，以下描述最准确的是？",
+        "questionB": "关于“创业”的内涵，以下描述最准确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-13",
+        "aliasId": "OLD-99-87",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-3",
+          "OLD-99-235"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“关于什么是好的创意/以下关于‘什么是好的创意’”",
+        "questionA": "关于什么是好的创意，以下描述不正确的是？",
+        "questionB": "以下关于“什么是好的创意”，描述不正确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-3",
+        "aliasId": "OLD-99-235",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-7",
+          "OLD-99-283"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“啤酒+尿布”案例描述压缩改写",
+        "questionA": "零售业内有一项著名的商品陈列法则——“啤酒+尿布”，这两个看似风马牛不相及的东西放到一起时，居然引发了高销量的化学反应。背后的原因在于，国外有家超市长期研究和分析大量数据后发现，购买婴儿尿布的大部分并不是妈妈，而是爸爸，爸爸们在购买完尿布后通常还会买啤酒。这体现了创新思维的哪一个特点？",
+        "questionB": "著名的商品陈列法则——“啤酒+尿布”，看似风马牛不相及的东西放到一起时，居然引发了高销量的化学反应。这起源于国外有家超市的长期研究和大量数据分析，他们发现购买婴儿尿布的大部分是爸爸，爸爸们在购买完尿布后通常还会买啤酒。这体现了创新思维的哪一个特点？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-7",
+        "aliasId": "OLD-99-283",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-86",
+          "OLD-99-660"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "“关键/要点之一”",
+        "questionA": "敢于提出标新立异的质疑是创新思维训练的关键。",
+        "questionB": "敢于提出标新立异的质疑是创新思维训练的要点之一。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-86",
+        "aliasId": "OLD-99-660",
+        "resolution": "已在 L2-86 解析补充“关键 / 要点之一”表述差异说明，保留原复核标记"
+      },
+      {
+        "ids": [
+          "L2-11",
+          "OLD-99-237"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "语序微调",
+        "questionA": "关于创新思维的训练过程，以下描述错误的是？",
+        "questionB": "以下关于创新思维训练过程的描述，错误的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-11",
+        "aliasId": "OLD-99-237",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-87",
+          "OLD-99-627"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "“经济利益与社会利益、内部与外部”顺序对调",
+        "questionA": "创业机会决策需要在风险与收益、短期利益与长期利益、经济利益与社会利益、内部利益与外部利益等多种利害关系间进行权衡。",
+        "questionB": "创业机会决策需要在风险与收益、短期利益与长期利益、内部利益与外部利益、经济利益与社会利益等多种利害关系间进行权衡。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-87",
+        "aliasId": "OLD-99-627",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L3-3",
+          "OLD-99-151"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "OLD 多“及社会责任等”",
+        "questionA": "企业的文化、形象、信用，属于以下哪一类资源？",
+        "questionB": "企业的文化、形象、信用及社会责任等资源，属于以下哪一类资源？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L3-3",
+        "aliasId": "OLD-99-151",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-15",
+          "OLD-99-281"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "案例描述详略不同",
+        "questionA": "张瑞敏一把大锤砸烂76台缺陷冰箱，成就海尔品牌伟业。你认为张瑞敏最接近于以下哪一类创业者？",
+        "questionB": "张瑞敏一把大锤砸烂76台缺陷冰箱，带领海尔持续创新发展，成就海尔品牌伟业，把愿景变现实。张瑞敏最接近于以下哪一类创业者？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-15",
+        "aliasId": "OLD-99-281",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L6-85",
+          "OLD-99-588"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "Scrum/Sprint 表述改写",
+        "questionA": "Sprint是一种敏捷开发框架，Scrum是Sprint框架中的一个时间段。",
+        "questionB": "Sprint是一种敏捷开发框架，每个Scrum是Sprint框架中的一个迭代周期，通常持续1到4周。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L6-85",
+        "aliasId": "OLD-99-588",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L3-77",
+          "OLD-99-776"
+        ],
+        "type": "judgment",
+        "answerConsistent": "一致",
+        "note": "句式微调",
+        "questionA": "无形资源是指不具有物质形态的、但可以用货币精确度量价值的资源。",
+        "questionB": "无形资源不具有物质形态，但其价值可以用货币精确度量。",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L3-77",
+        "aliasId": "OLD-99-776",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L2-2",
+          "OLD-99-238"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "“不正确的是/不准确的是”",
+        "questionA": "关于创意，以下描述不正确的是？",
+        "questionB": "以下关于创意的描述，不准确的是？",
+        "optionsExactlyEqual": true,
+        "answersExactlyEqual": true,
+        "questionDiff": "substantive-wording",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L2-2",
+        "aliasId": "OLD-99-238",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L7-25",
+          "OLD-99-239"
+        ],
+        "type": "single",
+        "answerConsistent": "一致",
+        "note": "选项语义相同，L7 保留错别字，OLD 已修正标点/语病",
+        "questionA": "以下关于商业计划书中创业团队的表述，不正确的是（）",
+        "questionB": "以下关于商业计划书中创业团队的表述，不正确的是（）",
+        "optionsExactlyEqual": false,
+        "answersExactlyEqual": true,
+        "questionDiff": "pure-punctuation/whitespace/full-half-width",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L7-25",
+        "aliasId": "OLD-99-239",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "L5-53",
+          "OLD-99-102"
+        ],
+        "type": "single",
+        "answerConsistent": "语义等价（文字微差）",
+        "note": "选项 C 文字差异（L5 为“为客户因为企业而存在”，OLD 已修正）；答案同为 C/语义等价",
+        "questionA": "关于商业模式的九因素，以下表述正确的是（）",
+        "questionB": "关于商业模式的九因素，以下表述正确的是（）",
+        "optionsExactlyEqual": false,
+        "answersExactlyEqual": true,
+        "questionDiff": "pure-punctuation/whitespace/full-half-width",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "L5-53",
+        "aliasId": "OLD-99-102",
+        "resolution": "确认重复，按 L 侧优先规则纳入 duplicateOf"
+      },
+      {
+        "ids": [
+          "OLD-99-161",
+          "OLD-99-162"
+        ],
+        "type": "single",
+        "answerConsistent": "语义等价（文字微差）",
+        "note": "选项 A/B 文字微差（“尚未/未被”“润/利润”）；答案同为 A/语义等价",
+        "questionA": "商业机会的定义是（ ）",
+        "questionB": "商业机会的定义是（）",
+        "optionsExactlyEqual": false,
+        "answersExactlyEqual": true,
+        "questionDiff": "pure-punctuation/whitespace/full-half-width",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "OLD-99-162",
+        "aliasId": "OLD-99-161",
+        "resolution": "OLD 内部组，选择选项文字更准确的 OLD-99-162 为规范题号"
+      },
+      {
+        "ids": [
+          "OLD-99-263",
+          "OLD-99-264"
+        ],
+        "type": "single",
+        "answerConsistent": "语义等价（文字微差）",
+        "note": "选项文字微调、正确项位置 A/B 对调；答案语义一致",
+        "questionA": "以下说法对创业概念理解正确的是（ ）",
+        "questionB": "以下说法对创业概念理解正确的是（）",
+        "optionsExactlyEqual": false,
+        "answersExactlyEqual": false,
+        "questionDiff": "pure-punctuation/whitespace/full-half-width",
+        "decision": "confirmed-duplicate",
+        "autoDedupe": true,
+        "canonicalId": "OLD-99-263",
+        "aliasId": "OLD-99-264",
+        "resolution": "OLD 内部组，选择选项表述更完整的 OLD-99-263 为规范题号"
+      }
+    ],
+    "B2_optionSuperset": [
+      {
+        "ids": [
+          "L2-79",
+          "OLD-99-369"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“坚持己见不要倾听他人意见”",
+        "questionA": "关于获得好的创意的方式，以下描述正确的有？",
+        "questionB": "关于获得好的创意的方式，以下描述正确的有？"
+      },
+      {
+        "ids": [
+          "L2-83",
+          "OLD-99-474"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“仿真”",
+        "questionA": "以下活动属于创新思维过程豁朗阶段的有哪些？",
+        "questionB": "以下活动属于创新思维过程豁朗阶段的有哪些？"
+      },
+      {
+        "ids": [
+          "L5-56",
+          "OLD-99-442"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“长尾式商业模式”",
+        "questionA": "腾讯视频VIP会员可付费享受多种特权，如：院线新片持续更新、热剧提前看、每月赠送观影券等，会员服务可随时取消，非会员无需付费仍可享有基本服务。这符合以下哪两种商业模式的做法？",
+        "questionB": "腾讯视频VIP会员可付费享受多种特权，如：院线新片持续更新、热剧提前看、每月赠送观影券等，会员服务可随时取消，非会员无需付费仍可享有基本服务。这符合以下哪两种商业模式的做法？"
+      },
+      {
+        "ids": [
+          "L5-60",
+          "OLD-99-430"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“重要伙伴”",
+        "questionA": "商业模式九要素中，哪些要素与客户需求直接相关？",
+        "questionB": "商业模式九要素中，哪些要素与客户需求直接相关？"
+      },
+      {
+        "ids": [
+          "L5-62",
+          "OLD-99-429"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“价值主张”",
+        "questionA": "商业模式九要素中，哪些要素描述了公司如何与外部环境建立联系？",
+        "questionB": "商业模式九要素中，哪些要素描述了公司如何与外部环境建立联系？"
+      },
+      {
+        "ids": [
+          "L5-63",
+          "OLD-99-450"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“单品种大批量的大众产品”",
+        "questionA": "下列哪些属于长尾式商业模式的特点？",
+        "questionB": "下列哪些属于长尾式商业模式的特点？"
+      },
+      {
+        "ids": [
+          "L5-64",
+          "OLD-99-389"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“免费式商业模式”",
+        "questionA": "经典销售商业模式可能包括哪些形式？",
+        "questionB": "经典销售商业模式可能包括哪些形式？"
+      },
+      {
+        "ids": [
+          "L5-64",
+          "OLD-99-388"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“平台模式”、选项顺序略异（同题第三版本）",
+        "questionA": "经典销售商业模式可能包括哪些形式？",
+        "questionB": "经典销售商业模式包括哪些类型？"
+      },
+      {
+        "ids": [
+          "L5-65",
+          "OLD-99-395"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“隔绝不同的利益相关者”",
+        "questionA": "开放式商业模式可能包括哪些策略？",
+        "questionB": "开放式商业模式可能包括哪些策略？"
+      },
+      {
+        "ids": [
+          "L7-51",
+          "OLD-99-496"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“具体销售人员”",
+        "questionA": "营销计划需要确定以下哪些营销策略？",
+        "questionB": "营销计划需要确定以下哪些营销策略？"
+      },
+      {
+        "ids": [
+          "L7-52",
+          "OLD-99-371"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“页面制作内容丰富字很多”",
+        "questionA": "关于商业计划书路演PPT的制作，以下那两项描述最正确？",
+        "questionB": "关于商业计划书路演PPT的制作，以下那两项描述最正确？"
+      },
+      {
+        "ids": [
+          "L7-55",
+          "OLD-99-420"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“详细操作步骤”",
+        "questionA": "商业计划书通常包含哪些内容？",
+        "questionB": "商业计划书通常包含哪些内容？"
+      },
+      {
+        "ids": [
+          "L7-56",
+          "OLD-99-423"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“具体的风险控制策略”",
+        "questionA": "商业计划书摘要中应包含哪些内容？",
+        "questionB": "商业计划书摘要中应包含哪些内容？"
+      },
+      {
+        "ids": [
+          "L7-57",
+          "OLD-99-421"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“价格制定方案”",
+        "questionA": "商业计划书摘要中产品与服务部分应包含哪些信息？",
+        "questionB": "商业计划书摘要中产品与服务部分应包含哪些信息？"
+      },
+      {
+        "ids": [
+          "L7-60",
+          "OLD-99-503"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“结尾时要拔高项目意义”",
+        "questionA": "在路演过程中，以下哪些行为是合适的？",
+        "questionB": "在路演过程中，以下哪些行为是合适的？"
+      },
+      {
+        "ids": [
+          "L3-61",
+          "OLD-99-384"
+        ],
+        "type": "multiple",
+        "answerConsistent": "一致（共享选项答案相同）",
+        "note": "OLD 多干扰项“模仿型”；题干措辞略异",
+        "questionA": "技术资源开发的途径有哪些？",
+        "questionB": "技术资源开发的途径包括（ ）"
+      }
+    ],
+    "B3_conflicts": [
+      {
+        "ids": [
+          "L2-82",
+          "OLD-99-476"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "OLD 多“不断迭代”且计为正确（OLD=BDE，L2=BD）",
+        "detail": "L2-82 选项4项答案 BD（提出假说、消化吸收）；OLD-99-476 选项5项答案 BDE（另含“不断迭代”）。",
+        "questions": [
+          "以下活动属于创新思维过程孕育阶段的有哪些？",
+          "以下活动属于创新思维过程孕育阶段的有哪些？"
+        ],
+        "answers": [
+          "BD",
+          "BDE"
+        ],
+        "options": [
+          [
+            "提出问题",
+            "提出假说",
+            "收集资料",
+            "消化吸收"
+          ],
+          [
+            "提出问题",
+            "提出假说",
+            "收集资料",
+            "消化吸收",
+            "不断迭代"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L7-50",
+          "OLD-99-313"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "OLD 多“资源整合独创性”且计为正确（OLD=ABCE，L7=ABC）",
+        "detail": "L7-50 选项含“团队独特性”为干扰项、答案 ABC；OLD-99-313 选项含“团队独特性/资源整合独创性”、答案 ABCE。",
+        "questions": [
+          "产品与服务部分需让评阅人清晰了解项目的特色与亮点，项目可能的特色与亮点包括以下哪些？",
+          "产品与服务部分需让评阅人清晰了解项目的特色与亮点，项目可能的特色与亮点包括以下哪些？"
+        ],
+        "answers": [
+          "ABC",
+          "ABCE"
+        ],
+        "options": [
+          [
+            "产品独特性",
+            "技术独特性",
+            "商业模式独特性",
+            "团队独特性"
+          ],
+          [
+            "产品独特性",
+            "技术独特性",
+            "商业模式独特性",
+            "团队独特性",
+            "资源整合独创性"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L7-58",
+          "OLD-99-422"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "OLD 多“资源整合独创性”且计为正确（OLD=ABCE，L7=ABC）",
+        "detail": "L7-58 选项含“品牌故事”为干扰项、答案 ABC；OLD-99-422 选项含“品牌故事/资源整合独创性”、答案 ABCE。",
+        "questions": [
+          "商业计划书摘要中可能提到的“特色亮点”有哪些？",
+          "商业计划书摘要中可能提到的“特色亮点”有哪些？"
+        ],
+        "answers": [
+          "ABC",
+          "ABCE"
+        ],
+        "options": [
+          [
+            "产品独创性",
+            "技术独创性",
+            "商业模式独创性",
+            "品牌故事"
+          ],
+          [
+            "产品独创性",
+            "技术独创性",
+            "商业模式独创性",
+            "品牌故事",
+            "资源整合独创性"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L7-59",
+          "OLD-99-504"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "OLD 多“核心资源需求及整合策略”且计为正确（OLD=ABDE，L7=ABD）",
+        "detail": "L7-59 选项含“股权结构”为干扰项、答案 ABD；OLD-99-504 选项含“股权结构/核心资源需求及整合策略”、答案 ABDE。",
+        "questions": [
+          "在描述项目方案时，需要详细说明哪些内容？",
+          "在描述项目方案时，需要详细说明哪些内容？"
+        ],
+        "answers": [
+          "ABD",
+          "ABDE"
+        ],
+        "options": [
+          [
+            "厂址选址与布局",
+            "生产工艺流程",
+            "股权结构",
+            "关键业务活动"
+          ],
+          [
+            "厂址选址与布局",
+            "生产工艺流程",
+            "股权结构",
+            "关键业务活动",
+            "核心资源需求及整合策略"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L2-84",
+          "OLD-99-475"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "选项集合不同且答案不同（L2=观察/推理/仿真；OLD=推理/仿真）",
+        "detail": "L2-84 选项：领悟/观察/推理/仿真，答案 BCD；OLD-99-475 选项：领悟/顿悟/突发/推理/仿真，答案 DE。",
+        "questions": [
+          "以下活动属于创新思维过程验证阶段的有哪些？",
+          "以下活动属于创新思维过程验证阶段的有哪些？"
+        ],
+        "answers": [
+          "BCD",
+          "DE"
+        ],
+        "options": [
+          [
+            "领悟",
+            "观察",
+            "推理",
+            "仿真"
+          ],
+          [
+            "领悟",
+            "顿悟",
+            "突发",
+            "推理",
+            "仿真"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L7-49",
+          "OLD-99-506"
+        ],
+        "type": "multiple",
+        "answerConsistent": "语义一致（选项拆分）",
+        "note": "L7 将“定位及前景、商业模式、预期成效”合并为1项；OLD 拆成2项，故 OLD 多一个正确项",
+        "detail": "L7-49 4项答案 ABCD；OLD-99-506 5项答案 ABCDE（D“概述定位及前景”、E“概述商业模式和预期成效”）。",
+        "questions": [
+          "摘要是商业计划书中非常重要的一个部分，应包括以下哪些内容？",
+          "摘要是商业计划书中非常重要的一个部分，应包括以下哪些内容？"
+        ],
+        "answers": [
+          "ABCD",
+          "ABCDE"
+        ],
+        "options": [
+          [
+            "概述项目背景（痛点）",
+            "概述产品与服务（痛点解决方案）",
+            "概述定位及前景、商业模式、预期成效",
+            "概述团队基础"
+          ],
+          [
+            "概述项目背景（痛点）",
+            "概述产品与服务（痛点解决方案）",
+            "概述定位及前景",
+            "概述团队基础",
+            "概述商业模式和预期成效"
+          ]
+        ]
+      },
+      {
+        "ids": [
+          "L7-53",
+          "OLD-99-415",
+          "OLD-99-416"
+        ],
+        "type": "multiple",
+        "answerConsistent": "不一致",
+        "note": "同一题干的3个不同选项版本，正确答案数不同（ABC / ABCE / ABCDE）",
+        "detail": "L7-53：4项（含“宣传企业文化”干扰项）答案 ABC；OLD-99-415：5项（另含“供应商/代理商沟通”正确项）答案 ABCE；OLD-99-416：5项不同干扰项（招聘高级管理人才、让潜在客户了解产品等）答案 ABCDE。",
+        "questions": [
+          "商业计划书的主要用途包括哪些？",
+          "商业计划书的主要用途包括哪些？",
+          "商业计划书的主要用途包括哪些？"
+        ],
+        "answers": [
+          "ABC",
+          "ABCE",
+          "ABCDE"
+        ],
+        "options": [
+          [
+            "筹集资金",
+            "帮助创业者厘清思路",
+            "说服战略伙伴",
+            "宣传企业文化"
+          ],
+          [
+            "筹集资金",
+            "帮助创业者厘清思路",
+            "说服战略伙伴",
+            "宣传企业文化",
+            "供应商/代理商沟通"
+          ],
+          [
+            "筹集资金",
+            "招聘高级管理人才",
+            "说服战略伙伴",
+            "帮助创业者厘清思路",
+            "让潜在客户了解公司产品"
+          ]
+        ]
+      }
+    ],
+    "B4_crossType": [
+      {
+        "ids": [
+          "L5-37",
+          "OLD-99-171",
+          "OLD-99-936"
+        ],
+        "type": "single + fill",
+        "answerConsistent": "一致",
+        "note": "单选 L5-37/OLD-99-171 为完全重复对；OLD-99-936 为同题填空（答案“价值创造”）",
+        "questions": [
+          "商业模式的核心是（）",
+          "商业模式的核心是（）",
+          "商业模式的核心是_______。"
+        ],
+        "answers": [
+          "A",
+          "A",
+          "价值创造"
+        ]
+      },
+      {
+        "ids": [
+          "L5-44",
+          "OLD-99-925"
+        ],
+        "type": "single + fill",
+        "answerConsistent": "一致",
+        "note": "同题单选/填空（答案“价值主张”）",
+        "questions": [
+          "确定一个企业的产品或者服务如何满足客户的需求属于商业模式九要素的（）要素",
+          "确定一个企业的产品或者服务如何满足客户的需求属于商业模式九要素的_______要素"
+        ],
+        "answers": [
+          "A",
+          "价值主张"
+        ]
+      },
+      {
+        "ids": [
+          "L5-51",
+          "OLD-99-896"
+        ],
+        "type": "single + fill",
+        "answerConsistent": "一致",
+        "note": "同题单选/填空（答案“重要伙伴”）",
+        "questions": [
+          "供货商及合作伙伴属于商业模式九要素中的（）",
+          "供货商及合作伙伴属于商业模式九要素中的_______"
+        ],
+        "answers": [
+          "B",
+          "重要伙伴"
+        ]
+      },
+      {
+        "ids": [
+          "L5-52",
+          "OLD-99-945"
+        ],
+        "type": "single + fill",
+        "answerConsistent": "一致",
+        "note": "同题单选/填空（答案“收入来源”）",
+        "questions": [
+          "商业模式要素中展示创造财富途径的属于（）",
+          "商业模式要素中展示创造财富途径的属于_______"
+        ],
+        "answers": [
+          "D",
+          "收入来源"
+        ]
+      }
+    ],
+    "fillChoicePairs": [
+      {
+        "fill": "OLD-99-896",
+        "choice": "L5-51",
+        "ratio": 1.0,
+        "answerConsistent": "一致",
+        "fillQuestion": "供货商及合作伙伴属于商业模式九要素中的_______",
+        "choiceQuestion": "供货商及合作伙伴属于商业模式九要素中的（）",
+        "answer": "重要伙伴"
+      },
+      {
+        "fill": "OLD-99-925",
+        "choice": "L5-44",
+        "ratio": 1.0,
+        "answerConsistent": "一致",
+        "fillQuestion": "确定一个企业的产品或者服务如何满足客户的需求属于商业模式九要素的_______要素",
+        "choiceQuestion": "确定一个企业的产品或者服务如何满足客户的需求属于商业模式九要素的（）要素",
+        "answer": "价值主张"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "L5-37",
+        "ratio": 1.0,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是（）",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "OLD-99-171",
+        "ratio": 1.0,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是（）",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-945",
+        "choice": "L5-52",
+        "ratio": 1.0,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式要素中展示创造财富途径的属于_______",
+        "choiceQuestion": "商业模式要素中展示创造财富途径的属于（）",
+        "answer": "收入来源"
+      },
+      {
+        "fill": "OLD-99-955",
+        "choice": "L3-15",
+        "ratio": 0.96,
+        "answerConsistent": "一致",
+        "fillQuestion": "影响资源获取效果的因素有很多，其中影响最大的是_____。",
+        "choiceQuestion": "影响资源获取效果的因素有很多，其中影响最大的是？",
+        "answer": "商业创意价值"
+      },
+      {
+        "fill": "OLD-99-924",
+        "choice": "L5-29",
+        "ratio": 0.94,
+        "answerConsistent": "一致",
+        "fillQuestion": "企业通过销售产品、提供服务等方式获得收入，这描述了商业模式的_______要素",
+        "choiceQuestion": "企业通过销售产品、提供服务等方式获得收入，这描述了商业模式的哪个要素？",
+        "answer": "收入来源"
+      },
+      {
+        "fill": "OLD-99-823",
+        "choice": "L5-28",
+        "ratio": 0.93,
+        "answerConsistent": "一致",
+        "fillQuestion": "_______要素描述了公司同其他组织之间为有效地提供价值并实现其商业化而形成的合作关系网络",
+        "choiceQuestion": "以下哪个要素描述了公司同其他组织之间为有效地提供价值并实现其商业化而形成的合作关系网络？",
+        "answer": "重要伙伴"
+      },
+      {
+        "fill": "OLD-99-894",
+        "choice": "OLD-99-83",
+        "ratio": 0.92,
+        "answerConsistent": "一致",
+        "fillQuestion": "根据选题来源，依托高校科研资源，将学科知识与科研实践结合，培养学生科研能力的项目，属于_____项目。",
+        "choiceQuestion": "根据选题来源，依托高校科研资源，将学科知识与科研实践结合，培养学生科研能力的项目，属于以下哪一类项目？",
+        "answer": "科教融合"
+      },
+      {
+        "fill": "OLD-99-942",
+        "choice": "L5-27",
+        "ratio": 0.92,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式九要素中，_______要素描述了支撑业务运营的关键资源",
+        "choiceQuestion": "商业模式九要素中，哪个要素描述了支撑业务运营的关键资源？",
+        "answer": "核心资源"
+      },
+      {
+        "fill": "OLD-99-822",
+        "choice": "L5-26",
+        "ratio": 0.91,
+        "answerConsistent": "一致",
+        "fillQuestion": "在商业模式九要素中，公司同其消费者群体之间所建立的联系被称为_______",
+        "choiceQuestion": "在商业模式中，公司同其消费者群体之间所建立的联系被称为？",
+        "answer": "客户关系"
+      },
+      {
+        "fill": "OLD-99-921",
+        "choice": "OLD-99-142",
+        "ratio": 0.91,
+        "answerConsistent": "一致",
+        "fillQuestion": "免费式商业模式允许用户免费使用产品的_______功能。",
+        "choiceQuestion": "免费式商业模式允许用户免费使用产品的什么功能？",
+        "answer": "基本"
+      },
+      {
+        "fill": "OLD-99-889",
+        "choice": "OLD-99-67",
+        "ratio": 0.9,
+        "answerConsistent": "一致",
+        "fillQuestion": "非绑定式商业模式的特点是客户没有_______束缚。",
+        "choiceQuestion": "非绑定式商业模式的特点是客户没有什么束缚？",
+        "answer": "长期合同或承诺"
+      },
+      {
+        "fill": "OLD-99-939",
+        "choice": "OLD-99-179",
+        "ratio": 0.9,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式构建过程中要解决的第一个问题是_______。",
+        "choiceQuestion": "商业模式构建过程中，要解决的第一个问题是什么？",
+        "answer": "目标客户是谁"
+      },
+      {
+        "fill": "OLD-99-893",
+        "choice": "OLD-99-82",
+        "ratio": 0.89,
+        "answerConsistent": "一致",
+        "fillQuestion": "根据选题来源，聚焦产业实际需求，解决企业技术或管理问题的校企协同育人项目，属于_____项目。",
+        "choiceQuestion": "根据选题来源，聚焦产业实际需求，解决企业技术或管理问题的校企协同育人项目，属于以下哪一类？",
+        "answer": "产教融合"
+      },
+      {
+        "fill": "OLD-99-961",
+        "choice": "OLD-99-277",
+        "ratio": 0.88,
+        "answerConsistent": "一致",
+        "fillQuestion": "在撰写国内外研究现状时，应该避免_____。",
+        "choiceQuestion": "在撰写国内外研究现状时，应该避免什么？",
+        "answer": "简单堆砌文献"
+      },
+      {
+        "fill": "OLD-99-938",
+        "choice": "OLD-99-178",
+        "ratio": 0.87,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的数字检验主要评价_______。",
+        "choiceQuestion": "商业模式的数字检验主要评价什么？",
+        "answer": "经济可行性"
+      },
+      {
+        "fill": "OLD-99-940",
+        "choice": "OLD-99-180",
+        "ratio": 0.87,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式画布包含_______个核心要素。",
+        "choiceQuestion": "商业模式画布包含多少个核心要素？",
+        "answer": "九"
+      },
+      {
+        "fill": "OLD-99-941",
+        "choice": "L5-24",
+        "ratio": 0.87,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式九要素中，_______要素描述了公司用来接触消费者的各种途径",
+        "choiceQuestion": "商业模式中，哪个要素描述了公司用来接触消费者的各种途径？",
+        "answer": "渠道通路"
+      },
+      {
+        "fill": "OLD-99-910",
+        "choice": "OLD-99-120",
+        "ratio": 0.86,
+        "answerConsistent": "一致",
+        "fillQuestion": "价值主张是企业商业模式的_______。",
+        "choiceQuestion": "价值主张是企业商业模式的什么？",
+        "answer": "核心"
+      },
+      {
+        "fill": "OLD-99-915",
+        "choice": "OLD-99-130",
+        "ratio": 0.85,
+        "answerConsistent": "一致",
+        "fillQuestion": "客户洞察要求站在_______的视角思考问题。",
+        "choiceQuestion": "客户洞察要求站在什么视角思考问题？",
+        "answer": "客户"
+      },
+      {
+        "fill": "OLD-99-839",
+        "choice": "L5-15",
+        "ratio": 0.84,
+        "answerConsistent": "一致",
+        "fillQuestion": "“羊毛出在狗身上，猪买单”描述的是_______商业模式",
+        "choiceQuestion": "“羊毛出在狗身上，猪买单”描述的是以下哪一种商业模式？",
+        "answer": "免费式商业模式"
+      },
+      {
+        "fill": "OLD-99-887",
+        "choice": "OLD-99-64",
+        "ratio": 0.83,
+        "answerConsistent": "一致",
+        "fillQuestion": "多边平台式商业模式的重要特征是_______。",
+        "choiceQuestion": "多边平台式商业模式的一个重要特征是什么？",
+        "answer": "跨边网络效应"
+      },
+      {
+        "fill": "OLD-99-916",
+        "choice": "OLD-99-132",
+        "ratio": 0.83,
+        "answerConsistent": "一致",
+        "fillQuestion": "客户细分是商业模式的_______。",
+        "choiceQuestion": "客户细分是商业模式的什么？",
+        "answer": "基础"
+      },
+      {
+        "fill": "OLD-99-959",
+        "choice": "OLD-99-270",
+        "ratio": 0.83,
+        "answerConsistent": "一致",
+        "fillQuestion": "在机会识别过程中，创业者首先要考虑的是市场需求是否______。",
+        "choiceQuestion": "在机会识别过程中，创业者首先要考虑的是什么（）",
+        "answer": "真实"
+      },
+      {
+        "fill": "OLD-99-866",
+        "choice": "OLD-99-38",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "创业机会评估的衡量标准是其所传递的______。",
+        "choiceQuestion": "创业机会评估的衡量标准是什么（）",
+        "answer": "价值"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "L5-3",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是什么？",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "L5-22",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是什么？",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "OLD-99-172",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是什么？",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "OLD-99-173",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是什么？",
+        "answer": "价值创造"
+      },
+      {
+        "fill": "OLD-99-936",
+        "choice": "OLD-99-174",
+        "ratio": 0.8,
+        "answerConsistent": "一致",
+        "fillQuestion": "商业模式的核心是_______。",
+        "choiceQuestion": "商业模式的核心是什么？",
+        "answer": "价值创造"
+      }
+    ]
+  },
+  "falsePositives": [
+    {
+      "ids": [
+        "L4-40",
+        "L4-41"
+      ],
+      "type": "single",
+      "note": "题干同为“关于个体创新创业能力，描述正确的是（）”，但两组选项完全不同，是两道独立题"
+    },
+    {
+      "ids": [
+        "L6-2",
+        "L6-7"
+      ],
+      "type": "single",
+      "note": "题干同为“关于初创项目策划，以下表述错误的是（）”，但选项完全不同"
+    },
+    {
+      "ids": [
+        "OLD-99-427",
+        "OLD-99-428"
+      ],
+      "type": "multiple",
+      "note": "题干同为“商业模式九要素包括以下哪些？”，但分别考九要素的前4项与后4项，选项互补而非重复"
+    },
+    {
+      "ids": [
+        "L5-3",
+        "L5-22",
+        "OLD-99-172",
+        "OLD-99-173",
+        "OLD-99-174"
+      ],
+      "type": "single",
+      "note": "题干同为“商业模式的核心是什么？”，正确项均为“价值创造”，但干扰项不同；其中 L5-3=OLD-99-173、L5-22=OLD-99-174 为完全重复对，OLD-99-172 为第三种干扰项版本"
+    },
+    {
+      "ids": [
+        "L5-39",
+        "L5-66",
+        "OLD-99-101",
+        "OLD-99-373"
+      ],
+      "type": "single/multiple",
+      "note": "题干同为“关于商业模式的表述，以下说法不正确的是（）”，单选版（L5-39=OLD-99-101）与多选版（L5-66=OLD-99-373）选项与答案不同，不能视为同题"
+    }
+  ],
+  "userDecisions": {
+    "updatedAt": "2026-12-30",
+    "B1_wordingVariants": {
+      "rule": "用户逐组批注确认全部 30 组均为重复题，全部纳入 duplicateOf；规范题号 L 侧优先，OLD 内部组按质量选取规范题号",
+      "totalGroups": 30,
+      "autoDedupeGroups": 30,
+      "pendingGroups": 0,
+      "detailFile": "docs/question-bank-b1-wording-review.md",
+      "specialActions": {
+        "L7-44": "题干“商业技术书”统一修正为“商业计划书”，已同步源工作簿与题库 JSON",
+        "L2-27": "题干“创新思维不不包括”修正为“创新思维不包括”，已同步源工作簿与题库 JSON",
+        "OLD-99-660": "已在 L2-86 解析补充“关键 / 要点之一”表述差异说明，保留原复核标记"
+      },
+      "oldInternalCanonical": {
+        "OLD-99-161": "OLD-99-162",
+        "OLD-99-264": "OLD-99-263"
+      }
+    },
+    "B2_optionSuperset": "全部保留双边，不视为重复题，不加入 duplicateOf",
+    "B3_conflicts": "全部保留双边，不按重复题处理，保留 7 组人工复核提示",
+    "B4_crossType": "全部保留（含与 L5-37/L5-3/L5-22 完全重复的 OLD-99-171/OLD-99-173/OLD-99-174）",
+    "B5_fillChoicePairs": "全部保留（31 对）",
+    "L3L4Canonical": "按保留较早讲次约定：L4-69→L3-69、L4-70→L3-70",
+    "noPhysicalDelete": "保留 innovation.json 全库 1568 题不物理删除"
+  },
+  "duplicateOf": {
+    "OLD-99-141": "L1-25",
+    "OLD-99-728": "L1-66",
+    "OLD-99-609": "L1-67",
+    "OLD-99-237": "L2-11",
+    "OLD-99-62": "L2-12",
+    "OLD-99-87": "L2-13",
+    "OLD-99-88": "L2-14",
+    "OLD-99-281": "L2-15",
+    "OLD-99-140": "L2-16",
+    "OLD-99-203": "L2-17",
+    "OLD-99-238": "L2-2",
+    "L2-27": "L2-24",
+    "OLD-99-235": "L2-3",
+    "OLD-99-17": "L2-6",
+    "OLD-99-283": "L2-7",
+    "OLD-99-11": "L2-8",
+    "OLD-99-660": "L2-86",
+    "OLD-99-627": "L2-87",
+    "OLD-99-138": "L2-9",
+    "OLD-99-144": "L3-10",
+    "OLD-99-22": "L3-2",
+    "OLD-99-151": "L3-3",
+    "OLD-99-230": "L3-6",
+    "L4-69": "L3-69",
+    "L4-70": "L3-70",
+    "OLD-99-776": "L3-77",
+    "OLD-99-18": "L5-10",
+    "OLD-99-198": "L5-11",
+    "OLD-99-137": "L5-12",
+    "OLD-99-131": "L5-13",
+    "OLD-99-280": "L5-14",
+    "OLD-99-104": "L5-16",
+    "OLD-99-158": "L5-17",
+    "OLD-99-60": "L5-18",
+    "OLD-99-9": "L5-19",
+    "OLD-99-242": "L5-2",
+    "OLD-99-185": "L5-20",
+    "OLD-99-186": "L5-21",
+    "OLD-99-211": "L5-30",
+    "OLD-99-65": "L5-31",
+    "OLD-99-68": "L5-32",
+    "OLD-99-126": "L5-33",
+    "OLD-99-103": "L5-34",
+    "OLD-99-100": "L5-35",
+    "OLD-99-240": "L5-36",
+    "OLD-99-175": "L5-38",
+    "OLD-99-101": "L5-39",
+    "OLD-99-187": "L5-4",
+    "OLD-99-241": "L5-40",
+    "OLD-99-181": "L5-41",
+    "OLD-99-6": "L5-42",
+    "OLD-99-213": "L5-43",
+    "OLD-99-177": "L5-45",
+    "OLD-99-183": "L5-46",
+    "OLD-99-232": "L5-47",
+    "OLD-99-182": "L5-48",
+    "OLD-99-92": "L5-49",
+    "OLD-99-189": "L5-5",
+    "OLD-99-233": "L5-50",
+    "OLD-99-102": "L5-53",
+    "OLD-99-53": "L5-54",
+    "OLD-99-188": "L5-6",
+    "OLD-99-373": "L5-66",
+    "OLD-99-471": "L5-67",
+    "OLD-99-491": "L5-68",
+    "OLD-99-470": "L5-69",
+    "OLD-99-150": "L5-7",
+    "OLD-99-477": "L5-70",
+    "OLD-99-492": "L5-71",
+    "OLD-99-357": "L5-72",
+    "OLD-99-469": "L5-73",
+    "OLD-99-756": "L5-74",
+    "OLD-99-754": "L5-75",
+    "OLD-99-749": "L5-76",
+    "OLD-99-748": "L5-77",
+    "OLD-99-704": "L5-78",
+    "OLD-99-750": "L5-79",
+    "OLD-99-143": "L5-8",
+    "OLD-99-802": "L5-80",
+    "OLD-99-650": "L5-81",
+    "OLD-99-694": "L5-82",
+    "OLD-99-655": "L5-83",
+    "OLD-99-705": "L5-84",
+    "OLD-99-598": "L5-85",
+    "OLD-99-751": "L5-86",
+    "OLD-99-755": "L5-87",
+    "OLD-99-647": "L5-88",
+    "OLD-99-722": "L5-89",
+    "OLD-99-123": "L5-9",
+    "OLD-99-752": "L5-90",
+    "OLD-99-693": "L5-91",
+    "OLD-99-588": "L6-85",
+    "OLD-99-279": "L7-10",
+    "OLD-99-271": "L7-11",
+    "OLD-99-98": "L7-12",
+    "OLD-99-95": "L7-13",
+    "OLD-99-7": "L7-14",
+    "OLD-99-8": "L7-15",
+    "OLD-99-94": "L7-16",
+    "OLD-99-210": "L7-17",
+    "OLD-99-231": "L7-18",
+    "OLD-99-212": "L7-19",
+    "OLD-99-167": "L7-2",
+    "OLD-99-269": "L7-20",
+    "OLD-99-209": "L7-21",
+    "OLD-99-274": "L7-22",
+    "OLD-99-170": "L7-23",
+    "OLD-99-99": "L7-24",
+    "OLD-99-239": "L7-25",
+    "OLD-99-164": "L7-26",
+    "OLD-99-284": "L7-27",
+    "OLD-99-147": "L7-28",
+    "OLD-99-169": "L7-29",
+    "OLD-99-145": "L7-3",
+    "OLD-99-199": "L7-30",
+    "OLD-99-190": "L7-31",
+    "OLD-99-208": "L7-32",
+    "OLD-99-166": "L7-33",
+    "OLD-99-160": "L7-34",
+    "OLD-99-97": "L7-35",
+    "OLD-99-224": "L7-36",
+    "OLD-99-25": "L7-37",
+    "OLD-99-159": "L7-38",
+    "OLD-99-228": "L7-39",
+    "OLD-99-261": "L7-4",
+    "OLD-99-96": "L7-40",
+    "OLD-99-216": "L7-41",
+    "OLD-99-71": "L7-42",
+    "OLD-99-80": "L7-43",
+    "OLD-99-229": "L7-44",
+    "OLD-99-165": "L7-45",
+    "OLD-99-93": "L7-46",
+    "OLD-99-105": "L7-47",
+    "OLD-99-106": "L7-48",
+    "OLD-99-266": "L7-5",
+    "OLD-99-273": "L7-6",
+    "OLD-99-372": "L7-61",
+    "OLD-99-451": "L7-62",
+    "OLD-99-494": "L7-63",
+    "OLD-99-417": "L7-64",
+    "OLD-99-472": "L7-65",
+    "OLD-99-364": "L7-66",
+    "OLD-99-514": "L7-67",
+    "OLD-99-495": "L7-68",
+    "OLD-99-368": "L7-69",
+    "OLD-99-247": "L7-7",
+    "OLD-99-735": "L7-70",
+    "OLD-99-793": "L7-71",
+    "OLD-99-813": "L7-72",
+    "OLD-99-737": "L7-73",
+    "OLD-99-814": "L7-74",
+    "OLD-99-596": "L7-75",
+    "OLD-99-732": "L7-76",
+    "OLD-99-712": "L7-77",
+    "OLD-99-798": "L7-78",
+    "OLD-99-713": "L7-79",
+    "OLD-99-276": "L7-8",
+    "OLD-99-799": "L7-80",
+    "OLD-99-740": "L7-81",
+    "OLD-99-739": "L7-82",
+    "OLD-99-736": "L7-83",
+    "OLD-99-733": "L7-84",
+    "OLD-99-593": "L7-85",
+    "OLD-99-721": "L7-86",
+    "OLD-99-742": "L7-87",
+    "OLD-99-741": "L7-88",
+    "OLD-99-734": "L7-89",
+    "OLD-99-267": "L7-9",
+    "OLD-99-15": "OLD-99-1",
+    "OLD-99-161": "OLD-99-162",
+    "OLD-99-264": "OLD-99-263",
+    "OLD-99-725": "OLD-99-724",
+    "OLD-99-762": "OLD-99-761"
+  }
+}

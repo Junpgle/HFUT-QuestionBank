@@ -1,4 +1,5 @@
 import {canonicalHanziId,migrateHanziHistoryEntry} from './hanziRevision.js';
+import {getQuestionStateKey} from './questionStateKey.js';
 export const FIELDS=['brushedIds','memorizedIds','masteredIds','wrongIds','favoriteIds'];
 export const isOfficial=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!id.startsWith('custom_');
 export const historyKey=h=>JSON.stringify([String(h?.id??''),String(canonicalHanziId(h?.questionId)??''),String(h?.timestamp??'')]);
@@ -18,7 +19,8 @@ const compareHistory=(a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp)||his
 export function normalizeProgress(input={},limit=Infinity){
   input=input||{};
   const out={};
-  for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(canonicalHanziId))].sort();
+  // 答题状态集合映射到等价组 groupKey（只维护一份共享状态）；历史记录保留原始题号。
+  for(const k of FIELDS)out[k]=[...new Set(Array.from(Array.isArray(input[k])||input[k] instanceof Set?input[k]:[]).filter(isOfficial).map(getQuestionStateKey))].sort();
   const map=new Map();
   for(const raw of Array.isArray(input.history)?input.history:[]){
     const h=sanitizeHistoryEntry(raw);
@@ -52,7 +54,7 @@ export function diffProgress(before,after,makeId=()=>crypto.randomUUID()){
   return ops;
 }
 function canonicalOp(o){
- if(FIELDS.includes(o.field)){const key=canonicalHanziId(o.key);return {...o,key,value:o.value===null?null:key};}
+ if(FIELDS.includes(o.field)){const key=getQuestionStateKey(o.key);return {...o,key,value:o.value===null?null:key};}
  if(o.field==='history'){if(o.value!==null){const value=sanitizeHistoryEntry(o.value);return {...o,value,key:historyKey(value)};}try{const [id,questionId,timestamp]=JSON.parse(o.key);return {...o,key:historyKey({id,questionId,timestamp})};}catch{return o;}}
  return o;
 }

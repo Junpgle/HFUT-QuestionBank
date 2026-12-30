@@ -1,4 +1,17 @@
-import {canonicalHanziId,activeHanziId} from '../utils/hanziRevision.js';
+import {activeHanziId} from '../utils/hanziRevision.js';
+import {getQuestionStateKey} from '../utils/questionStateKey.js';
+
+// 创新创业重复题按等价组规范 groupKey 共享一张记忆卡；其余题号保持不变。
+const uniqueStateIds = (ids = []) => {
+  const out = [], seen = new Set();
+  for (const raw of ids || []) {
+    const id = getQuestionStateKey(raw);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+  }
+  return out;
+};
 // FSRS-4.5 memory equations; fixed published default weights.
 // https://open-spaced-repetition.github.io/ts-fsrs/guide/model/fsrs-4dot5
 // Intra-day learning steps and exam deadlines are separate product policies.
@@ -57,6 +70,7 @@ export const dayStart = day => Date.parse(day+'T00:00:00+08:00');
 export const nextDay = t => dayStart(localDay(t))+DAY;
 export function daysUntil(exam,now) {return Math.max(0,dayNumber(exam)-dayNumber(localDay(now))||0);}
 export function dailyPlan(ids,cards,plan,now) {
+  ids=uniqueStateIds(ids);
   const day=localDay(now);
   const todayNew=ids.filter(id=>cards[id]?.introducedDay===day).length;
   const unseen=ids.filter(id=>!cards[id]);
@@ -117,7 +131,7 @@ export function replayEvents(events) {
       plan={...e.plan,filter:e.plan?.filter||'all',startDay:e.plan?.startDay||(sameSchedule?plan.startDay:localDay(e.at))};
       continue;
     }
-    const id=canonicalHanziId(e.questionId);
+    const id=getQuestionStateKey(e.questionId);
     if(!activeHanziId(id))continue;
     if((e.kind==='intro'||e.kind==='rate')&&(e.questionId==='CQL-HANZI-257'||e.questionId==='CQL-HANZI-256')){
       const sources=hanziLegacySources.get(id)||new Set();
@@ -196,6 +210,7 @@ export function isReviewDue(card,plan,now){
 }
 export function reviewForecast(ids,cards,plan,now){
   if(!plan?.exam||localDay(now)>plan.exam)return {days:[],max:1};
+  ids=uniqueStateIds(ids);
   const horizon=Math.min(7,daysUntil(plan.exam,now)+1);
   const days=Array.from({length:horizon},(_,i)=>({day:localDay(now+i*DAY),count:0,isToday:i===0}));
   // 当前卡片只能预测下一次复习。提前进入考前复习的题不再计入原到期日。
@@ -268,6 +283,7 @@ export function questionMemoryStage(card,now){
 const firstRecall=c=>c?.phase==='learning'&&!c.lastReview&&!c.stability;
 export const canRetryToday=(c,now)=>c?.deferredDay!==localDay(now);
 export function nextShortTime(ids,state,now){
+  ids=uniqueStateIds(ids);
   const times=ids.flatMap(id=>{
     const c=state.cards[id];if(!c||c.phase==='review')return [];
     if(!canRetryToday(c,now))return [Math.max(c.due,nextDay(now))];
@@ -281,6 +297,7 @@ export function nextShortTime(ids,state,now){
 // Explicit, optional early reinforcement when the normal queue is empty.
 export function chooseEarlyRecall({ids,state,now}){
   if(!state.plan)return null;
+  ids=uniqueStateIds(ids);
   const eligible=ids.filter(id=>{
     const c=state.cards[id];
     return c&&c.phase!=='review'&&canRetryToday(c,now)&&localDay(c.due)<=localDay(now);
@@ -288,11 +305,13 @@ export function chooseEarlyRecall({ids,state,now}){
   return eligible.length?{id:eligible[0],kind:state.cards[eligible[0]].pendingRelearn?'relearn':'recall'}:null;
 }
 export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGroupById=null,similarGroupIdsById=null,preferredQuestionId=null}) {
+  ids=uniqueStateIds(ids);
   const {cards,plan,step,lastId}=state;
   if(!plan)return null;
   const p=dailyPlan(ids,cards,plan,now);
-  const preferredGroup=preferredQuestionId?similarGroupById?.get?.(preferredQuestionId):null;
-  const groupRank=id=>preferredGroup&&similarGroupById?.get?.(id)===preferredGroup?0:1;
+  const preferredKey=preferredQuestionId?getQuestionStateKey(preferredQuestionId):null;
+  const preferredGroup=preferredKey?similarGroupById?.get?.(preferredKey)??similarGroupById?.get?.(preferredQuestionId):null;
+  const groupRank=id=>preferredGroup&&(similarGroupById?.get?.(getQuestionStateKey(id))??similarGroupById?.get?.(id))===preferredGroup?0:1;
   const priority=new Map([...new Set(priorityIds)].map((id,i)=>[id,i]));
   const priorityRank=id=>priority.get(id)??Number.MAX_SAFE_INTEGER;
   const weight=id=>questionSelectionWeight(id,cards,now,similarGroupIdsById);
@@ -345,6 +364,7 @@ export function chooseNext({ids,state,now,extra=false,priorityIds=[],similarGrou
 }
 
 export function scopedActivity(ids,byQuestion){
+  ids=uniqueStateIds(ids);
   const out=Object.create(null);
   for(const id of ids)for(const e of byQuestion[id]||[]){
     const r=out[e.day]??={new:0,attempts:0,success:0,crossDay:0,crossSuccess:0};
@@ -358,6 +378,7 @@ export function scopedActivity(ids,byQuestion){
 // Today's planned question IDs, not a fixed answer sequence. New introductions
 // use the same priority as chooseNext; repeated recalls keep the original ID.
 export function todayQuestionIds({ids,state,now,priorityIds=[],extra=false,similarGroupIdsById=null}){
+  ids=uniqueStateIds(ids);
   const {cards,plan,todayCounts}=state;
   if(!plan)return [];
   const day=localDay(now),p=dailyPlan(ids,cards,plan,now);

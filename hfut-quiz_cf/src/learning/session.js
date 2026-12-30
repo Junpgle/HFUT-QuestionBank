@@ -1,3 +1,4 @@
+import {getQuestionStateKey} from '../utils/questionStateKey.js';
 // Uncommitted interactions are local drafts, not memory observations.
 const key=(user,subject)=>'qbank:learning-draft:v1:'+String(user?.id??'guest')+':'+subject;
 export const cardVersion=c=>c?String(c.firstSeen)+':'+String(c.lastReview||0)+':'+String(c.reps||0)+(c.relearnedAt?':'+String(c.relearnedAt):''):'new';
@@ -61,7 +62,7 @@ export function filterLearningQuestions(questions,filter='all',wrongIds=[],favor
   const mode=normalizeLearningFilter(filter);
   if(mode==='all')return questions.filter(q=>q?.id);
   const selected=toQuestionIdSet(mode==='wrong'?wrongIds:favoriteIds);
-  return questions.filter(q=>q?.id&&selected.has(q.id));
+  return questions.filter(q=>q?.id&&selected.has(getQuestionStateKey(q.id)));
 }
 
 // 保留本轮题号，再追加新分配的题和当前题。跳过的题不再占用题号。

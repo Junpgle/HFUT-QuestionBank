@@ -75,7 +75,10 @@ import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
 import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
-import {normalizeSet, getQuestionSubjectId} from './utils/questionId';
+import {normalizeSet, normalizeQuestionId, getQuestionSubjectId, hasQuestionState} from './utils/questionId';
+import {INNOVATION_TOTAL_QUESTION_COUNT, INNOVATION_EQUIVALENCE_GROUP_COUNT, getInnovationEquivalenceGroup, getInnovationEquivalentPeerIds} from './utils/innovationDuplicates.js';
+import {mapEquivalentSelection} from './utils/equivalenceOptions.js';
+import {reconcileEquivalenceProgress} from './utils/equivalenceState.js';
 import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
@@ -499,7 +502,7 @@ function App({active=true}) {
             const progress = progressBySubject.get(s.id);
             // 计算总题数
             let totalCount;
-            if (s.id === 'innovation') totalCount = 1575;
+            if (s.id === 'innovation') totalCount = INNOVATION_TOTAL_QUESTION_COUNT;
             else if (s.id === 'maogai') totalCount = 1084;
             else if (s.id === 'hgdmy-maogai') totalCount = 619;
             else if (s.id === 'english-culture') totalCount = 169;
@@ -514,7 +517,8 @@ function App({active=true}) {
                 hasLearningRecord: progress?.hasLearningRecord ?? false,
                 brushedCount: progress?.brushedCount ?? 0,
                 masteredCount: progress?.masteredCount ?? 0,
-                totalCount:totalCount+(s.supplementCount||0)
+                totalCount:totalCount+(s.supplementCount||0),
+                progressTotalCount:(s.id === 'innovation' ? INNOVATION_EQUIVALENCE_GROUP_COUNT : totalCount)+(s.supplementCount||0)
             };
         });
     }, [customSubjects, privateSubjects, progressBySubject, customSubjectCounts]);
@@ -789,19 +793,20 @@ function App({active=true}) {
 
     const toggleFavorite = (questionId) => {
         if (!questionId) return;
-        if (!effectiveFavoriteIds.has(questionId)) favoriteGuide.showOnce();
+        const stateKey=normalizeQuestionId(questionId);
+        if (!effectiveFavoriteIds.has(stateKey)) favoriteGuide.showOnce();
         if(activeTrialSubject){
-            if(!currentSubjectQids.has(questionId))return;
+            if(!currentSubjectQids.has(stateKey))return;
             updateTrialProgress(prev=>{
                 const favorites=new Set(prev.favorites||[]);
-                if(favorites.has(questionId))favorites.delete(questionId);else favorites.add(questionId);
+                if(favorites.has(stateKey))favorites.delete(stateKey);else favorites.add(stateKey);
                 return {...prev,favorites:[...favorites]};
             });
             return;
         }
         const pair=getSharedXigaiPair(questionId);
-        const ids=pair?[pair.publicId,pair.privateId]:[questionId];
-        const shouldAdd=!effectiveFavoriteIds.has(questionId);
+        const ids=pair?[pair.publicId,pair.privateId]:[stateKey];
+        const shouldAdd=!effectiveFavoriteIds.has(stateKey);
         setFavoriteIds(prev => {
             const next = new Set(prev);
             for(const id of ids){if(shouldAdd)next.add(id);else next.delete(id);}
@@ -810,13 +815,14 @@ function App({active=true}) {
     };
 
     const toggleMastered = (questionId) => {
+        const stateKey=normalizeQuestionId(questionId);
         const pair=getSharedXigaiPair(questionId);
         const canMaster=pair
             ?(questionId===pair.publicId?pair.publicMasteryEligible!==false:pair.privateMasteryEligible!==false)
             :true;
-        if (!questionId || nonMasteryQuestionIds.has(questionId) || !canMaster) return;
-        const ids=pair?[pair.publicId,pair.privateId]:[questionId];
-        const currentlyMastered = effectiveMasteredIds.has(questionId);
+        if (!questionId || nonMasteryQuestionIds.has(questionId) || nonMasteryQuestionIds.has(stateKey) || !canMaster) return;
+        const ids=pair?[pair.publicId,pair.privateId]:[stateKey];
+        const currentlyMastered = effectiveMasteredIds.has(stateKey);
         if(activeTrialSubject){
             updateTrialProgress(prev=>{
                 const mastered=new Set(prev.mastered||[]),wrong=new Set(prev.wrong||[]),streaks={...(prev.correctStreaks||{})};
@@ -883,11 +889,13 @@ function App({active=true}) {
         const ids = new Set([...effectiveWrongIds].filter(id => currentSubjectQids.has(id)));
         for (const attempt of currentHistory) {
             if (attempt.action === 'answer' && (attempt.objectiveCorrect ?? attempt.isCorrect) === false) {
-                ids.add(attempt.questionId);
+                const key = normalizeQuestionId(attempt.questionId);
+                // 曾答错且未掌握保留为错题；已掌握题目不再计入错题。
+                if (!effectiveMasteredIds.has(key)) ids.add(key);
             }
         }
         return ids;
-    }, [currentHistory, currentSubjectQids, effectiveWrongIds]);
+    }, [currentHistory, currentSubjectQids, effectiveWrongIds, effectiveMasteredIds]);
     const historicalWrongIds = useMemo(
         () => (currentMode === 'dashboard' ? computeHistoricalWrongIds() : EMPTY_SET),
         [currentMode, computeHistoricalWrongIds]
@@ -987,7 +995,7 @@ function App({active=true}) {
             : null;
         const oldIds = showQuestionMeta
             ? (activePrivateBankSummary?.questionAliases || []).filter(a => a.toId === currentQuestion.id).map(a => a.fromId)
-            : [];
+            : getInnovationEquivalentPeerIds(currentQuestion.id);
         return buildQuestionHistorySummary({
             question: currentQuestion,
             brushedIds: effectiveBrushedIds,
@@ -1251,11 +1259,12 @@ function App({active=true}) {
     const statsWriteRef=useRef(Promise.resolve());
     const statsKey=uid=>'app_attempt_outbox_v1:'+uid;
     const isPrivateQuestionId=questionId=>typeof questionId==='string'&&questionId.startsWith('PRV-');
+    const canonicalStatsRow=x=>(x&&!isPrivateQuestionId(x.questionId)&&normalizeQuestionId(x.questionId)!==x.questionId?{...x,questionId:normalizeQuestionId(x.questionId)}:x);
     const writeStats=(uid,add=[],ack=[])=>{
         const run=async()=>{
-            const old=await localforage.getItem(statsKey(uid))||[];
+            const old=(await localforage.getItem(statsKey(uid))||[]).map(canonicalStatsRow);
             const removed=new Set(ack);
-            const merged=[...new Map([...old,...add].filter(x=>x?.attemptId&&!removed.has(x.attemptId)&&!isPrivateQuestionId(x.questionId)).map(x=>[x.attemptId,x])).values()];
+            const merged=[...new Map([...old,...add.map(canonicalStatsRow)].filter(x=>x?.attemptId&&!removed.has(x.attemptId)&&!isPrivateQuestionId(x.questionId)).map(x=>[x.attemptId,x])).values()];
             await localforage.setItem(statsKey(uid),merged);
             return merged;
         };
@@ -1396,8 +1405,11 @@ function App({active=true}) {
         const next={};
         for(const k of FIELDS)next[k]=new Set([...view[k],...Array.from(snap[k]||[]).filter(id=>String(id).startsWith('custom_'))]);
         next.history=[...view.history,...(snap.history||[]).filter(h=>String(h?.questionId).startsWith('custom_'))].sort((x,y)=>Date.parse(y.timestamp)-Date.parse(x.timestamp));
-        latestSyncDataRef.current={...snap,...next};
+        const reconciled=reconcileEquivalenceProgress({...next,correctStreaks:snap.correctStreaks||{}});
+        next.brushedIds=reconciled.brushedIds;next.memorizedIds=reconciled.memorizedIds;next.masteredIds=reconciled.masteredIds;next.wrongIds=reconciled.wrongIds;next.favoriteIds=reconciled.favoriteIds;next.history=reconciled.history;
+        latestSyncDataRef.current={...snap,...next,correctStreaks:reconciled.correctStreaks};
         setBrushedIds(next.brushedIds);setMemorizedIds(next.memorizedIds);setMasteredIds(next.masteredIds);setWrongIds(next.wrongIds);setFavoriteIds(next.favoriteIds);setHistory(next.history);
+        if(!sameProgressRecord(correctStreaks,reconciled.correctStreaks))setCorrectStreaks(reconciled.correctStreaks);
     };
     function captureProgress(){
         const j=journalRef.current;
@@ -1618,13 +1630,13 @@ function App({active=true}) {
     };
 
     useLayoutEffect(()=>{
-        latestSyncDataRef.current={currentUser,hydrated,apiLimitReached,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,history};
+        latestSyncDataRef.current={currentUser,hydrated,apiLimitReached,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history};
         if(journalRef.current&&journalReady){
             const before=journalRef.current;
             const after=captureProgress();
             if(after!==before)scheduleProgressSync();
         }
-    },[currentUser,hydrated,apiLimitReached,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,history,journalReady]);
+    },[currentUser,hydrated,apiLimitReached,brushedIds,memorizedIds,masteredIds,wrongIds,favoriteIds,correctStreaks,history,journalReady]);
     useEffect(()=>{
         if(!currentUser||!hydrated)return;
         const uid=currentUser.id;
@@ -1828,13 +1840,22 @@ function App({active=true}) {
                 });
                 if(cancelled)return;
                 setHydrationProgress({percent:70,detail:'正在恢复答题记录、错题与收藏状态…'});
-                setBrushedIds(normalizeSet(snapshot.app_brushedIds));
-                setMemorizedIds(normalizeSet(snapshot.app_memorizedIds));
-                setMasteredIds(normalizeSet(snapshot.app_masteredIds));
-                setCorrectStreaks(normalizeCorrectStreaks(snapshot.app_correctStreaks));
-                setWrongIds(normalizeSet(snapshot.app_wrongIds));
-                setFavoriteIds(normalizeSet(snapshot.app_favoriteIds));
-                setHistory(migrateHanziHistory(snapshot.app_history));
+                const reconciled=reconcileEquivalenceProgress({
+                    brushedIds:normalizeSet(snapshot.app_brushedIds),
+                    memorizedIds:normalizeSet(snapshot.app_memorizedIds),
+                    masteredIds:normalizeSet(snapshot.app_masteredIds),
+                    wrongIds:normalizeSet(snapshot.app_wrongIds),
+                    favoriteIds:normalizeSet(snapshot.app_favoriteIds),
+                    correctStreaks:normalizeCorrectStreaks(snapshot.app_correctStreaks),
+                    history:migrateHanziHistory(snapshot.app_history)
+                });
+                setBrushedIds(reconciled.brushedIds);
+                setMemorizedIds(reconciled.memorizedIds);
+                setMasteredIds(reconciled.masteredIds);
+                setCorrectStreaks(reconciled.correctStreaks);
+                setWrongIds(reconciled.wrongIds);
+                setFavoriteIds(reconciled.favoriteIds);
+                setHistory(reconciled.history);
                 setCustomNotes(migrateHanziNotes(snapshot.app_custom_notes));
                 setHydrationProgress({percent:76,detail:'正在恢复上次答题位置…'});
                 const migratedSess = await migrateLegacyLastSession();
@@ -3486,11 +3507,12 @@ function App({active=true}) {
         }
         let sourcePool=quizConfig.lectureId===0?Object.values(allQuestionBank).flat():(allQuestionBank[quizConfig.lectureId]||[]);
         sourcePool=sourcePool.filter(q=>selectedTypes.includes(q.type));
-        if(filter==='new'){const doneIds=mode==='memorize'?done.memorizedIds:done.brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(q.id));}
-        else if(filter==='wrong')sourcePool=sourcePool.filter(q=>practiceWrongIds.has(q.id));
-        else if(filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(q.id));
-        else if(filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(q.id));
-        else if(filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(q.id));
+        const stateKeyOf=q=>normalizeQuestionId(q.id);
+        if(filter==='new'){const doneIds=mode==='memorize'?done.memorizedIds:done.brushedIds;sourcePool=sourcePool.filter(q=>!doneIds.has(stateKeyOf(q)));}
+        else if(filter==='wrong')sourcePool=sourcePool.filter(q=>practiceWrongIds.has(stateKeyOf(q)));
+        else if(filter==='favorite')sourcePool=sourcePool.filter(q=>effectiveFavoriteIds.has(stateKeyOf(q)));
+        else if(filter==='unmastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&!effectiveMasteredIds.has(stateKeyOf(q)));
+        else if(filter==='mastered')sourcePool=sourcePool.filter(q=>q.masteryEligible!==false&&effectiveMasteredIds.has(stateKeyOf(q)));
         if(!sourcePool.length){alert('该条件下没有可用题目');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);const shuffled=[...sourcePool].sort(()=>0.5-Math.random());
         const limit=quizConfig.count==='all'?shuffled.length:Math.min(shuffled.length,Math.max(1,Math.floor(requestedCount)));
@@ -3505,7 +3527,8 @@ function App({active=true}) {
         if ((isPrivateOrTrial || session.subjectId === 'cql-hanzi' || !Array.isArray(session.questions)) && bankStatus !== 'ready') return;
         let resumed = session.questions;
         let restoredIndex = session.currentIndex;
-        const restoredAnswers = {...session.answerResults};
+        const restoredAnswers = {};
+        for (const [id, value] of Object.entries(session.answerResults || {})) restoredAnswers[normalizeQuestionId(id)] = value;
         const restoredSelections = {...session.selectedByQuestion};
         const restoredFillInputs = {...session.fillInputsByQuestion};
         if (!isPrivateOrTrial && Array.isArray(session.questionIds)) {
@@ -3531,10 +3554,9 @@ function App({active=true}) {
             });
         }
         const currentQ = resumed?.[restoredIndex];
-        const currentQid = currentQ?.id;
-        const currentSelection = currentQid ? (restoredSelections[currentQid] || []) : [];
-        const currentFillInput = currentQid ? (restoredFillInputs[currentQid] || []) : [];
-        const answered = currentQid ? Object.prototype.hasOwnProperty.call(restoredAnswers, currentQid) : false;
+        const currentSelection = resolveSelectedForQuestion(currentQ, restoredSelections, restoredAnswers);
+        const currentFillInput = resolveFillInputsForQuestion(currentQ, restoredFillInputs);
+        const answered = hasSessionAnswer(currentQ, restoredAnswers);
 
         runTransition(() => {
             setActiveModeCard('resume');
@@ -3555,14 +3577,14 @@ function App({active=true}) {
     const startMistakeNotebook = async (ids) => {
         if(bankStatus!=='ready')return;
         if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...ids]);if(!rows.length){alert('暂无错题记录，继续保持！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes', 'mistakes');}catch(error){alert('读取私有错题失败：'+error.message);}return;}
-        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>ids.has(q.id));
+        const wrongQs=Object.values(allQuestionBank).flat().filter(q=>hasQuestionState(ids,q.id));
         if(!wrongQs.length){alert('暂无错题记录，继续保持！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);wrongQs.sort(()=>0.5-Math.random());setQuestions(wrongQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('mistakes', 'mistakes');
     };
     const startFavoriteNotebook = async () => {
         if(bankStatus!=='ready')return;
         if(activePrivateBankProvider){try{const rows=await activePrivateBankProvider.selectByIds([...effectiveFavoriteIds]);if(!rows.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);setQuestions(rows);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('favorites', 'favorites');}catch(error){alert('读取私有收藏失败：'+error.message);}return;}
-        const favQs=Object.values(allQuestionBank).flat().filter(q=>effectiveFavoriteIds.has(q.id));
+        const favQs=Object.values(allQuestionBank).flat().filter(q=>hasQuestionState(effectiveFavoriteIds,q.id));
         if(!favQs.length){alert('暂无收藏题目，做题时点击星标即可收藏！');return;}
         setCurrentIndex(0);setSubjectLastSession(selectedSubject,null);favQs.sort(()=>0.5-Math.random());setQuestions(favQs);setAnswerResults({});setSelectedByQuestion({});setFillInputsByQuestion({});setFillInputs([]);resetQuizSessionTimer(0);startMode('favorites', 'favorites');
     };
@@ -3698,6 +3720,7 @@ function App({active=true}) {
         if(!questionId||questionId.startsWith('custom_')||!api.getCurrentUser()?.privacy?.shareStats||!currentUser)return;
         const uid=currentUser.id;
         if(String(api.getCurrentUser()?.id)!==String(uid))return;
+        if(!isPrivateQuestionId(questionId)) questionId=normalizeQuestionId(questionId);
         if(isPrivateQuestionId(questionId)){
             const bankId=selectedSubject?.startsWith('private-')?selectedSubject.slice(8):null;
             const questionPrefix=bankId?'PRV-'+bankId+'-Q':'';
@@ -3750,6 +3773,37 @@ function App({active=true}) {
         }
         return null;
     };
+    const findQuestionForSession = (questionId) => {
+        if (!questionId) return null;
+        return questions.find(item => item.id === questionId) || getQuestionDetails(questionId) || null;
+    };
+    // 等价组共享作答结果；其他成员展示所选答案时按选项文本与正确/错误角色映射，不直接复用下标。
+    const resolveSelectedForQuestion = (q, selections = selectedByQuestion, answers = answerResults) => {
+        if (!q?.id) return [];
+        if (Object.prototype.hasOwnProperty.call(selections || {}, q.id)) return selections[q.id] || [];
+        const group = getInnovationEquivalenceGroup(q.id);
+        const stateKey = normalizeQuestionId(q.id);
+        const isCorrect = answers?.[stateKey] === 'correct';
+        for (const memberId of group) {
+            if (memberId === q.id) continue;
+            if (!Object.prototype.hasOwnProperty.call(selections || {}, memberId)) continue;
+            const sourceQuestion = findQuestionForSession(memberId);
+            if (!sourceQuestion) continue;
+            return mapEquivalentSelection(sourceQuestion, q, selections[memberId] || [], { isCorrect });
+        }
+        return [];
+    };
+    const resolveFillInputsForQuestion = (q, fills = fillInputsByQuestion) => {
+        if (!q?.id) return [];
+        const stateKey = normalizeQuestionId(q.id);
+        if (Object.prototype.hasOwnProperty.call(fills || {}, stateKey)) return fills[stateKey] || [];
+        if (Object.prototype.hasOwnProperty.call(fills || {}, q.id)) return fills[q.id] || [];
+        for (const memberId of getInnovationEquivalenceGroup(q.id)) {
+            if (Object.prototype.hasOwnProperty.call(fills || {}, memberId)) return fills[memberId] || [];
+        }
+        return [];
+    };
+    const hasSessionAnswer = (q, answers = answerResults) => Boolean(q?.id && Object.prototype.hasOwnProperty.call(answers || {}, normalizeQuestionId(q.id)));
     // 免费版易错榜也必须能独立取得同题映射，不能依赖用户此前打开过付费题库。
     const ensureSharedXigaiProgressMapping=async(bankMeta,uid)=>{
         const bankId=SHARED_XIGAI_PRIVATE_BANK_ID;
@@ -4023,8 +4077,9 @@ function App({active=true}) {
             console.error("无法打开题目：题目数据不完整或 ID 缺失", param);
             return;
         }
+        const canonicalQuestionId = normalizeQuestionId(questionItem.id);
         const existingRankData = (typeof wrongQuestionRanking !== 'undefined' && Array.isArray(wrongQuestionRanking))
-            ? wrongQuestionRanking.find(r => r.questionId === questionItem.id)
+            ? wrongQuestionRanking.find(r => normalizeQuestionId(r.questionId) === canonicalQuestionId)
             : null;
         const safeQuestion = {
             ...questionItem,
@@ -4619,7 +4674,8 @@ function App({active=true}) {
         setHistory(prev=>prev.some(item=>item.id===safeEntry.id)?prev:[safeEntry,...prev]);
     };
     const applyResultStats = (questionId, isCorrect, {countMastered = true,source='practice'} = {}) => {
-        const masteryEligible = !nonMasteryQuestionIds.has(questionId);
+        const stateKey=normalizeQuestionId(questionId);
+        const masteryEligible = !nonMasteryQuestionIds.has(questionId) && !nonMasteryQuestionIds.has(stateKey);
         if (!isCorrect) wrongGuide.showOnce();
         if(activeTrialSubject){
             if(!currentSubjectQids.has(questionId))return;
@@ -4629,12 +4685,11 @@ function App({active=true}) {
                 const answers={...(prev.answers||{}),[questionId]:isCorrect?'right':'wrong'};
                 const wrong=new Set(prev.wrong||[]),mastered=new Set(prev.mastered||[]),correctStreaks={...(prev.correctStreaks||{})};
                 if(isCorrect){
-                    wrong.delete(questionId);
                     if(masteryEligible&&countMastered){
                         const nextCount=(correctStreaks[questionId]||0)+1;
                         correctStreaks[questionId]=nextCount;
-                        if(nextCount>=masterThreshold)mastered.add(questionId);
-                    }
+                        if(nextCount>=masterThreshold){mastered.add(questionId);wrong.delete(questionId);}
+                    }else if(!masteryEligible)wrong.delete(questionId);
                 }else if(masteryEligible){
                     wrong.add(questionId);mastered.delete(questionId);delete correctStreaks[questionId];
                 }else{
@@ -4644,37 +4699,48 @@ function App({active=true}) {
             });
             return;
         }
+        // 等价重复题共享同一份 groupKey 状态；跨库同题（习概）沿用原公开/私有双题号联动。
         // Source-conflict questions do not feed automatic memory/mastery evidence.
-        if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, questionId, isCorrect, !countMastered)
+        if (masteryEligible && selectedSubject&&source!=='smart-learning'&&source!=='exam-cram') recordPractice(currentUser, selectedSubject, stateKey, isCorrect, !countMastered)
             .catch(err => console.warn('智能学习记录写入失败，原刷题记录不受影响', err));
         const pair=getSharedXigaiPair(questionId);
-        const linked=pair?[pair.publicId,pair.privateId]:[questionId];
+        const linked=pair?[pair.publicId,pair.privateId]:[stateKey];
         setBrushedIds(prev=>new Set([...prev,...linked]));
         if (isCorrect) {
-            setWrongIds(prev => {
-                const n = new Set(prev);
-                n.delete(questionId);
-                return n;
-            });
             if (masteryEligible && countMastered) {
-                const nextCount = (correctStreaks[questionId] || 0) + 1;
-                setCorrectStreaks(prev => ({...prev, [questionId]: nextCount}));
+                const nextCount = (correctStreaks[stateKey] || 0) + 1;
+                setCorrectStreaks(prev => ({...prev, [stateKey]: nextCount}));
                 if (nextCount >= masterThreshold) {
-                    const wasAlreadyMastered = masteredIds.has(questionId);
-                    setMasteredIds(prev => new Set(prev).add(questionId));
+                    const wasAlreadyMastered = masteredIds.has(stateKey);
+                    setMasteredIds(prev => new Set(prev).add(stateKey));
+                    // 曾答错且未掌握保留在错题中；达到掌握阈值后移出错题。
+                    setWrongIds(prev => {
+                        if (!prev.has(stateKey)) return prev;
+                        const n = new Set(prev);
+                        n.delete(stateKey);
+                        return n;
+                    });
                     if (!wasAlreadyMastered && !hasSeenAutoMasterNotice()) {
                         markAutoMasterNoticeSeen();
                         setAutoMasterNotice({ type: 'master', threshold: masterThreshold });
                     }
                 }
+            } else if (!masteryEligible) {
+                setWrongIds(prev => {
+                    if (!prev.has(stateKey)) return prev;
+                    const n = new Set(prev);
+                    n.delete(stateKey);
+                    return n;
+                });
             }
-            setAnswerResults(prev => ({...prev, [questionId]: 'correct'}));
+            setAnswerResults(prev => ({...prev, [stateKey]: 'correct'}));
         } else {
             if (masteryEligible) {
-                const wasMastered = masteredIds.has(questionId);
+                const wasMastered = masteredIds.has(stateKey);
                 setMasteredIds(prev => {
+                    if (!prev.has(stateKey)) return prev;
                     const n = new Set(prev);
-                    n.delete(questionId);
+                    n.delete(stateKey);
                     return n;
                 });
                 if (wasMastered && !hasSeenAutoUnmasterNotice()) {
@@ -4682,14 +4748,14 @@ function App({active=true}) {
                     setAutoMasterNotice({ type: 'unmaster', threshold: masterThreshold });
                 }
                 setCorrectStreaks(prev => {
-                    if (!prev[questionId]) return prev;
+                    if (!prev[stateKey]) return prev;
                     const next = {...prev};
-                    delete next[questionId];
+                    delete next[stateKey];
                     return next;
                 });
             }
-            setWrongIds(prev => new Set(prev).add(questionId));
-            setAnswerResults(prev => ({...prev, [questionId]: 'wrong'}));
+            setWrongIds(prev => new Set(prev).add(stateKey));
+            setAnswerResults(prev => ({...prev, [stateKey]: 'wrong'}));
         }
     };
     // ✅ 优化版：提交答案 (移除冗余加载逻辑)
@@ -4727,7 +4793,7 @@ function App({active=true}) {
         const {isCorrect}=gradeFill(inputs,blanks);
         const answerText=inputs.join('；');
         setIsAnswered(true);setFillInputs(inputs);
-        setFillInputsByQuestion(prev=>({...prev,[currentQ.id]:inputs}));
+        setFillInputsByQuestion(prev=>({...prev,[normalizeQuestionId(currentQ.id)]:inputs}));
         setSelectedIndices([]);setSelectedByQuestion(prev=>({...prev,[currentQ.id]:[]}));
         setShowExplanation(true);
         applyResultStats(currentQ.id,isCorrect,{countMastered:!usedHint});
@@ -4746,7 +4812,8 @@ function App({active=true}) {
             updateTrialProgress(prev=>({...prev,memorized:[...new Set([...(prev.memorized||[]),currentQuestion.id])]}));
         }else{
             const pair=getSharedXigaiPair(currentQuestion.id);
-            setMemorizedIds(prev=>new Set([...prev,...(pair?[pair.publicId,pair.privateId]:[currentQuestion.id])]));
+            const stateKey=normalizeQuestionId(currentQuestion.id);
+            setMemorizedIds(prev=>new Set([...prev,...(pair?[pair.publicId,pair.privateId]:[stateKey])]));
         }
         appendHistoryEntry({
             id:crypto.randomUUID(),questionId:currentQuestion.id,...hanziHistoryRevision(currentQuestion.id),
@@ -4773,10 +4840,9 @@ function App({active=true}) {
     const changeQuestion = (idx) => {
         if(completionPendingRef.current||idx<0||idx>=questions.length)return;
         const q = questions[idx];
-        const qid = q?.id;
-        const restored = qid ? (selectedByQuestion[qid] || []) : [];
-        const restoredFill = qid ? (fillInputsByQuestion[qid] || []) : [];
-        const answered = qid ? Object.prototype.hasOwnProperty.call(answerResults, qid) : false;
+        const restored = resolveSelectedForQuestion(q);
+        const restoredFill = resolveFillInputsForQuestion(q);
+        const answered = hasSessionAnswer(q);
         if (idx !== currentIndex) {
             quizSessionClock.setPaused(false);
             quizSessionClock.recordActivity();
@@ -4794,7 +4860,7 @@ function App({active=true}) {
             completionPendingRef.current=true;
             cancelSessionSaveRef.current?.();
             const targetSubjectId = selectedSubject || lastSelectedSubjectRef.current;
-            const results=questions.map(q=>answerResults[q.id]);
+            const results=questions.map(q=>answerResults[normalizeQuestionId(q.id)]);
             const correct=results.filter(v=>v==='correct').length;
             const wrong=results.filter(v=>v==='wrong').length;
             runTransition(() => {
@@ -4867,10 +4933,10 @@ function App({active=true}) {
         if(nextMode==='quiz' || nextMode==='memorize'){
             const isQuizMemorizeToggle = (currentMode==='quiz' && nextMode==='memorize') || (currentMode==='memorize' && nextMode==='quiz');
             if(isQuizMemorizeToggle && questions.length > 0){
-                const qid = questions[currentIndex]?.id;
-                const restored = qid ? (selectedByQuestion[qid] || []) : [];
-                const restoredFill = qid ? (fillInputsByQuestion[qid] || []) : [];
-                const answered = qid ? Object.prototype.hasOwnProperty.call(answerResults, qid) : false;
+                const activeQ=questions[currentIndex];
+                const restored = resolveSelectedForQuestion(activeQ);
+                const restoredFill = resolveFillInputsForQuestion(activeQ);
+                const answered = hasSessionAnswer(activeQ);
                 runTransition(() => {
                     setActiveModeCard(null);
                     setCurrentMode(nextMode);
@@ -4973,7 +5039,7 @@ function App({active=true}) {
         const id=crypto.randomUUID();
         setIsAnswered(true);setShowExplanation(true);
         setSelectedByQuestion(prev=>({...prev,[q.id]:selectedIndices}));
-        if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[q.id]:fillInputs}));
+        if(q.type==='fill')setFillInputsByQuestion(prev=>({...prev,[normalizeQuestionId(q.id)]:fillInputs}));
         applyResultStats(q.id,false);
         submitQuestionResult(q.id,false,q.question,q.category,answer,id);
         appendHistoryEntry({id,questionId:q.id,...hanziHistoryRevision(q.id),...(!isPrivateQuestionId(q.id)?{questionTitle:q.question,userAnswer:answer}:{}),action:'answer',isCorrect:false,timestamp:new Date().toISOString()});
@@ -6015,7 +6081,7 @@ function App({active=true}) {
             const bucket = buckets.get(ts);
             if (!bucket) continue;
             bucket.count += 1;
-            if (currentMasteredIds.has(entry.questionId)) bucket.masteredCount += 1;
+            if (currentMasteredIds.has(normalizeQuestionId(entry.questionId))) bucket.masteredCount += 1;
             else bucket.unmasteredCount += 1;
         }
         let maxCount = 5;
@@ -6144,11 +6210,11 @@ function App({active=true}) {
                                         isAnswered={isAnswered}
                                         selectedIndices={selectedIndices}
                                         fillInputs={fillInputs}
-                                        isFavorited={effectiveFavoriteIds.has(currentQ.id)}
+                                        isFavorited={effectiveFavoriteIds.has(normalizeQuestionId(currentQ.id))}
                                         onToggleFavorite={() => toggleFavorite(currentQ.id)}
-                                        isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(currentQ.id)}
+                                        isMastered={currentQ.masteryEligible === false ? false : effectiveMasteredIds.has(normalizeQuestionId(currentQ.id))}
                                         onToggleMastered={currentQ.masteryEligible === false ? undefined : () => toggleMastered(currentQ.id)}
-                                        correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[currentQ.id] || 0)}
+                                        correctStreak={currentQ.masteryEligible === false ? 0 : (effectiveCorrectStreaks[normalizeQuestionId(currentQ.id)] || 0)}
                                         masterThreshold={masterThreshold}
                                         onOptionClick={handleOptionClick}
                                         onToggleAll={handleToggleAll}
@@ -6332,9 +6398,9 @@ function App({active=true}) {
                 <QuestionDetailModal
                     viewingRankQuestion={viewingRankQuestion}
                     onClose={() => rankModalTransition.close(() => setViewingRankQuestion(null))}
-                    isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(viewingRankQuestion.id) : false}
+                    isFavorited={viewingRankQuestion ? effectiveFavoriteIds.has(normalizeQuestionId(viewingRankQuestion.id)) : false}
                     onToggleFavorite={() => viewingRankQuestion && toggleFavorite(viewingRankQuestion.id)}
-                    isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(viewingRankQuestion.id) : false}
+                    isMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? effectiveMasteredIds.has(normalizeQuestionId(viewingRankQuestion.id)) : false}
                     onToggleMastered={viewingRankQuestion && !nonMasteryQuestionIds.has(viewingRankQuestion.id) ? () => toggleMastered(viewingRankQuestion.id) : undefined}
                 />
             </div>

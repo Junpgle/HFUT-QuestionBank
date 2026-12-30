@@ -1,3 +1,4 @@
+import {getQuestionStateKey} from './questionStateKey.js';
 // Shared by the dashboard and in-session comparison. Search never mutates the bank.
 const norm=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 const options=q=>Array.isArray(q.options)?q.options:[];
@@ -35,8 +36,8 @@ export function searchQuestionBank(questions,keyword,filters=defaultSearchFilter
     (!terms.length||matchesSearchKeyword(q,keyword,scope))&&
     (!filters.lectureId||Number(q.lectureId)===Number(filters.lectureId))&&
     (filters.type==='all'||q.type===filters.type)&&
-    (!filters.onlyFavorites||favoriteIds.has(q.id))&&
-    ((filters.includeAnswered&&brushedIds.has(q.id))||(filters.includeUnanswered&&!brushedIds.has(q.id)))
+    (!filters.onlyFavorites||favoriteIds.has(getQuestionStateKey(q.id)))&&
+    ((filters.includeAnswered&&brushedIds.has(getQuestionStateKey(q.id)))||(filters.includeUnanswered&&!brushedIds.has(getQuestionStateKey(q.id))))
   );
 }
 const stop=new Set('the a an of in is are was were which what who when where how that this it to for and or with by from not true false correct wrong answer question 以下 下列 关于 哪个 哪些 正确 错误 说法 属于 选项 答案 判断 不是 是否 主要 题目'.split(' '));
@@ -139,7 +140,7 @@ export function recommendRelatedQuestions(current,questions,limit=5,{selectedInd
     ].filter(Boolean).join('；');
     const evidence=matched||historicalCount>0;
     const reason=(matched?'你错选的「'+names.join('、')+'」是此题的正确答案之一':historicalCount?historicReason:cross?'正确答案与另一题干扰项重合':sharedKeywords.length?'共同关键词：'+sharedKeywords.join('、'):sameAnswer?'正确答案内容相近':sharedStem.length>=2?'题干知识点相近':'相关知识点')+(historicalCount?' · 累计混淆 '+historicalCount+' 次':'');
-    return {question:q,score,reason,matched,historicalCount,previouslyAnswered:evidence&&brushedIds.has(q.id),valid:evidence||cross||sameAnswer||sharedKeywords.length>0||(common.length>=2&&similarity>=0.12)};
+    return {question:q,score,reason,matched,historicalCount,previouslyAnswered:evidence&&brushedIds.has(getQuestionStateKey(q.id)),valid:evidence||cross||sameAnswer||sharedKeywords.length>0||(common.length>=2&&similarity>=0.12)};
   }).filter(x=>x.valid).sort((a,b)=>Number(b.matched)-Number(a.matched)||Number(b.historicalCount>0)-Number(a.historicalCount>0)||b.historicalCount-a.historicalCount||Number(b.previouslyAnswered)-Number(a.previouslyAnswered)||b.score-a.score||String(a.question.id).localeCompare(String(b.question.id))).slice(0,limit);
 }
 

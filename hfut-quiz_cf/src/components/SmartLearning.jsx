@@ -38,6 +38,8 @@ import {publicExamWindow} from '../learning/examCram';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {QuizQuestionPanel} from './QuizQuestionPanel';
+import {getQuestionStateKey} from '../utils/questionStateKey.js';
+import {hasQuestionState} from '../utils/questionId.js';
 import {CollapsibleExplanation} from './CollapsibleExplanation';
 import {QuestionCorrection} from './QuestionCorrection.jsx';
 import {QuestionFavoriteButton} from './QuestionFavoriteButton';
@@ -103,7 +105,20 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const all=useMemo(()=>privateBankSummary?.questions||Object.values(bank).flat().filter(q=>q?.id),[bank,privateBankSummary]);
   const map=useMemo(()=>new Map(all.map(q=>[q.id,q])),[all]);
   const state=useMemo(()=>replayEvents(data?.events||[]),[data]);
+  const cardFor=id=>state.cards[getQuestionStateKey(id)];
+  const eventsFor=id=>state.byQuestion[getQuestionStateKey(id)]||[];
   const ids=useMemo(()=>[...new Set(filterLearningQuestions(eligibleLearningQuestions(all,state.plan?.scope,exclusions),state.plan?.filter,wrongIds,favoriteIds).map(q=>q.id))],[all,state.plan,exclusions,wrongIds,favoriteIds]);
+  // 调度、进度与报告按等价组 groupKey 去重；展示题号仍保持全量 1568 题。
+  const plannerIds=useMemo(()=>[...new Set(ids.map(getQuestionStateKey))],[ids]);
+  const displayCards=useMemo(()=>{
+    if(!state?.cards)return {};
+    const result={};
+    for(const q of all){
+      const card=state.cards[getQuestionStateKey(q.id)];
+      if(card)result[q.id]=card;
+    }
+    return result;
+  },[all,state.cards]);
   const allowedIds=useMemo(()=>new Set(ids),[ids]);
   const [privateSimilarGroups,setPrivateSimilarGroups]=useState(null);
   const localSimilarGroups=useMemo(()=>privateBankProvider?[]:orderedSimilarQuestionGroups(all).map(group=>group.map(index=>all[index]?.id).filter(Boolean)),[all,privateBankProvider]);
@@ -126,16 +141,17 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
     return result;
   },[similarGroups]);
   const orderedIds=useMemo(()=>orderIdsBySimilarGroups(ids,similarGroups),[ids,similarGroups]);
+  const plannedOrderedIds=useMemo(()=>[...new Set(orderedIds.map(getQuestionStateKey))],[orderedIds]);
   const publicExam=trialMode?{date:localDay(now)}:publicExamWindow(subject,now);
   const cramQuestions=useMemo(()=>filterLearningQuestions(eligibleLearningQuestions(all,state.plan?.scope||'all',exclusions),state.plan?.filter,wrongIds,favoriteIds),[all,state.plan?.scope,state.plan?.filter,exclusions,wrongIds,favoriteIds]);
   const studyDay=localDay(now);
   // 题号和当日配额只依赖学习日期；短时回忆、等待倒计时仍使用实时 now。
   const dayTime=dayStart(studyDay);
   const extra=extraDay===studyDay;
-  const plan=useMemo(()=>state.plan?dailyPlan(ids,state.cards,state.plan,dayTime):null,[ids,state,dayTime]);
+  const plan=useMemo(()=>state.plan?dailyPlan(plannerIds,state.cards,state.plan,dayTime):null,[plannerIds,state,dayTime]);
   const priority=useMemo(()=>[...wrongIds,...brushedIds],[wrongIds,brushedIds]);
-  const todayIds=useMemo(()=>todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,similarGroupIdsById}),[orderedIds,state,dayTime,priority,similarGroupIdsById]);
-  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:orderedIds,state,now:dayTime,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds,[extra,orderedIds,state,dayTime,priority,similarGroupIdsById,todayIds]);
+  const todayIds=useMemo(()=>todayQuestionIds({ids:plannedOrderedIds,state,now:dayTime,priorityIds:priority,similarGroupIdsById}),[plannedOrderedIds,state,dayTime,priority,similarGroupIdsById]);
+  const sprintIds=useMemo(()=>extra?todayQuestionIds({ids:plannedOrderedIds,state,now:dayTime,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds,[extra,plannedOrderedIds,state,dayTime,priority,similarGroupIdsById,todayIds]);
   const sessionDayRef=useRef(studyDay);
   useEffect(()=>{
     if(!active)return;
@@ -203,16 +219,16 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   useEffect(()=>{
     if(active&&!task&&data&&!busy){
       const resume=draftRef.current||draft;
-      if(validDraft(resume,ids,state.cards,state.plan)){setTask(resume.task);return;}
-      const next=chooseNext({ids:orderedIds,state,now,extra,priorityIds:priority,similarGroupById,similarGroupIdsById,preferredQuestionId:history[history.length-1]?.task?.id});
+      if(validDraft(resume,plannerIds,state.cards,state.plan)){setTask(resume.task);return;}
+      const next=chooseNext({ids:plannedOrderedIds,state,now,extra,priorityIds:priority,similarGroupById,similarGroupIdsById,preferredQuestionId:history[history.length-1]?.task?.id});
       if(next){const d={task:next,version:cardVersion(state.cards[next.id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:Boolean(extra),extraDay:extra?studyDay:null};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(next);}
     }
-  },[active,task,data,busy,syncing,ids,orderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);
+  },[active,task,data,busy,syncing,plannerIds,plannedOrderedIds,similarGroupById,history,state,now,extra,priority,draft,user,subject]);
 
   const {covered,pending,due,shortToday,todayStrengthened,completedReviews}=useMemo(()=>{
     const counts={covered:0,pending:0,due:0,shortToday:0,todayStrengthened:0,completedReviews:0};
     const reviewed=state.todayCounts[studyDay];
-    for(const id of ids){
+    for(const id of plannerIds){
       if(reviewed?.has(id))counts.completedReviews++;
       const card=state.cards[id];
       if(!card)continue;
@@ -226,11 +242,11 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
       }
     }
     return counts;
-  },[ids,state,studyDay,dayTime]);
+  },[plannerIds,state,studyDay,dayTime]);
   const estimate=active?null:estimateLearning({todayIds,cards:state.cards,plan:state.plan,now,map,pace});
-  const activity=useMemo(()=>!active&&showReport?scopedActivity(ids,state.byQuestion):null,[active,showReport,ids,state.byQuestion]);
-  const waitUntil=useMemo(()=>active?nextShortTime(ids,state,now):null,[active,ids,state,now]);
-  const previewIds=useMemo(()=>filterLearningQuestions(eligibleLearningQuestions(all,scope,exclusions),questionFilter,wrongIds,favoriteIds).map(q=>q.id),[all,scope,exclusions,questionFilter,wrongIds,favoriteIds]);
+  const activity=useMemo(()=>!active&&showReport?scopedActivity(plannerIds,state.byQuestion):null,[active,showReport,plannerIds,state.byQuestion]);
+  const waitUntil=useMemo(()=>active?nextShortTime(plannerIds,state,now):null,[active,plannerIds,state,now]);
+  const previewIds=useMemo(()=>[...new Set(filterLearningQuestions(eligibleLearningQuestions(all,scope,exclusions),questionFilter,wrongIds,favoriteIds).map(q=>getQuestionStateKey(q.id)))],[all,scope,exclusions,questionFilter,wrongIds,favoriteIds]);
   const excludedQuestions=useMemo(()=>{
     const excluded=new Set(exclusions.ids);
     return all.filter(q=>excluded.has(q.id));
@@ -250,9 +266,9 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const previewReserve=Math.max(0,Number(reserve)||0);
   const previewStartDay=state.plan&&state.plan.exam===exam&&state.plan.reserve===previewReserve&&state.plan.scope===scope&&(state.plan.filter||'all')===questionFilter?state.plan.startDay:localDay(now);
   const preview=!active&&exam?dailyPlan([...new Set(previewIds)],state.cards,{exam,reserve:previewReserve,startDay:previewStartDay},now):null;
-  const probabilities=active?[]:ids.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
+  const probabilities=active?[]:plannerIds.map(id=>recallProbability(state.cards[id],now)).filter(x=>x!==null);
   const avgRecall=probabilities.length?Math.round(100*probabilities.reduce((a,b)=>a+b,0)/probabilities.length):null;
-  const coveragePct=Math.round((100*covered)/Math.max(1,ids.length));
+  const coveragePct=Math.round((100*covered)/Math.max(1,plannerIds.length));
   const displayQuestionId=inspectId||(historyIndex!==null?history[historyIndex]?.task?.id:task?.id);
   const [privateQState,setPrivateQState]=useState({id:null,question:null,error:'',attempt:0});
   const [privateRetryCount,setPrivateRetryCount]=useState(0);
@@ -270,10 +286,10 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const privateQuestionLoading=Boolean(privateBankProvider&&displayQuestionId&&(privateQState.id!==displayQuestionId||privateQState.attempt!==privateRetryCount));
   const privateQuestionError=privateBankProvider&&displayQuestionId&&privateQState.id===displayQuestionId&&privateQState.attempt===privateRetryCount?privateQState.error:'';
   const q=task&&(privateBankProvider?(task.id===displayQuestionId?privateDisplayQuestion:null):map.get(task.id));
-  const canResume=validDraft(draft,ids,state.cards,state.plan);
+  const canResume=validDraft(draft,plannerIds,state.cards,state.plan);
   useStudyTimeTracker({user,subject,mode:'smart-learning',enabled:!trialMode&&!!(active&&(q||inspectId||(historyIndex!==null&&(history[historyIndex]?.q||privateDisplayQuestion))))});
 
-  useEffect(()=>{if(task&&draft&&(!validDraft(draft,ids,state.cards,state.plan))&&!busy){draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);}},[task,draft,ids,state,busy,user,subject]);
+  useEffect(()=>{if(task&&draft&&(!validDraft(draft,plannerIds,state.cards,state.plan))&&!busy){draftRef.current=null;setDraft(null);setTask(null);writeDraft(user,subject,null);}},[task,draft,plannerIds,state,busy,user,subject]);
   useEffect(()=>{if(task)scrollRef.current?.scrollTo({top:0});},[task]);
   useEffect(()=>{
     if(!active||!task||q?.id!==task.id){taskClock.current=null;return;}
@@ -290,17 +306,18 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   function saveAnswer(answer){const d={...(draftRef.current||draft),answer};draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));}
   function start(extraMode=false,id=null){
     if(!ids.length||(id&&!ids.includes(id))){setError('当前学习范围没有可学习的题目，请调整跳过设置。');return;}
-    if(id&&state.cards[id]&&!canRetryToday(state.cards[id],now)){setError('此题今天连续回忆未成功，已安排次日继续巩固。');return;}
+    const targetId=id?getQuestionStateKey(id):null;
+    if(targetId&&state.cards[targetId]&&!canRetryToday(state.cards[targetId],now)){setError('此题今天连续回忆未成功，已安排次日继续巩固。');return;}
     const resumeExtra=!id&&canResume&&draft.extraDay===studyDay;
     const sprint=Boolean(extraMode||resumeExtra);
     setInspectId(null);setShowLearnedGrid(false);
     sessionDayRef.current=studyDay;
-    const plannedIds=sprint?todayQuestionIds({ids:orderedIds,state,now,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds;
-    setSessionQuestionIds([...new Set([...plannedIds,...(id?[id]:canResume?[draft.task.id]:[])])]);
+    const plannedIds=sprint?todayQuestionIds({ids:plannedOrderedIds,state,now,priorityIds:priority,extra:true,similarGroupIdsById}):todayIds;
+    setSessionQuestionIds([...new Set([...plannedIds,...(id?[targetId]:canResume?[draft.task.id]:[])])]);
     setExtraDay(sprint?studyDay:null);setActive(true);setHistory([]);setHistoryIndex(null);
     if(id){
-      const t={id,kind:state.cards[id]?.pendingRelearn?'relearn':state.cards[id]?'recall':'intro'};
-      const d={task:t,version:cardVersion(state.cards[id]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:false};
+      const t={id:targetId,kind:state.cards[targetId]?.pendingRelearn?'relearn':state.cards[targetId]?'recall':'intro'};
+      const d={task:t,version:cardVersion(state.cards[targetId]),exam:state.plan.exam,scope:state.plan.scope,answer:{},extra:false};
       draftRef.current=d;setDraft(d);setDraftWarning(!writeDraft(user,subject,d));setTask(t);
     }else{
       const resumeDraft=canResume?{...draft,extra:sprint,extraDay:sprint?studyDay:null}:null;
@@ -322,7 +339,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   async function restore(){if(lock.current||!backupPreview)return;lock.current=true;setBusy(true);try{const next=await importLearning(user,subject,backupPreview);setData(prev=>({...next,events:unionEvents(prev?.events,next.events),cursor:Math.max(prev?.cursor||0,next.cursor||0)}));const p=replayEvents(next.events).plan;if(p){setExam(p.exam);setReserve(p.reserve);setScope(p.scope);setQuestionFilter(p.filter||'all');setTarget(p.target??.9);}setBackupPreview(null);setSyncMessage('备份已合并，本地已有事件未覆盖');}catch{setError('备份导入失败，原数据未清除');}finally{lock.current=false;setBusy(false);}}
 
   const locked=busy;
-  const forecast=useMemo(()=>active?null:reviewForecast(ids,state.cards,state.plan,now),[active,ids,now,state.cards,state.plan]);
+  const forecast=useMemo(()=>active?null:reviewForecast(plannerIds,state.cards,state.plan,now),[active,plannerIds,now,state.cards,state.plan]);
   function startCram(){
     const window=trialMode?{date:localDay()}:publicExamWindow(subject);
     if(!window||!cramQuestions.length||locked)return;
@@ -334,20 +351,20 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const grid=useMemo(()=>{
     if(!active)return null;
     const daily=sessionGridIds(allowedIds,sessionQuestionIds,sprintIds,currentId);
-    const {ordered,olderCount}=gridOrder(allowedIds,daily,state.cards,showLearnedGrid);
+    const {ordered,olderCount}=gridOrder(allowedIds,daily,displayCards,showLearnedGrid);
     const entries=ordered.map(id=>({
-      id,status:learningGridStatus(state.cards[id],state.plan,dayTime),
-      strength:state.cards[id]?.strengthCount||0,
-      available:id===currentId||recent.has(id)||Boolean(state.cards[id]),
+      id,status:learningGridStatus(displayCards[id],state.plan,dayTime),
+      strength:displayCards[id]?.strengthCount||0,
+      available:id===currentId||recent.has(id)||Boolean(displayCards[id]),
     }));
     return {entries,olderCount};
-  },[active,allowedIds,sessionQuestionIds,sprintIds,currentId,state,showLearnedGrid,dayTime,recent]);
+  },[active,allowedIds,sessionQuestionIds,sprintIds,currentId,state.plan,displayCards,showLearnedGrid,dayTime,recent]);
   const selectGrid=useCallback(id=>{
     if(locked)return;
     if(id===currentId){setInspectId(null);setHistoryIndex(null);return;}
     if(recent.has(id)){setInspectId(null);setHistoryIndex(recent.get(id));return;}
-    if(state.cards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
-  },[locked,currentId,recent,state.cards,map]);
+    if(displayCards[id]&&map.has(id)){setHistoryIndex(null);setInspectId(id);}
+  },[locked,currentId,recent,displayCards,map]);
   const toggleLearnedGrid=useCallback(()=>setShowLearnedGrid(v=>!v),[]);
   const topicSkippedSet=useMemo(()=>new Set(initialTopicCram?.key&&topicSkipped.key===initialTopicCram.key?topicSkipped.ids:[]),[initialTopicCram,topicSkipped]);
   const topicCramQuestions=useMemo(()=>{
@@ -374,9 +391,9 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
   const cramButton=(className)=> <button type="button" className={className+' flex-wrap'} disabled={locked||!publicExam||!cramQuestions.length} onClick={startCram}><Zap size={18} aria-hidden="true"/><span>无限突击{publicExam?'（'+cramQuestions.length+' 题）':'（考前开放）'}</span></button>;
 
   if(active){
-    const inspectedQ=inspectId&&allowedIds.has(inspectId)&&state.cards[inspectId]?map.get(inspectId):null;
+    const inspectedQ=inspectId&&allowedIds.has(inspectId)&&displayCards[inspectId]?map.get(inspectId):null;
     const viewing=historyIndex!==null?history[historyIndex]:null;
-    const inspectedEvent=inspectedQ?(state.byQuestion[inspectedQ.id]||[]).at(-1):null;
+    const inspectedEvent=inspectedQ?eventsFor(inspectedQ.id).at(-1):null;
     const displayTask=inspectedQ?{id:inspectedQ.id,kind:inspectedEvent?.kind==='intro'?'intro':'recall'}:viewing?viewing.task:task;
     const displayQ=displayTask?(privateBankProvider?(privateDisplayQuestion?.id===displayTask.id?privateDisplayQuestion:null):(inspectedQ||viewing?.q||q)):null;
     const displayAnswer=inspectedQ?{}:viewing?viewing.answer:(draft?.answer||{});
@@ -414,7 +431,7 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         task={displayTask}
          similarGroupSize={displaySimilarGroup.length}
          similarGroupPosition={similarGroupPosition}
-        card={displayQ?state.cards[displayQ.id]:null}
+        card={displayQ?cardFor(displayQ.id):null}
         questionGrid={grid.entries}
         onSelectGrid={selectGrid}
         showLearnedGrid={showLearnedGrid}
@@ -457,13 +474,14 @@ export default function SmartLearning({subject,subjectName,subjectShortName,bank
         onDone={async rating=>{
           const snapAnswer={...(draftRef.current||draft)?.answer};
           const snap=privateBankProvider?{task,answer:snapAnswer,rating}:{task,q,answer:snapAnswer,rating};
-          const e=task.kind==='relearn'?event('intro',{questionId:q.id,relearnOf:state.cards[q.id]?.pendingRelearn}):task.kind==='intro'?event('intro',{questionId:q.id,difficult:rating===1}):event('rate',{questionId:q.id,rating,...(rating===1&&snapAnswer.relearning?{relearned:true}:{})});
+          const qKey=getQuestionStateKey(q.id);
+          const e=task.kind==='relearn'?event('intro',{questionId:qKey,relearnOf:state.cards[qKey]?.pendingRelearn}):task.kind==='intro'?event('intro',{questionId:qKey,difficult:rating===1}):event('rate',{questionId:qKey,rating,...(rating===1&&snapAnswer.relearning?{relearned:true}:{})});
           const stats=task.kind==='relearn'?null:learningAttempt(q,task,snapAnswer,rating,e);
           // Ordinary practice keeps its own configured correct-streak threshold.
           // Only independently earned successful rounds contribute to that streak.
-          if(stats&&rating>=3&&state.cards[q.id]?.phase!=='review'){
-            const before=state.cards[q.id]?.strengthCount||0;
-            const after=replayEvents([...(data?.events||[]),e]).cards[q.id]?.strengthCount||0;
+          if(stats&&rating>=3&&state.cards[qKey]?.phase!=='review'){
+            const before=state.cards[qKey]?.strengthCount||0;
+            const after=replayEvents([...(data?.events||[]),e]).cards[qKey]?.strengthCount||0;
             if(after<=before)stats.countMastered=false;
           }
           const clock=taskClock.current;
@@ -1323,7 +1341,7 @@ function SmartLearningQuestion({
   // Comparison is safe whenever the answer is already revealed, including study-only stages.
   const skipAction=onSkip&&!isHistory&&<button type="button" data-question-skip disabled={busy} onClick={()=>{if(window.confirm('跳过此题？它将不再进入本科学习计划，已产生的学习记录会保留，可在计划页恢复。'))onSkip();}} className="shrink-0 min-h-10 [@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-500 hover:border-blue-200 hover:text-blue-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-blue-300" title="排除此题，可在学习计划恢复">跳过此题</button>;
   const favoriteAction=onToggleFavorite?()=>onToggleFavorite(q.id):undefined;
-  const isFavorited=!!favoriteIds?.has(q.id);
+  const isFavorited=hasQuestionState(favoriteIds,q.id);
   const compareAction=<QuestionCompare onTrialUnlock={onTrialUnlock} disabled={!show} key={q.id} current={q} bank={compareBank} privateBankProvider={privateBankProvider} brushedIds={brushedIds} favoriteIds={favoriteIds} chapterOptions={chapterOptions} selectedIndices={result==='wrong'?selected:[]} attemptHistory={attemptHistory}/>;
   const big=q.type==='big';
   const toolbarRef=useQuestionToolbarDensity(big);

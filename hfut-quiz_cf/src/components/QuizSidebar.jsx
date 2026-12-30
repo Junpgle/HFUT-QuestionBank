@@ -2,6 +2,7 @@ import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from
 import {useMovingQuestionIndicator} from '../utils/studyMotion';
 import {SPRING_POP,triggerMicroPop} from '../utils/animeMotion';
 import {computeQuizSessionStats,createQuizSessionClock,formatAvgPace,formatQuizDuration} from '../utils/quizSessionStats';
+import {getQuestionStateKey} from '../utils/questionStateKey.js';
 import {FullscreenButton} from './FullscreenButton';
 import {Button} from './ui/Button.jsx';
 import {ICON_BUTTON} from './ui/styles.js';
@@ -264,7 +265,7 @@ const QuizSidebarContent=memo(function QuizSidebarContent({
               key={i}
               index={i}
               isCurrent={i === currentIndex}
-              status={answerResults[q.id]}
+              status={answerResults[getQuestionStateKey(q.id)]}
             />
           ))}
         </div>

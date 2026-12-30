@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.29.0 (2026-12-30)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 题库更新
+* feat(banks): 完善创新创业题库解析与重复题状态同步 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/389
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.28.2...v6.29.0
+
 ## 6.28.2 (2026-12-27)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

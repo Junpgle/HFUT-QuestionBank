@@ -1,4 +1,4 @@
-import {canonicalHanziId} from './hanziRevision.js';
+import {getQuestionStateKey} from './questionStateKey.js';
 import {supplementSubject} from './supplementIds.js';
 // Duplicate IDs removed from the current Jingang bank; normalize historical progress to retained IDs.
 const QUESTION_ID_ALIASES = new Map([
@@ -83,7 +83,7 @@ export const normalizeQuestionId = (id) => {
       return num > 188439 ? `MG-${num - 188439}` : `MG-${num}`;
     }
   }
-  return canonicalHanziId(id);
+  return getQuestionStateKey(s);
 };
 
 const PRIVATE_QUESTION_ID_PATTERN = /^PRV-(?:[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)-(Q[1-9]\d*)$/;
@@ -106,7 +106,11 @@ export const normalizeSet = (value) => {
 
   const normalized = new Set();
   setObj.forEach((item) => {
-    normalized.add(normalizeQuestionId(item));
+    const id = normalizeQuestionId(item);
+    if (id) normalized.add(id);
   });
   return normalized;
 };
+
+// 状态集合是否命中某题：按等价组 groupKey 查询，组内任一题号共享同一份状态。
+export const hasQuestionState = (set, questionId) => Boolean(set?.has?.(getQuestionStateKey(questionId)));

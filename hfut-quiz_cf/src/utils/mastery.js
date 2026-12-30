@@ -1,4 +1,4 @@
-import {canonicalHanziId} from './hanziRevision.js';
+import {normalizeEquivalenceCorrectStreaks} from './equivalenceState.js';
 export const DEFAULT_MASTER_THRESHOLD = 2;
 export const MIN_MASTER_THRESHOLD = 1;
 export const MAX_MASTER_THRESHOLD = 99;
@@ -86,15 +86,6 @@ export function saveMasterThreshold(value) {
 }
 
 export function normalizeCorrectStreaks(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const result = {};
-  for (const [key, val] of Object.entries(raw)) {
-    if (!key) continue;
-    const num = Number.parseInt(String(val), 10);
-    if (Number.isFinite(num) && num > 0) {
-      const id=canonicalHanziId(key);
-      result[id]=Math.max(result[id]||0,num);
-    }
-  }
-  return result;
+  // 等价重复题的连击按 groupKey 去重取最大值，不重复计数。
+  return normalizeEquivalenceCorrectStreaks(raw);
 }

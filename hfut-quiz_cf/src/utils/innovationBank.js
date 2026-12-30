@@ -1,5 +1,6 @@
 import {BANK_CACHE_VERSION} from '../config/quizConfig.js';
 import {withMemoryKeywords} from './deriveMemoryKeywords.js';
+import {withInnovationDuplicateMetadata} from './innovationDuplicates.js';
 
 const chapters = ['1','2','3','4','5','6','7','99'];
 
@@ -24,9 +25,9 @@ export function isInnovationBank(bank) {
 
 export function parseInnovationJson(bank) {
   if (!isInnovationBank(bank)) throw new Error('创新创业题库结构不完整或题目 ID 无效');
-  return Object.fromEntries(chapters.map(chapter => [chapter,
+  return withInnovationDuplicateMetadata(Object.fromEntries(chapters.map(chapter => [chapter,
     bank[chapter].map(q => withMemoryKeywords(q, 'innovation', q.memoryKeywords))
-  ]));
+  ])));
 }
 
 export async function loadInnovationBank(options) {

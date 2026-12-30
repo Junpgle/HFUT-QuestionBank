@@ -2,6 +2,7 @@ import {useModalExit} from '../utils/studyMotion';
 import { CheckCircle, X, Trophy, Zap, Star } from 'lucide-react';
 import { Markdown } from './Markdown';
 import { MemoryKeywordText } from './MemoryKeywordText';
+import { getInnovationDuplicateReviewHint } from '../utils/innovationDuplicates.js';
 // Keep option-stat derivation local to the modal: this lazy-loaded component
 // must not depend on a separately transformed utility module during deployment.
 function getMultipleOptionErrorStats(optionStats = {}, rawAnswer = [], optionCount = 0) {
@@ -36,6 +37,7 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
   const {panelRef,backdropRef,close}=useModalExit(!!viewingRankQuestion);
   if (!viewingRankQuestion) return null;
   const { question, options, rawAnswer, explanation, rankInfo } = viewingRankQuestion;
+  const duplicateReviewHint = getInnovationDuplicateReviewHint(viewingRankQuestion.id);
   const globalOptionStats = viewingRankQuestion.type !== 'multiple' || rankInfo?.scope === 'personal'
     ? null
     : getMultipleOptionErrorStats(rankInfo?.optionStats || {}, rawAnswer, options?.length || 0);
@@ -97,6 +99,11 @@ export function QuestionDetailModal({ viewingRankQuestion, onClose, isFavorited,
           </div>
         </div>
         <div className="p-6">
+          {duplicateReviewHint && (
+            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+              <span className="font-bold">近似重复题复核提示：</span>{duplicateReviewHint.note}。相关题号：{duplicateReviewHint.ids.join('、')}；当前未自动合并，请人工核对。
+            </div>
+          )}
           <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 leading-relaxed"><MemoryKeywordText text={question} keywords={viewingRankQuestion.memoryKeywords}/></h3>
           <div className="space-y-3 mb-6">
             {options.map((opt, i) => {

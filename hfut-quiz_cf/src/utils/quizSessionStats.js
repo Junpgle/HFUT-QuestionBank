@@ -1,3 +1,4 @@
+import {getQuestionStateKey} from './questionStateKey.js';
 export const QUIZ_IDLE_MS = 60_000;
 
 export function normalizeQuizElapsedMs(value) {
@@ -165,14 +166,20 @@ export function formatQuizDuration(totalSeconds) {
 export function computeQuizSessionStats(questions, answerResults) {
   const list = Array.isArray(questions) ? questions : [];
   const results = answerResults && typeof answerResults === 'object' ? answerResults : {};
+  // 等价重复题共享一份作答结果，正确/错误与已答统计按等价组去重，避免一题作答重复计数。
+  const seen = new Set();
   let correct = 0;
   let wrong = 0;
   for (const question of list) {
-    const status = question?.id != null ? results[question.id] : undefined;
+    if (question?.id == null) continue;
+    const key = getQuestionStateKey(String(question.id));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const status = results[key];
     if (status === 'correct') correct += 1;
     else if (status === 'wrong') wrong += 1;
   }
-  const total = list.length;
+  const total = seen.size;
   const answered = correct + wrong;
   const remaining = Math.max(0, total - answered);
   const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : null;

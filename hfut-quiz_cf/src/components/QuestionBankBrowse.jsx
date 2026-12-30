@@ -8,6 +8,7 @@ import {FeatureGuide,useFeatureGuide} from './FeatureGuide.jsx';
 import {Markdown} from './Markdown';
 import {MemoryKeywordText} from './MemoryKeywordText';
 import {getQuestionTypeLabel,getQuestionTypeBadgeClass} from '../utils/questionType';
+import {hasQuestionState} from '../utils/questionId';
 import {answerTexts,groupSimilarQuestions,matchesSearchKeyword} from '../utils/questionSearch';
 import {BUILTIN_TOPIC_PRESETS,SEARCH_SCOPE_OPTIONS,loadCustomTopicPresets} from '../utils/topicPresets.js';
 import {parseFillAnswer} from '../utils/fillAnswer';
@@ -243,7 +244,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
   const filtered=useMemo(()=>{
     if(provider)return rows;
     return rows.filter(({q,chapterId,number})=>(type==='all'||q.type===type)&&(chapter==='all'||chapterId===chapter)&&
-      (status==='all'||status==='favorite'&&favoriteIds.has(q.id)||status==='wrong'&&wrongIds.has(q.id)||status==='unmastered'&&!masteredIds.has(q.id))&&
+      (status==='all'||status==='favorite'&&hasQuestionState(favoriteIds,q.id)||status==='wrong'&&hasQuestionState(wrongIds,q.id)||status==='unmastered'&&!hasQuestionState(masteredIds,q.id))&&
       matchesSearchKeyword(q,keyword,searchScope,number));
   },[provider,rows,keyword,searchScope,type,chapter,status,favoriteIds,wrongIds,masteredIds]);
   const compare=useMemo(()=>browseComparator(sort,stats,{masteredIds,favoriteIds}),[sort,stats,masteredIds,favoriteIds]);
@@ -560,7 +561,7 @@ export function QuestionBankBrowse({bank,provider,chapterOptions=[],subject,subj
           >
             {topSpacerHeight>0&&<div aria-hidden="true" style={{height:topSpacerHeight}}/>}
             {visibleDisplay.map(({row,groupLabel})=>{
-              const cardProps={row,groupLabel,showAnswers,showOptions,showAnalysis,favorite:favoriteIds.has(row.q.id),onToggleFavorite,sort,stats:statsFor(stats,row.q.id)};
+              const cardProps={row,groupLabel,showAnswers,showOptions,showAnalysis,favorite:hasQuestionState(favoriteIds,row.q.id),onToggleFavorite,sort,stats:statsFor(stats,row.q.id)};
               return <BrowseVirtualItem key={row.q.id} row={row} onMeasure={measureBrowseItem}>
                 {provider?<LazyPrivateBrowseCard {...cardProps} provider={provider} scrollRef={scrollRef}/>:<BrowseCard {...cardProps}/>}
               </BrowseVirtualItem>;

@@ -1,3 +1,4 @@
+import {getQuestionStateKey} from './questionStateKey.js';
 // Personal-history sorting for browse only. No learning state is mutated.
 export const BROWSE_SORTS=[
   ['original','原始题号'],
@@ -16,7 +17,7 @@ export const BROWSE_SORTS=[
 ];
 const EMPTY=Object.freeze({attempts:0,wrong:0,correct:0,last:null,lastWrong:null});
 const TYPES=['single','multiple','judgment','fill','big'];
-export const statsFor=(stats,id)=>stats.get(id)||EMPTY;
+export const statsFor=(stats,id)=>stats.get(getQuestionStateKey(id))||EMPTY;
 export function buildBrowseStats(history=[]){
   const stats=new Map(),seen=new Set();
   for(const h of history){
@@ -25,7 +26,8 @@ export function buildBrowseStats(history=[]){
     if(h.id)seen.add(h.id);
     const correct=h.objectiveCorrect??h.isCorrect;
     if(typeof correct!=='boolean')continue;
-    const s=stats.get(h.questionId)||{...EMPTY};
+    const questionId=getQuestionStateKey(h.questionId);
+    const s=stats.get(questionId)||{...EMPTY};
     s.attempts++;
     if(correct)s.correct++;else s.wrong++;
     const ts=Date.parse(h.timestamp);
@@ -33,7 +35,7 @@ export function buildBrowseStats(history=[]){
       s.last=s.last===null?ts:Math.max(ts,s.last);
       if(!correct)s.lastWrong=s.lastWrong===null?ts:Math.max(ts,s.lastWrong);
     }
-    stats.set(h.questionId,s);
+    stats.set(questionId,s);
   }
   return stats;
 }
@@ -53,8 +55,8 @@ export function browseComparator(sort,stats,{masteredIds=new Set(),favoriteIds=n
       case 'attempt-desc':cmp=y.attempts-x.attempts;break;
       case 'attempt-asc':cmp=x.attempts-y.attempts;break;
       case 'last-wrong':cmp=nullable(x.lastWrong,y.lastWrong,-1);break;
-      case 'unmastered':cmp=Number(masteredIds.has(a.q.id))-Number(masteredIds.has(b.q.id));break;
-      case 'favorite':cmp=Number(favoriteIds.has(b.q.id))-Number(favoriteIds.has(a.q.id));break;
+      case 'unmastered':cmp=Number(masteredIds.has(getQuestionStateKey(a.q.id)))-Number(masteredIds.has(getQuestionStateKey(b.q.id)));break;
+      case 'favorite':cmp=Number(favoriteIds.has(getQuestionStateKey(b.q.id)))-Number(favoriteIds.has(getQuestionStateKey(a.q.id)));break;
       case 'type':{const rank=t=>TYPES.includes(t)?TYPES.indexOf(t):TYPES.length;cmp=rank(a.q.type)-rank(b.q.type);break;}
     }
     return cmp||a.number-b.number;

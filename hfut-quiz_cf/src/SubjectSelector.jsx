@@ -475,6 +475,7 @@ export const SubjectSelector = ({
                             {customizedSubjects.map(subject => {
                                 const isCustom = subject.isCustom;
                                 const isInnovation = subject.id === 'innovation';
+                                const progressTotal = Number(subject.progressTotalCount ?? subject.totalCount ?? 0) || 0;
                                 const Icon = isCustom ? GraduationCap : (isInnovation ? Brain : BookOpen);
                                 const disabledForGuest = isGuest && !isCustom;
                                 return (
@@ -544,26 +545,26 @@ export const SubjectSelector = ({
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"/>
                                                         <span>刷题</span>
                                                         <span translate="no" className="notranslate font-semibold tabular-nums text-slate-800 dark:text-slate-100">
-                                                            <AnimatedProgressText count={subject.brushedCount || 0} total={subject.totalCount || 0} emptyPrefix="已刷"/>
+                                                            <AnimatedProgressText count={subject.brushedCount || 0} total={progressTotal} emptyPrefix="已刷"/>
                                                         </span>
                                                     </span>
                                                     <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"/>
                                                         <span>掌握</span>
                                                         <span translate="no" className="notranslate font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-                                                            <AnimatedProgressText count={subject.masteredCount || 0} total={subject.totalCount || 0} emptyPrefix="已掌握"/>
+                                                            <AnimatedProgressText count={subject.masteredCount || 0} total={progressTotal} emptyPrefix="已掌握"/>
                                                         </span>
                                                     </span>
                                                 </div>
-                                                {subject.totalCount > 0 && (
+                                                {progressTotal > 0 && (
                                                     <div
                                                         className="relative h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700"
                                                         role="img"
-                                                        aria-label={`刷题进度 ${subject.brushedCount || 0}/${subject.totalCount}，掌握进度 ${subject.masteredCount || 0}/${subject.totalCount}`}
+                                                        aria-label={`刷题进度 ${subject.brushedCount || 0}/${progressTotal}，掌握进度 ${subject.masteredCount || 0}/${progressTotal}`}
                                                     >
                                                         {(() => {
-                                                            const masteredPercent = Math.min(100, Math.max(0, ((subject.masteredCount || 0) / subject.totalCount) * 100));
-                                                            const brushedPercent = Math.min(100, Math.max(masteredPercent, ((subject.brushedCount || 0) / subject.totalCount) * 100));
+                                                            const masteredPercent = Math.min(100, Math.max(0, ((subject.masteredCount || 0) / progressTotal) * 100));
+                                                            const brushedPercent = Math.min(100, Math.max(masteredPercent, ((subject.brushedCount || 0) / progressTotal) * 100));
                                                             return (
                                                                 <>
                                                                     {/* 蓝色先铺出完整刷题范围，绿色覆盖其上的已掌握范围，避免两段拼接产生缝隙。 */}

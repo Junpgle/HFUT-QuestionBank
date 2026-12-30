@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {readdir, stat} from 'node:fs/promises';
+import {readdir} from 'node:fs/promises';
 import {join, relative, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -47,7 +47,7 @@ export async function collectAssetFiles(distDir) {
     for (const entry of await readdir(dir, {withFileTypes: true})) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) await walk(full);
-      else if (entry.isFile()) out.push(relative(assetsDir, full).split(sep).join('/'));
+      else if (entry.isFile() && entry.name !== '404.html') out.push(relative(assetsDir, full).split(sep).join('/'));
     }
   };
   await walk(assetsDir);
@@ -90,6 +90,9 @@ async function resolveZoneId({zone, token, fetchImpl = fetch}) {
     headers: {Authorization: `Bearer ${token}`},
   });
   const payload = await response.json().catch(() => ({}));
+  if (response.ok && payload?.success && payload?.result?.length === 0) {
+    throw new Error(`Cloudflare 未返回可见的 Zone ${zone}，请核对域名以及 CLOUDFLARE_CACHE_PURGE_TOKEN 的 Zone Read 权限和资源范围`);
+  }
   const id = payload?.result?.[0]?.id;
   if (!response.ok || !payload?.success || !id) {
     const detail = payload?.errors?.map(item => `${item.code || ''} ${item.message || ''}`.trim()).join('; ') || `HTTP ${response.status}`;
@@ -120,6 +123,7 @@ export async function verifyAndRepairAssets({
   token = '',
   fetchImpl = fetch,
   concurrency = 8,
+  propagationAttempts = 4,
   pollAttempts = 15,
   pollDelayMs = 4000,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
@@ -143,6 +147,24 @@ export async function verifyAndRepairAssets({
   log(`[verify-assets] 已检查 ${assets.length} 个构建资源 × ${normalizedOrigins.length} 个域名，异常 ${bad.length} 个${skipped ? `，跳过 403 ${skipped} 个` : ''}。`);
   if (!bad.length) return {assets: assets.length, checked: allResults.length, bad: [], repaired: []};
 
+  // 发布切换可能短暂返回旧站点内容。仅重新请求异常 URL，403 不能证明异常已恢复。
+  const recheck = async (items, attempts, phase) => {
+    let pending = items;
+    for (let attempt = 1; pending.length && attempt <= attempts; attempt++) {
+      await sleep(pollDelayMs);
+      const remaining = [];
+      for (const item of pending) {
+        const result = await verifyAssetUrl({origin: item.origin, pathname: item.pathname, fetchImpl});
+        if (!result.ok || result.skipped) remaining.push(result.skipped ? item : result);
+      }
+      pending = remaining;
+      log(`[verify-assets] ${phase}复检 ${attempt}/${attempts}，仍有 ${pending.length} 个异常资源。`);
+    }
+    return pending;
+  };
+  bad = await recheck(bad, propagationAttempts, '等待部署生效后');
+  if (!bad.length) return {assets: assets.length, checked: allResults.length, bad: [], repaired: []};
+
   if (!token) {
     throw new Error('自定义域名存在被缓存成 HTML 或缺失的资源，但缺少缓存清理凭据。请配置 CLOUDFLARE_CACHE_PURGE_TOKEN（Zone→Zone Read 与 Zone→Cache Purge 权限）。');
   }
@@ -162,28 +184,18 @@ export async function verifyAndRepairAssets({
     await purgeFiles({zoneId, urls, token, fetchImpl});
   }
 
-  for (let attempt = 1; attempt <= pollAttempts; attempt += 1) {
-    if (attempt > 1) await sleep(pollDelayMs);
-    const remaining = [];
-    for (const item of bad) {
-      const result = await verifyAssetUrl({origin: item.origin, pathname: item.pathname, fetchImpl});
-      if (!result.ok) remaining.push({...result, originalReason: item.reason});
-    }
-    if (!remaining.length) {
-      log(`[verify-assets] 缓存清理后全部异常资源已恢复（${bad.length} 个 URL）。`);
-      return {assets: assets.length, checked: allResults.length, bad, repaired: bad.map(item => item.url)};
-    }
-    bad = remaining;
-    log(`[verify-assets] 清理后仍有 ${remaining.length} 个异常资源（第 ${attempt}/${pollAttempts} 次检查）。`);
+  const remaining = await recheck(bad, pollAttempts, '清理缓存后');
+  if (!remaining.length) {
+    return {assets: assets.length, checked: allResults.length, bad, repaired: bad.map(item => item.url)};
   }
-  throw new Error(`清理缓存后仍有异常资源：${bad.slice(0, 10).map(item => `${item.url}（${item.reason}）`).join('，')}${bad.length > 10 ? ' 等' : ''}`);
+  throw new Error(`清理缓存后仍有异常资源：${remaining.slice(0, 10).map(item => `${item.url}（${item.reason}）`).join('，')}${remaining.length > 10 ? ' 等' : ''}`);
 }
 
 async function main() {
   const distDir = process.env.DIST_DIR || 'hfut-quiz_cf/dist';
   const origins = (process.env.QBANK_VERIFY_ORIGINS || DEFAULT_ORIGINS).split(',').map(value => value.trim()).filter(Boolean);
   const zones = (process.env.QBANK_CACHE_ZONES || DEFAULT_ZONES).split(',').map(value => value.trim()).filter(Boolean);
-  const token = process.env.CLOUDFLARE_CACHE_PURGE_TOKEN || process.env.CLOUDFLARE_API_TOKEN || '';
+  const token = process.env.CLOUDFLARE_CACHE_PURGE_TOKEN?.trim() || '';
   await verifyAndRepairAssets({distDir, origins, zones, token});
 }
 

@@ -2,6 +2,7 @@ import {privacyRedirect} from './utils/privacyNavigation.js';
 import { clearAllInteractionCaches } from './utils/threadCache.js';
 
 import { resolveApiBase, isPreview } from './config/apiEnvironment.js';
+import { normalizeNonJsonError } from './utils/apiError.js';
 import {createTimedRequestCache} from './utils/requestCache.js';
 import {PRIVACY_POLICY_VERSION} from './utils/privacyVersion.js';
 
@@ -194,11 +195,7 @@ export const api = {
         if(data?.resourceStatus)rememberResourceStatus(data.resourceStatus);
         else if(guardProbe&&res.ok){resourceStatusCache=null;resourceStatusCheckedAt=0;}
       } catch {
-        if (!res.ok) {
-          const err = new Error(`[${res.status}] ${responseText || '服务器路径不存在'}`);
-          err.status = res.status;
-          throw err;
-        }
+        if (!res.ok) throw normalizeNonJsonError(res.status, responseText);
         return responseText;
       }
 

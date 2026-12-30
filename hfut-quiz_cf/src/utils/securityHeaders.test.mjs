@@ -64,3 +64,9 @@ test('CSP script-src 包含 index.html 与 recovery.html 所有内联脚本的�
     }
   }
 });
+
+test('assets 子目录提供独立 404 页，避免缺失分包被 SPA 回退成 index.html 后被长期缓存', () => {
+  const notFoundHtml = readFileSync(new URL('../../public/assets/404.html', import.meta.url), 'utf8');
+  assert.match(notFoundHtml, /404/);
+  assert.equal(getInlineScriptHashes(new URL('../../public/assets/404.html', import.meta.url)).length, 0);
+});

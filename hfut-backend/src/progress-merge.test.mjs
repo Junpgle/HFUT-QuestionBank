@@ -135,3 +135,24 @@ test('已掌握题目移除旧题号错题后不会因云端旧别名反复回�
  assert.deepEqual(stable.brushedIds,['L7-2']);
  sql.close();
 });
+
+test('超大历史记录按字节上限从最旧记录裁剪，结果与落库一致',async()=>{
+ const {db,sql}=fixture();
+ const title='a'.repeat(4200);
+ const history=[];
+ for(let i=0;i<500;i+=1){
+  history.push({id:`hist-${i}`,questionId:`MG-${i+1}`,timestamp:new Date(Date.UTC(2026,0,1,0,0,0)-i*60000).toISOString(),action:'answer',isCorrect:i%2===0,questionTitle:title,userAnswer:'A'});
+ }
+ sql.prepare('INSERT INTO UserProgress(user_id,brushed_ids,memorized_ids,mastered_ids,wrong_ids,favorite_ids,history,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(1,'[]','[]','[]','[]','[]',JSON.stringify(history),'2026-01-01T00:00:00.000Z');
+ assert.ok(new TextEncoder().encode(JSON.stringify(history)).length>1_500_000);
+ const op={id:crypto.randomUUID(),field:'history',key:JSON.stringify(['hist-new','MG-1','2026-12-30T00:00:00.000Z']),value:{id:'hist-new',questionId:'MG-1',timestamp:'2026-12-30T00:00:00.000Z',action:'answer',isCorrect:true}};
+ const merged=await mergeUserProgress(db,1,{ops:[op]});
+ const stored=sql.prepare('SELECT history FROM UserProgress WHERE user_id=1').get();
+ assert.ok(new TextEncoder().encode(JSON.stringify(merged)).length<=1_500_000);
+ assert.equal(merged.history.length<500,true);
+ assert.equal(merged.history[0].id,'hist-new');
+ assert.equal(merged.history.at(-1).id,`hist-${merged.history.length-2}`);
+ assert.deepEqual(JSON.parse(stored.history),merged.history);
+ assert.equal(new TextEncoder().encode(JSON.stringify(JSON.parse(stored.history))).length<=1_500_000,true);
+ sql.close();
+});

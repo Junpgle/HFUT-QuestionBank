@@ -143,3 +143,27 @@ test('api.getPrivateBanks 使用 6 秒超时并传递 AbortSignal', async () => 
     globalThis.clearTimeout = originalClearTimeout;
   }
 });
+
+test('api.request 将 Cloudflare 1102 HTML 响应归一为 WORKER_RESOURCE_LIMIT 且不包含整页 HTML', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = () => Promise.resolve({
+    ok: false,
+    status: 503,
+    text: async () => '<!DOCTYPE html><html><head><title>Worker exceeded resource limits | qbank.junpgle.dev | Cloudflare</title></head><body>Worker exceeded resource limits</body></html>',
+  });
+  try {
+    await assert.rejects(
+      api.request('/sync-all', 'POST', { heartbeat: true }, { skipAuth: true }),
+      (err) => {
+        assert.equal(err.status, 503);
+        assert.equal(err.code, 'WORKER_RESOURCE_LIMIT');
+        assert.equal(err.retryable, true);
+        assert.match(err.message, /Cloudflare Worker 资源上限/);
+        assert.doesNotMatch(err.message, /<!DOCTYPE/i);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -70,3 +70,9 @@ test('assets 子目录提供独立 404 页，避免缺失分包被 SPA 回退成
   assert.match(notFoundHtml, /404/);
   assert.equal(getInlineScriptHashes(new URL('../../public/assets/404.html', import.meta.url)).length, 0);
 });
+
+test('普通入口程序文件复用前须重新验证，避免长期复用异常响应', () => {
+  const assets = headersText.split('\n/assets/*\n')[1]?.split('\n\n')[0];
+  assert.match(assets, /Cache-Control: no-cache, must-revalidate/);
+  assert.doesNotMatch(assets, /immutable/);
+});

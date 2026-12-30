@@ -54,6 +54,16 @@ echo "PWA upgrade baseline: $base_ref ($old_version) -> $candidate ($new_version
 )
 test -f hfut-quiz_cf/dist/sw.js
 test -f "$work/previous/hfut-quiz_cf/dist/sw.js"
+# 仅保留上一次干净构建的分包，供未刷新的标签页继续按原 URL 加载。
+# 在生成新 SW 后复制，避免旧文件进入新版预缓存，也不覆盖当前文件。
+previous_assets="$work/previous/hfut-quiz_cf/dist/assets"
+for asset in "$previous_assets"/*.js "$previous_assets"/*.css; do
+  [[ -f "$asset" ]] || continue
+  target="hfut-quiz_cf/dist/assets/${asset##*/}"
+  if [[ ! -e "$target" ]]; then
+    cp "$asset" "$target"
+  fi
+done
 mkdir -p hfut-quiz_cf/tests
 cp "${PWA_TEST_SCRIPT:-$root/hfut-quiz_cf/tests/pwa-upgrade.mjs}" hfut-quiz_cf/tests/pwa-upgrade-ci.mjs
 cd hfut-quiz_cf

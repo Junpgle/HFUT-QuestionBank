@@ -40,7 +40,7 @@ Release Please 调用可复用部署工作流时显式传递 Pages 凭据及可�
 
 部署后逐个校验两个自定义域名下的构建资源，包括随包保留的上一版分包。跳过用于处理缺失资源的 `assets/404.html`。脚本和样式必须返回 HTTP 200 及相符的 Content-Type，返回 HTML 会判为异常。
 
-发布切换期间，每隔 4 秒仅复检异常 URL，最多 4 次。仍有异常时按 Zone 精确清理对应 URL，再复检最多 15 次。已发现异常的资源必须实际恢复，复检返回 403 不视为恢复。调用缓存清理接口需要独立的 `CLOUDFLARE_CACHE_PURGE_TOKEN` Secret：在 Cloudflare API Tokens 中创建仅限 `junpgle.dev`、`junpgle.me` 两个 Zone 的 Zone→Zone Read 与 Zone→Cache Purge 权限 Token，并配置到仓库或 `frontend-production` Environment；不要复用或扩大 Pages Token。未配置该 Token 时，若部署检查全部正常仍可继续；异常资源持续未恢复时会明确报错并阻止静默成功。自定义域名对 CI 返回 HTTP 403 时按现有规则视为安全过滤并跳过对应资源校验。
+发布切换期间，仅复检异常 URL，间隔从 4 秒逐步增加到 20 秒，最多 8 次（累计等待 120 秒）。仍有异常时按 Zone 精确清理对应 URL，再复检最多 15 次。已发现异常的资源必须实际恢复，复检返回 403 不视为恢复。调用缓存清理接口需要独立的 `CLOUDFLARE_CACHE_PURGE_TOKEN` Secret：在 Cloudflare API Tokens 中创建仅限 `junpgle.dev`、`junpgle.me` 两个 Zone 的 Zone→Zone Read 与 Zone→Cache Purge 权限 Token，并配置到仓库或 `frontend-production` Environment；不要复用或扩大 Pages Token。未配置该 Token 时，若部署检查全部正常仍可继续；异常资源持续未恢复时会明确报错并阻止静默成功。自定义域名对 CI 返回 HTTP 403 时按现有规则视为安全过滤并跳过对应资源校验。
 
 ## 自动同步后端版本通知（可选）
 

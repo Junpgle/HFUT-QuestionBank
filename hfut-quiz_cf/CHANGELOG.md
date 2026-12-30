@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.29.4 (2026-12-30)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(ci): 排除资源错误页并复检发布切换期间的异常分包 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/400
+* fix(sync): 避免非等价组题目按历史回填错题导致循环同步 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/402
+### 其他改动
+* fix(ci): 延长自定义域名切换等待时间并并发复检异常分包 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/401
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.29.3...v6.29.4
+
 ## 6.29.3 (2026-12-30)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

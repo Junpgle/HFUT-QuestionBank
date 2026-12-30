@@ -150,3 +150,17 @@ export async function syncProgressBatches(options,send){
   }
   return result;
 }
+
+// 过期的本地时间戳不能让刚结束的同步立即重新入队。
+export function nextSyncAt(journal,now,retryAt,lastAttempt){
+  return Math.max(retryAt,lastAttempt+30000,Math.min(
+    (journal.dirtySince||now)+300000,(journal.lastChange||now)+30000
+  ));
+}
+
+// 写入磁盘的是当前标签页已有的操作时，保留界面上的删除等编辑。
+// 重放同一批操作并按历史重新推导状态，可能把刚删除的错题再次加回。
+export function needsJournalRefresh(disk,local){
+  return disk.lastPull!==local.lastPull||disk.pending.length!==local.pending.length||
+    disk.pending.some((op,i)=>op.id!==local.pending[i].id);
+}

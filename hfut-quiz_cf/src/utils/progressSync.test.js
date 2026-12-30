@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress,hasCompleteProgress,validateProgressSync,syncProgressBatches} from './progressSync.js';
+import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress,hasCompleteProgress,validateProgressSync,syncProgressBatches,nextSyncAt,needsJournalRefresh} from './progressSync.js';
 const h=(id,q='MG-1')=>({id,questionId:q,timestamp:'2026-11-28T00:00:00Z'});
 test('first migration adds local records, never infers deletion of unseen cloud rows',()=>{
  const j=makeJournal({brushedIds:['MG-1','custom_x-Q1']});
@@ -135,4 +135,16 @@ test('离页只上传一次，后续批次失败立即停止',async()=>{
    assert.equal(calls,keepalive?1:2);
    if(!keepalive)assert.equal(result,null);
  }
+});
+
+test('旧积压超过五分钟也不会在请求结束后零延迟重试',()=>{
+ const stale={dirtySince:1,lastChange:2};
+ assert.equal(nextSyncAt(stale,600000,0,600000),630000);
+ assert.equal(nextSyncAt(stale,600000,720000,600000),720000);
+});
+test('同一批待上传删除操作无需重新回填，其他标签页的更新仍需读取',()=>{
+ const local=observeJournal({...makeJournal({}),view:normalizeProgress({wrongIds:['MG-1']})},{});
+ assert.equal(needsJournalRefresh(structuredClone(local),local),false);
+ assert.equal(needsJournalRefresh({...local,lastPull:123},local),true);
+ assert.equal(needsJournalRefresh({...local,pending:[{...local.pending[0],id:'new'}]},local),true);
 });

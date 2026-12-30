@@ -75,7 +75,7 @@ import {
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
-import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync,syncProgressBatches} from './utils/progressSync';
+import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync,syncProgressBatches,nextSyncAt,needsJournalRefresh} from './utils/progressSync';
 import {normalizeSet, normalizeQuestionId, getQuestionSubjectId, hasQuestionState} from './utils/questionId';
 import {INNOVATION_TOTAL_QUESTION_COUNT, INNOVATION_EQUIVALENCE_GROUP_COUNT, getInnovationEquivalenceGroup, getInnovationEquivalentPeerIds} from './utils/innovationDuplicates.js';
 import {mapEquivalentSelection} from './utils/equivalenceOptions.js';
@@ -1374,6 +1374,7 @@ function App({active=true}) {
     const globalSyncRef=useRef(null);
     const syncTimerRef=useRef(null);
     const syncRetryRef=useRef(0);
+    const lastSyncAttemptRef=useRef(0);
     const lastPullRef=useRef(0);
     const initialReadUidRef=useRef(null);
     const journalKey=uid=>'app_progress_journal_v2:'+uid;
@@ -1427,7 +1428,7 @@ function App({active=true}) {
         if(!snap?.currentUser||!snap.hydrated||snap.apiLimitReached||navigator.onLine===false||String(j?.userId)!==String(snap.currentUser.id))return;
         if(!(snap.currentUser.privacy?.cloudSync&&j?.pending.length)&&!(snap.currentUser.privacy?.shareStats&&(statsBuffer.current.length||privateStatsBuffer.current.length)))return;
         const now=Date.now();
-        const due=Math.max(syncRetryRef.current,Math.min((j?.dirtySince||now)+300000,(j?.lastChange||now)+30000));
+        const due=nextSyncAt(j,now,syncRetryRef.current,lastSyncAttemptRef.current);
         syncTimerRef.current=setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),Math.max(0,due-now));
     }
 
@@ -1466,7 +1467,7 @@ function App({active=true}) {
         const work=()=>syncProgressBatches(options,batch=>
             String(api.getCurrentUser()?.id)===String(uid)?runGlobalSync(batch):null
         );
-        const p=(navigator.locks&&uid?navigator.locks.request('qbank-progress-network:'+uid,work):work()).finally(()=>{globalSyncRef.current=null;scheduleProgressSync();});
+        const p=(navigator.locks&&uid?navigator.locks.request('qbank-progress-network:'+uid,work):work()).finally(()=>{globalSyncRef.current=null;lastSyncAttemptRef.current=Date.now();scheduleProgressSync();});
         globalSyncRef.current=p;
         return p;
     };
@@ -1536,9 +1537,12 @@ function App({active=true}) {
         if(String(api.getCurrentUser()?.id)!==String(uid))return null;
         if(disk?.view&&Array.isArray(disk.pending)&&String(disk.userId)===String(uid)){
             const local=captureProgress();
-            const pending=coalesceOps(disk.pending,local.pending.filter(o=>!j.pending.some(x=>x.id===o.id)));
-            j={...disk,view:reconcileJournalView(applyOps(disk.view,pending)).view,pending};
-            journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
+            if(needsJournalRefresh(disk,local)){
+                const originalIds=new Set(j.pending.map(op=>op.id));
+                const pending=coalesceOps(disk.pending,local.pending.filter(o=>!originalIds.has(o.id)));
+                j={...disk,view:reconcileJournalView(applyOps(disk.view,pending)).view,pending};
+                journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
+            }else j=local;
         }
         if(readOnly||(privacy.cloudSync&&needsInitialProgressRead(j.view,initialReadUidRef.current===String(uid)))){
             if(!privacy.cloudSync)return null;
@@ -1617,7 +1621,7 @@ function App({active=true}) {
                 if(journalRef.current===next){
                     journalRef.current=saved;
                     progressDirtyRef.current=!!saved.pending.length;
-                    if(saved!==next)applyView(saved.view);
+                    if(needsJournalRefresh(saved,next))applyView(saved.view);
                 }
                 if(!keepalive){
                     const count=journalRef.current.pending.length;
@@ -1628,7 +1632,7 @@ function App({active=true}) {
             syncRetryRef.current=0;
             if((res?.resourceStatus||guardState)?.level===1&&!keepalive){setSyncStatus('success');setSyncMsg('资源预警：统计与在线状态已暂停，学习进度仍可同步');}
             if(checkVersion&&res.appVersion)applyRemoteVersion(res.appVersion);
-            return {...res,uploaded:ops.length,backlog:journalRef.current?.pending.length?backlog:0};
+            return {...res,uploaded:ops.length,backlog:journalRef.current?.pending.length<j.pending.length?backlog:0};
         }catch(e){
             if(e?.code==='RESOURCE_PROTECTION_ACTIVE'){
                 const resetAt=Date.parse(e.resourceStatus?.resetAt||'');

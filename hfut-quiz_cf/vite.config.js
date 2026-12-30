@@ -92,31 +92,23 @@ export default defineConfig({
           '**/assets/404.html',
           '**/safe.html',
           '**/recovery-assets/**',
-          '**/assets/mammoth.browser-*.js',
-          '**/assets/jszip*.js',
-          '**/assets/ReleaseNotes-*.js',
-          '**/assets/enZhDict-*.js',
         ],
+        // 使用新缓存键隔离旧的未校验响应。带 revision 的安装请求会重新验证 HTTP 缓存。
+        manifestTransforms: [async entries => ({
+          manifest: entries.map(entry => {
+            if (!/^assets\/.*\.(js|css)$/.test(entry.url)) return entry;
+            const bytes = readFileSync(new URL('./dist/' + entry.url, import.meta.url));
+            const digest = createHash('sha256').update(bytes).digest('base64');
+            return {...entry, revision: digest, integrity: 'sha256-' + digest};
+          }),
+          warnings: [],
+        })],
         // Qbank uses HashRouter: every normal app navigation is served from the precached shell.
         // Explicitly map both / and /index.html so a transient origin failure cannot strand root navigation.
         navigateFallback: 'index.html',
         navigateFallbackAllowlist: [/^\/(?:.*\/)?(?:index\.html)?(?:\?.*)?$/],
         navigateFallbackDenylist: [/^\/api\//, /\/(?:recovery|safe)(?:\.html)?(?:\?|$)/, /[?&]__qbank_refresh=/],
         runtimeCaching: [
-          {
-            urlPattern: /\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'lazy-assets-cache',
-              expiration: {
-                maxEntries: 60,
-                maxAgeSeconds: 30 * 24 * 60 * 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
           {
             urlPattern: /^https:\/\/raw\.githubusercontent\.com\/.*/i,
             handler: 'CacheFirst',

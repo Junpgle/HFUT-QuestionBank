@@ -1,6 +1,6 @@
 import {chromium, expect} from '@playwright/test';
 import {createServer} from 'node:http';
-import {readFile, stat, mkdir} from 'node:fs/promises';
+import {readFile, readdir, stat, mkdir} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -11,11 +11,18 @@ const output=resolve('test-results/pwa-upgrade');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 let activeDir=oldDir;
 let blockNormalAssets=false;
+let corruptPath='';
+let servedCorruptAsset=false;
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(pathname==='/__pwa_fixture'){
       res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><title>PWA fixture</title>');return;
+    }
+    if(pathname===corruptPath){
+      servedCorruptAsset=true;
+      res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+      res.end('<!doctype html><title>错误回退页面</title>');return;
     }
     if(blockNormalAssets && pathname.startsWith('/assets/')){
       res.writeHead(503,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end('Simulated normal asset failure');return;
@@ -23,7 +30,7 @@ const server=createServer(async(req,res)=>{
     const file=resolve(activeDir,'.'+(pathname==='/'?'/index.html':pathname));
     if(!file.startsWith(activeDir+sep)||!(await stat(file)).isFile())throw Error('not found');
     const body=await readFile(file);
-    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':pathname.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-store'});
+    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':pathname.startsWith('/assets/')?(activeDir===oldDir?'public, max-age=31536000, immutable':'no-cache, must-revalidate'):'no-store'});
     res.end(body);
   }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}
 });
@@ -141,8 +148,14 @@ try{
     },{once:true});
   });
   // Leave the old homepage open and do not prime the report's lazy import.
-  // Switch the files atomically on the SAME origin. Old hashed files disappear.
+  // 直接核对旧分包，避免浏览器缓存掩盖发布包漏文件。
   activeDir=newDir;
+  for(const name of await readdir(resolve(oldDir,'assets'))){
+    if(!/\.(js|css)$/.test(name))continue;
+    const previous=await readFile(resolve(oldDir,'assets',name));
+    const published=await readFile(resolve(newDir,'assets',name));
+    assert.ok(previous.equals(published),'旧版分包缺失或同名内容变化：'+name);
+  }
   await report();
   await page.goto(base+'#/?pwa=upgrade-test');
   if(changed && manualUpdates){
@@ -210,7 +223,13 @@ try{
   assert.ok(await page.evaluate(entry=>[...document.scripts].some(s=>s.src===new URL(entry,location.href).href),newEntry),'New entry was not loaded');
   await waitForControl();
   await checkStorage();
-  await report();
+  // 禁止普通资源回源，验证新 SW 已为后续懒加载提供可用文件。
+  blockNormalAssets=true;
+  try{
+    await report();
+  }finally{
+    blockNormalAssets=false;
+  }
   // Test the error-page refresh control on a deliberately invalid route.
   if(requireRefresh==='true'){
   await page.goto(base+'#/__pwa_invalid_route');
@@ -237,6 +256,33 @@ try{
     await checkStorage();
     assert.ok(await page.evaluate(()=>[...document.scripts].some(s=>s.src.includes('/recovery-assets/'))),'Independent module graph was not loaded');
     await expect.poll(()=>page.evaluate(async()=>Boolean(await navigator.serviceWorker.getRegistration())),{timeout:15000}).toBe(false);
+  }
+  // 使用全新浏览器缓存模拟 CDN 错误地将 HTML 标为 200 JavaScript。
+  // 历史发布包没有资源完整性校验，手动重新部署旧版本时跳过此断言。
+  if(newWorker.includes('sha256-')){
+    blockNormalAssets=false;
+    corruptPath=new URL(newEntry,base).pathname;
+    const isolated=await browser.newContext({serviceWorkers:'allow'});
+    try{
+      const probe=await isolated.newPage();
+      await probe.goto(base+'__pwa_fixture');
+      const state=await probe.evaluate(async()=>{
+        const registration=await navigator.serviceWorker.register('/sw.js');
+        const worker=registration.installing||registration.waiting||registration.active;
+        return new Promise(resolve=>{
+          const check=()=>{
+            if(['redundant','installed','activated'].includes(worker.state))resolve(worker.state);
+          };
+          worker.addEventListener('statechange',check);
+          setTimeout(()=>resolve('timeout'),30000);
+          check();
+        });
+      });
+      assert.ok(servedCorruptAsset,'未触发损坏文件请求');
+      assert.equal(state,'redundant','包含错误脚本的离线包不应安装成功');
+    }finally{
+      await isolated.close();
+    }
   }
   assert.deepEqual(errors,[],'Unexpected uncaught browser errors');
   console.log('PWA upgrade passed: '+oldVersion+' -> '+newVersion+'; same-origin SW, home, report, forced refresh, local data');

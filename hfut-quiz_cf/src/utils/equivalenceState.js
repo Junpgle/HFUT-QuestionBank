@@ -1,4 +1,4 @@
-import {getQuestionStateKey} from './questionStateKey.js';
+import {getQuestionEquivalentIds, getQuestionStateKey} from './questionStateKey.js';
 
 const toList = (value) => {
   if (!value) return [];
@@ -68,8 +68,8 @@ export const summarizeEquivalentHistory = (history = []) => {
 // 兼容旧记录加载、云同步与备份导入：
 // - 所有状态字段统一归并到等价组 groupKey（只维护一份共享状态）；
 // - 历史原始记录完整保留，不重写 questionId；
-// - 同组多条历史以最近作答时间为准；曾答错且未掌握的错误题继续保留；已掌握则移出错题；
-// - 连击按组取最大值去重，最新一次答错时清零。
+// - 同组多条历史以最近作答时间为准；仅对多成员等价组按历史回填 brushedIds/wrongIds/correctStreaks，
+//   避免把普通题、跨库同题或非掌握型/修订答案题目已显式清除的 wrongIds 再次复活。
 export function reconcileEquivalenceProgress(input = {}) {
   const brushedIds = normalizeEquivalenceSet(input.brushedIds);
   const memorizedIds = normalizeEquivalenceSet(input.memorizedIds);
@@ -82,6 +82,7 @@ export function reconcileEquivalenceProgress(input = {}) {
   for (const id of masteredIds) wrongIds.delete(id);
   const groups = summarizeEquivalentHistory(history);
   for (const [key, summary] of groups.entries()) {
+    if (getQuestionEquivalentIds(key).length <= 1) continue;
     brushedIds.add(key);
     if (masteredIds.has(key)) {
       wrongIds.delete(key);

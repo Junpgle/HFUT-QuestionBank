@@ -30,6 +30,7 @@ import {buildPersonalWrongRanking, publicRankingRows} from './rankingMerge.js';
 import {buildEquivalentOptionMap, getQuestionAnswerIndices, mapEquivalentSelection} from './equivalenceOptions.js';
 import {computeQuizSessionStats} from './quizSessionStats.js';
 import {reconcileEquivalenceProgress, summarizeEquivalentHistory, normalizeEquivalenceProgressView} from './equivalenceState.js';
+import {mergeMatchedQuestionProgress} from './crossBankProgress.js';
 
 const rawBank=JSON.parse(readFileSync(new URL('../../public/innovation.json',import.meta.url),'utf8'));
 const bank=parseInnovationJson(rawBank);
@@ -379,4 +380,48 @@ test('云同步响应先对齐等价组派生状态，避免 mastered 与旧错�
   const repeat = mergeJournalWrite(merged, merged, {...merged, lastPull: 2}, 'remote', legacyServer, [], (view) => normalizeEquivalenceProgressView(view, {}).view);
   assert.deepEqual(repeat.view.wrongIds, []);
   assert.equal(repeat.pending.length, 0);
+});
+
+test('非等价组题目（跨库同题与普通题）已清除的 wrongIds 不再按历史复活', () => {
+  const pair = {publicId: 'HGD-XIGAI-Q1', privateId: 'PRV-bank-Q1', publicMasteryEligible: true, privateMasteryEligible: true};
+  const history = [
+    {id: 'x-wrong', questionId: pair.publicId, action: 'answer', isCorrect: false, timestamp: '2026-12-01T00:00:00.000Z'},
+    {id: 'x-right', questionId: pair.privateId, action: 'answer', isCorrect: true, timestamp: '2026-12-02T00:00:00.000Z'},
+    {id: 'p-wrong', questionId: 'PRV-bank-Q9', action: 'answer', isCorrect: false, timestamp: '2026-12-01T00:00:00.000Z'}
+  ];
+
+  // 跨库同题后来答对（未掌握）：mergeMatchedQuestionProgress 清除双方 wrongIds。
+  const matched = mergeMatchedQuestionProgress({
+    brushedIds: new Set([pair.publicId, pair.privateId, 'PRV-bank-Q9']),
+    wrongIds: new Set([pair.publicId]),
+    masteredIds: new Set(),
+    correctStreaks: {},
+    history
+  }, [pair]);
+  assert.equal(matched.wrongIds.has(pair.publicId), false);
+  assert.equal(matched.wrongIds.has(pair.privateId), false);
+
+  const cloudView = normalizeProgress({
+    brushedIds: [...matched.brushedIds],
+    wrongIds: [...matched.wrongIds],
+    masteredIds: [...matched.masteredIds],
+    history
+  });
+  const aligned = normalizeEquivalenceProgressView(cloudView, matched.correctStreaks);
+  assert.deepEqual(aligned.view.wrongIds, [], '同步归一化不得复活跨库同题或普通题已清除的 wrongIds');
+
+  const stored = {view: cloudView, pending: [], lastPull: 1};
+  const next = {view: aligned.view, pending: [], lastPull: 2};
+  const written = mergeJournalWrite(stored, stored, next, 'remote', cloudView, [], (view) => normalizeEquivalenceProgressView(view, matched.correctStreaks).view);
+  assert.deepEqual(written.view.wrongIds, []);
+  assert.equal(written.pending.length, 0);
+
+  const afterEffect = mergeMatchedQuestionProgress({
+    ...written.view,
+    correctStreaks: aligned.correctStreaks
+  }, [pair]);
+  assert.equal(diffProgress(written.view, normalizeProgress({
+    ...afterEffect,
+    history: written.view.history
+  })).length, 0, '同步后再次运行跨库合并应产生零 diff');
 });

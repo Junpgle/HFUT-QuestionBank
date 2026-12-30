@@ -75,7 +75,7 @@ import {
 import {formatDate} from './utils/date';
 import {safeGet, safeSet} from './utils/storage';
 import {readStudySnapshot} from './utils/studyHydration.js';
-import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync} from './utils/progressSync';
+import {FIELDS,normalizeProgress,makeJournal,observeJournal,acknowledgeOps,reconcileProgress,coalesceOps,diffProgress,applyOps,needsInitialProgressRead,parseProgressRead,hasCompleteProgress,validateProgressSync,syncProgressBatches,nextSyncAt,needsJournalRefresh} from './utils/progressSync';
 import {normalizeSet, normalizeQuestionId, getQuestionSubjectId, hasQuestionState} from './utils/questionId';
 import {INNOVATION_TOTAL_QUESTION_COUNT, INNOVATION_EQUIVALENCE_GROUP_COUNT, getInnovationEquivalenceGroup, getInnovationEquivalentPeerIds} from './utils/innovationDuplicates.js';
 import {mapEquivalentSelection} from './utils/equivalenceOptions.js';
@@ -1374,6 +1374,7 @@ function App({active=true}) {
     const globalSyncRef=useRef(null);
     const syncTimerRef=useRef(null);
     const syncRetryRef=useRef(0);
+    const lastSyncAttemptRef=useRef(0);
     const lastPullRef=useRef(0);
     const initialReadUidRef=useRef(null);
     const journalKey=uid=>'app_progress_journal_v2:'+uid;
@@ -1427,7 +1428,7 @@ function App({active=true}) {
         if(!snap?.currentUser||!snap.hydrated||snap.apiLimitReached||navigator.onLine===false||String(j?.userId)!==String(snap.currentUser.id))return;
         if(!(snap.currentUser.privacy?.cloudSync&&j?.pending.length)&&!(snap.currentUser.privacy?.shareStats&&(statsBuffer.current.length||privateStatsBuffer.current.length)))return;
         const now=Date.now();
-        const due=Math.max(syncRetryRef.current,Math.min((j?.dirtySince||now)+300000,(j?.lastChange||now)+30000));
+        const due=nextSyncAt(j,now,syncRetryRef.current,lastSyncAttemptRef.current);
         syncTimerRef.current=setTimeout(()=>performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:true}),Math.max(0,due-now));
     }
 
@@ -1463,8 +1464,10 @@ function App({active=true}) {
     const performGlobalSync = (options={}) => {
         if(globalSyncRef.current)return globalSyncRef.current;
         const uid=latestSyncDataRef.current?.currentUser?.id;
-        const work=()=>runGlobalSync(options);
-        const p=(navigator.locks&&uid?navigator.locks.request('qbank-progress-network:'+uid,work):work()).finally(()=>{globalSyncRef.current=null;scheduleProgressSync();});
+        const work=()=>syncProgressBatches(options,batch=>
+            String(api.getCurrentUser()?.id)===String(uid)?runGlobalSync(batch):null
+        );
+        const p=(navigator.locks&&uid?navigator.locks.request('qbank-progress-network:'+uid,work):work()).finally(()=>{globalSyncRef.current=null;lastSyncAttemptRef.current=Date.now();scheduleProgressSync();});
         globalSyncRef.current=p;
         return p;
     };
@@ -1508,7 +1511,7 @@ function App({active=true}) {
         }
     };
     const runGlobalSync = async ({
-        includeProgress=false,includeStats=false,pullProgress=false,checkVersion=false,heartbeat=true,keepalive=false,manual=false,readOnly=false
+        includeProgress=false,includeStats=false,pullProgress=false,checkVersion=false,heartbeat=true,keepalive=false,manual=false,readOnly=false,batchLimit=1500
     }={})=>{
         const snapshot=latestSyncDataRef.current;
         let j=captureProgress();
@@ -1534,9 +1537,12 @@ function App({active=true}) {
         if(String(api.getCurrentUser()?.id)!==String(uid))return null;
         if(disk?.view&&Array.isArray(disk.pending)&&String(disk.userId)===String(uid)){
             const local=captureProgress();
-            const pending=coalesceOps(disk.pending,local.pending.filter(o=>!j.pending.some(x=>x.id===o.id)));
-            j={...disk,view:reconcileJournalView(applyOps(disk.view,pending)).view,pending};
-            journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
+            if(needsJournalRefresh(disk,local)){
+                const originalIds=new Set(j.pending.map(op=>op.id));
+                const pending=coalesceOps(disk.pending,local.pending.filter(o=>!originalIds.has(o.id)));
+                j={...disk,view:reconcileJournalView(applyOps(disk.view,pending)).view,pending};
+                journalRef.current=j;progressDirtyRef.current=!!pending.length;applyView(j.view);
+            }else j=local;
         }
         if(readOnly||(privacy.cloudSync&&needsInitialProgressRead(j.view,initialReadUidRef.current===String(uid)))){
             if(!privacy.cloudSync)return null;
@@ -1570,7 +1576,8 @@ function App({active=true}) {
                 return null;
             }
         }
-        const ops=includeProgress?j.pending.slice(0,keepalive?100:1500):[];
+        const ops=includeProgress?j.pending.slice(0,keepalive?100:batchLimit):[];
+        const backlog=ops.length?j.pending.length-ops.length:0;
         if(includeStats){
             try{const saved=await writeStats(uid);if(String(api.getCurrentUser()?.id)!==String(uid))return null;statsBuffer.current=[...new Map([...saved,...statsBuffer.current.filter(()=>statsOwnerRef.current===String(uid))].map(item=>[item.attemptId,item])).values()];statsOwnerRef.current=String(uid);}catch(err){console.warn('读取待同步答题统计失败',err);}
             try{await flushPrivateStats(uid,keepalive);}catch(err){console.warn('私有题库匿名统计上报失败，稍后重试',err);}
@@ -1610,12 +1617,22 @@ function App({active=true}) {
                 const saved=await persistJournal(next,'remote',res.progress,res.ack);
                 if(!saved)throw Error('云端已确认，本地进度保存失败');
                 invalidateReportBundleCache();
-                if(!keepalive){setSyncStatus('success');setSyncMsg(pending.length?'已同步，仍有待上传记录':'同步成功');}
+                if(String(journalRef.current?.userId)!==String(uid)||String(api.getCurrentUser()?.id)!==String(uid))return null;
+                if(journalRef.current===next){
+                    journalRef.current=saved;
+                    progressDirtyRef.current=!!saved.pending.length;
+                    if(needsJournalRefresh(saved,next))applyView(saved.view);
+                }
+                if(!keepalive){
+                    const count=journalRef.current.pending.length;
+                    setSyncStatus(backlog&&count?'uploading':'success');
+                    setSyncMsg(!count?'同步成功':backlog?`正在分批同步，剩余 ${count} 条`:'本批同步成功，新记录将自动同步');
+                }
             }
             syncRetryRef.current=0;
             if((res?.resourceStatus||guardState)?.level===1&&!keepalive){setSyncStatus('success');setSyncMsg('资源预警：统计与在线状态已暂停，学习进度仍可同步');}
             if(checkVersion&&res.appVersion)applyRemoteVersion(res.appVersion);
-            return res;
+            return {...res,uploaded:ops.length,backlog:journalRef.current?.pending.length<j.pending.length?backlog:0};
         }catch(e){
             if(e?.code==='RESOURCE_PROTECTION_ACTIVE'){
                 const resetAt=Date.parse(e.resourceStatus?.resetAt||'');
@@ -3005,7 +3022,7 @@ function App({active=true}) {
         if(!currentUser?.privacy?.cloudSync||!journalReady)return;
         if(!silent&&!window.confirm('双向同步全部内置题库的答题状态及最近500条历史记录。自定义题库仍仅保留本地。是否继续？'))return;
         const res=await performGlobalSync({includeProgress:true,includeStats:true,pullProgress:true,heartbeat:false,manual:true});
-        if(!silent)alert(res?.success?'同步完成：本地与云端已合并；剩余待上传记录将继续同步。':'同步失败，本地记录仍保留。请确认后端已更新并重试。');
+        if(!silent)alert(res?.success?(journalRef.current?.pending.length?'本批同步成功，剩余记录将自动同步。':'同步完成，本地与云端已合并。'):'同步失败，本地记录仍保留。请确认后端已更新并重试。');
     };
     const handleManualRestore=handleManualSync;
     /**

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress,hasCompleteProgress,validateProgressSync} from './progressSync.js';
+import {makeJournal,observeJournal,acknowledgeOps,reconcileProgress,applyOps,mergeLegacy,historyKey,mergeJournalWrite,needsInitialProgressRead,parseProgressRead,normalizeProgress,hasCompleteProgress,validateProgressSync,syncProgressBatches,nextSyncAt,needsJournalRefresh} from './progressSync.js';
 const h=(id,q='MG-1')=>({id,questionId:q,timestamp:'2026-11-28T00:00:00Z'});
 test('first migration adds local records, never infers deletion of unseen cloud rows',()=>{
  const j=makeJournal({brushedIds:['MG-1','custom_x-Q1']});
@@ -112,4 +112,39 @@ test('500 条窗口按时间和记录键共同截断，保留同毫秒溢出的�
  assert.ok(!view.history.some(row=>row.id==='000'));
  const remove={field:'history',key:historyKey(history[501]),value:null,id:'delete'};
  assert.deepEqual(reconcileProgress(cloud,{history},[remove]),cloud);
+});
+
+test('连续上传积压，保留上传期间的新记录且不重复发送统计',async()=>{
+ const sizes=[];
+ let pending=3001;
+ await syncProgressBatches({includeProgress:true,includeStats:true},async options=>{
+   const uploaded=Math.min(pending,options.batchLimit??1500);
+   const backlog=pending-uploaded;
+   sizes.push(uploaded);
+   if(sizes.length>1)assert.ok(!options.includeStats&&!options.heartbeat);
+   pending=backlog+1;
+   return {success:true,uploaded,backlog};
+ });
+ assert.deepEqual(sizes,[1500,1500,1]);
+ assert.equal(pending,3);
+});
+test('离页只上传一次，后续批次失败立即停止',async()=>{
+ for(const keepalive of [true,false]){
+   let calls=0;
+   const result=await syncProgressBatches({keepalive},async()=>++calls===1?{success:true,uploaded:100,backlog:3000}:null);
+   assert.equal(calls,keepalive?1:2);
+   if(!keepalive)assert.equal(result,null);
+ }
+});
+
+test('旧积压超过五分钟也不会在请求结束后零延迟重试',()=>{
+ const stale={dirtySince:1,lastChange:2};
+ assert.equal(nextSyncAt(stale,600000,0,600000),630000);
+ assert.equal(nextSyncAt(stale,600000,720000,600000),720000);
+});
+test('同一批待上传删除操作无需重新回填，其他标签页的更新仍需读取',()=>{
+ const local=observeJournal({...makeJournal({}),view:normalizeProgress({wrongIds:['MG-1']})},{});
+ assert.equal(needsJournalRefresh(structuredClone(local),local),false);
+ assert.equal(needsJournalRefresh({...local,lastPull:123},local),true);
+ assert.equal(needsJournalRefresh({...local,pending:[{...local.pending[0],id:'new'}]},local),true);
 });

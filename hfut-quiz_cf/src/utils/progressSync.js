@@ -137,3 +137,30 @@ export function parseProgressRead(response){
   if(response?.found!==true||!hasCompleteProgress(response.progress))throw Error('云端进度响应不完整，保留本地数据');
   return normalizeProgress(response.progress);
 }
+
+// 只连续处理首批开始时已有的积压，持续答题不会无限占用跨标签页同步锁。
+export async function syncProgressBatches(options,send){
+  let result=await send(options);
+  let remaining=result?.backlog||0;
+  while(result?.success&&remaining>0&&!options.keepalive){
+    result=await send({includeProgress:true,heartbeat:false,batchLimit:Math.min(1500,remaining)});
+    const sent=result?.uploaded;
+    if(!sent)break;
+    remaining=Math.min(remaining-sent,result?.backlog||0);
+  }
+  return result;
+}
+
+// 过期的本地时间戳不能让刚结束的同步立即重新入队。
+export function nextSyncAt(journal,now,retryAt,lastAttempt){
+  return Math.max(retryAt,lastAttempt+30000,Math.min(
+    (journal.dirtySince||now)+300000,(journal.lastChange||now)+30000
+  ));
+}
+
+// 写入磁盘的是当前标签页已有的操作时，保留界面上的删除等编辑。
+// 重放同一批操作并按历史重新推导状态，可能把刚删除的错题再次加回。
+export function needsJournalRefresh(disk,local){
+  return disk.lastPull!==local.lastPull||disk.pending.length!==local.pending.length||
+    disk.pending.some((op,i)=>op.id!==local.pending[i].id);
+}

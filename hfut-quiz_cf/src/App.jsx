@@ -1,3 +1,4 @@
+import {QuizSidebar} from './components/QuizSidebar.jsx';
 import {indexSubjectProgress} from './utils/subjectProgress.js';
 import {writeJournalWithRecovery} from './utils/journalRecovery.js';
 import {scheduleSessionSave} from './utils/sessionAutoSave.js';
@@ -242,7 +243,6 @@ const PrivateQuestionBankBrowse = lazyWithRetry(trackResourceLoad('private-bank-
 const BankSquare = lazyWithRetry(trackResourceLoad('bank-square', () => import('./components/BankSquare.jsx').then(m => ({default:m.BankSquare}))));
 const dashboardSearchPanelLoader = createModalLoader(() => import('./components/DashboardSearchPanel').then(m => ({default:m.DashboardSearchPanel})));
 const resetConfirmModalLoader = createModalLoader(() => import('./components/ResetConfirmModal').then(m => ({default:m.ResetConfirmModal})));
-const QuizSidebar = lazyWithRetry(() => import('./components/QuizSidebar').then(m => ({default:m.QuizSidebar})));
 const QuizQuestionPanel = lazyWithRetry(trackResourceLoad('quiz-panel', () => import('./components/QuizQuestionPanel').then(m => ({default:m.QuizQuestionPanel}))));
 const QuestionCompare = lazyWithRetry(() => import('./components/QuestionCompare').then(m => ({default:m.QuestionCompare})), {autoReload:false});
 const QuizNavControls = lazyWithRetry(() => import('./components/QuizNavControls').then(m => ({default:m.QuizNavControls})));
@@ -6135,20 +6135,18 @@ function App({active=true}) {
                 <>
                     {cardNav}
                     <div data-wide-study="quiz" data-qbank-page-vt={activeModeCard?'true':undefined} style={activeModeCard ? { viewTransitionName: `mode-card-${activeModeCard}` } : undefined} className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
-                        <Suspense fallback={null}>
-                            <QuizSidebar
-                                questions={questions}
-                                currentIndex={currentIndex}
-                                answerResults={answerResults}
-                                currentMode={currentMode}
-                                isQuiz={currentMode !== 'memorize'}
-                                onExit={stableExitToDashboard}
-                                onChangeQuestion={stableChangeQuestion}
-                                hideTopControls
-                                sessionKey={quizSessionKey}
-                                sessionClock={quizSessionClock}
-                            />
-                        </Suspense>
+                        <QuizSidebar
+                            questions={questions}
+                            currentIndex={currentIndex}
+                            answerResults={answerResults}
+                            currentMode={currentMode}
+                            isQuiz={currentMode !== 'memorize'}
+                            onExit={stableExitToDashboard}
+                            onChangeQuestion={stableChangeQuestion}
+                            hideTopControls
+                            sessionKey={quizSessionKey}
+                            sessionClock={quizSessionClock}
+                        />
                         <div className="flex-1 flex flex-col h-full min-h-0 relative">
                             <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                                 className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">
@@ -6182,20 +6180,18 @@ function App({active=true}) {
             <>
                 {cardNav}
                 <div data-wide-study="quiz" className="h-full flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950">
-                <Suspense fallback={null}>
-                    <QuizSidebar
-                        questions={questions}
-                        currentIndex={currentIndex}
-                        answerResults={answerResults}
-                        currentMode={currentMode}
-                        isQuiz={isQuiz}
-                        onExit={stableExitToDashboard}
-                        onChangeQuestion={stableChangeQuestion}
-                        hideTopControls
-                        sessionKey={quizSessionKey}
-                        sessionClock={quizSessionClock}
-                    />
-                </Suspense>
+                <QuizSidebar
+                    questions={questions}
+                    currentIndex={currentIndex}
+                    answerResults={answerResults}
+                    currentMode={currentMode}
+                    isQuiz={isQuiz}
+                    onExit={stableExitToDashboard}
+                    onChangeQuestion={stableChangeQuestion}
+                    hideTopControls
+                    sessionKey={quizSessionKey}
+                    sessionClock={quizSessionClock}
+                />
                 <div className="flex-1 flex flex-col h-full min-h-0 relative">
                     <div ref={quizScrollRef} data-testid="quiz-question-scroll"
                         className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 pt-[calc(var(--qbank-nav-offset)+1rem)] md:px-8 md:pb-8 md:pt-[calc(var(--qbank-nav-offset)+1.75rem)] lg:px-12 lg:pb-12 lg:pt-[calc(var(--qbank-nav-offset)+2rem)] flex items-start justify-center">

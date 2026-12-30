@@ -83,10 +83,52 @@ test('verifyAndRepairAssets 缺少清理凭据时显式失败', async () => {
     await writeFile(join(dir, 'assets', 'App-12345678.js'), 'console.log(1)');
     const fetchImpl = async () => new Response('<!doctype html>', {status: 200, headers: {'content-type': 'text/html'}});
     await assert.rejects(
-      () => verifyAndRepairAssets({distDir: dir, origins: ['https://qbank.junpgle.dev'], zones: ['junpgle.dev'], token: '', fetchImpl, log: () => {}}),
+      () => verifyAndRepairAssets({distDir: dir, origins: ['https://qbank.junpgle.dev'], zones: ['junpgle.dev'], token: '', fetchImpl, sleep: async () => {}, log: () => {}}),
       /CLOUDFLARE_CACHE_PURGE_TOKEN/,
     );
   } finally {
     await rm(dir, {recursive: true, force: true});
   }
+});
+
+async function withAssets(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'qbank-verify-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  await mkdir(join(dir, 'assets'));
+  await writeFile(join(dir, 'assets', '404.html'), '<h1>404</h1>');
+  await writeFile(join(dir, 'assets', 'index-12345678.js'), 'export {}');
+  return {distDir: dir, origins: ['https://qbank.junpgle.dev'], sleep: async () => {}, log: () => {}};
+}
+
+test('排除 404 页面，部署切换期间短暂返回 HTML 后恢复无需清缓存', async t => {
+  let calls = 0;
+  const result = await verifyAndRepairAssets({
+    ...await withAssets(t),
+    fetchImpl: async url => {
+      assert.equal(url, 'https://qbank.junpgle.dev/assets/index-12345678.js');
+      return new Response('', {headers: {'content-type': ++calls < 3 ? 'text/html' : 'application/javascript'}});
+    },
+  });
+  assert.equal(calls, 3);
+  assert.equal(result.assets, 1);
+  assert.deepEqual(result.repaired, []);
+});
+
+test('Zone 查询 HTTP 200 但结果空时提示凭据范围', async t => {
+  const options = await withAssets(t);
+  await assert.rejects(verifyAndRepairAssets({
+    ...options, token: 'test-token',
+    fetchImpl: async url => url.includes('/zones?')
+      ? Response.json({success: true, result: []})
+      : new Response('', {headers: {'content-type': 'text/html'}}),
+  }), /未返回可见的 Zone junpgle.dev.*Zone Read/);
+});
+
+test('已知异常不能通过复检 403 消除', async t => {
+  const options = await withAssets(t);
+  let calls = 0;
+  await assert.rejects(verifyAndRepairAssets({
+    ...options,
+    fetchImpl: async () => new Response('', {status: ++calls === 1 ? 200 : 403, headers: {'content-type': 'text/html'}}),
+  }), /CLOUDFLARE_CACHE_PURGE_TOKEN/);
 });

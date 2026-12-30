@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.29.2 (2026-12-30)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### 问题修复
+* fix(sync): 修复 Worker 资源上限误判与静态资源回退缓存 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/393
+* fix(ci): 发布后校验自定义域名资源并清理异常缓存 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/394
+* fix(quiz): 避免答题侧边栏单独下载失败导致答题页无法打开 by @Junpgle in https://github.com/Junpgle/HFUT-QuestionBank/pull/395
+
+
+**Full Changelog**: https://github.com/Junpgle/HFUT-QuestionBank/compare/v6.29.1...v6.29.2
+
 ## 6.29.1 (2026-12-30)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

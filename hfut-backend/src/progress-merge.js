@@ -155,6 +155,23 @@ const collectPrivateBankIds=(rawBefore,ops,legacy)=>{
   }
   return bankIds;
 };
+// 按 UTF-8 字节限制裁剪最旧的历史记录。先一次算出每条历史的体积再逐条扣除，
+// 避免旧实现每次 pop 后都重新 JSON.stringify + 编码整个进度，在接近上限时产生二次方 CPU 与内存开销。
+function trimHistoryToFit(progress,maxBytes){
+  const history=progress.history||[];
+  if(!history.length)return progress;
+  // JSON 数组只含 ASCII 分隔符，按「空数组基线 + 各条目字节 + 逗号」可精确还原整体字节数。
+  const baseBytes=progressEncoder.encode(JSON.stringify({...progress,history:[]})).length;
+  const entryBytes=history.map(item=>progressEncoder.encode(JSON.stringify(item)).length);
+  let total=baseBytes+entryBytes.reduce((sum,size)=>sum+size,0)+(history.length-1);
+  if(total<=maxBytes)return progress;
+  let keep=history.length;
+  while(keep>0&&total>maxBytes){
+    keep-=1;
+    total-=entryBytes[keep]+(keep>0?1:0);
+  }
+  return keep===history.length?progress:{...progress,history:history.slice(0,keep)};
+}
 // Compare-and-swap protects the existing UserProgress table from concurrent stale overwrites.
 // updated_at advances monotonically per user, including simultaneous writes in the same millisecond.
 export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
@@ -186,10 +203,7 @@ export async function mergeUserProgress(db,uid,{ops=null,legacy=null}={}){
     const storedProgress=row?Object.fromEntries([...FIELDS,'history'].map((field,i)=>[field,parse(row[COLS[i]])])):null;
     const needsSanitize=!!row&&JSON.stringify(storedProgress)!==JSON.stringify(before);
     if(!acceptedOps?.length&&!acceptedLegacy&&!needsSanitize)return before;
-    const after=acceptedOps?applyOps(before,acceptedOps,500):acceptedLegacy?mergeLegacy(before,acceptedLegacy,500):before;
-    while(after.history.length>0&&progressEncoder.encode(JSON.stringify(after)).length>MAX_PROGRESS_ROW_BYTES){
-      after.history.pop();
-    }
+    const after=trimHistoryToFit(acceptedOps?applyOps(before,acceptedOps,500):acceptedLegacy?mergeLegacy(before,acceptedLegacy,500):before,MAX_PROGRESS_ROW_BYTES);
     if(progressEncoder.encode(JSON.stringify(after)).length>MAX_PROGRESS_ROW_BYTES)throw Error('进度数据超出安全大小上限');
     if(row&&!needsSanitize&&JSON.stringify(before)===JSON.stringify(after))return after;
     const ts=new Date(Math.max(Date.now(),(Date.parse(row?.updated_at)||0)+1)).toISOString();

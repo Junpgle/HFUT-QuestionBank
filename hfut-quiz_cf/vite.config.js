@@ -89,6 +89,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: [
           '**/recovery.html',
+          '**/assets/404.html',
           '**/safe.html',
           '**/recovery-assets/**',
           '**/assets/mammoth.browser-*.js',

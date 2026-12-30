@@ -79,6 +79,7 @@ import {normalizeSet, normalizeQuestionId, getQuestionSubjectId, hasQuestionStat
 import {INNOVATION_TOTAL_QUESTION_COUNT, INNOVATION_EQUIVALENCE_GROUP_COUNT, getInnovationEquivalenceGroup, getInnovationEquivalentPeerIds} from './utils/innovationDuplicates.js';
 import {mapEquivalentSelection} from './utils/equivalenceOptions.js';
 import {normalizeEquivalenceProgressView} from './utils/equivalenceState.js';
+import {isApiLimitError} from './utils/apiError.js';
 import {buildQuestionHistorySummary} from './utils/questionHistorySummary.js';
 import {
     normalizeLastSession,
@@ -1306,12 +1307,9 @@ function App({active=true}) {
     const lastHeartbeatAtRef = useRef(0);
     // 统一处理 API 限制错误 (适配 Cloudflare 429 错误)
     const checkApiLimitError = (error) => {
-        if (!error) return;
-        // 如果后端返回 429 或者错误信息包含 limit
-        if (error.status === 429 || (error.message && error.message.toLowerCase().includes('limit'))) {
-            setApiLimitReached(true);
-            console.error("API Daily Limit Exceeded");
-        }
+        if (!isApiLimitError(error)) return;
+        setApiLimitReached(true);
+        console.error("API Daily Limit Exceeded");
     };
     useSyncFeedbackPagePath(
         active,

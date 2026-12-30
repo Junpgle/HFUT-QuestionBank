@@ -55,7 +55,7 @@ export async function collectAssetFiles(distDir) {
 }
 
 async function readUrl(fetchImpl, url) {
-  const response = await fetchImpl(url, {redirect: 'follow', headers: {'Cache-Control': 'no-cache'}});
+  const response = await fetchImpl(url, {redirect: 'follow', headers: {'Cache-Control': 'no-cache'}, signal: AbortSignal.timeout(15000)});
   const result = {status: response.status, contentType: response.headers.get('content-type') || ''};
   try { await response.body?.cancel(); } catch { /* ignore */ }
   return result;
@@ -123,7 +123,7 @@ export async function verifyAndRepairAssets({
   token = '',
   fetchImpl = fetch,
   concurrency = 8,
-  propagationAttempts = 4,
+  propagationAttempts = 8,
   pollAttempts = 15,
   pollDelayMs = 4000,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
@@ -148,25 +148,29 @@ export async function verifyAndRepairAssets({
   if (!bad.length) return {assets: assets.length, checked: allResults.length, bad: [], repaired: []};
 
   // 发布切换可能短暂返回旧站点内容。仅重新请求异常 URL，403 不能证明异常已恢复。
-  const recheck = async (items, attempts, phase) => {
+  const recheck = async (items, attempts, phase, backoff = false) => {
     let pending = items;
     for (let attempt = 1; pending.length && attempt <= attempts; attempt++) {
-      await sleep(pollDelayMs);
+      await sleep(pollDelayMs * (backoff ? Math.min(attempt, 5) : 1));
       const remaining = [];
-      for (const item of pending) {
-        const result = await verifyAssetUrl({origin: item.origin, pathname: item.pathname, fetchImpl});
-        if (!result.ok || result.skipped) remaining.push(result.skipped ? item : result);
+      for (const origin of normalizedOrigins) {
+        const group = pending.filter(item => item.origin === origin);
+        if (!group.length) continue;
+        const results = await verifyAssetsOnOrigin({origin, assets: group.map(item => item.pathname), fetchImpl, concurrency});
+        results.forEach((result, index) => {
+          if (!result.ok || result.skipped) remaining.push(result.skipped ? group[index] : result);
+        });
       }
       pending = remaining;
       log(`[verify-assets] ${phase}复检 ${attempt}/${attempts}，仍有 ${pending.length} 个异常资源。`);
     }
     return pending;
   };
-  bad = await recheck(bad, propagationAttempts, '等待部署生效后');
+  bad = await recheck(bad, propagationAttempts, '等待部署生效后', true);
   if (!bad.length) return {assets: assets.length, checked: allResults.length, bad: [], repaired: []};
 
   if (!token) {
-    throw new Error('自定义域名存在被缓存成 HTML 或缺失的资源，但缺少缓存清理凭据。请配置 CLOUDFLARE_CACHE_PURGE_TOKEN（Zone→Zone Read 与 Zone→Cache Purge 权限）。');
+    throw new Error(`仍有 ${bad.length} 个异常资源：${bad.slice(0, 10).map(item => item.url).join('，')}。缺少 CLOUDFLARE_CACHE_PURGE_TOKEN（Zone→Zone Read 与 Zone→Cache Purge 权限）。`);
   }
 
   const byZone = new Map();
